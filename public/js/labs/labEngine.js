@@ -154,7 +154,7 @@ window.AgentBox.Labs = (function () {
     return `
       <div class="flag-banner">
         <div>
-          <div style="font-size:11px;color:var(--text-secondary);font-family:var(--font-mono);">FLAG CAPTURED — SUBMIT IN LEFT PANE</div>
+          <div style="font-size:11px;color:var(--text-secondary);font-family:var(--font-mono);">FLAG MINTED — SUBMIT BELOW THE LAB</div>
           <div class="flag-code">${flag}</div>
         </div>
         <div style="display:flex;gap:8px;">

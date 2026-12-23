@@ -996,6 +996,11 @@ h3 { font-size: 16px; font-weight: 700; }
   gap: 10px;
 }
 
+.question-prompt .tag {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .flag-form {
   display: flex;
   gap: 8px;
@@ -2611,6 +2616,11 @@ body.study-bot-open .toast-container {
   .flag-dock .text-input,
   .flag-form .text-input {
     min-height: 44px;
+  }
+
+  .question-prompt {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 

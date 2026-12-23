@@ -193,4 +193,8 @@ test('room, start-here, and FAQ copy no longer points learners at a right-hand f
   assert.match(app, /Flag checks<\/strong> sit directly under the lab/);
   assert.match(css, /\.flag-dock\s*\{/);
   assert.match(css, /\.lab-column\s*\{[^}]*flex-direction:\s*column;/s);
+
+  const engine = readFileSync('public/js/labs/labEngine.js', 'utf8');
+  assert.match(engine, /FLAG MINTED — SUBMIT BELOW THE LAB/);
+  assert.doesNotMatch(engine, /SUBMIT IN LEFT PANE/);
 });
