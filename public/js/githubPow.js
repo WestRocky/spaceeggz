@@ -86,15 +86,15 @@ window.AgentBox.GitHubPow = (function () {
     }).join('');
 
     body.innerHTML = `
-      <ol class="github-pow-steps">
-        <li>
+      <div class="github-pow-steps">
+        <section class="github-pow-step">
           <strong>Step 1 — Link GitHub</strong>
           <p>${status.linked ? `Linked as ${login}.` : 'Connect the GitHub account that will own your portfolio repo.'}</p>
           ${status.linked
             ? '<button type="button" class="btn btn-sm" id="github-pow-disconnect">Disconnect GitHub</button>'
             : '<a class="btn btn-github" href="/api/auth/github/start?intent=link">Link GitHub</a>'}
-        </li>
-        <li>
+        </section>
+        <section class="github-pow-step">
           <strong>Step 2 — Create a public repo and install the app</strong>
           <p>Create <code>spaceeggz-agentbox-portfolio</code>, then install the SpaceEggz GitHub App on just that repository.</p>
           <div class="github-pow-actions">
@@ -109,12 +109,12 @@ window.AgentBox.GitHubPow = (function () {
             <select id="github-pow-repo" class="text-input">${repoOptions}</select>
             <button type="button" class="btn btn-sm" id="github-pow-select-repo">Use selected repo</button>
           ` : ''}
-        </li>
-        <li>
+        </section>
+        <section class="github-pow-step">
           <strong>Step 3 — Sync proof of work</strong>
           <p>Writes README, completed room files, and progress.json to the selected repo. Lab flag answers stay off GitHub.</p>
           <div class="github-pow-actions">
-            <button type="button" class="btn btn-primary" id="github-pow-sync" ${status.linked && status.repo_full_name ? '' : 'disabled'}>Sync Proof of Work Now</button>
+            <button type="button" class="btn btn-primary github-pow-sync" id="github-pow-sync" ${status.linked && status.repo_full_name ? '' : 'disabled'}>Sync Proof of Work Now</button>
           </div>
           <label class="github-pow-toggle">
             <input type="checkbox" id="github-pow-autosync" ${status.auto_sync ? 'checked' : ''} ${status.linked ? '' : 'disabled'} />
@@ -122,8 +122,8 @@ window.AgentBox.GitHubPow = (function () {
           </label>
           <p class="github-pow-meta">Portfolio: ${repo}<br/>Latest commit: ${commit}${status.last_synced_at ? `<br/>Last synced: ${escapeHtml(status.last_synced_at)}` : ''}</p>
           <div id="github-pow-error" class="auth-error" hidden></div>
-        </li>
-      </ol>
+        </section>
+      </div>
     `;
 
     $('github-pow-disconnect')?.addEventListener('click', disconnect);
@@ -194,7 +194,7 @@ window.AgentBox.GitHubPow = (function () {
     const btn = $('github-pow-sync');
     if (btn) btn.disabled = true;
     const { res, data } = await api('/api/github/sync', { method: 'POST', body: '{}' });
-    if (btn) btn.disabled = false;
+    if (btn) btn.disabled = !(status.linked && status.repo_full_name);
     if (!res.ok) {
       setError((data && data.error) || 'Sync failed.');
       return;
