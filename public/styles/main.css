@@ -2077,6 +2077,25 @@ body.study-bot-open .toast-container {
   max-width: 680px;
 }
 
+.capstone-template-callout {
+  margin-bottom: 20px;
+  border-color: rgba(255, 122, 33, 0.32);
+  background: linear-gradient(135deg, rgba(255, 122, 33, 0.1), rgba(16, 24, 39, 0.96));
+  box-shadow: var(--shadow-panel), var(--shadow-glow-amber);
+}
+
+.capstone-template-callout h2 {
+  margin: 0 0 6px;
+}
+
+.capstone-template-callout p {
+  max-width: 720px;
+}
+
+.capstone-template-callout strong {
+  color: var(--text-primary);
+}
+
 .capstone-intro {
   margin: 10px 0 0;
   max-width: 760px;
@@ -2175,11 +2194,13 @@ body.study-bot-open .toast-container {
   }
   .capstone-header-actions,
   .capstone-callout,
+  .capstone-template-callout,
   .capstone-save-banner {
     width: 100%;
   }
   .capstone-header-actions .btn,
-  .capstone-callout .btn {
+  .capstone-callout .btn,
+  .capstone-template-callout .btn {
     width: 100%;
   }
   .capstone-save-banner .btn {

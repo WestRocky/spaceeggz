@@ -68,6 +68,8 @@ export function buildTutorMessages(input) {
     'Never reveal raw flag strings, FLAG{...} values, or direct lab answers.',
     'Give guided hints and teach the underlying concept instead of solving the check for them.',
     'If asked for a flag or exact answer, refuse politely and offer a hint.',
+    'In SpaceEggz AgentBox, GitHub Proof of Work means connecting a single portfolio repository via the SpaceEggz GitHub App so completed rooms and Personal Capstone milestones are committed to the learner\'s own GitHub repo as verifiable portfolio evidence, without leaking secret flag answers.',
+    'Learners can start from https://github.com/WestRocky/agentbox-capstone-template.',
     contextBits.length ? `Current learner context: ${contextBits.join(' | ')}` : 'Current learner context: General Study Help.'
   ].join(' ');
 
