@@ -1,0 +1,389 @@
+/* ==========================================================================
+   AGENTBOX // Persistent State Store, XP/Rank Engine & Tactical Audio FX
+   ========================================================================== */
+
+window.AgentBox = window.AgentBox || {};
+
+window.AgentBox.Sound = (function () {
+  let ctx = null;
+  let enabled = true;
+
+  function ensureCtx() {
+    if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      ctx = new AC();
+    }
+    return ctx;
+  }
+
+  function beep(freq, duration, type = 'sine', gainVal = 0.05, delay = 0) {
+    if (!enabled) return;
+    const ac = ensureCtx();
+    if (!ac) return;
+    try {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ac.currentTime + delay);
+      gain.gain.setValueAtTime(gainVal, ac.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(ac.currentTime + delay);
+      osc.stop(ac.currentTime + delay + duration);
+    } catch (_) {}
+  }
+
+  function play(kind) {
+    if (!enabled) return;
+    if (kind === 'click') {
+      beep(520, 0.045, 'triangle', 0.035);
+    } else if (kind === 'success') {
+      beep(523.25, 0.09, 'triangle', 0.05, 0);
+      beep(659.25, 0.09, 'triangle', 0.05, 0.08);
+      beep(783.99, 0.16, 'triangle', 0.06, 0.16);
+    } else if (kind === 'badge') {
+      beep(440, 0.08, 'sine', 0.05, 0);
+      beep(554.37, 0.08, 'sine', 0.05, 0.07);
+      beep(659.25, 0.08, 'sine', 0.05, 0.14);
+      beep(880, 0.22, 'triangle', 0.06, 0.21);
+    } else if (kind === 'error') {
+      beep(210, 0.11, 'sawtooth', 0.04, 0);
+      beep(165, 0.14, 'sawtooth', 0.04, 0.09);
+    }
+  }
+
+  return {
+    play,
+    isEnabled: () => enabled,
+    setEnabled: v => { enabled = !!v; }
+  };
+})();
+
+window.AgentBox.Store = (function () {
+  const STORAGE_KEY = 'agentbox_2027_playbook_v1';
+
+  function defaultState() {
+    const milestones = {};
+    window.AgentBox.DATA.milestones.forEach(m => {
+      milestones[m.id] = m.defaultStatus;
+    });
+    return {
+      xp: 0,
+      solvedQuestions: {},   // questionId -> true
+      revealedHints: {},     // questionId -> true
+      unlockedBadges: {},    // badgeId -> ISO timestamp
+      milestones,
+      experiments: [
+        { id: 'exp-1', name: 'Weekday Inbox Scan (Grok Bot)', lastProgress: '2026-12-21', status: 'Active' }
+      ],
+      weeklyReviews: [],
+      targetChecks: {
+        routines3: false,
+        evalsAndCost: false,
+        rebuiltOne: false
+      },
+      streakDays: 1,
+      lastActiveDate: new Date().toISOString().slice(0, 10),
+      soundEnabled: true
+    };
+  }
+
+  let state = load();
+  let suppressCloudSync = false;
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      const base = defaultState();
+      return {
+        ...base,
+        ...parsed,
+        milestones: { ...base.milestones, ...(parsed.milestones || {}) },
+        targetChecks: { ...base.targetChecks, ...(parsed.targetChecks || {}) }
+      };
+    } catch (_) {
+      return defaultState();
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {}
+    if (!suppressCloudSync && window.AgentBox.CloudSync && typeof window.AgentBox.CloudSync.onLocalSave === 'function') {
+      window.AgentBox.CloudSync.onLocalSave(state);
+    }
+  }
+
+  function cloneState(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function hydrate(nextState) {
+    const base = defaultState();
+    const parsed = nextState && typeof nextState === 'object' ? nextState : {};
+    state = {
+      ...base,
+      ...parsed,
+      milestones: { ...base.milestones, ...(parsed.milestones || {}) },
+      targetChecks: { ...base.targetChecks, ...(parsed.targetChecks || {}) }
+    };
+    suppressCloudSync = true;
+    save();
+    suppressCloudSync = false;
+    window.AgentBox.Sound.setEnabled(state.soundEnabled);
+  }
+
+  function updateStreak() {
+    const today = new Date().toISOString().slice(0, 10);
+    if (state.lastActiveDate !== today) {
+      const prev = new Date(state.lastActiveDate);
+      const curr = new Date(today);
+      const diffDays = Math.round((curr - prev) / 86400000);
+      state.streakDays = diffDays === 1 ? state.streakDays + 1 : 1;
+      state.lastActiveDate = today;
+      save();
+    }
+  }
+
+  function getRoomProgress(room) {
+    let total = 0;
+    let solved = 0;
+    room.tasks.forEach(t => {
+      t.questions.forEach(q => {
+        total++;
+        if (state.solvedQuestions[q.id]) solved++;
+      });
+    });
+    return { solved, total, pct: total ? Math.round((solved / total) * 100) : 0, complete: total > 0 && solved === total };
+  }
+
+  function getOverallProgress() {
+    const rooms = window.AgentBox.DATA.rooms;
+    let totalQ = 0;
+    let solvedQ = 0;
+    let completedRooms = 0;
+    rooms.forEach(r => {
+      const p = getRoomProgress(r);
+      totalQ += p.total;
+      solvedQ += p.solved;
+      if (p.complete) completedRooms++;
+    });
+    return {
+      solvedQ,
+      totalQ,
+      completedRooms,
+      totalRooms: rooms.length,
+      pct: totalQ ? Math.round((solvedQ / totalQ) * 100) : 0
+    };
+  }
+
+  function getRankInfo() {
+    const ranks = window.AgentBox.DATA.ranks;
+    let current = ranks[0];
+    let next = ranks[1] || null;
+    for (let i = 0; i < ranks.length; i++) {
+      if (state.xp >= ranks[i].minXp) {
+        current = ranks[i];
+        next = ranks[i + 1] || null;
+      }
+    }
+    let pctToNext = 100;
+    if (next) {
+      const span = next.minXp - current.minXp;
+      pctToNext = Math.min(100, Math.max(0, Math.round(((state.xp - current.minXp) / span) * 100)));
+    }
+    return { current, next, pctToNext };
+  }
+
+  function awardBadge(badgeId) {
+    if (state.unlockedBadges[badgeId]) return null;
+    const badge = window.AgentBox.DATA.badges.find(b => b.id === badgeId);
+    if (!badge) return null;
+    state.unlockedBadges[badgeId] = new Date().toISOString();
+    state.xp += badge.xp;
+    save();
+    window.AgentBox.Sound.play('badge');
+    window.AgentBox.App && window.AgentBox.App.toast(`🏆 Badge Unlocked: ${badge.name}`, `+${badge.xp} XP — ${badge.desc}`);
+    return badge;
+  }
+
+  function markQuestionSolved(question, room) {
+    if (state.solvedQuestions[question.id]) return false;
+    state.solvedQuestions[question.id] = true;
+    const hintPenalty = state.revealedHints[question.id] ? 10 : 0;
+    const earned = Math.max(10, question.xp - hintPenalty);
+    state.xp += earned;
+    save();
+    window.AgentBox.Sound.play('success');
+    window.AgentBox.App && window.AgentBox.App.toast('✓ Target Captured', `+${earned} XP earned${hintPenalty ? ' (-10 XP hint used)' : ''}`);
+
+    // First blood badge
+    awardBadge('first-blood');
+
+    // Room completion badge
+    if (room && getRoomProgress(room).complete && room.badgeId) {
+      awardBadge(room.badgeId);
+    }
+
+    // Master badge
+    const overall = getOverallProgress();
+    if (overall.completedRooms === overall.totalRooms) {
+      awardBadge('playbook-master');
+    }
+    return true;
+  }
+
+  function revealHint(questionId) {
+    if (!state.revealedHints[questionId]) {
+      state.revealedHints[questionId] = true;
+      save();
+    }
+  }
+
+  function setMilestoneStatus(id, status) {
+    state.milestones[id] = status;
+    save();
+  }
+
+  function setTargetCheck(key, val) {
+    state.targetChecks[key] = !!val;
+    save();
+  }
+
+  function addExperiment(name) {
+    if (!name.trim()) return;
+    state.experiments.unshift({
+      id: 'exp-' + Date.now(),
+      name: name.trim(),
+      lastProgress: new Date().toISOString().slice(0, 10),
+      status: 'Active'
+    });
+    save();
+  }
+
+  function touchExperiment(id, status) {
+    const exp = state.experiments.find(e => e.id === id);
+    if (!exp) return;
+    if (status) exp.status = status;
+    if (status !== 'Dead') exp.lastProgress = new Date().toISOString().slice(0, 10);
+    save();
+  }
+
+  function deleteExperiment(id) {
+    state.experiments = state.experiments.filter(e => e.id !== id);
+    save();
+  }
+
+  function addWeeklyReview(review) {
+    state.weeklyReviews.unshift({
+      id: 'rev-' + Date.now(),
+      date: new Date().toISOString().slice(0, 10),
+      ...review
+    });
+    state.xp += 40;
+    save();
+    window.AgentBox.Sound.play('success');
+    window.AgentBox.App && window.AgentBox.App.toast('Sunday Review Logged', '+40 XP — Operating rhythm maintained.');
+  }
+
+  function generateChiefOfStaffMarkdown() {
+    const rank = getRankInfo();
+    const overall = getOverallProgress();
+    const lines = [
+      `# 2027 Playbook Status Update (Operator)`,
+      `- **Date:** ${new Date().toISOString().slice(0, 10)}`,
+      `- **AgentBox Rank:** ${rank.current.name} (${state.xp} XP · ${overall.completedRooms}/${overall.totalRooms} Rooms Complete)`,
+      ``,
+      `## Progress Tracker`,
+      ...window.AgentBox.DATA.milestones.map(m => {
+        const st = state.milestones[m.id] || 'Not started';
+        const box = st === 'Done' ? '[x]' : '[ ]';
+        return `- ${box} **${m.title}** (Due ${m.due}) — _${st}_`;
+      }),
+      ``,
+      `## June 30, 2027 "1% Target" Readiness`,
+      `- [${state.targetChecks.routines3 ? 'x' : ' '}] Three routines used weekly, each with a real harness`,
+      `- [${state.targetChecks.evalsAndCost ? 'x' : ' '}] Each routine has an eval set, pass mark, and known cost per successful run`,
+      `- [${state.targetChecks.rebuiltOne ? 'x' : ' '}] At least one routine rebuilt/improved due to eval or telemetry`
+    ];
+    if (state.weeklyReviews.length) {
+      const latest = state.weeklyReviews[0];
+      lines.push(
+        ``,
+        `## Latest Sunday 10-Minute Review (${latest.date})`,
+        `- **Built:** ${latest.built}`,
+        `- **What Broke:** ${latest.broke}`,
+        `- **Cost & Retries:** ${latest.costRetries}`,
+        `- **Next Week Target:** ${latest.nextTarget}`
+      );
+    }
+    return lines.join('\n');
+  }
+
+  function exportJson() {
+    return JSON.stringify(state, null, 2);
+  }
+
+  function importJson(jsonStr) {
+    const parsed = JSON.parse(jsonStr);
+    const base = defaultState();
+    hydrate({ ...base, ...parsed });
+    if (window.AgentBox.CloudSync && typeof window.AgentBox.CloudSync.onLocalSave === 'function') {
+      window.AgentBox.CloudSync.onLocalSave(state);
+    }
+  }
+
+  function resetAll() {
+    state = defaultState();
+    save();
+  }
+
+  function hasMeaningfulProgress(candidate = state) {
+    if (!candidate) return false;
+    return Boolean(
+      (candidate.xp || 0) > 0 ||
+      Object.keys(candidate.solvedQuestions || {}).length ||
+      Object.keys(candidate.unlockedBadges || {}).length ||
+      (candidate.weeklyReviews || []).length ||
+      Object.values(candidate.targetChecks || {}).some(Boolean)
+    );
+  }
+
+  // Init streak & audio
+  updateStreak();
+  window.AgentBox.Sound.setEnabled(state.soundEnabled);
+
+  return {
+    getState: () => state,
+    exportState: () => cloneState(state),
+    hydrate,
+    hasMeaningfulProgress,
+    save,
+    getRoomProgress,
+    getOverallProgress,
+    getRankInfo,
+    awardBadge,
+    markQuestionSolved,
+    revealHint,
+    setMilestoneStatus,
+    setTargetCheck,
+    addExperiment,
+    touchExperiment,
+    deleteExperiment,
+    addWeeklyReview,
+    generateChiefOfStaffMarkdown,
+    exportJson,
+    importJson,
+    resetAll,
+    toggleSound: () => {
+      state.soundEnabled = !state.soundEnabled;
+      window.AgentBox.Sound.setEnabled(state.soundEnabled);
+      save();
+      return state.soundEnabled;
+    }
+  };
+})();

@@ -1,0 +1,112 @@
+import { spawn, spawnSync } from 'node:child_process';
+import { setTimeout as delay } from 'node:timers/promises';
+
+function run(cmd, args) {
+  const result = spawnSync(cmd, args, { stdio: 'inherit', encoding: 'utf8' });
+  if (result.status !== 0) {
+    throw new Error(`${cmd} ${args.join(' ')} failed`);
+  }
+}
+
+async function waitFor(url, attempts = 40) {
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const res = await fetch(url);
+      if (res.ok || res.status === 401) return;
+    } catch (_) {}
+    await delay(500);
+  }
+  throw new Error(`Timed out waiting for ${url}`);
+}
+
+function cookieFrom(res) {
+  const raw = res.headers.getSetCookie ? res.headers.getSetCookie() : [];
+  if (raw.length) return raw.map((c) => c.split(';')[0]).join('; ');
+  const single = res.headers.get('set-cookie');
+  return single ? single.split(';')[0] : '';
+}
+
+async function jsonFetch(url, options = {}) {
+  const res = await fetch(url, options);
+  const data = await res.json().catch(() => ({}));
+  return { res, data };
+}
+
+run('npm', ['test']);
+run('npx', ['wrangler', 'd1', 'migrations', 'apply', 'spaceeggz-agentbox-db', '--local']);
+
+const server = spawn('npx', ['wrangler', 'pages', 'dev', '--port', '8788'], {
+  stdio: ['ignore', 'pipe', 'pipe']
+});
+
+let logs = '';
+server.stdout.on('data', (d) => { logs += d.toString(); });
+server.stderr.on('data', (d) => { logs += d.toString(); });
+
+try {
+  await waitFor('http://127.0.0.1:8788/');
+  const home = await fetch('http://127.0.0.1:8788/');
+  const homeHtml = await home.text();
+  if (!homeHtml.includes('/agentbox/')) throw new Error('Homepage missing AgentBox links');
+
+  const labs = await fetch('http://127.0.0.1:8788/agentbox/');
+  const labsHtml = await labs.text();
+  if (!labsHtml.includes('AGENTBOX')) throw new Error('AgentBox page failed to load');
+  if (labsHtml.includes('west@agentbox')) throw new Error('AgentBox still has personal prompt');
+
+  const email = `operator-${Date.now()}@example.com`;
+  const password = 'lab-password-1';
+  const register = await jsonFetch('http://127.0.0.1:8788/api/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'http://127.0.0.1:8788' },
+    body: JSON.stringify({ email, password, displayName: 'Lab Operator' })
+  });
+  if (register.res.status !== 201) {
+    throw new Error(`Register failed: ${register.res.status} ${JSON.stringify(register.data)}\n${logs}`);
+  }
+  const cookie = cookieFrom(register.res);
+  if (!cookie.includes('spaceeggz_session=')) throw new Error('Missing session cookie');
+  const setCookie = register.res.headers.get('set-cookie') || '';
+  if (!/HttpOnly/i.test(setCookie) || !/SameSite=Lax/i.test(setCookie)) {
+    throw new Error(`Cookie flags incomplete: ${setCookie}`);
+  }
+  if (/Secure/i.test(setCookie)) throw new Error('Local HTTP cookie should omit Secure');
+
+  const me = await jsonFetch('http://127.0.0.1:8788/api/auth/me', { headers: { Cookie: cookie } });
+  if (!me.res.ok || me.data.user.email !== email) throw new Error('GET /api/auth/me failed');
+
+  const save = await jsonFetch('http://127.0.0.1:8788/api/progress', {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: 'http://127.0.0.1:8788',
+      Cookie: cookie
+    },
+    body: JSON.stringify({ progress: { xp: 120, solvedQuestions: { 'r0-q1': true } } })
+  });
+  if (!save.res.ok) throw new Error(`PUT progress failed: ${JSON.stringify(save.data)}`);
+
+  const load = await jsonFetch('http://127.0.0.1:8788/api/progress', { headers: { Cookie: cookie } });
+  if (load.data.progress.xp !== 120) throw new Error('GET progress did not round-trip');
+
+  const logout = await jsonFetch('http://127.0.0.1:8788/api/auth/logout', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'http://127.0.0.1:8788', Cookie: cookie },
+    body: '{}'
+  });
+  if (!logout.res.ok) throw new Error('Logout failed');
+
+  const meAfter = await jsonFetch('http://127.0.0.1:8788/api/auth/me', { headers: { Cookie: cookie } });
+  if (!meAfter.res.ok || meAfter.data.user) throw new Error('Session remained valid after logout');
+
+  const login = await jsonFetch('http://127.0.0.1:8788/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'http://127.0.0.1:8788' },
+    body: JSON.stringify({ email, password })
+  });
+  if (!login.res.ok) throw new Error('Login failed');
+
+  console.log('verify.mjs: all checks passed');
+} finally {
+  server.kill('SIGTERM');
+}

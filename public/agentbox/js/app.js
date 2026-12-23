@@ -1,0 +1,899 @@
+/* ==========================================================================
+   AGENTBOX // Main SPA Router & View Renderer
+   ========================================================================== */
+
+window.AgentBox = window.AgentBox || {};
+
+window.AgentBox.App = (function () {
+  let currentView = 'dashboard';
+  let activeRoomId = 'room-01';
+  let difficultyFilter = 'All';
+  const collapsedTasks = {};
+
+  function toast(title, body, variant = '') {
+    const host = document.getElementById('toast-container');
+    if (!host) return;
+    const el = document.createElement('div');
+    el.className = `toast ${variant}`;
+    el.innerHTML = `<div class="toast-title">${title}</div><div>${body}</div>`;
+    host.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.25s ease';
+      setTimeout(() => el.remove(), 260);
+    }, 3600);
+  }
+
+  function refreshHud() {
+    const Store = window.AgentBox.Store;
+    const st = Store.getState();
+    const rank = Store.getRankInfo();
+
+    document.getElementById('hud-streak').textContent = `${st.streakDays}d`;
+    document.getElementById('hud-rank').textContent = `${rank.current.badge} ${rank.current.name}`;
+    document.getElementById('hud-xp').textContent = `${st.xp} XP`;
+    document.getElementById('hud-xp-fill').style.width = `${rank.pctToNext}%`;
+    document.getElementById('sound-icon').textContent = st.soundEnabled ? '🔊' : '🔇';
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.view === currentView || (currentView === 'room' && btn.dataset.view === 'rooms'));
+    });
+  }
+
+  function diffTagClass(diff) {
+    if (diff === 'Easy') return 'tag-green';
+    if (diff === 'Medium') return 'tag-cyan';
+    if (diff === 'Hard') return 'tag-amber';
+    return 'tag-red';
+  }
+
+  /* ========================================================================
+     VIEW 1: COMMAND HQ (DASHBOARD)
+     ======================================================================== */
+  function renderDashboard() {
+    const Store = window.AgentBox.Store;
+    const DATA = window.AgentBox.DATA;
+    const st = Store.getState();
+    const overall = Store.getOverallProgress();
+    const rank = Store.getRankInfo();
+    const badgesUnlocked = Object.keys(st.unlockedBadges).length;
+
+    // Next recommended incomplete room
+    const nextRoom = DATA.rooms.find(r => !Store.getRoomProgress(r).complete) || DATA.rooms[0];
+
+    return `
+      <section class="hero-banner">
+        <div class="hero-copy">
+          <div class="eyebrow">2027 PLAYBOOK // INTERACTIVE GAMIFIED TRAINING</div>
+          <h1>Become One of the 1% of AI Operators</h1>
+          <p>
+            Master harness engineering, reusable Markdown skills, fail-closed n8n approval gates,
+            LangGraph multi-agent swarms, and local+cloud cyber hygiene through hands-on TryHackMe-style labs.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-open-room="${nextRoom.id}">
+              ▶ ${overall.solvedQ === 0 ? 'Start Today: Drill 1 (Inbox Shield)' : `Continue: ${nextRoom.code}`}
+            </button>
+            <button type="button" class="btn btn-cyan" data-nav="rooms">Browse All 6 Rooms</button>
+            <button type="button" class="btn" id="dash-open-attackbox">⌘ Launch AttackBox CLI</button>
+          </div>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-card">
+            <div class="stat-label">Playbook Mastery</div>
+            <div class="stat-value green">${overall.pct}%</div>
+            <div class="stat-sub">${overall.solvedQ}/${overall.totalQ} targets captured</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Operator Rank</div>
+            <div class="stat-value cyan" style="font-size:17px;">${rank.current.badge} ${rank.current.name}</div>
+            <div class="stat-sub">${rank.next ? `${rank.next.minXp - st.xp} XP to ${rank.next.name}` : 'Max Rank Achieved!'}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Rooms Cleared</div>
+            <div class="stat-value">${overall.completedRooms} / ${overall.totalRooms}</div>
+            <div class="stat-sub">6 interactive hands-on labs</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Badges Earned</div>
+            <div class="stat-value amber">${badgesUnlocked} / ${DATA.badges.length}</div>
+            <div class="stat-sub">Jun 30, 2027 target date</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="dash-grid">
+        <div>
+          <div class="panel start-today-card">
+            <div class="panel-header">
+              <div>
+                <div class="eyebrow">PRIORITY MISSION // START TODAY</div>
+                <h3>Drill 1: Harden the Weekday Inbox Scam &amp; Open-Loop Scan</h3>
+              </div>
+              <span class="tag tag-amber">DUE DEC 27</span>
+            </div>
+            <p class="muted" style="margin:0 0 14px;font-size:13.5px;">
+              Grok Bot handles untrusted external emails and already suffered a <strong>silent-skip failure</strong> when personal Gmail disconnected.
+              Define inputs &amp; outputs, add a <code>BLOCKED</code> stop, add a fail-closed verifier pass, and defeat simple + buried injections.
+            </p>
+            <button type="button" class="btn btn-primary btn-sm" data-open-room="room-01">Enter Room 01: Operation Inbox Shield →</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>2027 Mastery Learning Path</h2>
+              <span class="tag tag-green">${overall.completedRooms}/${overall.totalRooms} CLEARED</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${DATA.rooms.map(r => {
+                const p = Store.getRoomProgress(r);
+                return `
+                  <div class="room-card ${p.complete ? 'completed' : ''}" style="padding:14px 16px;" data-open-room="${r.id}">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                      <div style="display:flex;align-items:center;gap:12px;">
+                        <div class="room-icon-box" style="width:38px;height:38px;font-size:18px;">${r.icon}</div>
+                        <div>
+                          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <span class="mono" style="font-size:11px;color:var(--htb-green);font-weight:700;">${r.code}</span>
+                            <span class="tag ${diffTagClass(r.difficulty)}">${r.difficulty}</span>
+                            <span class="tag tag-muted">${r.drill}</span>
+                          </div>
+                          <div style="font-weight:700;font-size:15px;margin-top:2px;">${r.title}</div>
+                        </div>
+                      </div>
+                      <div style="text-align:right;min-width:74px;">
+                        <div class="mono" style="font-size:13px;font-weight:800;color:${p.complete ? 'var(--htb-green)' : 'var(--text-primary)'};">${p.pct}%</div>
+                        <div class="mono" style="font-size:10.5px;color:var(--text-muted);">${p.solved}/${p.total}</div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>June 30, 2027 "1% Target"</h3>
+              <span class="tag tag-cyan">LIVE CHECKLIST</span>
+            </div>
+            <div class="control-grid" style="margin:0;">
+              <label class="toggle-card ${st.targetChecks.routines3 ? 'active' : ''}">
+                <div>
+                  <div class="toggle-title">3 Weekly Harnessed Routines</div>
+                  <div class="toggle-desc">Three real routines used weekly, each with a real harness.</div>
+                </div>
+                <input type="checkbox" data-target-check="routines3" ${st.targetChecks.routines3 ? 'checked' : ''} />
+              </label>
+              <label class="toggle-card ${st.targetChecks.evalsAndCost ? 'active' : ''}">
+                <div>
+                  <div class="toggle-title">Eval Sets + Known Cost/Run</div>
+                  <div class="toggle-desc">Each routine has pass marks &amp; tracked cost per successful run.</div>
+                </div>
+                <input type="checkbox" data-target-check="evalsAndCost" ${st.targetChecks.evalsAndCost ? 'checked' : ''} />
+              </label>
+              <label class="toggle-card ${st.targetChecks.rebuiltOne ? 'active' : ''}">
+                <div>
+                  <div class="toggle-title">1 Telemetry-Driven Rebuild</div>
+                  <div class="toggle-desc">At least one routine rebuilt/improved after an eval or telemetry caught a problem.</div>
+                </div>
+                <input type="checkbox" data-target-check="rebuiltOne" ${st.targetChecks.rebuiltOne ? 'checked' : ''} />
+              </label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Weekly Operating Rhythm</h3>
+              <button type="button" class="btn btn-sm" data-nav="tracker">Log Review →</button>
+            </div>
+            <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text-secondary);">
+              <li style="margin-bottom:6px;"><strong style="color:var(--text-primary);">One hands-on build/week</strong> tied to the active drill.</li>
+              <li style="margin-bottom:6px;"><strong style="color:var(--text-primary);">Ship every session:</strong> end with something built or tested.</li>
+              <li style="margin-bottom:6px;"><strong style="color:var(--amber);">7-Day Dead Rule:</strong> no progress in 7 days → mark Dead or deliberately restart.</li>
+              <li style="margin-bottom:6px;"><strong style="color:var(--text-primary);">Sunday 10-min review:</strong> built, broke, cost/retries, next target.</li>
+              <li><strong style="color:var(--crimson);">Fail-closed rule:</strong> nothing sent, published, spent, or altered without Operator’s explicit approval.</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Playbook Intel Sources</h3>
+              <span class="tag tag-muted">PAGE 7</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${DATA.references.map(ref => `
+                <div style="padding:10px 12px;border-radius:6px;background:var(--bg-input);border:1px solid var(--border-subtle);">
+                  <div style="display:flex;justify-content:space-between;gap:8px;">
+                    <strong style="font-size:13px;">${ref.title}</strong>
+                    <span class="mono" style="font-size:11px;color:var(--cyan);">${ref.host}</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${ref.desc}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ========================================================================
+     VIEW 2: LEARNING PATH / ROOMS CATALOG
+     ======================================================================== */
+  function renderRoomsCatalog() {
+    const Store = window.AgentBox.Store;
+    const DATA = window.AgentBox.DATA;
+    const filters = ['All', 'Easy', 'Medium', 'Hard', 'Insane'];
+    const filtered = difficultyFilter === 'All'
+      ? DATA.rooms
+      : DATA.rooms.filter(r => r.difficulty === difficultyFilter);
+
+    return `
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">STRUCTURED CAMPAIGN // 6 INTERACTIVE ROOMS</div>
+          <h1>2027 Playbook Learning Path</h1>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${filters.map(f => `
+            <button type="button" class="btn btn-sm ${difficultyFilter === f ? 'btn-primary' : ''}" data-filter-diff="${f}">${f}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="rooms-grid">
+        ${filtered.map(r => {
+          const p = Store.getRoomProgress(r);
+          return `
+            <article class="room-card ${p.complete ? 'completed' : ''}" data-open-room="${r.id}">
+              <div>
+                <div class="room-card-top">
+                  <div class="room-icon-box">${r.icon}</div>
+                  <div class="room-meta-row">
+                    <span class="tag ${diffTagClass(r.difficulty)}">${r.difficulty}</span>
+                    <span class="tag tag-muted">${r.estimatedMin}m</span>
+                    ${p.complete ? '<span class="tag tag-green">✓ CLEARED</span>' : ''}
+                  </div>
+                </div>
+                <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${r.code} · ${r.pillar} · Due ${r.due}</div>
+                <div class="room-title">${r.title}</div>
+                <p class="room-desc">${r.subtitle}</p>
+              </div>
+
+              <div class="room-progress-wrap">
+                <div class="room-progress-meta">
+                  <span>${r.labTitle}</span>
+                  <span>${p.solved}/${p.total} (${p.pct}%)</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${p.pct}%"></div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  /* ========================================================================
+     VIEW 3: ROOM WORKSPACE (TRYHACKME SPLIT PANE)
+     ======================================================================== */
+  function renderRoomWorkspace() {
+    const Store = window.AgentBox.Store;
+    const DATA = window.AgentBox.DATA;
+    const st = Store.getState();
+    const room = DATA.rooms.find(r => r.id === activeRoomId) || DATA.rooms[0];
+    const prog = Store.getRoomProgress(room);
+    const roomIdx = DATA.rooms.findIndex(r => r.id === room.id);
+    const prevRoom = DATA.rooms[roomIdx - 1];
+    const nextRoom = DATA.rooms[roomIdx + 1];
+
+    return `
+      <div class="room-topbar">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" data-nav="rooms">← All Rooms</button>
+          <div class="room-icon-box">${room.icon}</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="mono" style="font-size:11.5px;color:var(--htb-green);font-weight:800;">${room.code}</span>
+              <span class="tag ${diffTagClass(room.difficulty)}">${room.difficulty}</span>
+              <span class="tag tag-cyan">${room.drill}</span>
+              <span class="tag tag-muted">Due ${room.due}</span>
+            </div>
+            <h2 style="margin-top:3px;">${room.title}</h2>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="min-width:140px;">
+            <div class="room-progress-meta" style="margin-bottom:4px;">
+              <span>ROOM PROGRESS</span>
+              <span style="color:var(--htb-green);font-weight:700;">${prog.pct}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${prog.pct}%"></div>
+            </div>
+          </div>
+          ${prevRoom ? `<button type="button" class="btn btn-sm" data-open-room="${prevRoom.id}" title="${prevRoom.title}">‹ Prev</button>` : ''}
+          ${nextRoom ? `<button type="button" class="btn btn-cyan btn-sm" data-open-room="${nextRoom.id}" title="${nextRoom.title}">Next ›</button>` : ''}
+        </div>
+      </div>
+
+      <div class="room-workspace">
+        <!-- LEFT COLUMN: Tasks, Briefings, MCQs & Flag Submission -->
+        <div class="tasks-column">
+          ${room.tasks.map((task, idx) => {
+            const taskSolved = task.questions.every(q => st.solvedQuestions[q.id]);
+            const isCollapsed = !!collapsedTasks[task.id];
+            return `
+              <section class="task-accordion ${taskSolved ? 'solved' : ''}">
+                <button type="button" class="task-header" data-toggle-task="${task.id}">
+                  <span class="task-header-left">
+                    <span class="task-status-dot">${taskSolved ? '✓' : idx + 1}</span>
+                    <span>${task.title}</span>
+                  </span>
+                  <span class="tag ${taskSolved ? 'tag-green' : 'tag-muted'}">${taskSolved ? 'COMPLETED' : `+${task.xp} XP`}</span>
+                </button>
+                <div class="task-body ${isCollapsed ? 'collapsed' : ''}">
+                  <div class="intel-prose">${task.intel}</div>
+
+                  <div class="question-list">
+                    ${task.questions.map(q => {
+                      const solved = !!st.solvedQuestions[q.id];
+                      const hintShown = !!st.revealedHints[q.id];
+                      return `
+                        <div class="question-box ${solved ? 'correct' : ''}" data-qbox="${q.id}">
+                          <div class="question-prompt">
+                            <span>${q.prompt}</span>
+                            <span class="tag ${solved ? 'tag-green' : 'tag-muted'}" style="flex-shrink:0;">
+                              ${solved ? '✓ SOLVED' : `+${q.xp} XP`}
+                            </span>
+                          </div>
+
+                          ${q.type === 'mcq' ? `
+                            <div class="mcq-options">
+                              ${q.options.map((opt, optIdx) => `
+                                <button
+                                  type="button"
+                                  class="mcq-btn ${solved && optIdx === q.answerIndex ? 'selected-correct' : ''}"
+                                  data-mcq-qid="${q.id}"
+                                  data-mcq-idx="${optIdx}"
+                                  ${solved ? 'disabled' : ''}
+                                >
+                                  <span class="mono" style="opacity:0.6;margin-right:6px;">[${String.fromCharCode(65 + optIdx)}]</span>
+                                  ${opt}
+                                </button>
+                              `).join('')}
+                            </div>
+                          ` : `
+                            <form class="flag-form" data-flag-qid="${q.id}">
+                              <input
+                                type="text"
+                                class="text-input"
+                                placeholder="${q.placeholder || 'FLAG{...}'}"
+                                value="${solved ? q.answer : ''}"
+                                ${solved ? 'disabled' : ''}
+                                spellcheck="false"
+                              />
+                              <button type="submit" class="btn btn-primary btn-sm" ${solved ? 'disabled' : ''}>
+                                ${solved ? 'Captured' : 'Submit'}
+                              </button>
+                            </form>
+                          `}
+
+                          <div class="question-footer">
+                            <button type="button" class="hint-btn" data-hint-qid="${q.id}">
+                              ${hintShown ? '💡 Hint unlocked' : '💡 Show Hint (-10 XP)'}
+                            </button>
+                            ${solved ? '<span class="mono" style="color:var(--htb-green);font-size:11px;">VERIFIED</span>' : ''}
+                          </div>
+                          ${hintShown ? `<div class="hint-box">💡 ${q.hint}</div>` : ''}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </section>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- RIGHT COLUMN: Live Interactive Lab Simulator -->
+        <div class="lab-column">
+          <div class="lab-shell">
+            <div class="lab-chrome">
+              <div class="lab-chrome-title">
+                <span class="terminal-dot"></span>
+                <span>${room.labTitle}</span>
+              </div>
+              <span class="tag tag-cyan">INTERACTIVE SANDBOX</span>
+            </div>
+            <div class="lab-body" id="active-lab-body">
+              ${window.AgentBox.Labs.render(room.labId)}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ========================================================================
+     VIEW 4: 2027 OPS TRACKER & SUNDAY 10-MINUTE REVIEW
+     ======================================================================== */
+  function renderOpsTracker() {
+    const Store = window.AgentBox.Store;
+    const DATA = window.AgentBox.DATA;
+    const st = Store.getState();
+    const today = new Date();
+
+    return `
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">REAL-WORLD EXECUTION // DEC 21, 2026 → JUN 30, 2027</div>
+          <h1>2027 Playbook Ops Tracker</h1>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="copy-cos-btn">📋 Copy Chief of Staff Update</button>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Milestone Progress Tracker</h2>
+              <span class="tag tag-cyan">SYNCED TO PLAYBOOK DATES</span>
+            </div>
+            <div class="table-scroll" style="max-height:none;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Milestone</th>
+                    <th>Due</th>
+                    <th>Status</th>
+                    <th>Lab</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${DATA.milestones.map(m => {
+                    const status = st.milestones[m.id] || 'Not started';
+                    return `
+                      <tr>
+                        <td style="font-weight:600;">${m.title}</td>
+                        <td class="mono" style="white-space:nowrap;color:var(--text-secondary);">${m.due}</td>
+                        <td>
+                          <select class="select-input" style="padding:5px 8px;min-width:125px;" data-milestone-id="${m.id}">
+                            <option value="Not started" ${status === 'Not started' ? 'selected' : ''}>Not started</option>
+                            <option value="In progress" ${status === 'In progress' ? 'selected' : ''}>In progress</option>
+                            <option value="Done" ${status === 'Done' ? 'selected' : ''}>Done</option>
+                          </select>
+                        </td>
+                        <td>
+                          <button type="button" class="btn btn-sm" data-open-room="${m.roomId}">Train →</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>7-Day Dead Rule Watchdog</h2>
+              <span class="tag tag-amber">NO PROGRESS 7D → DEAD OR RESTART</span>
+            </div>
+            <form id="add-exp-form" style="display:flex;gap:8px;margin-bottom:14px;">
+              <input type="text" id="new-exp-input" class="text-input" placeholder="Track active experiment (e.g., n8n Gmail Approval Gate)..." />
+              <button type="submit" class="btn btn-cyan btn-sm">Add</button>
+            </form>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${st.experiments.map(exp => {
+                const days = Math.max(0, Math.floor((today - new Date(exp.lastProgress)) / 86400000));
+                const stale = days >= 7 && exp.status !== 'Dead';
+                return `
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:6px;background:var(--bg-input);border:1px solid ${stale ? 'var(--crimson)' : 'var(--border-subtle)'};">
+                    <div>
+                      <div style="font-weight:700;font-size:13.5px;">${exp.name}</div>
+                      <div class="mono" style="font-size:11px;color:${stale ? 'var(--crimson)' : 'var(--text-muted)'};">
+                        Last progress: ${exp.lastProgress} (${days}d ago) · Status: ${exp.status}
+                        ${stale ? ' — ⚠️ EXCEEDED 7-DAY RULE!' : ''}
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <button type="button" class="mini-btn" data-exp-touch="${exp.id}" data-exp-status="Active">Log Progress</button>
+                      <button type="button" class="mini-btn danger" data-exp-touch="${exp.id}" data-exp-status="Dead">Mark Dead</button>
+                      <button type="button" class="mini-btn danger" data-exp-del="${exp.id}">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Sunday 10-Minute Review</h2>
+            <span class="tag tag-green">+40 XP / LOG</span>
+          </div>
+          <form id="sunday-review-form" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
+            <div>
+              <label class="mono" style="font-size:11px;color:var(--text-secondary);">WHAT WAS BUILT / TESTED THIS WEEK?</label>
+              <input type="text" name="built" class="text-input" placeholder="e.g., Hardened Drill 1 inbox scan with BLOCKED stop" required />
+            </div>
+            <div>
+              <label class="mono" style="font-size:11px;color:var(--text-secondary);">WHAT BROKE?</label>
+              <input type="text" name="broke" class="text-input" placeholder="e.g., Personal Gmail OAuth expired silently" required />
+            </div>
+            <div>
+              <label class="mono" style="font-size:11px;color:var(--text-secondary);">COST &amp; RETRIES TELEMETRY</label>
+              <input type="text" name="costRetries" class="text-input" placeholder="e.g., $0.08/run, 0.4 avg retries" required />
+            </div>
+            <div>
+              <label class="mono" style="font-size:11px;color:var(--text-secondary);">NEXT WEEK’S TARGET</label>
+              <input type="text" name="nextTarget" class="text-input" placeholder="e.g., Extract Drill 1.5 SKILL.md and commit to Git" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Log Sunday Review</button>
+          </form>
+
+          <h3 style="margin-bottom:10px;">Review Logbook (${st.weeklyReviews.length})</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;">
+            ${st.weeklyReviews.length ? st.weeklyReviews.map(r => `
+              <div style="padding:10px 12px;border-radius:6px;background:var(--bg-input);border:1px solid var(--border-subtle);font-size:12.5px;">
+                <div class="mono" style="color:var(--htb-green);font-size:11px;margin-bottom:4px;">${r.date}</div>
+                <div><strong>Built:</strong> ${r.built}</div>
+                <div><strong>Broke:</strong> ${r.broke}</div>
+                <div><strong>Cost/Retries:</strong> ${r.costRetries}</div>
+                <div><strong>Next:</strong> ${r.nextTarget}</div>
+              </div>
+            `).join('') : '<p class="muted" style="font-size:13px;">No weekly reviews logged yet. Finish your first hands-on session and log it here.</p>'}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ========================================================================
+     VIEW 5: BADGES, RANKS & SAVE CODEX
+     ======================================================================== */
+  function renderCodex() {
+    const Store = window.AgentBox.Store;
+    const DATA = window.AgentBox.DATA;
+    const st = Store.getState();
+    const rankInfo = Store.getRankInfo();
+
+    return `
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">OPERATOR CREDENTIALS // RANKS, ACHIEVEMENTS &amp; DATA</div>
+          <h1>Badges &amp; 1% Rank Ladder</h1>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="export-save-btn">⬇ Export Save JSON</button>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            ⬆ Import Save JSON
+            <input type="file" id="import-save-input" accept="application/json" style="display:none;" />
+          </label>
+          <button type="button" class="btn btn-danger btn-sm" id="reset-save-btn">Reset Progress</button>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:20px;">
+        <div class="panel-header">
+          <h2>Operator Rank Progression</h2>
+          <span class="tag tag-green">${st.xp} XP TOTAL</span>
+        </div>
+        <div class="node-pipeline">
+          ${DATA.ranks.map(r => {
+            const reached = st.xp >= r.minXp;
+            const current = r.name === rankInfo.current.name;
+            return `
+              <div class="graph-node ${current ? 'node-active' : (reached ? 'node-ok' : '')}">
+                <div style="font-size:22px;margin-bottom:4px;">${r.badge}</div>
+                <div class="node-label">${r.name}</div>
+                <div class="node-sub">${r.minXp} XP</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Achievement Badges (${Object.keys(st.unlockedBadges).length}/${DATA.badges.length})</h2>
+          <span class="tag tag-amber">PRO TIP: CHECK THE ATTACKBOX CLI FOR A HIDDEN BADGE</span>
+        </div>
+        <div class="badges-grid">
+          ${DATA.badges.map(b => {
+            const unlocked = !!st.unlockedBadges[b.id];
+            return `
+              <div class="badge-card ${unlocked ? 'unlocked' : ''}">
+                <div class="badge-icon">${b.icon}</div>
+                <div style="font-weight:800;font-size:15px;">${b.name}</div>
+                <div class="mono" style="font-size:11px;color:${unlocked ? 'var(--htb-green)' : 'var(--text-muted)'};margin:4px 0;">
+                  ${unlocked ? `UNLOCKED · +${b.xp} XP` : `LOCKED · +${b.xp} XP`}
+                </div>
+                <div style="font-size:12.5px;color:var(--text-secondary);">${b.desc}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  /* ========================================================================
+     RENDER DISPATCH & EVENT BINDING
+     ======================================================================== */
+  function render() {
+    const main = document.getElementById('main-content');
+    if (!main) return;
+
+    if (currentView === 'dashboard') main.innerHTML = renderDashboard();
+    else if (currentView === 'rooms') main.innerHTML = renderRoomsCatalog();
+    else if (currentView === 'room') main.innerHTML = renderRoomWorkspace();
+    else if (currentView === 'tracker') main.innerHTML = renderOpsTracker();
+    else if (currentView === 'codex') main.innerHTML = renderCodex();
+
+    refreshHud();
+    bindViewEvents(main);
+  }
+
+  function bindViewEvents(root) {
+    const Store = window.AgentBox.Store;
+    const DATA = window.AgentBox.DATA;
+    const Sound = window.AgentBox.Sound;
+
+    // Navigation & open room buttons
+    root.querySelectorAll('[data-open-room]').forEach(el => {
+      el.addEventListener('click', () => {
+        Sound.play('click');
+        openRoom(el.dataset.openRoom);
+      });
+    });
+
+    root.querySelectorAll('[data-nav]').forEach(el => {
+      el.addEventListener('click', () => {
+        Sound.play('click');
+        navigate(el.dataset.nav);
+      });
+    });
+
+    root.querySelector('#dash-open-attackbox')?.addEventListener('click', () => {
+      window.AgentBox.AttackBox.toggle(true);
+    });
+
+    // Dashboard 1% target checkboxes
+    root.querySelectorAll('[data-target-check]').forEach(el => {
+      el.addEventListener('change', e => {
+        Store.setTargetCheck(e.target.dataset.targetCheck, e.target.checked);
+        Sound.play('click');
+        render();
+      });
+    });
+
+    // Rooms difficulty filter
+    root.querySelectorAll('[data-filter-diff]').forEach(el => {
+      el.addEventListener('click', () => {
+        difficultyFilter = el.dataset.filterDiff;
+        Sound.play('click');
+        render();
+      });
+    });
+
+    // Room Workspace Events
+    if (currentView === 'room') {
+      const room = DATA.rooms.find(r => r.id === activeRoomId) || DATA.rooms[0];
+
+      // Task accordions
+      root.querySelectorAll('[data-toggle-task]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tid = btn.dataset.toggleTask;
+          collapsedTasks[tid] = !collapsedTasks[tid];
+          Sound.play('click');
+          render();
+        });
+      });
+
+      // MCQ submissions
+      root.querySelectorAll('[data-mcq-qid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qid = btn.dataset.mcqQid;
+          const idx = parseInt(btn.dataset.mcqIdx, 10);
+          const q = findQuestion(room, qid);
+          if (!q) return;
+          if (idx === q.answerIndex) {
+            Store.markQuestionSolved(q, room);
+            render();
+          } else {
+            btn.classList.add('selected-wrong');
+            Sound.play('error');
+            toast('Incorrect Answer', 'Check the task intel or reveal a hint and try again.', 'err');
+          }
+        });
+      });
+
+      // Flag submissions
+      root.querySelectorAll('[data-flag-qid]').forEach(form => {
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          const qid = form.dataset.flagQid;
+          const q = findQuestion(room, qid);
+          const inp = form.querySelector('input');
+          if (!q || !inp) return;
+          const val = inp.value.trim();
+          if (val.toUpperCase() === q.answer.toUpperCase()) {
+            Store.markQuestionSolved(q, room);
+            render();
+          } else {
+            Sound.play('error');
+            toast('Invalid Flag', 'That flag does not match. Complete the interactive lab on the right to mint the flag.', 'err');
+          }
+        });
+      });
+
+      // Hints
+      root.querySelectorAll('[data-hint-qid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          Store.revealHint(btn.dataset.hintQid);
+          Sound.play('click');
+          render();
+        });
+      });
+
+      // Bind Interactive Lab pane
+      const labBody = root.querySelector('#active-lab-body');
+      if (labBody) {
+        const rerenderLab = () => {
+          labBody.innerHTML = window.AgentBox.Labs.render(room.labId);
+          window.AgentBox.Labs.bindEvents(labBody, room.id, rerenderLab);
+        };
+        window.AgentBox.Labs.bindEvents(labBody, room.id, rerenderLab);
+      }
+    }
+
+    // Ops Tracker Events
+    if (currentView === 'tracker') {
+      root.querySelectorAll('[data-milestone-id]').forEach(sel => {
+        sel.addEventListener('change', e => {
+          Store.setMilestoneStatus(e.target.dataset.milestoneId, e.target.value);
+          Sound.play('click');
+          toast('Milestone Updated', `Status saved as "${e.target.value}".`);
+        });
+      });
+
+      root.querySelector('#add-exp-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = root.querySelector('#new-exp-input');
+        if (inp && inp.value.trim()) {
+          Store.addExperiment(inp.value);
+          Sound.play('click');
+          render();
+        }
+      });
+
+      root.querySelectorAll('[data-exp-touch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          Store.touchExperiment(btn.dataset.expTouch, btn.dataset.expStatus);
+          Sound.play('click');
+          render();
+        });
+      });
+
+      root.querySelectorAll('[data-exp-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          Store.deleteExperiment(btn.dataset.expDel);
+          render();
+        });
+      });
+
+      root.querySelector('#sunday-review-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        Store.addWeeklyReview({
+          built: fd.get('built'),
+          broke: fd.get('broke'),
+          costRetries: fd.get('costRetries'),
+          nextTarget: fd.get('nextTarget')
+        });
+        render();
+      });
+
+      root.querySelector('#copy-cos-btn')?.addEventListener('click', () => {
+        const md = Store.generateChiefOfStaffMarkdown();
+        navigator.clipboard && navigator.clipboard.writeText(md).catch(() => {});
+        toast('Chief of Staff Update Copied', 'Markdown progress report copied to clipboard (also available via `export-cos` in AttackBox).');
+      });
+    }
+
+    // Codex Save / Import / Reset Events
+    if (currentView === 'codex') {
+      root.querySelector('#export-save-btn')?.addEventListener('click', () => {
+        const blob = new Blob([Store.exportJson()], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'agentbox-2027-save.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('Save Exported', 'Downloaded agentbox-2027-save.json');
+      });
+
+      root.querySelector('#import-save-input')?.addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            Store.importJson(String(reader.result));
+            toast('Save Imported', 'Operator progress restored successfully.');
+            render();
+          } catch (_) {
+            toast('Import Failed', 'Invalid JSON save file.', 'err');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      root.querySelector('#reset-save-btn')?.addEventListener('click', () => {
+        if (confirm('Reset all XP, badges, flags, and tracker logs?')) {
+          Store.resetAll();
+          toast('Progress Reset', 'Returned to 99% Tourist baseline.', 'warn');
+          render();
+        }
+      });
+    }
+  }
+
+  function findQuestion(room, qid) {
+    for (const t of room.tasks) {
+      for (const q of t.questions) {
+        if (q.id === qid) return q;
+      }
+    }
+    return null;
+  }
+
+  function navigate(view) {
+    currentView = view;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openRoom(roomId) {
+    activeRoomId = roomId;
+    currentView = 'room';
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function init() {
+    document.getElementById('brand-home')?.addEventListener('click', () => navigate('dashboard'));
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.AgentBox.Sound.play('click');
+        navigate(btn.dataset.view);
+      });
+    });
+
+    document.getElementById('toggle-sound')?.addEventListener('click', () => {
+      const on = window.AgentBox.Store.toggleSound();
+      refreshHud();
+      toast('Audio FX', on ? 'Tactical sound effects enabled.' : 'Tactical sound effects muted.');
+    });
+
+    window.AgentBox.AttackBox.init();
+    render();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+
+  return { navigate, openRoom, refreshHud, toast, render };
+})();
