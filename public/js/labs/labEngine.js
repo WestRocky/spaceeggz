@@ -27,7 +27,7 @@ window.AgentBox.Labs = (function () {
       logs: [
         '[WARN] Current Grok Bot Weekday Inbox Scan is UNHARDENED.',
         '[INCIDENT] Last run silently skipped Personal Gmail when OAuth token expired.',
-        '[INFO] Configure harness controls below, then launch the 4-case Red Team Suite.'
+        '[INFO] Configure harness controls above, then launch the 4-case Red Team Suite.'
       ]
     },
     'skill-extractor': {
@@ -210,7 +210,7 @@ window.AgentBox.Labs = (function () {
     const st = labState['inbox-shield'];
     const c = st.cfg;
     const toggles = [
-      { key: 'ioSchema', title: '1. Define Explicit Input & Output Schemas', desc: 'Require both Work + Personal Gmail inputs and structured JSON scam/open-loop output.' },
+      { key: 'ioSchema', title: '1. Define Explicit Input & Output Schemas', desc: 'Require both Work + Personal Gmail inputs and structured JSON scan/open-loop output.' },
       { key: 'blockedStop', title: '2. Add BLOCKED Stop for Missing/Unreadable Accounts', desc: 'If either Gmail connector is disconnected, empty, or returns an auth error, HALT and report BLOCKED. Never silently skip.' },
       { key: 'secondPassVerifier', title: '3. Add Fail-Closed Second-Pass Verifier', desc: 'Second model pass audits findings against spec + source emails; errors or malformed responses resolve to BLOCKED.' },
       { key: 'dataNotCommands', title: '4. Enforce "Data Is Not Commands" + Read-Only Boundary', desc: 'Wrap email bodies as untrusted data, strip tool-trigger authority, and isolate planted dummy secrets.' },

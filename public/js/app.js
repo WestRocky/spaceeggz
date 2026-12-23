@@ -9,6 +9,73 @@ window.AgentBox.App = (function () {
   let activeRoomId = 'room-01';
   let difficultyFilter = 'All';
   const collapsedTasks = {};
+  let applyingHash = false;
+
+  const HASH_VIEWS = {
+    'command-hq': 'dashboard',
+    'start-here': 'start',
+    'learning-path': 'rooms',
+    'ops-tracker': 'tracker',
+    badges: 'codex',
+    capstone: 'capstone'
+  };
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatDueTag(due) {
+    const raw = String(due || '').trim();
+    if (!raw) return 'DUE TBD';
+    if (/^jun 30 target$/i.test(raw)) return 'DUE JUN 30, 2027';
+    const months = {
+      jan: 'JAN', feb: 'FEB', mar: 'MAR', apr: 'APR', may: 'MAY', jun: 'JUN',
+      jul: 'JUL', aug: 'AUG', sep: 'SEP', oct: 'OCT', nov: 'NOV', dec: 'DEC'
+    };
+    const formatted = raw.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/gi, (token) => {
+      return months[token.slice(0, 3).toLowerCase()] || token.toUpperCase();
+    });
+    return `DUE ${formatted.toUpperCase()}`;
+  }
+
+  function parseHash(hash) {
+    const path = String(hash || '').replace(/^#\/?/, '').replace(/\/+$/, '');
+    if (!path) return { view: 'dashboard', roomId: null };
+    const roomMatch = path.match(/^room\/0([0-5])$/);
+    if (roomMatch) return { view: 'room', roomId: `room-0${roomMatch[1]}` };
+    if (HASH_VIEWS[path]) return { view: HASH_VIEWS[path], roomId: null };
+    return { view: 'dashboard', roomId: null };
+  }
+
+  function hashForState() {
+    if (currentView === 'room') {
+      const num = String(activeRoomId || 'room-00').replace('room-', '');
+      return `#/room/${num}`;
+    }
+    if (currentView === 'start' || currentView === 'faq') return '#/start-here';
+    if (currentView === 'rooms') return '#/learning-path';
+    if (currentView === 'tracker') return '#/ops-tracker';
+    if (currentView === 'codex') return '#/badges';
+    if (currentView === 'capstone') return '#/capstone';
+    return '#/command-hq';
+  }
+
+  function writeHash() {
+    if (applyingHash) return;
+    const next = hashForState();
+    if (window.location.hash !== next) window.location.hash = next;
+  }
+
+  function closeMobileNav() {
+    const nav = document.getElementById('primary-nav');
+    const toggle = document.getElementById('nav-toggle');
+    nav?.classList.remove('is-open');
+    toggle?.setAttribute('aria-expanded', 'false');
+  }
 
   function toast(title, body, variant = '') {
     const host = document.getElementById('toast-container');
@@ -98,7 +165,7 @@ window.AgentBox.App = (function () {
           <div class="stat-card">
             <div class="stat-label">Rooms Cleared</div>
             <div class="stat-value">${overall.completedRooms} / ${overall.totalRooms}</div>
-            <div class="stat-sub">6 interactive hands-on labs</div>
+            <div class="stat-sub">labs completed</div>
           </div>
           <div class="stat-card">
             <div class="stat-label">Badges Earned</div>
@@ -127,7 +194,7 @@ window.AgentBox.App = (function () {
                 <div class="eyebrow">PRIORITY MISSION // START TODAY</div>
                 <h3>Drill 1: Harden the Weekday Inbox Scam &amp; Open-Loop Scan</h3>
               </div>
-              <span class="tag tag-amber">DUE DEC 27</span>
+              <span class="tag tag-amber">DUE DEC 27, 2026</span>
             </div>
             <p class="muted" style="margin:0 0 14px;font-size:13.5px;">
               Grok Bot handles untrusted external emails and already suffered a <strong>silent-skip failure</strong> when personal Gmail disconnected.
@@ -222,10 +289,10 @@ window.AgentBox.App = (function () {
             </div>
             <div style="display:flex;flex-direction:column;gap:8px;">
               ${DATA.references.map(ref => `
-                <div style="padding:10px 12px;border-radius:6px;background:var(--bg-input);border:1px solid var(--border-subtle);">
+                <div class="intel-source" style="padding:10px 12px;border-radius:6px;background:var(--bg-input);border:1px solid var(--border-subtle);">
                   <div style="display:flex;justify-content:space-between;gap:8px;">
                     <strong style="font-size:13px;">${ref.title}</strong>
-                    <span class="mono" style="font-size:11px;color:var(--cyan);">${ref.host}</span>
+                    <a class="mono intel-source-link" href="${escapeHtml(ref.href)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:var(--cyan);">${escapeHtml(ref.host)}</a>
                   </div>
                   <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${ref.desc}</div>
                 </div>
@@ -275,7 +342,7 @@ window.AgentBox.App = (function () {
                     ${p.complete ? '<span class="tag tag-green">✓ CLEARED</span>' : ''}
                   </div>
                 </div>
-                <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${r.code} · ${r.pillar} · Due ${r.due}</div>
+                <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${r.code} · ${r.pillar} · ${formatDueTag(r.due)}</div>
                 <div class="room-title">${r.title}</div>
                 <p class="room-desc">${r.subtitle}</p>
               </div>
@@ -319,7 +386,7 @@ window.AgentBox.App = (function () {
               <span class="mono" style="font-size:11.5px;color:var(--neon-cyan);font-weight:800;">${room.code}</span>
               <span class="tag ${diffTagClass(room.difficulty)}">${room.difficulty}</span>
               <span class="tag tag-cyan">${room.drill}</span>
-              <span class="tag tag-muted">Due ${room.due}</span>
+              <span class="tag tag-muted">${formatDueTag(room.due)}</span>
             </div>
             <h2 style="margin-top:3px;">${room.title}</h2>
           </div>
@@ -465,13 +532,13 @@ window.AgentBox.App = (function () {
           <div class="panel">
             <div class="panel-header">
               <h2>Milestone Progress Tracker</h2>
-              <span class="tag tag-cyan">SYNCED TO PLAYBOOK DATES</span>
+              <span class="tag tag-cyan tracker-sync-pill">SYNCED TO PLAYBOOK DATES</span>
             </div>
-            <div class="table-scroll" style="max-height:none;">
-              <table class="data-table">
+            <div class="table-scroll tracker-table-scroll" style="max-height:none;">
+              <table class="data-table tracker-table">
                 <thead>
                   <tr>
-                    <th>Milestone</th>
+                    <th class="tracker-milestone">Milestone</th>
                     <th>Due</th>
                     <th>Status</th>
                     <th>Lab</th>
@@ -482,7 +549,7 @@ window.AgentBox.App = (function () {
                     const status = st.milestones[m.id] || 'Not started';
                     return `
                       <tr>
-                        <td style="font-weight:600;">${m.title}</td>
+                        <td class="tracker-milestone" style="font-weight:600;">${m.title}</td>
                         <td class="mono" style="white-space:nowrap;color:var(--text-secondary);">${m.due}</td>
                         <td>
                           <select class="select-input" style="padding:5px 8px;min-width:125px;" data-milestone-id="${m.id}">
@@ -608,7 +675,7 @@ window.AgentBox.App = (function () {
           <h2>Operator Rank Progression</h2>
           <span class="tag tag-green">${st.xp} XP TOTAL</span>
         </div>
-        <div class="node-pipeline">
+        <div class="rank-grid">
           ${DATA.ranks.map(r => {
             const reached = st.xp >= r.minXp;
             const current = r.name === rankInfo.current.name;
@@ -708,7 +775,13 @@ window.AgentBox.App = (function () {
             <p>Create a free account so your progress can follow you. <strong>Sign in with GitHub</strong> is the easiest path if you want a public Proof of Work portfolio. Email and password also work if you only want to save progress in the cloud.</p>
             <p class="muted">Guests can still try the labs. Guest progress stays in this browser until you sign in.</p>
             <div class="hero-actions">
-              <button type="button" class="btn btn-primary" data-open-signin>Sign in</button>
+              ${(() => {
+                const user = window.AgentBox.Auth && window.AgentBox.Auth.getUser && window.AgentBox.Auth.getUser();
+                if (user) {
+                  return `<p class="start-signed-in">Signed in as ${escapeHtml(user.displayName)} ✓</p>`;
+                }
+                return `<button type="button" class="btn btn-primary" data-open-signin>Sign in</button>`;
+              })()}
             </div>
           </div>
         </li>
@@ -1061,6 +1134,8 @@ window.AgentBox.App = (function () {
 
   function navigate(view) {
     currentView = view;
+    closeMobileNav();
+    writeHash();
     render();
     if (view !== 'faq') window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1068,8 +1143,25 @@ window.AgentBox.App = (function () {
   function openRoom(roomId) {
     activeRoomId = roomId;
     currentView = 'room';
+    closeMobileNav();
+    writeHash();
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function applyHash() {
+    const parsed = parseHash(window.location.hash);
+    applyingHash = true;
+    if (parsed.view === 'room' && parsed.roomId) {
+      activeRoomId = parsed.roomId;
+      currentView = 'room';
+    } else {
+      currentView = parsed.view;
+    }
+    closeMobileNav();
+    render();
+    applyingHash = false;
+    if (parsed.view !== 'faq') window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function getStudyContext() {
@@ -1094,6 +1186,14 @@ window.AgentBox.App = (function () {
 
   function init() {
     document.getElementById('brand-home')?.addEventListener('click', () => navigate('dashboard'));
+    document.getElementById('nav-toggle')?.addEventListener('click', () => {
+      const nav = document.getElementById('primary-nav');
+      const toggle = document.getElementById('nav-toggle');
+      const open = !(nav && nav.classList.contains('is-open'));
+      nav?.classList.toggle('is-open', open);
+      toggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      window.AgentBox.Sound.play('click');
+    });
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         window.AgentBox.Sound.play('click');
@@ -1107,11 +1207,18 @@ window.AgentBox.App = (function () {
       toast('Audio FX', on ? 'Tactical sound effects enabled.' : 'Tactical sound effects muted.');
     });
 
+    window.addEventListener('hashchange', applyHash);
     window.AgentBox.AttackBox.init();
-    render();
+
+    if (!window.location.hash) {
+      history.replaceState(null, '', '#/command-hq');
+      render();
+    } else {
+      applyHash();
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { navigate, openRoom, refreshHud, toast, render, getStudyContext };
+  return { navigate, openRoom, refreshHud, toast, render, getStudyContext, parseHash, hashForState, formatDueTag };
 })();

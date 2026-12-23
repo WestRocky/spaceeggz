@@ -19,15 +19,25 @@
     <!-- Top Tactical HUD -->
     <header class="topbar">
       <div class="topbar-left">
-        <button id="brand-home" class="brand" type="button" title="Return to Command Center">
-          <span class="brand-hex">⬡</span>
-          <span class="brand-text">
-            <span class="brand-name">AGENT<span class="accent">BOX</span></span>
-            <span class="brand-sub">2027 PLAYBOOK // 1% OPS</span>
-          </span>
-        </button>
+        <div class="header-top">
+          <button id="brand-home" class="brand" type="button" title="Return to Command Center">
+            <span class="brand-hex">⬡</span>
+            <span class="brand-text">
+              <span class="brand-name">AGENT<span class="accent">BOX</span></span>
+              <span class="brand-sub">2027 PLAYBOOK // 1% OPS</span>
+            </span>
+          </button>
+          <button
+            id="nav-toggle"
+            class="nav-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="primary-nav"
+            aria-label="Toggle navigation menu"
+          >☰</button>
+        </div>
 
-        <nav class="main-nav" aria-label="Primary Navigation">
+        <nav id="primary-nav" class="main-nav" aria-label="Primary Navigation">
           <button class="nav-btn nav-btn-start" data-view="start" type="button">
             <span class="nav-icon">▶</span> Start Here
           </button>
@@ -120,9 +130,9 @@
     <!-- Toast Notifications Container -->
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-    <button id="study-bot-toggle" class="study-bot-fab" type="button" aria-controls="study-bot-drawer" aria-expanded="false">
-      <span class="study-bot-fab-dot"></span>
-      Study Bot
+    <button id="study-bot-toggle" class="study-bot-fab" type="button" aria-controls="study-bot-drawer" aria-expanded="false" aria-label="Open Study Bot">
+      <span class="study-bot-fab-dot" aria-hidden="true"></span>
+      <span class="study-bot-label">Study Bot</span>
     </button>
 
     <aside id="study-bot-drawer" class="study-bot-drawer" hidden aria-label="SpaceEggz Study Bot">
@@ -132,7 +142,7 @@
           <h2>Study Bot</h2>
           <p id="study-bot-context" class="study-bot-context">General Study Help</p>
         </div>
-        <button id="study-bot-close" class="mini-btn" type="button" aria-label="Close Study Bot">✕</button>
+        <button id="study-bot-close" class="mini-btn study-bot-close" type="button" aria-label="Close Study Bot">✕</button>
       </div>
       <div id="study-bot-starters" class="study-bot-starters">
         <button type="button" class="study-bot-starter" data-study-starter="Explain this room simply">Explain this room simply</button>

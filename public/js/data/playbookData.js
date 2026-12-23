@@ -39,9 +39,9 @@ window.AgentBox.DATA = {
   ],
 
   references: [
-    { title: 'AI 10X acceleration in 2027, by Elad Gil', host: 'x.com', desc: 'Exponential capability vs. linear adoption; 99% vs. 1% vs. 0.0001%.' },
-    { title: 'Guardrails and approvals in n8n Agents', host: 'docs.n8n.io', desc: 'Why Preview approvals fail-open and require external workflow gates.' },
-    { title: 'LangGraph checkpointers', host: 'docs.langchain.com', desc: 'Stateful graphs, deterministic routing, pause/resume, and human approval.' }
+    { title: 'AI 10X acceleration in 2027, by Elad Gil', host: 'x.com', href: 'https://x.com/eladgil/status/2133665154470683001', desc: 'Exponential capability vs. linear adoption; 99% vs. 1% vs. 0.0001%.' },
+    { title: 'Guardrails and approvals in n8n Agents', host: 'docs.n8n.io', href: 'https://docs.n8n.io/build/build-and-manage-agents/guardrails-and-approvals', desc: 'Why Preview approvals fail-open and require external workflow gates.' },
+    { title: 'LangGraph checkpointers', host: 'docs.langchain.com', href: 'https://docs.langchain.com/oss/javascript/langgraph/checkpointers', desc: 'Stateful graphs, deterministic routing, pause/resume, and human approval.' }
   ],
 
   rooms: [
@@ -55,7 +55,7 @@ window.AgentBox.DATA = {
       subtitle: 'Why 2027 matters, Elad Gil’s gaps, June 30 target & the 7-Day Dead Rule',
       pillar: 'Foundation',
       drill: 'Orientation',
-      due: 'Jun 30 Target',
+      due: 'Jun 30, 2027',
       difficulty: 'Easy',
       estimatedMin: 10,
       icon: '🎯',
@@ -213,7 +213,7 @@ window.AgentBox.DATA = {
           title: 'Task 2: Drill 1 — Harden the Weekday Inbox Scan',
           xp: 160,
           intel: `
-            <p><strong>Real-world incident:</strong> Operator’s Weekday inbox scam &amp; open-loop scan in Grok Bot is read-only, handles untrusted external emails, and already suffered a <strong>silent-skip failure</strong> when personal Gmail was disconnected.</p>
+            <p><strong>Real-world incident:</strong> Operator’s Weekday inbox &amp; open-loop scan in Grok Bot is read-only, handles untrusted external emails, and already suffered a <strong>silent-skip failure</strong> when personal Gmail was disconnected.</p>
             <div class="callout callout-warn">
               <strong>Drill 1 Done Criteria:</strong>
               <ul>
@@ -222,7 +222,7 @@ window.AgentBox.DATA = {
                 <li>No unapproved action runs.</li>
               </ul>
             </div>
-            <p>Use <strong>LAB 01</strong> on the right to configure the Grok Bot harness defenses and run the 4-case automated Red Team suite to capture the flag.</p>
+            <p>Use <strong>LAB 01</strong> to configure the Grok Bot harness defenses and run the 4-case automated Red Team suite to capture the flag.</p>
           `,
           questions: [
             {
