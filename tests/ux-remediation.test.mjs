@@ -35,7 +35,7 @@ function loadAppHelpers() {
   return sandbox.window.AgentBox.App;
 }
 
-test('hash routing maps every tab and room 00-05', () => {
+test('hash routing maps every tab and room 00-06', () => {
   const App = loadAppHelpers();
   const expectRoute = (hash, view, roomId) => {
     const parsed = App.parseHash(hash);
@@ -49,7 +49,7 @@ test('hash routing maps every tab and room 00-05', () => {
   expectRoute('#/ops-tracker', 'tracker', null);
   expectRoute('#/badges', 'codex', null);
   expectRoute('#/capstone', 'capstone', null);
-  for (const num of ['00', '01', '02', '03', '04', '05']) {
+  for (const num of ['00', '01', '02', '03', '04', '05', '06']) {
     expectRoute(`#/room/${num}`, 'room', `room-${num}`);
   }
 

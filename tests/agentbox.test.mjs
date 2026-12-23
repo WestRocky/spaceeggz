@@ -44,13 +44,13 @@ test('AgentBox sources no longer contain personal identifiers', () => {
   }
 });
 
-test('playbook data still exposes 6 rooms and original flags', () => {
+test('playbook data still exposes 7 rooms and original flags', () => {
   const sandbox = { window: {} };
   sandbox.window.AgentBox = {};
   vm.createContext(sandbox);
   vm.runInContext(readFileSync('public/js/data/playbookData.js', 'utf8'), sandbox);
   const data = sandbox.window.AgentBox.DATA;
-  assert.equal(data.rooms.length, 6);
+  assert.equal(data.rooms.length, 7);
   const flags = Array.from(data.rooms.flatMap((room) =>
     room.tasks.flatMap((task) => task.questions.filter((q) => q.type === 'flag').map((q) => q.answer))
   ));
@@ -60,7 +60,8 @@ test('playbook data still exposes 6 rooms and original flags', () => {
     'FLAG{SKILL_MD_PORTABLE_ZERO_SECRETS}',
     'FLAG{N8N_EXTERNAL_GATE_FAILS_CLOSED}',
     'FLAG{TRIAD_SWARM_VERIFIED_ON_BUDGET}',
-    'FLAG{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}'
+    'FLAG{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}',
+    'FLAG{C1_EVAL_G4T3_L0CK3D_2027}'
   ]);
 });
 
@@ -72,7 +73,8 @@ test('lab engine still mints the same flags and uses scrubbed n8n identifiers', 
     'FLAG{SKILL_MD_PORTABLE_ZERO_SECRETS}',
     'FLAG{N8N_EXTERNAL_GATE_FAILS_CLOSED}',
     'FLAG{TRIAD_SWARM_VERIFIED_ON_BUDGET}',
-    'FLAG{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}'
+    'FLAG{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}',
+    'FLAG{C1_EVAL_G4T3_L0CK3D_2027}'
   ]) {
     assert.match(engine, new RegExp(flag.replace(/[{}]/g, '\\$&')));
   }

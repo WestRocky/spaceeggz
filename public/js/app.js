@@ -45,7 +45,7 @@ window.AgentBox.App = (function () {
   function parseHash(hash) {
     const path = String(hash || '').replace(/^#\/?/, '').replace(/\/+$/, '');
     if (!path) return { view: 'dashboard', roomId: null };
-    const roomMatch = path.match(/^room\/0([0-5])$/);
+    const roomMatch = path.match(/^room\/0([0-6])$/);
     if (roomMatch) return { view: 'room', roomId: `room-0${roomMatch[1]}` };
     if (HASH_VIEWS[path]) return { view: HASH_VIEWS[path], roomId: null };
     return { view: 'dashboard', roomId: null };
@@ -146,7 +146,7 @@ window.AgentBox.App = (function () {
             <button type="button" class="btn btn-primary" data-open-room="${nextRoom.id}">
               ▶ ${overall.solvedQ === 0 ? 'Start Today: Drill 1 (Inbox Shield)' : `Continue: ${nextRoom.code}`}
             </button>
-            <button type="button" class="btn btn-cyan" data-nav="rooms">Browse All 6 Rooms</button>
+            <button type="button" class="btn btn-cyan" data-nav="rooms">Browse All ${DATA.rooms.length} Rooms</button>
             <button type="button" class="btn" id="dash-open-attackbox">⌘ Launch AttackBox CLI</button>
           </div>
         </div>
@@ -318,7 +318,7 @@ window.AgentBox.App = (function () {
     return `
       <div class="page-header">
         <div>
-          <div class="eyebrow">STRUCTURED CAMPAIGN // 6 INTERACTIVE ROOMS</div>
+          <div class="eyebrow">STRUCTURED CAMPAIGN // ${DATA.rooms.length} INTERACTIVE ROOMS</div>
           <h1>2027 Playbook Learning Path</h1>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -504,6 +504,43 @@ window.AgentBox.App = (function () {
       </div>
 
       ${window.AgentBox.renderRoomVideosSection ? window.AgentBox.renderRoomVideosSection(room.id) : ''}
+      ${renderCareerCard(room)}
+    `;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderCareerCard(room) {
+    const card = room && room.careerCard;
+    if (!card) return '';
+    const points = Array.isArray(card.interviewTalkingPoints) ? card.interviewTalkingPoints : [];
+    return `
+      <details class="career-card">
+        <summary class="career-card-summary">${escapeHtml(card.heading || 'Career Translation // Proof of Work')}</summary>
+        <div class="career-card-body">
+          <div class="career-card-block">
+            <div class="career-card-label">Resume bullet</div>
+            <p class="career-card-bullet" data-career-bullet>${escapeHtml(card.resumeBullet || '')}</p>
+            <button type="button" class="btn btn-sm btn-cyan" data-copy-career-bullet>Copy Bullet</button>
+          </div>
+          <div class="career-card-block">
+            <div class="career-card-label">Interview question</div>
+            <p>${escapeHtml(card.interviewQuestion || '')}</p>
+          </div>
+          <div class="career-card-block">
+            <div class="career-card-label">Talking points</div>
+            <ul>
+              ${points.map((point) => `<li>${escapeHtml(point)}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      </details>
     `;
   }
 
@@ -1028,6 +1065,39 @@ window.AgentBox.App = (function () {
         };
         window.AgentBox.Labs.bindEvents(labBody, room.id, rerenderLab);
       }
+
+      const yamlText = () => (DATA.agentEvalsYml || root.querySelector('#agent-evals-yml')?.textContent || '');
+
+      root.querySelectorAll('[data-copy-yaml]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const text = yamlText();
+          navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {});
+          Sound.play('click');
+          toast('Workflow Copied', '.github/workflows/agent-evals.yml copied to clipboard.');
+        });
+      });
+
+      root.querySelectorAll('[data-download-yaml]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const blob = new Blob([yamlText()], { type: 'text/yaml;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'agent-evals.yml';
+          a.click();
+          URL.revokeObjectURL(url);
+          Sound.play('click');
+          toast('Workflow Downloaded', 'Saved agent-evals.yml for your Proof of Work repo.');
+        });
+      });
+
+      root.querySelector('[data-copy-career-bullet]')?.addEventListener('click', () => {
+        const bullet = room.careerCard && room.careerCard.resumeBullet;
+        if (!bullet) return;
+        navigator.clipboard && navigator.clipboard.writeText(bullet).catch(() => {});
+        Sound.play('click');
+        toast('Resume Bullet Copied', 'Career translation bullet copied to clipboard.');
+      });
     }
 
     // Ops Tracker Events

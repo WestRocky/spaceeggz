@@ -59,7 +59,7 @@ window.AgentBox.AttackBox = (function () {
         println('Available commands:', 'log-info');
         println('  help            Show this command list');
         println('  whoami          Display operator rank, XP, and 1% mission status');
-        println('  status          Show completion progress across all 6 rooms');
+        println(`  status          Show completion progress across all ${DATA.rooms.length} rooms`);
         println('  rooms           List all rooms and jump with `open room-01`');
         println('  open <room-id>  Navigate directly to a room (e.g., open room-01)');
         println('  ls [-a]         List files in ~/2027-playbook');

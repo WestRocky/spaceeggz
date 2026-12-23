@@ -730,12 +730,14 @@ h3 { font-size: 16px; font-weight: 700; }
   grid-template-columns: 1.05fr 1.15fr;
   gap: 20px;
   align-items: start;
+  min-width: 0;
 }
 
 .tasks-column {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
 .task-accordion {
@@ -774,6 +776,7 @@ h3 { font-size: 16px; font-weight: 700; }
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .task-status-dot {
@@ -1084,6 +1087,7 @@ h3 { font-size: 16px; font-weight: 700; }
 .lab-column {
   position: sticky;
   top: 74px;
+  min-width: 0;
 }
 
 .lab-shell {
@@ -2508,5 +2512,120 @@ body.study-bot-open .toast-container {
 
   .badges-grid .badge-card:last-child {
     grid-column: auto;
+  }
+}
+
+/* ROOM career translation + portfolio YAML asset */
+.career-card {
+  margin-top: 20px;
+  margin-bottom: 28px;
+  background: var(--bg-panel);
+  border: 1px solid rgba(0, 240, 212, 0.28);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  overflow: hidden;
+}
+
+.career-card-summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 16px 18px;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.career-card-summary::-webkit-details-marker {
+  display: none;
+}
+
+.career-card-summary::after {
+  content: '+';
+  float: right;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+}
+
+.career-card[open] .career-card-summary::after {
+  content: '–';
+}
+
+.career-card-body {
+  padding: 0 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.career-card-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 6px;
+}
+
+.career-card-bullet,
+.career-card-body p,
+.career-card-body li {
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.career-card-body ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.portfolio-asset {
+  margin: 12px 0 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.portfolio-asset-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.portfolio-asset-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.portfolio-yaml {
+  max-height: 240px;
+  max-width: 100%;
+  min-width: 0;
+  white-space: pre;
+  overflow: auto;
+}
+
+@media (max-width: 780px) {
+  .career-card {
+    margin-bottom: 96px;
+  }
+  .career-card [data-copy-career-bullet] {
+    width: 100%;
+  }
+  .lab-column {
+    padding-bottom: 96px;
+  }
+  .lab-actions {
+    padding-right: 118px;
+    padding-bottom: 16px;
+  }
+  .lab-actions .btn {
+    width: 100%;
+  }
+  .lab-body {
+    padding-bottom: 88px;
   }
 }

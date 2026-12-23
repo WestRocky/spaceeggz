@@ -50,18 +50,21 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-test('room videos map room00–room05 onto the six playbook room views', () => {
+test('room videos map room00–room05 onto the original playbook room views', () => {
   const AgentBox = loadAgentBox();
   const rooms = Array.from(AgentBox.DATA.rooms);
-  assert.equal(rooms.length, 6);
-  assert.deepEqual(rooms.map((room) => room.id), ROOM_IDS);
+  assert.equal(rooms.length, 7);
+  assert.deepEqual(rooms.slice(0, 6).map((room) => room.id), ROOM_IDS);
+  assert.equal(rooms[6].id, 'room-06');
   assert.deepEqual(Array.from(Object.keys(AgentBox.ROOM_VIDEOS)), ROOM_KEYS);
 
-  rooms.forEach((room, index) => {
+  rooms.slice(0, 6).forEach((room, index) => {
     const key = AgentBox.roomVideoKey(room.id);
     assert.equal(key, ROOM_KEYS[index], `${room.id} should map to ${ROOM_KEYS[index]}`);
     assert.equal(AgentBox.ROOM_VIDEOS[key].label.startsWith(`Room 0${index}`), true);
   });
+  assert.equal(AgentBox.roomVideoKey('room-06'), '');
+  assert.equal(AgentBox.renderRoomVideosSection('room-06'), '');
 });
 
 test('all 11 room videos keep exact metadata and HTTPS YouTube URLs', () => {
