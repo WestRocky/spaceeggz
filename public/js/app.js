@@ -366,6 +366,80 @@ window.AgentBox.App = (function () {
   /* ========================================================================
      VIEW 3: ROOM WORKSPACE (AGENTBOX SPLIT PANE)
      ======================================================================== */
+  function renderQuestionBox(q, st) {
+    const solved = !!st.solvedQuestions[q.id];
+    const hintShown = !!st.revealedHints[q.id];
+    return `
+      <div class="question-box ${solved ? 'correct' : ''}" data-qbox="${q.id}">
+        <div class="question-prompt">
+          <span>${q.prompt}</span>
+          <span class="tag ${solved ? 'tag-green' : 'tag-muted'}" style="flex-shrink:0;">
+            ${solved ? '✓ SOLVED' : `+${q.xp} XP`}
+          </span>
+        </div>
+
+        ${q.type === 'mcq' ? `
+          <div class="mcq-options">
+            ${q.options.map((opt, optIdx) => `
+              <button
+                type="button"
+                class="mcq-btn ${solved && optIdx === q.answerIndex ? 'selected-correct' : ''}"
+                data-mcq-qid="${q.id}"
+                data-mcq-idx="${optIdx}"
+                ${solved ? 'disabled' : ''}
+              >
+                <span class="mono" style="opacity:0.6;margin-right:6px;">[${String.fromCharCode(65 + optIdx)}]</span>
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        ` : `
+          <form class="flag-form" data-flag-qid="${q.id}">
+            <input
+              type="text"
+              class="text-input"
+              placeholder="${q.placeholder || 'FLAG{...}'}"
+              value="${solved ? q.answer : ''}"
+              ${solved ? 'disabled' : ''}
+              spellcheck="false"
+            />
+            <button type="submit" class="btn btn-primary btn-sm" ${solved ? 'disabled' : ''}>
+              ${solved ? 'Captured' : 'Submit'}
+            </button>
+          </form>
+        `}
+
+        <div class="question-footer">
+          <button type="button" class="hint-btn" data-hint-qid="${q.id}">
+            ${hintShown ? '💡 Hint unlocked' : '💡 Show Hint (-10 XP)'}
+          </button>
+          ${solved ? '<span class="mono" style="color:var(--neon-cyan);font-size:11px;">VERIFIED</span>' : ''}
+        </div>
+        ${hintShown ? `<div class="hint-box">💡 ${q.hint}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function renderFlagDock(room, st) {
+    const flagQuestions = room.tasks.flatMap((task) => task.questions.filter((q) => q.type === 'flag'));
+    if (!flagQuestions.length) return '';
+    return `
+      <section class="flag-dock" aria-label="Flag submission">
+        <div class="flag-dock-header">
+          <div>
+            <div class="flag-dock-kicker">LAB CHECK</div>
+            <h3 class="flag-dock-title">Flag Submission</h3>
+          </div>
+          <span class="tag tag-cyan">SUBMIT FLAG</span>
+        </div>
+        <p class="flag-dock-copy">Copy the flag minted by the interactive sandbox, then submit it here to capture XP.</p>
+        <div class="question-list flag-dock-list">
+          ${flagQuestions.map((q) => renderQuestionBox(q, st)).join('')}
+        </div>
+      </section>
+    `;
+  }
+
   function renderRoomWorkspace() {
     const Store = window.AgentBox.Store;
     const DATA = window.AgentBox.DATA;
@@ -408,11 +482,12 @@ window.AgentBox.App = (function () {
       </div>
 
       <div class="room-workspace">
-        <!-- LEFT COLUMN: Tasks, Briefings, MCQs & Flag Submission -->
+        <!-- LEFT COLUMN: Tasks, Briefings & MCQs -->
         <div class="tasks-column">
           ${room.tasks.map((task, idx) => {
             const taskSolved = task.questions.every(q => st.solvedQuestions[q.id]);
             const isCollapsed = !!collapsedTasks[task.id];
+            const taskQuestions = task.questions.filter((q) => q.type !== 'flag');
             return `
               <section class="task-accordion ${taskSolved ? 'solved' : ''}">
                 <button type="button" class="task-header" data-toggle-task="${task.id}">
@@ -424,69 +499,18 @@ window.AgentBox.App = (function () {
                 </button>
                 <div class="task-body ${isCollapsed ? 'collapsed' : ''}">
                   <div class="intel-prose">${task.intel}</div>
-
-                  <div class="question-list">
-                    ${task.questions.map(q => {
-                      const solved = !!st.solvedQuestions[q.id];
-                      const hintShown = !!st.revealedHints[q.id];
-                      return `
-                        <div class="question-box ${solved ? 'correct' : ''}" data-qbox="${q.id}">
-                          <div class="question-prompt">
-                            <span>${q.prompt}</span>
-                            <span class="tag ${solved ? 'tag-green' : 'tag-muted'}" style="flex-shrink:0;">
-                              ${solved ? '✓ SOLVED' : `+${q.xp} XP`}
-                            </span>
-                          </div>
-
-                          ${q.type === 'mcq' ? `
-                            <div class="mcq-options">
-                              ${q.options.map((opt, optIdx) => `
-                                <button
-                                  type="button"
-                                  class="mcq-btn ${solved && optIdx === q.answerIndex ? 'selected-correct' : ''}"
-                                  data-mcq-qid="${q.id}"
-                                  data-mcq-idx="${optIdx}"
-                                  ${solved ? 'disabled' : ''}
-                                >
-                                  <span class="mono" style="opacity:0.6;margin-right:6px;">[${String.fromCharCode(65 + optIdx)}]</span>
-                                  ${opt}
-                                </button>
-                              `).join('')}
-                            </div>
-                          ` : `
-                            <form class="flag-form" data-flag-qid="${q.id}">
-                              <input
-                                type="text"
-                                class="text-input"
-                                placeholder="${q.placeholder || 'FLAG{...}'}"
-                                value="${solved ? q.answer : ''}"
-                                ${solved ? 'disabled' : ''}
-                                spellcheck="false"
-                              />
-                              <button type="submit" class="btn btn-primary btn-sm" ${solved ? 'disabled' : ''}>
-                                ${solved ? 'Captured' : 'Submit'}
-                              </button>
-                            </form>
-                          `}
-
-                          <div class="question-footer">
-                            <button type="button" class="hint-btn" data-hint-qid="${q.id}">
-                              ${hintShown ? '💡 Hint unlocked' : '💡 Show Hint (-10 XP)'}
-                            </button>
-                            ${solved ? '<span class="mono" style="color:var(--neon-cyan);font-size:11px;">VERIFIED</span>' : ''}
-                          </div>
-                          ${hintShown ? `<div class="hint-box">💡 ${q.hint}</div>` : ''}
-                        </div>
-                      `;
-                    }).join('')}
-                  </div>
+                  ${taskQuestions.length ? `
+                    <div class="question-list">
+                      ${taskQuestions.map((q) => renderQuestionBox(q, st)).join('')}
+                    </div>
+                  ` : ''}
                 </div>
               </section>
             `;
           }).join('')}
         </div>
 
-        <!-- RIGHT COLUMN: Live Interactive Lab Simulator -->
+        <!-- RIGHT COLUMN: Live Interactive Lab Simulator + Flag Submission -->
         <div class="lab-column">
           <div class="lab-shell">
             <div class="lab-chrome">
@@ -500,6 +524,7 @@ window.AgentBox.App = (function () {
               ${window.AgentBox.Labs.render(room.labId)}
             </div>
           </div>
+          ${renderFlagDock(room, st)}
         </div>
       </div>
 
@@ -758,7 +783,7 @@ window.AgentBox.App = (function () {
     const faqs = [
       {
         q: 'Do I need coding or cybersecurity experience to start?',
-        a: 'No. Start with Room 00. Each room explains the idea in plain language, then gives you a task, an optional hint, and a lab pane on the right. You can learn as you go.'
+        a: 'No. Start with Room 00. Each room explains the idea in plain language, then gives you a task, an optional hint, and an interactive lab. You can learn as you go.'
       },
       {
         q: 'Is SpaceEggz AgentBox free?',
@@ -829,10 +854,10 @@ window.AgentBox.App = (function () {
             <h2>Open your first room</h2>
             <p>Rooms are short labs. Open <strong>Room 00</strong> first. Inside a room you will see:</p>
             <ul class="start-plain-list">
-              <li><strong>Tasks</strong> on the left explain the idea, then ask a question or request a flag.</li>
+              <li><strong>Tasks</strong> explain the idea, then ask a multiple-choice question.</li>
               <li><strong>Hints</strong> are optional. Use one if you are stuck. A hint costs a few XP.</li>
-              <li><strong>The lab workspace</strong> on the right is a safe practice pane. Change the controls, run the check, and read the result.</li>
-              <li><strong>Flag checks</strong> confirm you finished the lab. Paste the flag or pick the matching answer. A correct check marks the task verified.</li>
+              <li><strong>The lab workspace</strong> is a safe practice pane. Change the controls, run the check, and read the result.</li>
+              <li><strong>Flag checks</strong> sit directly under the lab. Paste the minted flag and submit it. A correct check marks the task verified.</li>
             </ul>
             <div class="hero-actions">
               <button type="button" class="btn btn-primary" data-open-room="room-00">Open Room 00</button>
@@ -1042,7 +1067,7 @@ window.AgentBox.App = (function () {
             render();
           } else {
             Sound.play('error');
-            toast('Invalid Flag', 'That flag does not match. Complete the interactive lab on the right to mint the flag.', 'err');
+            toast('Invalid Flag', 'That flag does not match. Complete the interactive lab to mint the flag.', 'err');
           }
         });
       });

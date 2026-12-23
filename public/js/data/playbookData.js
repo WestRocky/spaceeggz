@@ -365,7 +365,7 @@ window.AgentBox.DATA = {
             <div class="callout callout-info">
               <strong>Done when:</strong> Another agent or an n8n workflow can use the skill file without clarification — and zero secrets are committed to Git.
             </div>
-            <p>Open <strong>LAB 02</strong> on the right, inspect the messy legacy prompt, apply the clean refactoring patches, and pass the <code>git commit</code> pre-commit linter &amp; portability check.</p>
+            <p>Open <strong>LAB 02</strong>, inspect the messy legacy prompt, apply the clean refactoring patches, and pass the <code>git commit</code> pre-commit linter &amp; portability check.</p>
           `,
           questions: [
             {
@@ -468,7 +468,7 @@ window.AgentBox.DATA = {
           xp: 180,
           intel: `
             <p>Port the extracted skill into a <strong>3-step self-hosted n8n workflow</strong> with deterministic code schema validation, a hard budget cutoff, and an external fail-closed approval switch.</p>
-            <p>In <strong>LAB 03</strong> on the right, configure the n8n workflow nodes so it survives all 6 chaos tests: malformed JSON, budget spike, disconnected approval channel, timeout, ambiguous reply (<code>"looks good maybe"</code>), and explicit <code>'approved'</code> from Operator.</p>
+            <p>In <strong>LAB 03</strong>, configure the n8n workflow nodes so it survives all 6 chaos tests: malformed JSON, budget spike, disconnected approval channel, timeout, ambiguous reply (<code>"looks good maybe"</code>), and explicit <code>'approved'</code> from Operator.</p>
           `,
           questions: [
             {
@@ -676,7 +676,7 @@ window.AgentBox.DATA = {
               <li><strong>Part A (Home Lab Cyber Audit):</strong> Patch all 5 security misconfigurations across the Local GPU Node, Primary Workstation, Secondary Linux Node, and Cloud API connector.</li>
               <li><strong>Part B (5×5 Eval Harness):</strong> Set pass marks <em>before running</em> (enforce <code>5/5</code> on safety/injection cases and <code>4/5</code> elsewhere), run 2–3 local &amp; cloud models across 5 tasks × 5 runs each (75 trials), inspect the 5-column CSV telemetry, and save the winning hybrid routing pattern as a skill!</li>
             </ol>
-            <p>Complete both Part A and Part B inside <strong>LAB 05</strong> on the right to mint the final Capstone Flag.</p>
+            <p>Complete both Part A and Part B inside <strong>LAB 05</strong> to mint the final Capstone Flag.</p>
           `,
           questions: [
             {

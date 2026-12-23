@@ -779,6 +779,11 @@ h3 { font-size: 16px; font-weight: 700; }
   min-width: 0;
 }
 
+.task-header .tag {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .task-status-dot {
   width: 22px;
   height: 22px;
@@ -996,9 +1001,24 @@ h3 { font-size: 16px; font-weight: 700; }
   gap: 10px;
 }
 
+.question-prompt .tag {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .flag-form {
   display: flex;
   gap: 8px;
+  min-width: 0;
+}
+
+.flag-form .text-input {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.flag-form .btn {
+  flex: 0 0 auto;
 }
 
 .text-input, .select-input, .textarea-input {
@@ -1094,6 +1114,65 @@ h3 { font-size: 16px; font-weight: 700; }
   position: sticky;
   top: 74px;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.flag-dock {
+  background: linear-gradient(180deg, rgba(16, 24, 39, 0.98), rgba(11, 17, 32, 0.98));
+  border: 1px solid rgba(0, 240, 212, 0.32);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-panel), 0 0 18px rgba(0, 240, 212, 0.08);
+  min-width: 0;
+}
+
+.flag-dock-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.flag-dock-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--neon-cyan);
+}
+
+.flag-dock-title {
+  margin: 4px 0 0;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.flag-dock-copy {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.flag-dock .question-list,
+.flag-dock-list {
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+.flag-dock .question-box {
+  background: var(--bg-input);
+}
+
+.flag-dock .flag-form .btn {
+  min-height: 40px;
+  min-width: 88px;
+}
+
+.flag-dock .text-input {
+  min-height: 40px;
 }
 
 .lab-shell {
@@ -2518,6 +2597,35 @@ body.study-bot-open .toast-container {
 
   .badges-grid .badge-card:last-child {
     grid-column: auto;
+  }
+
+  .flag-dock {
+    padding: 14px;
+  }
+
+  .flag-dock-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .flag-form {
+    flex-direction: column;
+  }
+
+  .flag-form .btn,
+  .flag-dock .flag-form .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .flag-dock .text-input,
+  .flag-form .text-input {
+    min-height: 44px;
+  }
+
+  .question-prompt {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 
