@@ -96,6 +96,7 @@ test('AgentBox is the root site and keeps SpaceEggz favicons', () => {
   assert.match(html, /src="\/js\/githubPow\.js"/);
   assert.match(html, /src="\/js\/studyBot\.js"/);
   assert.match(html, /src="\/js\/capstone\.js"/);
+  assert.match(html, /src="\/js\/data\/roomVideos\.js"/);
   assert.match(html, /src="\/js\/data\/capstoneData\.js"/);
   assert.match(html, /Study Bot/);
   assert.match(html, /Sign in with GitHub/);

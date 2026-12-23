@@ -435,6 +435,8 @@ window.AgentBox.App = (function () {
           </div>
         </div>
       </div>
+
+      ${window.AgentBox.renderRoomVideosSection ? window.AgentBox.renderRoomVideosSection(room.id) : ''}
     `;
   }
 
