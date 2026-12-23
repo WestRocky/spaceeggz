@@ -5,7 +5,8 @@ const cryptoLib = await import('../functions/_lib/crypto.js');
 
 test('PBKDF2 hashes verify and reject wrong passwords', async () => {
   const record = await cryptoLib.createPasswordRecord('correct horse battery');
-  assert.equal(record.passwordIterations, 210000);
+  assert.equal(record.passwordIterations, 100000);
+  assert.ok(record.passwordIterations <= cryptoLib.WORKERS_PBKDF2_MAX_ITERATIONS);
   assert.equal(record.passwordSalt.length, 32);
   assert.equal(record.passwordHash.length, 64);
 
@@ -30,6 +31,13 @@ test('password salts are unique per hash', async () => {
   const b = await cryptoLib.createPasswordRecord('same-password');
   assert.notEqual(a.passwordSalt, b.passwordSalt);
   assert.notEqual(a.passwordHash, b.passwordHash);
+});
+
+test('PBKDF2 rejects iteration counts above the Workers 100000 cap', async () => {
+  await assert.rejects(
+    () => cryptoLib.hashPassword('correct horse battery', '00'.repeat(16), 100001),
+    /100000/
+  );
 });
 
 test('session tokens hash stably with SHA-256', async () => {

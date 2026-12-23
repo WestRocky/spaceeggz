@@ -76,7 +76,7 @@ Pages Functions in `functions/` are uploaded with that deploy. Confirm the `DB` 
 | `GET` | `/api/progress` | Load cloud-saved AgentBox state |
 | `PUT` | `/api/progress` | Save AgentBox state JSON |
 
-Passwords are hashed with Web Crypto PBKDF2-SHA-256, a per-user random salt, and 210,000 iterations. Sessions use `HttpOnly`, `SameSite=Lax` cookies (`Secure` on HTTPS) backed by hashed tokens in D1.
+Passwords are hashed with Web Crypto PBKDF2-SHA-256, a per-user random salt, and 100,000 iterations. Hosted Cloudflare Workers reject PBKDF2 above 100,000 iterations, even though `wrangler pages dev` does not enforce that cap. Sessions use `HttpOnly`, `SameSite=Lax` cookies (`Secure` on HTTPS) backed by hashed tokens in D1.
 
 ## Tests
 

@@ -1,6 +1,10 @@
 const encoder = new TextEncoder();
 
-export const PBKDF2_ITERATIONS = 210000;
+// Hosted Cloudflare Workers/Pages reject PBKDF2 above 100,000 iterations with
+// NotSupportedError. wrangler pages dev does not enforce that cap, so keep this
+// at the production ceiling.
+export const WORKERS_PBKDF2_MAX_ITERATIONS = 100000;
+export const PBKDF2_ITERATIONS = 100000;
 export const PBKDF2_HASH = 'SHA-256';
 export const PBKDF2_BITS = 256;
 export const SALT_BYTES = 16;
@@ -34,6 +38,9 @@ export async function sha256Hex(value) {
 }
 
 export async function hashPassword(password, saltHex, iterations = PBKDF2_ITERATIONS) {
+  if (!Number.isInteger(iterations) || iterations < 1 || iterations > WORKERS_PBKDF2_MAX_ITERATIONS) {
+    throw new Error(`PBKDF2 iterations must be between 1 and ${WORKERS_PBKDF2_MAX_ITERATIONS}`);
+  }
   const salt = hexToBytes(saltHex);
   const key = await crypto.subtle.importKey(
     'raw',
