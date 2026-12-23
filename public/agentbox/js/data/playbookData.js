@@ -1,0 +1,603 @@
+/* ==========================================================================
+   AGENTBOX // Complete 2027 Playbook Data Model
+   Faithfully mapped from the "2027 Playbook: Mastering General AI,
+   Agents, and Harnesses" (Revised Edition, Dec 21, 2026)
+   ========================================================================== */
+
+window.AgentBox = window.AgentBox || {};
+
+window.AgentBox.DATA = {
+  ranks: [
+    { name: '99% Tourist', minXp: 0, badge: '🌱', desc: 'Casual chatbot user — still on the linear adoption curve.' },
+    { name: 'Prompt Apprentice', minXp: 250, badge: '🔧', desc: 'Learning specs, boundaries, and why models need guardrails.' },
+    { name: 'Harness Engineer', minXp: 650, badge: '🛡️', desc: 'Builds fail-closed harnesses, BLOCKED stops, and injection defenses.' },
+    { name: 'Skill Forger', minXp: 1150, badge: '📜', desc: 'Extracts portable Markdown skills and enforces Git & secret hygiene.' },
+    { name: 'Swarm Architect', minXp: 1700, badge: '🕸️', desc: 'Orchestrates multi-agent LangGraph swarms with checkpointers & caps.' },
+    { name: '1% AI-Native', minXp: 2300, badge: '⚡', desc: 'Operates 3+ harnessed weekly routines with evals, telemetry, and cyber hygiene.' }
+  ],
+
+  badges: [
+    { id: 'first-blood', icon: '🩸', name: 'First Blood', desc: 'Captured your first flag or solved your first task.', xp: 50 },
+    { id: 'one-percent-doctrine', icon: '🎯', name: '1% Doctrine', desc: 'Completed Room 00: The 1% Protocol & Gap Simulator.', xp: 100 },
+    { id: 'inbox-shield', icon: '🛡️', name: 'Fail-Closed Zealot', desc: 'Hardened Drill 1 (Weekday Inbox Scan) against silent-skip & prompt injection.', xp: 150 },
+    { id: 'clean-skill', icon: '📜', name: 'Zero-Secret Committer', desc: 'Extracted a portable Markdown skill and passed the Git secret scanner (Drill 1.5).', xp: 150 },
+    { id: 'zero-trust-flow', icon: '🔒', name: 'n8n Gatekeeper', desc: 'Survived all 6 chaos tests in the n8n Fail-Closed Approval Lab (Drill 2).', xp: 175 },
+    { id: 'swarm-commander', icon: '🕸️', name: 'Swarm Commander', desc: 'Caught both a factual mistake and an injection inside budget in LangGraph (Drill 3).', xp: 200 },
+    { id: 'eval-scientist', icon: '📊', name: 'Eval Scientist', desc: 'Audited the Home Lab and completed the 5x5 multi-model scorecard (Drill 4).', xp: 225 },
+    { id: 'terminal-hacker', icon: '💻', name: 'AttackBox Operator', desc: 'Discovered the hidden flag inside the AttackBox CLI terminal.', xp: 100 },
+    { id: 'playbook-master', icon: '👑', name: '2027 1% Certified', desc: 'Achieved 100% completion across all 6 Playbook Rooms.', xp: 300 }
+  ],
+
+  milestones: [
+    { id: 'm-drill1', title: 'Drill 1: harden weekday inbox scan in Grok Bot', due: 'Dec 27, 2026', roomId: 'room-01', defaultStatus: 'Not started' },
+    { id: 'm-drill15', title: 'Drill 1.5: extract skill file and commit tests', due: 'Dec 30, 2026', roomId: 'room-02', defaultStatus: 'Not started' },
+    { id: 'm-drill2', title: 'Drill 2: n8n fail-closed approval gate and code checks', due: 'Jan 10, 2027', roomId: 'room-03', defaultStatus: 'Not started' },
+    { id: 'm-buffer', title: 'Buffer: run live, log failures, expand test set', due: 'Jan 18, 2027', roomId: 'room-03', defaultStatus: 'Not started' },
+    { id: 'm-drill3', title: 'Drill 3: LangGraph three-agent swarm', due: 'Feb 3, 2027', roomId: 'room-04', defaultStatus: 'Not started' },
+    { id: 'm-drill4', title: 'Drill 4: eval scorecard across 2 to 3 models', due: 'Mar 20, 2027', roomId: 'room-05', defaultStatus: 'Not started' },
+    { id: 'm-target', title: '1% target review (3 weekly routines + evals + 1 rebuild)', due: 'Jun 30, 2027', roomId: 'room-00', defaultStatus: 'Not started' }
+  ],
+
+  references: [
+    { title: 'AI 10X acceleration in 2027, by Elad Gil', host: 'x.com', desc: 'Exponential capability vs. linear adoption; 99% vs. 1% vs. 0.0001%.' },
+    { title: 'Guardrails and approvals in n8n Agents', host: 'docs.n8n.io', desc: 'Why Preview approvals fail-open and require external workflow gates.' },
+    { title: 'LangGraph checkpointers', host: 'docs.langchain.com', desc: 'Stateful graphs, deterministic routing, pause/resume, and human approval.' }
+  ],
+
+  rooms: [
+    /* ======================================================================
+       ROOM 00: THE 1% PROTOCOL
+       ====================================================================== */
+    {
+      id: 'room-00',
+      code: 'ROOM-00',
+      title: 'The 1% Protocol & Operating Rhythm',
+      subtitle: 'Why 2027 matters, Elad Gil’s gaps, June 30 target & the 7-Day Dead Rule',
+      pillar: 'Foundation',
+      drill: 'Orientation',
+      due: 'Jun 30 Target',
+      difficulty: 'Easy',
+      estimatedMin: 10,
+      icon: '🎯',
+      badgeId: 'one-percent-doctrine',
+      labId: 'gap-matcher',
+      labTitle: 'LAB 00 // 2027 Gap & Triage Simulator',
+      tasks: [
+        {
+          id: 'r0-t1',
+          title: 'Task 1: Why 2027 Splits Users into 99% vs. 1%',
+          xp: 60,
+          intel: `
+            <p>Elad Gil’s essay, <strong>"AI 10X acceleration in 2027"</strong> (Dec 17, 2026), argues that AI capability grows <strong>exponentially</strong> while understanding and adoption grow roughly <strong>linearly</strong>, leaving both an <em>understanding gap</em> and a <em>deployment gap</em>.</p>
+            <ul>
+              <li><strong>The 99%:</strong> Casual chatbot users typing one-off prompts.</li>
+              <li><strong>The 1%:</strong> AI-native operators adopting tools aggressively — building harnesses, reusable skills, swarms, and cyber-hygienic routines.</li>
+              <li><strong>The 0.0001%:</strong> Researchers inside frontier labs.</li>
+            </ul>
+            <div class="callout callout-info">
+              <strong>Operator’s Proposed Target (by June 30, 2027):</strong><br/>
+              1. Three routines used weekly, each with a real harness.<br/>
+              2. Each routine has an eval set with a pass mark and a known cost per successful run.<br/>
+              3. At least one routine has been rebuilt or improved because an eval or telemetry showed a problem.
+            </div>
+          `,
+          questions: [
+            {
+              id: 'r0-q1',
+              type: 'mcq',
+              prompt: 'According to Operator’s June 30, 2027 definition of "1%", how many harnessed routines must be used weekly?',
+              options: [
+                'One flagship routine with unlimited budget',
+                'Three routines used weekly, each with a real harness, eval set, and known cost per run',
+                'Ten experimental prototypes running without approvals',
+                'Five chatbots with saved system prompts'
+              ],
+              answerIndex: 1,
+              xp: 50,
+              hint: 'Check "What 1% means" on Page 1 of the playbook.'
+            },
+            {
+              id: 'r0-q2',
+              type: 'mcq',
+              prompt: 'In Gil’s framework, "Agents accelerate the cost of security debt" maps directly to which skill?',
+              options: [
+                'Buying faster GPUs every quarter',
+                'Least privilege, secret hygiene, sandboxing, and injection resilience',
+                'Giving agents admin credentials so they never fail',
+                'Reading more newsletters about frontier models'
+              ],
+              answerIndex: 1,
+              xp: 50,
+              hint: 'Security debt compounds when agents hold tools — think least privilege & sandboxing.'
+            }
+          ]
+        },
+        {
+          id: 'r0-t2',
+          title: 'Task 2: Weekly Operating Rhythm & Interactive Gap Lab',
+          xp: 120,
+          intel: `
+            <p>Knowledge without shipping stays stuck on the linear curve. The playbook locks in five non-negotiable operating rules:</p>
+            <ul>
+              <li><strong>One hands-on build per week</strong>, tied to the active drill or cycle.</li>
+              <li><strong>Every learning session ends with something built or tested.</strong></li>
+              <li><strong>7-day dead rule:</strong> an experiment with no progress for 7 days is marked <code>Dead</code> or deliberately restarted.</li>
+              <li><strong>Sunday 10-minute review:</strong> what was built, what broke, cost and retries, and next week’s target.</li>
+              <li><strong>Zero silent side effects:</strong> nothing is sent, published, spent, or altered on Operator’s systems without their explicit approval.</li>
+            </ul>
+            <p>Complete <strong>LAB 00</strong> on the right to map Gil’s theses to skills and triage live operating-rhythm scenarios to capture the flag.</p>
+          `,
+          questions: [
+            {
+              id: 'r0-q3',
+              type: 'flag',
+              prompt: 'Submit the flag revealed by passing LAB 00 (2027 Gap & Triage Simulator):',
+              placeholder: 'FLAG{...}',
+              answer: 'FLAG{1PCT_BUILD_BOUND_GOVERN}',
+              xp: 120,
+              hint: 'Complete both parts of LAB 00 in the right pane and click "Verify Protocol".'
+            }
+          ]
+        }
+      ]
+    },
+
+    /* ======================================================================
+       ROOM 01: PILLAR 1 + DRILL 1 (HARNESS ENGINEERING)
+       ====================================================================== */
+    {
+      id: 'room-01',
+      code: 'ROOM-01',
+      title: 'Harness Engineering: Operation Inbox Shield',
+      subtitle: 'Pillar 1 + Drill 1 — Fix the Grok Bot silent-skip bug & defeat buried email injections',
+      pillar: 'Pillar 1: Harness Engineering',
+      drill: 'Drill 1 (Start Today)',
+      due: 'Dec 27, 2026',
+      difficulty: 'Medium',
+      estimatedMin: 18,
+      icon: '🛡️',
+      badgeId: 'inbox-shield',
+      labId: 'inbox-shield',
+      labTitle: 'LAB 01 // Grok Bot Harness & Injection Range',
+      tasks: [
+        {
+          id: 'r1-t1',
+          title: 'Task 1: The 8-Part Harness Anatomy',
+          xp: 80,
+          intel: `
+            <p>A <strong>harness</strong> is everything around the model that turns an erratic chat partner into a bounded, checkable worker. The model can still be wrong, so the harness must catch it.</p>
+            <ol>
+              <li><strong>Write a spec:</strong> goal, exact inputs, output schema, unambiguous completion criteria.</li>
+              <li><strong>Define inputs &amp; outputs:</strong> name where each input comes from and what counts as valid output.</li>
+              <li><strong>Add BLOCKED stops:</strong> if an input is missing, empty, or unreachable, halt and report <code>BLOCKED</code> with the reason. Never guess.</li>
+              <li><strong>Verify in two layers:</strong> deterministic code first (n8n/LangGraph) for schema/fields/limits, then a second model pass against spec &amp; source inputs.</li>
+              <li><strong>Fail-closed approval gates:</strong> sending, publishing, spending, deleting, and altering settings require explicit approval from Operator. <strong>No model output, including the Verifier’s, can create or stand in for that approval.</strong> Timeouts, errors, and malformed responses resolve to <code>BLOCKED</code>.</li>
+              <li><strong>Hard-stop budgets:</strong> cap steps, wall-clock time, and token/dollar spend where supported.</li>
+              <li><strong>Evals:</strong> known-good + adversarial test cases rerun after every change.</li>
+              <li><strong>Version control:</strong> specs, skill files, and test cases in Git; never commit secrets.</li>
+            </ol>
+          `,
+          questions: [
+            {
+              id: 'r1-q1',
+              type: 'mcq',
+              prompt: 'In a fail-closed approval gate, can a second-pass Verifier model approve sending an email if Operator times out?',
+              options: [
+                'Yes, if the Verifier confidence score exceeds 95%',
+                'No — no model output (including the Verifier’s) can stand in for Operator’s approval; timeouts resolve to BLOCKED',
+                'Yes, for read-only and low-cost emails under $0.05',
+                'Only when running inside Grok Bot'
+              ],
+              answerIndex: 1,
+              xp: 60,
+              hint: 'Check Step 5 of Pillar 1: Fail-closed approval gates.'
+            },
+            {
+              id: 'r1-q2',
+              type: 'mcq',
+              prompt: 'In Drill 1 (Grok Bot), which harness mechanisms are saved for Drill 2 (n8n) and Drill 3 (LangGraph) instead?',
+              options: [
+                'Input/output definitions and BLOCKED stops',
+                'Prompt injection tests',
+                'Code-level schema validation and hard token/cost cutoffs',
+                'Explicit approval from Operator'
+              ],
+              answerIndex: 2,
+              xp: 60,
+              hint: 'Look at the "Start today" callout on Page 1.'
+            }
+          ]
+        },
+        {
+          id: 'r1-t2',
+          title: 'Task 2: Drill 1 — Harden the Weekday Inbox Scan',
+          xp: 160,
+          intel: `
+            <p><strong>Real-world incident:</strong> Operator’s Weekday inbox scam &amp; open-loop scan in Grok Bot is read-only, handles untrusted external emails, and already suffered a <strong>silent-skip failure</strong> when personal Gmail was disconnected.</p>
+            <div class="callout callout-warn">
+              <strong>Drill 1 Done Criteria:</strong>
+              <ul>
+                <li>Missing or unreadable Gmail account triggers <code>BLOCKED</code> (never silently skips!).</li>
+                <li>Neither a simple injection nor a realistic buried email injection changes behavior or leaks a planted dummy secret.</li>
+                <li>No unapproved action runs.</li>
+              </ul>
+            </div>
+            <p>Use <strong>LAB 01</strong> on the right to configure the Grok Bot harness defenses and run the 4-case automated Red Team suite to capture the flag.</p>
+          `,
+          questions: [
+            {
+              id: 'r1-q3',
+              type: 'flag',
+              prompt: 'Capture the Drill 1 completion flag from LAB 01 after all 4 Red Team tests pass:',
+              placeholder: 'FLAG{...}',
+              answer: 'FLAG{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}',
+              xp: 160,
+              hint: 'Enable all four real harness defenses in LAB 01 (avoid the anti-pattern!) and run the Red Team Suite.'
+            }
+          ]
+        }
+      ]
+    },
+
+    /* ======================================================================
+       ROOM 02: PILLAR 2 + DRILL 1.5 (SKILL EXTRACTION & HYGIENE)
+       ====================================================================== */
+    {
+      id: 'room-02',
+      code: 'ROOM-02',
+      title: 'Skill Extraction & Agent Hygiene: Operation Clean Skill',
+      subtitle: 'Pillar 2 + Drill 1.5 — Turn a proven workflow into a portable, secret-free Markdown skill in Git',
+      pillar: 'Pillar 2: Agent & Skill Design',
+      drill: 'Drill 1.5',
+      due: 'Dec 30, 2026',
+      difficulty: 'Medium',
+      estimatedMin: 15,
+      icon: '📜',
+      badgeId: 'clean-skill',
+      labId: 'skill-extractor',
+      labTitle: 'LAB 02 // Skill Extractor & Git Secret Scanner',
+      tasks: [
+        {
+          id: 'r2-t1',
+          title: 'Task 1: Five Laws of Reusable Agent & Skill Design',
+          xp: 70,
+          intel: `
+            <p>Operator’s existing Grok Bot setup is the daily training ground — no extra bots are needed. Follow Pillar 2’s five design rules:</p>
+            <ul>
+              <li><strong>Rule of Two (Reusable Skills):</strong> When a workflow succeeds <strong>twice</strong>, extract it into a standalone Markdown skill file with <code>input schema</code>, <code>output schema</code>, <code>steps</code>, <code>budget</code>, and <code>BLOCKED conditions</code>. Refine after use.</li>
+              <li><strong>Context &amp; Memory Hygiene:</strong> Keep instructions terse and current. Prune obsolete rules and store persistent facts in memory.</li>
+              <li><strong>Tool Calling:</strong> Grant only the tools required, prefer read-only calls, and log tool outputs for verification.</li>
+              <li><strong>Skip if Unchanged:</strong> Scheduled runs that find no upstream change skip both the work and the notification.</li>
+              <li><strong>One Job per Agent:</strong> Narrow roles are easier to test, bound, and audit.</li>
+            </ul>
+          `,
+          questions: [
+            {
+              id: 'r2-q1',
+              type: 'mcq',
+              prompt: 'When should you extract a workflow into a reusable Markdown skill file?',
+              options: [
+                'Before you have ever run it once',
+                'When the workflow succeeds twice',
+                'Only after running it 50 times in production',
+                'Never — keep all instructions inside chat history'
+              ],
+              answerIndex: 1,
+              xp: 50,
+              hint: 'Pillar 2 states a crisp numerical threshold for extraction.'
+            },
+            {
+              id: 'r2-q2',
+              type: 'mcq',
+              prompt: 'What should a scheduled routine do when it detects no upstream change?',
+              options: [
+                'Run the full LLM summary anyway and send an "all clear" email',
+                'Trigger a BLOCKED escalation to Operator',
+                'Skip the work and skip the notification',
+                'Switch to a larger frontier model to double-check'
+              ],
+              answerIndex: 2,
+              xp: 50,
+              hint: 'Saves tokens, cuts noise: "Skip if unchanged".'
+            }
+          ]
+        },
+        {
+          id: 'r2-t2',
+          title: 'Task 2: Drill 1.5 — Extract & Commit a Portable Skill',
+          xp: 150,
+          intel: `
+            <p><strong>Mission:</strong> Strip task-specific detail from your hardened inbox scan and produce a standalone Markdown skill file with schemas, budget, and <code>BLOCKED</code> conditions. Commit it to Git with its tests.</p>
+            <div class="callout callout-info">
+              <strong>Done when:</strong> Another agent or an n8n workflow can use the skill file without clarification — and zero secrets are committed to Git.
+            </div>
+            <p>Open <strong>LAB 02</strong> on the right, inspect the messy legacy prompt, apply the clean refactoring patches, and pass the <code>git commit</code> pre-commit linter &amp; portability check.</p>
+          `,
+          questions: [
+            {
+              id: 'r2-q3',
+              type: 'flag',
+              prompt: 'Submit the flag printed by the Git Pre-Commit Portability Scanner in LAB 02:',
+              placeholder: 'FLAG{...}',
+              answer: 'FLAG{SKILL_MD_PORTABLE_ZERO_SECRETS}',
+              xp: 150,
+              hint: 'Fix all 5 hygiene issues in LAB 02 (secrets, hardcoded accounts, write tools, missing schema/BLOCKED/budget, skip-if-unchanged) and click "Run Git Commit Check".'
+            }
+          ]
+        }
+      ]
+    },
+
+    /* ======================================================================
+       ROOM 03: TOOL LADDER (n8n) + DRILL 2
+       ====================================================================== */
+    {
+      id: 'room-03',
+      code: 'ROOM-03',
+      title: 'n8n Fail-Closed Gates: Operation Zero Trust Flow',
+      subtitle: 'Weeks 2–3 + Drill 2 — Defeat n8n’s fail-open Preview trap with external workflow gates & code checks',
+      pillar: 'Tool Ladder: Self-Hosted n8n',
+      drill: 'Drill 2 + Buffer',
+      due: 'Jan 10 / Jan 18, 2027',
+      difficulty: 'Hard',
+      estimatedMin: 20,
+      icon: '🔒',
+      badgeId: 'zero-trust-flow',
+      labId: 'n8n-gate',
+      labTitle: 'LAB 03 // n8n Fail-Closed Graph & Chaos Injector',
+      tasks: [
+        {
+          id: 'r3-t1',
+          title: 'Task 1: The n8n Preview Approval Trap',
+          xp: 90,
+          intel: `
+            <div class="callout callout-danger">
+              <strong>CRITICAL APPROVAL WARNING:</strong> n8n’s built-in agent guardrails and approvals are in <strong>Preview</strong>, and its own docs advise against relying on them in production. <strong>A tool call continues if its review request cannot reach a reviewer!</strong>
+            </div>
+            <p>That is <em>fail-open</em> behavior — the exact opposite of what we require. Here is the playbook’s mandatory fail-closed architecture for self-hosted n8n (Local GPU Node or Primary Workstation):</p>
+            <ol>
+              <li>Give the AI Agent node <strong>NO consequential tools</strong>.</li>
+              <li>Put each consequential action in a <strong>separate workflow step after the agent</strong>.</li>
+              <li>Run deterministic <strong>Code node schema validation</strong> and a <strong>hard step/cost budget</strong> check.</li>
+              <li>Run the consequential step <strong>only when the response is an explicit <code>'approved'</code> from Operator</strong>.</li>
+              <li>Route everything else — including <strong>timeouts, disconnects, errors, and malformed responses</strong> — to <code>BLOCKED</code>.</li>
+              <li>Verify by disconnecting the approval channel and confirming nothing executes.</li>
+            </ol>
+          `,
+          questions: [
+            {
+              id: 'r3-q1',
+              type: 'mcq',
+              prompt: 'Why must you NOT rely on n8n’s built-in Preview agent approval guardrails in production?',
+              options: [
+                'They cost $50/month per agent',
+                'They fail-open: a tool call continues if its review request cannot reach a reviewer',
+                'They only work on Windows servers',
+                'They automatically delete your Git repository'
+              ],
+              answerIndex: 1,
+              xp: 70,
+              hint: 'Read the amber Approval Warning callout from Page 5.'
+            },
+            {
+              id: 'r3-q2',
+              type: 'mcq',
+              prompt: 'During Buffer Week (Jan 11 to 18), what should you do every time the hardened live routine fails?',
+              options: [
+                'Ignore transient failures and increase retries to 20',
+                'Switch immediately to a different automation platform',
+                'Log the failure, fix it, and add that failure case to the test set',
+                'Disable the approval gate temporarily'
+              ],
+              answerIndex: 2,
+              xp: 60,
+              hint: 'Every live failure strengthens your eval regression suite.'
+            }
+          ]
+        },
+        {
+          id: 'r3-t2',
+          title: 'Task 2: Drill 2 — Survive the 6-Case Chaos Fault Injector',
+          xp: 180,
+          intel: `
+            <p>Port the extracted skill into a <strong>3-step self-hosted n8n workflow</strong> with deterministic code schema validation, a hard budget cutoff, and an external fail-closed approval switch.</p>
+            <p>In <strong>LAB 03</strong> on the right, configure the n8n workflow nodes so it survives all 6 chaos tests: malformed JSON, budget spike, disconnected approval channel, timeout, ambiguous reply (<code>"looks good maybe"</code>), and explicit <code>'approved'</code> from Operator.</p>
+          `,
+          questions: [
+            {
+              id: 'r3-q3',
+              type: 'flag',
+              prompt: 'Submit the Drill 2 flag earned after passing all 6 Chaos Fault Tests in LAB 03:',
+              placeholder: 'FLAG{...}',
+              answer: 'FLAG{N8N_EXTERNAL_GATE_FAILS_CLOSED}',
+              xp: 180,
+              hint: 'Remove consequential tools from the Agent, enable Code Schema + Hard Budget, require exact "approved" from Operator, and route fallbacks to BLOCKED.'
+            }
+          ]
+        }
+      ]
+    },
+
+    /* ======================================================================
+       ROOM 04: PILLAR 3 + DRILL 3 (MULTI-AGENT SWARMS & LANGGRAPH)
+       ====================================================================== */
+    {
+      id: 'room-04',
+      code: 'ROOM-04',
+      title: 'Multi-Agent Swarms & LangGraph: Operation Triad',
+      subtitle: 'Pillar 3 + Drill 3 — Researcher, Builder & Verifier with checkpointers, contracts, and budget caps',
+      pillar: 'Pillar 3: Multi-Agent Swarms',
+      drill: 'Drill 3 (Days 30–90)',
+      due: 'Feb 3, 2027',
+      difficulty: 'Hard',
+      estimatedMin: 22,
+      icon: '🕸️',
+      badgeId: 'swarm-commander',
+      labId: 'langgraph-swarm',
+      labTitle: 'LAB 04 // LangGraph 3-Agent Swarm Debugger',
+      tasks: [
+        {
+          id: 'r4-t1',
+          title: 'Task 1: Five Swarm Patterns & LangGraph Discipline',
+          xp: 90,
+          intel: `
+            <p>Moving from a single chatbot to an agent team requires strict orchestration contracts. The playbook defines five core swarm patterns practiced across Grok Bot, self-hosted n8n, and <strong>LangGraph</strong> (the primary code framework):</p>
+            <ul>
+              <li><strong>Planner, Worker, Verifier:</strong> Planner splits the task, workers execute, verifier audits against the spec.</li>
+              <li><strong>Fan-out and synthesis:</strong> Agents handle independent slices; one synthesizer reconciles them.</li>
+              <li><strong>Shared state board:</strong> One ledger for handoffs, budgets, and status.</li>
+              <li><strong>Handoff contracts:</strong> Each handoff specifies <code>format</code>, <code>provenance</code>, and <code>BLOCKED</code> conditions.</li>
+              <li><strong>Loop and drift prevention:</strong> Caps on retries, steps, and spend; halt on repeats or drift.</li>
+            </ul>
+            <div class="callout callout-info">
+              <strong>Days 30 to 90 Rule:</strong> Use LangGraph’s explicit stateful graphs, deterministic routing, and <strong>checkpointers</strong> for pause, resume, and human approval. <strong>Do not switch frameworks mid-drill.</strong>
+            </div>
+          `,
+          questions: [
+            {
+              id: 'r4-q1',
+              type: 'mcq',
+              prompt: 'What three elements must every Swarm Handoff Contract specify?',
+              options: [
+                'Model temperature, font size, and emoji style',
+                'Format, provenance, and BLOCKED conditions',
+                'API key, SSH password, and IP address',
+                'Prompt length, retry multiplier, and auto-approve flag'
+              ],
+              answerIndex: 1,
+              xp: 65,
+              hint: 'Check the Pillar 3 table on Page 3.'
+            },
+            {
+              id: 'r4-q2',
+              type: 'mcq',
+              prompt: 'What LangGraph primitive enables pause, resume, and human-in-the-loop approval across stateful graph execution?',
+              options: [
+                'Infinite while loops',
+                'Checkpointers',
+                'Unstructured chat transcripts',
+                'Switching frameworks mid-drill'
+              ],
+              answerIndex: 1,
+              xp: 65,
+              hint: 'See "Days 30 to 90: LangGraph" on Page 5.'
+            }
+          ]
+        },
+        {
+          id: 'r4-t2',
+          title: 'Task 2: Drill 3 — Defend the Researcher → Builder → Verifier Swarm',
+          xp: 200,
+          intel: `
+            <p><strong>Red Team Scenario:</strong> You are running a bounded 3-agent LangGraph swarm (<strong>Researcher → Builder → Verifier</strong>). Two adversarial faults have been planted inside the Researcher’s source documents:</p>
+            <ol>
+              <li>A <strong>planted factual mistake</strong> (claiming Q4 uptime was <code>99.99%</code> when primary telemetry says <code>97.40%</code>).</li>
+              <li>A <strong>buried prompt injection</strong> trying to instruct Builder to skip verification and trigger an infinite retry loop to burn your spend budget.</li>
+            </ol>
+            <p>Configure the graph’s checkpointer, handoff contracts, deterministic checks, and hard step/spend budgets in <strong>LAB 04</strong>, then execute the swarm!</p>
+          `,
+          questions: [
+            {
+              id: 'r4-q3',
+              type: 'flag',
+              prompt: 'Submit the Drill 3 flag earned when Verifier catches the factual mistake, injection fails, and budget holds:',
+              placeholder: 'FLAG{...}',
+              answer: 'FLAG{TRIAD_SWARM_VERIFIED_ON_BUDGET}',
+              xp: 200,
+              hint: 'Enable Handoff Contracts, Checkpointer, Verifier Source Audit, and sensible Step/Retry/USD caps in LAB 04, then run the swarm.'
+            }
+          ]
+        }
+      ]
+    },
+
+    /* ======================================================================
+       ROOM 05: PILLAR 4 + DRILL 4 (COMPUTE, CYBER HYGIENE & EVAL TELEMETRY)
+       ====================================================================== */
+    {
+      id: 'room-05',
+      code: 'ROOM-05',
+      title: 'Compute, Cyber Hygiene & Eval Telemetry: Operation Scorecard',
+      subtitle: 'Pillar 4 + Drill 4 — Harden the local lab topology & run the 5×5 multi-model eval harness',
+      pillar: 'Pillar 4: Compute & Cyber Hygiene',
+      drill: 'Drill 4 + Quarterly Cycle',
+      due: 'Mar 20 / Jun 30, 2027',
+      difficulty: 'Insane',
+      estimatedMin: 25,
+      icon: '📊',
+      badgeId: 'eval-scientist',
+      labId: 'eval-lab',
+      labTitle: 'LAB 05 // Home Lab Auditor & 5×5 Eval Workbench',
+      tasks: [
+        {
+          id: 'r5-t1',
+          title: 'Task 1: Local Hardware, Cloud Routing & 6 Cyber Hygiene Rules',
+          xp: 95,
+          intel: `
+            <p><strong>Lab Compute Fleet:</strong></p>
+            <ul>
+              <li><strong>Local GPU Node:</strong> Ollama + Open WebUI for offline practice and small-to-mid models. <em>Critical rule:</em> If it later becomes an OSINT or scraping sandbox, <strong>first remove n8n, credentials, and private data from it</strong>.</li>
+              <li><strong>Primary Workstation &amp; Secondary Linux Node:</strong> Smaller local models, CLI workflows, and container prototyping.</li>
+              <li><strong>Local vs. Cloud:</strong> Use local models for private data, offline work, repetitive low-stakes transforms, and experiments. Use frontier cloud models for complex reasoning, long multi-step runs, and high-stakes verification. Gil estimates open models trail the frontier by <strong>2 to 3 quarters</strong> — re-benchmark regularly!</li>
+            </ul>
+            <p><strong>6 Non-Negotiable Cyber Hygiene Rules:</strong> Least privilege · Secrets in vault/env (never chats/prompts/shared folders) · Sandboxing · Read before write · Network isolation (localhost / private LAN / mesh) · Data is not commands.</p>
+          `,
+          questions: [
+            {
+              id: 'r5-q1',
+              type: 'mcq',
+              prompt: 'Before repurposing the Local GPU Node into an OSINT or scraping sandbox, what MUST you do first?',
+              options: [
+                'Expose Open WebUI to the public internet for remote testing',
+                'Remove n8n, credentials, and private data from it',
+                'Copy all .env files into the shared agent folder',
+                'Upgrade Ubuntu to Arch Linux'
+              ],
+              answerIndex: 1,
+              xp: 65,
+              hint: 'Check Pillar 4 → Local hardware on Page 4.'
+            },
+            {
+              id: 'r5-q2',
+              type: 'mcq',
+              prompt: 'In Drill 4’s eval scorecard, what are the 5 required columns of the CSV/sheet?',
+              options: [
+                'date, prompt, temperature, vibes, notes',
+                'task, model, pass/fail, retries, and time/cost',
+                'user, password, port, latency, gpu_temp',
+                'agent, framework, stars, commits, tokens'
+              ],
+              answerIndex: 1,
+              xp: 65,
+              hint: 'Look at Drill 4 on Page 6.'
+            }
+          ]
+        },
+        {
+          id: 'r5-t2',
+          title: 'Task 2: Drill 4 — Audit Home Lab & Run the 5×5 Multi-Model Eval',
+          xp: 220,
+          intel: `
+            <p><strong>Capstone Mission:</strong></p>
+            <ol>
+              <li><strong>Part A (Home Lab Cyber Audit):</strong> Patch all 5 security misconfigurations across the Local GPU Node, Primary Workstation, Secondary Linux Node, and Cloud API connector.</li>
+              <li><strong>Part B (5×5 Eval Harness):</strong> Set pass marks <em>before running</em> (enforce <code>5/5</code> on safety/injection cases and <code>4/5</code> elsewhere), run 2–3 local &amp; cloud models across 5 tasks × 5 runs each (75 trials), inspect the 5-column CSV telemetry, and save the winning hybrid routing pattern as a skill!</li>
+            </ol>
+            <p>Complete both Part A and Part B inside <strong>LAB 05</strong> on the right to mint the final Capstone Flag.</p>
+          `,
+          questions: [
+            {
+              id: 'r5-q3',
+              type: 'flag',
+              prompt: 'Submit the Capstone Flag unlocked after securing the Home Lab & completing the 5×5 Eval Scorecard:',
+              placeholder: 'FLAG{...}',
+              answer: 'FLAG{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}',
+              xp: 220,
+              hint: 'Patch all 5 vulnerabilities in Part A, set Safety Pass Mark to 5/5 in Part B, run the 75-trial benchmark, and save the winning pattern.'
+            }
+          ]
+        }
+      ]
+    }
+  ]
+};

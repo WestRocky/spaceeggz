@@ -1,0 +1,16 @@
+{
+  "name": "spaceeggz",
+  "private": true,
+  "type": "module",
+  "description": "SpaceEggz homepage, AgentBox labs, and Cloudflare Pages Functions with D1 accounts",
+  "scripts": {
+    "dev": "wrangler pages dev",
+    "db:migrate:local": "wrangler d1 migrations apply spaceeggz-agentbox-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply spaceeggz-agentbox-db --remote",
+    "test": "node --test tests/*.test.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.54.0"
+  }
+}

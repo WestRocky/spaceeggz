@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>SpaceEggz</title>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="#050507" stroke="#27272a" stroke-width="2"/>
+  <!-- outer egg: sky -->
+  <path d="M32 8 C22 8 14 23 14 37 C14 48 22 56 32 56 C42 56 50 48 50 37 C50 23 42 8 32 8 Z"
+        fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- inner egg: emerald -->
+  <path d="M32 27 C27 27 23.5 34 23.5 40.5 C23.5 46.5 27 51 32 51 C37 51 40.5 46.5 40.5 40.5 C40.5 34 37 27 32 27 Z"
+        fill="#10b981"/>
+</svg>

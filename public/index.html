@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPACEEGGZ.COM // Signals, Cybersecurity &amp; Local AI</title>
+  <meta name="description" content="SPACEEGGZ.COM — TinKer Lab: a place for signals, hardware, radio, and local AI experiments and hobbies." />
+  <link rel="canonical" href="https://spaceeggz.com/" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="128x128" />
+  <meta name="theme-color" content="#050507" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SpaceEggz" />
+  <meta property="og:url" content="https://spaceeggz.com/" />
+  <meta property="og:title" content="SPACEEGGZ.COM // Signals, Cybersecurity &amp; Local AI" />
+  <meta property="og:description" content="SPACEEGGZ.COM — TinKer Lab: a place for signals, hardware, radio, and local AI experiments and hobbies." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="SPACEEGGZ.COM // Signals, Cybersecurity &amp; Local AI" />
+  <meta name="twitter:description" content="SPACEEGGZ.COM — TinKer Lab: a place for signals, hardware, radio, and local AI experiments and hobbies." />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Grotesk, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#050507',
+            surface: '#0a0a0e',
+            elevated: '#101016',
+            ink: '#f4f4f5',
+            muted: '#a1a1aa',
+            dim: '#84848e',
+            emerald: '#10b981',
+            ice: '#38bdf8',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-obsidian: #050507;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(255, 255, 255, 0.16);
+      --emerald: #10b981;
+      --ice: #38bdf8;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: #f4f4f5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Ultra-subtle ambient radial glow */
+    .ambient-glow {
+      position: fixed;
+      top: -20vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90vw;
+      height: 60vh;
+      background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.045) 0%, rgba(16, 185, 129, 0.02) 40%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Architectural hairline borders */
+    .hairline {
+      border-color: var(--hairline);
+    }
+    .hairline-b {
+      border-bottom: 1px solid var(--hairline);
+    }
+    .hairline-t {
+      border-top: 1px solid var(--hairline);
+    }
+    .card-surface {
+      background: rgba(10, 10, 14, 0.72);
+      border: 1px solid var(--hairline);
+      transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+    }
+    .card-surface:hover {
+      border-color: var(--hairline-strong);
+      background: rgba(16, 16, 22, 0.9);
+    }
+
+    /* Optional subtle CRT scanline overlay */
+    .crt-overlay {
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.18),
+        rgba(0, 0, 0, 0.18) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.55;
+    }
+
+    /* Subtle pulse animation for live dot */
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.92); }
+    }
+    .live-dot {
+      animation: livePulse 2.6s ease-in-out infinite;
+    }
+
+    /* Smooth scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Expandable accordion chevron */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s ease;
+    }
+    .accordion-item.open .accordion-content {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .accordion-item.open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Subtle spectrum sweep animation */
+    @keyframes spectrumPulse {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+    .hydrogen-peak {
+      animation: spectrumPulse 3.2s ease-in-out infinite;
+    }
+
+    /* Keyboard focus indicator */
+    :focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 3px;
+    }
+    .lab-card:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 3px;
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+    #projectModal [role="dialog"]:focus { outline: none; }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #050507; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56,189,248,0.5); }
+  </style>
+</head>
+<body class="font-sans selection:bg-ice/20 selection:text-ice">
+
+  <!-- Ambient radial lighting -->
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Optional CRT Scanline Overlay -->
+  <div id="crtOverlay" class="fixed inset-0 z-50 crt-overlay hidden" aria-hidden="true"></div>
+
+  <!-- 1. MINIMAL STICKY GLASS NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 hairline-b bg-obsidian/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <a href="#top" class="flex items-center gap-2.5 shrink-0 group">
+        <span class="w-2 h-2 rounded-full bg-emerald live-dot"></span>
+        <span class="font-mono text-xs sm:text-[13px] font-semibold tracking-[0.22em] text-ink group-hover:text-white transition-colors">
+          SPACEEGGZ.COM
+        </span>
+      </a>
+
+      <!-- Clean, concise nav links (5 links, never wraps) -->
+      <nav class="hidden md:flex items-center gap-7 font-mono text-[11px] tracking-[0.14em] text-muted">
+        <a href="#lab" class="whitespace-nowrap hover:text-ink transition-colors">LAB</a>
+        <a href="#rf-space" class="whitespace-nowrap hover:text-ink transition-colors">RF_&amp;_SPACE</a>
+        <a href="#mobile-air" class="whitespace-nowrap hover:text-ink transition-colors">MOBILE_&amp;_AIR</a>
+        <a href="/agentbox/" class="whitespace-nowrap hover:text-ice transition-colors">AGENTBOX</a>
+      </nav>
+
+      <!-- Right Controls: CRT Toggle -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button id="crtToggle" type="button" class="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] text-muted hover:text-ink px-2.5 py-1 rounded border hairline bg-surface/60 hover:border-white/25 transition-colors cursor-pointer" aria-label="Toggle CRT scanline overlay">
+          <span id="crtDot" class="w-1.5 h-1.5 rounded-full bg-dim transition-colors"></span>
+          <span>CRT</span>
+        </button>
+        <!-- Mobile Menu Button -->
+        <button id="mobileMenuBtn" type="button" class="md:hidden p-1.5 rounded border hairline text-muted hover:text-ink" aria-label="Open navigation menu">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Dropdown -->
+    <div id="mobileMenu" class="hidden md:hidden hairline-t bg-obsidian/95 backdrop-blur-xl px-5 py-4 space-y-1 font-mono text-xs tracking-[0.14em]">
+      <a href="#lab" class="block py-2.5 text-muted hover:text-ink mobile-nav-link">01 // LAB</a>
+      <a href="#rf-space" class="block py-2.5 text-muted hover:text-ink mobile-nav-link">02 // RF_&amp;_SPACE</a>
+      <a href="#mobile-air" class="block py-2.5 text-muted hover:text-ink mobile-nav-link">03 // MOBILE_&amp;_AIR</a>
+      <a href="/agentbox/" class="block py-2.5 text-muted hover:text-ice mobile-nav-link">04 // AGENTBOX</a>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8">
+
+    <!-- 2. HERO SECTION -->
+    <section class="pt-20 pb-20 sm:pt-28 sm:pb-28 hairline-b">
+      <div class="max-w-4xl">
+        <div class="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-muted mb-8">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald live-dot"></span>
+          TinKer Lab
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-6xl lg:text-[68px] font-medium tracking-[-0.03em] text-ink leading-[1.06] mb-7">
+          Signals &amp; Tinkering
+        </h1>
+
+        <!-- Sleek Quick-Jump Discipline Bar -->
+        <div class="flex flex-wrap items-center gap-2.5 font-mono text-[11px] tracking-[0.08em]">
+          <a href="#lab" class="px-3.5 py-2 rounded-full border hairline bg-surface/60 text-ink hover:border-ice/50 hover:text-ice transition-colors">
+            Hardware Lab
+          </a>
+          <a href="#rf-space" data-jump-tab="ham" class="px-3.5 py-2 rounded-full border hairline bg-surface/60 text-ink hover:border-emerald/50 hover:text-emerald transition-colors">
+            HAM &amp; SDR
+          </a>
+          <a href="#rf-space" data-jump-tab="astro" class="px-3.5 py-2 rounded-full border hairline bg-surface/60 text-ink hover:border-ice/50 hover:text-ice transition-colors">
+            Radio Astronomy
+          </a>
+          <a href="#mobile-air" class="px-3.5 py-2 rounded-full border hairline bg-surface/60 text-ink hover:border-white/30 transition-colors">
+            Drone Zone
+          </a>
+          <a href="#mobile-air" class="px-3.5 py-2 rounded-full border hairline bg-surface/60 text-ink hover:border-emerald/50 hover:text-emerald transition-colors">
+            Android
+          </a>
+          <a href="/agentbox/" class="px-3.5 py-2 rounded-full border hairline bg-surface/60 text-ink hover:border-ice/50 hover:text-ice transition-colors">
+            AgentBox Labs
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. HARDWARE & LAB PROJECTS -->
+    <section id="lab" class="py-20 sm:py-28 hairline-b reveal">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <p class="font-mono text-[11px] tracking-[0.18em] text-muted uppercase mb-3">01 // Hardware &amp; Lab</p>
+          <h2 class="font-display text-3xl sm:text-5xl font-medium tracking-[-0.025em] text-ink">
+            Field Builds &amp; Prototypes
+          </h2>
+        </div>
+        <p class="text-sm text-muted max-w-md leading-relaxed">
+          Compact hardware builds organized by platform. Filter below and select any card for wiring, specifications, and next steps.
+        </p>
+      </div>
+
+      <a href="/agentbox/" class="card-surface rounded-2xl p-6 sm:p-7 mb-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 group">
+        <div>
+          <div class="flex items-center gap-2 font-mono text-[10px] mb-3">
+            <span class="px-2 py-0.5 rounded border text-ice border-ice/30">Interactive Lab</span>
+            <span class="text-dim">2027 PLAYBOOK</span>
+          </div>
+          <h3 class="font-display text-xl sm:text-2xl font-medium text-ink group-hover:text-white transition-colors mb-2">
+            AgentBox // 2027 Playbook Labs
+          </h3>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed max-w-2xl">
+            Train harness engineering, fail-closed agent gates, and local AI hygiene in six hands-on rooms. Sign in to keep cloud-saved progress across devices.
+          </p>
+        </div>
+        <span class="font-mono text-[11px] tracking-[0.14em] text-muted group-hover:text-ice transition-colors shrink-0">
+          Enter AgentBox &rarr;
+        </span>
+      </a>
+
+      <!-- Clean Filter Bar -->
+      <div id="labFilters" class="flex flex-wrap gap-2 mb-10 font-mono text-[11px]">
+        <button type="button" data-filter="all" class="lab-filter-btn px-4 py-2 rounded-full border border-white/25 bg-white/10 text-ink transition-colors cursor-pointer">
+          All
+        </button>
+        <button type="button" data-filter="cardputer" class="lab-filter-btn px-4 py-2 rounded-full border hairline text-muted hover:text-ink transition-colors cursor-pointer">
+          Cardputer / Mesh
+        </button>
+        <button type="button" data-filter="flipper" class="lab-filter-btn px-4 py-2 rounded-full border hairline text-muted hover:text-ink transition-colors cursor-pointer">
+          Flipper Zero/One
+        </button>
+        <button type="button" data-filter="esp32" class="lab-filter-btn px-4 py-2 rounded-full border hairline text-muted hover:text-ink transition-colors cursor-pointer">
+          ESP32
+        </button>
+        <button type="button" data-filter="rpi" class="lab-filter-btn px-4 py-2 rounded-full border hairline text-muted hover:text-ink transition-colors cursor-pointer">
+          Raspberry Pi
+        </button>
+      </div>
+
+      <!-- Project Grid -->
+      <div id="labGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- 4. RF & SPACE OBSERVATORY -->
+    <section id="rf-space" class="py-20 sm:py-28 hairline-b reveal">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <p class="font-mono text-[11px] tracking-[0.18em] text-muted uppercase mb-3">02 // RF &amp; Space Observatory</p>
+          <h2 class="font-display text-3xl sm:text-5xl font-medium tracking-[-0.025em] text-ink">
+            Spectrum &amp; Deep Sky
+          </h2>
+        </div>
+
+        <!-- Clean Two-Tab Switcher -->
+        <div class="inline-flex p-1 rounded-full border hairline bg-surface/80 font-mono text-[11px]" role="tablist" aria-label="RF and Space Observatory tabs">
+          <button type="button" role="tab" aria-selected="true" data-tab="ham" class="obs-tab-btn px-4 py-2 rounded-full bg-white/10 text-ink transition-all cursor-pointer">
+            HAM Radio &amp; SDR
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="astro" class="obs-tab-btn px-4 py-2 rounded-full text-muted hover:text-ink transition-all cursor-pointer">
+            Radio Astronomy
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: HAM Radio & SDR -->
+      <div id="tab-ham" class="obs-panel space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <article class="card-surface rounded-xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between font-mono text-[10px] text-dim mb-4">
+                <span>BASE HF / 50MHz</span>
+                <span class="text-emerald">ACTIVE</span>
+              </div>
+              <h3 class="font-display text-lg font-medium text-ink mb-2">Icom IC-7300</h3>
+              <p class="text-xs text-muted leading-relaxed">
+                Direct-sampling SDR transceiver serving as the primary HF and 6m bench station for long-haul amateur radio operations.
+              </p>
+            </div>
+            <div class="mt-6 pt-3 hairline-t font-mono text-[10px] text-muted">160m – 6m &middot; 100W</div>
+          </article>
+
+          <article class="card-surface rounded-xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between font-mono text-[10px] text-dim mb-4">
+                <span>POWER SUPPLY</span>
+                <span>30A MAX</span>
+              </div>
+              <h3 class="font-display text-lg font-medium text-ink mb-2">Alinco DM-330MV</h3>
+              <p class="text-xs text-muted leading-relaxed">
+                Low-noise switching supply with variable noise-offset control feeding clean 13.8V DC to the HF rig and bench peripherals.
+              </p>
+            </div>
+            <div class="mt-6 pt-3 hairline-t font-mono text-[10px] text-muted">5–15V DC &middot; Noise Offset</div>
+          </article>
+
+          <article class="card-surface rounded-xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between font-mono text-[10px] text-dim mb-4">
+                <span>HT TRANSCEIVER</span>
+                <span>DUAL-BAND</span>
+              </div>
+              <h3 class="font-display text-lg font-medium text-ink mb-2">Baofeng BF-F8HP</h3>
+              <p class="text-xs text-muted leading-relaxed">
+                Portable VHF/UHF handheld configured for local repeaters, simplex tactical channels, and quick-deploy field kits.
+              </p>
+            </div>
+            <div class="mt-6 pt-3 hairline-t font-mono text-[10px] text-muted">2m / 70cm &middot; 8W</div>
+          </article>
+
+          <article class="card-surface rounded-xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between font-mono text-[10px] text-dim mb-4">
+                <span>SDR RECEIVER</span>
+                <span class="text-ice">Gqrx</span>
+              </div>
+              <h3 class="font-display text-lg font-medium text-ink mb-2">Nooelec NESDR SMArt v5</h3>
+              <p class="text-xs text-muted leading-relaxed">
+                TCXO-stabilized RTL-SDR paired with <span class="text-ink font-mono">Gqrx</span> on a desktop host for real-time waterfall inspection.
+              </p>
+            </div>
+            <div class="mt-6 pt-3 hairline-t font-mono text-[10px] text-muted">100 kHz – 1.75 GHz</div>
+          </article>
+        </div>
+
+        <!-- Monitored Bands Strip -->
+        <div class="card-surface rounded-xl p-6 sm:p-8">
+          <div class="flex items-center justify-between mb-6">
+            <span class="font-mono text-[11px] tracking-[0.16em] text-muted uppercase">Monitored Bands &amp; Baselines</span>
+            <span class="font-mono text-[10px] text-dim">RX: Gqrx // SDR</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 font-mono text-xs">
+            <div class="space-y-1.5">
+              <div class="text-ink font-medium">2m VHF</div>
+              <div class="text-ice text-[11px]">144.000 – 148.000 MHz</div>
+              <p class="font-sans text-xs text-muted">Local repeaters, 146.520 MHz simplex calling, and regional nets.</p>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-ink font-medium">70cm UHF</div>
+              <div class="text-ice text-[11px]">420.000 – 450.000 MHz</div>
+              <p class="font-sans text-xs text-muted">Urban repeaters, cross-band links, and short-range simplex ops.</p>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-ink font-medium">Commercial FM</div>
+              <div class="text-muted text-[11px]">88.0 – 108.0 MHz</div>
+              <p class="font-sans text-xs text-muted">Wideband broadcast baseline for gain tuning and antenna checks.</p>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-ink font-medium">NOAA Weather</div>
+              <div class="text-emerald text-[11px]">162.400 – 162.550 MHz</div>
+              <p class="font-sans text-xs text-muted">Continuous VHF weather beacons and receiver alignment references.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Radio Astronomy -->
+      <div id="tab-astro" class="obs-panel hidden space-y-6">
+        <!-- Subtle Stylized SVG Spectrum / Waterfall Graphic -->
+        <div class="card-surface rounded-2xl p-6 sm:p-8 overflow-hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+            <span class="font-mono text-[11px] tracking-[0.16em] text-muted uppercase">Stylized Neutral Hydrogen Profile // H-I 21cm Line</span>
+            <span class="font-mono text-[11px] text-ice">1420.405 MHz</span>
+          </div>
+          <svg viewBox="0 0 800 150" class="w-full h-auto" role="img" aria-label="Stylized radio astronomy spectrum showing a neutral hydrogen peak at 1420.405 MHz">
+            <defs>
+              <linearGradient id="specFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="wfBar" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.03)" />
+                <stop offset="44%" stop-color="rgba(56,189,248,0.08)" />
+                <stop offset="50%" stop-color="rgba(16,185,129,0.5)" />
+                <stop offset="56%" stop-color="rgba(56,189,248,0.08)" />
+                <stop offset="100%" stop-color="rgba(255,255,255,0.03)" />
+              </linearGradient>
+            </defs>
+            <!-- Subtle grid lines -->
+            <line x1="0" y1="30" x2="800" y2="30" stroke="rgba(255,255,255,0.05)" stroke-dasharray="3 6" />
+            <line x1="0" y1="65" x2="800" y2="65" stroke="rgba(255,255,255,0.05)" stroke-dasharray="3 6" />
+            <line x1="0" y1="100" x2="800" y2="100" stroke="rgba(255,255,255,0.08)" />
+            <!-- Spectrum area -->
+            <path class="hydrogen-peak"
+              d="M0 98 L40 96 L80 99 L120 95 L160 97 L200 94 L240 98 L280 95 L320 92 L355 88 L378 72 L392 42 L400 22 L408 38 L422 68 L448 89 L485 95 L530 97 L570 94 L610 98 L650 96 L690 99 L730 95 L770 97 L800 96 L800 100 L0 100 Z"
+              fill="url(#specFill)"
+            />
+            <path class="hydrogen-peak"
+              d="M0 98 L40 96 L80 99 L120 95 L160 97 L200 94 L240 98 L280 95 L320 92 L355 88 L378 72 L392 42 L400 22 L408 38 L422 68 L448 89 L485 95 L530 97 L570 94 L610 98 L650 96 L690 99 L730 95 L770 97 L800 96"
+              fill="none" stroke="#38bdf8" stroke-width="1.5"
+            />
+            <!-- Center marker -->
+            <line x1="400" y1="16" x2="400" y2="100" stroke="rgba(16,185,129,0.55)" stroke-dasharray="2 3" />
+            <!-- Stylized waterfall band -->
+            <rect x="0" y="112" width="800" height="8" rx="2" fill="url(#wfBar)" opacity="0.9" />
+            <rect x="0" y="124" width="800" height="6" rx="2" fill="url(#wfBar)" opacity="0.65" />
+            <rect x="0" y="134" width="800" height="4" rx="2" fill="url(#wfBar)" opacity="0.4" />
+            <!-- Freq labels -->
+            <text x="12" y="148" fill="#84848e" font-family="JetBrains Mono, monospace" font-size="9">1419.2 MHz</text>
+            <text x="400" y="148" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono, monospace" font-size="9">1420.405 MHz · H-I</text>
+            <text x="788" y="148" text-anchor="end" fill="#84848e" font-family="JetBrains Mono, monospace" font-size="9">1421.6 MHz</text>
+          </svg>
+        </div>
+
+        <!-- Observational Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <article class="card-surface rounded-xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[10px] text-ice mb-4">1420.405 MHz</div>
+              <h3 class="font-display text-lg font-medium text-ink mb-2">Hydrogen Line</h3>
+              <p class="text-xs text-muted leading-relaxed">
+                Neutral hydrogen (H-I) galactic plane drift scans tracking Doppler-shifted spiral arm velocity profiles across the Milky Way.
+              </p>
+            </div>
+            <div class="mt-6 pt-3 hairline-t font-mono text-[10px] text-dim">Drift Scan &middot; 21cm Band</div>
+          </article>
+
+          <article class="card-surface rounded-xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[10px] text-emerald mb-4">BROADBAND</div>
+              <h3 class="font-display text-lg font-medium text-ink mb-2">Solar Radio Flux</h3>
+              <p class="text-xs text-muted leading-relaxed">
+                Local RF noise floor logging and solar transit baselines to identify atmospheric attenuation and solar radio bursts.
+              </p>
+            </div>
+            <div class="mt-6 pt-3 hairline-t font-mono text-[10px] text-dim">Noise Floor &middot; Diurnal</div>
+          </article>
+
+          <article class="card-surface rounded-xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[10px] text-muted mb-4">18 – 24 MHz</div>
+              <h3 class="font-display text-lg font-medium text-ink mb-2">Jupiter DAM Bursts</h3>
+              <p class="text-xs text-muted leading-relaxed">
+                Decametric (DAM) radio emission observation notes focused on Io-controlled Jovian storm windows and ionospheric conditions.
+              </p>
+            </div>
+            <div class="mt-6 pt-3 hairline-t font-mono text-[10px] text-dim">HF Propagation &middot; Archive</div>
+          </article>
+
+          <article class="card-surface rounded-xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[10px] text-muted mb-4">HARDWARE CONCEPTS</div>
+              <h3 class="font-display text-lg font-medium text-ink mb-2">Passive Antenna &amp; LNA</h3>
+              <p class="text-xs text-muted leading-relaxed">
+                Cantilevered horn/dish geometry, low-noise amplifier biasing (bias-tee), and bandpass filtering ahead of RTL-SDR front ends.
+              </p>
+            </div>
+            <div class="mt-6 pt-3 hairline-t font-mono text-[10px] text-dim">Low-NF Design &middot; 1.4 GHz</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FIELD DOMAINS: ANDROID & DRONE ZONE -->
+    <section id="mobile-air" class="py-20 sm:py-28 hairline-b reveal">
+      <div class="mb-14">
+        <p class="font-mono text-[11px] tracking-[0.18em] text-muted uppercase mb-3">03 // Mobile &amp; Aerial Domains</p>
+        <h2 class="font-display text-3xl sm:text-5xl font-medium tracking-[-0.025em] text-ink">
+          Pocket Linux &amp; Drone Zone
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Column 1: Android & Mobile Linux -->
+        <div class="card-surface rounded-2xl p-7 sm:p-9">
+          <div class="flex items-center justify-between mb-6 pb-5 hairline-b">
+            <div>
+              <span class="font-mono text-[10px] tracking-[0.16em] text-emerald uppercase">Mobile Compute</span>
+              <h3 class="font-display text-2xl font-medium text-ink mt-1">Android &amp; Mobile Linux</h3>
+            </div>
+            <span class="font-mono text-[10px] text-dim">ANDROID</span>
+          </div>
+
+          <p class="text-sm text-muted leading-relaxed mb-6">
+            An <span class="text-ink">Android handset</span> configured as a distraction-free pocket terminal—combining a clean foldable workspace with real Linux network tooling.
+          </p>
+
+          <div class="space-y-3">
+            <div class="accordion-item open rounded-xl border hairline bg-obsidian/50">
+              <button type="button" aria-expanded="false" class="accordion-trigger w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer">
+                <span class="font-mono text-xs text-ink">Arch Linux &amp; nmap Pocket Diagnostics</span>
+                <svg class="accordion-chevron w-4 h-4 text-dim transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7" /></svg>
+              </button>
+              <div class="accordion-content">
+                <div class="accordion-inner px-5 pb-4 text-xs text-muted leading-relaxed">
+                  Containerized <span class="text-ink font-mono">Arch Linux</span> environment running <span class="text-ink font-mono">nmap</span>, SSH, and quick-check network utilities for portable LAN discovery and field diagnostics without opening a laptop.
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item rounded-xl border hairline bg-obsidian/50">
+              <button type="button" aria-expanded="false" class="accordion-trigger w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer">
+                <span class="font-mono text-xs text-ink">Niagara Launcher &amp; Minimal Ergonomics</span>
+                <svg class="accordion-chevron w-4 h-4 text-dim transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7" /></svg>
+              </button>
+              <div class="accordion-content">
+                <div class="accordion-inner px-5 pb-4 text-xs text-muted leading-relaxed">
+                  Streamlined single-hand app indexing with <span class="text-ink">Niagara Launcher</span>, stripping visual clutter so high-utility terminals, SDR tools, and offline docs remain one thumb-swipe away.
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item rounded-xl border hairline bg-obsidian/50">
+              <button type="button" aria-expanded="false" class="accordion-trigger w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer">
+                <span class="font-mono text-xs text-ink">Termux Workflows &amp; Offline Reference</span>
+                <svg class="accordion-chevron w-4 h-4 text-dim transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7" /></svg>
+              </button>
+              <div class="accordion-content">
+                <div class="accordion-inner px-5 pb-4 text-xs text-muted leading-relaxed">
+                  Local <span class="text-ink font-mono">Termux</span> shell scripting, Git sync to portable storage, and cached technical manuals/RF band plans accessible completely offline.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 2: Drone Zone -->
+        <div class="card-surface rounded-2xl p-7 sm:p-9">
+          <div class="flex items-center justify-between mb-6 pb-5 hairline-b">
+            <div>
+              <span class="font-mono text-[10px] tracking-[0.16em] text-ice uppercase">Aerial Systems</span>
+              <h3 class="font-display text-2xl font-medium text-ink mt-1">Drone Zone</h3>
+            </div>
+            <span class="font-mono text-[10px] text-dim">HANGAR</span>
+          </div>
+
+          <p class="text-sm text-muted leading-relaxed mb-6">
+            Modular documentation for aerial RF platforms, propulsion tuning, link reliability, and portable field bench repair.
+          </p>
+
+          <div class="space-y-3">
+            <div class="accordion-item open rounded-xl border hairline bg-obsidian/50">
+              <button type="button" aria-expanded="false" class="accordion-trigger w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer">
+                <span class="font-mono text-xs text-ink">Airframes &amp; Propulsion</span>
+                <svg class="accordion-chevron w-4 h-4 text-dim transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7" /></svg>
+              </button>
+              <div class="accordion-content">
+                <div class="accordion-inner px-5 pb-4 text-xs text-muted leading-relaxed">
+                  Carbon frame layouts, thrust-to-weight ratios, prop pitch selection, and LiPo/Li-Ion discharge profiling built for variable wind and terrain.
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item rounded-xl border hairline bg-obsidian/50">
+              <button type="button" aria-expanded="false" class="accordion-trigger w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer">
+                <span class="font-mono text-xs text-ink">Video &amp; Telemetry Links</span>
+                <svg class="accordion-chevron w-4 h-4 text-dim transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7" /></svg>
+              </button>
+              <div class="accordion-content">
+                <div class="accordion-inner px-5 pb-4 text-xs text-muted leading-relaxed">
+                  RF control links (sub-GHz &amp; 2.4 GHz ELRS), analog/digital video transmission (5.8 GHz VTX), antenna polarization, and MAVLink/mesh relay telemetry.
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item rounded-xl border hairline bg-obsidian/50">
+              <button type="button" aria-expanded="false" class="accordion-trigger w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer">
+                <span class="font-mono text-xs text-ink">Flight Controller &amp; Bench</span>
+                <svg class="accordion-chevron w-4 h-4 text-dim transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7" /></svg>
+              </button>
+              <div class="accordion-content">
+                <div class="accordion-inner px-5 pb-4 text-xs text-muted leading-relaxed">
+                  Betaflight / INAV / ArduPilot firmware profiles, blackbox vibration tuning, smoke-stopper checks, and compact XT60 field soldering kit.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MINIMALIST FOOTER -->
+  <footer class="relative z-10 hairline-t bg-obsidian">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div class="space-y-1">
+        <div class="font-mono text-xs font-semibold tracking-[0.22em] text-ink">SPACEEGGZ.COM</div>
+        <div class="font-mono text-[10px] tracking-[0.14em] text-dim">&copy; 2026 SPACEEGGZ.COM</div>
+      </div>
+
+      <div class="flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] text-muted">
+        <a href="#lab" class="hover:text-ink transition-colors">Lab</a>
+        <a href="/agentbox/" class="hover:text-ice transition-colors">AgentBox</a>
+        <a href="#rf-space" class="hover:text-ink transition-colors">HAM &amp; SDR</a>
+        <a href="#rf-space" class="hover:text-ink transition-colors">Radio Astronomy</a>
+        <a href="#mobile-air" class="hover:text-ink transition-colors">Android</a>
+        <a href="#mobile-air" class="hover:text-ink transition-colors">Drone Zone</a>
+        <a href="#top" class="hover:text-ice transition-colors">&uarr; Top</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PROJECT DETAIL MODAL -->
+  <div id="projectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1" class="w-full max-w-2xl rounded-2xl border hairline bg-elevated shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 hairline-b bg-surface">
+        <div class="flex items-center gap-3 font-mono text-[10px]">
+          <span id="modalStatus" class="px-2.5 py-0.5 rounded border hairline"></span>
+          <span id="modalPlatform" class="text-dim uppercase tracking-wider"></span>
+        </div>
+        <button id="closeModalBtn" type="button" class="font-mono text-[10px] tracking-widest text-muted hover:text-ink px-2.5 py-1 rounded border hairline cursor-pointer">
+          ESC
+        </button>
+      </div>
+      <div class="p-6 sm:p-8 max-h-[80vh] overflow-y-auto space-y-6">
+        <div>
+          <h3 id="modalTitle" class="font-display text-2xl font-medium text-ink mb-2.5"></h3>
+          <p id="modalOverview" class="text-sm text-muted leading-relaxed"></p>
+        </div>
+        <div class="rounded-xl border hairline bg-obsidian/60 p-5">
+          <div class="font-mono text-[10px] tracking-[0.16em] uppercase text-dim mb-3">Hardware Stack &amp; Wiring / Config</div>
+          <ul id="modalSpecs" class="space-y-2 font-mono text-xs text-ink/90"></ul>
+        </div>
+        <div class="rounded-xl border hairline bg-obsidian/60 p-5">
+          <div class="font-mono text-[10px] tracking-[0.16em] uppercase text-dim mb-3">Next Steps</div>
+          <ul id="modalNext" class="space-y-2 text-xs text-muted leading-relaxed"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Hardware & Lab Projects Data
+    const labProjects = [
+      {
+        id: 'cardputer-mesh',
+        category: 'cardputer',
+        platform: 'M5Stack Cardputer',
+        status: 'Field Active',
+        statusColor: 'text-emerald border-emerald/30',
+        title: '915 MHz Meshtastic Node',
+        summary: 'Pocket-sized off-grid LoRa messaging terminal built on ESP32-S3 with tuned 915 MHz antenna testing.',
+        specLine: 'ESP32-S3 · SX1262 LoRa',
+        overview:
+          'A compact, keyboard-equipped Meshtastic terminal designed for decentralized peer-to-peer text telemetry with zero cellular or Wi-Fi dependency.',
+        specs: [
+          'MCU: ESP32-S3 StampS3 (dual-core, integrated 56-key matrix)',
+          'Radio: 915 MHz SX1262 LoRa module via Grove/SPI interface',
+          'Antenna: Bench comparison of stock stub vs. tuned 915 MHz whip',
+          'Power: Internal 1400 mAh LiPo with USB-C top-off',
+        ],
+        next: [
+          'Field-test elevated line-of-sight range across varied terrain.',
+          'Assemble quick-swap magnetic roof mount coax lead.',
+        ],
+      },
+      {
+        id: 'flipper-kit',
+        category: 'flipper',
+        platform: 'Flipper Zero/One',
+        status: 'Field Active',
+        statusColor: 'text-ice border-ice/30',
+        title: 'Sub-GHz & RF Field Kit',
+        summary: 'Organized Flipper Zero/One profile for controlled Sub-GHz capture, signal inspection, and hardware diagnostics.',
+        specLine: 'CC1101 · 300–928 MHz',
+        overview:
+          'A clean, structured Flipper Zero/One field setup for rapid RF spectrum inspection, baseline Sub-GHz capture logging, and GPIO/NFC/IR diagnostics.',
+        specs: [
+          'Transceiver: Built-in CC1101 Sub-GHz radio (300–928 MHz)',
+          'Storage: Timestamped SD directory hierarchy for capture archives',
+          'Expansion: GPIO header ready for external RF/Wi-Fi devboards',
+          'Interfaces: Sub-GHz, IR, 125 kHz RFID, NFC, and iButton modules',
+        ],
+        next: [
+          'Catalog baseline ASK/OOK modulation signatures from bench sensors.',
+          'Pair raw Sub-GHz captures with Gqrx waterfall screenshots.',
+        ],
+      },
+      {
+        id: 'esp32-telemetry',
+        category: 'esp32',
+        platform: 'ESP32',
+        status: 'In Lab',
+        statusColor: 'text-muted border-white/15',
+        title: 'Sensor & Telemetry Node',
+        summary: 'Low-power ESP32 firmware engineered for deep-sleep power budgeting and serial/mesh telemetry relay.',
+        specLine: 'Deep Sleep · I2C / UART',
+        overview:
+          'A minimal environmental telemetry node focused on low quiescent current draw, reliable sensor sampling, and compact serial packet handoff.',
+        specs: [
+          'Board: ESP32 dev module with efficient low-dropout regulator',
+          'Loop: Duty-cycled deep sleep waking on timer or hardware interrupt',
+          'Bus: I2C sensor array + UART serial bridge for relay nodes',
+          'Profiling: Active TX vs. idle vs. deep-sleep bench current logs',
+        ],
+        next: [
+          'Remove onboard status LED to trim sleep draw further.',
+          'Route compact telemetry payloads straight into local mesh node.',
+        ],
+      },
+      {
+        id: 'rpi-sentinel',
+        category: 'rpi',
+        platform: 'Raspberry Pi',
+        status: 'Field Active',
+        statusColor: 'text-emerald border-emerald/30',
+        title: 'Offline Network Sentinel',
+        summary: 'Headless Raspberry Pi node pairing local network diagnostics with RTL-SDR logging for offline situational awareness.',
+        specLine: 'Headless Linux · RTL-SDR',
+        overview:
+          'A compact headless Linux appliance built to sit on a bench or run off USB-C battery power, providing quiet LAN monitoring and offline RF capture.',
+        specs: [
+          'Host: Raspberry Pi running hardened headless Linux over SSH',
+          'SDR: Nooelec NESDR SMArt v5 USB receiver with ferrite choke',
+          'Logging: Automated rtl_433 and timestamped local spectrum archives',
+          'Storage: High-endurance microSD configured for resilient power-off',
+        ],
+        next: [
+          'Schedule nightly archive sync to the external NVMe drive.',
+          'Add read-only root filesystem profile for zero-maintenance field runs.',
+        ],
+      },
+      {
+        id: 'cardputer-console',
+        category: 'cardputer',
+        platform: 'M5Stack Cardputer',
+        status: 'Prototype',
+        statusColor: 'text-muted border-white/15',
+        title: 'Pocket UART Serial Console',
+        summary: 'Zero-boot handheld serial terminal for inspecting ESP32 boot logs and headless Linux UART ports.',
+        specLine: 'UART / GPIO · 9600–115200',
+        overview:
+          'Uses the Cardputer keyboard and TFT display as a dedicated hardware troubleshooting console when carrying a full laptop is impractical.',
+        specs: [
+          'Interface: Grove/GPIO TX, RX, GND pins with jumper lead set',
+          'Rates: Selectable 9600 / 57600 / 115200 baud presets',
+          'Target: ESP32 bring-up logs and headless single-board consoles',
+          'Form Factor: Single-hand shell with compact lanyard tether',
+        ],
+        next: [
+          'Add line-wrap scroll buffer for dense kernel boot traces.',
+        ],
+      },
+      {
+        id: 'esp32-relay',
+        category: 'esp32',
+        platform: 'ESP32',
+        status: 'In Lab',
+        statusColor: 'text-ice border-ice/30',
+        title: 'Solar Mesh Relay Concept',
+        summary: 'Weatherproof outdoor repeater node designed around cold-tolerant battery chemistry and minimal solar footprint.',
+        specLine: 'Solar · Sealed Enclosure',
+        overview:
+          'An autonomous elevated 915 MHz mesh relay concept engineered for continuous outdoor operation across seasonal weather swings.',
+        specs: [
+          'RF/MCU: Low-power ESP32 + LoRa transceiver in repeater role',
+          'Power: Compact PV panel + MPPT charger + cold-rated lithium cell',
+          'Chassis: Gasketed enclosure with bulkhead SMA/N-type passthrough',
+          'Mount: Strap/bracket concept for mast or roofline placement',
+        ],
+        next: [
+          'Execute 7-day low-light discharge bench test before mounting.',
+        ],
+      },
+    ];
+
+    const labGrid = document.getElementById('labGrid');
+    const filterBtns = document.querySelectorAll('.lab-filter-btn');
+
+    function renderLab(filter = 'all') {
+      const items = filter === 'all' ? labProjects : labProjects.filter((p) => p.category === filter);
+      labGrid.innerHTML = items
+        .map(
+          (p) => `
+          <div data-id="${p.id}" tabindex="0" role="button" aria-haspopup="dialog" class="lab-card card-surface rounded-2xl p-6 sm:p-7 flex flex-col justify-between cursor-pointer group">
+            <div>
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px] mb-5">
+                <span class="px-2 py-0.5 rounded border ${p.statusColor}">${p.status}</span>
+                <span class="text-dim">${p.platform}</span>
+              </div>
+              <h3 class="font-display text-xl font-medium text-ink group-hover:text-white transition-colors mb-2.5 leading-snug">
+                ${p.title}
+              </h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed mb-6 font-light">
+                ${p.summary}
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-4 hairline-t font-mono text-[11px]">
+              <span class="text-dim">${p.specLine}</span>
+              <span class="text-muted group-hover:text-ice transition-colors">Inspect &rarr;</span>
+            </div>
+          </div>`
+        )
+        .join('');
+
+      document.querySelectorAll('.lab-card').forEach((card) => {
+        card.addEventListener('click', () => openModal(card.getAttribute('data-id'), card));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+            e.preventDefault();
+            openModal(card.getAttribute('data-id'), card);
+          }
+        });
+      });
+    }
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const f = btn.getAttribute('data-filter');
+        filterBtns.forEach((b) => {
+          b.className = 'lab-filter-btn px-4 py-2 rounded-full border hairline text-muted hover:text-ink transition-colors cursor-pointer';
+        });
+        btn.className = 'lab-filter-btn px-4 py-2 rounded-full border border-white/25 bg-white/10 text-ink transition-colors cursor-pointer';
+        renderLab(f);
+      });
+    });
+
+    // 2. Project Modal
+    const modal = document.getElementById('projectModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const modalStatus = document.getElementById('modalStatus');
+    const modalPlatform = document.getElementById('modalPlatform');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalOverview = document.getElementById('modalOverview');
+    const modalSpecs = document.getElementById('modalSpecs');
+    const modalNext = document.getElementById('modalNext');
+
+    let modalReturnFocus = null;
+    const modalPanel = modal.querySelector('[role="dialog"]');
+
+    function openModal(id, triggerEl) {
+      const p = labProjects.find((x) => x.id === id);
+      if (!p) return;
+      modalReturnFocus = triggerEl || document.activeElement;
+      modalStatus.textContent = p.status;
+      modalStatus.className = `px-2.5 py-0.5 rounded border ${p.statusColor}`;
+      modalPlatform.textContent = p.platform;
+      modalTitle.textContent = p.title;
+      modalOverview.textContent = p.overview;
+      modalSpecs.innerHTML = p.specs.map((s) => `<li class="flex items-start gap-2.5"><span class="text-ice">&gt;</span><span>${s}</span></li>`).join('');
+      modalNext.innerHTML = p.next.map((n) => `<li class="flex items-start gap-2.5"><span class="text-emerald font-mono">&bull;</span><span>${n}</span></li>`).join('');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      modalPanel.focus();
+    }
+
+    function closeModal() {
+      if (modal.classList.contains('hidden')) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      if (modalReturnFocus && typeof modalReturnFocus.focus === 'function' && document.contains(modalReturnFocus)) {
+        modalReturnFocus.focus();
+      }
+      modalReturnFocus = null;
+    }
+
+    // Keep Tab focus inside the open dialog
+    modal.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || modal.classList.contains('hidden')) return;
+      const focusables = [...modalPanel.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])')].filter((el) => !el.disabled);
+      if (!focusables.length) { e.preventDefault(); modalPanel.focus(); return; }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || active === modalPanel)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+      else if (!modalPanel.contains(active)) { e.preventDefault(); first.focus(); }
+    });
+
+    closeModalBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+    renderLab('all');
+
+    // 3. RF & Space Observatory Tab Switcher
+    const tabBtns = document.querySelectorAll('.obs-tab-btn');
+    const tabHam = document.getElementById('tab-ham');
+    const tabAstro = document.getElementById('tab-astro');
+
+    function switchObsTab(target) {
+      const isHam = target === 'ham';
+      tabHam.classList.toggle('hidden', !isHam);
+      tabAstro.classList.toggle('hidden', isHam);
+      tabBtns.forEach((btn) => {
+        const active = btn.getAttribute('data-tab') === target;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.className = active
+          ? 'obs-tab-btn px-4 py-2 rounded-full bg-white/10 text-ink transition-all cursor-pointer'
+          : 'obs-tab-btn px-4 py-2 rounded-full text-muted hover:text-ink transition-all cursor-pointer';
+      });
+    }
+
+    tabBtns.forEach((b) => b.addEventListener('click', () => switchObsTab(b.getAttribute('data-tab'))));
+    document.querySelectorAll('[data-jump-tab]').forEach((link) => {
+      link.addEventListener('click', () => switchObsTab(link.getAttribute('data-jump-tab')));
+    });
+
+    // 4. Expandable Accordions (Android & Drone Zone)
+    document.querySelectorAll('.accordion-trigger').forEach((trigger) => {
+      const syncExpanded = () => trigger.setAttribute('aria-expanded', String(trigger.closest('.accordion-item').classList.contains('open')));
+      syncExpanded();
+      trigger.addEventListener('click', () => {
+        trigger.closest('.accordion-item').classList.toggle('open');
+        syncExpanded();
+      });
+    });
+
+    // 5. CRT Scanline Toggle
+    const crtToggle = document.getElementById('crtToggle');
+    const crtOverlay = document.getElementById('crtOverlay');
+    const crtDot = document.getElementById('crtDot');
+    let crtEnabled = false;
+
+    crtToggle.addEventListener('click', () => {
+      crtEnabled = !crtEnabled;
+      crtOverlay.classList.toggle('hidden', !crtEnabled);
+      crtDot.classList.toggle('bg-emerald', crtEnabled);
+      crtDot.classList.toggle('bg-dim', !crtEnabled);
+    });
+
+    // 6. Mobile Menu
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // 7. Smooth Scroll Reveal
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>
