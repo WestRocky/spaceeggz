@@ -123,6 +123,8 @@ window.AgentBox.Auth = (function () {
     renderChrome();
     closeModal();
     await window.AgentBox.CloudSync.pullAndMerge();
+    if (window.AgentBox.Capstone) await window.AgentBox.Capstone.onAuthChanged();
+    window.AgentBox.App && window.AgentBox.App.render && window.AgentBox.App.render();
     window.AgentBox.App && window.AgentBox.App.toast(
       'Signed In',
       `Welcome, ${user.displayName}. Progress will sync to your account.`
@@ -159,6 +161,8 @@ window.AgentBox.Auth = (function () {
     window.AgentBox.CloudSync.setUser(null);
     renderChrome();
     window.AgentBox.GitHubPow && window.AgentBox.GitHubPow.refresh && window.AgentBox.GitHubPow.refresh();
+    if (window.AgentBox.Capstone) await window.AgentBox.Capstone.onAuthChanged();
+    window.AgentBox.App && window.AgentBox.App.render && window.AgentBox.App.render();
     window.AgentBox.App && window.AgentBox.App.toast('Signed Out', 'You are browsing as a guest. Local progress is still saved.');
   }
 
@@ -171,6 +175,10 @@ window.AgentBox.Auth = (function () {
         window.AgentBox.CloudSync.setUser(user);
         renderChrome();
         await window.AgentBox.CloudSync.pullAndMerge();
+        if (window.AgentBox.Capstone) await window.AgentBox.Capstone.onAuthChanged();
+        window.AgentBox.App && window.AgentBox.App.render && window.AgentBox.App.render();
+      } else if (window.AgentBox.Capstone) {
+        await window.AgentBox.Capstone.pullAndMerge();
       }
     } catch (_) {
       window.AgentBox.CloudSync.setUser(null);

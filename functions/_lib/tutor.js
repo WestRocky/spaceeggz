@@ -1,5 +1,5 @@
 const FLAG_RE = /FLAG\{[^}]+\}/gi;
-const MAX_MESSAGE_CHARS = 1000;
+const MAX_MESSAGE_CHARS = 3500;
 const MAX_HISTORY_TURNS = 6;
 const MAX_CONTEXT_CHARS = 160;
 export const TUTOR_RATE_LIMIT = 20;
@@ -28,7 +28,7 @@ export function validateTutorChat(body) {
   const message = clip(body?.message, MAX_MESSAGE_CHARS + 1);
   if (!message) return { ok: false, error: 'Please enter a question for Study Bot.' };
   if (String(body?.message || '').trim().length > MAX_MESSAGE_CHARS) {
-    return { ok: false, error: 'Please keep Study Bot questions under 1,000 characters.' };
+    return { ok: false, error: 'Please keep Study Bot questions under 3,500 characters.' };
   }
 
   const historyIn = Array.isArray(body?.history) ? body.history : [];

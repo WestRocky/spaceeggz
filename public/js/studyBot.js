@@ -69,8 +69,10 @@ window.AgentBox.StudyBot = (function () {
 
     if (!signedIn()) {
       gate.hidden = false;
+      const pending = ($('study-bot-input') && $('study-bot-input').value.trim()) || '';
       gate.innerHTML = `
         <p>Sign in to use the built-in Study Bot. This keeps the free Cloudflare Workers AI quota available for members.</p>
+        ${pending ? `<p class="study-bot-pending"><strong>Review prompt ready:</strong> ${escapeHtml(pending)}</p>` : ''}
         <button type="button" class="btn btn-primary" id="study-bot-signin">Sign in</button>
       `;
       composer.hidden = true;
@@ -116,6 +118,22 @@ window.AgentBox.StudyBot = (function () {
     renderGate();
     refreshStatus();
     $('study-bot-input')?.focus();
+  }
+
+  async function openWithPrompt(prompt, label) {
+    open();
+    if (label) {
+      const el = $('study-bot-context');
+      if (el) el.textContent = label;
+    }
+    const input = $('study-bot-input');
+    if (input) input.value = String(prompt || '');
+    await refreshStatus();
+    if (signedIn() && configured) {
+      send(prompt);
+    } else if (input) {
+      input.focus();
+    }
   }
 
   function close() {
@@ -216,5 +234,5 @@ window.AgentBox.StudyBot = (function () {
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { open, close, refreshStatus };
+  return { open, close, refreshStatus, openWithPrompt };
 })();

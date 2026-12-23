@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import { spawnSync } from 'node:child_process';
 
 test('0002_github_pow.sql is additive and stores GitHub connections', () => {
   const init = readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
@@ -63,6 +64,59 @@ test('0003_tutor_usage.sql is additive and stores Study Bot usage', () => {
   const usage = db.prepare('SELECT user_id FROM tutor_usage WHERE id = ?').get('t1');
   assert.equal(user.email, 'operator@example.com');
   assert.equal(usage.user_id, 'u1');
+});
+
+test('0004_capstone.sql is additive and stores capstone drafts', () => {
+  const init = readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
+  const github = readFileSync(new URL('../migrations/0002_github_pow.sql', import.meta.url), 'utf8');
+  const tutor = readFileSync(new URL('../migrations/0003_tutor_usage.sql', import.meta.url), 'utf8');
+  const capstone = readFileSync(new URL('../migrations/0004_capstone.sql', import.meta.url), 'utf8');
+  const db = new DatabaseSync(':memory:');
+  db.exec(init);
+  db.exec(github);
+  db.exec(tutor);
+  db.prepare(
+    `INSERT INTO users (id, email, display_name, password_hash, password_salt, password_iterations, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run('u1', 'operator@example.com', 'Lab Operator', 'hash', 'salt', 100000, '2026-12-23T00:00:00.000Z', '2026-12-23T00:00:00.000Z');
+  db.exec(capstone);
+
+  const tables = db.prepare(
+    `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name`
+  ).all().map((row) => row.name);
+  assert.deepEqual(tables, ['capstones', 'github_connections', 'progress', 'sessions', 'tutor_usage', 'users']);
+
+  db.prepare(
+    `INSERT INTO capstones (
+       user_id, title, domain, problem, target_user, success_criteria, safety_rule,
+       data_json, started_at, updated_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(
+    'u1',
+    'Inbox & Support Triage Helper',
+    'Everyday Ops',
+    'Urgent tickets wait too long.',
+    'Ops lead',
+    'Drafts wait for approval.',
+    'Never send without approval.',
+    '{"starterId":"inbox-triage"}',
+    '2026-12-23T03:00:00.000Z',
+    '2026-12-23T03:00:00.000Z'
+  );
+
+  const user = db.prepare('SELECT email FROM users WHERE id = ?').get('u1');
+  const row = db.prepare('SELECT title, safety_rule, updated_at FROM capstones WHERE user_id = ?').get('u1');
+  assert.equal(user.email, 'operator@example.com');
+  assert.equal(row.title, 'Inbox & Support Triage Helper');
+  assert.equal(row.safety_rule, 'Never send without approval.');
+  assert.equal(row.updated_at, '2026-12-23T03:00:00.000Z');
+});
+
+test('0004_capstone.sql applies cleanly on local D1', () => {
+  const result = spawnSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'spaceeggz-agentbox-db', '--local'], {
+    encoding: 'utf8'
+  });
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
 });
 
 test('0001_init.sql creates users, sessions, and progress tables', () => {

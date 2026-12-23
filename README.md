@@ -4,7 +4,7 @@ Cloudflare Pages site for [spaceeggz.com](https://spaceeggz.com):
 
 - `/` — AGENTBOX // 2027 Playbook Labs
 - `/agentbox` and `/agentbox/*` — 301 redirects to `/`
-- `/api/*` — Pages Functions for accounts, cloud-saved AgentBox progress, GitHub proof-of-work sync, and the Study Bot tutor (D1 + Workers AI)
+- `/api/*` — Pages Functions for accounts, cloud-saved AgentBox progress, Capstone drafts, GitHub proof-of-work sync, and the Study Bot tutor (D1 + Workers AI)
 
 ## Layout
 
@@ -19,6 +19,7 @@ functions/              Cloudflare Pages Functions
 migrations/0001_init.sql
 migrations/0002_github_pow.sql
 migrations/0003_tutor_usage.sql
+migrations/0004_capstone.sql
 wrangler.toml           Pages + D1 binding `DB` + Workers AI binding `AI`
 ```
 
@@ -56,6 +57,8 @@ npx wrangler d1 migrations apply spaceeggz-agentbox-db --remote
 `0002_github_pow.sql` is additive. It creates `github_connections` and does not alter existing `users`, `sessions`, or `progress` rows.
 
 `0003_tutor_usage.sql` is also additive. It creates `tutor_usage` for Study Bot hourly rate limits.
+
+`0004_capstone.sql` is additive. It creates `capstones` for each learner's Personal Capstone Project Track draft.
 
 ## Study Bot (Cloudflare Workers AI)
 
@@ -124,7 +127,7 @@ Learners then:
 1. Sign in with GitHub, or link GitHub to an existing email/password account.
 2. Create a public repo such as `spaceeggz-agentbox-portfolio`.
 3. Install the SpaceEggz GitHub App on **only that repository**.
-4. Sync proof of work (`README.md`, completed `rooms/room-0N.md` files, and `progress.json`). Lab flag answers are not published.
+4. Sync proof of work (`README.md`, completed `rooms/room-0N.md` files, and `progress.json`). Lab flag answers are not published. If the learner has started a Capstone, sync also writes `capstone/` markdown files and a Featured Capstone Project block near the top of `README.md`.
 
 ## API
 
@@ -138,6 +141,8 @@ Learners then:
 | `GET` | `/api/auth/github/callback` | Finish GitHub OAuth and issue the normal session cookie |
 | `GET` | `/api/progress` | Load cloud-saved AgentBox state |
 | `PUT` | `/api/progress` | Save AgentBox state JSON |
+| `GET` | `/api/capstone` | Load the signed-in learner's Capstone draft |
+| `PUT` | `/api/capstone` | Save the Capstone charter and milestone drafts |
 | `GET` | `/api/github/status` | GitHub App configuration and the signed-in user's connection |
 | `GET` | `/api/github/install/callback` | GitHub App Setup URL after installation |
 | `POST` | `/api/github/select-repo` | Choose an authorized repository |

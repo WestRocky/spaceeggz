@@ -95,11 +95,15 @@ test('AgentBox is the root site and keeps SpaceEggz favicons', () => {
   assert.match(html, /src="\/js\/app\.js"/);
   assert.match(html, /src="\/js\/githubPow\.js"/);
   assert.match(html, /src="\/js\/studyBot\.js"/);
+  assert.match(html, /src="\/js\/capstone\.js"/);
+  assert.match(html, /src="\/js\/data\/capstoneData\.js"/);
   assert.match(html, /Study Bot/);
   assert.match(html, /Sign in with GitHub/);
   assert.match(html, /GitHub Proof of Work/);
   assert.match(html, /data-view="start"/);
   assert.match(html, /> Start Here/);
+  assert.match(html, /data-view="capstone"/);
+  assert.match(html, /> Capstone/);
   assert.doesNotMatch(html, /cdn\.tailwindcss\.com/);
   assert.doesNotMatch(html, /href="\/agentbox\/"/);
 });
@@ -119,6 +123,30 @@ test('Start Here guide and FAQ cover beginner onboarding', () => {
   assert.match(app, /Will syncing spoil flag answers in my public repo\?/);
   assert.match(app, /Do I need my own AI bot to do the labs\?/);
   assert.match(app, /Where is my progress saved\?/);
+  assert.match(app, /What is the Capstone project\?/);
+});
+
+test('Capstone track exposes beginner charter, starters, and milestones', () => {
+  const app = readFileSync('public/js/app.js', 'utf8');
+  const capstone = readFileSync('public/js/capstone.js', 'utf8');
+  const data = readFileSync('public/js/data/capstoneData.js', 'utf8');
+  assert.match(app, /currentView === 'capstone'/);
+  assert.match(app, /Capstone\.renderCallout/);
+  assert.match(capstone, /Senior Engineer Review/);
+  assert.match(capstone, /Use as Inspiration \/ Prefill Example/);
+  assert.match(capstone, /Sign in to cloud-save/);
+  assert.match(data, /Pick one real everyday problem you/);
+  assert.match(data, /love an AI agent to help with/);
+  assert.match(data, /Inbox & Support Triage Helper/);
+  assert.match(data, /Home Network & Log Watchdog/);
+  assert.match(data, /Receipt & Invoice Sanity Checker/);
+  assert.match(data, /Study & Research Synthesizer/);
+  assert.match(data, /Meeting & Task Follow-Up Tracker/);
+  assert.match(data, /Capstone Charter/);
+  assert.match(data, /Tools & Harness Design/);
+  assert.match(data, /Guardrails & Eval Suite/);
+  assert.match(data, /Failure-Mode Postmortem/);
+  assert.match(data, /Live Demo & Case Study/);
 });
 
 test('legacy /agentbox paths 301 redirect to root', () => {

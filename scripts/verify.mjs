@@ -95,6 +95,36 @@ try {
   const load = await jsonFetch('http://127.0.0.1:8788/api/progress', { headers: { Cookie: cookie } });
   if (load.data.progress.xp !== 120) throw new Error('GET progress did not round-trip');
 
+  const unauthCapstone = await jsonFetch('http://127.0.0.1:8788/api/capstone');
+  if (unauthCapstone.res.status !== 401) throw new Error('GET /api/capstone should require sign-in');
+
+  const saveCapstone = await jsonFetch('http://127.0.0.1:8788/api/capstone', {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: 'http://127.0.0.1:8788',
+      Cookie: cookie
+    },
+    body: JSON.stringify({
+      capstone: {
+        charter: {
+          title: 'Inbox & Support Triage Helper',
+          domain: 'Everyday Ops',
+          problem: 'Urgent tickets wait too long.',
+          targetUser: 'Ops lead',
+          successCriteria: 'Drafts wait for approval.',
+          safetyRule: 'Never send without approval.'
+        }
+      }
+    })
+  });
+  if (!saveCapstone.res.ok) throw new Error(`PUT capstone failed: ${JSON.stringify(saveCapstone.data)}`);
+
+  const loadCapstone = await jsonFetch('http://127.0.0.1:8788/api/capstone', { headers: { Cookie: cookie } });
+  if (loadCapstone.data.capstone?.charter?.title !== 'Inbox & Support Triage Helper') {
+    throw new Error('GET capstone did not round-trip');
+  }
+
   const logout = await jsonFetch('http://127.0.0.1:8788/api/auth/logout', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: 'http://127.0.0.1:8788', Cookie: cookie },
@@ -123,6 +153,9 @@ try {
 
   if (!homeHtml.includes('Sign in with GitHub') || !homeHtml.includes('GitHub Proof of Work')) {
     throw new Error('Root page is missing GitHub proof-of-work UI');
+  }
+  if (!homeHtml.includes('data-view="capstone"')) {
+    throw new Error('Root page is missing the Capstone nav tab');
   }
 
   console.log('verify.mjs: all checks passed');

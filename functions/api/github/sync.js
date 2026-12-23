@@ -1,3 +1,4 @@
+import { loadCapstone } from '../../_lib/capstone.js';
 import { assertSameOrigin, error, json } from '../../_lib/http.js';
 import { getUserFromRequest } from '../../_lib/session.js';
 import { getGithubConnection, githubAppConfig } from '../../_lib/githubApp.js';
@@ -28,13 +29,21 @@ export async function onRequestPost(context) {
       }
     }
 
+    let capstone = null;
+    try {
+      capstone = (await loadCapstone(env.DB, user.id)).capstone;
+    } catch {
+      capstone = null;
+    }
+
     const result = await syncProofOfWork({
       env,
       db: env.DB,
       user,
       connection,
       state,
-      progressUpdatedAt: row ? row.updated_at : null
+      progressUpdatedAt: row ? row.updated_at : null,
+      capstone
     });
     return json(result);
   } catch (err) {

@@ -49,7 +49,7 @@ test('tutor chat validates empty and oversized messages', async () => {
   assert.equal(empty.status, 400);
 
   const oversized = await chat.onRequestPost({
-    request: jsonRequest('https://spaceeggz.com/api/tutor/chat', { message: 'x'.repeat(1001) }, token),
+    request: jsonRequest('https://spaceeggz.com/api/tutor/chat', { message: 'x'.repeat(3501) }, token),
     env
   });
   assert.equal(oversized.status, 400);

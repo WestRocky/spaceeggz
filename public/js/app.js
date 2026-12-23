@@ -117,6 +117,8 @@ window.AgentBox.App = (function () {
         <button type="button" class="btn btn-primary" data-nav="start">New to SpaceEggz? Start Here</button>
       </section>
 
+      ${window.AgentBox.Capstone ? window.AgentBox.Capstone.renderCallout() : ''}
+
       <div class="dash-grid">
         <div>
           <div class="panel start-today-card">
@@ -675,6 +677,10 @@ window.AgentBox.App = (function () {
       {
         q: 'Where is my progress saved?',
         a: 'If you are browsing as a guest, progress stays in this browser. If you sign in with GitHub or email and password, progress also saves to your SpaceEggz cloud account so you can continue on another device.'
+      },
+      {
+        q: 'What is the Capstone project?',
+        a: 'The Capstone is your own portfolio project. You pick one everyday problem, then design, test, and write it up as you finish rooms. When you sync GitHub Proof of Work, the Capstone appears at the top of your portfolio repo.'
       }
     ];
 
@@ -689,6 +695,8 @@ window.AgentBox.App = (function () {
         </div>
         <button type="button" class="btn btn-cyan" data-nav="faq">Jump to FAQ</button>
       </section>
+
+      ${window.AgentBox.Capstone ? window.AgentBox.Capstone.renderCallout() : ''}
 
       <ol class="start-steps">
         <li class="panel start-step">
@@ -791,6 +799,7 @@ window.AgentBox.App = (function () {
     else if (currentView === 'room') main.innerHTML = renderRoomWorkspace();
     else if (currentView === 'tracker') main.innerHTML = renderOpsTracker();
     else if (currentView === 'codex') main.innerHTML = renderCodex();
+    else if (currentView === 'capstone') main.innerHTML = window.AgentBox.Capstone.render();
 
     refreshHud();
     bindViewEvents(main);
@@ -851,6 +860,10 @@ window.AgentBox.App = (function () {
 
     if (currentView === 'faq') {
       document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    if (currentView === 'capstone' && window.AgentBox.Capstone) {
+      window.AgentBox.Capstone.bind(root);
     }
 
     // Dashboard 1% target checkboxes
@@ -1058,6 +1071,9 @@ window.AgentBox.App = (function () {
   }
 
   function getStudyContext() {
+    if (currentView === 'capstone') {
+      return { label: 'Capstone Project Review' };
+    }
     if (currentView !== 'room') {
       return { label: 'General Study Help' };
     }
