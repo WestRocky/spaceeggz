@@ -94,7 +94,7 @@ test('Study Bot drawer always exposes composer, Send, and a square close button'
   assert.match(html, /aria-label="Open Study Bot"/);
 
   assert.match(css, /\.study-bot-close\s*\{[^}]*width:\s*2rem;[^}]*height:\s*2rem;[^}]*flex:\s*0 0 2rem;/s);
-  assert.match(css, /@media \(max-width: 768px\)[\s\S]*\.study-bot-fab[\s\S]*width:\s*3rem;[\s\S]*height:\s*3rem;/);
+  assert.match(css, /@media \(max-width: 768px\)[\s\S]*\.study-bot-fab[\s\S]*width:\s*48px;[\s\S]*height:\s*48px;/);
   assert.match(css, /body\.attackbox-open \.study-bot-fab[\s\S]*opacity:\s*0;[\s\S]*pointer-events:\s*none;/);
   assert.match(css, /padding-bottom:\s*5rem;/);
 
@@ -150,6 +150,7 @@ test('layout, auth CTA, dates, GitHub PoW, and tracker remediations are present'
   assert.match(css, /\.rank-grid[\s\S]*repeat\(3, minmax\(0, 1fr\)\)/);
   assert.match(css, /\.badges-grid[\s\S]*repeat\(3, minmax\(0, 1fr\)\)/);
   assert.match(css, /\.tracker-table-scroll[\s\S]*overflow-x:\s*auto;/);
+  assert.match(css, /\.dash-grid > \*[\s\S]*min-width:\s*0;/);
   assert.match(css, /\.tracker-milestone[\s\S]*min-width:\s*220px;/);
   assert.match(css, /\.tracker-sync-pill[\s\S]*white-space:\s*nowrap;/);
   assert.match(css, /#github-pow-sync:disabled[\s\S]*background:\s*#334155;/);

@@ -426,6 +426,7 @@ h3 { font-size: 16px; font-weight: 700; }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 14px;
 }
@@ -598,6 +599,10 @@ h3 { font-size: 16px; font-weight: 700; }
   display: grid;
   grid-template-columns: 1.55fr 1fr;
   gap: 20px;
+}
+
+.dash-grid > * {
+  min-width: 0;
 }
 
 .start-today-card {
@@ -2387,6 +2392,7 @@ body.study-bot-open .toast-container {
 
 .tracker-table-scroll {
   overflow-x: auto;
+  max-width: 100%;
 }
 
 .tracker-table {
@@ -2475,8 +2481,8 @@ body.study-bot-open .toast-container {
 
 @media (max-width: 768px) {
   .study-bot-fab {
-    width: 3rem;
-    height: 3rem;
+    width: 48px;
+    height: 48px;
     padding: 0;
     justify-content: center;
     right: max(0.875rem, env(safe-area-inset-right));
