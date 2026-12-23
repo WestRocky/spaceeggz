@@ -1447,3 +1447,103 @@ h3 { font-size: 16px; font-weight: 700; }
   padding: 4px 0 0;
   text-align: left;
 }
+
+.auth-github-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.auth-github-block[hidden],
+.auth-github-note[hidden],
+.account-cluster .btn[hidden] {
+  display: none !important;
+}
+
+.btn-github {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #111827;
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+  text-decoration: none;
+}
+
+.btn-github:hover {
+  border-color: #f8fafc;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+.auth-github-note {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.github-pow-dialog {
+  width: min(560px, 100%);
+}
+
+.github-pow-steps {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.github-pow-steps p,
+.github-pow-note,
+.github-pow-meta {
+  margin: 6px 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.github-pow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.github-pow-label {
+  display: block;
+  margin: 8px 0 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.github-pow-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.github-pow-steps a {
+  color: var(--cyan);
+}

@@ -78,6 +78,7 @@ window.AgentBox.Auth = (function () {
     const sync = $('sync-indicator');
     const signInBtn = $('account-signin-btn');
     const signOutBtn = $('account-signout-btn');
+    const githubBtn = $('github-pow-btn');
     const syncInfo = window.AgentBox.CloudSync ? window.AgentBox.CloudSync.getStatus() : { status: 'guest' };
 
     if (badge) {
@@ -105,6 +106,7 @@ window.AgentBox.Auth = (function () {
 
     if (signInBtn) signInBtn.hidden = !!user;
     if (signOutBtn) signOutBtn.hidden = !user;
+    if (githubBtn) githubBtn.hidden = !user;
   }
 
   function escapeHtml(str) {
@@ -125,6 +127,7 @@ window.AgentBox.Auth = (function () {
       'Signed In',
       `Welcome, ${user.displayName}. Progress will sync to your account.`
     );
+    window.AgentBox.GitHubPow && window.AgentBox.GitHubPow.refresh && window.AgentBox.GitHubPow.refresh();
   }
 
   async function submitAuth(event) {
@@ -155,6 +158,7 @@ window.AgentBox.Auth = (function () {
     user = null;
     window.AgentBox.CloudSync.setUser(null);
     renderChrome();
+    window.AgentBox.GitHubPow && window.AgentBox.GitHubPow.refresh && window.AgentBox.GitHubPow.refresh();
     window.AgentBox.App && window.AgentBox.App.toast('Signed Out', 'You are browsing as a guest. Local progress is still saved.');
   }
 
@@ -171,6 +175,36 @@ window.AgentBox.Auth = (function () {
     } catch (_) {
       window.AgentBox.CloudSync.setUser(null);
       renderChrome();
+    }
+    window.AgentBox.GitHubPow && window.AgentBox.GitHubPow.refresh && window.AgentBox.GitHubPow.refresh();
+    handleGithubReturn();
+  }
+
+  function handleGithubReturn() {
+    const params = new URLSearchParams(window.location.search);
+    const github = params.get('github');
+    if (!github) return;
+    const messages = {
+      'signed-in': ['Signed in with GitHub', 'Your AgentBox session is ready.'],
+      linked: ['GitHub linked', 'You can now install the SpaceEggz GitHub App and sync proof of work.'],
+      installed: ['GitHub App installed', 'Select a repository if needed, then sync proof of work.'],
+      unconfigured: ['GitHub not configured', 'This deployment is missing GitHub App secrets. Email sign-in still works.'],
+      signin: ['Sign in required', 'Sign in before linking GitHub or installing the app.'],
+      link: ['Link GitHub first', 'Connect your GitHub account before installing the app.'],
+      denied: ['GitHub sign-in cancelled', 'No changes were made to your account.'],
+      state: ['GitHub sign-in expired', 'Start Sign in with GitHub again.'],
+      conflict: ['GitHub account conflict', 'That GitHub account is already linked to another operator.'],
+      'install-mismatch': ['Installation mismatch', 'Install the SpaceEggz GitHub App on your own GitHub account.'],
+      'install-requested': ['Installation requested', 'Approve the GitHub App installation, then return here.'],
+      error: ['GitHub error', 'Unable to complete the GitHub request. Try again.']
+    };
+    const pair = messages[github] || ['GitHub', 'Returned from GitHub.'];
+    window.AgentBox.App && window.AgentBox.App.toast(pair[0], pair[1]);
+    params.delete('github');
+    const next = `${window.location.pathname}${params.toString() ? `?${params}` : ''}${window.location.hash}`;
+    window.history.replaceState({}, '', next);
+    if (github === 'linked' || github === 'installed' || github === 'signed-in') {
+      window.AgentBox.GitHubPow && window.AgentBox.GitHubPow.open && window.AgentBox.GitHubPow.open();
     }
   }
 
@@ -195,5 +229,5 @@ window.AgentBox.Auth = (function () {
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { getUser, renderChrome, openModal, closeModal, signOut };
+  return { getUser, renderChrome, openModal, closeModal, signOut, bootstrap };
 })();

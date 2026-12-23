@@ -4,7 +4,7 @@ Cloudflare Pages site for [spaceeggz.com](https://spaceeggz.com):
 
 - `/` — AGENTBOX // 2027 Playbook Labs
 - `/agentbox` and `/agentbox/*` — 301 redirects to `/`
-- `/api/*` — Pages Functions for accounts and cloud-saved AgentBox progress (D1)
+- `/api/*` — Pages Functions for accounts, cloud-saved AgentBox progress, and GitHub proof-of-work sync (D1)
 
 ## Layout
 
@@ -17,6 +17,7 @@ public/                 Static assets
   _redirects            /agentbox → /
 functions/              Cloudflare Pages Functions
 migrations/0001_init.sql
+migrations/0002_github_pow.sql
 wrangler.toml           Pages + D1 binding `DB`
 ```
 
@@ -43,11 +44,15 @@ Open AgentBox at http://localhost:8788/. Old `/agentbox/` URLs redirect to `/`.
 
 Guest progress stays in `localStorage`. Signed-in progress loads from D1 and debounce-syncs after changes.
 
+For local GitHub App testing, copy `.dev.vars.example` to `.dev.vars` and fill in the secrets below. `.dev.vars` is gitignored.
+
 ## Apply the production D1 schema
 
 ```bash
 npx wrangler d1 migrations apply spaceeggz-agentbox-db --remote
 ```
+
+`0002_github_pow.sql` is additive. It creates `github_connections` and does not alter existing `users`, `sessions`, or `progress` rows.
 
 ## Deploy to the `spaceeggz` Pages project
 
@@ -64,6 +69,54 @@ npx wrangler pages deploy public --project-name spaceeggz
 
 Pages Functions in `functions/` are uploaded with that deploy. Confirm the `DB` binding is present on the Pages project before expecting register/login/progress APIs to work.
 
+## GitHub App (Sign in with GitHub + proof of work)
+
+Create a GitHub App at [https://github.com/settings/apps/new](https://github.com/settings/apps/new) with these settings:
+
+| Setting | Value |
+| --- | --- |
+| GitHub App name | `SpaceEggz AgentBox` (or another unique name) |
+| Homepage URL | `https://spaceeggz.com/` |
+| Callback URL | `https://spaceeggz.com/api/auth/github/callback` |
+| Setup URL | `https://spaceeggz.com/api/github/install/callback` |
+| Redirect on update | enabled |
+| Expire user authorization tokens | enabled (default) |
+| Request user authorization (OAuth) during installation | optional |
+| Webhook | inactive / unused |
+| Repository permissions → Contents | Read and write |
+| Repository permissions → Metadata | Read-only |
+| Account permissions → Email addresses | Read-only |
+| Where can this GitHub App be installed? | Any account |
+
+For local development, also add callback URL `http://localhost:8788/api/auth/github/callback` and setup URL `http://localhost:8788/api/github/install/callback`.
+
+After creating the app:
+
+1. Note the **App ID**, **Client ID**, and **public slug** (`https://github.com/apps/<slug>`).
+2. Generate a **Client secret**.
+3. Generate a **private key**. GitHub downloads a PKCS#1 `.pem` (`BEGIN RSA PRIVATE KEY`). Paste that file contents directly into the Cloudflare secret; the Worker accepts both PKCS#1 and PKCS#8 PEMs.
+
+### Cloudflare Pages secrets / vars
+
+Set these on the `spaceeggz` Pages project (**Settings → Variables and Secrets**) for Production (and Preview if needed):
+
+| Name | Kind | Purpose |
+| --- | --- | --- |
+| `GITHUB_APP_ID` | Secret or var | GitHub App ID used as the JWT `iss` |
+| `GITHUB_APP_SLUG` | Var | Public slug for `https://github.com/apps/<slug>/installations/new` |
+| `GITHUB_APP_CLIENT_ID` | Secret or var | User-to-server OAuth client ID |
+| `GITHUB_APP_CLIENT_SECRET` | Secret | User-to-server OAuth client secret |
+| `GITHUB_APP_PRIVATE_KEY` | Secret | App private key PEM, including `BEGIN`/`END` lines |
+
+Until those values are present, `/api/github/status` returns `configured: false` and the Sign in with GitHub button stays hidden.
+
+Learners then:
+
+1. Sign in with GitHub, or link GitHub to an existing email/password account.
+2. Create a public repo such as `spaceeggz-agentbox-portfolio`.
+3. Install the SpaceEggz GitHub App on **only that repository**.
+4. Sync proof of work (`README.md`, completed `rooms/room-0N.md` files, and `progress.json`). Lab flag answers are not published.
+
 ## API
 
 | Method | Path | Purpose |
@@ -72,10 +125,20 @@ Pages Functions in `functions/` are uploaded with that deploy. Confirm the `DB` 
 | `POST` | `/api/auth/login` | Sign in |
 | `POST` | `/api/auth/logout` | Invalidate session |
 | `GET` | `/api/auth/me` | Current user, or `{ "user": null }` when signed out |
+| `GET` | `/api/auth/github/start` | Start GitHub OAuth (`?intent=link` to attach GitHub to the current session) |
+| `GET` | `/api/auth/github/callback` | Finish GitHub OAuth and issue the normal session cookie |
 | `GET` | `/api/progress` | Load cloud-saved AgentBox state |
 | `PUT` | `/api/progress` | Save AgentBox state JSON |
+| `GET` | `/api/github/status` | GitHub App configuration and the signed-in user's connection |
+| `GET` | `/api/github/install/callback` | GitHub App Setup URL after installation |
+| `POST` | `/api/github/select-repo` | Choose an authorized repository |
+| `POST` | `/api/github/settings` | Toggle `auto_sync` |
+| `POST` | `/api/github/sync` | Commit proof-of-work files to the selected repo |
+| `POST` | `/api/github/disconnect` | Unlink GitHub from the current operator |
 
 Passwords are hashed with Web Crypto PBKDF2-SHA-256, a per-user random salt, and 100,000 iterations. Hosted Cloudflare Workers reject PBKDF2 above 100,000 iterations, even though `wrangler pages dev` does not enforce that cap. Sessions use `HttpOnly`, `SameSite=Lax` cookies (`Secure` on HTTPS) backed by hashed tokens in D1.
+
+GitHub-only accounts still store password hash/salt/iterations (an unusable random secret) so the existing `users` table stays compatible with email/password login.
 
 ## Tests
 
