@@ -227,6 +227,13 @@ test('all 7 rooms render the Room Primer beneath the room header and before .roo
     });
 
     assert.equal(app.AgentBox.renderRoomPrimer(roomId).trim(), primer.trim());
+
+    const bodyAt = primer.indexOf('class="room-primer-body"');
+    const playerAt = primer.indexOf('class="ab-player"');
+    const modelAt = primer.indexOf('Simple Mental Model');
+    assert.ok(playerAt > bodyAt, `${roomId} mounts the explainer inside .room-primer-body`);
+    assert.ok(modelAt > playerAt, `${roomId} mounts the explainer above Simple Mental Model`);
+    assert.match(primer, new RegExp(`data-room="0${roomId.slice(-1)}"`));
   }
 });
 

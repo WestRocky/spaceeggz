@@ -2875,3 +2875,171 @@ body.study-bot-open .toast-container {
     padding-left: 1rem;
   }
 }
+
+/* === AGENTBOX // ANIMATED ROOM EXPLAINER PLAYER === */
+.ab-player {
+  background: #070b10;
+  border: 1px solid #1e3a4c;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 0 0 1.25rem 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #e2e8f0;
+  max-width: 100%;
+}
+
+.ab-stage {
+  position: relative;
+  min-height: 210px;
+  height: auto;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.12), transparent 65%),
+    linear-gradient(rgba(30, 58, 76, 0.25) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 58, 76, 0.25) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.25rem 1.25rem 1.25rem;
+  text-align: center;
+}
+
+.ab-badge {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.9rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: #22d3ee;
+  text-transform: uppercase;
+}
+
+.ab-step-counter {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.9rem;
+  font-size: 0.7rem;
+  color: #64748b;
+}
+
+.ab-scene {
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  max-width: 560px;
+}
+
+.ab-scene.active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.ab-icon {
+  font-size: 2.6rem;
+  margin-bottom: 0.6rem;
+  display: inline-block;
+  animation: ab-float 2.6s ease-in-out infinite;
+}
+
+@keyframes ab-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.ab-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #34d399;
+  margin: 0 0 0.4rem 0;
+}
+
+.ab-caption {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #f8fafc;
+  margin: 0;
+}
+
+.ab-progress-track {
+  height: 3px;
+  background: #111c27;
+  width: 100%;
+}
+
+.ab-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #22d3ee;
+  transition: width 0.25s linear;
+}
+
+.ab-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 0.55rem 0.9rem;
+  background: #0b1118;
+  border-top: 1px solid #1e3a4c;
+  gap: 0.5rem;
+}
+
+.ab-controls button {
+  background: #0f1722;
+  color: #22d3ee;
+  border: 1px solid #1e3a4c;
+  border-radius: 4px;
+  padding: 0.3rem 0.65rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.ab-controls button:hover {
+  background: #162433;
+  border-color: #22d3ee;
+}
+
+.ab-player,
+.ab-stage,
+.ab-scene,
+.ab-caption,
+.ab-title {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ab-caption,
+.ab-title {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 430px) {
+  .ab-stage {
+    min-height: 210px;
+    height: auto;
+    padding: 2.5rem 0.85rem 1.1rem;
+  }
+
+  .ab-badge,
+  .ab-step-counter {
+    font-size: 0.64rem;
+  }
+
+  .ab-icon {
+    font-size: 2.15rem;
+  }
+
+  .ab-caption {
+    font-size: 0.88rem;
+  }
+
+  .ab-controls {
+    padding: 0.55rem 0.7rem;
+  }
+}
