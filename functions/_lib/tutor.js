@@ -4,7 +4,7 @@ const MAX_HISTORY_TURNS = 6;
 const MAX_CONTEXT_CHARS = 160;
 export const TUTOR_RATE_LIMIT = 20;
 export const TUTOR_RATE_WINDOW_MS = 60 * 60 * 1000;
-export const TUTOR_MODEL = '@cf/meta/llama-3.1-8b-instruct';
+export const TUTOR_MODEL = '@cf/meta/llama-3.1-8b-instruct-fast';
 
 function clip(value, max) {
   return String(value || '').trim().slice(0, max);

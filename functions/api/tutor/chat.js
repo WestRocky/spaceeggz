@@ -31,8 +31,6 @@ export async function onRequestPost(context) {
       return error('Study Bot limit reached. Please try again in a little while.', 429);
     }
 
-    await recordTutorUsage(env.DB, user.id);
-
     const result = await env.AI.run(TUTOR_MODEL, {
       messages: buildTutorMessages(checked),
       max_tokens: 450
@@ -40,8 +38,11 @@ export async function onRequestPost(context) {
     const reply = scrubTutorReply(extractTutorReply(result));
     if (!reply) return error('Study Bot could not generate a reply. Please try again.', 502);
 
+    await recordTutorUsage(env.DB, user.id);
+
     return json({ reply });
   } catch (err) {
+    console.error('tutor chat failed', err);
     const status = err.status || 500;
     return error(status === 500 ? 'Unable to reach Study Bot.' : err.message, status);
   }

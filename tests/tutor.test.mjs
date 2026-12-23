@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMemoryD1, insertSession, insertUser } from './helpers/d1.mjs';
-import { extractTutorReply, scrubTutorReply } from '../functions/_lib/tutor.js';
+import { countRecentTutorUsage, extractTutorReply, scrubTutorReply } from '../functions/_lib/tutor.js';
 
 const status = await import('../functions/api/tutor/status.js');
 const chat = await import('../functions/api/tutor/chat.js');
@@ -96,7 +96,7 @@ test('tutor chat returns a mocked Workers AI reply and accepts OpenAI-shaped out
   const data = await res.json();
   assert.equal(res.status, 200);
   assert.equal(data.reply, 'A harness is a safety wrapper around a model.');
-  assert.equal(seen.model, '@cf/meta/llama-3.1-8b-instruct');
+  assert.equal(seen.model, '@cf/meta/llama-3.1-8b-instruct-fast');
   assert.equal(seen.input.max_tokens, 450);
   assert.equal(seen.input.messages[0].role, 'system');
   assert.match(seen.input.messages[0].content, /never reveal raw flag strings/i);
@@ -127,6 +127,46 @@ test('tutor chat rate-limits a user after 20 messages in an hour', async () => {
   const data = await limited.json();
   assert.equal(limited.status, 429);
   assert.match(data.error, /try again/i);
+});
+
+test('tutor chat does not consume rate-limit quota when Workers AI fails', async () => {
+  const d1 = createMemoryD1();
+  await insertUser(d1);
+  const token = await insertSession(d1, 'user-1');
+  let mode = 'throw';
+  const env = {
+    DB: d1,
+    AI: {
+      async run() {
+        if (mode === 'throw') throw new Error('AiError: 5028: model deprecated');
+        if (mode === 'empty') return { response: '   ' };
+        return { response: 'Keep going, you are close.' };
+      }
+    }
+  };
+
+  const failed = await chat.onRequestPost({
+    request: jsonRequest('https://spaceeggz.com/api/tutor/chat', { message: 'Explain this room simply' }, token),
+    env
+  });
+  assert.equal(failed.status, 500);
+  assert.equal(await countRecentTutorUsage(d1, 'user-1'), 0);
+
+  mode = 'empty';
+  const emptyReply = await chat.onRequestPost({
+    request: jsonRequest('https://spaceeggz.com/api/tutor/chat', { message: 'Explain this room simply' }, token),
+    env
+  });
+  assert.equal(emptyReply.status, 502);
+  assert.equal(await countRecentTutorUsage(d1, 'user-1'), 0);
+
+  mode = 'ok';
+  const ok = await chat.onRequestPost({
+    request: jsonRequest('https://spaceeggz.com/api/tutor/chat', { message: 'Explain this room simply' }, token),
+    env
+  });
+  assert.equal(ok.status, 200);
+  assert.equal(await countRecentTutorUsage(d1, 'user-1'), 1);
 });
 
 test('tutor helpers read both response shapes and scrub flag strings', () => {

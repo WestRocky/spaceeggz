@@ -62,7 +62,7 @@ npx wrangler d1 migrations apply spaceeggz-agentbox-db --remote
 
 ## Study Bot (Cloudflare Workers AI)
 
-Study Bot uses the Workers AI binding `AI` and `@cf/meta/llama-3.1-8b-instruct`. Chat requires a signed-in session and is limited to 20 messages per user per hour.
+Study Bot uses the Workers AI binding `AI` and `@cf/meta/llama-3.1-8b-instruct-fast`. Chat requires a signed-in session and is limited to 20 messages per user per hour.
 
 For the deployed `spaceeggz` Pages project, add a Workers AI binding named `AI` under **Settings → Bindings**, then redeploy. Local `wrangler pages dev` can expose the same binding with `--ai AI` after Wrangler is authenticated. If `env.AI` is missing, `/api/tutor/status` reports `configured: false` and chat returns 503.
 
