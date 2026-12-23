@@ -36,7 +36,12 @@ window.AgentBox.App = (function () {
     document.getElementById('sound-icon').textContent = st.soundEnabled ? '🔊' : '🔇';
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.view === currentView || (currentView === 'room' && btn.dataset.view === 'rooms'));
+      btn.classList.toggle(
+        'active',
+        btn.dataset.view === currentView
+          || (currentView === 'room' && btn.dataset.view === 'rooms')
+          || (currentView === 'faq' && btn.dataset.view === 'start')
+      );
     });
   }
 
@@ -68,7 +73,7 @@ window.AgentBox.App = (function () {
           <h1>Become One of the 1% of AI Operators</h1>
           <p>
             Master harness engineering, reusable Markdown skills, fail-closed n8n approval gates,
-            LangGraph multi-agent swarms, and local+cloud cyber hygiene through hands-on TryHackMe-style labs.
+            LangGraph multi-agent swarms, and local+cloud cyber hygiene through hands-on AgentBox labs.
           </p>
           <div class="hero-actions">
             <button type="button" class="btn btn-primary" data-open-room="${nextRoom.id}">
@@ -103,6 +108,15 @@ window.AgentBox.App = (function () {
         </div>
       </section>
 
+      <section class="panel start-here-callout">
+        <div>
+          <div class="eyebrow">NEW TO SPACEEGGZ?</div>
+          <h2>Start Here</h2>
+          <p class="muted">A four-step beginner guide: sign in, open your first room, save Proof of Work, and use a free AI assistant if you need one.</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-nav="start">New to SpaceEggz? Start Here</button>
+      </section>
+
       <div class="dash-grid">
         <div>
           <div class="panel start-today-card">
@@ -135,7 +149,7 @@ window.AgentBox.App = (function () {
                         <div class="room-icon-box" style="width:38px;height:38px;font-size:18px;">${r.icon}</div>
                         <div>
                           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                            <span class="mono" style="font-size:11px;color:var(--htb-green);font-weight:700;">${r.code}</span>
+                            <span class="mono" style="font-size:11px;color:var(--neon-cyan);font-weight:700;">${r.code}</span>
                             <span class="tag ${diffTagClass(r.difficulty)}">${r.difficulty}</span>
                             <span class="tag tag-muted">${r.drill}</span>
                           </div>
@@ -143,7 +157,7 @@ window.AgentBox.App = (function () {
                         </div>
                       </div>
                       <div style="text-align:right;min-width:74px;">
-                        <div class="mono" style="font-size:13px;font-weight:800;color:${p.complete ? 'var(--htb-green)' : 'var(--text-primary)'};">${p.pct}%</div>
+                        <div class="mono" style="font-size:13px;font-weight:800;color:${p.complete ? 'var(--amber-bright)' : 'var(--text-primary)'};">${p.pct}%</div>
                         <div class="mono" style="font-size:10.5px;color:var(--text-muted);">${p.solved}/${p.total}</div>
                       </div>
                     </div>
@@ -281,7 +295,7 @@ window.AgentBox.App = (function () {
   }
 
   /* ========================================================================
-     VIEW 3: ROOM WORKSPACE (TRYHACKME SPLIT PANE)
+     VIEW 3: ROOM WORKSPACE (AGENTBOX SPLIT PANE)
      ======================================================================== */
   function renderRoomWorkspace() {
     const Store = window.AgentBox.Store;
@@ -300,7 +314,7 @@ window.AgentBox.App = (function () {
           <div class="room-icon-box">${room.icon}</div>
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="mono" style="font-size:11.5px;color:var(--htb-green);font-weight:800;">${room.code}</span>
+              <span class="mono" style="font-size:11.5px;color:var(--neon-cyan);font-weight:800;">${room.code}</span>
               <span class="tag ${diffTagClass(room.difficulty)}">${room.difficulty}</span>
               <span class="tag tag-cyan">${room.drill}</span>
               <span class="tag tag-muted">Due ${room.due}</span>
@@ -313,7 +327,7 @@ window.AgentBox.App = (function () {
           <div style="min-width:140px;">
             <div class="room-progress-meta" style="margin-bottom:4px;">
               <span>ROOM PROGRESS</span>
-              <span style="color:var(--htb-green);font-weight:700;">${prog.pct}%</span>
+              <span style="color:var(--amber-bright);font-weight:700;">${prog.pct}%</span>
             </div>
             <div class="progress-track">
               <div class="progress-fill" style="width:${prog.pct}%"></div>
@@ -390,7 +404,7 @@ window.AgentBox.App = (function () {
                             <button type="button" class="hint-btn" data-hint-qid="${q.id}">
                               ${hintShown ? '💡 Hint unlocked' : '💡 Show Hint (-10 XP)'}
                             </button>
-                            ${solved ? '<span class="mono" style="color:var(--htb-green);font-size:11px;">VERIFIED</span>' : ''}
+                            ${solved ? '<span class="mono" style="color:var(--neon-cyan);font-size:11px;">VERIFIED</span>' : ''}
                           </div>
                           ${hintShown ? `<div class="hint-box">💡 ${q.hint}</div>` : ''}
                         </div>
@@ -547,7 +561,7 @@ window.AgentBox.App = (function () {
           <div style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;">
             ${st.weeklyReviews.length ? st.weeklyReviews.map(r => `
               <div style="padding:10px 12px;border-radius:6px;background:var(--bg-input);border:1px solid var(--border-subtle);font-size:12.5px;">
-                <div class="mono" style="color:var(--htb-green);font-size:11px;margin-bottom:4px;">${r.date}</div>
+                <div class="mono" style="color:var(--neon-cyan);font-size:11px;margin-bottom:4px;">${r.date}</div>
                 <div><strong>Built:</strong> ${r.built}</div>
                 <div><strong>Broke:</strong> ${r.broke}</div>
                 <div><strong>Cost/Retries:</strong> ${r.costRetries}</div>
@@ -617,7 +631,7 @@ window.AgentBox.App = (function () {
               <div class="badge-card ${unlocked ? 'unlocked' : ''}">
                 <div class="badge-icon">${b.icon}</div>
                 <div style="font-weight:800;font-size:15px;">${b.name}</div>
-                <div class="mono" style="font-size:11px;color:${unlocked ? 'var(--htb-green)' : 'var(--text-muted)'};margin:4px 0;">
+                <div class="mono" style="font-size:11px;color:${unlocked ? 'var(--amber-bright)' : 'var(--text-muted)'};margin:4px 0;">
                   ${unlocked ? `UNLOCKED · +${b.xp} XP` : `LOCKED · +${b.xp} XP`}
                 </div>
                 <div style="font-size:12.5px;color:var(--text-secondary);">${b.desc}</div>
@@ -630,6 +644,141 @@ window.AgentBox.App = (function () {
   }
 
   /* ========================================================================
+     VIEW: START HERE + FAQ
+     ======================================================================== */
+  function renderStartHere() {
+    const faqs = [
+      {
+        q: 'Do I need coding or cybersecurity experience to start?',
+        a: 'No. Start with Room 00. Each room explains the idea in plain language, then gives you a task, an optional hint, and a lab pane on the right. You can learn as you go.'
+      },
+      {
+        q: 'Is SpaceEggz AgentBox free?',
+        a: 'Yes. The AgentBox labs on spaceeggz.com are free to use. GitHub and the optional AI assistants have their own free plans if you choose to use them.'
+      },
+      {
+        q: 'What is Proof of Work and why connect GitHub?',
+        a: 'Proof of Work is a public record of the rooms you finished. Connecting GitHub lets AgentBox write that record to one portfolio repository you choose, so you can share what you completed.'
+      },
+      {
+        q: 'Is connecting the SpaceEggz GitHub App safe?',
+        a: 'Yes, when you install it on only one repository. Create a dedicated portfolio repo such as agentbox-labs, then install the SpaceEggz GitHub App on that single repo. AgentBox does not get access to your other repositories.'
+      },
+      {
+        q: 'Will syncing spoil flag answers in my public repo?',
+        a: 'No. Sync marks completed tasks as verified and never publishes the secret flag strings. Your public repo shows progress, not the answers.'
+      },
+      {
+        q: 'Do I need my own AI bot to do the labs?',
+        a: 'No. Any free assistant works alongside the labs, including Grok at grok.com, ChatGPT, Claude, or Gemini. If you want a private setup, you can use local Ollama instead.'
+      },
+      {
+        q: 'Where is my progress saved?',
+        a: 'If you are browsing as a guest, progress stays in this browser. If you sign in with GitHub or email and password, progress also saves to your SpaceEggz cloud account so you can continue on another device.'
+      }
+    ];
+
+    return `
+      <section class="page-header">
+        <div>
+          <div class="eyebrow">BEGINNER GUIDE // ZERO EXPERIENCE NEEDED</div>
+          <h1>Start Here</h1>
+          <p class="muted" style="margin:8px 0 0;max-width:720px;">
+            New to SpaceEggz? Follow these four steps. You do not need coding, cybersecurity, or your own AI bot to begin.
+          </p>
+        </div>
+        <button type="button" class="btn btn-cyan" data-nav="faq">Jump to FAQ</button>
+      </section>
+
+      <ol class="start-steps">
+        <li class="panel start-step">
+          <div class="start-step-num">1</div>
+          <div>
+            <h2>Sign in</h2>
+            <p>Create a free account so your progress can follow you. <strong>Sign in with GitHub</strong> is the easiest path if you want a public Proof of Work portfolio. Email and password also work if you only want to save progress in the cloud.</p>
+            <p class="muted">Guests can still try the labs. Guest progress stays in this browser until you sign in.</p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" data-open-signin>Sign in</button>
+            </div>
+          </div>
+        </li>
+
+        <li class="panel start-step">
+          <div class="start-step-num">2</div>
+          <div>
+            <h2>Open your first room</h2>
+            <p>Rooms are short labs. Open <strong>Room 00</strong> first. Inside a room you will see:</p>
+            <ul class="start-plain-list">
+              <li><strong>Tasks</strong> on the left explain the idea, then ask a question or request a flag.</li>
+              <li><strong>Hints</strong> are optional. Use one if you are stuck. A hint costs a few XP.</li>
+              <li><strong>The lab workspace</strong> on the right is a safe practice pane. Change the controls, run the check, and read the result.</li>
+              <li><strong>Flag checks</strong> confirm you finished the lab. Paste the flag or pick the matching answer. A correct check marks the task verified.</li>
+            </ul>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" data-open-room="room-00">Open Room 00</button>
+              <button type="button" class="btn" data-nav="rooms">Browse all rooms</button>
+            </div>
+          </div>
+        </li>
+
+        <li class="panel start-step">
+          <div class="start-step-num">3</div>
+          <div>
+            <h2>Save Proof of Work to GitHub</h2>
+            <p>When you want a public record of finished rooms:</p>
+            <ol class="start-plain-list">
+              <li>Sign in with GitHub.</li>
+              <li>Create one portfolio repository, for example <code>agentbox-labs</code>.</li>
+              <li>Install the SpaceEggz GitHub App on <strong>only that single repo</strong>.</li>
+              <li>Open GitHub PoW and click Sync.</li>
+            </ol>
+            <p>We never touch your other repositories, and we never publish secret flag answers. Synced files mark tasks as verified without leaking the flag strings.</p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" data-open-pow>Open GitHub Proof of Work</button>
+            </div>
+          </div>
+        </li>
+
+        <li class="panel start-step">
+          <div class="start-step-num">4</div>
+          <div>
+            <h2>Don't have your own AI bot?</h2>
+            <p>You do not need one. Signed-in members can use the built-in <strong>Study Bot</strong> button in the corner. You can also use any free browser assistant next to the labs:</p>
+            <ul class="start-plain-list">
+              <li><a href="https://grok.com" target="_blank" rel="noopener noreferrer">Grok</a> at grok.com</li>
+              <li>ChatGPT, Claude, or Gemini in the browser</li>
+              <li><a href="https://ollama.com" target="_blank" rel="noopener noreferrer">Ollama</a> if you want a private local setup</li>
+            </ul>
+            <p class="muted">The labs themselves run in AgentBox. An assistant is optional help, not a requirement.</p>
+          </div>
+        </li>
+      </ol>
+
+      <section id="faq" class="faq-section">
+        <div class="page-header">
+          <div>
+            <div class="eyebrow">FAQ // QUICK ANSWERS</div>
+            <h2>Frequently asked questions</h2>
+          </div>
+        </div>
+        <div class="faq-list">
+          ${faqs.map((item, idx) => `
+            <article class="faq-item">
+              <button type="button" class="faq-toggle" data-faq-toggle aria-expanded="false" aria-controls="faq-panel-${idx}" id="faq-btn-${idx}">
+                <span>${item.q}</span>
+                <span class="faq-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-panel" id="faq-panel-${idx}" role="region" aria-labelledby="faq-btn-${idx}" hidden>
+                <p>${item.a}</p>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      </section>
+    `;
+  }
+
+  /* ========================================================================
      RENDER DISPATCH & EVENT BINDING
      ======================================================================== */
   function render() {
@@ -637,6 +786,7 @@ window.AgentBox.App = (function () {
     if (!main) return;
 
     if (currentView === 'dashboard') main.innerHTML = renderDashboard();
+    else if (currentView === 'start' || currentView === 'faq') main.innerHTML = renderStartHere();
     else if (currentView === 'rooms') main.innerHTML = renderRoomsCatalog();
     else if (currentView === 'room') main.innerHTML = renderRoomWorkspace();
     else if (currentView === 'tracker') main.innerHTML = renderOpsTracker();
@@ -669,6 +819,39 @@ window.AgentBox.App = (function () {
     root.querySelector('#dash-open-attackbox')?.addEventListener('click', () => {
       window.AgentBox.AttackBox.toggle(true);
     });
+
+    root.querySelector('[data-open-signin]')?.addEventListener('click', () => {
+      window.AgentBox.Sound.play('click');
+      window.AgentBox.Auth && window.AgentBox.Auth.openModal('login');
+    });
+
+    root.querySelector('[data-open-pow]')?.addEventListener('click', () => {
+      window.AgentBox.Sound.play('click');
+      const user = window.AgentBox.Auth && window.AgentBox.Auth.getUser();
+      if (!user) {
+        window.AgentBox.Auth && window.AgentBox.Auth.openModal('login');
+        return;
+      }
+      window.AgentBox.GitHubPow && window.AgentBox.GitHubPow.open();
+    });
+
+    root.querySelectorAll('[data-faq-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.faq-item');
+        const panel = item && item.querySelector('.faq-panel');
+        const icon = btn.querySelector('.faq-icon');
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+        if (item) item.classList.toggle('open', !open);
+        if (panel) panel.hidden = open;
+        if (icon) icon.textContent = open ? '+' : '–';
+        window.AgentBox.Sound.play('click');
+      });
+    });
+
+    if (currentView === 'faq') {
+      document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 
     // Dashboard 1% target checkboxes
     root.querySelectorAll('[data-target-check]').forEach(el => {
@@ -864,7 +1047,7 @@ window.AgentBox.App = (function () {
   function navigate(view) {
     currentView = view;
     render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (view !== 'faq') window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function openRoom(roomId) {
@@ -872,6 +1055,23 @@ window.AgentBox.App = (function () {
     currentView = 'room';
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function getStudyContext() {
+    if (currentView !== 'room') {
+      return { label: 'General Study Help' };
+    }
+    const DATA = window.AgentBox.DATA;
+    const Store = window.AgentBox.Store;
+    const room = DATA.rooms.find((item) => item.id === activeRoomId) || DATA.rooms[0];
+    const state = Store.getState();
+    const openTask = room.tasks.find((task) => task.questions.some((q) => !state.solvedQuestions[q.id])) || room.tasks[0];
+    return {
+      label: `${room.code}: ${room.title}`,
+      roomId: room.id,
+      roomTitle: room.title,
+      taskTitle: openTask ? openTask.title : ''
+    };
   }
 
   function init() {
@@ -895,5 +1095,5 @@ window.AgentBox.App = (function () {
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { navigate, openRoom, refreshHud, toast, render };
+  return { navigate, openRoom, refreshHud, toast, render, getStudyContext };
 })();

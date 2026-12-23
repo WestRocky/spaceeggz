@@ -1,6 +1,6 @@
 /* ==========================================================================
    AGENTBOX // Interactive AttackBox CLI Terminal
-   TryHackMe-inspired sandboxed command console
+   AgentBox sandboxed command console
    ========================================================================== */
 
 window.AgentBox = window.AgentBox || {};

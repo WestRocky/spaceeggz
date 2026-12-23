@@ -12,6 +12,8 @@
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
   <div class="bg-glow" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-magenta" aria-hidden="true"></div>
+  <div class="bg-rain" aria-hidden="true"></div>
 
   <div id="app" class="app-shell">
     <!-- Top Tactical HUD -->
@@ -26,6 +28,9 @@
         </button>
 
         <nav class="main-nav" aria-label="Primary Navigation">
+          <button class="nav-btn nav-btn-start" data-view="start" type="button">
+            <span class="nav-icon">▶</span> Start Here
+          </button>
           <button class="nav-btn active" data-view="dashboard" type="button">
             <span class="nav-icon">◈</span> Command HQ
           </button>
@@ -111,6 +116,34 @@
 
     <!-- Toast Notifications Container -->
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <button id="study-bot-toggle" class="study-bot-fab" type="button" aria-controls="study-bot-drawer" aria-expanded="false">
+      <span class="study-bot-fab-dot"></span>
+      Study Bot
+    </button>
+
+    <aside id="study-bot-drawer" class="study-bot-drawer" hidden aria-label="SpaceEggz Study Bot">
+      <div class="study-bot-header">
+        <div>
+          <div class="eyebrow">SPACEEGGZ STUDY BOT</div>
+          <h2>Study Bot</h2>
+          <p id="study-bot-context" class="study-bot-context">General Study Help</p>
+        </div>
+        <button id="study-bot-close" class="mini-btn" type="button" aria-label="Close Study Bot">✕</button>
+      </div>
+      <div id="study-bot-starters" class="study-bot-starters">
+        <button type="button" class="study-bot-starter" data-study-starter="Explain this room simply">Explain this room simply</button>
+        <button type="button" class="study-bot-starter" data-study-starter="Give me a hint (no spoilers)">Give me a hint (no spoilers)</button>
+        <button type="button" class="study-bot-starter" data-study-starter="How does GitHub Proof of Work work?">How does GitHub Proof of Work work?</button>
+      </div>
+      <div id="study-bot-gate" class="study-bot-gate" hidden></div>
+      <div id="study-bot-log" class="study-bot-log" role="log" aria-live="polite"></div>
+      <form id="study-bot-form" class="study-bot-composer">
+        <input id="study-bot-input" class="text-input" type="text" maxlength="1000" placeholder="Ask a beginner question..." autocomplete="off" />
+        <button class="btn btn-primary btn-sm" type="submit">Send</button>
+      </form>
+      <p class="study-bot-footer">You can also use free assistants anytime: Grok, ChatGPT, Claude, Gemini, or local Ollama.</p>
+    </aside>
   </div>
 
   <div id="auth-modal" class="auth-modal" hidden>
@@ -165,5 +198,6 @@
   <script defer src="/js/app.js"></script>
   <script defer src="/js/auth.js"></script>
   <script defer src="/js/githubPow.js"></script>
+  <script defer src="/js/studyBot.js"></script>
 </body>
 </html>

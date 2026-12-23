@@ -6,3 +6,6 @@ compatibility_date = "2026-11-07"
 binding = "DB"
 database_name = "spaceeggz-agentbox-db"
 database_id = "8a43f035-326f-4802-a240-c1d6e236fbf2"
+
+[ai]
+binding = "AI"

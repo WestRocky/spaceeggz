@@ -6,6 +6,7 @@ export function createMemoryD1() {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('../../migrations/0001_init.sql', import.meta.url), 'utf8'));
   db.exec(readFileSync(new URL('../../migrations/0002_github_pow.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('../../migrations/0003_tutor_usage.sql', import.meta.url), 'utf8'));
 
   function wrap(sql, params = []) {
     return {
