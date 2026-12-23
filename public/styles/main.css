@@ -2743,3 +2743,135 @@ body.study-bot-open .toast-container {
     padding-bottom: 88px;
   }
 }
+
+/* === AGENTBOX // ROOM PRIMER ACCORDION === */
+.room-primer {
+  background: #0b1118;
+  border: 1px solid #1e3a4c;
+  border-left: 3px solid #22d3ee;
+  border-radius: 6px;
+  margin: 1rem 0 1.5rem 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #cbd5e1;
+  overflow: hidden;
+}
+
+.room-primer summary {
+  cursor: pointer;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #22d3ee;
+  background: #0f1722;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+}
+
+.room-primer summary::-webkit-details-marker {
+  display: none;
+}
+
+.room-primer summary::after {
+  content: "[+]";
+  color: #64748b;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+  margin-left: 0.75rem;
+}
+
+.room-primer[open] summary::after {
+  content: "[-]";
+  color: #22d3ee;
+}
+
+.room-primer-body {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid #1e3a4c;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.primer-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #34d399;
+  margin: 0 0 0.35rem 0;
+}
+
+.primer-analogy {
+  margin: 0 0 1rem 0;
+  color: #e2e8f0;
+  background: rgba(34, 211, 238, 0.05);
+  padding: 0.65rem 0.85rem;
+  border-radius: 4px;
+  border: 1px solid rgba(34, 211, 238, 0.15);
+}
+
+.primer-glossary {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.primer-glossary strong {
+  color: #f8fafc;
+}
+
+.room-primer,
+.room-primer-body,
+.primer-analogy,
+.primer-glossary,
+.primer-glossary li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.room-primer summary {
+  gap: 0.5rem;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.room-primer summary,
+.primer-analogy,
+.primer-glossary li,
+.primer-glossary code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 430px) {
+  .room-primer {
+    margin: 0.85rem 0 1.15rem 0;
+  }
+
+  .room-primer summary {
+    padding: 0.7rem 0.85rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    align-items: flex-start;
+  }
+
+  .room-primer-body {
+    padding: 0.85rem 0.9rem;
+    font-size: 0.88rem;
+  }
+
+  .primer-analogy {
+    padding: 0.6rem 0.75rem;
+  }
+
+  .primer-glossary {
+    padding-left: 1rem;
+  }
+}

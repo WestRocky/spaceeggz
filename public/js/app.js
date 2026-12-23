@@ -481,6 +481,8 @@ window.AgentBox.App = (function () {
         </div>
       </div>
 
+      ${window.AgentBox.renderRoomPrimer ? window.AgentBox.renderRoomPrimer(room.id) : ''}
+
       <div class="room-workspace">
         <!-- LEFT COLUMN: Tasks, Briefings & MCQs -->
         <div class="tasks-column">

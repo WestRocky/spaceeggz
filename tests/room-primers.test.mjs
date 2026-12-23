@@ -1,0 +1,243 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const ROOM_IDS = ['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-06'];
+
+const EXPECTED = {
+  'room-00': {
+    summary: '00 // Orientation &amp; Analogy — Start Here (Beginner Primer)',
+    mentalModel: 'Simple Mental Model (The Restaurant Analogy)',
+    analogy: 'Most people (the 99%) stand outside a restaurant asking a chef how to boil water and then walk away—they never actually serve a meal. The 1% hire a kitchen crew, write strict recipes, and ship dinner every week. Room 00 is your mindset shift: stop chatting with AI about cooking, set a weekly operating rhythm, and promise no food leaves the kitchen without your taste-test approval.',
+    glossary: [
+      ['Understanding &amp; Deployment Gap:', 'The widening distance between AI accelerating exponentially and humans adopting it linearly.'],
+      ['Tokens (Money → Tokens → Labor):', 'Tiny chunks of text an AI processes. You spend money on tokens to convert compute into work.'],
+      ['Single Chatbot vs. Agent Team:', 'A chatbot answers one-off questions; an agent team uses tools and rules to finish multi-step jobs.'],
+      ['Harness:', 'The code and safety rails wrapped around an AI to keep it on track.'],
+      ['Evals:', 'Standardized pop quizzes run against an AI to prove accuracy before deployment.'],
+      ['Telemetry:', 'Automated logs tracking speed, errors, and token cost.'],
+      ['Fail-Closed Approval Gate:', 'A lock that defaults to STOP if anything is unclear or unapproved.'],
+      ['Zero Silent Side Effects:', 'An agent never sends emails, spends money, or edits live systems behind your back.'],
+      ['7-Day Dead Rule:', 'Any experiment untouched for 7 days is declared dead or deliberately restarted.']
+    ]
+  },
+  'room-01': {
+    summary: '01 // Orientation &amp; Analogy — Harness Engineering',
+    mentalModel: 'Simple Mental Model (Building on Room 00: The Prep Station)',
+    analogy: 'You hired your first line cook to handle incoming mail, but you can\'t just say "go handle it." They might miss a day silently, or a prankster might slip a fake sticky note inside a lettuce crate ordering free steaks (prompt injection). Room 01 wraps a harness around that cook: a laminated order ticket (schema), a rule to stop if the fridge is empty (BLOCKED), a grocery spending cap (hard-stop budget), and training that sticky notes from strangers are data—not commands.',
+    glossary: [
+      ['Spec:', 'The exact blueprint defining goal, inputs, output schema, and completion criteria.'],
+      ['Output Schema:', 'A strict JSON template forcing consistent formatting every time.'],
+      ['BLOCKED Stop:', 'A hard brake that halts execution if inputs are missing or unreachable.'],
+      ['Two-Layer Verification:', 'Rigid deterministic code checks first, followed by a second verifier model pass.'],
+      ['Hard-Stop Budgets:', 'Strict caps on steps, wall-clock time, and token/dollar spend.'],
+      ['Prompt Injection:', 'Hidden malicious instructions embedded in data to hijack an agent or leak secrets.'],
+      ['Red Team Suite:', 'Deliberate trick tests run to break your own defenses before attackers do.']
+    ]
+  },
+  'room-02': {
+    summary: '02 // Orientation &amp; Analogy — Skill Extraction &amp; Hygiene',
+    mentalModel: 'Simple Mental Model (Building on Room 01: The Laminated Recipe Card)',
+    analogy: 'In Room 01 you trained one cook on your personal inbox. In Room 02 you stop re-explaining the job from scratch. You scrub your alarm codes and personal details out of messy notes (secret hygiene) and print a clean, universal recipe card (<code>SKILL.md</code>) that any cook can follow—plus a simple rule: if no new orders arrived, don\'t turn on the stove (skip if unchanged).',
+    glossary: [
+      ['Rule of Two:', 'Once a workflow succeeds twice, extract it into a reusable <code>SKILL.md</code> file.'],
+      ['Context &amp; Memory Hygiene:', 'Keeping instructions terse and current while pruning obsolete rules.'],
+      ['Least Privilege:', 'Granting only the bare-minimum permissions needed (prefer read-only).'],
+      ['Skip if Unchanged:', 'Avoiding wasted tokens and noise when upstream data hasn\'t changed.'],
+      ['One Job per Agent:', 'Narrow roles are simpler to test, bound, and audit.'],
+      ['Env / Vault Reference:', 'Keeping API keys in a locked safe instead of hardcoded in prompts or Git.'],
+      ['Pre-Commit Secret Scanner:', 'An automated guard that blocks Git commits containing leaked secrets.']
+    ]
+  },
+  'room-03': {
+    summary: '03 // Orientation &amp; Analogy — n8n Fail-Closed Gates',
+    mentalModel: 'Simple Mental Model (Building on Room 02: The Swing-Door Lock)',
+    analogy: 'Even with a clean recipe card, you don\'t want a cook issuing a $10,000 refund while you\'re asleep. If your walkie-talkie dies, a fail-open system assumes "the boss didn\'t say no" and sends it anyway. Room 03 installs a fail-closed lock: strip the AI of the checkbook, add a mechanical register lock (deterministic Code node), and unplug the phone line (chaos fault injector) to prove nothing leaves without an explicit "approved."',
+    glossary: [
+      ['Fail-Open vs. Fail-Closed:', 'Broken fail-open gates allow actions to proceed; fail-closed gates lock shut until approved.'],
+      ['Self-Hosted n8n:', 'A visual automation builder running on your own hardware to connect apps, code, and AI.'],
+      ['Deterministic Code Node:', 'Predictable, non-AI logic validating schemas and enforcing hard budget cutoffs.'],
+      ['HITL (Human in the Loop):', 'Requiring explicit human sign-off before consequential actions execute.'],
+      ['Chaos Fault Injector:', 'Intentionally feeding timeouts, disconnects, and bad JSON to verify safety locks hold.']
+    ]
+  },
+  'room-04': {
+    summary: '04 // Orientation &amp; Analogy — Multi-Agent Swarms &amp; LangGraph',
+    mentalModel: 'Simple Mental Model (Building on Room 03: The Full Kitchen Brigade)',
+    analogy: 'Now you\'re handling a dinner rush with a Researcher (ingredients), Builder (cooking), and Verifier (plating check). Room 04 puts a shared whiteboard on the wall so they stay synced, enforces strict handoff rules so the Builder can\'t invent facts, and sets a timer so two confused cooks don\'t endlessly re-cook the same steak until you go bankrupt.',
+    glossary: [
+      ['LangGraph:', 'A framework running multi-agent teams as explicit stateful flowcharts with deterministic routing.'],
+      ['Checkpointer:', 'Automatic save-points allowing workflows to pause for approval and resume cleanly.'],
+      ['Planner / Worker / Verifier:', 'A 3-role swarm pattern separating research, execution, and fact-checking.'],
+      ['Shared State Board:', 'A central board where all agents read and write synchronized updates.'],
+      ['Handoff Contract:', 'Strict format, source provenance, and BLOCKED rules passed between agents.'],
+      ['Loop &amp; Drift Prevention:', 'Hard retry/step/spend caps halting infinite loops or task drift.']
+    ]
+  },
+  'room-05': {
+    summary: '05 // Orientation &amp; Analogy — Compute, Hygiene &amp; Eval Telemetry',
+    mentalModel: 'Simple Mental Model (Building on Room 04: Appliances &amp; Locking the Back Door)',
+    analogy: 'Should you use a cheap countertop microwave or a commercial oven for every dish? Room 05 makes you a savvy head chef: prep private data locally on your own hardware (Ollama), and only pay for the celebrity consultant (frontier cloud API) on complex dishes. You also lock the back door (localhost isolation) and grade every model on a 5×5 scorecard.',
+    glossary: [
+      ['Ollama &amp; Open WebUI:', 'Tools to run open-weight LLMs privately on your own local hardware.'],
+      ['Local vs. Cloud Routing:', 'Local for private/repetitive tasks; frontier cloud for complex, high-stakes reasoning.'],
+      ['OSINT Sandbox:', 'An isolated, credential-free environment strictly for scraping messy public data.'],
+      ['Network Isolation:', 'Binding local services to <code>localhost</code> or private LAN instead of exposing <code>0.0.0.0</code>.'],
+      ['5×5 Eval Harness:', 'Testing models across 5 tasks × 5 runs, logging pass/fail, retries, and time/cost.']
+    ]
+  },
+  'room-06': {
+    summary: '06 // Orientation &amp; Analogy — Production Ops &amp; CI/CD Evals',
+    mentalModel: 'Simple Mental Model (Building on Room 05: Franchising &amp; Automated Inspectors)',
+    analogy: 'Your restaurant is open for business. One day a manager tweets one "friendly" word in the menu instructions—and suddenly the kitchen breaks allergy rules! Room 06 installs X-ray cameras over every stove (span tracing), price tags on every onion (cost attribution), and a robot health inspector (CI/CD merge gate) that blocks any recipe change scoring below 95%.',
+    glossary: [
+      ['Span Tracing (OpenTelemetry / Langfuse):', 'Logging every LLM/tool call, latency (ms), and token count per run.'],
+      ['Cost-Per-Task Attribution:', 'Tagging traces with <code>workflow_id</code>, <code>user_tier</code>, and <code>model_name</code> to isolate spend spikes.'],
+      ['Golden Cases:', 'A version-controlled set of 20–50 realistic + adversarial test cases.'],
+      ['CI/CD Regression Gate:', 'Automated GitHub Actions tests blocking merges whenever pass rate drops below threshold (≥ 95%).']
+    ]
+  }
+};
+
+function createStorage() {
+  const data = new Map();
+  return {
+    getItem(key) { return data.has(key) ? data.get(key) : null; },
+    setItem(key, value) { data.set(String(key), String(value)); },
+    removeItem(key) { data.delete(key); }
+  };
+}
+
+function createElement(id) {
+  return {
+    id,
+    innerHTML: '',
+    textContent: '',
+    style: {},
+    dataset: {},
+    hidden: false,
+    classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } },
+    addEventListener() {},
+    querySelectorAll() { return []; },
+    querySelector() { return null; },
+    setAttribute() {},
+    getAttribute() { return null; },
+    appendChild() {},
+    remove() {}
+  };
+}
+
+function loadRoomApp() {
+  const elements = new Map();
+  const getEl = (id) => {
+    if (!elements.has(id)) elements.set(id, createElement(id));
+    return elements.get(id);
+  };
+  const localStorage = createStorage();
+  const sandbox = {
+    window: {
+      AgentBox: {},
+      location: { hash: '' },
+      history: { replaceState() {} },
+      addEventListener() {},
+      scrollTo() {},
+      localStorage
+    },
+    document: {
+      addEventListener() {},
+      getElementById: getEl,
+      querySelectorAll() { return []; },
+      querySelector() { return null; },
+      createElement() { return createElement('created'); }
+    },
+    history: { replaceState() {} },
+    localStorage,
+    setTimeout,
+    clearTimeout
+  };
+  sandbox.window.window = sandbox.window;
+  sandbox.window.document = sandbox.document;
+  vm.createContext(sandbox);
+
+  for (const file of [
+    'public/js/data/playbookData.js',
+    'public/js/data/roomVideos.js',
+    'public/js/data/roomPrimers.js',
+    'public/js/state/store.js',
+    'public/js/labs/labEngine.js',
+    'public/js/app.js'
+  ]) {
+    vm.runInContext(readFileSync(file, 'utf8'), sandbox);
+  }
+
+  return {
+    App: sandbox.window.AgentBox.App,
+    DATA: sandbox.window.AgentBox.DATA,
+    AgentBox: sandbox.window.AgentBox,
+    html() { return getEl('main-content').innerHTML; }
+  };
+}
+
+function primerHtml(html) {
+  const start = html.indexOf('<details class="room-primer">');
+  assert.notEqual(start, -1, 'room primer accordion is rendered');
+  const end = html.indexOf('</details>', start);
+  assert.ok(end > start, 'room primer accordion is closed');
+  return html.slice(start, end + '</details>'.length);
+}
+
+test('index.html loads roomPrimers.js alongside roomVideos.js', () => {
+  const html = readFileSync('public/index.html', 'utf8');
+  const videosAt = html.indexOf('src="/js/data/roomVideos.js"');
+  const primersAt = html.indexOf('src="/js/data/roomPrimers.js"');
+  assert.ok(videosAt >= 0, 'roomVideos.js is included');
+  assert.ok(primersAt > videosAt, 'roomPrimers.js is included right after roomVideos.js');
+});
+
+test('all 7 rooms render the Room Primer beneath the room header and before .room-workspace', () => {
+  const app = loadRoomApp();
+  assert.equal(app.DATA.rooms.length, 7);
+  assert.deepEqual(Array.from(app.DATA.rooms.map((room) => room.id)), ROOM_IDS);
+  assert.match(readFileSync('public/js/app.js', 'utf8'), /renderRoomPrimer\(room\.id\)/);
+
+  for (const roomId of ROOM_IDS) {
+    const expected = EXPECTED[roomId];
+    app.App.openRoom(roomId);
+    const html = app.html();
+    const headerAt = html.indexOf('class="room-topbar"');
+    const primerAt = html.indexOf('<details class="room-primer">');
+    const workspaceAt = html.indexOf('class="room-workspace"');
+    const primer = primerHtml(html);
+
+    assert.ok(headerAt >= 0, `${roomId} renders the room header`);
+    assert.ok(primerAt > headerAt, `${roomId} primer sits beneath the room header`);
+    assert.ok(workspaceAt > primerAt, `${roomId} primer sits above .room-workspace`);
+    assert.equal(html.split('<details class="room-primer">').length - 1, 1, `${roomId} renders one primer`);
+
+    assert.match(primer, new RegExp(`<summary>${expected.summary.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</summary>`));
+    assert.match(primer, new RegExp(expected.mentalModel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    assert.match(primer, /class="primer-label">Field Glossary</);
+    assert.ok(primer.includes(expected.analogy), `${roomId} keeps the exact mental model analogy`);
+
+    const items = [...primer.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((match) => match[1]);
+    assert.equal(items.length, expected.glossary.length, `${roomId} glossary item count`);
+    expected.glossary.forEach(([term, definition], index) => {
+      assert.equal(items[index], `<strong>${term}</strong> ${definition}`);
+    });
+
+    assert.equal(app.AgentBox.renderRoomPrimer(roomId).trim(), primer.trim());
+  }
+});
+
+test('Room Primer CSS includes the accordion styles and mobile wrapping rules', () => {
+  const css = readFileSync('public/styles/main.css', 'utf8');
+  assert.match(css, /\/\* === AGENTBOX \/\/ ROOM PRIMER ACCORDION === \*\//);
+  assert.match(css, /\.room-primer\s*\{/);
+  assert.match(css, /\.room-primer summary::after/);
+  assert.match(css, /\.room-primer\[open\] summary::after/);
+  assert.match(css, /\.primer-analogy\s*\{/);
+  assert.match(css, /\.primer-glossary\s*\{/);
+  assert.match(css, /overflow-wrap:\s*anywhere/);
+  assert.match(css, /@media \(max-width: 430px\)/);
+});
