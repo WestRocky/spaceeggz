@@ -437,6 +437,8 @@ window.AgentBox.App = (function () {
       </div>
 
       ${window.AgentBox.renderRoomVideosSection ? window.AgentBox.renderRoomVideosSection(room.id) : ''}
+
+      ${window.AgentBox.renderCareerCard ? window.AgentBox.renderCareerCard(room) : ''}
     `;
   }
 
@@ -954,6 +956,10 @@ window.AgentBox.App = (function () {
           window.AgentBox.Labs.bindEvents(labBody, room.id, rerenderLab);
         };
         window.AgentBox.Labs.bindEvents(labBody, room.id, rerenderLab);
+      }
+
+      if (window.AgentBox.bindCareerCard) {
+        window.AgentBox.bindCareerCard(root, room);
       }
     }
 

@@ -951,6 +951,134 @@ h3 { font-size: 16px; font-weight: 700; }
   color: var(--text-secondary);
 }
 
+/* Resume & Interview Translation Card */
+.career-card {
+  margin-top: 1.5rem;
+  border: 1px solid rgba(45, 212, 191, 0.25);
+  border-radius: 0.75rem;
+  background: rgba(15, 23, 42, 0.7);
+  overflow: hidden;
+}
+
+.career-card-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.career-card-summary::-webkit-details-marker {
+  display: none;
+}
+
+.career-card-summary::marker {
+  content: '';
+}
+
+.career-card-summary-label {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.career-card-summary-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.career-card-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  color: #2dd4bf;
+  white-space: nowrap;
+}
+
+.career-card-chevron {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-right: 2px solid #2dd4bf;
+  border-bottom: 2px solid #2dd4bf;
+  transform: rotate(45deg);
+  transition: transform 0.16s ease;
+  margin-top: -0.2rem;
+}
+
+.career-card[open] .career-card-chevron {
+  transform: rotate(225deg);
+  margin-top: 0.2rem;
+}
+
+.career-card-body {
+  padding: 0 1.25rem 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.career-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.career-block h4 {
+  margin: 1rem 0 0.4rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+}
+
+.career-copy-btn {
+  margin-top: 0.7rem;
+  flex-shrink: 0;
+}
+
+.career-copy-btn.is-copied {
+  border-color: rgba(45, 212, 191, 0.55);
+  color: #2dd4bf;
+}
+
+.career-quote {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid #2dd4bf;
+  background: rgba(2, 6, 23, 0.5);
+  border-radius: 0 0.4rem 0.4rem 0;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.career-question {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.career-points {
+  margin: 0;
+  padding-left: 1.15rem;
+  color: var(--text-secondary);
+}
+
+.career-points li {
+  margin-bottom: 0.4rem;
+}
+
+.career-points code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  color: #2dd4bf;
+}
+
 /* Question / Flag Submission Box */
 .question-list {
   display: flex;
@@ -1554,6 +1682,22 @@ h3 { font-size: 16px; font-weight: 700; }
   }
   .room-videos-header {
     flex-direction: column;
+  }
+  .career-card-summary {
+    flex-wrap: wrap;
+    padding: 0.9rem 1rem;
+  }
+  .career-card-summary-label {
+    flex: 1 1 12rem;
+  }
+  .career-card-body {
+    padding: 0 1rem 1rem;
+  }
+  .career-block-head {
+    align-items: flex-start;
+  }
+  .career-copy-btn {
+    margin-top: 0.85rem;
   }
   .hero-actions,
   .start-step .hero-actions {
