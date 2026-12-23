@@ -743,7 +743,7 @@ window.AgentBox.App = (function () {
           <div class="start-step-num">4</div>
           <div>
             <h2>Don't have your own AI bot?</h2>
-            <p>You do not need one. Use any free browser assistant next to the labs when you want a second explanation:</p>
+            <p>You do not need one. Signed-in members can use the built-in <strong>Study Bot</strong> button in the corner. You can also use any free browser assistant next to the labs:</p>
             <ul class="start-plain-list">
               <li><a href="https://grok.com" target="_blank" rel="noopener noreferrer">Grok</a> at grok.com</li>
               <li>ChatGPT, Claude, or Gemini in the browser</li>
@@ -1057,6 +1057,23 @@ window.AgentBox.App = (function () {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function getStudyContext() {
+    if (currentView !== 'room') {
+      return { label: 'General Study Help' };
+    }
+    const DATA = window.AgentBox.DATA;
+    const Store = window.AgentBox.Store;
+    const room = DATA.rooms.find((item) => item.id === activeRoomId) || DATA.rooms[0];
+    const state = Store.getState();
+    const openTask = room.tasks.find((task) => task.questions.some((q) => !state.solvedQuestions[q.id])) || room.tasks[0];
+    return {
+      label: `${room.code}: ${room.title}`,
+      roomId: room.id,
+      roomTitle: room.title,
+      taskTitle: openTask ? openTask.title : ''
+    };
+  }
+
   function init() {
     document.getElementById('brand-home')?.addEventListener('click', () => navigate('dashboard'));
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1078,5 +1095,5 @@ window.AgentBox.App = (function () {
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { navigate, openRoom, refreshHud, toast, render };
+  return { navigate, openRoom, refreshHud, toast, render, getStudyContext };
 })();

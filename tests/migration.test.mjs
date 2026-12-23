@@ -36,6 +36,35 @@ test('0002_github_pow.sql is additive and stores GitHub connections', () => {
   assert.equal(link.repo_full_name, 'octocat/spaceeggz-agentbox-portfolio');
 });
 
+test('0003_tutor_usage.sql is additive and stores Study Bot usage', () => {
+  const init = readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
+  const github = readFileSync(new URL('../migrations/0002_github_pow.sql', import.meta.url), 'utf8');
+  const tutor = readFileSync(new URL('../migrations/0003_tutor_usage.sql', import.meta.url), 'utf8');
+  const db = new DatabaseSync(':memory:');
+  db.exec(init);
+  db.exec(github);
+  db.prepare(
+    `INSERT INTO users (id, email, display_name, password_hash, password_salt, password_iterations, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run('u1', 'operator@example.com', 'Lab Operator', 'hash', 'salt', 100000, '2026-12-23T00:00:00.000Z', '2026-12-23T00:00:00.000Z');
+  db.exec(tutor);
+
+  const tables = db.prepare(
+    `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name`
+  ).all().map((row) => row.name);
+  assert.deepEqual(tables, ['github_connections', 'progress', 'sessions', 'tutor_usage', 'users']);
+
+  db.prepare('INSERT INTO tutor_usage (id, user_id, created_at) VALUES (?, ?, ?)').run(
+    't1',
+    'u1',
+    '2026-12-23T02:00:00.000Z'
+  );
+  const user = db.prepare('SELECT email FROM users WHERE id = ?').get('u1');
+  const usage = db.prepare('SELECT user_id FROM tutor_usage WHERE id = ?').get('t1');
+  assert.equal(user.email, 'operator@example.com');
+  assert.equal(usage.user_id, 'u1');
+});
+
 test('0001_init.sql creates users, sessions, and progress tables', () => {
   const sql = readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
   const db = new DatabaseSync(':memory:');

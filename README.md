@@ -4,7 +4,7 @@ Cloudflare Pages site for [spaceeggz.com](https://spaceeggz.com):
 
 - `/` — AGENTBOX // 2027 Playbook Labs
 - `/agentbox` and `/agentbox/*` — 301 redirects to `/`
-- `/api/*` — Pages Functions for accounts, cloud-saved AgentBox progress, and GitHub proof-of-work sync (D1)
+- `/api/*` — Pages Functions for accounts, cloud-saved AgentBox progress, GitHub proof-of-work sync, and the Study Bot tutor (D1 + Workers AI)
 
 ## Layout
 
@@ -18,7 +18,8 @@ public/                 Static assets
 functions/              Cloudflare Pages Functions
 migrations/0001_init.sql
 migrations/0002_github_pow.sql
-wrangler.toml           Pages + D1 binding `DB`
+migrations/0003_tutor_usage.sql
+wrangler.toml           Pages + D1 binding `DB` + Workers AI binding `AI`
 ```
 
 ## Prerequisites
@@ -53,6 +54,14 @@ npx wrangler d1 migrations apply spaceeggz-agentbox-db --remote
 ```
 
 `0002_github_pow.sql` is additive. It creates `github_connections` and does not alter existing `users`, `sessions`, or `progress` rows.
+
+`0003_tutor_usage.sql` is also additive. It creates `tutor_usage` for Study Bot hourly rate limits.
+
+## Study Bot (Cloudflare Workers AI)
+
+Study Bot uses the Workers AI binding `AI` and `@cf/meta/llama-3.1-8b-instruct`. Chat requires a signed-in session and is limited to 20 messages per user per hour.
+
+For the deployed `spaceeggz` Pages project, add a Workers AI binding named `AI` under **Settings → Bindings**, then redeploy. Local `wrangler pages dev` can expose the same binding with `--ai AI` after Wrangler is authenticated. If `env.AI` is missing, `/api/tutor/status` reports `configured: false` and chat returns 503.
 
 ## Deploy to the `spaceeggz` Pages project
 
@@ -135,6 +144,8 @@ Learners then:
 | `POST` | `/api/github/settings` | Toggle `auto_sync` |
 | `POST` | `/api/github/sync` | Commit proof-of-work files to the selected repo |
 | `POST` | `/api/github/disconnect` | Unlink GitHub from the current operator |
+| `GET` | `/api/tutor/status` | Whether the Workers AI Study Bot binding is present |
+| `POST` | `/api/tutor/chat` | Signed-in Study Bot chat with hourly rate limits |
 
 Passwords are hashed with Web Crypto PBKDF2-SHA-256, a per-user random salt, and 100,000 iterations. Hosted Cloudflare Workers reject PBKDF2 above 100,000 iterations, even though `wrangler pages dev` does not enforce that cap. Sessions use `HttpOnly`, `SameSite=Lax` cookies (`Secure` on HTTPS) backed by hashed tokens in D1.
 
