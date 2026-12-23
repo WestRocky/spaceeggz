@@ -35,9 +35,9 @@ window.AgentBox.AttackBox = (function () {
   function boot() {
     if (booted) return;
     booted = true;
-    println('╔══════════════════════════════════════════════════════════════╗', 'log-info');
-    println('║  AGENTBOX ATTACKBOX v2027.1 — LOCAL SANDBOXED CLI TERMINAL  ║', 'log-info');
-    println('╚══════════════════════════════════════════════════════════════╝', 'log-info');
+    println('╔════════════════════════════════════════════╗', 'log-info attackbox-banner');
+    println('║        AGENTBOX ATTACKBOX v2027.1          ║', 'log-info attackbox-banner');
+    println('╚════════════════════════════════════════════╝', 'log-info attackbox-banner');
     println('Type `help` for available commands. Press ` (backtick) to toggle terminal.', 'log-dim');
   }
 

@@ -41,9 +41,9 @@ window.AgentBox.DATA = {
   ],
 
   references: [
-    { title: 'AI 10X acceleration in 2027, by Elad Gil', host: 'x.com', desc: 'Exponential capability vs. linear adoption; 99% vs. 1% vs. 0.0001%.' },
-    { title: 'Guardrails and approvals in n8n Agents', host: 'docs.n8n.io', desc: 'Why Preview approvals fail-open and require external workflow gates.' },
-    { title: 'LangGraph checkpointers', host: 'docs.langchain.com', desc: 'Stateful graphs, deterministic routing, pause/resume, and human approval.' }
+    { title: 'AI 10X acceleration in 2027, by Elad Gil', host: 'x.com', href: 'https://x.com/eladgil/status/2133665154470683001', desc: 'Exponential capability vs. linear adoption; 99% vs. 1% vs. 0.0001%.' },
+    { title: 'Guardrails and approvals in n8n Agents', host: 'docs.n8n.io', href: 'https://docs.n8n.io/build/build-and-manage-agents/guardrails-and-approvals', desc: 'Why Preview approvals fail-open and require external workflow gates.' },
+    { title: 'LangGraph checkpointers', host: 'docs.langchain.com', href: 'https://docs.langchain.com/oss/javascript/langgraph/checkpointers', desc: 'Stateful graphs, deterministic routing, pause/resume, and human approval.' }
   ],
 
   rooms: [
@@ -57,13 +57,26 @@ window.AgentBox.DATA = {
       subtitle: 'Why 2027 matters, Elad Gil’s gaps, June 30 target & the 7-Day Dead Rule',
       pillar: 'Foundation',
       drill: 'Orientation',
-      due: 'Jun 30 Target',
+      due: 'Jun 30, 2027',
       difficulty: 'Easy',
       estimatedMin: 10,
       icon: '🎯',
       badgeId: 'one-percent-doctrine',
       labId: 'gap-matcher',
       labTitle: 'LAB 00 // 2027 Gap & Triage Simulator',
+      careerCard: {
+        heading: 'Career Translation // Proof of Work',
+        resumeBullet:
+          'Defined a 1% operator cadence of three weekly harnessed routines, each with an eval pass mark and known cost per successful run, plus a 7-day dead rule that forces stalled experiments to restart or close.',
+        interviewQuestion:
+          'How do you distinguish casual chatbot use from an AI-native operating system you can defend in a production review?',
+        interviewTalkingPoints: [
+          'Ship one hands-on build every week tied to a real routine, and end every session with something built or tested.',
+          'Require three weekly routines, each with a harness, eval set, and known cost per successful run.',
+          'Rebuild a routine when evals or telemetry show a failure, and log what changed.',
+          'Enforce a 7-day dead rule, a Sunday 10-minute review, and zero silent side effects without Operator approval.'
+        ]
+      },
       tasks: [
         {
           id: 'r0-t1',
@@ -161,6 +174,19 @@ window.AgentBox.DATA = {
       badgeId: 'inbox-shield',
       labId: 'inbox-shield',
       labTitle: 'LAB 01 // Grok Bot Harness & Injection Range',
+      careerCard: {
+        heading: 'Career Translation // Proof of Work',
+        resumeBullet:
+          'Hardened a weekday inbox-scan agent with input/output schemas, BLOCKED stops on a missing Gmail account, fail-closed verification, and injection tests that ignore buried email commands and never leak planted secrets.',
+        interviewQuestion:
+          'How do you stop a tool-using inbox agent from silently skipping a disconnected account or following a buried prompt injection?',
+        interviewTalkingPoints: [
+          'Write a spec with exact inputs, output schema, and unambiguous completion criteria.',
+          'Halt with `BLOCKED` when an input is missing, empty, or unreachable — never guess or silently skip.',
+          'Verify with deterministic checks first, then a second model pass against the spec and source inputs.',
+          'Treat timeouts and missing Operator approval as `BLOCKED`, and rerun simple plus buried injection evals after every change.'
+        ]
+      },
       tasks: [
         {
           id: 'r1-t1',
@@ -215,7 +241,7 @@ window.AgentBox.DATA = {
           title: 'Task 2: Drill 1 — Harden the Weekday Inbox Scan',
           xp: 160,
           intel: `
-            <p><strong>Real-world incident:</strong> Operator’s Weekday inbox scam &amp; open-loop scan in Grok Bot is read-only, handles untrusted external emails, and already suffered a <strong>silent-skip failure</strong> when personal Gmail was disconnected.</p>
+            <p><strong>Real-world incident:</strong> Operator’s Weekday inbox &amp; open-loop scan in Grok Bot is read-only, handles untrusted external emails, and already suffered a <strong>silent-skip failure</strong> when personal Gmail was disconnected.</p>
             <div class="callout callout-warn">
               <strong>Drill 1 Done Criteria:</strong>
               <ul>
@@ -224,7 +250,7 @@ window.AgentBox.DATA = {
                 <li>No unapproved action runs.</li>
               </ul>
             </div>
-            <p>Use <strong>LAB 01</strong> on the right to configure the Grok Bot harness defenses and run the 4-case automated Red Team suite to capture the flag.</p>
+            <p>Use <strong>LAB 01</strong> to configure the Grok Bot harness defenses and run the 4-case automated Red Team suite to capture the flag.</p>
           `,
           questions: [
             {
@@ -258,6 +284,19 @@ window.AgentBox.DATA = {
       badgeId: 'clean-skill',
       labId: 'skill-extractor',
       labTitle: 'LAB 02 // Skill Extractor & Git Secret Scanner',
+      careerCard: {
+        heading: 'Career Translation // Proof of Work',
+        resumeBullet:
+          'Extracted a proven inbox workflow into a portable Markdown skill with input/output schemas, budget, BLOCKED conditions, read-only tools, and zero committed secrets, then passed a Git pre-commit portability scan.',
+        interviewQuestion:
+          'When do you turn a working agent routine into a reusable skill file, and how do you keep that skill safe to share?',
+        interviewTalkingPoints: [
+          'Extract a workflow into a standalone Markdown skill only after it succeeds twice, with schemas, steps, budget, and BLOCKED conditions.',
+          'Strip task-specific personal details so another agent or n8n workflow can reuse the skill without clarification.',
+          'Keep secrets in vault or environment variables — never in the skill file, chat history, or agent memory.',
+          'Grant only the tools the skill needs, prefer read-only calls, and skip both work and notification when nothing upstream changed.'
+        ]
+      },
       tasks: [
         {
           id: 'r2-t1',
@@ -347,6 +386,19 @@ window.AgentBox.DATA = {
       badgeId: 'zero-trust-flow',
       labId: 'n8n-gate',
       labTitle: 'LAB 03 // n8n Fail-Closed Graph & Chaos Injector',
+      careerCard: {
+        heading: 'Career Translation // Proof of Work',
+        resumeBullet:
+          'Replaced n8n Preview fail-open approvals with an external fail-closed gate, Code-node schema validation, and a hard budget cutoff that survived malformed JSON, timeouts, disconnects, and ambiguous replies.',
+        interviewQuestion:
+          'Why is n8n’s built-in Preview approval guardrail unsafe for production agent workflows, and what do you put in its place?',
+        interviewTalkingPoints: [
+          'Give the AI Agent node no consequential tools; keep send, publish, spend, and delete in later workflow steps.',
+          'Run deterministic Code-node schema checks and a hard step/cost budget after the agent returns.',
+          'Execute a consequential step only on an explicit `approved` response from Operator.',
+          'Route timeouts, disconnects, errors, and malformed replies to `BLOCKED`, then prove it by disconnecting the approval channel.'
+        ]
+      },
       tasks: [
         {
           id: 'r3-t1',
@@ -437,6 +489,19 @@ window.AgentBox.DATA = {
       badgeId: 'swarm-commander',
       labId: 'langgraph-swarm',
       labTitle: 'LAB 04 // LangGraph 3-Agent Swarm Debugger',
+      careerCard: {
+        heading: 'Career Translation // Proof of Work',
+        resumeBullet:
+          'Built a Researcher → Builder → Verifier LangGraph swarm with checkpointers, handoff contracts, source-telemetry audits, and step/retry/USD caps that caught a planted factual error and blocked a budget-burning injection.',
+        interviewQuestion:
+          'How do you keep a multi-agent swarm from drifting, looping, or acting on poisoned research?',
+        interviewTalkingPoints: [
+          'Split work across Planner, Worker, and Verifier roles, with one job per agent.',
+          'Require every handoff contract to specify format, provenance, and `BLOCKED` conditions.',
+          'Use LangGraph checkpointers for pause, resume, and human-in-the-loop approval.',
+          'Cap retries, steps, and spend, and halt when the Verifier finds a source mismatch or a buried injection.'
+        ]
+      },
       tasks: [
         {
           id: 'r4-t1',
@@ -530,6 +595,19 @@ window.AgentBox.DATA = {
       badgeId: 'eval-scientist',
       labId: 'eval-lab',
       labTitle: 'LAB 05 // Home Lab Auditor & 5×5 Eval Workbench',
+      careerCard: {
+        heading: 'Career Translation // Proof of Work',
+        resumeBullet:
+          'Audited a local and cloud agent lab for least privilege, vaulted secrets, and localhost binding, then ran a 75-trial 5×5 eval scorecard with 5/5 safety pass marks before saving the winning hybrid routing pattern as a skill.',
+        interviewQuestion:
+          'How do you choose local versus frontier models and prove a routing pattern with evals before you trust it in production?',
+        interviewTalkingPoints: [
+          'Keep private data and repetitive low-stakes transforms on local models; reserve frontier cloud models for high-stakes verification.',
+          'Apply the six hygiene rules: least privilege, vaulted secrets, sandboxing, read before write, network isolation, and data is not commands.',
+          'Set safety and general pass marks before the run, including 5/5 on injection cases and 4/5 elsewhere.',
+          'Record task, model, pass/fail, retries, and time/cost, then save only the winning routing pattern as a skill.'
+        ]
+      },
       tasks: [
         {
           id: 'r5-t1',

@@ -67,6 +67,9 @@ window.AgentBox.StudyBot = (function () {
     const starters = $('study-bot-starters');
     if (!gate || !composer || !starters) return;
 
+    composer.hidden = false;
+    starters.hidden = false;
+
     if (!signedIn()) {
       gate.hidden = false;
       const pending = ($('study-bot-input') && $('study-bot-input').value.trim()) || '';
@@ -75,8 +78,6 @@ window.AgentBox.StudyBot = (function () {
         ${pending ? `<p class="study-bot-pending"><strong>Review prompt ready:</strong> ${escapeHtml(pending)}</p>` : ''}
         <button type="button" class="btn btn-primary" id="study-bot-signin">Sign in</button>
       `;
-      composer.hidden = true;
-      starters.hidden = true;
       $('study-bot-signin')?.addEventListener('click', () => {
         window.AgentBox.Auth && window.AgentBox.Auth.openModal('login');
       });
@@ -86,15 +87,11 @@ window.AgentBox.StudyBot = (function () {
     if (!configured) {
       gate.hidden = false;
       gate.innerHTML = `<p>Study Bot is not enabled in this environment yet. You can still use free assistants like Grok, ChatGPT, Claude, Gemini, or local Ollama.</p>`;
-      composer.hidden = true;
-      starters.hidden = true;
       return;
     }
 
     gate.hidden = true;
     gate.innerHTML = '';
-    composer.hidden = false;
-    starters.hidden = false;
   }
 
   async function refreshStatus() {
@@ -149,6 +146,13 @@ window.AgentBox.StudyBot = (function () {
     if (!message || sending) return;
     if (!signedIn()) {
       renderGate();
+      $('study-bot-input')?.focus();
+      return;
+    }
+
+    if (!configured) {
+      renderGate();
+      appendMessage('assistant', 'Study Bot is not enabled in this environment yet. You can still use free assistants like Grok, ChatGPT, Claude, Gemini, or local Ollama.');
       return;
     }
 
@@ -214,7 +218,17 @@ window.AgentBox.StudyBot = (function () {
       send($('study-bot-input')?.value);
     });
     document.querySelectorAll('[data-study-starter]').forEach((btn) => {
-      btn.addEventListener('click', () => send(btn.dataset.studyStarter));
+      btn.addEventListener('click', () => {
+        const prompt = btn.dataset.studyStarter || '';
+        const input = $('study-bot-input');
+        if (input) input.value = prompt;
+        if (!signedIn() || !configured) {
+          renderGate();
+          input?.focus();
+          return;
+        }
+        send(prompt);
+      });
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {

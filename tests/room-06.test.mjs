@@ -71,9 +71,16 @@ test('ROOM-06 data matches Production Ops schema, quizzes, flag, YAML asset, and
   assert.match(room.careerCard.resumeBullet, /fail-closed CI\/CD evaluation harnesses/);
   assert.equal(room.careerCard.interviewTalkingPoints.length, 4);
 
-  for (const prior of rooms.slice(0, 6)) {
-    assert.equal(prior.careerCard, undefined, `${prior.id} stays without careerCard for now`);
+  const bullets = rooms.map((item) => item.careerCard && item.careerCard.resumeBullet);
+  assert.equal(bullets.every(Boolean), true);
+  assert.equal(new Set(bullets).size, 7);
+  for (const item of rooms) {
+    assert.equal(item.careerCard.heading, 'Career Translation // Proof of Work');
+    assert.equal(item.careerCard.interviewTalkingPoints.length, 4);
+    assert.ok(item.careerCard.interviewQuestion);
   }
+  assert.match(rooms.find((item) => item.id === 'room-02').careerCard.resumeBullet, /portable Markdown skill/);
+  assert.doesNotMatch(rooms.find((item) => item.id === 'room-02').careerCard.resumeBullet, /CI\/CD evaluation harnesses/);
 });
 
 test('runLab06Suite fails closed on the bypass trap, blocks missing controls, and mints the flag', () => {
@@ -127,11 +134,12 @@ test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, an
   assert.equal(AgentBox.DATA.milestones.some((item) => item.roomId === 'room-06' && item.due === 'Jan 10, 2027'), true);
 
   assert.match(app, /Browse All \$\{DATA\.rooms\.length\} Rooms/);
-  assert.match(app, /\$\{overall\.totalRooms\} interactive hands-on labs/);
+  assert.match(app, /\$\{overall\.completedRooms\} \/ \$\{overall\.totalRooms\}/);
   assert.match(app, /STRUCTURED CAMPAIGN \/\/ \$\{DATA\.rooms\.length\} INTERACTIVE ROOMS/);
   assert.match(app, /data-open-room="\$\{nextRoom\.id\}"/);
   assert.match(app, /Next ›/);
   assert.match(app, /‹ Prev/);
+  assert.match(app, /room\\\/0\(\[0-6\]\)/);
   assert.match(app, /details class="career-card"/);
   assert.match(app, /data-copy-career-bullet/);
   assert.match(app, /navigator\.clipboard && navigator\.clipboard\.writeText\(bullet\)/);
