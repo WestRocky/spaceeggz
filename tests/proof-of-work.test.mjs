@@ -63,4 +63,69 @@ test('generated portfolio files omit raw flag answers and include verification f
   assert.equal(parsed.rooms[0].flag, 'verified');
   assert.equal(parsed.source, 'https://spaceeggz.com/');
   assert.equal('solvedQuestions' in parsed, false);
+  assert.equal(parsed.capstone, undefined);
+  assert.equal(files['capstone/README.md'], undefined);
+  assert.doesNotMatch(files['README.md'], /Featured Capstone Project/);
+});
+
+const sampleCapstone = {
+  starterId: 'inbox-triage',
+  charter: {
+    title: 'Inbox & Support Triage Helper',
+    domain: 'Everyday Ops',
+    problem: 'Urgent maintenance requests wait behind routine questions.',
+    targetUser: 'A small ops lead',
+    successCriteria: 'Urgent issues are labeled High and drafts wait for approval.',
+    safetyRule: 'Never send a customer email without human approval.'
+  },
+  milestones: {
+    toolsHarness: {
+      inputs: 'Unread support emails',
+      tools: 'Label and draft only',
+      approval: 'A person clicks Approve before send'
+    },
+    guardrails: {
+      testCases: 'Leaking pipe, routine bulb, angry follow-up',
+      edgeCases: 'Empty inbox and injection attempts',
+      measurement: '0 messages sent without approval'
+    },
+    postmortem: {
+      whatBroke: 'Sarcasm was labeled Low',
+      howFixed: 'Unclear tone goes to Needs Review'
+    },
+    caseStudy: {
+      demoUrl: 'https://github.com/octocat/spaceeggz-agentbox-portfolio',
+      architecture: 'Inbox to draft to human approval to eval log',
+      lessons: 'Fail-closed approval mattered more than model choice'
+    }
+  }
+};
+
+test('proof-of-work includes capstone files and a featured README block when a capstone exists', () => {
+  const { files } = pow.generateProofOfWorkFiles(completedState, {
+    displayName: 'Lab Operator',
+    githubLogin: 'octocat',
+    generatedAt: '2026-12-23T04:00:00.000Z',
+    capstone: sampleCapstone
+  });
+
+  assert.ok(files['capstone/README.md']);
+  assert.ok(files['capstone/01-charter.md']);
+  assert.ok(files['capstone/02-tools-harness.md']);
+  assert.ok(files['capstone/03-guardrails-evals.md']);
+  assert.ok(files['capstone/04-postmortem.md']);
+  assert.ok(files['capstone/05-case-study.md']);
+  assert.match(files['README.md'], /Featured Capstone Project/);
+  assert.match(files['README.md'], /Inbox & Support Triage Helper/);
+  assert.match(files['README.md'], /Never send a customer email without human approval/);
+  const featuredAt = files['README.md'].indexOf('Featured Capstone Project');
+  const roomsAt = files['README.md'].indexOf('## Room completion');
+  assert.ok(featuredAt > -1 && roomsAt > featuredAt);
+  assert.match(files['capstone/01-charter.md'], /Generated:\*\* 2026-12-23T04:00:00.000Z/);
+  assert.match(files['capstone/05-case-study.md'], /github.com\/octocat\/spaceeggz-agentbox-portfolio/);
+
+  const parsed = JSON.parse(files['progress.json']);
+  assert.equal(parsed.capstone.title, 'Inbox & Support Triage Helper');
+  assert.equal(parsed.capstone.started, true);
+  assert.equal(parsed.rooms[0].flag, 'verified');
 });

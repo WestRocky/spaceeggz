@@ -43,6 +43,9 @@
           <button class="nav-btn" data-view="codex" type="button">
             <span class="nav-icon">★</span> Badges &amp; Codex
           </button>
+          <button class="nav-btn nav-btn-capstone" data-view="capstone" type="button">
+            <span class="nav-icon">▣</span> Capstone
+          </button>
         </nav>
       </div>
 
@@ -139,7 +142,7 @@
       <div id="study-bot-gate" class="study-bot-gate" hidden></div>
       <div id="study-bot-log" class="study-bot-log" role="log" aria-live="polite"></div>
       <form id="study-bot-form" class="study-bot-composer">
-        <input id="study-bot-input" class="text-input" type="text" maxlength="1000" placeholder="Ask a beginner question..." autocomplete="off" />
+        <input id="study-bot-input" class="text-input" type="text" maxlength="3500" placeholder="Ask a beginner question..." autocomplete="off" />
         <button class="btn btn-primary btn-sm" type="submit">Send</button>
       </form>
       <p class="study-bot-footer">You can also use free assistants anytime: Grok, ChatGPT, Claude, Gemini, or local Ollama.</p>
@@ -191,10 +194,12 @@
 
   <!-- Scripts (ordered, works both over file:// and http://) -->
   <script defer src="/js/data/playbookData.js"></script>
+  <script defer src="/js/data/capstoneData.js"></script>
   <script defer src="/js/state/store.js"></script>
   <script defer src="/js/labs/labEngine.js"></script>
   <script defer src="/js/components/attackBox.js"></script>
   <script defer src="/js/state/cloudSync.js"></script>
+  <script defer src="/js/capstone.js"></script>
   <script defer src="/js/app.js"></script>
   <script defer src="/js/auth.js"></script>
   <script defer src="/js/githubPow.js"></script>

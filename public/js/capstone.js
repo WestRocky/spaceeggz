@@ -1,0 +1,430 @@
+/* ==========================================================================
+   AGENTBOX // Personal Capstone Project Track
+   ========================================================================== */
+
+window.AgentBox = window.AgentBox || {};
+
+window.AgentBox.Capstone = (function () {
+  const DATA = () => window.AgentBox.CAPSTONE;
+  let state = emptyState();
+  let saveTimer = null;
+  let loadedForUser = null;
+  let cloudStatus = 'local';
+
+  function emptyState() {
+    return {
+      starterId: '',
+      charter: {
+        title: '',
+        domain: '',
+        problem: '',
+        targetUser: '',
+        successCriteria: '',
+        safetyRule: ''
+      },
+      milestones: {
+        toolsHarness: { inputs: '', tools: '', approval: '' },
+        guardrails: { testCases: '', edgeCases: '', measurement: '' },
+        postmortem: { whatBroke: '', howFixed: '' },
+        caseStudy: { demoUrl: '', architecture: '', lessons: '' }
+      },
+      updatedAt: null
+    };
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function signedIn() {
+    return !!(window.AgentBox.Auth && window.AgentBox.Auth.getUser());
+  }
+
+  function clone(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function hasContent(capstone = state) {
+    const charterFilled = Object.values(capstone.charter || {}).some((v) => String(v || '').trim());
+    const milestoneFilled = Object.values(capstone.milestones || {}).some((group) =>
+      Object.values(group || {}).some((v) => String(v || '').trim())
+    );
+    return charterFilled || milestoneFilled || Boolean(capstone.starterId);
+  }
+
+  function completedRooms() {
+    const Store = window.AgentBox.Store;
+    const rooms = (window.AgentBox.DATA && window.AgentBox.DATA.rooms) || [];
+    return rooms.filter((room) => Store.getRoomProgress(room).complete).length;
+  }
+
+  function milestoneProgress() {
+    const c = state.charter;
+    const m = state.milestones;
+    return [
+      Boolean(c.title && c.problem && c.targetUser && c.safetyRule),
+      Boolean(m.toolsHarness.inputs && m.toolsHarness.tools && m.toolsHarness.approval),
+      Boolean(m.guardrails.testCases && m.guardrails.measurement),
+      Boolean(m.postmortem.whatBroke && m.postmortem.howFixed),
+      Boolean(m.caseStudy.architecture && m.caseStudy.lessons)
+    ];
+  }
+
+  function readLocal() {
+    try {
+      const raw = localStorage.getItem(DATA().storageKey);
+      if (!raw) return emptyState();
+      return mergeState(emptyState(), JSON.parse(raw));
+    } catch (_) {
+      return emptyState();
+    }
+  }
+
+  function writeLocal() {
+    localStorage.setItem(DATA().storageKey, JSON.stringify(state));
+  }
+
+  function mergeState(base, incoming) {
+    const next = clone(base);
+    if (!incoming || typeof incoming !== 'object') return next;
+    next.starterId = incoming.starterId || next.starterId;
+    next.updatedAt = incoming.updatedAt || next.updatedAt;
+    Object.keys(next.charter).forEach((key) => {
+      if (incoming.charter && incoming.charter[key] != null) next.charter[key] = String(incoming.charter[key]);
+    });
+    Object.keys(next.milestones).forEach((group) => {
+      Object.keys(next.milestones[group]).forEach((key) => {
+        const value = incoming.milestones && incoming.milestones[group] && incoming.milestones[group][key];
+        if (value != null) next.milestones[group][key] = String(value);
+      });
+    });
+    return next;
+  }
+
+  async function api(path, options = {}) {
+    const res = await fetch(path, {
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+      ...options
+    });
+    let data = null;
+    try {
+      data = await res.json();
+    } catch (_) {
+      data = {};
+    }
+    return { res, data };
+  }
+
+  function payload() {
+    return {
+      starterId: state.starterId,
+      charter: state.charter,
+      milestones: state.milestones
+    };
+  }
+
+  async function saveCloud() {
+    if (!signedIn()) return;
+    cloudStatus = 'saving';
+    try {
+      const { res, data } = await api('/api/capstone', {
+        method: 'PUT',
+        body: JSON.stringify({ capstone: payload() })
+      });
+      if (!res.ok) throw new Error((data && data.error) || 'Cloud save failed');
+      state.updatedAt = data.updatedAt || new Date().toISOString();
+      writeLocal();
+      cloudStatus = 'saved';
+    } catch (_) {
+      cloudStatus = 'error';
+    }
+    updateSaveHint();
+  }
+
+  function scheduleSave() {
+    state.updatedAt = new Date().toISOString();
+    writeLocal();
+    updateSaveHint();
+    if (!signedIn()) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveCloud, 600);
+  }
+
+  function updateSaveHint() {
+    const el = document.getElementById('capstone-save-hint');
+    if (!el) return;
+    if (!signedIn()) {
+      el.textContent = 'Saved in this browser. Sign in to cloud-save and sync to GitHub Proof of Work.';
+      return;
+    }
+    if (cloudStatus === 'saving') el.textContent = 'Saving Capstone to your SpaceEggz account…';
+    else if (cloudStatus === 'error') el.textContent = 'Cloud save failed. Your draft is still stored in this browser.';
+    else el.textContent = 'Cloud-saved. GitHub Proof of Work can include this Capstone on the next sync.';
+  }
+
+  async function pullAndMerge() {
+    state = readLocal();
+    const user = window.AgentBox.Auth && window.AgentBox.Auth.getUser();
+    const userId = user ? user.id : null;
+    if (!userId) {
+      loadedForUser = null;
+      cloudStatus = 'local';
+      return;
+    }
+    if (loadedForUser === userId && cloudStatus === 'saved') return;
+    try {
+      const { res, data } = await api('/api/capstone');
+      if (res.status === 401) return;
+      if (!res.ok) throw new Error('load failed');
+      if (data.capstone) {
+        state = mergeState(emptyState(), { ...data.capstone, updatedAt: data.updatedAt });
+        writeLocal();
+      } else if (hasContent(state)) {
+        await saveCloud();
+      }
+      loadedForUser = userId;
+      cloudStatus = 'saved';
+    } catch (_) {
+      cloudStatus = 'error';
+    }
+  }
+
+  function applyStarter(id) {
+    const starter = DATA().starters.find((item) => item.id === id);
+    if (!starter) return;
+    state.starterId = starter.id;
+    state.charter = { ...starter.charter };
+    scheduleSave();
+  }
+
+  function setCharterField(key, value) {
+    if (!(key in state.charter)) return;
+    state.charter[key] = value;
+    scheduleSave();
+  }
+
+  function setMilestoneField(group, key, value) {
+    if (!state.milestones[group] || !(key in state.milestones[group])) return;
+    state.milestones[group][key] = value;
+    scheduleSave();
+  }
+
+  function reviewPrompt() {
+    const c = state.charter;
+    const m = state.milestones;
+    const lines = [
+      'Please review my AgentBox Capstone draft like a friendly senior engineer.',
+      'Use beginner language. Be encouraging. Point out missing edge cases, security or human-approval gaps, and eval ideas.',
+      'Do not write the whole project for me, and do not invent secrets or flags.',
+      '',
+      `Title: ${c.title || '(blank)'}`,
+      `Domain: ${c.domain || '(blank)'}`,
+      `Problem: ${c.problem || '(blank)'}`,
+      `Who it helps: ${c.targetUser || '(blank)'}`,
+      `Success criteria: ${c.successCriteria || '(blank)'}`,
+      `Hard safety rule: ${c.safetyRule || '(blank)'}`,
+      `Inputs: ${m.toolsHarness.inputs || '(blank)'}`,
+      `Tools: ${m.toolsHarness.tools || '(blank)'}`,
+      `Approval: ${m.toolsHarness.approval || '(blank)'}`,
+      `Test cases: ${m.guardrails.testCases || '(blank)'}`,
+      `Edge cases: ${m.guardrails.edgeCases || '(blank)'}`,
+      `Measurement: ${m.guardrails.measurement || '(blank)'}`,
+      `What broke: ${m.postmortem.whatBroke || '(blank)'}`,
+      `How I fixed it: ${m.postmortem.howFixed || '(blank)'}`,
+      `Demo URL: ${m.caseStudy.demoUrl || '(blank)'}`,
+      `Architecture: ${m.caseStudy.architecture || '(blank)'}`,
+      `Lessons: ${m.caseStudy.lessons || '(blank)'}`
+    ];
+    return lines.join('\n').slice(0, 3400);
+  }
+
+  function renderCallout() {
+    return `
+      <section class="panel capstone-callout">
+        <div>
+          <div class="eyebrow">PERSONAL CAPSTONE // HIRE-WORTHY PORTFOLIO</div>
+          <h2>Turn finished rooms into your own project</h2>
+          <p class="muted">The Capstone turns the labs you complete into a unique, recruiter-ready project. Start with a real everyday problem, then design, test, and publish it beside your Proof of Work rooms.</p>
+        </div>
+        <button type="button" class="btn btn-cyan" data-nav="capstone">Open Capstone Track</button>
+      </section>
+    `;
+  }
+
+  function render() {
+    const roomsDone = completedRooms();
+    const doneFlags = milestoneProgress();
+    const doneCount = doneFlags.filter(Boolean).length;
+    const guest = !signedIn();
+
+    return `
+      <section class="page-header">
+        <div>
+          <div class="eyebrow">PERSONAL CAPSTONE PROJECT TRACK // DAY 1 TO DEMO</div>
+          <h1>Build a hire-worthy project as you learn</h1>
+          <p class="muted capstone-intro">${escapeHtml(DATA().intro)}</p>
+        </div>
+        <div class="capstone-header-actions">
+          <button type="button" class="btn btn-primary" id="capstone-review-btn">Senior Engineer Review</button>
+          <button type="button" class="btn" data-open-pow>Sync Proof of Work</button>
+        </div>
+      </section>
+
+      <section class="panel capstone-save-banner">
+        <div>
+          <strong>${guest ? 'Guest draft' : 'Cloud Capstone'}</strong>
+          <p id="capstone-save-hint" class="muted"></p>
+        </div>
+        ${guest ? '<button type="button" class="btn btn-primary btn-sm" data-open-signin>Sign in to cloud-save &amp; sync</button>' : `<span class="tag tag-cyan">${doneCount}/5 MILESTONES</span>`}
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">ZERO BLANK PAGE</div>
+            <h2>Beginner starter examples</h2>
+          </div>
+          <span class="tag tag-amber">CLICK TO PREFILL</span>
+        </div>
+        <p class="muted" style="margin-top:0;">Use one as inspiration, then tweak the charter so the project is yours.</p>
+        <div class="capstone-starters">
+          ${DATA().starters.map((starter) => `
+            <article class="capstone-starter-card ${state.starterId === starter.id ? 'active' : ''}">
+              <div class="tag tag-cyan">${escapeHtml(starter.domain)}</div>
+              <h3>${escapeHtml(starter.title)}</h3>
+              <p>${escapeHtml(starter.blurb)}</p>
+              <button type="button" class="btn btn-sm btn-primary" data-capstone-starter="${starter.id}">Use as Inspiration / Prefill Example</button>
+            </article>
+          `).join('')}
+        </div>
+      </section>
+
+      <section class="panel" id="capstone-charter">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">MILESTONE 1 // CAPSTONE CHARTER</div>
+            <h2>Name the problem before you build</h2>
+          </div>
+          <span class="tag ${doneFlags[0] ? 'tag-green' : 'tag-muted'}">${doneFlags[0] ? 'CHARTER READY' : 'DRAFT ANYTIME'}</span>
+        </div>
+        <p class="muted">Recommended after Room 00. You can still fill this in on day one.</p>
+        <form id="capstone-charter-form" class="capstone-form">
+          <label>Project Title
+            <input class="text-input" name="title" maxlength="80" placeholder="e.g., Inbox & Support Triage Helper" value="${escapeHtml(state.charter.title)}" />
+          </label>
+          <label>Domain / Industry
+            <input class="text-input" name="domain" maxlength="80" placeholder="e.g., Everyday Ops, Beginner Security, Personal Finance" value="${escapeHtml(state.charter.domain)}" />
+          </label>
+          <label>The Real Problem
+            <textarea class="textarea-input" name="problem" maxlength="500" rows="3" placeholder="1–2 sentences: what's annoying or slow today? e.g., Urgent maintenance emails wait behind routine questions.">${escapeHtml(state.charter.problem)}</textarea>
+          </label>
+          <label>Who It Helps (Target User)
+            <input class="text-input" name="targetUser" maxlength="200" placeholder="e.g., A small ops lead who handles a shared support inbox" value="${escapeHtml(state.charter.targetUser)}" />
+          </label>
+          <label>Success Criteria
+            <textarea class="textarea-input" name="successCriteria" maxlength="500" rows="3" placeholder="How will you know it actually works? e.g., Urgent issues are labeled High and every reply waits for my approval.">${escapeHtml(state.charter.successCriteria)}</textarea>
+          </label>
+          <label>Hard Safety Rule
+            <textarea class="textarea-input" name="safetyRule" maxlength="300" rows="2" placeholder="One thing your agent must NEVER do without human approval. e.g., Never send a customer email on its own.">${escapeHtml(state.charter.safetyRule)}</textarea>
+          </label>
+        </form>
+      </section>
+
+      <section class="capstone-milestones">
+        ${DATA().milestones.map((milestone, idx) => {
+          const recommended = roomsDone < milestone.recommendedRooms;
+          const complete = doneFlags[idx];
+          return `
+            <article class="panel capstone-milestone" id="capstone-milestone-${milestone.number}">
+              <div class="panel-header">
+                <div>
+                  <div class="eyebrow">MILESTONE ${milestone.number} // ${escapeHtml(milestone.phase)}</div>
+                  <h2>${escapeHtml(milestone.title)}</h2>
+                </div>
+                <div class="capstone-badge-row">
+                  <span class="tag tag-amber">Recommended after ${escapeHtml(milestone.recommendedAfter)}</span>
+                  ${recommended ? '<span class="tag tag-muted">SOFT GUIDE · NOT LOCKED</span>' : '<span class="tag tag-green">READY TO DRAFT</span>'}
+                  <span class="tag ${complete ? 'tag-green' : 'tag-muted'}">${complete ? 'COMPLETE' : 'IN PROGRESS'}</span>
+                </div>
+              </div>
+              <p class="muted">${escapeHtml(milestone.summary)}</p>
+              <ul class="start-plain-list">
+                ${milestone.prompts.map((prompt) => `<li>${escapeHtml(prompt)}</li>`).join('')}
+              </ul>
+              <div class="capstone-example"><strong>Example snippet:</strong> ${escapeHtml(milestone.example)}</div>
+              ${milestone.fields ? `
+                <div class="capstone-form">
+                  ${milestone.fields.map((field) => `
+                    <label>${escapeHtml(field.label)}
+                      ${field.key === 'architecture' || field.key === 'lessons' || field.key === 'testCases' || field.key === 'edgeCases' || field.key === 'inputs' || field.key === 'tools' || field.key === 'approval' || field.key === 'whatBroke' || field.key === 'howFixed' || field.key === 'measurement'
+                        ? `<textarea class="textarea-input" data-capstone-group="${milestone.id}" data-capstone-field="${field.key}" rows="3" placeholder="${escapeHtml(field.placeholder)}">${escapeHtml(state.milestones[milestone.id][field.key])}</textarea>`
+                        : `<input class="text-input" data-capstone-group="${milestone.id}" data-capstone-field="${field.key}" placeholder="${escapeHtml(field.placeholder)}" value="${escapeHtml(state.milestones[milestone.id][field.key])}" />`}
+                    </label>
+                  `).join('')}
+                </div>
+              ` : '<p class="muted">Fill the charter fields above. They are Milestone 1.</p>'}
+            </article>
+          `;
+        }).join('')}
+      </section>
+    `;
+  }
+
+  function bind(root) {
+    updateSaveHint();
+
+    root.querySelectorAll('[data-capstone-starter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.AgentBox.Sound.play('click');
+        applyStarter(btn.dataset.capstoneStarter);
+        window.AgentBox.App.render();
+        window.AgentBox.App.toast('Starter loaded', 'The charter is prefilled. Tweak any field so the project becomes yours.');
+        document.getElementById('capstone-charter')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    const form = root.querySelector('#capstone-charter-form');
+    form?.querySelectorAll('input, textarea').forEach((el) => {
+      el.addEventListener('input', () => setCharterField(el.name, el.value));
+    });
+
+    root.querySelectorAll('[data-capstone-field]').forEach((el) => {
+      el.addEventListener('input', () => setMilestoneField(el.dataset.capstoneGroup, el.dataset.capstoneField, el.value));
+    });
+
+    root.querySelector('#capstone-review-btn')?.addEventListener('click', () => {
+      window.AgentBox.Sound.play('click');
+      const prompt = reviewPrompt();
+      if (window.AgentBox.StudyBot && window.AgentBox.StudyBot.openWithPrompt) {
+        window.AgentBox.StudyBot.openWithPrompt(prompt, 'Capstone Senior Engineer Review');
+      }
+    });
+  }
+
+  function getState() {
+    return clone(state);
+  }
+
+  async function onAuthChanged() {
+    loadedForUser = null;
+    await pullAndMerge();
+  }
+
+  state = readLocal();
+
+  return {
+    render,
+    bind,
+    renderCallout,
+    pullAndMerge,
+    onAuthChanged,
+    getState,
+    reviewPrompt,
+    hasContent
+  };
+})();

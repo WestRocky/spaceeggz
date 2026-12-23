@@ -22,7 +22,7 @@ export async function onRequestPost(context) {
 
     if (!env.AI) return error('Study Bot is not enabled in this environment yet.', 503);
 
-    const body = await readJson(request, 16_384);
+    const body = await readJson(request, 32_768);
     const checked = validateTutorChat(body);
     if (!checked.ok) return error(checked.error, 400);
 

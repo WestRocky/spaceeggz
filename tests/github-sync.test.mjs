@@ -200,9 +200,102 @@ test('sync writes proof-of-work files to an empty repo and records the commit', 
     assert.ok(puts.includes('README.md'));
     assert.ok(puts.includes('progress.json'));
     assert.ok(puts.includes('rooms/room-01.md'));
+    assert.equal(puts.includes('capstone/README.md'), false);
     const row = d1.sqlite.prepare('SELECT last_commit_sha, last_commit_url FROM github_connections WHERE user_id = ?').get(user.id);
     assert.equal(row.last_commit_sha, 'commit-empty-1');
     assert.match(row.last_commit_url, /commit-empty-1/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('sync writes capstone portfolio files when a learner has started a Capstone', async () => {
+  const d1 = createMemoryD1();
+  const user = await insertUser(d1);
+  const token = await insertSession(d1, user.id);
+  insertGithubConnection(d1, {
+    user_id: user.id,
+    github_user_id: '4242',
+    github_login: 'octocat',
+    installation_id: '555',
+    repo_full_name: 'octocat/spaceeggz-agentbox-portfolio'
+  });
+  d1.sqlite.prepare(
+    `INSERT INTO capstones (
+       user_id, title, domain, problem, target_user, success_criteria, safety_rule,
+       data_json, started_at, updated_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(
+    user.id,
+    'Inbox & Support Triage Helper',
+    'Everyday Ops',
+    'Urgent tickets wait too long.',
+    'Ops lead',
+    'Drafts wait for approval.',
+    'Never send without approval.',
+    JSON.stringify({
+      starterId: 'inbox-triage',
+      charter: {
+        title: 'Inbox & Support Triage Helper',
+        domain: 'Everyday Ops',
+        problem: 'Urgent tickets wait too long.',
+        targetUser: 'Ops lead',
+        successCriteria: 'Drafts wait for approval.',
+        safetyRule: 'Never send without approval.'
+      },
+      milestones: {
+        toolsHarness: { inputs: '', tools: '', approval: '' },
+        guardrails: { testCases: '', edgeCases: '', measurement: '' },
+        postmortem: { whatBroke: '', howFixed: '' },
+        caseStudy: { demoUrl: '', architecture: '', lessons: '' }
+      }
+    }),
+    '2026-12-23T03:00:00.000Z',
+    '2026-12-23T03:00:00.000Z'
+  );
+
+  const puts = [];
+  const env = { ...githubEnv(pem()), DB: d1 };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options = {}) => {
+    const href = String(url);
+    const method = options.method || 'GET';
+    if (href.includes('/access_tokens') && method === 'POST') return jsonResponse({ token: 'ghs_install' });
+    if (href === 'https://api.github.com/repos/octocat/spaceeggz-agentbox-portfolio') {
+      return jsonResponse({ default_branch: 'main', full_name: 'octocat/spaceeggz-agentbox-portfolio' });
+    }
+    if (href.includes('/git/ref/heads/main')) {
+      return jsonResponse({ message: 'Git Repository is empty.' }, 409);
+    }
+    if (href.includes('/contents/') && method === 'PUT') {
+      puts.push(decodeURIComponent(href.split('/contents/')[1]));
+      return jsonResponse({
+        commit: {
+          sha: 'commit-capstone-1',
+          html_url: 'https://github.com/octocat/spaceeggz-agentbox-portfolio/commit/commit-capstone-1'
+        }
+      });
+    }
+    throw new Error(`unexpected fetch ${method} ${href}`);
+  };
+
+  try {
+    const res = await sync.onRequestPost({
+      request: new Request('https://spaceeggz.com/api/github/sync', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://spaceeggz.com',
+          Cookie: `spaceeggz_session=${token}`
+        },
+        body: '{}'
+      }),
+      env
+    });
+    assert.equal(res.status, 200);
+    assert.ok(puts.includes('capstone/README.md'));
+    assert.ok(puts.includes('capstone/01-charter.md'));
+    assert.ok(puts.includes('capstone/05-case-study.md'));
   } finally {
     globalThis.fetch = originalFetch;
   }

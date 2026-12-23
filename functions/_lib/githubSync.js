@@ -1,3 +1,4 @@
+import { loadCapstone } from './capstone.js';
 import { GITHUB_API, githubFetch, githubHeaders, mintInstallationToken } from './githubApp.js';
 import { generateProofOfWorkFiles } from './proofOfWork.js';
 
@@ -122,7 +123,7 @@ async function commitToExistingRepo(token, repoFullName, files, branch, parentSh
   };
 }
 
-export async function syncProofOfWork({ env, db, user, connection, state, progressUpdatedAt }) {
+export async function syncProofOfWork({ env, db, user, connection, state, progressUpdatedAt, capstone }) {
   if (!connection || !connection.installation_id || !connection.repo_full_name) {
     throw Object.assign(new Error('Install the GitHub App on a repository before syncing.'), { status: 400 });
   }
@@ -136,10 +137,21 @@ export async function syncProofOfWork({ env, db, user, connection, state, progre
   }
 
   const branch = repoRes.data.default_branch || 'main';
+  let capstoneData = capstone;
+  if (capstoneData === undefined) {
+    try {
+      const loaded = await loadCapstone(db, user.id);
+      capstoneData = loaded.capstone;
+    } catch {
+      capstoneData = null;
+    }
+  }
+
   const { files } = generateProofOfWorkFiles(state || {}, {
     displayName: user.displayName,
     githubLogin: connection.github_login,
-    progressUpdatedAt
+    progressUpdatedAt,
+    capstone: capstoneData
   });
 
   const refRes = await getRef(token, connection.repo_full_name, branch);
@@ -210,13 +222,20 @@ export async function maybeAutoSync(env, db, user) {
         state = {};
       }
     }
+    let capstone = null;
+    try {
+      capstone = (await loadCapstone(db, user.id)).capstone;
+    } catch {
+      capstone = null;
+    }
     return await syncProofOfWork({
       env,
       db,
       user,
       connection,
       state,
-      progressUpdatedAt: row ? row.updated_at : null
+      progressUpdatedAt: row ? row.updated_at : null,
+      capstone
     });
   } catch (err) {
     console.error('auto sync failed', err);
