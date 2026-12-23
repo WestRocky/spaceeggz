@@ -84,6 +84,19 @@ window.AgentBox.DATA = {
           xp: 60,
           intel: `
             <p>Elad Gil’s essay, <strong>"AI 10X acceleration in 2027"</strong> (Dec 17, 2026), argues that AI capability grows <strong>exponentially</strong> while understanding and adoption grow roughly <strong>linearly</strong>, leaving both an <em>understanding gap</em> and a <em>deployment gap</em>.</p>
+            <div class="callout callout-info">
+              <strong>Required Reading</strong><br/>
+              Read <a href="https://x.com/eladgil/status/2133665154470683001" target="_blank" rel="noopener noreferrer">"AI 10X acceleration in 2027" by Elad Gil (Dec 17, 2026)</a>. The briefing notes below cover every thesis Room 00 quizzes and LAB 00 test, so you can continue even without an X account.
+            </div>
+            <p><strong>Key Theses from the Essay (Briefing Notes)</strong></p>
+            <ol>
+              <li><strong>Understanding &amp; deployment lag capability:</strong> AI capability grows exponentially while communication and adoption grow linearly — closing the gap requires learning by shipping real builds, not just reading.</li>
+              <li><strong>Single chatbot → agent teams:</strong> Moving from one-off chat prompts to coordinating multiple agents under clear contracts and interfaces.</li>
+              <li><strong>Money → tokens → labor:</strong> Compute and tokens are turning directly into labor, which means operators must get reliable, cost-bounded work out of agents.</li>
+              <li><strong>Agent governance is a new discipline:</strong> Harnesses, fail-closed approval gates, and evals keep autonomous systems safe and dependable.</li>
+              <li><strong>Agents accelerate security debt:</strong> Giving tools and credentials to agents magnifies weak security fast — demanding least privilege, secret hygiene, sandboxing, and prompt-injection resilience.</li>
+              <li><strong>Give up faster when something isn't working:</strong> Run short, time-boxed experiments with explicit stop rules and hard budgets instead of dragging out dead projects.</li>
+            </ol>
             <ul>
               <li><strong>The 99%:</strong> Casual chatbot users typing one-off prompts.</li>
               <li><strong>The 1%:</strong> AI-native operators adopting tools aggressively — building harnesses, reusable skills, swarms, and cyber-hygienic routines.</li>
@@ -140,7 +153,7 @@ window.AgentBox.DATA = {
               <li><strong>Sunday 10-minute review:</strong> what was built, what broke, cost and retries, and next week’s target.</li>
               <li><strong>Zero silent side effects:</strong> nothing is sent, published, spent, or altered on Operator’s systems without their explicit approval.</li>
             </ul>
-            <p>Complete <strong>LAB 00</strong> on the right to map Gil’s theses to skills and triage live operating-rhythm scenarios to capture the flag.</p>
+            <p>Complete <strong>LAB 00</strong> to map Gil’s theses to skills and triage live operating-rhythm scenarios to capture the flag.</p>
           `,
           questions: [
             {
@@ -150,7 +163,7 @@ window.AgentBox.DATA = {
               placeholder: 'FLAG{...}',
               answer: 'FLAG{1PCT_BUILD_BOUND_GOVERN}',
               xp: 120,
-              hint: 'Complete both parts of LAB 00 in the right pane and click "Verify Protocol".'
+              hint: 'Complete both parts of LAB 00 and click "Verify Protocol".'
             }
           ]
         }
