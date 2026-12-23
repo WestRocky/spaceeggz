@@ -665,7 +665,7 @@ window.AgentBox.Labs = (function () {
                   <tr>
                     <td>${r.task}</td>
                     <td>${r.model}</td>
-                    <td style="color:${r.pass ? 'var(--htb-green)' : 'var(--crimson)'}">${r.pass ? 'PASS' : 'FAIL'}</td>
+                    <td style="color:${r.pass ? 'var(--neon-cyan)' : 'var(--crimson)'}">${r.pass ? 'PASS' : 'FAIL'}</td>
                     <td>${r.retries}</td>
                     <td>${r.timeSec}s / $${r.cost.toFixed(4)}</td>
                   </tr>

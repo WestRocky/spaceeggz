@@ -68,7 +68,7 @@ window.AgentBox.App = (function () {
           <h1>Become One of the 1% of AI Operators</h1>
           <p>
             Master harness engineering, reusable Markdown skills, fail-closed n8n approval gates,
-            LangGraph multi-agent swarms, and local+cloud cyber hygiene through hands-on TryHackMe-style labs.
+            LangGraph multi-agent swarms, and local+cloud cyber hygiene through hands-on AgentBox labs.
           </p>
           <div class="hero-actions">
             <button type="button" class="btn btn-primary" data-open-room="${nextRoom.id}">
@@ -135,7 +135,7 @@ window.AgentBox.App = (function () {
                         <div class="room-icon-box" style="width:38px;height:38px;font-size:18px;">${r.icon}</div>
                         <div>
                           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                            <span class="mono" style="font-size:11px;color:var(--htb-green);font-weight:700;">${r.code}</span>
+                            <span class="mono" style="font-size:11px;color:var(--neon-cyan);font-weight:700;">${r.code}</span>
                             <span class="tag ${diffTagClass(r.difficulty)}">${r.difficulty}</span>
                             <span class="tag tag-muted">${r.drill}</span>
                           </div>
@@ -143,7 +143,7 @@ window.AgentBox.App = (function () {
                         </div>
                       </div>
                       <div style="text-align:right;min-width:74px;">
-                        <div class="mono" style="font-size:13px;font-weight:800;color:${p.complete ? 'var(--htb-green)' : 'var(--text-primary)'};">${p.pct}%</div>
+                        <div class="mono" style="font-size:13px;font-weight:800;color:${p.complete ? 'var(--amber-bright)' : 'var(--text-primary)'};">${p.pct}%</div>
                         <div class="mono" style="font-size:10.5px;color:var(--text-muted);">${p.solved}/${p.total}</div>
                       </div>
                     </div>
@@ -281,7 +281,7 @@ window.AgentBox.App = (function () {
   }
 
   /* ========================================================================
-     VIEW 3: ROOM WORKSPACE (TRYHACKME SPLIT PANE)
+     VIEW 3: ROOM WORKSPACE (AGENTBOX SPLIT PANE)
      ======================================================================== */
   function renderRoomWorkspace() {
     const Store = window.AgentBox.Store;
@@ -300,7 +300,7 @@ window.AgentBox.App = (function () {
           <div class="room-icon-box">${room.icon}</div>
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="mono" style="font-size:11.5px;color:var(--htb-green);font-weight:800;">${room.code}</span>
+              <span class="mono" style="font-size:11.5px;color:var(--neon-cyan);font-weight:800;">${room.code}</span>
               <span class="tag ${diffTagClass(room.difficulty)}">${room.difficulty}</span>
               <span class="tag tag-cyan">${room.drill}</span>
               <span class="tag tag-muted">Due ${room.due}</span>
@@ -313,7 +313,7 @@ window.AgentBox.App = (function () {
           <div style="min-width:140px;">
             <div class="room-progress-meta" style="margin-bottom:4px;">
               <span>ROOM PROGRESS</span>
-              <span style="color:var(--htb-green);font-weight:700;">${prog.pct}%</span>
+              <span style="color:var(--amber-bright);font-weight:700;">${prog.pct}%</span>
             </div>
             <div class="progress-track">
               <div class="progress-fill" style="width:${prog.pct}%"></div>
@@ -390,7 +390,7 @@ window.AgentBox.App = (function () {
                             <button type="button" class="hint-btn" data-hint-qid="${q.id}">
                               ${hintShown ? '💡 Hint unlocked' : '💡 Show Hint (-10 XP)'}
                             </button>
-                            ${solved ? '<span class="mono" style="color:var(--htb-green);font-size:11px;">VERIFIED</span>' : ''}
+                            ${solved ? '<span class="mono" style="color:var(--neon-cyan);font-size:11px;">VERIFIED</span>' : ''}
                           </div>
                           ${hintShown ? `<div class="hint-box">💡 ${q.hint}</div>` : ''}
                         </div>
@@ -547,7 +547,7 @@ window.AgentBox.App = (function () {
           <div style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;">
             ${st.weeklyReviews.length ? st.weeklyReviews.map(r => `
               <div style="padding:10px 12px;border-radius:6px;background:var(--bg-input);border:1px solid var(--border-subtle);font-size:12.5px;">
-                <div class="mono" style="color:var(--htb-green);font-size:11px;margin-bottom:4px;">${r.date}</div>
+                <div class="mono" style="color:var(--neon-cyan);font-size:11px;margin-bottom:4px;">${r.date}</div>
                 <div><strong>Built:</strong> ${r.built}</div>
                 <div><strong>Broke:</strong> ${r.broke}</div>
                 <div><strong>Cost/Retries:</strong> ${r.costRetries}</div>
@@ -617,7 +617,7 @@ window.AgentBox.App = (function () {
               <div class="badge-card ${unlocked ? 'unlocked' : ''}">
                 <div class="badge-icon">${b.icon}</div>
                 <div style="font-weight:800;font-size:15px;">${b.name}</div>
-                <div class="mono" style="font-size:11px;color:${unlocked ? 'var(--htb-green)' : 'var(--text-muted)'};margin:4px 0;">
+                <div class="mono" style="font-size:11px;color:${unlocked ? 'var(--amber-bright)' : 'var(--text-muted)'};margin:4px 0;">
                   ${unlocked ? `UNLOCKED · +${b.xp} XP` : `LOCKED · +${b.xp} XP`}
                 </div>
                 <div style="font-size:12.5px;color:var(--text-secondary);">${b.desc}</div>
