@@ -96,8 +96,27 @@ test('AgentBox is the root site and keeps SpaceEggz favicons', () => {
   assert.match(html, /src="\/js\/githubPow\.js"/);
   assert.match(html, /Sign in with GitHub/);
   assert.match(html, /GitHub Proof of Work/);
+  assert.match(html, /data-view="start"/);
+  assert.match(html, /> Start Here/);
   assert.doesNotMatch(html, /cdn\.tailwindcss\.com/);
   assert.doesNotMatch(html, /href="\/agentbox\/"/);
+});
+
+test('Start Here guide and FAQ cover beginner onboarding', () => {
+  const app = readFileSync('public/js/app.js', 'utf8');
+  assert.match(app, /New to SpaceEggz\? Start Here/);
+  assert.match(app, /Open your first room/);
+  assert.match(app, /Save Proof of Work to GitHub/);
+  assert.match(app, /Don't have your own AI bot\?/);
+  assert.match(app, /agentbox-labs/);
+  assert.match(app, /grok\.com/);
+  assert.match(app, /Do I need coding or cybersecurity experience to start\?/);
+  assert.match(app, /Is SpaceEggz AgentBox free\?/);
+  assert.match(app, /What is Proof of Work and why connect GitHub\?/);
+  assert.match(app, /Is connecting the SpaceEggz GitHub App safe\?/);
+  assert.match(app, /Will syncing spoil flag answers in my public repo\?/);
+  assert.match(app, /Do I need my own AI bot to do the labs\?/);
+  assert.match(app, /Where is my progress saved\?/);
 });
 
 test('legacy /agentbox paths 301 redirect to root', () => {

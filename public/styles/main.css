@@ -231,6 +231,18 @@ html, body {
   border-color: rgba(0, 240, 212, 0.3);
 }
 
+.nav-btn-start {
+  color: var(--amber-bright);
+  border-color: rgba(255, 122, 33, 0.28);
+  background: rgba(255, 122, 33, 0.08);
+}
+
+.nav-btn-start.active {
+  color: #070b14;
+  background: var(--amber);
+  border-color: var(--amber);
+}
+
 .nav-icon {
   font-size: 13px;
   opacity: 0.9;
@@ -1384,6 +1396,18 @@ h3 { font-size: 16px; font-weight: 700; }
     font-size: 12.5px;
     white-space: nowrap;
   }
+  .nav-btn-start {
+    grid-column: 1 / -1;
+  }
+  .start-here-callout,
+  .start-step {
+    grid-template-columns: 1fr;
+  }
+  .start-step-num {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
   .rank-pill {
     min-width: 0;
     flex: 1 1 150px;
@@ -1674,4 +1698,150 @@ h3 { font-size: 16px; font-weight: 700; }
 
 .github-pow-steps a {
   color: var(--cyan);
+}
+
+/* Start Here + FAQ */
+.start-here-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  border-color: rgba(255, 122, 33, 0.35);
+  background: linear-gradient(135deg, rgba(255, 122, 33, 0.1), rgba(16, 24, 39, 0.96));
+  box-shadow: var(--shadow-panel), var(--shadow-glow-amber);
+}
+
+.start-here-callout h2 {
+  margin: 0 0 6px;
+}
+
+.start-here-callout p {
+  margin: 0;
+  max-width: 640px;
+}
+
+.start-steps {
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.start-step {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.start-step-num {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 800;
+  color: #070b14;
+  background: var(--neon-cyan);
+  box-shadow: var(--shadow-glow-cyan);
+}
+
+.start-step h2 {
+  margin-bottom: 8px;
+}
+
+.start-step p {
+  color: var(--text-secondary);
+  margin: 0 0 12px;
+}
+
+.start-plain-list {
+  margin: 0 0 14px;
+  padding-left: 18px;
+  color: var(--text-secondary);
+}
+
+.start-plain-list li {
+  margin-bottom: 6px;
+}
+
+.start-plain-list a,
+.faq-panel a {
+  color: var(--cyan);
+}
+
+.start-step code,
+.faq-panel code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: rgba(34, 211, 238, 0.12);
+  color: var(--cyan);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.faq-section {
+  margin-top: 8px;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.faq-item {
+  background: linear-gradient(180deg, rgba(20, 30, 48, 0.94), rgba(16, 24, 39, 0.96));
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.faq-item.open {
+  border-color: rgba(0, 240, 212, 0.4);
+  box-shadow: 0 0 16px rgba(0, 240, 212, 0.08);
+}
+
+.faq-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 14.5px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.faq-icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  color: var(--neon-cyan);
+  border: 1px solid rgba(0, 240, 212, 0.35);
+}
+
+.faq-panel {
+  padding: 0 16px 14px;
+}
+
+.faq-panel p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
 }
