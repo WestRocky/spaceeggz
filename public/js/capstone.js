@@ -283,6 +283,15 @@ window.AgentBox.Capstone = (function () {
         ${guest ? '<button type="button" class="btn btn-primary btn-sm" data-open-signin>Sign in to cloud-save &amp; sync</button>' : `<span class="tag tag-cyan">${doneCount}/5 MILESTONES</span>`}
       </section>
 
+      <section class="panel capstone-callout capstone-template-callout">
+        <div>
+          <div class="eyebrow">OFFICIAL CAPSTONE TEMPLATE // GITHUB</div>
+          <h2>Start from a hiring-manager-ready repo</h2>
+          <p class="muted">Click <strong>Use this template</strong> on GitHub to spin up your own hiring-manager-ready repo (with architecture, threat model, eval scorecard, postmortem, and resume-entry templates), then connect that repo in <strong>GitHub Proof of Work</strong>.</p>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/WestRocky/agentbox-capstone-template" target="_blank" rel="noopener noreferrer">Open Capstone Template on GitHub</a>
+      </section>
+
       <section class="panel">
         <div class="panel-header">
           <div>

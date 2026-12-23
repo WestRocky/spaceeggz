@@ -135,6 +135,12 @@ test('Capstone track exposes beginner charter, starters, and milestones', () => 
   assert.match(capstone, /Senior Engineer Review/);
   assert.match(capstone, /Use as Inspiration \/ Prefill Example/);
   assert.match(capstone, /Sign in to cloud-save/);
+  assert.match(capstone, /Open Capstone Template on GitHub/);
+  assert.match(capstone, /https:\/\/github\.com\/WestRocky\/agentbox-capstone-template/);
+  assert.match(capstone, /target="_blank"/);
+  assert.match(capstone, /rel="noopener noreferrer"/);
+  assert.match(capstone, /Use this template/);
+  assert.match(capstone, /GitHub Proof of Work/);
   assert.match(data, /Pick one real everyday problem you/);
   assert.match(data, /love an AI agent to help with/);
   assert.match(data, /Inbox & Support Triage Helper/);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMemoryD1, insertSession, insertUser } from './helpers/d1.mjs';
-import { countRecentTutorUsage, extractTutorReply, scrubTutorReply } from '../functions/_lib/tutor.js';
+import { buildTutorMessages, countRecentTutorUsage, extractTutorReply, scrubTutorReply } from '../functions/_lib/tutor.js';
 
 const status = await import('../functions/api/tutor/status.js');
 const chat = await import('../functions/api/tutor/chat.js');
@@ -173,4 +173,20 @@ test('tutor helpers read both response shapes and scrub flag strings', () => {
   assert.equal(extractTutorReply({ response: 'Hello' }), 'Hello');
   assert.equal(extractTutorReply({ choices: [{ message: { content: 'Hi' } }] }), 'Hi');
   assert.equal(scrubTutorReply('The answer is FLAG{SECRET_VALUE}.'), 'The answer is [flag withheld].');
+});
+
+test('tutor system prompt explains GitHub Proof of Work and the Capstone template', () => {
+  const [system] = buildTutorMessages({
+    message: 'How does GitHub Proof of Work work?',
+    history: [],
+    roomId: '',
+    roomTitle: '',
+    taskTitle: ''
+  });
+  assert.equal(system.role, 'system');
+  assert.match(system.content, /GitHub Proof of Work means connecting a single portfolio repository via the SpaceEggz GitHub App/i);
+  assert.match(system.content, /Personal Capstone milestones/i);
+  assert.match(system.content, /without leaking secret flag answers/i);
+  assert.match(system.content, /https:\/\/github\.com\/WestRocky\/agentbox-capstone-template/);
+  assert.doesNotMatch(system.content, /CAPTCHA/i);
 });
