@@ -1363,13 +1363,74 @@ h3 { font-size: 16px; font-weight: 700; }
   .topbar {
     flex-direction: column;
     align-items: stretch;
+    padding: 10px 12px;
+    gap: 10px;
   }
   .topbar-left, .topbar-right {
+    width: 100%;
     flex-wrap: wrap;
-    justify-content: space-between;
+    justify-content: flex-start;
+  }
+  .main-nav {
+    width: 100%;
+    margin-left: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .nav-btn {
+    justify-content: center;
+    padding: 8px 8px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .rank-pill {
+    min-width: 0;
+    flex: 1 1 150px;
+  }
+  .main-content {
+    padding: 16px 14px 88px;
+  }
+  .hero-banner,
+  .panel,
+  .room-card,
+  .room-topbar {
+    padding: 16px;
+  }
+  .rooms-grid {
+    grid-template-columns: 1fr;
   }
   .hw-grid {
     grid-template-columns: 1fr;
+  }
+  .attackbox-drawer {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    height: min(360px, 62vh);
+  }
+  .attackbox-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .attackbox-title {
+    min-width: 0;
+    flex: 1 1 180px;
+    flex-wrap: wrap;
+  }
+  .attackbox-title span:nth-child(2) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+  .attackbox-controls {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .prompt-prefix {
+    font-size: 11px;
   }
 }
 
