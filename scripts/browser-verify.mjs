@@ -105,11 +105,10 @@ async function verifyBrowser(account) {
   });
 
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle0' });
-  const homeLinks = await page.$$eval('a[href="/agentbox/"]', (els) => els.length);
-  if (homeLinks < 4) throw new Error(`Homepage AgentBox links: ${homeLinks}`);
-  await page.click('a[href="/agentbox/"]');
   await page.waitForSelector('#account-signin-btn');
   await page.waitForFunction(() => document.getElementById('main-content')?.innerText.includes('Become One of the 1%'));
+  const title = await page.title();
+  if (!title.includes('AGENTBOX')) throw new Error(`Unexpected root title: ${title}`);
 
   // ROOM 00
   await openRoom(page, 'room-00');

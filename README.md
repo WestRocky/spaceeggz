@@ -2,17 +2,19 @@
 
 Cloudflare Pages site for [spaceeggz.com](https://spaceeggz.com):
 
-- `/` — SpaceEggz homepage
-- `/agentbox/` — AGENTBOX // 2027 Playbook Labs
+- `/` — AGENTBOX // 2027 Playbook Labs
+- `/agentbox` and `/agentbox/*` — 301 redirects to `/`
 - `/api/*` — Pages Functions for accounts and cloud-saved AgentBox progress (D1)
 
 ## Layout
 
 ```
 public/                 Static assets
-  index.html            Live SpaceEggz homepage
-  favicon.*             Site favicons
-  agentbox/             AgentBox labs
+  index.html            AgentBox app
+  styles/               AgentBox CSS
+  js/                   AgentBox frontend
+  favicon.*             SpaceEggz favicons
+  _redirects            /agentbox → /
 functions/              Cloudflare Pages Functions
 migrations/0001_init.sql
 wrangler.toml           Pages + D1 binding `DB`
@@ -37,10 +39,7 @@ npx wrangler pages dev
 
 `wrangler pages dev` serves `public/` and the Functions in `functions/`, using a local D1 database by default.
 
-Open:
-
-- Homepage: http://localhost:8788/
-- AgentBox: http://localhost:8788/agentbox/
+Open AgentBox at http://localhost:8788/. Old `/agentbox/` URLs redirect to `/`.
 
 Guest progress stays in `localStorage`. Signed-in progress loads from D1 and debounce-syncs after changes.
 

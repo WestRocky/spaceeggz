@@ -2,7 +2,7 @@
   "name": "spaceeggz",
   "private": true,
   "type": "module",
-  "description": "SpaceEggz homepage, AgentBox labs, and Cloudflare Pages Functions with D1 accounts",
+  "description": "AgentBox labs at spaceeggz.com with Cloudflare Pages Functions and D1 accounts",
   "scripts": {
     "dev": "wrangler pages dev",
     "db:migrate:local": "wrangler d1 migrations apply spaceeggz-agentbox-db --local",

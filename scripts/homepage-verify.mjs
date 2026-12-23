@@ -1,5 +1,14 @@
 import puppeteer from 'puppeteer-core';
 
+const BASE = 'http://127.0.0.1:8788';
+
+for (const path of ['/agentbox', '/agentbox/', '/agentbox/foo']) {
+  const res = await fetch(`${BASE}${path}`, { redirect: 'manual' });
+  if (res.status !== 301) throw new Error(`${path} returned ${res.status}, expected 301`);
+  const location = res.headers.get('location') || '';
+  if (!location.endsWith('/')) throw new Error(`${path} redirected to ${location}`);
+}
+
 const browser = await puppeteer.launch({
   executablePath: '/usr/bin/google-chrome',
   headless: 'new',
@@ -10,25 +19,17 @@ const errors = [];
 page.on('pageerror', (err) => errors.push(String(err)));
 
 await page.setViewport({ width: 1280, height: 800 });
-await page.goto('http://127.0.0.1:8788/', { waitUntil: 'networkidle0' });
-const desktop = await page.$eval('nav a[href="/agentbox/"]', (el) => el.textContent.trim());
-if (desktop !== 'AGENTBOX') throw new Error('Desktop AgentBox nav missing');
+await page.goto(`${BASE}/`, { waitUntil: 'networkidle0' });
+await page.waitForSelector('#account-signin-btn');
+const heading = await page.$eval('#main-content', (el) => el.innerText);
+if (!heading.includes('Become One of the 1%')) throw new Error('Root page did not render AgentBox');
 
-await page.click('#labFilters [data-filter="esp32"]');
-const cards = await page.$$eval('.lab-card', (els) => els.length);
-if (cards < 1) throw new Error('Lab filters broke');
+await page.click('[data-view="rooms"]');
+await page.waitForFunction(() => document.getElementById('main-content')?.innerText.includes('Learning Path'));
 
-await page.click('[data-tab="astro"]');
-const astroHidden = await page.$eval('#tab-astro', (el) => el.classList.contains('hidden'));
-if (astroHidden) throw new Error('RF tab switcher broke');
-
-await page.setViewport({ width: 390, height: 844 });
-await page.click('#mobileMenuBtn');
-const mobileHidden = await page.$eval('#mobileMenu', (el) => el.classList.contains('hidden'));
-if (mobileHidden) throw new Error('Mobile menu did not open');
-const mobileLink = await page.$eval('#mobileMenu a[href="/agentbox/"]', (el) => el.textContent.trim());
-if (!mobileLink.includes('AGENTBOX')) throw new Error('Mobile AgentBox link missing');
+const favicon = await page.$eval('link[rel="icon"][href="/favicon.ico"]', (el) => el.getAttribute('href'));
+if (favicon !== '/favicon.ico') throw new Error('Root favicon missing');
 
 if (errors.length) throw new Error(errors.join('\n'));
-console.log('Homepage navigation and existing interactions passed');
+console.log('Root AgentBox page and /agentbox redirects passed');
 await browser.close();
