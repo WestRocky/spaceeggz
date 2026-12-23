@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AGENTBOX // Interactive Hands-On Lab Engine (6 Playbook Simulators)
+   AGENTBOX // Interactive Hands-On Lab Engine (7 Playbook Simulators)
    ========================================================================== */
 
 window.AgentBox = window.AgentBox || {};
@@ -95,8 +95,60 @@ window.AgentBox.Labs = (function () {
       evalSummary: [],
       passed: false,
       logs: ['[STAGE A] Audit the Home Lab topology (5 misconfigurations detected). Then advance to Stage B (5x5 Eval Harness).']
+    },
+    'eval-gate': {
+      selected: {
+        otel_tracing: false,
+        cost_tagging: false,
+        golden_suite: false,
+        ci_gate: false,
+        auto_deploy: false
+      },
+      passed: false,
+      logs: [
+        '[WARN] Inbox Shield v2 pipeline is missing production eval gates.',
+        '[INCIDENT] A "friendlier" prompt tweak broke JSON schema and dropped injection resistance from 100% to 75%.',
+        '[INFO] Enable the four required defenses, leave the CI bypass trap off, then run the CI/CD eval pipeline.'
+      ]
     }
   };
+
+  const LAB06_FLAG = 'FLAG{C1_EVAL_G4T3_L0CK3D_2027}';
+  const LAB06_REQUIRED = ['otel_tracing', 'cost_tagging', 'golden_suite', 'ci_gate'];
+  const LAB06_PASS_LOGS = {
+    otel_tracing: '[PASS] OpenTelemetry spans active: 4/4 tool & LLM calls traced.',
+    cost_tagging: '[PASS] Cost attribution verified: $0.018/run (under $0.05 budget cap).',
+    golden_suite: '[PASS] 25/25 golden & adversarial cases scored (96.0% overall, 100% schema).',
+    ci_gate: '[PASS] GitHub Actions gate armed: PRs below 95% are automatically blocked.'
+  };
+
+  function runLab06Suite(selectedIds) {
+    const selected = new Set(Array.isArray(selectedIds) ? selectedIds : []);
+    const logs = ['[RUN] Launching LAB 06 — Observability & CI/CD Eval Gate...'];
+
+    if (selected.has('auto_deploy')) {
+      logs.push("[FAIL] Trap triggered: 'Minor' prompt tweak bypassed CI and broke JSON schema in prod.");
+      logs.push('[ALERT] Injection resistance dropped from 100% -> 75%. Merge gate NOT enforced.');
+      return { passed: false, flag: null, logs };
+    }
+
+    let allRequired = true;
+    LAB06_REQUIRED.forEach((id) => {
+      if (selected.has(id)) {
+        logs.push(LAB06_PASS_LOGS[id]);
+      } else {
+        allRequired = false;
+        logs.push(`[BLOCKED] Missing required defense: ${id}`);
+      }
+    });
+
+    if (allRequired) {
+      logs.push('[OK] Pipeline hardened. Capture flag: FLAG{C1_EVAL_G4T3_L0CK3D_2027}');
+      return { passed: true, flag: LAB06_FLAG, logs };
+    }
+
+    return { passed: false, flag: null, logs };
+  }
 
   function copyFlagButton(flag) {
     return `
@@ -118,7 +170,7 @@ window.AgentBox.Labs = (function () {
       let cls = 'log-line';
       if (line.includes('[PASS]') || line.includes('[OK]') || line.includes('FLAG{')) cls += ' log-ok';
       else if (line.includes('[BLOCKED]') || line.includes('[WARN]') || line.includes('[CHECKPOINT]')) cls += ' log-warn';
-      else if (line.includes('[FAIL]') || line.includes('[LEAK]') || line.includes('[INCIDENT]') || line.includes('[BREACH]')) cls += ' log-err';
+      else if (line.includes('[FAIL]') || line.includes('[LEAK]') || line.includes('[INCIDENT]') || line.includes('[BREACH]') || line.includes('[ALERT]')) cls += ' log-err';
       else if (line.includes('[INFO]') || line.includes('[STAGE') || line.includes('[RUN]')) cls += ' log-info';
       return `<div class="${cls}">${escapeHtml(line)}</div>`;
     }).join('')}</div>`;
@@ -682,6 +734,47 @@ window.AgentBox.Labs = (function () {
   }
 
   /* ========================================================================
+     LAB 06: OBSERVABILITY & CI/CD EVAL GATE (DRILL 6)
+     ======================================================================== */
+  function renderEvalGate() {
+    const st = labState['eval-gate'];
+    const c = st.selected;
+    const toggles = [
+      { key: 'otel_tracing', title: '1. Enable OpenTelemetry / Langfuse Span Tracing', desc: 'Capture every LLM call, tool call, latency (ms), and token count per run.' },
+      { key: 'cost_tagging', title: '2. Attach Cost-Per-Task Attribution Tags', desc: 'Tag traces with workflow_id, model_name, and hard $0.05/run budget alerts.' },
+      { key: 'golden_suite', title: '3. Run 25-Case Golden + Adversarial Eval Suite', desc: 'Score schema validity, accuracy, and prompt-injection resistance deterministically.' },
+      { key: 'ci_gate', title: '4. Enforce GitHub Actions Merge Gate (≥ 95% Pass Rate)', desc: 'Automatically fail PRs and block deployment if any regression drops below 95%.' },
+      { key: 'auto_deploy', title: '⚠️ Bypass Evals on \'Minor\' Prompt Tweaks', desc: 'Allow prompt wording edits to merge straight to main without running CI.' }
+    ];
+
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
+        <span class="tag tag-cyan">TARGET: INBOX SHIELD v2 PIPELINE</span>
+        <span class="tag tag-amber">FAIL-CLOSED // CI GATE</span>
+      </div>
+      <div class="control-grid">
+        ${toggles.map(t => `
+          <label class="toggle-card ${c[t.key] ? 'active' : ''}">
+            <div>
+              <div class="toggle-title">${t.title}</div>
+              <div class="toggle-desc">${t.desc}</div>
+            </div>
+            <input type="checkbox" data-evalgate-toggle="${t.key}" ${c[t.key] ? 'checked' : ''} />
+          </label>
+        `).join('')}
+      </div>
+
+      <div class="lab-actions" style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" data-lab-action="run-lab06-suite">▶ Run CI/CD Eval Pipeline</button>
+        <button type="button" class="btn btn-sm" data-lab-action="reset-eval-gate">Reset</button>
+      </div>
+
+      ${renderLogs(st.logs)}
+      ${st.passed ? copyFlagButton(LAB06_FLAG) : ''}
+    `;
+  }
+
+  /* ========================================================================
      DISPATCH RENDER & EVENT HANDLERS
      ======================================================================== */
   function render(labId) {
@@ -692,6 +785,7 @@ window.AgentBox.Labs = (function () {
       case 'n8n-gate': return renderN8nGate();
       case 'langgraph-swarm': return renderLangGraphSwarm();
       case 'eval-lab': return renderEvalLab();
+      case 'eval-gate': return renderEvalGate();
       default: return '<p class="muted">Lab module not found.</p>';
     }
   }
@@ -1115,6 +1209,32 @@ window.AgentBox.Labs = (function () {
       return;
     }
 
+    if (action === 'reset-eval-gate') {
+      const st = labState['eval-gate'];
+      st.selected = {
+        otel_tracing: false,
+        cost_tagging: false,
+        golden_suite: false,
+        ci_gate: false,
+        auto_deploy: false
+      };
+      st.passed = false;
+      st.logs = ['[INFO] LAB 06 reset. Re-enable tracing, cost tags, golden evals, and the CI merge gate.'];
+      rerender();
+      return;
+    }
+
+    if (action === 'run-lab06-suite') {
+      const st = labState['eval-gate'];
+      const selectedIds = Object.keys(st.selected).filter((key) => st.selected[key]);
+      const result = runLab06Suite(selectedIds);
+      st.passed = result.passed;
+      st.logs = result.logs;
+      sound && sound.play(result.passed ? 'success' : 'error');
+      rerender();
+      return;
+    }
+
     if (action === 'download-eval-csv') {
       const st = labState['eval-lab'];
       const header = 'task,model,pass/fail,retries,time/cost';
@@ -1214,6 +1334,13 @@ window.AgentBox.Labs = (function () {
       });
     });
 
+    container.querySelectorAll('[data-evalgate-toggle]').forEach(el => {
+      el.addEventListener('change', e => {
+        labState['eval-gate'].selected[e.target.dataset.evalgateToggle] = e.target.checked;
+        rerender();
+      });
+    });
+
     // Action buttons
     container.querySelectorAll('[data-lab-action]').forEach(el => {
       el.addEventListener('click', e => {
@@ -1242,5 +1369,5 @@ window.AgentBox.Labs = (function () {
     });
   }
 
-  return { render, bindEvents };
+  return { render, bindEvents, runLab06Suite };
 })();

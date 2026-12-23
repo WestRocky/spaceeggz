@@ -190,6 +190,17 @@ async function verifyBrowser(account) {
   await page.waitForSelector('[data-autofill-flag="FLAG{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}"]');
   await submitFlag(page, 'r5-q3', 'FLAG{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}');
 
+  // ROOM 06
+  await openRoom(page, 'room-06');
+  await solveMcq(page, 'r6-q1', 1);
+  await solveMcq(page, 'r6-q2', 1);
+  for (const key of ['otel_tracing', 'cost_tagging', 'golden_suite', 'ci_gate']) {
+    await click(page, `[data-evalgate-toggle="${key}"]`);
+  }
+  await click(page, '[data-lab-action="run-lab06-suite"]');
+  await page.waitForSelector('[data-autofill-flag="FLAG{C1_EVAL_G4T3_L0CK3D_2027}"]');
+  await submitFlag(page, 'r6-q3', 'FLAG{C1_EVAL_G4T3_L0CK3D_2027}');
+
   // AttackBox hidden flag
   await click(page, '#toggle-attackbox');
   await page.waitForSelector('#attackbox-input');
@@ -209,8 +220,8 @@ async function verifyBrowser(account) {
   }
 
   const progress = await page.evaluate(() => window.AgentBox.Store.getOverallProgress());
-  if (progress.completedRooms !== 6) {
-    throw new Error(`Expected 6 completed rooms, got ${progress.completedRooms}`);
+  if (progress.completedRooms !== 7) {
+    throw new Error(`Expected 7 completed rooms, got ${progress.completedRooms}`);
   }
 
   // Account UI + cloud sync

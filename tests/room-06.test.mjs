@@ -1,0 +1,162 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+function loadPlaybook() {
+  const sandbox = { window: {} };
+  sandbox.window.AgentBox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(readFileSync('public/js/data/playbookData.js', 'utf8'), sandbox);
+  vm.runInContext(readFileSync('public/js/labs/labEngine.js', 'utf8'), sandbox);
+  return sandbox.window.AgentBox;
+}
+
+test('ROOM-06 data matches Production Ops schema, quizzes, flag, YAML asset, and careerCard', () => {
+  const AgentBox = loadPlaybook();
+  const rooms = Array.from(AgentBox.DATA.rooms);
+  const room = rooms.find((item) => item.id === 'room-06');
+  assert.ok(room, 'ROOM-06 is present');
+  assert.equal(rooms[rooms.length - 1].id, 'room-06');
+  assert.equal(rooms[rooms.length - 2].id, 'room-05');
+  assert.equal(room.code, 'ROOM-06');
+  assert.equal(room.slug, 'production-evals-observability');
+  assert.equal(room.difficulty, 'Hard');
+  assert.equal(room.drill, 'DRILL 6 // PRODUCTION OPS');
+  assert.equal(room.dueDate, 'JAN 10, 2027');
+  assert.equal(room.title, 'Production Ops: Observability & CI/CD Evals');
+  assert.equal(room.subtitle, 'Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.');
+  assert.equal(room.totalXp, 360);
+  assert.equal(room.labId, 'eval-gate');
+  assert.equal(room.labTitle, 'LAB 06 // Observability & CI/CD Eval Gate');
+
+  const task1 = room.tasks[0];
+  assert.equal(task1.title, 'Task 1: Traces, Cost Attribution & Regression Gates');
+  assert.equal(task1.xp, 80);
+  assert.match(task1.intel, /Setting a hard-stop budget prevents runaway bills/);
+  assert.match(task1.intel, /Instrument Every Span/);
+  assert.match(task1.intel, /Cost-Per-Task Attribution/);
+  assert.match(task1.intel, /Quantitative Eval Suites/);
+  assert.match(task1.intel, /CI\/CD Regression Gate/);
+
+  const q1 = task1.questions[0];
+  const q2 = task1.questions[1];
+  assert.equal(q1.xp, 60);
+  assert.equal(q2.xp, 60);
+  assert.equal(q1.answerIndex, 1);
+  assert.equal(q2.answerIndex, 1);
+  assert.equal(q1.prompt, 'Why do senior AI engineering teams enforce automated eval gates inside GitHub Actions instead of relying on manual spot-checks?');
+  assert.equal(q2.prompt, 'Which trace metadata pair is most essential for attributing unexpected LLM spend spikes in production?');
+  assert.equal(q1.hint, 'Think about what happens when a developer tweaks a system prompt to fix one edge case.');
+  assert.equal(q2.hint, 'You need both what cost the money and which workflow triggered it.');
+  assert.equal(q1.options[1], 'To prevent prompt or model edits from silently degrading accuracy, schema compliance, or injection resistance before deployment');
+  assert.equal(q2.options[1], 'Token count / model name paired with workflow_id');
+
+  const task2 = room.tasks[1];
+  assert.equal(task2.title, 'Task 2: Drill 6 — Ship a Regression-Gated Eval Pipeline');
+  assert.equal(task2.xp, 160);
+  assert.match(task2.intel, /A teammate edited the Weekday Inbox Scan system prompt/);
+  assert.equal(task2.intel.includes('on the right'), false);
+  assert.match(task2.intel, /\.github\/workflows\/agent-evals\.yml/);
+  assert.match(task2.intel, /data-copy-yaml="agent-evals"/);
+  assert.match(task2.intel, /data-download-yaml="agent-evals"/);
+  assert.equal(task2.questions[0].answer, 'FLAG{C1_EVAL_G4T3_L0CK3D_2027}');
+  assert.equal(task2.questions[0].xp, 160);
+
+  assert.match(AgentBox.DATA.agentEvalsYml, /pytest tests\/evals/);
+  assert.match(AgentBox.DATA.agentEvalsYml, /pull_request/);
+  assert.match(AgentBox.DATA.agentEvalsYml, /min-pass-rate 0\.95/);
+
+  assert.equal(room.careerCard.heading, 'Career Translation // Proof of Work');
+  assert.match(room.careerCard.resumeBullet, /fail-closed CI\/CD evaluation harnesses/);
+  assert.equal(room.careerCard.interviewTalkingPoints.length, 4);
+
+  for (const prior of rooms.slice(0, 6)) {
+    assert.equal(prior.careerCard, undefined, `${prior.id} stays without careerCard for now`);
+  }
+});
+
+test('runLab06Suite fails closed on the bypass trap, blocks missing controls, and mints the flag', () => {
+  const AgentBox = loadPlaybook();
+  const run = AgentBox.Labs.runLab06Suite;
+  assert.equal(typeof run, 'function');
+
+  const trap = run(['otel_tracing', 'cost_tagging', 'golden_suite', 'ci_gate', 'auto_deploy']);
+  assert.equal(trap.passed, false);
+  assert.equal(trap.flag, null);
+  assert.equal(trap.logs.includes("[FAIL] Trap triggered: 'Minor' prompt tweak bypassed CI and broke JSON schema in prod."), true);
+  assert.equal(trap.logs.includes('[ALERT] Injection resistance dropped from 100% -> 75%. Merge gate NOT enforced.'), true);
+
+  const missing = run(['otel_tracing', 'cost_tagging']);
+  assert.equal(missing.passed, false);
+  assert.equal(missing.flag, null);
+  assert.equal(missing.logs.includes('[BLOCKED] Missing required defense: golden_suite'), true);
+  assert.equal(missing.logs.includes('[BLOCKED] Missing required defense: ci_gate'), true);
+
+  const passed = run(['otel_tracing', 'cost_tagging', 'golden_suite', 'ci_gate']);
+  assert.equal(passed.passed, true);
+  assert.equal(passed.flag, 'FLAG{C1_EVAL_G4T3_L0CK3D_2027}');
+  assert.equal(passed.logs.includes('[PASS] OpenTelemetry spans active: 4/4 tool & LLM calls traced.'), true);
+  assert.equal(passed.logs.includes('[PASS] Cost attribution verified: $0.018/run (under $0.05 budget cap).'), true);
+  assert.equal(passed.logs.includes('[PASS] 25/25 golden & adversarial cases scored (96.0% overall, 100% schema).'), true);
+  assert.equal(passed.logs.includes('[PASS] GitHub Actions gate armed: PRs below 95% are automatically blocked.'), true);
+  assert.equal(passed.logs.includes('[OK] Pipeline hardened. Capture flag: FLAG{C1_EVAL_G4T3_L0CK3D_2027}'), true);
+});
+
+test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, and Copy Bullet wiring', () => {
+  const AgentBox = loadPlaybook();
+  const engine = readFileSync('public/js/labs/labEngine.js', 'utf8');
+  const app = readFileSync('public/js/app.js', 'utf8');
+  const catalog = readFileSync('functions/_lib/playbookCatalog.js', 'utf8');
+  const html = AgentBox.Labs.render('eval-gate');
+
+  assert.match(html, /TARGET: INBOX SHIELD v2 PIPELINE/);
+  assert.match(html, /Run CI\/CD Eval Pipeline/);
+  assert.match(html, /1\. Enable OpenTelemetry \/ Langfuse Span Tracing/);
+  assert.match(html, /2\. Attach Cost-Per-Task Attribution Tags/);
+  assert.match(html, /3\. Run 25-Case Golden \+ Adversarial Eval Suite/);
+  assert.match(html, /4\. Enforce GitHub Actions Merge Gate/);
+  assert.match(html, /Bypass Evals on 'Minor' Prompt Tweaks/);
+  assert.match(engine, /function runLab06Suite\(selectedIds\)/);
+  assert.match(engine, /case 'eval-gate': return renderEvalGate\(\)/);
+
+  assert.equal(AgentBox.DATA.rooms.length, 7);
+  assert.deepEqual(Array.from(AgentBox.DATA.rooms.map((room) => room.id)), [
+    'room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-06'
+  ]);
+  assert.equal(AgentBox.DATA.milestones.some((item) => item.roomId === 'room-06' && item.due === 'Jan 10, 2027'), true);
+
+  assert.match(app, /Browse All \$\{DATA\.rooms\.length\} Rooms/);
+  assert.match(app, /\$\{overall\.totalRooms\} interactive hands-on labs/);
+  assert.match(app, /STRUCTURED CAMPAIGN \/\/ \$\{DATA\.rooms\.length\} INTERACTIVE ROOMS/);
+  assert.match(app, /data-open-room="\$\{nextRoom\.id\}"/);
+  assert.match(app, /Next ›/);
+  assert.match(app, /‹ Prev/);
+  assert.match(app, /details class="career-card"/);
+  assert.match(app, /data-copy-career-bullet/);
+  assert.match(app, /navigator\.clipboard && navigator\.clipboard\.writeText\(bullet\)/);
+  assert.match(app, /renderCareerCard\(room\)/);
+  assert.match(app, /data-copy-yaml="agent-evals"|data-copy-yaml/);
+  assert.match(catalog, /code: 'ROOM-06'/);
+  assert.match(catalog, /r6-q1/);
+
+  const css = readFileSync('public/styles/main.css', 'utf8');
+  assert.match(css, /\.portfolio-yaml[\s\S]*overflow:\s*auto/);
+  assert.match(css, /\.tasks-column[\s\S]*min-width:\s*0/);
+});
+
+test('ROOM-06 sources stay free of TryHackMe and HackTheBox branding', () => {
+  const files = [
+    'public/js/data/playbookData.js',
+    'public/js/labs/labEngine.js',
+    'public/js/app.js',
+    'functions/_lib/playbookCatalog.js'
+  ];
+  const banned = [/tryhackme/i, /hackthebox/i, /\bthm\b/i, /\bhtb\b/i];
+  for (const file of files) {
+    const text = readFileSync(file, 'utf8');
+    for (const pattern of banned) {
+      assert.equal(pattern.test(text), false, `${file} still matches ${pattern}`);
+    }
+  }
+});

@@ -18,8 +18,9 @@ export const BADGES = [
   { id: 'zero-trust-flow', name: 'n8n Gatekeeper', desc: 'Survived all 6 chaos tests in the n8n Fail-Closed Approval Lab (Drill 2).' },
   { id: 'swarm-commander', name: 'Swarm Commander', desc: 'Caught both a factual mistake and an injection inside budget in LangGraph (Drill 3).' },
   { id: 'eval-scientist', name: 'Eval Scientist', desc: 'Audited the Home Lab and completed the 5x5 multi-model scorecard (Drill 4).' },
+  { id: 'production-ops', name: 'Production Ops Lead', desc: 'Shipped Drill 6: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.' },
   { id: 'terminal-hacker', name: 'AttackBox Operator', desc: 'Discovered the hidden flag inside the AttackBox CLI terminal.' },
-  { id: 'playbook-master', name: '2027 1% Certified', desc: 'Achieved 100% completion across all 6 Playbook Rooms.' }
+  { id: 'playbook-master', name: '2027 1% Certified', desc: 'Achieved 100% completion across all 7 Playbook Rooms.' }
 ];
 
 export const ROOMS = [
@@ -118,6 +119,22 @@ export const ROOMS = [
     ],
     questionIds: ['r5-q1', 'r5-q2', 'r5-q3'],
     badgeId: 'eval-scientist'
+  },
+  {
+    id: 'room-06',
+    file: 'rooms/room-07.md',
+    code: 'ROOM-06',
+    title: 'Production Ops: Observability & CI/CD Evals',
+    pillar: 'Production Ops',
+    drill: 'Drill 6',
+    skills: [
+      'OpenTelemetry / Langfuse span tracing for LLM and tool calls',
+      'Cost-per-task attribution with workflow_id and model_name',
+      'Golden + adversarial eval suites with deterministic scoring',
+      'Fail-closed GitHub Actions merge gates at a 95% pass-rate threshold'
+    ],
+    questionIds: ['r6-q1', 'r6-q2', 'r6-q3'],
+    badgeId: 'production-ops'
   }
 ];
 

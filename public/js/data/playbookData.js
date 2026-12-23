@@ -24,8 +24,9 @@ window.AgentBox.DATA = {
     { id: 'zero-trust-flow', icon: '🔒', name: 'n8n Gatekeeper', desc: 'Survived all 6 chaos tests in the n8n Fail-Closed Approval Lab (Drill 2).', xp: 175 },
     { id: 'swarm-commander', icon: '🕸️', name: 'Swarm Commander', desc: 'Caught both a factual mistake and an injection inside budget in LangGraph (Drill 3).', xp: 200 },
     { id: 'eval-scientist', icon: '📊', name: 'Eval Scientist', desc: 'Audited the Home Lab and completed the 5x5 multi-model scorecard (Drill 4).', xp: 225 },
+    { id: 'production-ops', icon: '📡', name: 'Production Ops Lead', desc: 'Shipped Drill 6: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.', xp: 250 },
     { id: 'terminal-hacker', icon: '💻', name: 'AttackBox Operator', desc: 'Discovered the hidden flag inside the AttackBox CLI terminal.', xp: 100 },
-    { id: 'playbook-master', icon: '👑', name: '2027 1% Certified', desc: 'Achieved 100% completion across all 6 Playbook Rooms.', xp: 300 }
+    { id: 'playbook-master', icon: '👑', name: '2027 1% Certified', desc: 'Achieved 100% completion across all 7 Playbook Rooms.', xp: 300 }
   ],
 
   milestones: [
@@ -35,6 +36,7 @@ window.AgentBox.DATA = {
     { id: 'm-buffer', title: 'Buffer: run live, log failures, expand test set', due: 'Jan 18, 2027', roomId: 'room-03', defaultStatus: 'Not started' },
     { id: 'm-drill3', title: 'Drill 3: LangGraph three-agent swarm', due: 'Feb 3, 2027', roomId: 'room-04', defaultStatus: 'Not started' },
     { id: 'm-drill4', title: 'Drill 4: eval scorecard across 2 to 3 models', due: 'Mar 20, 2027', roomId: 'room-05', defaultStatus: 'Not started' },
+    { id: 'm-drill6', title: 'Drill 6: production observability, cost attribution, and CI/CD eval gate', due: 'Jan 10, 2027', roomId: 'room-06', defaultStatus: 'Not started' },
     { id: 'm-target', title: '1% target review (3 weekly routines + evals + 1 rebuild)', due: 'Jun 30, 2027', roomId: 'room-00', defaultStatus: 'Not started' }
   ],
 
@@ -598,6 +600,190 @@ window.AgentBox.DATA = {
           ]
         }
       ]
+    },
+
+    /* ======================================================================
+       ROOM 06: PRODUCTION OPS — OBSERVABILITY & CI/CD EVALS (DRILL 6)
+       ====================================================================== */
+    {
+      id: 'room-06',
+      code: 'ROOM-06',
+      slug: 'production-evals-observability',
+      title: 'Production Ops: Observability & CI/CD Evals',
+      subtitle: 'Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.',
+      pillar: 'Production Ops',
+      drill: 'DRILL 6 // PRODUCTION OPS',
+      due: 'JAN 10, 2027',
+      dueDate: 'JAN 10, 2027',
+      difficulty: 'Hard',
+      estimatedMin: 22,
+      icon: '📡',
+      badgeId: 'production-ops',
+      labId: 'eval-gate',
+      labTitle: 'LAB 06 // Observability & CI/CD Eval Gate',
+      totalXp: 360,
+      tasks: [
+        {
+          id: 'r6-t1',
+          title: 'Task 1: Traces, Cost Attribution & Regression Gates',
+          xp: 80,
+          intel: `
+            <p>Setting a hard-stop budget prevents runaway bills, but production teams require observability to diagnose <em>why</em> an agent spent $14 or hallucinated on step 7.</p>
+            <p>1. <strong>Instrument Every Span:</strong> Log each LLM call, tool invocation, latency (ms), and token count using OpenTelemetry or Langfuse/LangSmith.</p>
+            <p>2. <strong>Cost-Per-Task Attribution:</strong> Tag traces with <code>workflow_id</code>, <code>user_tier</code>, and <code>model_name</code> so spend spikes are traceable to exact inputs.</p>
+            <p>3. <strong>Quantitative Eval Suites:</strong> Replace manual spot-checks with deterministic scoring (schema pass rate, accuracy, injection resistance) across 20–50 realistic golden cases.</p>
+            <p>4. <strong>CI/CD Regression Gate:</strong> Run evals automatically in GitHub Actions on every pull request. Block merges whenever a prompt or model edit drops pass rate below threshold.</p>
+          `,
+          questions: [
+            {
+              id: 'r6-q1',
+              type: 'mcq',
+              prompt: 'Why do senior AI engineering teams enforce automated eval gates inside GitHub Actions instead of relying on manual spot-checks?',
+              options: [
+                'Manual spot-checks are faster for 50+ test cases',
+                'To prevent prompt or model edits from silently degrading accuracy, schema compliance, or injection resistance before deployment',
+                'GitHub Actions eliminates the need for API keys',
+                'Automated evals guarantee 0% hallucination rates'
+              ],
+              answerIndex: 1,
+              xp: 60,
+              hint: 'Think about what happens when a developer tweaks a system prompt to fix one edge case.'
+            },
+            {
+              id: 'r6-q2',
+              type: 'mcq',
+              prompt: 'Which trace metadata pair is most essential for attributing unexpected LLM spend spikes in production?',
+              options: [
+                'CSS theme and viewport width',
+                'Token count / model name paired with workflow_id',
+                'Browser user-agent and local timezone',
+                'Git commit author name only'
+              ],
+              answerIndex: 1,
+              xp: 60,
+              hint: 'You need both what cost the money and which workflow triggered it.'
+            }
+          ]
+        },
+        {
+          id: 'r6-t2',
+          title: 'Task 2: Drill 6 — Ship a Regression-Gated Eval Pipeline',
+          xp: 160,
+          intel: `
+            <p><strong>Real-world incident:</strong> A teammate edited the Weekday Inbox Scan system prompt to sound 'friendlier.' It silently broke strict JSON formatting and dropped injection resistance from 100% to 75%. Configure LAB 06 to enforce tracing, cost caps, and a CI/CD merge gate, then run the pipeline to capture the flag.</p>
+            <div class="callout callout-info">
+              <strong>Bonus Portfolio Asset:</strong> Copy or download <code>.github/workflows/agent-evals.yml</code> and drop it into your GitHub Proof of Work repo so pytest evals run on every pull request.
+            </div>
+            <div class="portfolio-asset" data-portfolio-asset="agent-evals">
+              <div class="portfolio-asset-header">
+                <strong class="mono">.github/workflows/agent-evals.yml</strong>
+                <div class="portfolio-asset-actions">
+                  <button type="button" class="btn btn-sm" data-copy-yaml="agent-evals">Copy</button>
+                  <button type="button" class="btn btn-cyan btn-sm" data-download-yaml="agent-evals">Download</button>
+                </div>
+              </div>
+              <pre class="sim-console portfolio-yaml" id="agent-evals-yml">${[
+                'name: Agent Evals',
+                '',
+                'on:',
+                '  pull_request:',
+                '    branches:',
+                '      - main',
+                '',
+                'permissions:',
+                '  contents: read',
+                '',
+                'jobs:',
+                '  pytest-evals:',
+                '    runs-on: ubuntu-latest',
+                '    steps:',
+                '      - name: Check out repository',
+                '        uses: actions/checkout@v4',
+                '',
+                '      - name: Set up Python',
+                '        uses: actions/setup-python@v5',
+                '        with:',
+                '          python-version: "3.12"',
+                '',
+                '      - name: Install eval dependencies',
+                '        run: |',
+                '          python -m pip install --upgrade pip',
+                '          pip install -r requirements-evals.txt',
+                '',
+                '      - name: Run pytest eval suite',
+                '        env:',
+                '          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}',
+                '        run: pytest tests/evals --tb=short --junitxml=eval-results.xml',
+                '',
+                '      - name: Enforce fail-closed merge gate (&gt;= 95% pass rate)',
+                '        run: python scripts/enforce_eval_gate.py --min-pass-rate 0.95 --results eval-results.xml'
+              ].join('\n')}</pre>
+            </div>
+          `,
+          questions: [
+            {
+              id: 'r6-q3',
+              type: 'flag',
+              prompt: 'Submit the Drill 6 flag captured after LAB 06 hardens tracing, cost caps, and the CI/CD merge gate:',
+              placeholder: 'FLAG{...}',
+              answer: 'FLAG{C1_EVAL_G4T3_L0CK3D_2027}',
+              xp: 160,
+              hint: 'Enable the four required LAB 06 defenses, leave the CI bypass trap off, and click "Run CI/CD Eval Pipeline".'
+            }
+          ]
+        }
+      ],
+      careerCard: {
+        heading: 'Career Translation // Proof of Work',
+        resumeBullet:
+          'Engineered fail-closed CI/CD evaluation harnesses and OpenTelemetry cost-attribution tracing for tool-using LLM agents, automatically blocking prompt regressions below 95% accuracy and enforcing $0.05/run budget caps.',
+        interviewQuestion:
+          'How do you prevent a minor system-prompt edit from silently breaking JSON schemas or weakening prompt-injection defenses in production?',
+        interviewTalkingPoints: [
+          'Maintain a version-controlled golden + adversarial eval suite (25–50+ realistic cases) in Git.',
+          'Run deterministic schema checks and injection tests automatically inside GitHub Actions on every pull request.',
+          'Configure a fail-closed merge gate (≥ 95% pass rate) so regressions block deployment before reaching users.',
+          'Pair CI gates with OpenTelemetry/Langfuse span tracing and workflow_id cost tagging to catch runtime anomalies.'
+        ]
+      }
     }
-  ]
+  ],
+
+  agentEvalsYml: [
+    'name: Agent Evals',
+    '',
+    'on:',
+    '  pull_request:',
+    '    branches:',
+    '      - main',
+    '',
+    'permissions:',
+    '  contents: read',
+    '',
+    'jobs:',
+    '  pytest-evals:',
+    '    runs-on: ubuntu-latest',
+    '    steps:',
+    '      - name: Check out repository',
+    '        uses: actions/checkout@v4',
+    '',
+    '      - name: Set up Python',
+    '        uses: actions/setup-python@v5',
+    '        with:',
+    '          python-version: "3.12"',
+    '',
+    '      - name: Install eval dependencies',
+    '        run: |',
+    '          python -m pip install --upgrade pip',
+    '          pip install -r requirements-evals.txt',
+    '',
+    '      - name: Run pytest eval suite',
+    '        env:',
+    '          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}',
+    '        run: pytest tests/evals --tb=short --junitxml=eval-results.xml',
+    '',
+    '      - name: Enforce fail-closed merge gate (>= 95% pass rate)',
+    '        run: python scripts/enforce_eval_gate.py --min-pass-rate 0.95 --results eval-results.xml',
+    ''
+  ].join('\n')
 };

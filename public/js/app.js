@@ -79,7 +79,7 @@ window.AgentBox.App = (function () {
             <button type="button" class="btn btn-primary" data-open-room="${nextRoom.id}">
               ▶ ${overall.solvedQ === 0 ? 'Start Today: Drill 1 (Inbox Shield)' : `Continue: ${nextRoom.code}`}
             </button>
-            <button type="button" class="btn btn-cyan" data-nav="rooms">Browse All 6 Rooms</button>
+            <button type="button" class="btn btn-cyan" data-nav="rooms">Browse All ${DATA.rooms.length} Rooms</button>
             <button type="button" class="btn" id="dash-open-attackbox">⌘ Launch AttackBox CLI</button>
           </div>
         </div>
@@ -98,7 +98,7 @@ window.AgentBox.App = (function () {
           <div class="stat-card">
             <div class="stat-label">Rooms Cleared</div>
             <div class="stat-value">${overall.completedRooms} / ${overall.totalRooms}</div>
-            <div class="stat-sub">6 interactive hands-on labs</div>
+            <div class="stat-sub">${overall.totalRooms} interactive hands-on labs</div>
           </div>
           <div class="stat-card">
             <div class="stat-label">Badges Earned</div>
@@ -251,7 +251,7 @@ window.AgentBox.App = (function () {
     return `
       <div class="page-header">
         <div>
-          <div class="eyebrow">STRUCTURED CAMPAIGN // 6 INTERACTIVE ROOMS</div>
+          <div class="eyebrow">STRUCTURED CAMPAIGN // ${DATA.rooms.length} INTERACTIVE ROOMS</div>
           <h1>2027 Playbook Learning Path</h1>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -275,7 +275,7 @@ window.AgentBox.App = (function () {
                     ${p.complete ? '<span class="tag tag-green">✓ CLEARED</span>' : ''}
                   </div>
                 </div>
-                <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${r.code} · ${r.pillar} · Due ${r.due}</div>
+                <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${r.code} · ${r.pillar} · ${r.dueDate ? `DUE ${r.dueDate}` : `Due ${r.due}`}</div>
                 <div class="room-title">${r.title}</div>
                 <p class="room-desc">${r.subtitle}</p>
               </div>
@@ -319,7 +319,7 @@ window.AgentBox.App = (function () {
               <span class="mono" style="font-size:11.5px;color:var(--neon-cyan);font-weight:800;">${room.code}</span>
               <span class="tag ${diffTagClass(room.difficulty)}">${room.difficulty}</span>
               <span class="tag tag-cyan">${room.drill}</span>
-              <span class="tag tag-muted">Due ${room.due}</span>
+              <span class="tag tag-muted">${room.dueDate ? `DUE ${room.dueDate}` : `Due ${room.due}`}</span>
             </div>
             <h2 style="margin-top:3px;">${room.title}</h2>
           </div>
@@ -437,6 +437,43 @@ window.AgentBox.App = (function () {
       </div>
 
       ${window.AgentBox.renderRoomVideosSection ? window.AgentBox.renderRoomVideosSection(room.id) : ''}
+      ${renderCareerCard(room)}
+    `;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderCareerCard(room) {
+    const card = room && room.careerCard;
+    if (!card) return '';
+    const points = Array.isArray(card.interviewTalkingPoints) ? card.interviewTalkingPoints : [];
+    return `
+      <details class="career-card">
+        <summary class="career-card-summary">${escapeHtml(card.heading || 'Career Translation // Proof of Work')}</summary>
+        <div class="career-card-body">
+          <div class="career-card-block">
+            <div class="career-card-label">Resume bullet</div>
+            <p class="career-card-bullet" data-career-bullet>${escapeHtml(card.resumeBullet || '')}</p>
+            <button type="button" class="btn btn-sm btn-cyan" data-copy-career-bullet>Copy Bullet</button>
+          </div>
+          <div class="career-card-block">
+            <div class="career-card-label">Interview question</div>
+            <p>${escapeHtml(card.interviewQuestion || '')}</p>
+          </div>
+          <div class="career-card-block">
+            <div class="career-card-label">Talking points</div>
+            <ul>
+              ${points.map((point) => `<li>${escapeHtml(point)}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      </details>
     `;
   }
 
@@ -955,6 +992,39 @@ window.AgentBox.App = (function () {
         };
         window.AgentBox.Labs.bindEvents(labBody, room.id, rerenderLab);
       }
+
+      const yamlText = () => (DATA.agentEvalsYml || root.querySelector('#agent-evals-yml')?.textContent || '');
+
+      root.querySelectorAll('[data-copy-yaml]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const text = yamlText();
+          navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {});
+          Sound.play('click');
+          toast('Workflow Copied', '.github/workflows/agent-evals.yml copied to clipboard.');
+        });
+      });
+
+      root.querySelectorAll('[data-download-yaml]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const blob = new Blob([yamlText()], { type: 'text/yaml;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'agent-evals.yml';
+          a.click();
+          URL.revokeObjectURL(url);
+          Sound.play('click');
+          toast('Workflow Downloaded', 'Saved agent-evals.yml for your Proof of Work repo.');
+        });
+      });
+
+      root.querySelector('[data-copy-career-bullet]')?.addEventListener('click', () => {
+        const bullet = room.careerCard && room.careerCard.resumeBullet;
+        if (!bullet) return;
+        navigator.clipboard && navigator.clipboard.writeText(bullet).catch(() => {});
+        Sound.play('click');
+        toast('Resume Bullet Copied', 'Career translation bullet copied to clipboard.');
+      });
     }
 
     // Ops Tracker Events
