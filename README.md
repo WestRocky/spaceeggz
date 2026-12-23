@@ -2,17 +2,19 @@
 
 Cloudflare Pages site for [spaceeggz.com](https://spaceeggz.com):
 
-- `/` — SpaceEggz homepage
-- `/agentbox/` — AGENTBOX // 2027 Playbook Labs
+- `/` — AGENTBOX // 2027 Playbook Labs
+- `/agentbox` and `/agentbox/*` — 301 redirects to `/`
 - `/api/*` — Pages Functions for accounts and cloud-saved AgentBox progress (D1)
 
 ## Layout
 
 ```
 public/                 Static assets
-  index.html            Live SpaceEggz homepage
-  favicon.*             Site favicons
-  agentbox/             AgentBox labs
+  index.html            AgentBox app
+  styles/               AgentBox CSS
+  js/                   AgentBox frontend
+  favicon.*             SpaceEggz favicons
+  _redirects            /agentbox → /
 functions/              Cloudflare Pages Functions
 migrations/0001_init.sql
 wrangler.toml           Pages + D1 binding `DB`
@@ -37,10 +39,7 @@ npx wrangler pages dev
 
 `wrangler pages dev` serves `public/` and the Functions in `functions/`, using a local D1 database by default.
 
-Open:
-
-- Homepage: http://localhost:8788/
-- AgentBox: http://localhost:8788/agentbox/
+Open AgentBox at http://localhost:8788/. Old `/agentbox/` URLs redirect to `/`.
 
 Guest progress stays in `localStorage`. Signed-in progress loads from D1 and debounce-syncs after changes.
 
@@ -76,7 +75,7 @@ Pages Functions in `functions/` are uploaded with that deploy. Confirm the `DB` 
 | `GET` | `/api/progress` | Load cloud-saved AgentBox state |
 | `PUT` | `/api/progress` | Save AgentBox state JSON |
 
-Passwords are hashed with Web Crypto PBKDF2-SHA-256, a per-user random salt, and 210,000 iterations. Sessions use `HttpOnly`, `SameSite=Lax` cookies (`Secure` on HTTPS) backed by hashed tokens in D1.
+Passwords are hashed with Web Crypto PBKDF2-SHA-256, a per-user random salt, and 100,000 iterations. Hosted Cloudflare Workers reject PBKDF2 above 100,000 iterations, even though `wrangler pages dev` does not enforce that cap. Sessions use `HttpOnly`, `SameSite=Lax` cookies (`Secure` on HTTPS) backed by hashed tokens in D1.
 
 ## Tests
 

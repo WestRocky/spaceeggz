@@ -47,12 +47,18 @@ try {
   await waitFor('http://127.0.0.1:8788/');
   const home = await fetch('http://127.0.0.1:8788/');
   const homeHtml = await home.text();
-  if (!homeHtml.includes('/agentbox/')) throw new Error('Homepage missing AgentBox links');
+  if (!homeHtml.includes('AGENTBOX')) throw new Error('Root page is not AgentBox');
+  if (homeHtml.includes('west@agentbox')) throw new Error('AgentBox still has personal prompt');
+  if (!homeHtml.includes('/favicon.ico') || !homeHtml.includes('/styles/main.css')) {
+    throw new Error('Root AgentBox page is missing favicon or stylesheet links');
+  }
 
-  const labs = await fetch('http://127.0.0.1:8788/agentbox/');
-  const labsHtml = await labs.text();
-  if (!labsHtml.includes('AGENTBOX')) throw new Error('AgentBox page failed to load');
-  if (labsHtml.includes('west@agentbox')) throw new Error('AgentBox still has personal prompt');
+  for (const path of ['/agentbox', '/agentbox/', '/agentbox/index.html']) {
+    const redirected = await fetch(`http://127.0.0.1:8788${path}`, { redirect: 'manual' });
+    if (redirected.status !== 301) throw new Error(`${path} did not 301 redirect`);
+    const location = redirected.headers.get('location') || '';
+    if (!location.endsWith('/')) throw new Error(`${path} redirected to ${location}`);
+  }
 
   const email = `operator-${Date.now()}@example.com`;
   const password = 'lab-password-1';

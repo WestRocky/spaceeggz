@@ -16,7 +16,7 @@ function walk(dir) {
 }
 
 test('AgentBox JS files have valid syntax', () => {
-  const files = walk('public/agentbox').filter((f) => f.endsWith('.js'));
+  const files = walk('public/js').filter((f) => f.endsWith('.js'));
   assert.ok(files.length >= 6);
   for (const file of files) {
     const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
@@ -25,7 +25,7 @@ test('AgentBox JS files have valid syntax', () => {
 });
 
 test('AgentBox sources no longer contain personal identifiers', () => {
-  const files = walk('public/agentbox');
+  const files = [...walk('public/js'), 'public/index.html', 'public/styles/main.css'];
   const banned = [
     /west\.personal@gmail\.com/i,
     /west-personal-gmail-grok-bot-tuesday/i,
@@ -48,7 +48,7 @@ test('playbook data still exposes 6 rooms and original flags', () => {
   const sandbox = { window: {} };
   sandbox.window.AgentBox = {};
   vm.createContext(sandbox);
-  vm.runInContext(readFileSync('public/agentbox/js/data/playbookData.js', 'utf8'), sandbox);
+  vm.runInContext(readFileSync('public/js/data/playbookData.js', 'utf8'), sandbox);
   const data = sandbox.window.AgentBox.DATA;
   assert.equal(data.rooms.length, 6);
   const flags = Array.from(data.rooms.flatMap((room) =>
@@ -65,7 +65,7 @@ test('playbook data still exposes 6 rooms and original flags', () => {
 });
 
 test('lab engine still mints the same flags and uses scrubbed n8n identifiers', () => {
-  const engine = readFileSync('public/agentbox/js/labs/labEngine.js', 'utf8');
+  const engine = readFileSync('public/js/labs/labEngine.js', 'utf8');
   for (const flag of [
     'FLAG{1PCT_BUILD_BOUND_GOVERN}',
     'FLAG{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}',
@@ -85,11 +85,21 @@ test('lab engine still mints the same flags and uses scrubbed n8n identifiers', 
   assert.match(engine, /Secondary Linux Node/);
 });
 
-test('homepage links to AgentBox from desktop nav, mobile menu, and lab section', () => {
+test('AgentBox is the root site and keeps SpaceEggz favicons', () => {
   const html = readFileSync('public/index.html', 'utf8');
-  assert.match(html, /cdn\.tailwindcss\.com/);
-  assert.match(html, /id="mobileMenu"/);
-  const matches = html.match(/href="\/agentbox\/"/g) || [];
-  assert.ok(matches.length >= 4);
-  assert.match(html, /id="lab"/);
+  assert.match(html, /AGENTBOX/);
+  assert.match(html, /href="\/favicon\.ico"/);
+  assert.match(html, /href="\/favicon\.svg"/);
+  assert.match(html, /href="\/favicon\.png"/);
+  assert.match(html, /href="\/styles\/main\.css"/);
+  assert.match(html, /src="\/js\/app\.js"/);
+  assert.doesNotMatch(html, /cdn\.tailwindcss\.com/);
+  assert.doesNotMatch(html, /href="\/agentbox\/"/);
+});
+
+test('legacy /agentbox paths 301 redirect to root', () => {
+  const redirects = readFileSync('public/_redirects', 'utf8');
+  assert.match(redirects, /^\/agentbox \/ 301$/m);
+  assert.match(redirects, /^\/agentbox\/ \/ 301$/m);
+  assert.match(redirects, /^\/agentbox\/\* \/ 301$/m);
 });

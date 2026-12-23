@@ -50,6 +50,7 @@ export async function onRequestPost(context) {
     );
   } catch (err) {
     const status = err.status || 500;
+    if (status === 500) console.error('register failed', err);
     return error(status === 500 ? 'Unable to create account.' : err.message, status);
   }
 }
