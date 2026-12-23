@@ -68,6 +68,7 @@ function loadRoomApp() {
   for (const file of [
     'public/js/data/playbookData.js',
     'public/js/data/roomVideos.js',
+    'public/js/data/roomPrimers.js',
     'public/js/state/store.js',
     'public/js/labs/labEngine.js',
     'public/js/app.js'

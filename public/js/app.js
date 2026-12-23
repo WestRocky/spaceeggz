@@ -481,6 +481,8 @@ window.AgentBox.App = (function () {
         </div>
       </div>
 
+      ${window.AgentBox.renderRoomPrimer ? window.AgentBox.renderRoomPrimer(room.id) : ''}
+
       <div class="room-workspace">
         <!-- LEFT COLUMN: Tasks, Briefings & MCQs -->
         <div class="tasks-column">
@@ -940,6 +942,9 @@ window.AgentBox.App = (function () {
 
     refreshHud();
     bindViewEvents(main);
+    if (typeof window.AgentBox.initRoomPlayers === 'function') {
+      window.AgentBox.initRoomPlayers(main);
+    }
   }
 
   function bindViewEvents(root) {
