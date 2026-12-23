@@ -112,6 +112,19 @@ try {
   });
   if (!login.res.ok) throw new Error('Login failed');
 
+  const githubStatus = await jsonFetch('http://127.0.0.1:8788/api/github/status');
+  if (!githubStatus.res.ok) throw new Error('GET /api/github/status failed');
+  if (githubStatus.data.configured !== false && githubStatus.data.configured !== true) {
+    throw new Error('GitHub status missing configured flag');
+  }
+
+  const githubStart = await fetch('http://127.0.0.1:8788/api/auth/github/start', { redirect: 'manual' });
+  if (githubStart.status !== 302) throw new Error('GitHub OAuth start did not redirect');
+
+  if (!homeHtml.includes('Sign in with GitHub') || !homeHtml.includes('GitHub Proof of Work')) {
+    throw new Error('Root page is missing GitHub proof-of-work UI');
+  }
+
   console.log('verify.mjs: all checks passed');
 } finally {
   server.kill('SIGTERM');

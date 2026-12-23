@@ -1,3 +1,4 @@
+import { maybeAutoSync } from '../_lib/githubSync.js';
 import { assertSameOrigin, error, json, readJson } from '../_lib/http.js';
 import { getUserFromRequest } from '../_lib/session.js';
 import { validateProgressState } from '../_lib/validate.js';
@@ -47,6 +48,8 @@ export async function onRequestPut(context) {
     )
       .bind(user.id, checked.encoded, now)
       .run();
+
+    await maybeAutoSync(env, env.DB, user);
 
     return json({ ok: true, updatedAt: now });
   } catch (err) {
