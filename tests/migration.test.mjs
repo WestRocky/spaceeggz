@@ -112,7 +112,36 @@ test('0004_capstone.sql is additive and stores capstone drafts', () => {
   assert.equal(row.updated_at, '2026-12-23T03:00:00.000Z');
 });
 
-test('0004_capstone.sql applies cleanly on local D1', () => {
+test('0005_rate_limit.sql is additive and stores auth attempt timestamps', () => {
+  const init = readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
+  const github = readFileSync(new URL('../migrations/0002_github_pow.sql', import.meta.url), 'utf8');
+  const tutor = readFileSync(new URL('../migrations/0003_tutor_usage.sql', import.meta.url), 'utf8');
+  const capstone = readFileSync(new URL('../migrations/0004_capstone.sql', import.meta.url), 'utf8');
+  const rateLimit = readFileSync(new URL('../migrations/0005_rate_limit.sql', import.meta.url), 'utf8');
+  const db = new DatabaseSync(':memory:');
+  db.exec(init);
+  db.exec(github);
+  db.exec(tutor);
+  db.exec(capstone);
+  db.prepare(
+    `INSERT INTO users (id, email, display_name, password_hash, password_salt, password_iterations, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run('u1', 'operator@example.com', 'Lab Operator', 'hash', 'salt', 100000, '2026-12-23T00:00:00.000Z', '2026-12-23T00:00:00.000Z');
+  db.exec(rateLimit);
+
+  const tables = db.prepare(
+    `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name`
+  ).all().map((row) => row.name);
+  assert.deepEqual(tables, ['auth_attempts', 'capstones', 'github_connections', 'progress', 'sessions', 'tutor_usage', 'users']);
+
+  db.prepare('INSERT INTO auth_attempts (key, created_at) VALUES (?, ?)').run('login:local', 1730000000000);
+  const user = db.prepare('SELECT email FROM users WHERE id = ?').get('u1');
+  const attempt = db.prepare('SELECT key, created_at FROM auth_attempts WHERE key = ?').get('login:local');
+  assert.equal(user.email, 'operator@example.com');
+  assert.equal(attempt.created_at, 1730000000000);
+});
+
+test('0005_rate_limit.sql applies cleanly on local D1', () => {
   const result = spawnSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'spaceeggz-agentbox-db', '--local'], {
     encoding: 'utf8'
   });
