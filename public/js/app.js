@@ -28,6 +28,19 @@ window.AgentBox.App = (function () {
       .replace(/"/g, '&quot;');
   }
 
+  const optionOrders = {};
+  function optionOrder(q) {
+    if (!optionOrders[q.id]) {
+      const order = q.options.map((_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      optionOrders[q.id] = order;
+    }
+    return optionOrders[q.id];
+  }
+
   function formatDueTag(due) {
     const raw = String(due || '').trim();
     if (!raw) return 'DUE TBD';
@@ -380,7 +393,9 @@ window.AgentBox.App = (function () {
 
         ${q.type === 'mcq' ? `
           <div class="mcq-options">
-            ${q.options.map((opt, optIdx) => `
+            ${optionOrder(q).map((optIdx, position) => {
+              const opt = q.options[optIdx];
+              return `
               <button
                 type="button"
                 class="mcq-btn ${solved && optIdx === q.answerIndex ? 'selected-correct' : ''}"
@@ -388,10 +403,11 @@ window.AgentBox.App = (function () {
                 data-mcq-idx="${optIdx}"
                 ${solved ? 'disabled' : ''}
               >
-                <span class="mono" style="opacity:0.6;margin-right:6px;">[${String.fromCharCode(65 + optIdx)}]</span>
+                <span class="mono" style="opacity:0.6;margin-right:6px;">[${String.fromCharCode(65 + position)}]</span>
                 ${opt}
               </button>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         ` : `
           <form class="flag-form" data-flag-qid="${q.id}">
