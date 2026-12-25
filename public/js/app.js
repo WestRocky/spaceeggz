@@ -147,6 +147,15 @@ window.AgentBox.App = (function () {
     const nextRoom = DATA.rooms.find(r => !Store.getRoomProgress(r).complete) || DATA.rooms[0];
 
     return `
+      <section class="panel start-here-callout">
+        <div>
+          <div class="eyebrow">NEW TO SPACEEGGZ?</div>
+          <h2>Start Here</h2>
+          <p class="muted">A four-step beginner guide: sign in, open your first room, save Proof of Work, and use a free AI assistant if you need one.</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-nav="start">New to SpaceEggz? Start Here</button>
+      </section>
+
       <section class="hero-banner">
         <div class="hero-copy">
           <div class="eyebrow">INTERACTIVE GAMIFIED TRAINING</div>
@@ -186,15 +195,6 @@ window.AgentBox.App = (function () {
             <div class="stat-sub">self-paced progress</div>
           </div>
         </div>
-      </section>
-
-      <section class="panel start-here-callout">
-        <div>
-          <div class="eyebrow">NEW TO SPACEEGGZ?</div>
-          <h2>Start Here</h2>
-          <p class="muted">A four-step beginner guide: sign in, open your first room, save Proof of Work, and use a free AI assistant if you need one.</p>
-        </div>
-        <button type="button" class="btn btn-primary" data-nav="start">New to SpaceEggz? Start Here</button>
       </section>
 
       ${window.AgentBox.Capstone ? window.AgentBox.Capstone.renderCallout() : ''}
