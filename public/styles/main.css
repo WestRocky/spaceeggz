@@ -418,6 +418,37 @@ main,
   padding-bottom: 6rem;
 }
 
+.site-footer {
+  width: 100%;
+  margin-top: auto;
+  border-top: 1px solid var(--border-subtle);
+  background: rgba(5, 13, 16, 0.78);
+  padding: 14px 24px 5.75rem;
+  padding-right: max(24px, 10.5rem);
+}
+
+.site-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  max-width: 1420px;
+  margin: 0 auto;
+}
+
+.site-footer-nav a {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.site-footer-nav a:hover,
+.site-footer-nav a:focus-visible {
+  color: var(--neon-cyan);
+}
+
 .page-header {
   display: flex;
   flex-wrap: wrap;
@@ -2807,6 +2838,11 @@ body.study-bot-open .toast-container {
   .room-workspace,
   .tasks-column {
     padding-bottom: 6rem;
+  }
+
+  .site-footer {
+    padding: 12px 14px 5.5rem;
+    padding-right: 4.75rem;
   }
 }
 
