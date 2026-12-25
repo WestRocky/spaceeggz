@@ -83,6 +83,13 @@ window.AgentBox.DATA = {
           title: 'Task 1: Why 2027 Splits Users into 99% vs. 1%',
           xp: 60,
           intel: `
+            <div class="callout callout-info">
+              <strong>Words you’ll see</strong><br/>
+              <b>Agent:</b> an AI that can take actions using tools.<br/>
+              <b>Harness:</b> the rules and checks around an agent.<br/>
+              <b>Eval:</b> a repeatable test of the AI’s output.<br/>
+              <b>Fail-closed:</b> if a check breaks, the action is blocked.
+            </div>
             <p>Elad Gil’s essay, <strong>"AI 10X acceleration in 2027"</strong> (Dec 17, 2026), argues that AI capability grows <strong>exponentially</strong> while understanding and adoption grow roughly <strong>linearly</strong>, leaving both an <em>understanding gap</em> and a <em>deployment gap</em>.</p>
             <div class="callout callout-info">
               <strong>Required Reading</strong><br/>
