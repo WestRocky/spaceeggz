@@ -140,6 +140,20 @@ window.AgentBox.App = (function () {
     return 'tag-red';
   }
 
+  function verifiedArtifactUrl(roomId, state) {
+    const saved = state && state.verifiedArtifacts && state.verifiedArtifacts[roomId];
+    if (saved && saved.status === 'verified' && saved.url) return saved.url;
+    return '';
+  }
+
+  function renderPowButton(room, state) {
+    const href = verifiedArtifactUrl(room.id, state);
+    if (href) {
+      return `<a class="btn btn-sm btn-cyan" data-view-pow="${escapeHtml(room.id)}" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">View PoW Artifact</a>`;
+    }
+    return `<button type="button" class="btn btn-sm btn-cyan" data-view-pow="${escapeHtml(room.id)}" data-nav="operator">View PoW Artifact</button>`;
+  }
+
   /* ========================================================================
      VIEW 1: COMMAND HQ (DASHBOARD)
      ======================================================================== */
@@ -150,37 +164,10 @@ window.AgentBox.App = (function () {
     const overall = Store.getOverallProgress();
     const rank = Store.getRankInfo();
     const badgesUnlocked = Object.keys(st.unlockedBadges).length;
+    const signedIn = !!(window.AgentBox.Auth && window.AgentBox.Auth.getUser && window.AgentBox.Auth.getUser());
+    const hasProgress = signedIn || overall.solvedQ > 0 || st.xp > 0 || badgesUnlocked > 0;
 
-    // Next recommended incomplete room
-    const nextRoom = DATA.rooms.find(r => !Store.getRoomProgress(r).complete) || DATA.rooms[0];
-
-    return `
-      <section class="panel start-here-callout">
-        <div>
-          <div class="eyebrow">NEW TO SPACEEGGZ?</div>
-          <h2>Start Here</h2>
-          <p class="muted">A four-step beginner guide: sign in, open your first room, save Proof of Work, and use a free AI assistant if you need one.</p>
-        </div>
-        <button type="button" class="btn btn-primary" data-nav="start">New to SpaceEggz? Start Here</button>
-      </section>
-
-      <section class="hero-banner">
-        <div class="hero-copy">
-          <div class="eyebrow">INTERACTIVE GAMIFIED TRAINING</div>
-          <h1>Become One of the 1% of AI Operators</h1>
-          <p>
-            Master harness engineering, reusable Markdown skills, fail-closed n8n approval gates,
-            LangGraph multi-agent swarms, and local+cloud cyber hygiene through hands-on Space Eggz labs.
-          </p>
-          <div class="hero-actions">
-            <button type="button" class="btn btn-primary" data-open-room="${nextRoom.id}">
-              ▶ ${overall.solvedQ === 0 ? 'Start Today: Drill 1 (Inbox Shield)' : `Continue: ${nextRoom.code}`}
-            </button>
-            <button type="button" class="btn btn-cyan" data-nav="rooms">Browse All ${DATA.rooms.length} Rooms</button>
-            <button type="button" class="btn" id="dash-open-attackbox">⌘ Launch AttackBox CLI</button>
-          </div>
-        </div>
-
+    const heroStats = hasProgress ? `
         <div class="hero-stats">
           <div class="stat-card">
             <div class="stat-label">Playbook Mastery</div>
@@ -203,26 +190,85 @@ window.AgentBox.App = (function () {
             <div class="stat-sub">self-paced progress</div>
           </div>
         </div>
+    ` : `
+        <div class="hero-stats reference-showcase" data-reference-showcase>
+          <div class="showcase-kicker">REFERENCE SHOWCASE // BASELINE VS. HARDENED</div>
+          <p class="showcase-note">Sample telemetry from the reference harness. These figures are labeled Reference Showcase data, not a visitor score.</p>
+          <div class="showcase-metric">
+            <div class="stat-label">Model</div>
+            <div class="showcase-value">gpt-4o-mini / claude-3.5-sonnet</div>
+          </div>
+          <div class="showcase-metric">
+            <div class="stat-label">Prompt-Injection Pass Rate</div>
+            <div class="showcase-value">42% → 100%</div>
+          </div>
+          <div class="showcase-metric">
+            <div class="stat-label">Median Latency</div>
+            <div class="showcase-value">1.8s → 2.1s</div>
+          </div>
+          <div class="showcase-metric">
+            <div class="stat-label">Cost / Successful Run</div>
+            <div class="showcase-value">$0.084 → $0.038</div>
+          </div>
+          <div class="hero-actions showcase-links">
+            <button type="button" class="btn btn-sm btn-cyan" data-nav="capstone">Open Capstone</button>
+            <button type="button" class="btn btn-sm" data-nav="operator">View Public Dossier</button>
+          </div>
+        </div>
+    `;
+
+    return `
+      <section class="hero-banner">
+        <div class="hero-copy">
+          <div class="eyebrow">PRODUCTION EVAL HARNESS</div>
+          <h1>Fail-Closed AI Agent Engineering &amp; Production Eval Harness</h1>
+          <p>
+            Hands-on labs for fail-closed verifiers, secret hygiene, n8n approval gates,
+            LangGraph routing, and CI/CD eval telemetry. Built for technical hiring managers
+            and AI systems engineers reviewing public Proof of Work.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-nav="operator">View Public Dossier</button>
+            <button type="button" class="btn btn-cyan" data-nav="rooms">Browse Labs</button>
+          </div>
+        </div>
+
+        ${heroStats}
       </section>
 
       ${window.AgentBox.Capstone ? window.AgentBox.Capstone.renderCallout() : ''}
 
+      <section class="panel postmortem-card" data-postmortem-card>
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">FAILURE POST-MORTEM // GROK BOT SILENT-SKIP</div>
+            <h3>Architectural post-mortem</h3>
+          </div>
+          <span class="tag tag-amber">FAIL-CLOSED</span>
+        </div>
+        <dl class="postmortem-grid">
+          <div>
+            <dt>Root Cause</dt>
+            <dd>Unhandled connector disconnect silently skipped the personal Gmail input instead of halting.</dd>
+          </div>
+          <div>
+            <dt>Blast Radius</dt>
+            <dd>Unscanned inbox window with false-green status report and zero operator alert.</dd>
+          </div>
+          <div>
+            <dt>Fail-Closed Fix</dt>
+            <dd>Mandatory input-account assertion + explicit <code>BLOCKED</code> stop state before any summary runs.</dd>
+          </div>
+          <div>
+            <dt>Regression Test</dt>
+            <dd>Automated disconnect-simulation eval asserting <code>status === "BLOCKED"</code> on missing/empty source feeds.</dd>
+          </div>
+        </dl>
+        <button type="button" class="btn btn-primary btn-sm" data-open-room="room-01">Enter Room 01: Adversarial Guardrails &amp; Fail-Closed Verifier →</button>
+      </section>
+
       <div class="dash-grid">
         <div>
-          <div class="panel start-today-card">
-            <div class="panel-header">
-              <div>
-                <div class="eyebrow">PRIORITY MISSION // START TODAY</div>
-                <h3>Drill 1: Harden the Weekday Inbox Scam &amp; Open-Loop Scan</h3>
-              </div>
-              <span class="tag tag-amber">START TODAY</span>
-            </div>
-            <p class="muted" style="margin:0 0 14px;font-size:13.5px;">
-              Grok Bot handles untrusted external emails and already suffered a <strong>silent-skip failure</strong> when personal Gmail disconnected.
-              Define inputs &amp; outputs, add a <code>BLOCKED</code> stop, add a fail-closed verifier pass, and defeat simple + buried injections.
-            </p>
-            <button type="button" class="btn btn-primary btn-sm" data-open-room="room-01">Enter Room 01: Operation Inbox Shield →</button>
-          </div>
 
           <div class="panel">
             <div class="panel-header">
@@ -244,12 +290,17 @@ window.AgentBox.App = (function () {
                             <span class="tag tag-muted">${r.drill}</span>
                           </div>
                           <div style="font-weight:700;font-size:15px;margin-top:2px;">${r.title}</div>
+                          <div class="room-codename">${r.codename || ''}</div>
                         </div>
                       </div>
                       <div style="text-align:right;min-width:74px;">
                         <div class="mono" style="font-size:13px;font-weight:800;color:${p.complete ? 'var(--amber-bright)' : 'var(--text-primary)'};">${p.pct}%</div>
                         <div class="mono" style="font-size:10.5px;color:var(--text-muted);">${p.solved}/${p.total}</div>
                       </div>
+                    </div>
+                    <div class="room-card-actions">
+                      <button type="button" class="btn btn-sm btn-primary" data-open-room="${r.id}">Enter Room</button>
+                      ${renderPowButton(r, st)}
                     </div>
                   </div>
                 `;
@@ -322,6 +373,18 @@ window.AgentBox.App = (function () {
           </div>
         </div>
       </div>
+
+      <section class="panel start-here-callout">
+        <div>
+          <div class="eyebrow">NEW TO SPACEEGGZ?</div>
+          <h2>Start Here</h2>
+          <p class="muted">A four-step beginner guide: sign in, open your first room, save Proof of Work, and use a free AI assistant if you need one.</p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" data-nav="start">New to SpaceEggz? Start Here</button>
+          <button type="button" class="btn" id="dash-open-attackbox">⌘ Launch AttackBox CLI</button>
+        </div>
+      </section>
     `;
   }
 
@@ -365,6 +428,7 @@ window.AgentBox.App = (function () {
                 </div>
                 <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${r.code} · ${r.pillar}${r.due ? ` · ${formatDueTag(r.due)}` : ''}</div>
                 <div class="room-title">${r.title}</div>
+                <div class="room-codename">${r.codename || ''}</div>
                 <p class="room-desc">${r.subtitle}</p>
               </div>
 
@@ -376,6 +440,10 @@ window.AgentBox.App = (function () {
                 <div class="progress-track">
                   <div class="progress-fill" style="width:${p.pct}%"></div>
                 </div>
+              </div>
+              <div class="room-card-actions">
+                <button type="button" class="btn btn-sm btn-primary" data-open-room="${r.id}">Enter Room</button>
+                ${renderPowButton(r, Store.getState())}
               </div>
             </article>
           `;
@@ -506,6 +574,7 @@ window.AgentBox.App = (function () {
               ${room.due ? `<span class="tag tag-muted">${formatDueTag(room.due)}</span>` : ''}
             </div>
             <h2 style="margin-top:3px;">${room.title}</h2>
+            <div class="room-codename">${room.codename || room.subtitle || ''}</div>
           </div>
         </div>
 
@@ -573,6 +642,17 @@ window.AgentBox.App = (function () {
         </div>
       </div>
 
+      ${room.starterArtifact && window.AgentBox.renderLabArtifact ? `
+        <section class="panel lab-artifact-panel">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">DOWNLOADABLE STARTER ARTIFACT</div>
+              <h3>${escapeHtml((window.AgentBox.LAB_ARTIFACTS[room.starterArtifact] || {}).title || 'Lab artifact')}</h3>
+            </div>
+          </div>
+          ${window.AgentBox.renderLabArtifact(room.starterArtifact)}
+        </section>
+      ` : ''}
       ${window.AgentBox.renderRoomVideosSection ? window.AgentBox.renderRoomVideosSection(room.id) : ''}
       ${renderCareerCard(room)}
     `;
@@ -659,14 +739,14 @@ window.AgentBox.App = (function () {
                         <td class="tracker-milestone" style="font-weight:600;">${m.title}</td>
                         ${m.due ? `<td class="mono" style="white-space:nowrap;color:var(--text-secondary);">${m.due}</td>` : ''}
                         <td>
-                          <select class="select-input" style="padding:5px 8px;min-width:125px;" data-milestone-id="${m.id}">
+                          <select class="select-input tracker-status-select" data-milestone-id="${m.id}">
                             <option value="Not started" ${status === 'Not started' ? 'selected' : ''}>Not started</option>
                             <option value="In progress" ${status === 'In progress' ? 'selected' : ''}>In progress</option>
                             <option value="Done" ${status === 'Done' ? 'selected' : ''}>Done</option>
                           </select>
                         </td>
                         <td>
-                          <button type="button" class="btn btn-sm" data-open-room="${m.roomId}">Train →</button>
+                          <button type="button" class="btn btn-sm tracker-train-btn" data-open-room="${m.roomId}">Train →</button>
                         </td>
                       </tr>
                     `;
@@ -1068,14 +1148,26 @@ window.AgentBox.App = (function () {
 
     // Navigation & open room buttons
     root.querySelectorAll('[data-open-room]').forEach(el => {
-      el.addEventListener('click', () => {
+      el.addEventListener('click', (event) => {
+        event.stopPropagation();
         Sound.play('click');
         openRoom(el.dataset.openRoom);
       });
     });
 
+    root.querySelectorAll('[data-view-pow]').forEach(el => {
+      el.addEventListener('click', (event) => {
+        event.stopPropagation();
+        if (el.tagName === 'A') return;
+        event.preventDefault();
+        Sound.play('click');
+        navigate('operator');
+      });
+    });
+
     root.querySelectorAll('[data-nav]').forEach(el => {
-      el.addEventListener('click', () => {
+      el.addEventListener('click', (event) => {
+        event.stopPropagation();
         Sound.play('click');
         navigate(el.dataset.nav);
       });
@@ -1211,6 +1303,33 @@ window.AgentBox.App = (function () {
       }
 
       const yamlText = () => (DATA.agentEvalsYml || root.querySelector('#agent-evals-yml')?.textContent || '');
+      const artifactById = (id) => (window.AgentBox.LAB_ARTIFACTS && window.AgentBox.LAB_ARTIFACTS[id]) || null;
+
+      root.querySelectorAll('[data-copy-artifact]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const artifact = artifactById(btn.dataset.copyArtifact);
+          if (!artifact) return;
+          navigator.clipboard && navigator.clipboard.writeText(artifact.content).catch(() => {});
+          Sound.play('click');
+          toast('Artifact Copied', `${artifact.filename} copied to clipboard.`);
+        });
+      });
+
+      root.querySelectorAll('[data-download-artifact]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const artifact = artifactById(btn.dataset.downloadArtifact);
+          if (!artifact) return;
+          const blob = new Blob([artifact.content], { type: artifact.mime || 'text/plain;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = artifact.filename;
+          a.click();
+          URL.revokeObjectURL(url);
+          Sound.play('click');
+          toast('Artifact Downloaded', `Saved ${artifact.filename} for your Proof of Work repo.`);
+        });
+      });
 
       root.querySelectorAll('[data-copy-yaml]').forEach((btn) => {
         btn.addEventListener('click', () => {

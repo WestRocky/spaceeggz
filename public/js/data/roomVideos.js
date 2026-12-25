@@ -116,6 +116,33 @@ window.AgentBox.ROOM_VIDEOS = {
         note: 'Why self-evaluation is a trap, adversarial evaluators, and trace debugging.'
       }
     ]
+  },
+
+  room06: {
+    label: 'Room 06 // Production Ops (Observability & CI/CD Evals)',
+    videos: [
+      {
+        title: 'OpenTelemetry GenAI in Practice: What the Spec Says Vs. What You Actually See',
+        speaker: 'Zach Groves (Datadog / CNCF)',
+        duration: '~24 min',
+        url: 'https://www.youtube.com/watch?v=289rsaYNLOA',
+        note: 'GenAI semantic conventions, span attributes, and how to validate LLM traces in production.'
+      },
+      {
+        title: 'Langfuse Walkthrough - Full Demo of Agent Tracing, Evals, Experiments and Prompt Management',
+        speaker: 'Langfuse',
+        duration: '~15 min',
+        url: 'https://www.youtube.com/watch?v=THfB4p2xCFY',
+        note: 'OpenTelemetry-native agent tracing, eval datasets, and CI/CD experiment gates in Langfuse.'
+      },
+      {
+        title: 'Evals for High-Stakes AI Agents',
+        speaker: 'Doneyli De Jesus & Annabell Schäfer (Langfuse / AI Engineer)',
+        duration: '~54 min',
+        url: 'https://www.youtube.com/watch?v=obfPzbapMIM',
+        note: 'Build eval datasets, run CI on every prompt change, and block merges when scores drop.'
+      }
+    ]
   }
 };
 

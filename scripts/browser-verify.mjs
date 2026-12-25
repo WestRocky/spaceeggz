@@ -106,7 +106,7 @@ async function verifyBrowser(account) {
 
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle0' });
   await page.waitForSelector('#account-signin-btn');
-  await page.waitForFunction(() => document.getElementById('main-content')?.innerText.includes('Become One of the 1%'));
+  await page.waitForFunction(() => document.getElementById('main-content')?.innerText.includes('Fail-Closed AI Agent Engineering'));
   const title = await page.title();
   if (!title.includes('AGENTBOX')) throw new Error(`Unexpected root title: ${title}`);
 

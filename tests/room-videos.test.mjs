@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const ROOM_KEYS = ['room00', 'room01', 'room02', 'room03', 'room04', 'room05'];
-const ROOM_IDS = ['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05'];
+const ROOM_KEYS = ['room00', 'room01', 'room02', 'room03', 'room04', 'room05', 'room06'];
+const ROOM_IDS = ['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-06'];
 const YOUTUBE_HTTPS = /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]+$/;
 
 const EXPECTED_VIDEOS = {
@@ -30,6 +30,11 @@ const EXPECTED_VIDEOS = {
   room05: [
     ['Attacking AI', 'Jason Haddix (NDC Security 2026)', '~56 min', 'j51uMah-3js', 'Real-world red-team methodology and prompt-injection taxonomy.'],
     ['Build Agents That Run for Hours (Workshop)', 'Anthropic (AI Engineer)', '~1 hr 15 min', 'mR-WAvEPRwE', 'Why self-evaluation is a trap, adversarial evaluators, and trace debugging.']
+  ],
+  room06: [
+    ['OpenTelemetry GenAI in Practice: What the Spec Says Vs. What You Actually See', 'Zach Groves (Datadog / CNCF)', '~24 min', '289rsaYNLOA', 'GenAI semantic conventions, span attributes, and how to validate LLM traces in production.'],
+    ['Langfuse Walkthrough - Full Demo of Agent Tracing, Evals, Experiments and Prompt Management', 'Langfuse', '~15 min', 'THfB4p2xCFY', 'OpenTelemetry-native agent tracing, eval datasets, and CI/CD experiment gates in Langfuse.'],
+    ['Evals for High-Stakes AI Agents', 'Doneyli De Jesus & Annabell Schäfer (Langfuse / AI Engineer)', '~54 min', 'obfPzbapMIM', 'Build eval datasets, run CI on every prompt change, and block merges when scores drop.']
   ]
 };
 
@@ -50,27 +55,26 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-test('room videos map room00–room05 onto the original playbook room views', () => {
+test('room videos map room00–room06 onto the original playbook room views', () => {
   const AgentBox = loadAgentBox();
   const rooms = Array.from(AgentBox.DATA.rooms);
   assert.equal(rooms.length, 7);
-  assert.deepEqual(rooms.slice(0, 6).map((room) => room.id), ROOM_IDS);
-  assert.equal(rooms[6].id, 'room-06');
+  assert.deepEqual(rooms.map((room) => room.id), ROOM_IDS);
   assert.deepEqual(Array.from(Object.keys(AgentBox.ROOM_VIDEOS)), ROOM_KEYS);
 
-  rooms.slice(0, 6).forEach((room, index) => {
+  rooms.forEach((room, index) => {
     const key = AgentBox.roomVideoKey(room.id);
     assert.equal(key, ROOM_KEYS[index], `${room.id} should map to ${ROOM_KEYS[index]}`);
     assert.equal(AgentBox.ROOM_VIDEOS[key].label.startsWith(`Room 0${index}`), true);
   });
-  assert.equal(AgentBox.roomVideoKey('room-06'), '');
-  assert.equal(AgentBox.renderRoomVideosSection('room-06'), '');
+  assert.equal(AgentBox.roomVideoKey('room-06'), 'room06');
+  assert.match(AgentBox.renderRoomVideosSection('room-06'), /Recommended Lectures &amp; Talks/);
 });
 
-test('all 11 room videos keep exact metadata and HTTPS YouTube URLs', () => {
+test('all 14 room videos keep exact metadata and HTTPS YouTube URLs', () => {
   const AgentBox = loadAgentBox();
   const videos = ROOM_KEYS.flatMap((key) => Array.from(AgentBox.ROOM_VIDEOS[key].videos));
-  assert.equal(videos.length, 11);
+  assert.equal(videos.length, 14);
 
   for (const key of ROOM_KEYS) {
     const actual = Array.from(AgentBox.ROOM_VIDEOS[key].videos);
