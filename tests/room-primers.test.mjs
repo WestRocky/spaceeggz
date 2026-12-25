@@ -229,11 +229,17 @@ test('all 7 rooms render the Room Primer beneath the room header and before .roo
     assert.equal(app.AgentBox.renderRoomPrimer(roomId).trim(), primer.trim());
 
     const bodyAt = primer.indexOf('class="room-primer-body"');
-    const playerAt = primer.indexOf('class="ab-player"');
     const modelAt = primer.indexOf('Simple Mental Model');
-    assert.ok(playerAt > bodyAt, `${roomId} mounts the explainer inside .room-primer-body`);
-    assert.ok(modelAt > playerAt, `${roomId} mounts the explainer above Simple Mental Model`);
-    assert.match(primer, new RegExp(`data-room="0${roomId.slice(-1)}"`));
+    const glossaryAt = primer.indexOf('Field Glossary');
+    assert.ok(bodyAt >= 0, `${roomId} renders the primer body`);
+    assert.ok(modelAt > bodyAt, `${roomId} starts Simple Mental Model inside the primer body`);
+    assert.ok(glossaryAt > modelAt, `${roomId} keeps Field Glossary after Simple Mental Model`);
+    assert.equal(primer.includes('ab-player'), false, `${roomId} omits the animated explainer player`);
+    assert.equal(primer.includes('EXPLAINER //'), false, `${roomId} omits explainer metadata`);
+    assert.equal(primer.includes('AUTO-LOOP'), false, `${roomId} omits the auto-loop footer`);
+    assert.equal(/SCENE\s+\d+\s*\/\s*\d+/.test(primer), false, `${roomId} omits scene counters`);
+    const bodyInner = primer.slice(primer.indexOf('>', bodyAt) + 1, primer.indexOf('</div>', bodyAt)).trim();
+    assert.match(bodyInner, /^<p class="primer-label">Simple Mental Model/, `${roomId} opens the primer body with Simple Mental Model`);
   }
 });
 
