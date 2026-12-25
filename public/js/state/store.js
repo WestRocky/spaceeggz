@@ -74,10 +74,11 @@ window.AgentBox.Store = (function () {
       revealedHints: {},     // questionId -> true
       unlockedBadges: {},    // badgeId -> ISO timestamp
       milestones,
-      experiments: [
-        { id: 'exp-1', name: 'Weekday Inbox Scan (Grok Bot)', lastProgress: '2026-12-21', status: 'Active' }
-      ],
+      experiments: Array.isArray(window.AgentBox.INITIAL_WATCHDOG_ITEMS)
+        ? window.AgentBox.INITIAL_WATCHDOG_ITEMS.map((item) => ({ ...item }))
+        : [],
       weeklyReviews: [],
+      verifiedArtifacts: {},
       targetChecks: {
         routines3: false,
         evalsAndCost: false,
@@ -102,7 +103,9 @@ window.AgentBox.Store = (function () {
         ...base,
         ...parsed,
         milestones: { ...base.milestones, ...(parsed.milestones || {}) },
-        targetChecks: { ...base.targetChecks, ...(parsed.targetChecks || {}) }
+        targetChecks: { ...base.targetChecks, ...(parsed.targetChecks || {}) },
+        experiments: Array.isArray(parsed.experiments) ? parsed.experiments : base.experiments,
+        verifiedArtifacts: { ...base.verifiedArtifacts, ...(parsed.verifiedArtifacts || {}) }
       };
     } catch (_) {
       return defaultState();
@@ -129,7 +132,9 @@ window.AgentBox.Store = (function () {
       ...base,
       ...parsed,
       milestones: { ...base.milestones, ...(parsed.milestones || {}) },
-      targetChecks: { ...base.targetChecks, ...(parsed.targetChecks || {}) }
+      targetChecks: { ...base.targetChecks, ...(parsed.targetChecks || {}) },
+      experiments: Array.isArray(parsed.experiments) ? parsed.experiments : base.experiments,
+      verifiedArtifacts: { ...base.verifiedArtifacts, ...(parsed.verifiedArtifacts || {}) }
     };
     suppressCloudSync = true;
     save();
@@ -278,6 +283,22 @@ window.AgentBox.Store = (function () {
     save();
   }
 
+  function setVerifiedArtifact(roomId, artifact) {
+    if (!roomId || !artifact || !artifact.url) return;
+    state.verifiedArtifacts = state.verifiedArtifacts || {};
+    state.verifiedArtifacts[roomId] = {
+      url: String(artifact.url),
+      type: String(artifact.type || 'repo'),
+      verifiedAt: artifact.verifiedAt || new Date().toISOString(),
+      status: 'verified'
+    };
+    save();
+  }
+
+  function getVerifiedArtifact(roomId) {
+    return (state.verifiedArtifacts && state.verifiedArtifacts[roomId]) || null;
+  }
+
   function addWeeklyReview(review) {
     state.weeklyReviews.unshift({
       id: 'rev-' + Date.now(),
@@ -351,7 +372,8 @@ window.AgentBox.Store = (function () {
       Object.keys(candidate.solvedQuestions || {}).length ||
       Object.keys(candidate.unlockedBadges || {}).length ||
       (candidate.weeklyReviews || []).length ||
-      Object.values(candidate.targetChecks || {}).some(Boolean)
+      Object.values(candidate.targetChecks || {}).some(Boolean) ||
+      Object.keys(candidate.verifiedArtifacts || {}).length
     );
   }
 
@@ -376,7 +398,10 @@ window.AgentBox.Store = (function () {
     addExperiment,
     touchExperiment,
     deleteExperiment,
+    setVerifiedArtifact,
+    getVerifiedArtifact,
     addWeeklyReview,
+    formatDaysAgo: window.AgentBox.formatDaysAgo,
     generateChiefOfStaffMarkdown,
     exportJson,
     importJson,

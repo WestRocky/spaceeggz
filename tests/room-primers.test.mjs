@@ -164,6 +164,7 @@ function loadRoomApp() {
     'public/js/data/playbookData.js',
     'public/js/data/roomVideos.js',
     'public/js/data/roomPrimers.js',
+    'public/js/opsTracker.js',
     'public/js/state/store.js',
     'public/js/labs/labEngine.js',
     'public/js/app.js'

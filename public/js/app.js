@@ -7,7 +7,10 @@ window.AgentBox = window.AgentBox || {};
 window.AgentBox.App = (function () {
   let currentView = 'dashboard';
   let activeRoomId = 'room-01';
+  let operatorHandle = 'me';
+  let operatorProfileState = { loading: false, error: '', profile: null };
   let difficultyFilter = 'All';
+  let codexFilter = 'All';
   const collapsedTasks = {};
   let applyingHash = false;
 
@@ -57,11 +60,15 @@ window.AgentBox.App = (function () {
 
   function parseHash(hash) {
     const path = String(hash || '').replace(/^#\/?/, '').replace(/\/+$/, '');
-    if (!path) return { view: 'dashboard', roomId: null };
+    if (!path) return { view: 'dashboard', roomId: null, handle: null };
     const roomMatch = path.match(/^room\/0([0-6])$/);
-    if (roomMatch) return { view: 'room', roomId: `room-0${roomMatch[1]}` };
-    if (HASH_VIEWS[path]) return { view: HASH_VIEWS[path], roomId: null };
-    return { view: 'dashboard', roomId: null };
+    if (roomMatch) return { view: 'room', roomId: `room-0${roomMatch[1]}`, handle: null };
+    const operatorMatch = path.match(/^operator\/([^/]+)$/);
+    if (operatorMatch) {
+      return { view: 'operator', roomId: null, handle: decodeURIComponent(operatorMatch[1]) };
+    }
+    if (HASH_VIEWS[path]) return { view: HASH_VIEWS[path], roomId: null, handle: null };
+    return { view: 'dashboard', roomId: null, handle: null };
   }
 
   function hashForState() {
@@ -74,6 +81,7 @@ window.AgentBox.App = (function () {
     if (currentView === 'tracker') return '#/ops-tracker';
     if (currentView === 'codex') return '#/badges';
     if (currentView === 'capstone') return '#/capstone';
+    if (currentView === 'operator') return `#/operator/${encodeURIComponent(operatorHandle || 'me')}`;
     return '#/command-hq';
   }
 
@@ -436,6 +444,24 @@ window.AgentBox.App = (function () {
     `;
   }
 
+  function renderArtifactGate(room, st) {
+    const saved = (st.verifiedArtifacts && st.verifiedArtifacts[room.id]) || null;
+    const statusText = saved
+      ? `VERIFIED · ${saved.type} · ${saved.url}`
+      : 'No public artifact linked yet.';
+    return `
+      <section class="poW-gate" data-room-id="${escapeHtml(room.id)}">
+        <h4>Verified Artifact Gate (Required for Public Profile)</h4>
+        <p class="poW-gate-copy">The sandbox mints a practice flag. To earn the recruiter-facing VERIFIED mark, link your real GitHub artifact:</p>
+        <div class="poW-gate-row">
+          <input id="artifact-url" class="text-input" type="url" placeholder="https://github.com/you/repo or workflow / commit / gist URL" value="${saved ? escapeHtml(saved.url) : ''}" />
+          <button type="button" class="btn btn-cyan btn-sm" id="verify-artifact-btn">Verify Artifact</button>
+        </div>
+        <p id="artifact-status" class="poW-gate-status" aria-live="polite" data-state="${saved ? 'verified' : ''}">${escapeHtml(statusText)}</p>
+      </section>
+    `;
+  }
+
   function renderFlagDock(room, st) {
     const flagQuestions = room.tasks.flatMap((task) => task.questions.filter((q) => q.type === 'flag'));
     if (!flagQuestions.length) return '';
@@ -452,6 +478,7 @@ window.AgentBox.App = (function () {
         <div class="question-list flag-dock-list">
           ${flagQuestions.map((q) => renderQuestionBox(q, st)).join('')}
         </div>
+        ${renderArtifactGate(room, st)}
       </section>
     `;
   }
@@ -655,19 +682,21 @@ window.AgentBox.App = (function () {
               <span class="tag tag-amber">NO PROGRESS 7D → DEAD OR RESTART</span>
             </div>
             <form id="add-exp-form" style="display:flex;gap:8px;margin-bottom:14px;">
-              <input type="text" id="new-exp-input" class="text-input" placeholder="Track active experiment (e.g., n8n Gmail Approval Gate)..." />
+              <input type="text" id="new-exp-input" class="text-input" placeholder="${escapeHtml(window.AgentBox.WATCHDOG_INPUT_PLACEHOLDER || 'e.g., Automated PR Eval Gate (Day 1 baseline)')}" />
               <button type="submit" class="btn btn-cyan btn-sm">Add</button>
             </form>
             <div style="display:flex;flex-direction:column;gap:8px;">
-              ${st.experiments.map(exp => {
-                const days = Math.max(0, Math.floor((today - new Date(exp.lastProgress)) / 86400000));
+              ${st.experiments.length ? st.experiments.map(exp => {
+                const parsed = new Date(exp.lastProgress);
+                const days = Number.isNaN(parsed.getTime()) ? 0 : Math.max(0, Math.floor((today - parsed) / 86400000));
+                const age = window.AgentBox.formatDaysAgo ? window.AgentBox.formatDaysAgo(exp.lastProgress) : `${days}d ago`;
                 const stale = days >= 7 && exp.status !== 'Dead';
                 return `
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:6px;background:var(--bg-input);border:1px solid ${stale ? 'var(--crimson)' : 'var(--border-subtle)'};">
                     <div>
-                      <div style="font-weight:700;font-size:13.5px;">${exp.name}</div>
+                      <div style="font-weight:700;font-size:13.5px;">${escapeHtml(exp.name)}</div>
                       <div class="mono" style="font-size:11px;color:${stale ? 'var(--crimson)' : 'var(--text-muted)'};">
-                        Last progress: ${exp.lastProgress} (${days}d ago) · Status: ${exp.status}
+                        Last progress: ${escapeHtml(exp.lastProgress)} (${escapeHtml(age)}) · Status: ${escapeHtml(exp.status)}
                         ${stale ? ' — ⚠️ EXCEEDED 7-DAY RULE!' : ''}
                       </div>
                     </div>
@@ -678,7 +707,7 @@ window.AgentBox.App = (function () {
                     </div>
                   </div>
                 `;
-              }).join('')}
+              }).join('') : '<div class="watchdog-empty">No experiments yet. Add the first routine you want the 7-day watchdog to track.</div>'}
             </div>
           </div>
         </div>
@@ -741,6 +770,7 @@ window.AgentBox.App = (function () {
           <h1>Badges &amp; 1% Rank Ladder</h1>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-cyan" id="preview-operator-btn">Preview Public Profile</button>
           <button type="button" class="btn btn-sm" id="export-save-btn">⬇ Export Save JSON</button>
           <label class="btn btn-sm" style="cursor:pointer;">
             ⬆ Import Save JSON
@@ -792,7 +822,76 @@ window.AgentBox.App = (function () {
           }).join('')}
         </div>
       </div>
+
+      ${renderOperatorCodex()}
     `;
+  }
+
+  function renderOperatorCodex() {
+    const entries = window.AgentBox.CODEX_ENTRIES || [];
+    const categories = ['All', 'Architecture', 'Threat Vector', 'Observability', 'CI/CD'];
+    const visible = codexFilter === 'All' ? entries : entries.filter((entry) => entry.category === codexFilter);
+    return `
+      <div class="panel" style="margin-top:20px;" id="operator-codex">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">FIELD RULES FROM THE ROOMS</div>
+            <h2>Operator Codex</h2>
+          </div>
+          <span class="tag tag-cyan">${visible.length} ENTRIES</span>
+        </div>
+        <div class="codex-filters">
+          ${categories.map((category) => `
+            <button type="button" class="btn btn-sm ${codexFilter === category ? 'btn-primary' : ''}" data-codex-filter="${category}">${category}</button>
+          `).join('')}
+        </div>
+        ${visible.map((entry) => `
+          <article class="codex-entry" data-codex-id="${escapeHtml(entry.id)}">
+            <span class="tag tag-amber">${escapeHtml(entry.category)}</span>
+            <h3>${escapeHtml(entry.title)}</h3>
+            <p class="codex-rule">${escapeHtml(entry.rule)}</p>
+            <div class="codex-patterns">
+              <div class="codex-pattern bad">
+                <div class="codex-pattern-label">Bad Pattern</div>
+                <pre>${escapeHtml(entry.badPattern)}</pre>
+              </div>
+              <div class="codex-pattern good">
+                <div class="codex-pattern-label">Good Pattern</div>
+                <pre>${escapeHtml(entry.goodPattern)}</pre>
+              </div>
+            </div>
+            <a class="codex-room-link" href="#/room/${escapeHtml(String(entry.roomId || '').replace('room-', ''))}">${escapeHtml(entry.room)}</a>
+          </article>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderOperatorView() {
+    if (!window.AgentBox.OperatorProfile) {
+      return '<section class="panel"><p>Operator profile renderer is unavailable.</p></section>';
+    }
+    if (operatorHandle === 'me') {
+      return window.AgentBox.OperatorProfile.render(window.AgentBox.OperatorProfile.localDossier());
+    }
+    return window.AgentBox.OperatorProfile.render(operatorProfileState.profile, {
+      loading: operatorProfileState.loading,
+      error: operatorProfileState.error
+    });
+  }
+
+  async function loadRemoteOperator(handle) {
+    operatorProfileState = { loading: true, error: '', profile: null };
+    render();
+    try {
+      const res = await fetch(`/api/operator/${encodeURIComponent(handle)}`, { credentials: 'same-origin' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error((data && data.error) || 'Operator profile not found.');
+      operatorProfileState = { loading: false, error: '', profile: data.operator };
+    } catch (err) {
+      operatorProfileState = { loading: false, error: err.message || 'Unable to load operator profile.', profile: null };
+    }
+    if (currentView === 'operator' && operatorHandle === handle) render();
   }
 
   /* ========================================================================
@@ -956,6 +1055,7 @@ window.AgentBox.App = (function () {
     else if (currentView === 'tracker') main.innerHTML = renderOpsTracker();
     else if (currentView === 'codex') main.innerHTML = renderCodex();
     else if (currentView === 'capstone') main.innerHTML = window.AgentBox.Capstone.render();
+    else if (currentView === 'operator') main.innerHTML = renderOperatorView();
 
     refreshHud();
     bindViewEvents(main);
@@ -1142,6 +1242,52 @@ window.AgentBox.App = (function () {
         Sound.play('click');
         toast('Resume Bullet Copied', 'Career translation bullet copied to clipboard.');
       });
+
+      root.querySelector('#verify-artifact-btn')?.addEventListener('click', async () => {
+        const input = root.querySelector('#artifact-url');
+        const status = root.querySelector('#artifact-status');
+        const url = input ? input.value.trim() : '';
+        const checked = window.AgentBox.validateArtifactUrl
+          ? window.AgentBox.validateArtifactUrl(url, 'auto')
+          : { ok: false, error: 'Artifact validator unavailable.' };
+        if (!checked.ok) {
+          if (status) {
+            status.dataset.state = 'error';
+            status.textContent = checked.error;
+          }
+          Sound.play('error');
+          return;
+        }
+        if (status) {
+          status.dataset.state = '';
+          status.textContent = 'Checking GitHub…';
+        }
+        try {
+          const res = await fetch('/api/artifacts/verify', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: checked.url, type: checked.type })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error((data && data.error) || 'Verification failed.');
+          Store.setVerifiedArtifact(room.id, {
+            url: data.url || checked.url,
+            type: data.type || checked.type,
+            verifiedAt: data.verifiedAt,
+            status: 'verified'
+          });
+          Sound.play('success');
+          toast('Artifact Verified', `${room.code} now has a public GitHub artifact.`);
+          render();
+        } catch (err) {
+          if (status) {
+            status.dataset.state = 'error';
+            status.textContent = err.message || 'Verification failed.';
+          }
+          Sound.play('error');
+        }
+      });
     }
 
     // Ops Tracker Events
@@ -1200,6 +1346,19 @@ window.AgentBox.App = (function () {
 
     // Codex Save / Import / Reset Events
     if (currentView === 'codex') {
+      root.querySelector('#preview-operator-btn')?.addEventListener('click', () => {
+        Sound.play('click');
+        navigate('operator');
+      });
+
+      root.querySelectorAll('[data-codex-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          codexFilter = btn.dataset.codexFilter;
+          Sound.play('click');
+          render();
+        });
+      });
+
       root.querySelector('#export-save-btn')?.addEventListener('click', () => {
         const blob = new Blob([Store.exportJson()], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -1248,6 +1407,7 @@ window.AgentBox.App = (function () {
 
   function navigate(view) {
     currentView = view;
+    if (view === 'operator') operatorHandle = 'me';
     closeMobileNav();
     writeHash();
     render();
@@ -1269,18 +1429,27 @@ window.AgentBox.App = (function () {
     if (parsed.view === 'room' && parsed.roomId) {
       activeRoomId = parsed.roomId;
       currentView = 'room';
+    } else if (parsed.view === 'operator') {
+      operatorHandle = parsed.handle || 'me';
+      currentView = 'operator';
     } else {
       currentView = parsed.view;
     }
     closeMobileNav();
     render();
     applyingHash = false;
+    if (parsed.view === 'operator' && operatorHandle && operatorHandle !== 'me') {
+      loadRemoteOperator(operatorHandle);
+    }
     if (parsed.view !== 'faq') window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function getStudyContext() {
     if (currentView === 'capstone') {
       return { label: 'Capstone Project Review' };
+    }
+    if (currentView === 'operator') {
+      return { label: 'Public Operator Profile' };
     }
     if (currentView !== 'room') {
       return { label: 'General Study Help' };

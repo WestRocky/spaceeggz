@@ -17,6 +17,17 @@ const MILESTONE_LIMITS = {
   caseStudy: { demoUrl: 300, architecture: 1600, lessons: 1200 }
 };
 
+const PROFILE_LIMITS = {
+  operatorName: 80,
+  liveDemoUrl: 300,
+  repoUrl: 300,
+  githubHandle: 39,
+  linkedinUrl: 300,
+  contactEmail: 254
+};
+
+const EVAL_METRIC_KEYS = ['schemaPassRate', 'injectionResistance', 'costPerTask', 'p95Latency'];
+
 export const EMPTY_CAPSTONE = {
   starterId: '',
   charter: {
@@ -32,6 +43,19 @@ export const EMPTY_CAPSTONE = {
     guardrails: { testCases: '', edgeCases: '', measurement: '' },
     postmortem: { whatBroke: '', howFixed: '' },
     caseStudy: { demoUrl: '', architecture: '', lessons: '' }
+  },
+  profile: {
+    operatorName: '',
+    liveDemoUrl: '',
+    repoUrl: '',
+    githubHandle: '',
+    linkedinUrl: '',
+    contactEmail: ''
+  },
+  evals: {
+    baseline: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p95Latency: '' },
+    hardened: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p95Latency: '' },
+    target: { schemaPassRate: '95%', injectionResistance: '100%', costPerTask: '0.05', p95Latency: '5000' }
   }
 };
 
@@ -62,6 +86,28 @@ function looksLikeHttpUrl(value) {
   }
 }
 
+function looksLikeEmail(value) {
+  if (!value) return true;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function normalizeEvals(raw) {
+  const source = asObject(raw);
+  const empty = emptyCapstone().evals;
+  const out = {};
+  for (const group of ['baseline', 'hardened', 'target']) {
+    const incoming = asObject(source[group]);
+    out[group] = {};
+    for (const key of EVAL_METRIC_KEYS) {
+      const fallback = empty[group][key];
+      out[group][key] = incoming[key] != null && String(incoming[key]).trim()
+        ? clip(incoming[key], 40)
+        : (group === 'target' ? fallback : '');
+    }
+  }
+  return out;
+}
+
 export function emptyCapstone() {
   return JSON.parse(JSON.stringify(EMPTY_CAPSTONE));
 }
@@ -79,7 +125,9 @@ export function normalizeCapstone(raw) {
   return {
     starterId: clip(source.starterId, 40),
     charter,
-    milestones
+    milestones,
+    profile: clipFields(source.profile, PROFILE_LIMITS),
+    evals: normalizeEvals(source.evals)
   };
 }
 
@@ -89,7 +137,8 @@ export function capstoneHasContent(capstone) {
   const milestoneFilled = Object.values(data.milestones).some((group) =>
     Object.values(group).some(Boolean)
   );
-  return charterFilled || milestoneFilled || Boolean(data.starterId);
+  const profileFilled = Object.values(data.profile || {}).some(Boolean);
+  return charterFilled || milestoneFilled || profileFilled || Boolean(data.starterId);
 }
 
 export function milestoneStatus(capstone) {
@@ -134,6 +183,12 @@ export function validateCapstone(raw) {
   const value = normalizeCapstone(raw);
   if (!looksLikeHttpUrl(value.milestones.caseStudy.demoUrl)) {
     return { ok: false, error: 'Demo URL must start with http:// or https://.' };
+  }
+  if (!looksLikeHttpUrl(value.profile.liveDemoUrl) || !looksLikeHttpUrl(value.profile.repoUrl) || !looksLikeHttpUrl(value.profile.linkedinUrl)) {
+    return { ok: false, error: 'Profile URLs must start with http:// or https://.' };
+  }
+  if (!looksLikeEmail(value.profile.contactEmail)) {
+    return { ok: false, error: 'Contact email must be a valid email address.' };
   }
   const encoded = JSON.stringify(value);
   if (encoded.length > MAX_JSON_CHARS) {

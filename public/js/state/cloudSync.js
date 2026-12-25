@@ -62,6 +62,11 @@ window.AgentBox.CloudSync = (function () {
       if (exp && exp.id) experimentsById[exp.id] = exp;
     });
 
+    const verifiedArtifacts = {
+      ...(cloudState.verifiedArtifacts || {}),
+      ...(localState.verifiedArtifacts || {})
+    };
+
     const reviewsById = {};
     [...(cloudState.weeklyReviews || []), ...(localState.weeklyReviews || [])].forEach((rev) => {
       if (rev && rev.id) reviewsById[rev.id] = rev;
@@ -79,6 +84,7 @@ window.AgentBox.CloudSync = (function () {
       unlockedBadges: badges,
       milestones,
       experiments: Object.values(experimentsById),
+      verifiedArtifacts,
       weeklyReviews: Object.values(reviewsById).sort((a, b) => String(b.date).localeCompare(String(a.date))),
       targetChecks: {
         routines3: !!(localState.targetChecks && localState.targetChecks.routines3) || !!(cloudState.targetChecks && cloudState.targetChecks.routines3),
