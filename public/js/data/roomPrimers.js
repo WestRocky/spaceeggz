@@ -226,7 +226,7 @@ function renderRoomPlayer(roomNum) {
       <button class="ab-toggle" type="button">❚❚ Pause</button>
       <button class="ab-next" type="button">Next ›</button>
     </div>
-    <span style="font-size:0.7rem;color:#64748b;">AUTO-LOOP // 4.5s</span>
+    <span style="font-size:0.7rem;color:#7d9a96;">AUTO-LOOP // 4.5s</span>
   </div>
 </div>`.trim();
 }
