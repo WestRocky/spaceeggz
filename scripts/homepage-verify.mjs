@@ -22,7 +22,7 @@ await page.setViewport({ width: 1280, height: 800 });
 await page.goto(`${BASE}/`, { waitUntil: 'networkidle0' });
 await page.waitForSelector('#account-signin-btn');
 const heading = await page.$eval('#main-content', (el) => el.innerText);
-if (!heading.includes('Become One of the 1%')) throw new Error('Root page did not render AgentBox');
+if (!heading.includes('Fail-Closed AI Agent Engineering')) throw new Error('Root page did not render AgentBox');
 
 await page.click('[data-view="rooms"]');
 await page.waitForFunction(() => document.getElementById('main-content')?.innerText.includes('Learning Path'));

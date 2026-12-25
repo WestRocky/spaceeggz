@@ -95,7 +95,9 @@ window.AgentBox.AttackBox = (function () {
 
       case 'rooms':
         DATA.rooms.forEach(r => {
-          println(`  ${r.id}  (${r.difficulty})  Due: ${r.due} — ${r.title}`);
+          const pacing = String(r.pacing || r.track || r.drill || '').trim();
+          const pacingLabel = pacing ? `Pacing: ${pacing}` : 'Pacing: Self-paced';
+          println(`  ${r.id}  (${r.difficulty})  ${pacingLabel} — ${r.title}`);
         });
         println('Tip: run `open room-01` to jump directly into Drill 1.', 'log-dim');
         break;

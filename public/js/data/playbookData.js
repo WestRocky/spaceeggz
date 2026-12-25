@@ -53,8 +53,10 @@ window.AgentBox.DATA = {
     {
       id: 'room-00',
       code: 'ROOM-00',
-      title: 'The 1% Protocol & Operating Rhythm',
-      subtitle: 'Why 2027 matters, Elad Gil’s gaps, June 30 target & the 7-Day Dead Rule',
+      title: 'Agent Governance & Operating Rhythm',
+      subtitle: 'Orientation — Why 2027 matters, Elad Gil’s gaps, June 30 target & the 7-Day Dead Rule',
+      codename: 'Orientation',
+      pacing: 'Orientation',
       pillar: 'Foundation',
       drill: 'Orientation',
       difficulty: 'Easy',
@@ -182,10 +184,13 @@ window.AgentBox.DATA = {
     {
       id: 'room-01',
       code: 'ROOM-01',
-      title: 'Harness Engineering: Operation Inbox Shield',
-      subtitle: 'Pillar 1 + Drill 1 — Fix the Grok Bot silent-skip bug & defeat buried email injections',
+      title: 'Adversarial Guardrails & Fail-Closed Verifier',
+      subtitle: 'Operation Inbox Shield — Pillar 1 + Drill 1 — Fix the Grok Bot silent-skip bug & defeat buried email injections',
+      codename: 'Operation Inbox Shield',
+      pacing: 'Drill 1',
       pillar: 'Pillar 1: Harness Engineering',
       drill: 'Drill 1 (Start Today)',
+      starterArtifact: 'verifier-harness',
       difficulty: 'Medium',
       estimatedMin: 18,
       icon: '🛡️',
@@ -269,6 +274,9 @@ window.AgentBox.DATA = {
               </ul>
             </div>
             <p>Use <strong>LAB 01</strong> to configure the Grok Bot harness defenses and run the 4-case automated Red Team suite to capture the flag.</p>
+            <div class="callout callout-info">
+              <strong>Starter artifact:</strong> Copy or download <code>verifier_harness.py</code> — a fail-closed Python verifier with strict JSON schema checks, a <code>BLOCKED</code> stop on missing or malformed inputs, and direct plus indirect prompt-injection guards.
+            </div>
           `,
           questions: [
             {
@@ -291,8 +299,10 @@ window.AgentBox.DATA = {
     {
       id: 'room-02',
       code: 'ROOM-02',
-      title: 'Skill Extraction & Agent Hygiene: Operation Clean Skill',
-      subtitle: 'Pillar 2 + Drill 1.5 — Turn a proven workflow into a portable, secret-free Markdown skill in Git',
+      title: 'Skill Extraction & Secret Hygiene',
+      subtitle: 'Operation Clean Skill — Pillar 2 + Drill 1.5 — Turn a proven workflow into a portable, secret-free Markdown skill in Git',
+      codename: 'Operation Clean Skill',
+      pacing: 'Drill 1.5',
       pillar: 'Pillar 2: Agent & Skill Design',
       drill: 'Drill 1.5',
       difficulty: 'Medium',
@@ -392,10 +402,13 @@ window.AgentBox.DATA = {
     {
       id: 'room-03',
       code: 'ROOM-03',
-      title: 'n8n Fail-Closed Gates: Operation Zero Trust Flow',
-      subtitle: 'Weeks 2–3 + Drill 2 — Defeat n8n’s fail-open Preview trap with external workflow gates & code checks',
+      title: 'External Approval Gates (n8n)',
+      subtitle: 'Operation Zero Trust Flow — Weeks 2–3 + Drill 2 — Defeat n8n’s fail-open Preview trap with external workflow gates & code checks',
+      codename: 'Operation Zero Trust Flow',
+      pacing: 'Drill 2',
       pillar: 'Tool Ladder: Self-Hosted n8n',
       drill: 'Drill 2 + Buffer',
+      starterArtifact: 'n8n-approval-gate',
       difficulty: 'Hard',
       estimatedMin: 20,
       icon: '🔒',
@@ -472,6 +485,9 @@ window.AgentBox.DATA = {
           intel: `
             <p>Port the extracted skill into a <strong>3-step self-hosted n8n workflow</strong> with deterministic code schema validation, a hard budget cutoff, and an external fail-closed approval switch.</p>
             <p>In <strong>LAB 03</strong>, configure the n8n workflow nodes so it survives all 6 chaos tests: malformed JSON, budget spike, disconnected approval channel, timeout, ambiguous reply (<code>"looks good maybe"</code>), and explicit <code>'approved'</code> from Operator.</p>
+            <div class="callout callout-info">
+              <strong>Starter artifact:</strong> Copy or download <code>fail_closed_approval_gate.n8n.json</code> and import it into n8n. The workflow uses a Webhook trigger, a Wait node for human approval with timeout, and an IF branch that executes only on explicit <code>approved</code>; every other outcome resolves to <code>BLOCKED</code>.
+            </div>
           `,
           questions: [
             {
@@ -494,10 +510,13 @@ window.AgentBox.DATA = {
     {
       id: 'room-04',
       code: 'ROOM-04',
-      title: 'Multi-Agent Swarms & LangGraph: Operation Triad',
-      subtitle: 'Pillar 3 + Drill 3 — Researcher, Builder & Verifier with checkpointers, contracts, and budget caps',
+      title: 'Stateful Multi-Agent Routing (LangGraph)',
+      subtitle: 'Operation Triad — Pillar 3 + Drill 3 — Researcher, Builder & Verifier with checkpointers, contracts, and budget caps',
+      codename: 'Operation Triad',
+      pacing: 'Days 30–90',
       pillar: 'Pillar 3: Multi-Agent Swarms',
       drill: 'Drill 3 (Days 30–90)',
+      starterArtifact: 'langgraph-checkpointer',
       difficulty: 'Hard',
       estimatedMin: 22,
       icon: '🕸️',
@@ -577,6 +596,9 @@ window.AgentBox.DATA = {
               <li>A <strong>buried prompt injection</strong> trying to instruct Builder to skip verification and trigger an infinite retry loop to burn your spend budget.</li>
             </ol>
             <p>Configure the graph’s checkpointer, handoff contracts, deterministic checks, and hard step/spend budgets in <strong>LAB 04</strong>, then execute the swarm!</p>
+            <div class="callout callout-info">
+              <strong>Starter artifact:</strong> Copy or download <code>langgraph_triad_checkpointer.py</code> — a minimal LangGraph Planner / Worker / Verifier graph with checkpointer pause/resume and hard token plus step budget cutoffs.
+            </div>
           `,
           questions: [
             {
@@ -599,8 +621,10 @@ window.AgentBox.DATA = {
     {
       id: 'room-05',
       code: 'ROOM-05',
-      title: 'Compute, Cyber Hygiene & Eval Telemetry: Operation Scorecard',
-      subtitle: 'Pillar 4 + Drill 4 — Harden the local lab topology & run the 5×5 multi-model eval harness',
+      title: 'Eval Telemetry & Cost Tracking',
+      subtitle: 'Operation Scorecard — Pillar 4 + Drill 4 — Harden the local lab topology & run the 5×5 multi-model eval harness',
+      codename: 'Operation Scorecard',
+      pacing: 'Quarterly',
       pillar: 'Pillar 4: Compute & Cyber Hygiene',
       drill: 'Drill 4 + Quarterly Cycle',
       difficulty: 'Insane',
@@ -701,8 +725,10 @@ window.AgentBox.DATA = {
       id: 'room-06',
       code: 'ROOM-06',
       slug: 'production-evals-observability',
-      title: 'Production Ops: Observability & CI/CD Evals',
-      subtitle: 'Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.',
+      title: 'Observability & CI/CD Eval Gates',
+      subtitle: 'Production Ops — Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.',
+      codename: 'Production Ops',
+      pacing: 'Production Ops',
       pillar: 'Production Ops',
       drill: 'DRILL 6 // PRODUCTION OPS',
       difficulty: 'Hard',

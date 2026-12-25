@@ -28,7 +28,7 @@ export const ROOMS = [
     id: 'room-00',
     file: 'rooms/room-01.md',
     code: 'ROOM-00',
-    title: 'The 1% Protocol & Operating Rhythm',
+    title: 'Agent Governance & Operating Rhythm',
     pillar: 'Foundation',
     drill: 'Orientation',
     skills: [
@@ -44,7 +44,7 @@ export const ROOMS = [
     id: 'room-01',
     file: 'rooms/room-02.md',
     code: 'ROOM-01',
-    title: 'Harness Engineering: Operation Inbox Shield',
+    title: 'Adversarial Guardrails & Fail-Closed Verifier',
     pillar: 'Pillar 1: Harness Engineering',
     drill: 'Drill 1',
     skills: [
@@ -60,7 +60,7 @@ export const ROOMS = [
     id: 'room-02',
     file: 'rooms/room-03.md',
     code: 'ROOM-02',
-    title: 'Skill Extraction & Agent Hygiene: Operation Clean Skill',
+    title: 'Skill Extraction & Secret Hygiene',
     pillar: 'Pillar 2: Agent & Skill Design',
     drill: 'Drill 1.5',
     skills: [
@@ -76,7 +76,7 @@ export const ROOMS = [
     id: 'room-03',
     file: 'rooms/room-04.md',
     code: 'ROOM-03',
-    title: 'n8n Fail-Closed Gates: Operation Zero Trust Flow',
+    title: 'External Approval Gates (n8n)',
     pillar: 'Tool Ladder: Self-Hosted n8n',
     drill: 'Drill 2',
     skills: [
@@ -92,7 +92,7 @@ export const ROOMS = [
     id: 'room-04',
     file: 'rooms/room-05.md',
     code: 'ROOM-04',
-    title: 'Multi-Agent Swarms & LangGraph: Operation Triad',
+    title: 'Stateful Multi-Agent Routing (LangGraph)',
     pillar: 'Pillar 3: Multi-Agent Swarms',
     drill: 'Drill 3',
     skills: [
@@ -108,7 +108,7 @@ export const ROOMS = [
     id: 'room-05',
     file: 'rooms/room-06.md',
     code: 'ROOM-05',
-    title: 'Compute, Cyber Hygiene & Eval Telemetry: Operation Scorecard',
+    title: 'Eval Telemetry & Cost Tracking',
     pillar: 'Pillar 4: Compute & Cyber Hygiene',
     drill: 'Drill 4',
     skills: [
@@ -124,7 +124,7 @@ export const ROOMS = [
     id: 'room-06',
     file: 'rooms/room-07.md',
     code: 'ROOM-06',
-    title: 'Production Ops: Observability & CI/CD Evals',
+    title: 'Observability & CI/CD Eval Gates',
     pillar: 'Production Ops',
     drill: 'Drill 6',
     skills: [

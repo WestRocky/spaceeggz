@@ -25,8 +25,10 @@ test('ROOM-06 data matches Production Ops schema, quizzes, flag, YAML asset, and
   assert.equal(room.drill, 'DRILL 6 // PRODUCTION OPS');
   assert.equal(room.due, undefined);
   assert.equal(room.dueDate, undefined);
-  assert.equal(room.title, 'Production Ops: Observability & CI/CD Evals');
-  assert.equal(room.subtitle, 'Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.');
+  assert.equal(room.title, 'Observability & CI/CD Eval Gates');
+  assert.equal(room.subtitle, 'Production Ops — Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.');
+  assert.equal(room.codename, 'Production Ops');
+  assert.equal(room.pacing, 'Production Ops');
   assert.equal(room.totalXp, 360);
   assert.equal(room.labId, 'eval-gate');
   assert.equal(room.labTitle, 'LAB 06 // Observability & CI/CD Eval Gate');
@@ -138,7 +140,7 @@ test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, an
   const drill6 = AgentBox.DATA.milestones.findIndex((item) => item.id === 'm-drill6');
   assert.ok(drill4 > -1 && drill6 === drill4 + 1);
 
-  assert.match(app, /Browse All \$\{DATA\.rooms\.length\} Rooms/);
+  assert.match(app, /Browse Labs/);
   assert.match(app, /\$\{overall\.completedRooms\} \/ \$\{overall\.totalRooms\}/);
   assert.match(app, /STRUCTURED CAMPAIGN \/\/ \$\{DATA\.rooms\.length\} INTERACTIVE ROOMS/);
   assert.match(app, /data-open-room="\$\{nextRoom\.id\}"/);

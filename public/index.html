@@ -53,6 +53,9 @@
           <button class="nav-btn nav-btn-capstone" data-view="capstone" type="button">
             <span class="nav-icon">▣</span> Capstone
           </button>
+          <button class="nav-btn nav-btn-dossier" data-view="operator" type="button">
+            <span class="nav-icon">▤</span> Dossier
+          </button>
         </nav>
       </div>
 
@@ -96,6 +99,15 @@
     <main id="main-content" class="main-content">
       <!-- Views rendered dynamically by app.js -->
     </main>
+
+    <footer class="site-footer" role="contentinfo">
+      <nav class="site-footer-nav" aria-label="Footer">
+        <a href="https://github.com/WestRocky" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://x.com/west7lol" target="_blank" rel="noopener noreferrer">X.com</a>
+        <a href="https://www.youtube.com/@SpaceEggz-west7lol" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <a href="#/operator/me">Verified PoW / Dossier</a>
+      </nav>
+    </footer>
 
     <!-- Collapsible AttackBox Terminal Drawer -->
     <aside id="attackbox-drawer" class="attackbox-drawer hidden" aria-label="AttackBox Terminal">
@@ -200,6 +212,7 @@
   </div>
 
   <!-- Scripts (ordered, works both over file:// and http://) -->
+  <script defer src="/js/data/labArtifacts.js"></script>
   <script defer src="/js/data/playbookData.js"></script>
   <script defer src="/js/data/roomVideos.js"></script>
   <script defer src="/js/data/roomPrimers.js"></script>
