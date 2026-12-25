@@ -277,15 +277,21 @@ html, body {
 }
 
 .nav-btn-capstone {
-  color: var(--neon-cyan);
-  border-color: rgba(20, 241, 201, 0.28);
-  background: rgba(20, 241, 201, 0.08);
+  color: var(--text-secondary);
+  border-color: transparent;
+  background: transparent;
 }
 
 .nav-btn-capstone.active {
   color: #050d10;
   background: var(--neon-cyan);
   border-color: var(--neon-cyan);
+}
+
+.nav-btn-dossier.active {
+  color: var(--neon-cyan);
+  background: var(--neon-cyan-dim);
+  border-color: rgba(20, 241, 201, 0.3);
 }
 
 .nav-icon {
@@ -636,6 +642,19 @@ h3 { font-size: 16px; font-weight: 700; }
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.hero-start-link {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.hero-start-link:hover {
+  color: var(--text-secondary);
+  text-decoration: underline;
 }
 
 .hero-stats {
@@ -2143,6 +2162,7 @@ h3 { font-size: 16px; font-weight: 700; }
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  margin-top: 24px;
   margin-bottom: 24px;
   border-color: rgba(255, 176, 32, 0.35);
   background: linear-gradient(135deg, rgba(255, 176, 32, 0.1), rgba(11, 24, 29, 0.96));
@@ -2453,6 +2473,19 @@ body.study-bot-open .toast-container {
   border-top: 1px solid var(--border-subtle);
 }
 
+.study-bot-composer.is-disabled,
+.study-bot-composer input:disabled,
+.study-bot-composer button:disabled,
+.study-bot-starter:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.study-bot-composer input:disabled,
+.study-bot-composer button:disabled {
+  filter: grayscale(0.35);
+}
+
 .study-bot-composer[hidden],
 .study-bot-starters[hidden],
 .study-bot-gate[hidden],
@@ -2681,11 +2714,27 @@ body.study-bot-open .toast-container {
 }
 
 .tracker-table {
-  min-width: 640px;
+  min-width: 0;
+  width: 100%;
 }
 
 .tracker-milestone {
   min-width: 220px;
+}
+
+.tracker-lab-col,
+.tracker-table td.tracker-lab-col {
+  min-width: 132px;
+  width: 132px;
+  white-space: nowrap;
+  padding-left: 8px;
+  padding-right: 12px;
+}
+
+.tracker-train-btn {
+  white-space: nowrap;
+  min-width: 104px;
+  overflow: visible;
 }
 
 @media (max-width: 640px) {
@@ -2732,8 +2781,19 @@ body.study-bot-open .toast-container {
     min-width: 140px;
   }
 
+  .tracker-lab-col,
+  .tracker-table td.tracker-lab-col {
+    min-width: 0;
+    width: 100%;
+    white-space: nowrap;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
   .tracker-train-btn {
     width: 100%;
+    min-width: 92px;
+    white-space: nowrap;
   }
 
   .postmortem-grid {

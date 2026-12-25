@@ -37,6 +37,7 @@ window.AgentBox.Capstone = (function () {
         contactEmail: ''
       },
       evals: {
+        evidenceUrl: '',
         baseline: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p95Latency: '' },
         hardened: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p95Latency: '' },
         target: { schemaPassRate: '95%', injectionResistance: '100%', costPerTask: '0.05', p95Latency: '5000' }
@@ -125,6 +126,9 @@ window.AgentBox.Capstone = (function () {
         if (value != null) next.evals[group][key] = String(value);
       });
     });
+    if (incoming.evals && incoming.evals.evidenceUrl != null) {
+      next.evals.evidenceUrl = String(incoming.evals.evidenceUrl);
+    }
     return next;
   }
 
@@ -249,6 +253,12 @@ window.AgentBox.Capstone = (function () {
     if (!state.evals[group] || !(key in state.evals[group])) return;
     state.evals[group][key] = value;
     scheduleSave();
+  }
+
+  function evidenceStatus() {
+    const url = String(state.evals.evidenceUrl || '').trim();
+    const verified = /^https:\/\/github\.com\/[^/]+\/[^/]+\/(actions\/runs\/\d+|commit\/[0-9a-f]{7,40})\/?$/i.test(url);
+    return verified ? 'Verified' : 'Self-Reported';
   }
 
   function reviewPrompt() {
@@ -397,24 +407,29 @@ window.AgentBox.Capstone = (function () {
             <input class="text-input" data-capstone-profile="contactEmail" maxlength="254" placeholder="operator@example.com" value="${escapeHtml(state.profile.contactEmail)}" />
           </label>
         </form>
+        <p class="muted">Baseline vs. Hardened numbers stay <strong>Self-Reported</strong> until you pair them with a GitHub Actions workflow run URL or commit SHA.</p>
+        <label class="capstone-form" style="display:block;margin-bottom:12px;">GitHub Actions run URL or commit SHA
+          <input class="text-input" data-capstone-evidence maxlength="300" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;/actions/runs/... or /commit/..." value="${escapeHtml(state.evals.evidenceUrl || '')}" />
+        </label>
         <div class="capstone-dossier-grid" style="margin-top:16px;">
           ${['baseline', 'hardened'].map((group) => `
             <div class="panel" style="margin:0;">
               <div class="panel-header">
-                <h3>${group === 'baseline' ? 'Baseline eval metrics' : 'Hardened eval metrics'}</h3>
+                <h3>${group === 'baseline' ? 'Self-Reported baseline eval metrics' : 'Self-Reported hardened eval metrics'}</h3>
+                <span class="tag ${evidenceStatus() === 'Verified' ? 'tag-green' : 'tag-amber'}">${evidenceStatus()}</span>
               </div>
               <div class="capstone-form">
-                <label>Schema Pass Rate
-                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="schemaPassRate" placeholder="e.g., 62%" value="${escapeHtml(state.evals[group].schemaPassRate)}" />
+                <label>Self-Reported Schema Pass Rate
+                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="schemaPassRate" placeholder="Self-Reported, e.g., 62%" value="${escapeHtml(state.evals[group].schemaPassRate)}" />
                 </label>
-                <label>Prompt Injection Resistance
-                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="injectionResistance" placeholder="e.g., 40%" value="${escapeHtml(state.evals[group].injectionResistance)}" />
+                <label>Self-Reported Prompt Injection Resistance
+                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="injectionResistance" placeholder="Self-Reported, e.g., 40%" value="${escapeHtml(state.evals[group].injectionResistance)}" />
                 </label>
-                <label>Cost/Task USD
-                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="costPerTask" placeholder="e.g., 0.084" value="${escapeHtml(state.evals[group].costPerTask)}" />
+                <label>Self-Reported Cost/Task USD
+                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="costPerTask" placeholder="Self-Reported, e.g., 0.084" value="${escapeHtml(state.evals[group].costPerTask)}" />
                 </label>
-                <label>P95 Latency ms
-                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="p95Latency" placeholder="e.g., 3200" value="${escapeHtml(state.evals[group].p95Latency)}" />
+                <label>Self-Reported P95 Latency ms
+                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="p95Latency" placeholder="Self-Reported, e.g., 3200" value="${escapeHtml(state.evals[group].p95Latency)}" />
                 </label>
               </div>
             </div>
@@ -542,6 +557,14 @@ window.AgentBox.Capstone = (function () {
 
     root.querySelectorAll('[data-capstone-eval]').forEach((el) => {
       el.addEventListener('input', () => setEvalField(el.dataset.capstoneEvalGroup, el.dataset.capstoneEval, el.value));
+    });
+
+    root.querySelector('[data-capstone-evidence]')?.addEventListener('input', (event) => {
+      state.evals.evidenceUrl = event.target.value;
+      scheduleSave();
+    });
+    root.querySelector('[data-capstone-evidence]')?.addEventListener('change', () => {
+      window.AgentBox.App && window.AgentBox.App.render();
     });
 
     root.querySelector('#capstone-review-btn')?.addEventListener('click', () => {

@@ -39,7 +39,8 @@ function detectType(parsed) {
   if (parts.length === 2) return 'repo';
   if (parts[2] === 'pull' && /^\d+$/.test(parts[3] || '')) return 'prOrCommit';
   if ((parts[2] === 'commit' || parts[2] === 'commits') && SHA_RE.test(parts[3] || '')) return 'prOrCommit';
-  if (parts[2] === 'actions' && (parts[3] === 'workflows' || parts[3] === 'runs')) return 'workflow';
+  if (parts[2] === 'actions' && parts[3] === 'runs' && /^\d+$/.test(parts[4] || '')) return 'workflow';
+  if (parts[2] === 'actions' && parts[3] === 'workflows') return 'workflow';
   if (parts[2] === 'blob' && parts.includes('.github') && parts.includes('workflows')) return 'workflow';
   return null;
 }
@@ -78,6 +79,26 @@ function apiUrlFor(parsed, type) {
   return null;
 }
 
+export function validateVerifiedArtifactUrl(url) {
+  const checked = validateArtifactUrl(url, 'auto');
+  if (!checked.ok) {
+    return fail('Paste a passing GitHub Actions run URL (https://github.com/<user>/<repo>/actions/runs/...) or a commit link (/commit/...).');
+  }
+  let parsed;
+  try {
+    parsed = new URL(checked.url);
+  } catch {
+    return fail('Enter a valid https GitHub URL.');
+  }
+  const parts = parsed.pathname.split('/').filter(Boolean);
+  const isRun = parts[2] === 'actions' && parts[3] === 'runs' && /^\d+$/.test(parts[4] || '');
+  const isCommit = (parts[2] === 'commit' || parts[2] === 'commits') && SHA_RE.test(parts[3] || '');
+  if (!isRun && !isCommit) {
+    return fail('Verified artifacts must be a passing CI run URL or a commit link, not a generic repo URL.');
+  }
+  return checked;
+}
+
 export function validateArtifactUrl(url, expectedType) {
   const parsedResult = parseUrl(url);
   if (parsedResult.error) return fail(parsedResult.error);
@@ -110,6 +131,39 @@ export const GITHUB_VERIFY_HEADERS = {
   'User-Agent': 'SpaceEggz-AgentBox',
   'X-GitHub-Api-Version': '2022-11-28'
 };
+
+export async function checkPassingCiRun(apiUrl, { fetchImpl = fetch, timeoutMs = 8000 } = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetchImpl(apiUrl, {
+      method: 'GET',
+      headers: GITHUB_VERIFY_HEADERS,
+      signal: controller.signal
+    });
+    if (response.status === 404) {
+      return { ok: false, status: 404, error: 'GitHub could not find that public Actions run.' };
+    }
+    if (response.status === 403 || response.status === 429) {
+      return { ok: false, status: 429, error: 'GitHub rate-limited the verification check. Try again shortly.' };
+    }
+    if (!response.ok) {
+      return { ok: false, status: 502, error: `GitHub returned HTTP ${response.status} while verifying the artifact.` };
+    }
+    const body = await response.json().catch(() => ({}));
+    if (String(body.conclusion || '') !== 'success') {
+      return { ok: false, status: 400, error: 'That Actions run is not a passing CI result. Link a successful run or a commit from a green workflow.' };
+    }
+    return { ok: true, status: 200, error: null };
+  } catch (err) {
+    if (err && (err.name === 'AbortError' || err.name === 'TimeoutError')) {
+      return { ok: false, status: 504, error: 'GitHub verification timed out. Try again.' };
+    }
+    return { ok: false, status: 502, error: 'Unable to reach GitHub to verify the artifact.' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export async function checkGithubReachability(apiUrl, { fetchImpl = fetch, timeoutMs = 8000 } = {}) {
   const controller = new AbortController();

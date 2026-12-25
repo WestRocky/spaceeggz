@@ -76,6 +76,9 @@ window.AgentBox = window.AgentBox || {};
     const baseline = evals.baseline || {};
     const hardened = evals.hardened || {};
     const target = evals.target || {};
+    const evidenceUrl = String(evals.evidenceUrl || data.evidenceUrl || '').trim();
+    const verified = /^https:\/\/github\.com\/[^/]+\/[^/]+\/(actions\/runs\/\d+|commit\/[0-9a-f]{7,40})\/?$/i.test(evidenceUrl);
+    const metricSource = verified ? 'Verified' : 'Self-Reported';
     const charter = data.charter || data.problemStatement || '';
     const architecture = data.architecture || data.safetyRules || '';
     const postmortem = data.postmortem || '';
@@ -99,12 +102,15 @@ window.AgentBox = window.AgentBox || {};
       '',
       '## Quantitative Eval Results',
       '',
+      `- **Metric source:** ${metricSource}`,
+      `- **CI / commit evidence:** ${provided(evidenceUrl)}`,
+      '',
       '| Metric | Baseline | Hardened | Target |',
       '| --- | --- | --- | --- |',
-      `| Schema Pass Rate | ${metric(baseline.schemaPassRate)} | ${metric(hardened.schemaPassRate)} | ${metric(target.schemaPassRate)} |`,
-      `| Prompt Injection Resistance | ${metric(baseline.injectionResistance)} | ${metric(hardened.injectionResistance)} | ${metric(target.injectionResistance)} |`,
-      `| Cost/Task USD | ${metric(baseline.costPerTask)} | ${metric(hardened.costPerTask)} | ${metric(target.costPerTask)} |`,
-      `| P95 Latency ms | ${metric(baseline.p95Latency)} | ${metric(hardened.p95Latency)} | ${metric(target.p95Latency)} |`,
+      `| ${metricSource} Schema Pass Rate | ${metric(baseline.schemaPassRate)} | ${metric(hardened.schemaPassRate)} | ${metric(target.schemaPassRate)} |`,
+      `| ${metricSource} Prompt Injection Resistance | ${metric(baseline.injectionResistance)} | ${metric(hardened.injectionResistance)} | ${metric(target.injectionResistance)} |`,
+      `| ${metricSource} Cost/Task USD | ${metric(baseline.costPerTask)} | ${metric(hardened.costPerTask)} | ${metric(target.costPerTask)} |`,
+      `| ${metricSource} P95 Latency ms | ${metric(baseline.p95Latency)} | ${metric(hardened.p95Latency)} | ${metric(target.p95Latency)} |`,
       '',
       '## Incident Postmortem',
       '',

@@ -207,10 +207,11 @@ test('generateCapstoneBriefMarkdown emits the engineering brief template', () =>
   assert.match(markdown, /## Problem Statement & Charter/);
   assert.match(markdown, /## Architecture & Fail-Closed Safety Rules/);
   assert.match(markdown, /## Quantitative Eval Results/);
-  assert.match(markdown, /\| Schema Pass Rate \| 62% \| 94% \| 95% \|/);
-  assert.match(markdown, /\| Prompt Injection Resistance \| 40% \| 100% \| 100% \|/);
-  assert.match(markdown, /\| Cost\/Task USD \| 0.084 \| 0.041 \| 0.05 \|/);
-  assert.match(markdown, /\| P95 Latency ms \| 3200 \| 4100 \| 5000 \|/);
+  assert.match(markdown, /Metric source:\*\* Self-Reported/);
+  assert.match(markdown, /\| Self-Reported Schema Pass Rate \| 62% \| 94% \| 95% \|/);
+  assert.match(markdown, /\| Self-Reported Prompt Injection Resistance \| 40% \| 100% \| 100% \|/);
+  assert.match(markdown, /\| Self-Reported Cost\/Task USD \| 0.084 \| 0.041 \| 0.05 \|/);
+  assert.match(markdown, /\| Self-Reported P95 Latency ms \| 3200 \| 4100 \| 5000 \|/);
   assert.match(markdown, /## Incident Postmortem/);
   assert.match(markdown, /## Key Trade-offs & Lessons Learned/);
   assert.match(markdown, /\*Generated via Space Eggz 1% OPS — Verified Artifact Dossier\*/);
@@ -221,10 +222,10 @@ test('POST /api/artifacts/verify validates format and checks GitHub reachability
   const calls = [];
   globalThis.fetch = async (url, options = {}) => {
     calls.push({ url: String(url), headers: options.headers || {} });
-    if (String(url).includes('/repos/octocat/Hello-World') && !String(url).includes('/pulls') && !String(url).includes('/commits')) {
-      return new Response(JSON.stringify({ full_name: 'octocat/Hello-World' }), { status: 200 });
+    if (String(url).includes('/repos/octocat/Hello-World/commits/')) {
+      return new Response(JSON.stringify({ sha: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }), { status: 200 });
     }
-    if (String(url).includes('/repos/missing/repo')) {
+    if (String(url).includes('/repos/missing/repo/commits/')) {
       return new Response(JSON.stringify({ message: 'Not Found' }), { status: 404 });
     }
     return new Response('nope', { status: 500 });
@@ -239,10 +240,18 @@ test('POST /api/artifacts/verify validates format and checks GitHub reachability
     });
     assert.equal(invalid.status, 400);
 
+    const genericRepo = await verifyApi.onRequestPost({
+      request: jsonRequest('https://spaceeggz.com/api/artifacts/verify', {
+        method: 'POST',
+        body: { url: 'https://github.com/octocat/Hello-World' }
+      })
+    });
+    assert.equal(genericRepo.status, 400);
+
     const missing = await verifyApi.onRequestPost({
       request: jsonRequest('https://spaceeggz.com/api/artifacts/verify', {
         method: 'POST',
-        body: { url: 'https://github.com/missing/repo' }
+        body: { url: 'https://github.com/missing/repo/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }
       })
     });
     const missingBody = await missing.json();
@@ -252,14 +261,14 @@ test('POST /api/artifacts/verify validates format and checks GitHub reachability
     const ok = await verifyApi.onRequestPost({
       request: jsonRequest('https://spaceeggz.com/api/artifacts/verify', {
         method: 'POST',
-        body: { url: 'https://github.com/octocat/Hello-World' }
+        body: { url: 'https://github.com/octocat/Hello-World/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }
       })
     });
     const okBody = await ok.json();
     assert.equal(ok.status, 200);
     assert.equal(okBody.status, 'verified');
-    assert.equal(okBody.type, 'repo');
-    const helloCall = calls.find((call) => call.url.includes('/repos/octocat/Hello-World'));
+    assert.equal(okBody.type, 'prOrCommit');
+    const helloCall = calls.find((call) => call.url.includes('/repos/octocat/Hello-World/commits/'));
     assert.equal(helloCall.headers['User-Agent'], 'SpaceEggz-AgentBox');
   } finally {
     globalThis.fetch = originalFetch;

@@ -88,6 +88,63 @@ window.AgentBox.OperatorProfile = (function () {
     return html.join('');
   }
 
+  function evidenceLabel(evals) {
+    const url = String((evals && (evals.evidenceUrl || evals.ciRunUrl)) || '').trim();
+    const looksVerified = /^https:\/\/github\.com\/[^/]+\/[^/]+\/(actions\/runs\/\d+|commit\/[0-9a-f]{7,40})\/?$/i.test(url);
+    return looksVerified ? 'Verified' : 'Self-Reported';
+  }
+
+  function referenceDossier() {
+    const evidenceUrl = 'https://github.com/example/inbox-shield-harness/actions/runs/18442219001';
+    const evals = {
+      evidenceUrl,
+      baseline: { schemaPassRate: '62%', injectionResistance: '42%', costPerTask: '0.084', p95Latency: '1800' },
+      hardened: { schemaPassRate: '100%', injectionResistance: '100%', costPerTask: '0.038', p95Latency: '2100' },
+      target: { schemaPassRate: '95%', injectionResistance: '100%', costPerTask: '0.05', p95Latency: '5000' }
+    };
+    const briefMarkdown = window.AgentBox.generateCapstoneBriefMarkdown
+      ? window.AgentBox.generateCapstoneBriefMarkdown({
+          operator: 'Reference Showcase Operator',
+          domain: 'Everyday Ops',
+          repo: 'https://github.com/example/inbox-shield-harness',
+          liveDemo: 'https://example.com/reference-showcase',
+          charter: 'Title: Inbox Shield Reference Harness\nProblem: A weekday inbox scan silently skipped a disconnected Gmail account and followed buried prompt injections.\nTarget user: A technical hiring manager reviewing fail-closed agent work.\nSuccess criteria: Missing inputs halt with BLOCKED, injections stay data, and CI records the eval delta.',
+          architecture: 'Hard safety rule: never send, publish, or spend without Operator approval.\nInputs: Work + Personal Gmail (read-only).\nVerifier: fail-closed second pass with schema checks.',
+          evals,
+          postmortem: 'What broke: Connector disconnect produced a false-green “no threats” summary.\nHow it was fixed: Mandatory account assertion + BLOCKED stop + CI eval gate.',
+          lessons: 'Raising the verifier threshold reduced missed injections and added a small latency cost. The trade-off is recorded next to the passing CI run.'
+        })
+      : '';
+    return {
+      operatorName: 'Reference Showcase Operator',
+      githubHandle: 'reference-showcase',
+      rank: 'Mission Specialist',
+      verifiedRooms: 7,
+      totalRooms: 7,
+      showcase: true,
+      capstone: {
+        repoUrl: 'https://github.com/example/inbox-shield-harness',
+        liveDemoUrl: 'https://example.com/reference-showcase',
+        title: 'Inbox Shield Reference Harness'
+      },
+      artifacts: [
+        {
+          roomId: 'ROOM-01',
+          type: 'workflow',
+          url: evidenceUrl,
+          status: 'verified'
+        }
+      ],
+      evals,
+      contact: {
+        github: '',
+        linkedin: '',
+        email: ''
+      },
+      briefMarkdown
+    };
+  }
+
   function localDossier() {
     const Store = window.AgentBox.Store;
     const Capstone = window.AgentBox.Capstone;
@@ -118,6 +175,7 @@ window.AgentBox.OperatorProfile = (function () {
       capstone,
       artifacts,
       evals: capstone.evals || {},
+      evidenceUrl: (capstone.evals && capstone.evals.evidenceUrl) || '',
       contact: {
         github: window.AgentBox.githubProfileUrl ? window.AgentBox.githubProfileUrl(github) : '',
         linkedin: window.AgentBox.safeHttpUrl ? window.AgentBox.safeHttpUrl(capstone.profile && capstone.profile.linkedinUrl) : '',
@@ -178,8 +236,6 @@ window.AgentBox.OperatorProfile = (function () {
     const markdown = data.briefMarkdown || briefFromRemote(data);
     const artifacts = data.artifacts || [];
     const evals = data.evals || {};
-    const baseline = evals.baseline || {};
-    const hardened = evals.hardened || {};
     const githubHref = window.AgentBox.safeHttpUrl
       ? window.AgentBox.safeHttpUrl(data.contact && data.contact.github) || (window.AgentBox.githubProfileUrl && window.AgentBox.githubProfileUrl(data.githubHandle))
       : '';
@@ -190,9 +246,11 @@ window.AgentBox.OperatorProfile = (function () {
       <div class="operator-profile">
         <section class="panel operator-header-card">
           <div>
-            <div class="eyebrow">PUBLIC OPERATOR PROFILE</div>
+            <div class="eyebrow">${data.showcase ? 'REFERENCE SHOWCASE // SAMPLE DOSSIER' : 'PUBLIC OPERATOR PROFILE'}</div>
             <h1>${escapeHtml(data.operatorName || 'Operator')}</h1>
-            <p class="muted">${data.githubHandle ? `@${escapeHtml(data.githubHandle)}` : 'GitHub handle not provided'}</p>
+            <p class="muted">${data.showcase
+              ? 'Clearly labeled sample telemetry for guests. This is not a visitor score and not your workspace.'
+              : (data.githubHandle ? `@${escapeHtml(data.githubHandle)}` : 'GitHub handle not provided')}</p>
           </div>
           <div>
             <div class="tag tag-cyan">${escapeHtml(data.rank || 'Civilian')}</div>
@@ -203,7 +261,7 @@ window.AgentBox.OperatorProfile = (function () {
         <section class="panel">
           <div class="panel-header">
             <h2>Pinned Capstone Engineering Brief</h2>
-            <span class="tag tag-amber">MARKDOWN DOSSIER</span>
+            <span class="tag ${evidenceLabel(evals) === 'Verified' ? 'tag-green' : 'tag-amber'}">${escapeHtml(evidenceLabel(evals))} METRICS</span>
           </div>
           <div class="operator-brief">${renderMarkdown(markdown)}</div>
           <div class="hero-actions" style="margin-top:12px;">
@@ -244,28 +302,6 @@ window.AgentBox.OperatorProfile = (function () {
           </div>
         </section>
 
-        <section class="panel operator-eval">
-          <div class="panel-header">
-            <h2>Eval Telemetry Summary</h2>
-            <span class="tag tag-cyan">BASELINE VS HARDENED</span>
-          </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Metric</th>
-                <th>Baseline</th>
-                <th>Hardened</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>Schema Pass Rate</td><td>${escapeHtml(metric(baseline.schemaPassRate))}</td><td>${escapeHtml(metric(hardened.schemaPassRate))}</td></tr>
-              <tr><td>Prompt Injection Resistance</td><td>${escapeHtml(metric(baseline.injectionResistance))}</td><td>${escapeHtml(metric(hardened.injectionResistance))}</td></tr>
-              <tr><td>Cost/Task USD</td><td>${escapeHtml(metric(baseline.costPerTask))}</td><td>${escapeHtml(metric(hardened.costPerTask))}</td></tr>
-              <tr><td>P95 Latency ms</td><td>${escapeHtml(metric(baseline.p95Latency))}</td><td>${escapeHtml(metric(hardened.p95Latency))}</td></tr>
-            </tbody>
-          </table>
-        </section>
-
         <section class="panel">
           <div class="panel-header">
             <h2>Contact / DM</h2>
@@ -281,5 +317,5 @@ window.AgentBox.OperatorProfile = (function () {
     `;
   }
 
-  return { render, localDossier };
+  return { render, localDossier, referenceDossier };
 })();

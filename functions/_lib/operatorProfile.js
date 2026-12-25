@@ -142,6 +142,7 @@ export async function loadPublicOperatorProfile(db, userRow) {
     },
     artifacts,
     evals: {
+      evidenceUrl: String(evals.evidenceUrl || ''),
       baseline: asObject(evals.baseline),
       hardened: asObject(evals.hardened),
       target: asObject(evals.target)

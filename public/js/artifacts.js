@@ -50,7 +50,8 @@ window.AgentBox = window.AgentBox || {};
     if (parts.length === 2) return 'repo';
     if (parts[2] === 'pull' && /^\d+$/.test(parts[3] || '')) return 'prOrCommit';
     if ((parts[2] === 'commit' || parts[2] === 'commits') && SHA_RE.test(parts[3] || '')) return 'prOrCommit';
-    if (parts[2] === 'actions' && (parts[3] === 'workflows' || parts[3] === 'runs')) return 'workflow';
+    if (parts[2] === 'actions' && parts[3] === 'runs' && /^\d+$/.test(parts[4] || '')) return 'workflow';
+    if (parts[2] === 'actions' && parts[3] === 'workflows') return 'workflow';
     if (parts[2] === 'blob' && parts.includes('.github') && parts.includes('workflows')) return 'workflow';
     return null;
   }
@@ -117,5 +118,26 @@ window.AgentBox = window.AgentBox || {};
     };
   }
 
+  function validateVerifiedArtifactUrl(url) {
+    const checked = validateArtifactUrl(url, 'auto');
+    if (!checked.ok) {
+      return fail('Paste a passing GitHub Actions run URL (https://github.com/<user>/<repo>/actions/runs/...) or a commit link (/commit/...).');
+    }
+    let parsed;
+    try {
+      parsed = new URL(checked.url);
+    } catch (_) {
+      return fail('Enter a valid https GitHub URL.');
+    }
+    const parts = parsed.pathname.split('/').filter(Boolean);
+    const isRun = parts[2] === 'actions' && parts[3] === 'runs' && /^\d+$/.test(parts[4] || '');
+    const isCommit = (parts[2] === 'commit' || parts[2] === 'commits') && SHA_RE.test(parts[3] || '');
+    if (!isRun && !isCommit) {
+      return fail('Verified artifacts must be a passing CI run URL or a commit link, not a generic repo URL.');
+    }
+    return checked;
+  }
+
   window.AgentBox.validateArtifactUrl = validateArtifactUrl;
+  window.AgentBox.validateVerifiedArtifactUrl = validateVerifiedArtifactUrl;
 })();

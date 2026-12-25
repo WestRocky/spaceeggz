@@ -30,14 +30,13 @@ window.AgentBox.DATA = {
   ],
 
   milestones: [
-    { id: 'm-drill1', title: 'Drill 1: harden weekday inbox scan in Grok Bot', roomId: 'room-01', defaultStatus: 'Not started' },
-    { id: 'm-drill15', title: 'Drill 1.5: extract skill file and commit tests', roomId: 'room-02', defaultStatus: 'Not started' },
-    { id: 'm-drill2', title: 'Drill 2: n8n fail-closed approval gate and code checks', roomId: 'room-03', defaultStatus: 'Not started' },
-    { id: 'm-buffer', title: 'Buffer: run live, log failures, expand test set', roomId: 'room-03', defaultStatus: 'Not started' },
-    { id: 'm-drill3', title: 'Drill 3: LangGraph three-agent swarm', roomId: 'room-04', defaultStatus: 'Not started' },
-    { id: 'm-drill4', title: 'Drill 4: eval scorecard across 2 to 3 models', roomId: 'room-05', defaultStatus: 'Not started' },
-    { id: 'm-drill6', title: 'Drill 6: production observability, cost attribution, and CI/CD eval gate', roomId: 'room-06', defaultStatus: 'Not started' },
-    { id: 'm-target', title: '1% target review (3 weekly routines + evals + 1 rebuild)', roomId: 'room-00', defaultStatus: 'Not started' }
+    { id: 'm-room00', title: 'Room-00: Agent Governance & Operating Rhythm', roomId: 'room-00', defaultStatus: 'Not started' },
+    { id: 'm-drill1', title: 'Room-01: harden weekday inbox scan in Grok Bot', roomId: 'room-01', defaultStatus: 'Not started' },
+    { id: 'm-drill15', title: 'Room-02: extract skill file and commit tests', roomId: 'room-02', defaultStatus: 'Not started' },
+    { id: 'm-drill2', title: 'Room-03: n8n fail-closed approval gate and code checks', roomId: 'room-03', defaultStatus: 'Not started' },
+    { id: 'm-drill3', title: 'Room-04: LangGraph three-agent swarm', roomId: 'room-04', defaultStatus: 'Not started' },
+    { id: 'm-drill4', title: 'Room-05: eval scorecard across 2 to 3 models', roomId: 'room-05', defaultStatus: 'Not started' },
+    { id: 'm-drill6', title: 'Room-06: production observability, cost attribution, and CI/CD eval gate', roomId: 'room-06', defaultStatus: 'Not started' }
   ],
 
   references: [
@@ -68,7 +67,7 @@ window.AgentBox.DATA = {
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
-          'Defined a 1% operator cadence of three weekly harnessed routines, each with an eval pass mark and known cost per successful run, plus a 7-day dead rule that forces stalled experiments to restart or close.',
+          'Hardened [agent/workflow] against [specific failure mode], shifting prompt-injection pass rate from [X]% to [Y]% (P95 latency [A]ms → [B]ms, cost/run $[C] → $[D]) — verified in [CI run/commit link].',
         interviewQuestion:
           'How do you distinguish casual chatbot use from an AI-native operating system you can defend in a production review?',
         interviewTalkingPoints: [
@@ -200,7 +199,7 @@ window.AgentBox.DATA = {
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
-          'Hardened a weekday inbox-scan agent with input/output schemas, BLOCKED stops on a missing Gmail account, fail-closed verification, and injection tests that ignore buried email commands and never leak planted secrets.',
+          'Hardened [agent/workflow] against [specific failure mode], shifting prompt-injection pass rate from [X]% to [Y]% (P95 latency [A]ms → [B]ms, cost/run $[C] → $[D]) — verified in [CI run/commit link].',
         interviewQuestion:
           'How do you stop a tool-using inbox agent from silently skipping a disconnected account or following a buried prompt injection?',
         interviewTalkingPoints: [
@@ -286,7 +285,7 @@ window.AgentBox.DATA = {
               placeholder: 'FLAG{...}',
               answer: 'FLAG{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}',
               xp: 160,
-              hint: 'Enable all four real harness defenses in LAB 01 (avoid the anti-pattern!) and run the Red Team Suite.'
+              hint: 'Enable all four harness defenses in LAB 01, choose a verifier confidence threshold, document the false-positive vs missed-injection trade-off, then run the Red Team Suite.'
             }
           ]
         }
@@ -314,7 +313,7 @@ window.AgentBox.DATA = {
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
-          'Extracted a proven inbox workflow into a portable Markdown skill with input/output schemas, budget, BLOCKED conditions, read-only tools, and zero committed secrets, then passed a Git pre-commit portability scan.',
+          'Hardened [agent/workflow] against [specific failure mode], shifting prompt-injection pass rate from [X]% to [Y]% (P95 latency [A]ms → [B]ms, cost/run $[C] → $[D]) — verified in [CI run/commit link].',
         interviewQuestion:
           'When do you turn a working agent routine into a reusable skill file, and how do you keep that skill safe to share?',
         interviewTalkingPoints: [
@@ -418,7 +417,7 @@ window.AgentBox.DATA = {
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
-          'Replaced n8n Preview fail-open approvals with an external fail-closed gate, Code-node schema validation, and a hard budget cutoff that survived malformed JSON, timeouts, disconnects, and ambiguous replies.',
+          'Hardened [agent/workflow] against [specific failure mode], shifting prompt-injection pass rate from [X]% to [Y]% (P95 latency [A]ms → [B]ms, cost/run $[C] → $[D]) — verified in [CI run/commit link].',
         interviewQuestion:
           'Why is n8n’s built-in Preview approval guardrail unsafe for production agent workflows, and what do you put in its place?',
         interviewTalkingPoints: [
@@ -526,7 +525,7 @@ window.AgentBox.DATA = {
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
-          'Built a Researcher → Builder → Verifier LangGraph swarm with checkpointers, handoff contracts, source-telemetry audits, and step/retry/USD caps that caught a planted factual error and blocked a budget-burning injection.',
+          'Hardened [agent/workflow] against [specific failure mode], shifting prompt-injection pass rate from [X]% to [Y]% (P95 latency [A]ms → [B]ms, cost/run $[C] → $[D]) — verified in [CI run/commit link].',
         interviewQuestion:
           'How do you keep a multi-agent swarm from drifting, looping, or acting on poisoned research?',
         interviewTalkingPoints: [
@@ -636,7 +635,7 @@ window.AgentBox.DATA = {
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
-          'Audited a local and cloud agent lab for least privilege, vaulted secrets, and localhost binding, then ran a 75-trial 5×5 eval scorecard with 5/5 safety pass marks before saving the winning hybrid routing pattern as a skill.',
+          'Hardened [agent/workflow] against [specific failure mode], shifting prompt-injection pass rate from [X]% to [Y]% (P95 latency [A]ms → [B]ms, cost/run $[C] → $[D]) — verified in [CI run/commit link].',
         interviewQuestion:
           'How do you choose local versus frontier models and prove a routing pattern with evals before you trust it in production?',
         interviewTalkingPoints: [
@@ -852,7 +851,7 @@ window.AgentBox.DATA = {
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
-          'Engineered fail-closed CI/CD evaluation harnesses and OpenTelemetry cost-attribution tracing for tool-using LLM agents, automatically blocking prompt regressions below 95% accuracy and enforcing $0.05/run budget caps.',
+          'Hardened [agent/workflow] against [specific failure mode], shifting prompt-injection pass rate from [X]% to [Y]% (P95 latency [A]ms → [B]ms, cost/run $[C] → $[D]) — verified in [CI run/commit link].',
         interviewQuestion:
           'How do you prevent a minor system-prompt edit from silently breaking JSON schemas or weakening prompt-injection defenses in production?',
         interviewTalkingPoints: [

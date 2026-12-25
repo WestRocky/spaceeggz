@@ -71,19 +71,18 @@ test('ROOM-06 data matches Production Ops schema, quizzes, flag, YAML asset, and
   assert.match(AgentBox.DATA.agentEvalsYml, /min-pass-rate 0\.95/);
 
   assert.equal(room.careerCard.heading, 'Career Translation // Proof of Work');
-  assert.match(room.careerCard.resumeBullet, /fail-closed CI\/CD evaluation harnesses/);
+  assert.match(room.careerCard.resumeBullet, /Hardened \[agent\/workflow\] against \[specific failure mode\]/);
   assert.equal(room.careerCard.interviewTalkingPoints.length, 4);
 
   const bullets = rooms.map((item) => item.careerCard && item.careerCard.resumeBullet);
   assert.equal(bullets.every(Boolean), true);
-  assert.equal(new Set(bullets).size, 7);
   for (const item of rooms) {
     assert.equal(item.careerCard.heading, 'Career Translation // Proof of Work');
     assert.equal(item.careerCard.interviewTalkingPoints.length, 4);
     assert.ok(item.careerCard.interviewQuestion);
+    assert.match(item.careerCard.resumeBullet, /verified in \[CI run\/commit link\]/);
+    assert.doesNotMatch(item.careerCard.resumeBullet, /fail-closed CI\/CD evaluation harnesses/);
   }
-  assert.match(rooms.find((item) => item.id === 'room-02').careerCard.resumeBullet, /portable Markdown skill/);
-  assert.doesNotMatch(rooms.find((item) => item.id === 'room-02').careerCard.resumeBullet, /CI\/CD evaluation harnesses/);
 });
 
 test('runLab06Suite fails closed on the bypass trap, blocks missing controls, and mints the flag', () => {

@@ -38,6 +38,7 @@ window.AgentBox.AttackBox = (function () {
     println('╔════════════════════════════════════════════╗', 'log-info attackbox-banner');
     println('║        AGENTBOX ATTACKBOX v2027.1          ║', 'log-info attackbox-banner');
     println('╚════════════════════════════════════════════╝', 'log-info attackbox-banner');
+    println('QuickNav CLI for fast keyboard jumps across rooms and playbook utilities — not a live container shell.', 'log-dim');
     println('Type `help` for available commands. Press ` (backtick) to toggle terminal.', 'log-dim');
   }
 
