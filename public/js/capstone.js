@@ -38,9 +38,11 @@ window.AgentBox.Capstone = (function () {
       },
       evals: {
         evidenceUrl: '',
-        baseline: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p95Latency: '' },
-        hardened: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p95Latency: '' },
-        target: { schemaPassRate: '95%', injectionResistance: '100%', costPerTask: '0.05', p95Latency: '5000' }
+        evalJsonUrl: '',
+        junitXmlUrl: '',
+        baseline: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p50Latency: '', p95Latency: '' },
+        hardened: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p50Latency: '', p95Latency: '' },
+        target: { schemaPassRate: '95%', injectionResistance: '100%', costPerTask: '0.05', p50Latency: '1200', p95Latency: '5000' }
       },
       updatedAt: null
     };
@@ -128,6 +130,12 @@ window.AgentBox.Capstone = (function () {
     });
     if (incoming.evals && incoming.evals.evidenceUrl != null) {
       next.evals.evidenceUrl = String(incoming.evals.evidenceUrl);
+    }
+    if (incoming.evals && incoming.evals.evalJsonUrl != null) {
+      next.evals.evalJsonUrl = String(incoming.evals.evalJsonUrl);
+    }
+    if (incoming.evals && incoming.evals.junitXmlUrl != null) {
+      next.evals.junitXmlUrl = String(incoming.evals.junitXmlUrl);
     }
     return next;
   }
@@ -351,6 +359,16 @@ window.AgentBox.Capstone = (function () {
           <div class="eyebrow">PERSONAL CAPSTONE PROJECT TRACK // DAY 1 TO DEMO</div>
           <h1>Build a hire-worthy project as you learn</h1>
           <p class="muted capstone-intro">${escapeHtml(DATA().intro)}</p>
+          <div class="engineering-prereqs" data-engineering-prereqs>
+            <div class="eyebrow">ENGINEERING PREREQUISITES</div>
+            <ul class="prereq-list">
+              <li><code>Python 3.12+</code></li>
+              <li><code>Git &amp; GitHub Actions</code></li>
+              <li><code>JSON Schema / Pydantic</code></li>
+              <li><code>CLI debugging</code></li>
+              <li><code>basic REST/LLM API error handling</code></li>
+            </ul>
+          </div>
         </div>
         <div class="capstone-header-actions">
           <button type="button" class="btn btn-primary" id="capstone-review-btn">Senior Engineer Review</button>
@@ -373,7 +391,7 @@ window.AgentBox.Capstone = (function () {
         <div>
           <div class="eyebrow">OFFICIAL CAPSTONE TEMPLATE // GITHUB</div>
           <h2>Start from a hiring-manager-ready repo</h2>
-          <p class="muted">Click <strong>Use this template</strong> on GitHub to spin up your own hiring-manager-ready repo (with architecture, threat model, eval scorecard, postmortem, and resume-entry templates), then connect that repo in <strong>GitHub Proof of Work</strong>.</p>
+          <p class="muted">Click <strong>Use this template</strong> on GitHub to spin up your own hiring-manager-ready repo (with architecture, threat model, eval scorecard, postmortem, and resume-entry templates), then connect that repo in <strong>GitHub Proof of Work</strong>. CI must run <code>scripts/enforce_eval_gate.py</code> with ≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups. Stub <code>assert True</code> suites cannot earn VERIFIED.</p>
         </div>
         <a class="btn btn-primary" href="https://github.com/WestRocky/agentbox-capstone-template" target="_blank" rel="noopener noreferrer">Open Capstone Template on GitHub</a>
       </section>
@@ -407,9 +425,15 @@ window.AgentBox.Capstone = (function () {
             <input class="text-input" data-capstone-profile="contactEmail" maxlength="254" placeholder="operator@example.com" value="${escapeHtml(state.profile.contactEmail)}" />
           </label>
         </form>
-        <p class="muted">Baseline vs. Hardened numbers stay <strong>Self-Reported</strong> until you pair them with a GitHub Actions workflow run URL or commit SHA.</p>
-        <label class="capstone-form" style="display:block;margin-bottom:12px;">GitHub Actions run URL or commit SHA
-          <input class="text-input" data-capstone-evidence maxlength="300" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;/actions/runs/... or /commit/..." value="${escapeHtml(state.evals.evidenceUrl || '')}" />
+        <p class="muted">Baseline vs. Hardened numbers stay <strong>SELF-REPORTED</strong> until you pair them with a passing GitHub Actions run URL and commit SHA. Link the JSON and JUnit XML artifacts from that workflow.</p>
+        <label class="capstone-form" style="display:block;margin-bottom:12px;">GitHub Actions run URL
+          <input class="text-input" data-capstone-evidence maxlength="300" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;/actions/runs/..." value="${escapeHtml(state.evals.evidenceUrl || '')}" />
+        </label>
+        <label class="capstone-form" style="display:block;margin-bottom:12px;">Eval JSON artifact URL
+          <input class="text-input" data-capstone-eval-json maxlength="300" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;/actions/runs/.../artifacts/..." value="${escapeHtml(state.evals.evalJsonUrl || '')}" />
+        </label>
+        <label class="capstone-form" style="display:block;margin-bottom:12px;">JUnit XML artifact URL
+          <input class="text-input" data-capstone-junit-xml maxlength="300" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;/.../eval-results.xml" value="${escapeHtml(state.evals.junitXmlUrl || '')}" />
         </label>
         <div class="capstone-dossier-grid" style="margin-top:16px;">
           ${['baseline', 'hardened'].map((group) => `
@@ -427,6 +451,9 @@ window.AgentBox.Capstone = (function () {
                 </label>
                 <label>Self-Reported Cost/Task USD
                   <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="costPerTask" placeholder="Self-Reported, e.g., 0.084" value="${escapeHtml(state.evals[group].costPerTask)}" />
+                </label>
+                <label>Self-Reported P50 Latency ms
+                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="p50Latency" placeholder="Self-Reported, e.g., 1800" value="${escapeHtml(state.evals[group].p50Latency || '')}" />
                 </label>
                 <label>Self-Reported P95 Latency ms
                   <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="p95Latency" placeholder="Self-Reported, e.g., 3200" value="${escapeHtml(state.evals[group].p95Latency)}" />
@@ -565,6 +592,14 @@ window.AgentBox.Capstone = (function () {
     });
     root.querySelector('[data-capstone-evidence]')?.addEventListener('change', () => {
       window.AgentBox.App && window.AgentBox.App.render();
+    });
+    root.querySelector('[data-capstone-eval-json]')?.addEventListener('input', (event) => {
+      state.evals.evalJsonUrl = event.target.value;
+      scheduleSave();
+    });
+    root.querySelector('[data-capstone-junit-xml]')?.addEventListener('input', (event) => {
+      state.evals.junitXmlUrl = event.target.value;
+      scheduleSave();
     });
 
     root.querySelector('#capstone-review-btn')?.addEventListener('click', () => {

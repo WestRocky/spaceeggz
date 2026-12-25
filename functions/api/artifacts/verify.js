@@ -1,4 +1,4 @@
-import { checkGithubReachability, checkPassingCiRun, validateVerifiedArtifactUrl } from '../../_lib/artifacts.js';
+import { validateVerificationSpec, verifyGithubActionsEvidence } from '../../_lib/artifacts.js';
 import { assertSameOrigin, error, json, readJson } from '../../_lib/http.js';
 
 export async function onRequestPost(context) {
@@ -6,19 +6,22 @@ export async function onRequestPost(context) {
   try {
     assertSameOrigin(request);
     const body = await readJson(request, 8_000);
-    const checked = validateVerifiedArtifactUrl(body.url);
-    if (!checked.ok) return error(checked.error, 400);
+    const spec = validateVerificationSpec(body);
+    if (!spec.ok) return error(spec.error, 400);
 
-    const live = checked.type === 'workflow'
-      ? await checkPassingCiRun(checked.apiUrl)
-      : await checkGithubReachability(checked.apiUrl);
+    const live = await verifyGithubActionsEvidence(spec);
     if (!live.ok) return error(live.error, live.status === 404 ? 404 : live.status);
 
     return json({
       ok: true,
       status: 'verified',
-      url: checked.url,
-      type: checked.type,
+      type: 'workflow',
+      url: spec.workflowRunUrl,
+      repoUrl: spec.repoUrl,
+      workflowRunUrl: spec.workflowRunUrl,
+      commitSha: spec.commitSha,
+      headSha: live.headSha,
+      workflowName: live.workflowName,
       verifiedAt: new Date().toISOString()
     });
   } catch (err) {

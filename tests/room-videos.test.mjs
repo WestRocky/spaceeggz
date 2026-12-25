@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const ROOM_KEYS = ['room00', 'room01', 'room02', 'room03', 'room04', 'room05', 'room06'];
-const ROOM_IDS = ['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-06'];
+const ROOM_KEYS = ['room00', 'room01', 'room02', 'room03', 'room04', 'room05', 'room06', 'room07', 'room08', 'room09'];
+const ROOM_IDS = ['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-06', 'room-07', 'room-08', 'room-09'];
 const YOUTUBE_HTTPS = /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]+$/;
 
 const EXPECTED_VIDEOS = {
@@ -55,10 +55,10 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-test('room videos map room00–room06 onto the original playbook room views', () => {
+test('room videos map room00–room09 onto the original playbook room views', () => {
   const AgentBox = loadAgentBox();
   const rooms = Array.from(AgentBox.DATA.rooms);
-  assert.equal(rooms.length, 7);
+  assert.equal(rooms.length, 10);
   assert.deepEqual(rooms.map((room) => room.id), ROOM_IDS);
   assert.deepEqual(Array.from(Object.keys(AgentBox.ROOM_VIDEOS)), ROOM_KEYS);
 
@@ -68,17 +68,25 @@ test('room videos map room00–room06 onto the original playbook room views', ()
     assert.equal(AgentBox.ROOM_VIDEOS[key].label.startsWith(`Room 0${index}`), true);
   });
   assert.equal(AgentBox.roomVideoKey('room-06'), 'room06');
+  assert.equal(AgentBox.roomVideoKey('room-09'), 'room09');
   assert.match(AgentBox.renderRoomVideosSection('room-06'), /Recommended Lectures &amp; Talks/);
 });
 
-test('all 14 room videos keep exact metadata and HTTPS YouTube URLs', () => {
+test('all room videos keep exact metadata and HTTPS YouTube URLs', () => {
   const AgentBox = loadAgentBox();
   const videos = ROOM_KEYS.flatMap((key) => Array.from(AgentBox.ROOM_VIDEOS[key].videos));
-  assert.equal(videos.length, 14);
+  assert.equal(videos.length, 20);
 
   for (const key of ROOM_KEYS) {
     const actual = Array.from(AgentBox.ROOM_VIDEOS[key].videos);
     const expected = EXPECTED_VIDEOS[key];
+    if (!expected) {
+      assert.ok(actual.length >= 2, `${key} has lecture videos`);
+      actual.forEach((video) => {
+        assert.match(video.url, YOUTUBE_HTTPS);
+      });
+      continue;
+    }
     assert.equal(actual.length, expected.length, `${key} video count`);
     actual.forEach((video, index) => {
       const [title, speaker, duration, id, note] = expected[index];

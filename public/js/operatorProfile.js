@@ -119,9 +119,10 @@ window.AgentBox.OperatorProfile = (function () {
       operatorName: 'Reference Showcase Operator',
       githubHandle: 'reference-showcase',
       rank: 'Mission Specialist',
-      verifiedRooms: 7,
-      totalRooms: 7,
+      verifiedRooms: 10,
+      totalRooms: 10,
       showcase: true,
+      shareability: 'reference',
       capstone: {
         repoUrl: 'https://github.com/example/inbox-shield-harness',
         liveDemoUrl: 'https://example.com/reference-showcase',
@@ -160,8 +161,11 @@ window.AgentBox.OperatorProfile = (function () {
         const room = (DATA.rooms || []).find((entry) => entry.id === roomId);
         return {
           roomId: room ? room.code : roomId,
-          type: item.type || 'repo',
+          type: item.type || 'workflow',
           url: item.url,
+          repoUrl: item.repoUrl || '',
+          workflowRunUrl: item.workflowRunUrl || item.url,
+          commitSha: item.commitSha || '',
           status: item.status
         };
       });
@@ -169,9 +173,13 @@ window.AgentBox.OperatorProfile = (function () {
     return {
       operatorName: (capstone.profile && capstone.profile.operatorName) || (user && user.displayName) || 'Local Operator',
       githubHandle: github,
-      rank: rank.current.name,
+      rank: artifacts.length ? rank.current.name : 'Unverified',
+      practiceRank: rank.current.name,
+      practiceXp: st.xp || 0,
+      localOnly: true,
+      shareability: 'local',
       verifiedRooms: artifacts.length,
-      totalRooms: (DATA.rooms || []).length || 7,
+      totalRooms: (DATA.rooms || []).length || 10,
       capstone,
       artifacts,
       evals: capstone.evals || {},
@@ -226,6 +234,12 @@ window.AgentBox.OperatorProfile = (function () {
     }
 
     const data = profile || localDossier();
+    const shareMode = data.shareability || (data.showcase ? 'reference' : (data.localOnly ? 'local' : 'public'));
+    const shareCopy = shareMode === 'local'
+      ? 'LOCAL-ONLY BROWSER STATE (#/operator/me). This view is not a shareable public URL. Practice XP, Sunday Reviews, and imported JSON stay labeled PRACTICE / LOCAL and do not create Verified Engineering Standing.'
+      : (shareMode === 'reference'
+        ? 'REFERENCE SHOWCASE (#/operator/reference). Sample dossier for guests. This is not your workspace and not a visitor score.'
+        : 'SHAREABLE PUBLIC DOSSIER. This URL is the immutable public profile for the signed-in operator handle. CI-Verified Artifacts are the primary standing signal.');
     const cap = data.capstone || {};
     const repoUrl = window.AgentBox.safeHttpUrl
       ? window.AgentBox.safeHttpUrl(cap.repoUrl || (cap.milestones && cap.milestones.caseStudy && cap.milestones.caseStudy.demoUrl) || (data.contact && data.contact.repo))
@@ -244,6 +258,10 @@ window.AgentBox.OperatorProfile = (function () {
 
     return `
       <div class="operator-profile">
+        <section class="panel dossier-share-banner" data-dossier-share="${escapeHtml(shareMode)}">
+          <div class="eyebrow">DOSSIER SHAREABILITY</div>
+          <p>${escapeHtml(shareCopy)}</p>
+        </section>
         <section class="panel operator-header-card">
           <div>
             <div class="eyebrow">${data.showcase ? 'REFERENCE SHOWCASE // SAMPLE DOSSIER' : 'PUBLIC OPERATOR PROFILE'}</div>
@@ -253,9 +271,54 @@ window.AgentBox.OperatorProfile = (function () {
               : (data.githubHandle ? `@${escapeHtml(data.githubHandle)}` : 'GitHub handle not provided')}</p>
           </div>
           <div>
-            <div class="tag tag-cyan">${escapeHtml(data.rank || 'Civilian')}</div>
-            <div class="mono" style="margin-top:8px;">Verified Rooms ${Number(data.verifiedRooms || 0)}/${Number(data.totalRooms || 7)}</div>
+            <div class="tag tag-cyan">${escapeHtml(data.rank || 'Unverified')}</div>
+            <div class="mono" style="margin-top:8px;">CI-Verified Rooms ${Number(data.verifiedRooms || 0)}/${Number(data.totalRooms || 10)}</div>
+            <div class="mono muted" style="margin-top:4px;">PRACTICE / LOCAL rank: ${escapeHtml(data.practiceRank || data.rank || 'Civilian')} · ${Number(data.practiceXp || 0)} XP</div>
           </div>
+        </section>
+
+        <section class="panel operator-artifacts">
+          <div class="panel-header">
+            <h2>CI-Verified Artifacts</h2>
+            <span class="tag tag-green">${artifacts.length} VERIFIED</span>
+          </div>
+          <p class="muted">Primary engineering standing. Practice flags, imported JSON, and Sunday Reviews do not appear here.</p>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Room ID</th>
+                  <th>Repo</th>
+                  <th>Workflow Run</th>
+                  <th>Commit SHA</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${artifacts.length ? artifacts.map((row) => {
+                  const href = window.AgentBox.safeHttpUrl ? window.AgentBox.safeHttpUrl(row.workflowRunUrl || row.url) : '';
+                  const repoHref = window.AgentBox.safeHttpUrl ? window.AgentBox.safeHttpUrl(row.repoUrl) : '';
+                  return `
+                    <tr>
+                      <td class="mono">${escapeHtml(row.roomId)}</td>
+                      <td>${repoHref ? `<a href="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(repoHref)}</a>` : '—'}</td>
+                      <td>${href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(href)}</a>` : '—'}</td>
+                      <td class="mono">${escapeHtml(row.commitSha || '—')}</td>
+                      <td>${escapeHtml(row.status || 'verified')}</td>
+                    </tr>
+                  `;
+                }).join('') : '<tr><td colspan="5">No CI-verified artifacts yet. Pass the Artifact Gate with repo URL, workflow run URL, and commit SHA.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Architecture Diagram / Spec</h2>
+            <span class="tag tag-cyan">CAPSTONE TEMPLATE</span>
+          </div>
+          <p>${escapeHtml(cap.architecture || (cap.milestones && cap.milestones.caseStudy && cap.milestones.caseStudy.architecture) || 'Document the harness, tool boundary, approval gate, and eval loop. Match the architecture section in agentbox-capstone-template.')}</p>
         </section>
 
         <section class="panel">
@@ -270,36 +333,38 @@ window.AgentBox.OperatorProfile = (function () {
           </div>
         </section>
 
-        <section class="panel operator-artifacts">
+        <section class="panel operator-eval">
           <div class="panel-header">
-            <h2>Verified Artifacts</h2>
-            <span class="tag tag-green">${artifacts.length} LINKED</span>
+            <h2>Eval Telemetry Summary</h2>
+            <span class="tag ${evidenceLabel(evals) === 'Verified' ? 'tag-green' : 'tag-amber'}">${escapeHtml(evidenceLabel(evals))} · P50/P95 · COST/TASK</span>
           </div>
-          <div class="table-scroll">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Room ID</th>
-                  <th>Artifact Type</th>
-                  <th>Public GitHub Commit/Workflow URL</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${artifacts.length ? artifacts.map((row) => {
-                  const href = window.AgentBox.safeHttpUrl ? window.AgentBox.safeHttpUrl(row.url) : '';
-                  return `
-                    <tr>
-                      <td class="mono">${escapeHtml(row.roomId)}</td>
-                      <td>${escapeHtml(row.type)}</td>
-                      <td>${href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(href)}</a>` : '—'}</td>
-                      <td>${escapeHtml(row.status || 'verified')}</td>
-                    </tr>
-                  `;
-                }).join('') : '<tr><td colspan="4">No verified artifacts yet. Link a public GitHub URL from a room gate.</td></tr>'}
-              </tbody>
-            </table>
+          <p class="muted">Latency and cost-per-task deltas stay SELF-REPORTED unless backed by a passing CI run and commit SHA. Link JSON and JUnit XML artifacts from the workflow when available.</p>
+          <p class="mono">Eval JSON: ${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl || 'not linked')}</p>
+          <p class="mono">JUnit XML: ${escapeHtml(evals.junitXmlUrl || data.junitXmlUrl || 'not linked')}</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Baseline</th>
+                <th>Hardened</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Schema Pass Rate</td><td>${escapeHtml(metric((evals.baseline || {}).schemaPassRate))}</td><td>${escapeHtml(metric((evals.hardened || {}).schemaPassRate))}</td></tr>
+              <tr><td>Prompt Injection Resistance</td><td>${escapeHtml(metric((evals.baseline || {}).injectionResistance))}</td><td>${escapeHtml(metric((evals.hardened || {}).injectionResistance))}</td></tr>
+              <tr><td>Cost/Task USD</td><td>${escapeHtml(metric((evals.baseline || {}).costPerTask))}</td><td>${escapeHtml(metric((evals.hardened || {}).costPerTask))}</td></tr>
+              <tr><td>P50 Latency ms</td><td>${escapeHtml(metric((evals.baseline || {}).p50Latency))}</td><td>${escapeHtml(metric((evals.hardened || {}).p50Latency))}</td></tr>
+              <tr><td>P95 Latency ms</td><td>${escapeHtml(metric((evals.baseline || {}).p95Latency))}</td><td>${escapeHtml(metric((evals.hardened || {}).p95Latency))}</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="panel practice-standing">
+          <div class="panel-header">
+            <h2>Practice / Local Standing</h2>
+            <span class="tag tag-amber">PRACTICE · LOCAL</span>
           </div>
+          <p class="muted">Self-reported XP, badges, Sunday Reviews, Ops Tracker milestones, and imported save JSON are pacing tools. They are not hiring evidence.</p>
         </section>
 
         <section class="panel">

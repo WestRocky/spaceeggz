@@ -49,8 +49,11 @@ function verifiedArtifacts(progress) {
     if (!url || item.status !== 'verified') continue;
     rows.push({
       roomId: room.code,
-      type: String(item.type || 'repo'),
+      type: String(item.type || 'workflow'),
       url,
+      repoUrl: safeHttpUrl(item.repoUrl),
+      workflowRunUrl: safeHttpUrl(item.workflowRunUrl || item.url),
+      commitSha: String(item.commitSha || ''),
       status: 'verified',
       verifiedAt: item.verifiedAt || null
     });
@@ -121,7 +124,9 @@ export async function loadPublicOperatorProfile(db, userRow) {
     handle: github || slugify(userRow.display_name) || userRow.display_name,
     operatorName: String(profile.operatorName || userRow.display_name || 'Operator'),
     githubHandle: github,
-    rank: rank.name,
+    rank: artifacts.length ? rank.name : 'Unverified',
+    practiceRank: rank.name,
+    practiceXp: Number(progress.xp) || 0,
     verifiedRooms: artifacts.length,
     totalRooms: ROOMS.length,
     completedRooms: completedRoomCount(progress),
@@ -143,6 +148,8 @@ export async function loadPublicOperatorProfile(db, userRow) {
     artifacts,
     evals: {
       evidenceUrl: String(evals.evidenceUrl || ''),
+      evalJsonUrl: String(evals.evalJsonUrl || ''),
+      junitXmlUrl: String(evals.junitXmlUrl || ''),
       baseline: asObject(evals.baseline),
       hardened: asObject(evals.hardened),
       target: asObject(evals.target)

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const ROOM_IDS = ['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-06'];
+const ROOM_IDS = ['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-06', 'room-07', 'room-08', 'room-09'];
 
 function createStorage() {
   const data = new Map();
@@ -67,6 +67,7 @@ function loadRoomApp() {
 
   for (const file of [
     'public/js/data/playbookData.js',
+    'public/js/data/labArtifacts.js',
     'public/js/data/roomVideos.js',
     'public/js/data/roomPrimers.js',
     'public/js/opsTracker.js',
@@ -99,9 +100,9 @@ function columnHtml(html, className) {
   return html.slice(start, Math.min(...endCandidates));
 }
 
-test('all seven rooms render flag forms under the lab and keep MCQs in the tasks column', () => {
+test('all ten rooms render flag forms under the lab and keep MCQs in the tasks column', () => {
   const app = loadRoomApp();
-  assert.equal(app.DATA.rooms.length, 7);
+  assert.equal(app.DATA.rooms.length, 10);
 
   for (const roomId of ROOM_IDS) {
     const room = app.DATA.rooms.find((item) => item.id === roomId);

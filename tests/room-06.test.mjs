@@ -17,8 +17,8 @@ test('ROOM-06 data matches Production Ops schema, quizzes, flag, YAML asset, and
   const rooms = Array.from(AgentBox.DATA.rooms);
   const room = rooms.find((item) => item.id === 'room-06');
   assert.ok(room, 'ROOM-06 is present');
-  assert.equal(rooms[rooms.length - 1].id, 'room-06');
-  assert.equal(rooms[rooms.length - 2].id, 'room-05');
+  assert.equal(rooms[rooms.length - 1].id, 'room-09');
+  assert.equal(rooms.find((item) => item.id === 'room-06').id, 'room-06');
   assert.equal(room.code, 'ROOM-06');
   assert.equal(room.slug, 'production-evals-observability');
   assert.equal(room.difficulty, 'Hard');
@@ -48,11 +48,11 @@ test('ROOM-06 data matches Production Ops schema, quizzes, flag, YAML asset, and
   assert.equal(q2.xp, 60);
   assert.equal(q1.answerIndex, 1);
   assert.equal(q2.answerIndex, 1);
-  assert.equal(q1.prompt, 'Why do senior AI engineering teams enforce automated eval gates inside GitHub Actions instead of relying on manual spot-checks?');
-  assert.equal(q2.prompt, 'Which trace metadata pair is most essential for attributing unexpected LLM spend spikes in production?');
-  assert.equal(q1.hint, 'Think about what happens when a developer tweaks a system prompt to fix one edge case.');
-  assert.equal(q2.hint, 'You need both what cost the money and which workflow triggered it.');
-  assert.equal(q1.options[1], 'To prevent prompt or model edits from silently degrading accuracy, schema compliance, or injection resistance before deployment');
+  assert.equal(q1.prompt, 'A teammate wants to merge a system-prompt edit after two manual spot-checks. Why is that insufficient?');
+  assert.equal(q2.prompt, 'Spend jumped overnight. Which metadata pair lets you attribute the spike to a specific agent task?');
+  assert.equal(q1.hint, 'Spot-checks miss silent regressions. CI has to rerun the suite on the change.');
+  assert.equal(q2.hint, 'You need what cost the money and which workflow triggered it — not an aggregate invoice.');
+  assert.equal(q1.options[1], 'Prompt or model edits can silently drop schema compliance or injection resistance unless CI reruns the eval suite');
   assert.equal(q2.options[1], 'Token count / model name paired with workflow_id');
 
   const task2 = room.tasks[1];
@@ -125,13 +125,13 @@ test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, an
   assert.match(html, /2\. Attach Cost-Per-Task Attribution Tags/);
   assert.match(html, /3\. Run 25-Case Golden \+ Adversarial Eval Suite/);
   assert.match(html, /4\. Enforce GitHub Actions Merge Gate/);
-  assert.match(html, /Bypass Evals on 'Minor' Prompt Tweaks/);
+  assert.match(html, /Skip full eval suite on system-prompt wording edits under 15 tokens to preserve CI velocity/);
   assert.match(engine, /function runLab06Suite\(selectedIds\)/);
-  assert.match(engine, /case 'eval-gate': return renderEvalGate\(\)/);
+  assert.match(engine, /case 'eval-gate': html = renderEvalGate\(\)/);
 
-  assert.equal(AgentBox.DATA.rooms.length, 7);
+  assert.equal(AgentBox.DATA.rooms.length, 10);
   assert.deepEqual(Array.from(AgentBox.DATA.rooms.map((room) => room.id)), [
-    'room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-06'
+    'room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-06', 'room-07', 'room-08', 'room-09'
   ]);
   assert.equal(AgentBox.DATA.milestones.some((item) => item.roomId === 'room-06'), true);
   assert.equal(AgentBox.DATA.milestones.every((item) => item.due == null), true);
@@ -145,7 +145,7 @@ test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, an
   assert.match(app, /data-open-room="\$\{nextRoom\.id\}"/);
   assert.match(app, /Next ›/);
   assert.match(app, /‹ Prev/);
-  assert.match(app, /room\\\/0\(\[0-6\]\)/);
+  assert.match(app, /room\\\/0\(\[0-9\]\)/);
   assert.match(app, /details class="career-card"/);
   assert.match(app, /data-copy-career-bullet/);
   assert.match(app, /navigator\.clipboard && navigator\.clipboard\.writeText\(bullet\)/);

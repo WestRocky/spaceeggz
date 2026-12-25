@@ -143,6 +143,66 @@ window.AgentBox.ROOM_VIDEOS = {
         note: 'Build eval datasets, run CI on every prompt change, and block merges when scores drop.'
       }
     ]
+  },
+
+  room07: {
+    label: 'Room 07 // RAG & Retrieval Evaluation',
+    videos: [
+      {
+        title: 'Attacking AI',
+        speaker: 'Jason Haddix (NDC Security 2026)',
+        duration: '~56 min',
+        url: 'https://www.youtube.com/watch?v=j51uMah-3js',
+        note: 'Indirect injection and poisoned context that also show up in retrieved documents.'
+      },
+      {
+        title: 'Evals for High-Stakes AI Agents',
+        speaker: 'Doneyli De Jesus & Annabell Schäfer (Langfuse / AI Engineer)',
+        duration: '~54 min',
+        url: 'https://www.youtube.com/watch?v=obfPzbapMIM',
+        note: 'Eval datasets and CI gates that retrieval metrics can plug into.'
+      }
+    ]
+  },
+
+  room08: {
+    label: 'Room 08 // Tool-Use Sandboxing & Blast-Radius Containment',
+    videos: [
+      {
+        title: 'Securing AI Agents: Prevent Hidden Prompt Injection',
+        speaker: 'IBM Technology',
+        duration: '~10 min',
+        url: 'https://www.youtube.com/watch?v=5ZA1lTxTH3c',
+        note: 'Why tool-using agents need isolation once an injection lands.'
+      },
+      {
+        title: 'Harness Engineering: Humans Steer, Agents Execute',
+        speaker: 'Ryan Lopopolo (OpenAI)',
+        duration: '~46 min',
+        url: 'https://www.youtube.com/watch?v=am_oeAoUhew',
+        note: 'Deterministic scaffolding around tool execution and human control.'
+      }
+    ]
+  },
+
+  room09: {
+    label: 'Room 09 // Concurrency, Rate Limits & Failure Recovery',
+    videos: [
+      {
+        title: 'Build Agents That Run for Hours (Workshop)',
+        speaker: 'Anthropic (AI Engineer)',
+        duration: '~1 hr 15 min',
+        url: 'https://www.youtube.com/watch?v=mR-WAvEPRwE',
+        note: 'Long-running agent loops, retries, and why unbounded recovery fails in production.'
+      },
+      {
+        title: 'How We Build Effective Agents',
+        speaker: 'Barry Zhang (Anthropic)',
+        duration: '~15 min',
+        url: 'https://www.youtube.com/watch?v=D7_ipDqhtwk',
+        note: 'Keep agent loops simple, observable, and bounded under load.'
+      }
+    ]
   }
 };
 
