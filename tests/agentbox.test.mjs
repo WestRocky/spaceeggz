@@ -105,8 +105,8 @@ test('AgentBox is the root site and keeps SpaceEggz favicons', () => {
   assert.match(html, /Study Bot/);
   assert.match(html, /Sign in with GitHub/);
   assert.match(html, /GitHub Proof of Work/);
-  assert.match(html, /data-view="start"/);
-  assert.match(html, /> Start Here/);
+  assert.doesNotMatch(html, /data-view="start"/);
+  assert.doesNotMatch(html, /nav-btn-start/);
   assert.match(html, /data-view="capstone"/);
   assert.match(html, /> Capstone/);
   assert.doesNotMatch(html, /cdn\.tailwindcss\.com/);
