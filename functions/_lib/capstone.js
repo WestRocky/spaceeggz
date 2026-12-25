@@ -53,6 +53,7 @@ export const EMPTY_CAPSTONE = {
     contactEmail: ''
   },
   evals: {
+    evidenceUrl: '',
     baseline: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p95Latency: '' },
     hardened: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p95Latency: '' },
     target: { schemaPassRate: '95%', injectionResistance: '100%', costPerTask: '0.05', p95Latency: '5000' }
@@ -94,7 +95,9 @@ function looksLikeEmail(value) {
 function normalizeEvals(raw) {
   const source = asObject(raw);
   const empty = emptyCapstone().evals;
-  const out = {};
+  const out = {
+    evidenceUrl: clip(source.evidenceUrl, 300)
+  };
   for (const group of ['baseline', 'hardened', 'target']) {
     const incoming = asObject(source[group]);
     out[group] = {};

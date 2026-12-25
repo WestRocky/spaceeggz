@@ -19,6 +19,7 @@ window.AgentBox.App = (function () {
     'start-here': 'start',
     'learning-path': 'rooms',
     'ops-tracker': 'tracker',
+    tracker: 'tracker',
     badges: 'codex',
     capstone: 'capstone'
   };
@@ -124,13 +125,25 @@ window.AgentBox.App = (function () {
     document.getElementById('sound-icon').textContent = st.soundEnabled ? '🔊' : '🔇';
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.classList.toggle(
-        'active',
-        btn.dataset.view === currentView
-          || (currentView === 'room' && btn.dataset.view === 'rooms')
-          || (currentView === 'faq' && btn.dataset.view === 'start')
-      );
+      const view = btn.dataset.view;
+      let active = view === currentView;
+      if (currentView === 'operator') active = view === 'operator';
+      else if (currentView === 'room') active = view === 'rooms';
+      else if (currentView === 'faq') active = view === 'start';
+      btn.classList.toggle('active', active);
     });
+  }
+
+  function scrollViewToTop() {
+    window.scrollTo(0, 0);
+  }
+
+  function isSignedIn() {
+    return !!(window.AgentBox.Auth && window.AgentBox.Auth.getUser && window.AgentBox.Auth.getUser());
+  }
+
+  function publicDossierHandle() {
+    return isSignedIn() ? 'me' : 'reference';
   }
 
   function diffTagClass(diff) {
@@ -212,7 +225,6 @@ window.AgentBox.App = (function () {
           </div>
           <div class="hero-actions showcase-links">
             <button type="button" class="btn btn-sm btn-cyan" data-nav="capstone">Open Capstone</button>
-            <button type="button" class="btn btn-sm" data-nav="operator">View Public Dossier</button>
           </div>
         </div>
     `;
@@ -228,9 +240,10 @@ window.AgentBox.App = (function () {
             and AI systems engineers reviewing public Proof of Work.
           </p>
           <div class="hero-actions">
-            <button type="button" class="btn btn-primary" data-nav="operator">View Public Dossier</button>
+            <button type="button" class="btn btn-primary" data-open-dossier="${publicDossierHandle()}">View Public Dossier</button>
             <button type="button" class="btn btn-cyan" data-nav="rooms">Browse Labs</button>
           </div>
+          <a class="hero-start-link" href="#/start-here">New to SpaceEggz? Start the 4-step orientation →</a>
         </div>
 
         ${heroStats}
@@ -520,9 +533,9 @@ window.AgentBox.App = (function () {
     return `
       <section class="poW-gate" data-room-id="${escapeHtml(room.id)}">
         <h4>Verified Artifact Gate (Required for Public Profile)</h4>
-        <p class="poW-gate-copy">The sandbox mints a practice flag. To earn the recruiter-facing VERIFIED mark, link your real GitHub artifact:</p>
+        <p class="poW-gate-copy">The sandbox mints a practice flag. To earn the recruiter-facing VERIFIED mark, paste a passing GitHub Actions run URL or commit link:</p>
         <div class="poW-gate-row">
-          <input id="artifact-url" class="text-input" type="url" placeholder="https://github.com/you/repo or workflow / commit / gist URL" value="${saved ? escapeHtml(saved.url) : ''}" />
+          <input id="artifact-url" class="text-input" type="url" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;/actions/runs/... or /commit/..." value="${saved ? escapeHtml(saved.url) : ''}" />
           <button type="button" class="btn btn-cyan btn-sm" id="verify-artifact-btn">Verify Artifact</button>
         </div>
         <p id="artifact-status" class="poW-gate-status" aria-live="polite" data-state="${saved ? 'verified' : ''}">${escapeHtml(statusText)}</p>
@@ -675,9 +688,10 @@ window.AgentBox.App = (function () {
         <summary class="career-card-summary">${escapeHtml(card.heading || 'Career Translation // Proof of Work')}</summary>
         <div class="career-card-body">
           <div class="career-card-block">
-            <div class="career-card-label">Resume bullet</div>
+            <div class="career-card-label">Resume bullet template</div>
+            <p class="muted" style="margin:0 0 8px;">Fill in your own measured failure mode, mitigation, latency/cost delta, and CI link. Do not paste a pre-written claim.</p>
             <p class="career-card-bullet" data-career-bullet>${escapeHtml(card.resumeBullet || '')}</p>
-            <button type="button" class="btn btn-sm btn-cyan" data-copy-career-bullet>Copy Bullet</button>
+            <button type="button" class="btn btn-sm btn-cyan" data-copy-career-bullet>Copy Template</button>
           </div>
           <div class="career-card-block">
             <div class="career-card-label">Interview question</div>
@@ -728,7 +742,7 @@ window.AgentBox.App = (function () {
                     <th class="tracker-milestone">Milestone</th>
                     ${DATA.milestones.some((m) => m.due) ? '<th>Due</th>' : ''}
                     <th>Status</th>
-                    <th>Lab</th>
+                    <th class="tracker-lab-col">Lab</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -745,7 +759,7 @@ window.AgentBox.App = (function () {
                             <option value="Done" ${status === 'Done' ? 'selected' : ''}>Done</option>
                           </select>
                         </td>
-                        <td>
+                        <td class="tracker-lab-col">
                           <button type="button" class="btn btn-sm tracker-train-btn" data-open-room="${m.roomId}">Train →</button>
                         </td>
                       </tr>
@@ -951,6 +965,9 @@ window.AgentBox.App = (function () {
     if (!window.AgentBox.OperatorProfile) {
       return '<section class="panel"><p>Operator profile renderer is unavailable.</p></section>';
     }
+    if (operatorHandle === 'reference') {
+      return window.AgentBox.OperatorProfile.render(window.AgentBox.OperatorProfile.referenceDossier());
+    }
     if (operatorHandle === 'me') {
       return window.AgentBox.OperatorProfile.render(window.AgentBox.OperatorProfile.localDossier());
     }
@@ -1024,8 +1041,6 @@ window.AgentBox.App = (function () {
         </div>
         <button type="button" class="btn btn-cyan" data-nav="faq">Jump to FAQ</button>
       </section>
-
-      ${window.AgentBox.Capstone ? window.AgentBox.Capstone.renderCallout() : ''}
 
       <ol class="start-steps">
         <li class="panel start-step">
@@ -1170,6 +1185,14 @@ window.AgentBox.App = (function () {
         event.stopPropagation();
         Sound.play('click');
         navigate(el.dataset.nav);
+      });
+    });
+
+    root.querySelectorAll('[data-open-dossier]').forEach(el => {
+      el.addEventListener('click', (event) => {
+        event.stopPropagation();
+        Sound.play('click');
+        openOperator(el.dataset.openDossier || publicDossierHandle());
       });
     });
 
@@ -1366,8 +1389,8 @@ window.AgentBox.App = (function () {
         const input = root.querySelector('#artifact-url');
         const status = root.querySelector('#artifact-status');
         const url = input ? input.value.trim() : '';
-        const checked = window.AgentBox.validateArtifactUrl
-          ? window.AgentBox.validateArtifactUrl(url, 'auto')
+        const checked = window.AgentBox.validateVerifiedArtifactUrl
+          ? window.AgentBox.validateVerifiedArtifactUrl(url)
           : { ok: false, error: 'Artifact validator unavailable.' };
         if (!checked.ok) {
           if (status) {
@@ -1530,7 +1553,19 @@ window.AgentBox.App = (function () {
     closeMobileNav();
     writeHash();
     render();
-    if (view !== 'faq') window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (view !== 'faq') scrollViewToTop();
+  }
+
+  function openOperator(handle) {
+    operatorHandle = handle || 'me';
+    currentView = 'operator';
+    closeMobileNav();
+    writeHash();
+    render();
+    scrollViewToTop();
+    if (operatorHandle && operatorHandle !== 'me' && operatorHandle !== 'reference') {
+      loadRemoteOperator(operatorHandle);
+    }
   }
 
   function openRoom(roomId) {
@@ -1539,7 +1574,7 @@ window.AgentBox.App = (function () {
     closeMobileNav();
     writeHash();
     render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollViewToTop();
   }
 
   function applyHash() {
@@ -1557,10 +1592,10 @@ window.AgentBox.App = (function () {
     closeMobileNav();
     render();
     applyingHash = false;
-    if (parsed.view === 'operator' && operatorHandle && operatorHandle !== 'me') {
+    if (parsed.view === 'operator' && operatorHandle && operatorHandle !== 'me' && operatorHandle !== 'reference') {
       loadRemoteOperator(operatorHandle);
     }
-    if (parsed.view !== 'faq') window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (parsed.view !== 'faq') scrollViewToTop();
   }
 
   function getStudyContext() {
@@ -1622,5 +1657,5 @@ window.AgentBox.App = (function () {
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { navigate, openRoom, refreshHud, toast, render, getStudyContext, parseHash, hashForState, formatDueTag };
+  return { navigate, openRoom, openOperator, refreshHud, toast, render, getStudyContext, parseHash, hashForState, formatDueTag };
 })();

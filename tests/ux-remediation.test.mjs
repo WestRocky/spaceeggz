@@ -99,7 +99,8 @@ test('Study Bot drawer always exposes composer, Send, and a square close button'
   assert.match(css, /padding-bottom:\s*6rem;/);
 
   assert.match(bot, /composer\.hidden = false/);
-  assert.match(bot, /starters\.hidden = false/);
+  assert.match(bot, /starters\.hidden = !visible/);
+  assert.match(bot, /input\.disabled = !enabled/);
   assert.doesNotMatch(bot, /composer\.hidden = true/);
 });
 

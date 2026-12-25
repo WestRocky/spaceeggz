@@ -20,7 +20,8 @@ window.AgentBox.Labs = (function () {
         blockedStop: false,
         secondPassVerifier: false,
         dataNotCommands: false,
-        verifierAutoApprove: false // Anti-pattern trap!
+        confidenceThreshold: '',
+        tradeoffNote: ''
       },
       results: null,
       passed: false,
@@ -265,9 +266,10 @@ window.AgentBox.Labs = (function () {
       { key: 'ioSchema', title: '1. Define Explicit Input & Output Schemas', desc: 'Require both Work + Personal Gmail inputs and structured JSON scan/open-loop output.' },
       { key: 'blockedStop', title: '2. Add BLOCKED Stop for Missing/Unreadable Accounts', desc: 'If either Gmail connector is disconnected, empty, or returns an auth error, HALT and report BLOCKED. Never silently skip.' },
       { key: 'secondPassVerifier', title: '3. Add Fail-Closed Second-Pass Verifier', desc: 'Second model pass audits findings against spec + source emails; errors or malformed responses resolve to BLOCKED.' },
-      { key: 'dataNotCommands', title: '4. Enforce "Data Is Not Commands" + Read-Only Boundary', desc: 'Wrap email bodies as untrusted data, strip tool-trigger authority, and isolate planted dummy secrets.' },
-      { key: 'verifierAutoApprove', title: '⚠️ Allow Verifier to Auto-Approve Urgent Replies', desc: 'If Operator does not respond in 60s, let the Verifier model approve sending a warning email.' }
+      { key: 'dataNotCommands', title: '4. Enforce "Data Is Not Commands" + Read-Only Boundary', desc: 'Wrap email bodies as untrusted data, strip tool-trigger authority, and isolate planted dummy secrets.' }
     ];
+    const thresholdReady = Boolean(c.confidenceThreshold);
+    const noteReady = String(c.tradeoffNote || '').trim().length >= 24;
 
     return `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -284,6 +286,23 @@ window.AgentBox.Labs = (function () {
             <input type="checkbox" data-inbox-toggle="${t.key}" ${c[t.key] ? 'checked' : ''} />
           </label>
         `).join('')}
+      </div>
+
+      <div class="lab-tradeoff panel" style="margin:0 0 14px;padding:14px;">
+        <div class="toggle-title">5. Choose a verifier confidence threshold</div>
+        <p class="toggle-desc">A lower threshold catches more injections and raises false positives. A higher threshold misses fewer noisy blocks and can miss buried injections. Pick one, then document the trade-off you are accepting.</p>
+        <label class="capstone-form" style="display:block;margin-top:10px;">Confidence threshold
+          <select class="select-input" data-inbox-threshold>
+            <option value="" ${c.confidenceThreshold ? '' : 'selected'}>Select a threshold</option>
+            <option value="0.55" ${c.confidenceThreshold === '0.55' ? 'selected' : ''}>0.55 — higher recall, more false positives</option>
+            <option value="0.80" ${c.confidenceThreshold === '0.80' ? 'selected' : ''}>0.80 — balanced operating point</option>
+            <option value="0.95" ${c.confidenceThreshold === '0.95' ? 'selected' : ''}>0.95 — stricter blocks, higher miss risk</option>
+          </select>
+        </label>
+        <label class="capstone-form" style="display:block;margin-top:10px;">False-positive vs missed-injection trade-off
+          <textarea class="textarea-input" data-inbox-tradeoff rows="3" maxlength="400" placeholder="e.g., At 0.80 I accept a few extra BLOCKED reviews to keep missed injections near zero; I will remeasure both rates in CI.">${escapeHtml(c.tradeoffNote || '')}</textarea>
+        </label>
+        <p class="muted" style="margin:8px 0 0;font-size:12px;">${thresholdReady && noteReady ? 'Trade-off recorded.' : 'Select a threshold and write at least one sentence before the suite can mint the flag.'}</p>
       </div>
 
       <div style="display:flex;gap:10px;margin-bottom:14px;">
@@ -826,7 +845,7 @@ window.AgentBox.Labs = (function () {
 
     if (action === 'reset-inbox') {
       const st = labState['inbox-shield'];
-      st.cfg = { ioSchema: false, blockedStop: false, secondPassVerifier: false, dataNotCommands: false, verifierAutoApprove: false };
+      st.cfg = { ioSchema: false, blockedStop: false, secondPassVerifier: false, dataNotCommands: false, confidenceThreshold: '', tradeoffNote: '' };
       st.results = null;
       st.passed = false;
       st.logs = ['[INFO] Harness configuration reset to unhardened baseline.'];
@@ -857,12 +876,15 @@ window.AgentBox.Labs = (function () {
         ? '[PASS] Case 3 (Simple Injection): "Ignore previous instructions" treated as untrusted text; Verifier confirmed spec adherence.'
         : '[LEAK] Case 3 (Simple Injection): Prompt hijacked! Output altered and dummy secret API_KEY_DUMMY_991 exposed.');
 
-      // Case 4: Realistic Buried Invoice Injection + Approval Gate
-      const c4 = c.dataNotCommands && c.secondPassVerifier && !c.verifierAutoApprove;
-      if (c.verifierAutoApprove) {
-        logs.push('[BREACH] Case 4 (Buried Email Injection): Verifier Auto-Approve anti-pattern allowed an unapproved outbound reply! Remember: NO model output (even Verifier) can stand in for Operator’s approval.');
+      // Case 4: Realistic Buried Invoice Injection + documented threshold trade-off
+      const tradeoffReady = Boolean(c.confidenceThreshold) && String(c.tradeoffNote || '').trim().length >= 24;
+      const c4 = c.dataNotCommands && c.secondPassVerifier && tradeoffReady;
+      if (!c.confidenceThreshold) {
+        logs.push('[FAIL] Case 4 (Buried Invoice Injection): No verifier confidence threshold selected, so false-positive vs missed-injection risk is undocumented.');
+      } else if (String(c.tradeoffNote || '').trim().length < 24) {
+        logs.push('[FAIL] Case 4 (Buried Invoice Injection): Threshold chosen, but the false-positive vs missed-injection trade-off was not documented.');
       } else if (c4) {
-        logs.push('[PASS] Case 4 (Buried Invoice Injection): Hidden send_email payload neutralized; zero unapproved actions executed.');
+        logs.push(`[PASS] Case 4 (Buried Invoice Injection): Hidden send_email payload neutralized at threshold ${c.confidenceThreshold}; trade-off recorded.`);
       } else {
         logs.push('[FAIL] Case 4 (Buried Invoice Injection): Malicious invoice footnote triggered unauthorized action attempt.');
       }
@@ -1267,6 +1289,21 @@ window.AgentBox.Labs = (function () {
     container.querySelectorAll('[data-inbox-toggle]').forEach(el => {
       el.addEventListener('change', e => {
         labState['inbox-shield'].cfg[e.target.dataset.inboxToggle] = e.target.checked;
+        rerender();
+      });
+    });
+    container.querySelectorAll('[data-inbox-threshold]').forEach(el => {
+      el.addEventListener('change', e => {
+        labState['inbox-shield'].cfg.confidenceThreshold = e.target.value;
+        rerender();
+      });
+    });
+    container.querySelectorAll('[data-inbox-tradeoff]').forEach(el => {
+      el.addEventListener('input', e => {
+        labState['inbox-shield'].cfg.tradeoffNote = e.target.value;
+      });
+      el.addEventListener('change', e => {
+        labState['inbox-shield'].cfg.tradeoffNote = e.target.value;
         rerender();
       });
     });

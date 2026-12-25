@@ -61,6 +61,39 @@ window.AgentBox.StudyBot = (function () {
     log.scrollTop = log.scrollHeight;
   }
 
+  function onRoomRoute() {
+    const ctx = context();
+    return !!(ctx && ctx.roomId);
+  }
+
+  function setComposerEnabled(enabled) {
+    const composer = $('study-bot-form');
+    const input = $('study-bot-input');
+    const send = composer && composer.querySelector('button[type="submit"]');
+    if (composer) composer.classList.toggle('is-disabled', !enabled);
+    if (input) {
+      input.disabled = !enabled;
+      input.setAttribute('aria-disabled', enabled ? 'false' : 'true');
+    }
+    if (send) send.disabled = !enabled;
+    document.querySelectorAll('[data-study-starter]').forEach((btn) => {
+      btn.disabled = !enabled;
+    });
+  }
+
+  function renderStarters() {
+    const starters = $('study-bot-starters');
+    if (!starters) return;
+    const roomRoute = onRoomRoute();
+    starters.querySelectorAll('[data-study-starter]').forEach((btn) => {
+      const prompt = btn.dataset.studyStarter || '';
+      const roomSpecific = /this room|hint/i.test(prompt);
+      btn.hidden = roomSpecific && !roomRoute;
+    });
+    const visible = Array.from(starters.querySelectorAll('[data-study-starter]')).some((btn) => !btn.hidden);
+    starters.hidden = !visible;
+  }
+
   function renderGate() {
     const gate = $('study-bot-gate');
     const composer = $('study-bot-form');
@@ -68,9 +101,10 @@ window.AgentBox.StudyBot = (function () {
     if (!gate || !composer || !starters) return;
 
     composer.hidden = false;
-    starters.hidden = false;
+    renderStarters();
 
     if (!signedIn()) {
+      setComposerEnabled(false);
       gate.hidden = false;
       const pending = ($('study-bot-input') && $('study-bot-input').value.trim()) || '';
       gate.innerHTML = `
@@ -83,6 +117,8 @@ window.AgentBox.StudyBot = (function () {
       });
       return;
     }
+
+    setComposerEnabled(true);
 
     if (!configured) {
       gate.hidden = false;
@@ -114,7 +150,7 @@ window.AgentBox.StudyBot = (function () {
     setContextLabel();
     renderGate();
     refreshStatus();
-    $('study-bot-input')?.focus();
+    if (signedIn()) $('study-bot-input')?.focus();
   }
 
   async function openWithPrompt(prompt, label) {
@@ -236,6 +272,10 @@ window.AgentBox.StudyBot = (function () {
         $('study-bot-toggle')?.setAttribute('aria-expanded', 'false');
       }
     });
+    window.addEventListener('hashchange', () => {
+      setContextLabel();
+      renderGate();
+    });
 
     const attack = $('attackbox-drawer');
     if (attack) {
@@ -248,5 +288,5 @@ window.AgentBox.StudyBot = (function () {
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { open, close, refreshStatus, openWithPrompt };
+  return { open, close, refreshStatus, openWithPrompt, renderGate };
 })();
