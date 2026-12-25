@@ -43,7 +43,7 @@ window.AgentBox.App = (function () {
 
   function formatDueTag(due) {
     const raw = String(due || '').trim();
-    if (!raw) return 'DUE TBD';
+    if (!raw) return '';
     if (/^jun 30 target$/i.test(raw)) return 'DUE JUN 30, 2027';
     const months = {
       jan: 'JAN', feb: 'FEB', mar: 'MAR', apr: 'APR', may: 'MAY', jun: 'JUN',
@@ -149,11 +149,11 @@ window.AgentBox.App = (function () {
     return `
       <section class="hero-banner">
         <div class="hero-copy">
-          <div class="eyebrow">2027 PLAYBOOK // INTERACTIVE GAMIFIED TRAINING</div>
+          <div class="eyebrow">INTERACTIVE GAMIFIED TRAINING</div>
           <h1>Become One of the 1% of AI Operators</h1>
           <p>
             Master harness engineering, reusable Markdown skills, fail-closed n8n approval gates,
-            LangGraph multi-agent swarms, and local+cloud cyber hygiene through hands-on AgentBox labs.
+            LangGraph multi-agent swarms, and local+cloud cyber hygiene through hands-on Space Eggz labs.
           </p>
           <div class="hero-actions">
             <button type="button" class="btn btn-primary" data-open-room="${nextRoom.id}">
@@ -183,7 +183,7 @@ window.AgentBox.App = (function () {
           <div class="stat-card">
             <div class="stat-label">Badges Earned</div>
             <div class="stat-value amber">${badgesUnlocked} / ${DATA.badges.length}</div>
-            <div class="stat-sub">Jun 30, 2027 target date</div>
+            <div class="stat-sub">self-paced progress</div>
           </div>
         </div>
       </section>
@@ -207,7 +207,7 @@ window.AgentBox.App = (function () {
                 <div class="eyebrow">PRIORITY MISSION // START TODAY</div>
                 <h3>Drill 1: Harden the Weekday Inbox Scam &amp; Open-Loop Scan</h3>
               </div>
-              <span class="tag tag-amber">DUE DEC 27, 2026</span>
+              <span class="tag tag-amber">START TODAY</span>
             </div>
             <p class="muted" style="margin:0 0 14px;font-size:13.5px;">
               Grok Bot handles untrusted external emails and already suffered a <strong>silent-skip failure</strong> when personal Gmail disconnected.
@@ -218,7 +218,7 @@ window.AgentBox.App = (function () {
 
           <div class="panel">
             <div class="panel-header">
-              <h2>2027 Mastery Learning Path</h2>
+              <h2>Mastery Learning Path</h2>
               <span class="tag tag-green">${overall.completedRooms}/${overall.totalRooms} CLEARED</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:10px;">
@@ -253,7 +253,7 @@ window.AgentBox.App = (function () {
         <div style="display:flex;flex-direction:column;gap:20px;">
           <div class="panel">
             <div class="panel-header">
-              <h3>June 30, 2027 "1% Target"</h3>
+              <h3>1% Target</h3>
               <span class="tag tag-cyan">LIVE CHECKLIST</span>
             </div>
             <div class="control-grid" style="margin:0;">
@@ -297,7 +297,7 @@ window.AgentBox.App = (function () {
 
           <div class="panel">
             <div class="panel-header">
-              <h3>Playbook Intel Sources</h3>
+              <h3>Intel Sources</h3>
               <span class="tag tag-muted">PAGE 7</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:8px;">
@@ -332,7 +332,7 @@ window.AgentBox.App = (function () {
       <div class="page-header">
         <div>
           <div class="eyebrow">STRUCTURED CAMPAIGN // ${DATA.rooms.length} INTERACTIVE ROOMS</div>
-          <h1>2027 Playbook Learning Path</h1>
+          <h1>Mastery Learning Path</h1>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           ${filters.map(f => `
@@ -355,7 +355,7 @@ window.AgentBox.App = (function () {
                     ${p.complete ? '<span class="tag tag-green">✓ CLEARED</span>' : ''}
                   </div>
                 </div>
-                <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${r.code} · ${r.pillar} · ${formatDueTag(r.due)}</div>
+                <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${r.code} · ${r.pillar}${r.due ? ` · ${formatDueTag(r.due)}` : ''}</div>
                 <div class="room-title">${r.title}</div>
                 <p class="room-desc">${r.subtitle}</p>
               </div>
@@ -476,7 +476,7 @@ window.AgentBox.App = (function () {
               <span class="mono" style="font-size:11.5px;color:var(--neon-cyan);font-weight:800;">${room.code}</span>
               <span class="tag ${diffTagClass(room.difficulty)}">${room.difficulty}</span>
               <span class="tag tag-cyan">${room.drill}</span>
-              <span class="tag tag-muted">${formatDueTag(room.due)}</span>
+              ${room.due ? `<span class="tag tag-muted">${formatDueTag(room.due)}</span>` : ''}
             </div>
             <h2 style="margin-top:3px;">${room.title}</h2>
           </div>
@@ -599,8 +599,8 @@ window.AgentBox.App = (function () {
     return `
       <div class="page-header">
         <div>
-          <div class="eyebrow">REAL-WORLD EXECUTION // DEC 21, 2026 → JUN 30, 2027</div>
-          <h1>2027 Playbook Ops Tracker</h1>
+          <div class="eyebrow">REAL-WORLD EXECUTION // SELF-PACED</div>
+          <h1>Ops Tracker</h1>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-primary btn-sm" id="copy-cos-btn">📋 Copy Chief of Staff Update</button>
@@ -612,14 +612,14 @@ window.AgentBox.App = (function () {
           <div class="panel">
             <div class="panel-header">
               <h2>Milestone Progress Tracker</h2>
-              <span class="tag tag-cyan tracker-sync-pill">SYNCED TO PLAYBOOK DATES</span>
+              <span class="tag tag-cyan tracker-sync-pill">SELF-PACED MILESTONES</span>
             </div>
             <div class="table-scroll tracker-table-scroll" style="max-height:none;">
               <table class="data-table tracker-table">
                 <thead>
                   <tr>
                     <th class="tracker-milestone">Milestone</th>
-                    <th>Due</th>
+                    ${DATA.milestones.some((m) => m.due) ? '<th>Due</th>' : ''}
                     <th>Status</th>
                     <th>Lab</th>
                   </tr>
@@ -630,7 +630,7 @@ window.AgentBox.App = (function () {
                     return `
                       <tr>
                         <td class="tracker-milestone" style="font-weight:600;">${m.title}</td>
-                        <td class="mono" style="white-space:nowrap;color:var(--text-secondary);">${m.due}</td>
+                        ${m.due ? `<td class="mono" style="white-space:nowrap;color:var(--text-secondary);">${m.due}</td>` : ''}
                         <td>
                           <select class="select-input" style="padding:5px 8px;min-width:125px;" data-milestone-id="${m.id}">
                             <option value="Not started" ${status === 'Not started' ? 'selected' : ''}>Not started</option>
@@ -804,16 +804,16 @@ window.AgentBox.App = (function () {
         a: 'No. Start with Room 00. Each room explains the idea in plain language, then gives you a task, an optional hint, and an interactive lab. You can learn as you go.'
       },
       {
-        q: 'Is SpaceEggz AgentBox free?',
-        a: 'Yes. The AgentBox labs on spaceeggz.com are free to use. GitHub and the optional AI assistants have their own free plans if you choose to use them.'
+        q: 'Is Space Eggz free?',
+        a: 'Yes. The Space Eggz labs on spaceeggz.com are free to use. GitHub and the optional AI assistants have their own free plans if you choose to use them.'
       },
       {
         q: 'What is Proof of Work and why connect GitHub?',
-        a: 'Proof of Work is a public record of the rooms you finished. Connecting GitHub lets AgentBox write that record to one portfolio repository you choose, so you can share what you completed.'
+        a: 'Proof of Work is a public record of the rooms you finished. Connecting GitHub lets Space Eggz write that record to one portfolio repository you choose, so you can share what you completed.'
       },
       {
         q: 'Is connecting the SpaceEggz GitHub App safe?',
-        a: 'Yes, when you install it on only one repository. Create a dedicated portfolio repo such as agentbox-labs, then install the SpaceEggz GitHub App on that single repo. AgentBox does not get access to your other repositories.'
+        a: 'Yes, when you install it on only one repository. Create a dedicated portfolio repo such as agentbox-labs, then install the SpaceEggz GitHub App on that single repo. Space Eggz does not get access to your other repositories.'
       },
       {
         q: 'Will syncing spoil flag answers in my public repo?',
@@ -912,7 +912,7 @@ window.AgentBox.App = (function () {
               <li>ChatGPT, Claude, or Gemini in the browser</li>
               <li><a href="https://ollama.com" target="_blank" rel="noopener noreferrer">Ollama</a> if you want a private local setup</li>
             </ul>
-            <p class="muted">The labs themselves run in AgentBox. An assistant is optional help, not a requirement.</p>
+            <p class="muted">The labs themselves run in Space Eggz. An assistant is optional help, not a requirement.</p>
           </div>
         </li>
       </ol>
@@ -1207,10 +1207,10 @@ window.AgentBox.App = (function () {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'agentbox-2027-save.json';
+        a.download = 'space-eggz-save.json';
         a.click();
         URL.revokeObjectURL(url);
-        toast('Save Exported', 'Downloaded agentbox-2027-save.json');
+        toast('Save Exported', 'Downloaded space-eggz-save.json');
       });
 
       root.querySelector('#import-save-input')?.addEventListener('change', e => {

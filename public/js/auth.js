@@ -63,7 +63,7 @@ window.AgentBox.Auth = (function () {
     const submit = $('auth-submit');
     const nameRow = $('auth-name-row');
     const switchBtn = $('auth-switch-mode');
-    if (title) title.textContent = mode === 'register' ? 'Create Operator Account' : 'Sign In to AgentBox';
+    if (title) title.textContent = mode === 'register' ? 'Create Operator Account' : 'Sign In to Space Eggz';
     if (submit) submit.textContent = mode === 'register' ? 'Create Account' : 'Sign In';
     if (nameRow) nameRow.hidden = mode !== 'register';
     if (switchBtn) {
@@ -193,7 +193,7 @@ window.AgentBox.Auth = (function () {
     const github = params.get('github');
     if (!github) return;
     const messages = {
-      'signed-in': ['Signed in with GitHub', 'Your AgentBox session is ready.'],
+      'signed-in': ['Signed in with GitHub', 'Your Space Eggz session is ready.'],
       linked: ['GitHub linked', 'You can now install the SpaceEggz GitHub App and sync proof of work.'],
       installed: ['GitHub App installed', 'Select a repository if needed, then sync proof of work.'],
       unconfigured: ['GitHub not configured', 'This deployment is missing GitHub App secrets. Email sign-in still works.'],
