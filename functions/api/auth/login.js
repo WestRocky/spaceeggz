@@ -1,5 +1,6 @@
 import { verifyPassword } from '../../_lib/crypto.js';
 import { assertSameOrigin, error, json, readJson } from '../../_lib/http.js';
+import { checkRateLimit } from '../../_lib/rateLimit.js';
 import { createSession, publicUser, sessionCookieHeader } from '../../_lib/session.js';
 import { validateEmail, validatePassword } from '../../_lib/validate.js';
 
@@ -8,6 +9,7 @@ export async function onRequestPost(context) {
   try {
     assertSameOrigin(request);
     if (!env.DB) return error('Database is not configured.', 500);
+    await checkRateLimit(env.DB, request, 'login', 10);
 
     const body = await readJson(request);
     const email = validateEmail(body.email);

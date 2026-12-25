@@ -8,6 +8,7 @@ export function createMemoryD1() {
   db.exec(readFileSync(new URL('../../migrations/0002_github_pow.sql', import.meta.url), 'utf8'));
   db.exec(readFileSync(new URL('../../migrations/0003_tutor_usage.sql', import.meta.url), 'utf8'));
   db.exec(readFileSync(new URL('../../migrations/0004_capstone.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('../../migrations/0005_rate_limit.sql', import.meta.url), 'utf8'));
 
   function wrap(sql, params = []) {
     return {

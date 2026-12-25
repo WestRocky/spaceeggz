@@ -2,12 +2,12 @@
 // Flag answers are intentionally omitted so portfolio files cannot spoil labs.
 
 export const RANKS = [
-  { name: '99% Tourist', minXp: 0 },
-  { name: 'Prompt Apprentice', minXp: 250 },
-  { name: 'Harness Engineer', minXp: 650 },
-  { name: 'Skill Forger', minXp: 1150 },
-  { name: 'Swarm Architect', minXp: 1700 },
-  { name: '1% AI-Native', minXp: 2300 }
+  { name: 'Civilian', minXp: 0 },
+  { name: 'Cadet', minXp: 250 },
+  { name: 'Astronaut', minXp: 650 },
+  { name: 'Mission Specialist', minXp: 1150 },
+  { name: 'Payload Commander', minXp: 1700 },
+  { name: 'Mission Commander', minXp: 2300 }
 ];
 
 export const BADGES = [
@@ -20,7 +20,7 @@ export const BADGES = [
   { id: 'eval-scientist', name: 'Eval Scientist', desc: 'Audited the Home Lab and completed the 5x5 multi-model scorecard (Drill 4).' },
   { id: 'production-ops', name: 'Production Ops Lead', desc: 'Shipped Drill 6: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.' },
   { id: 'terminal-hacker', name: 'AttackBox Operator', desc: 'Discovered the hidden flag inside the AttackBox CLI terminal.' },
-  { id: 'playbook-master', name: '2027 1% Certified', desc: 'Achieved 100% completion across all 7 Playbook Rooms.' }
+  { id: 'playbook-master', name: '1% Certified', desc: 'Achieved 100% completion across all 7 Rooms.' }
 ];
 
 export const ROOMS = [

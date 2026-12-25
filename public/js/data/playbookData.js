@@ -8,12 +8,12 @@ window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.DATA = {
   ranks: [
-    { name: '99% Tourist', minXp: 0, badge: '🌱', desc: 'Casual chatbot user — still on the linear adoption curve.' },
-    { name: 'Prompt Apprentice', minXp: 250, badge: '🔧', desc: 'Learning specs, boundaries, and why models need guardrails.' },
-    { name: 'Harness Engineer', minXp: 650, badge: '🛡️', desc: 'Builds fail-closed harnesses, BLOCKED stops, and injection defenses.' },
-    { name: 'Skill Forger', minXp: 1150, badge: '📜', desc: 'Extracts portable Markdown skills and enforces Git & secret hygiene.' },
-    { name: 'Swarm Architect', minXp: 1700, badge: '🕸️', desc: 'Orchestrates multi-agent LangGraph swarms with checkpointers & caps.' },
-    { name: '1% AI-Native', minXp: 2300, badge: '⚡', desc: 'Operates 3+ harnessed weekly routines with evals, telemetry, and cyber hygiene.' }
+    { name: 'Civilian', title: '', subtitle: 'Civilian', minXp: 0, badge: '🌱', desc: 'Casual chatbot user — still on the linear adoption curve.' },
+    { name: 'Cadet', title: 'Cadet', subtitle: 'Prompt Apprentice', minXp: 250, badge: '🔧', desc: 'Learning specs, boundaries, and why models need guardrails.' },
+    { name: 'Astronaut', title: 'Astronaut', subtitle: 'Harness Engineer', minXp: 650, badge: '🛡️', desc: 'Builds fail-closed harnesses, BLOCKED stops, and injection defenses.' },
+    { name: 'Mission Specialist', title: 'Mission Specialist', subtitle: 'Skill Forger', minXp: 1150, badge: '📜', desc: 'Extracts portable Markdown skills and enforces Git & secret hygiene.' },
+    { name: 'Payload Commander', title: 'Payload Commander', subtitle: 'Swarm Architect', minXp: 1700, badge: '🕸️', desc: 'Orchestrates multi-agent LangGraph swarms with checkpointers & caps.' },
+    { name: 'Mission Commander', title: 'Mission Commander', subtitle: '1% AI-Native', minXp: 2300, badge: '⚡', desc: 'Operates 3+ harnessed weekly routines with evals, telemetry, and cyber hygiene.' }
   ],
 
   badges: [
@@ -26,18 +26,18 @@ window.AgentBox.DATA = {
     { id: 'eval-scientist', icon: '📊', name: 'Eval Scientist', desc: 'Audited the Home Lab and completed the 5x5 multi-model scorecard (Drill 4).', xp: 225 },
     { id: 'production-ops', icon: '📡', name: 'Production Ops Lead', desc: 'Shipped Drill 6: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.', xp: 250 },
     { id: 'terminal-hacker', icon: '💻', name: 'AttackBox Operator', desc: 'Discovered the hidden flag inside the AttackBox CLI terminal.', xp: 100 },
-    { id: 'playbook-master', icon: '👑', name: '2027 1% Certified', desc: 'Achieved 100% completion across all 7 Playbook Rooms.', xp: 300 }
+    { id: 'playbook-master', icon: '👑', name: '1% Certified', desc: 'Achieved 100% completion across all 7 Rooms.', xp: 300 }
   ],
 
   milestones: [
-    { id: 'm-drill1', title: 'Drill 1: harden weekday inbox scan in Grok Bot', due: 'Dec 27, 2026', roomId: 'room-01', defaultStatus: 'Not started' },
-    { id: 'm-drill15', title: 'Drill 1.5: extract skill file and commit tests', due: 'Dec 30, 2026', roomId: 'room-02', defaultStatus: 'Not started' },
-    { id: 'm-drill2', title: 'Drill 2: n8n fail-closed approval gate and code checks', due: 'Jan 10, 2027', roomId: 'room-03', defaultStatus: 'Not started' },
-    { id: 'm-buffer', title: 'Buffer: run live, log failures, expand test set', due: 'Jan 18, 2027', roomId: 'room-03', defaultStatus: 'Not started' },
-    { id: 'm-drill3', title: 'Drill 3: LangGraph three-agent swarm', due: 'Feb 3, 2027', roomId: 'room-04', defaultStatus: 'Not started' },
-    { id: 'm-drill4', title: 'Drill 4: eval scorecard across 2 to 3 models', due: 'Mar 20, 2027', roomId: 'room-05', defaultStatus: 'Not started' },
-    { id: 'm-drill6', title: 'Drill 6: production observability, cost attribution, and CI/CD eval gate', due: 'Jan 10, 2027', roomId: 'room-06', defaultStatus: 'Not started' },
-    { id: 'm-target', title: '1% target review (3 weekly routines + evals + 1 rebuild)', due: 'Jun 30, 2027', roomId: 'room-00', defaultStatus: 'Not started' }
+    { id: 'm-drill1', title: 'Drill 1: harden weekday inbox scan in Grok Bot', roomId: 'room-01', defaultStatus: 'Not started' },
+    { id: 'm-drill15', title: 'Drill 1.5: extract skill file and commit tests', roomId: 'room-02', defaultStatus: 'Not started' },
+    { id: 'm-drill2', title: 'Drill 2: n8n fail-closed approval gate and code checks', roomId: 'room-03', defaultStatus: 'Not started' },
+    { id: 'm-buffer', title: 'Buffer: run live, log failures, expand test set', roomId: 'room-03', defaultStatus: 'Not started' },
+    { id: 'm-drill3', title: 'Drill 3: LangGraph three-agent swarm', roomId: 'room-04', defaultStatus: 'Not started' },
+    { id: 'm-drill4', title: 'Drill 4: eval scorecard across 2 to 3 models', roomId: 'room-05', defaultStatus: 'Not started' },
+    { id: 'm-drill6', title: 'Drill 6: production observability, cost attribution, and CI/CD eval gate', roomId: 'room-06', defaultStatus: 'Not started' },
+    { id: 'm-target', title: '1% target review (3 weekly routines + evals + 1 rebuild)', roomId: 'room-00', defaultStatus: 'Not started' }
   ],
 
   references: [
@@ -57,7 +57,6 @@ window.AgentBox.DATA = {
       subtitle: 'Why 2027 matters, Elad Gil’s gaps, June 30 target & the 7-Day Dead Rule',
       pillar: 'Foundation',
       drill: 'Orientation',
-      due: 'Jun 30, 2027',
       difficulty: 'Easy',
       estimatedMin: 10,
       icon: '🎯',
@@ -83,6 +82,13 @@ window.AgentBox.DATA = {
           title: 'Task 1: Why 2027 Splits Users into 99% vs. 1%',
           xp: 60,
           intel: `
+            <div class="callout callout-info">
+              <strong>Words you’ll see</strong><br/>
+              <b>Agent:</b> an AI that can take actions using tools.<br/>
+              <b>Harness:</b> the rules and checks around an agent.<br/>
+              <b>Eval:</b> a repeatable test of the AI’s output.<br/>
+              <b>Fail-closed:</b> if a check breaks, the action is blocked.
+            </div>
             <p>Elad Gil’s essay, <strong>"AI 10X acceleration in 2027"</strong> (Dec 17, 2026), argues that AI capability grows <strong>exponentially</strong> while understanding and adoption grow roughly <strong>linearly</strong>, leaving both an <em>understanding gap</em> and a <em>deployment gap</em>.</p>
             <div class="callout callout-info">
               <strong>Required Reading</strong><br/>
@@ -180,7 +186,6 @@ window.AgentBox.DATA = {
       subtitle: 'Pillar 1 + Drill 1 — Fix the Grok Bot silent-skip bug & defeat buried email injections',
       pillar: 'Pillar 1: Harness Engineering',
       drill: 'Drill 1 (Start Today)',
-      due: 'Dec 27, 2026',
       difficulty: 'Medium',
       estimatedMin: 18,
       icon: '🛡️',
@@ -290,7 +295,6 @@ window.AgentBox.DATA = {
       subtitle: 'Pillar 2 + Drill 1.5 — Turn a proven workflow into a portable, secret-free Markdown skill in Git',
       pillar: 'Pillar 2: Agent & Skill Design',
       drill: 'Drill 1.5',
-      due: 'Dec 30, 2026',
       difficulty: 'Medium',
       estimatedMin: 15,
       icon: '📜',
@@ -392,7 +396,6 @@ window.AgentBox.DATA = {
       subtitle: 'Weeks 2–3 + Drill 2 — Defeat n8n’s fail-open Preview trap with external workflow gates & code checks',
       pillar: 'Tool Ladder: Self-Hosted n8n',
       drill: 'Drill 2 + Buffer',
-      due: 'Jan 10 / Jan 18, 2027',
       difficulty: 'Hard',
       estimatedMin: 20,
       icon: '🔒',
@@ -495,7 +498,6 @@ window.AgentBox.DATA = {
       subtitle: 'Pillar 3 + Drill 3 — Researcher, Builder & Verifier with checkpointers, contracts, and budget caps',
       pillar: 'Pillar 3: Multi-Agent Swarms',
       drill: 'Drill 3 (Days 30–90)',
-      due: 'Feb 3, 2027',
       difficulty: 'Hard',
       estimatedMin: 22,
       icon: '🕸️',
@@ -601,7 +603,6 @@ window.AgentBox.DATA = {
       subtitle: 'Pillar 4 + Drill 4 — Harden the local lab topology & run the 5×5 multi-model eval harness',
       pillar: 'Pillar 4: Compute & Cyber Hygiene',
       drill: 'Drill 4 + Quarterly Cycle',
-      due: 'Mar 20 / Jun 30, 2027',
       difficulty: 'Insane',
       estimatedMin: 25,
       icon: '📊',
@@ -704,8 +705,6 @@ window.AgentBox.DATA = {
       subtitle: 'Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.',
       pillar: 'Production Ops',
       drill: 'DRILL 6 // PRODUCTION OPS',
-      due: 'JAN 10, 2027',
-      dueDate: 'JAN 10, 2027',
       difficulty: 'Hard',
       estimatedMin: 22,
       icon: '📡',

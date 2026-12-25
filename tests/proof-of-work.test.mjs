@@ -26,7 +26,7 @@ test('proof-of-work summary includes rank, badges, and room completion without f
     githubLogin: 'octocat',
     generatedAt: '2026-12-23T04:00:00.000Z'
   });
-  assert.equal(summary.rank, 'Harness Engineer');
+  assert.equal(summary.rank, 'Astronaut');
   assert.equal(summary.completedRooms, 2);
   assert.equal(summary.rooms[0].complete, true);
   assert.equal(summary.rooms[0].flag, 'verified');
@@ -53,9 +53,11 @@ test('generated portfolio files omit raw flag answers and include verification f
   }
 
   assert.match(files['README.md'], /Lab Operator/);
-  assert.match(files['README.md'], /Harness Engineer/);
+  assert.match(files['README.md'], /Astronaut/);
   assert.match(files['README.md'], /spaceeggz\.com/);
-  assert.match(files['rooms/room-01.md'], /verified/);
+  assert.match(files['rooms/room-01.md'], /self-reported/);
+  assert.match(files['rooms/room-01.md'], /About this record/);
+  assert.match(files['README.md'], /Completion is self-reported by the learner’s browser and is not independently verified/);
   assert.match(files['rooms/room-01.md'], /Skills demonstrated/);
 
   const parsed = JSON.parse(files['progress.json']);

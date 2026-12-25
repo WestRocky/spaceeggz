@@ -89,7 +89,8 @@ test('lab engine still mints the same flags and uses scrubbed n8n identifiers', 
 
 test('AgentBox is the root site and keeps SpaceEggz favicons', () => {
   const html = readFileSync('public/index.html', 'utf8');
-  assert.match(html, /AGENTBOX/);
+  assert.match(html, /Space Eggz/);
+  assert.match(html, /<title>Space Eggz<\/title>/);
   assert.match(html, /href="\/favicon\.ico"/);
   assert.match(html, /href="\/favicon\.svg"/);
   assert.match(html, /href="\/favicon\.png"/);
@@ -104,8 +105,8 @@ test('AgentBox is the root site and keeps SpaceEggz favicons', () => {
   assert.match(html, /Study Bot/);
   assert.match(html, /Sign in with GitHub/);
   assert.match(html, /GitHub Proof of Work/);
-  assert.match(html, /data-view="start"/);
-  assert.match(html, /> Start Here/);
+  assert.doesNotMatch(html, /data-view="start"/);
+  assert.doesNotMatch(html, /nav-btn-start/);
   assert.match(html, /data-view="capstone"/);
   assert.match(html, /> Capstone/);
   assert.doesNotMatch(html, /cdn\.tailwindcss\.com/);
@@ -121,7 +122,7 @@ test('Start Here guide and FAQ cover beginner onboarding', () => {
   assert.match(app, /agentbox-labs/);
   assert.match(app, /grok\.com/);
   assert.match(app, /Do I need coding or cybersecurity experience to start\?/);
-  assert.match(app, /Is SpaceEggz AgentBox free\?/);
+  assert.match(app, /Is Space Eggz free\?/);
   assert.match(app, /What is Proof of Work and why connect GitHub\?/);
   assert.match(app, /Is connecting the SpaceEggz GitHub App safe\?/);
   assert.match(app, /Will syncing spoil flag answers in my public repo\?/);

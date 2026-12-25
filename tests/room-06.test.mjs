@@ -23,7 +23,8 @@ test('ROOM-06 data matches Production Ops schema, quizzes, flag, YAML asset, and
   assert.equal(room.slug, 'production-evals-observability');
   assert.equal(room.difficulty, 'Hard');
   assert.equal(room.drill, 'DRILL 6 // PRODUCTION OPS');
-  assert.equal(room.dueDate, 'JAN 10, 2027');
+  assert.equal(room.due, undefined);
+  assert.equal(room.dueDate, undefined);
   assert.equal(room.title, 'Production Ops: Observability & CI/CD Evals');
   assert.equal(room.subtitle, 'Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.');
   assert.equal(room.totalXp, 360);
@@ -131,7 +132,11 @@ test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, an
   assert.deepEqual(Array.from(AgentBox.DATA.rooms.map((room) => room.id)), [
     'room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-06'
   ]);
-  assert.equal(AgentBox.DATA.milestones.some((item) => item.roomId === 'room-06' && item.due === 'Jan 10, 2027'), true);
+  assert.equal(AgentBox.DATA.milestones.some((item) => item.roomId === 'room-06'), true);
+  assert.equal(AgentBox.DATA.milestones.every((item) => item.due == null), true);
+  const drill4 = AgentBox.DATA.milestones.findIndex((item) => item.id === 'm-drill4');
+  const drill6 = AgentBox.DATA.milestones.findIndex((item) => item.id === 'm-drill6');
+  assert.ok(drill4 > -1 && drill6 === drill4 + 1);
 
   assert.match(app, /Browse All \$\{DATA\.rooms\.length\} Rooms/);
   assert.match(app, /\$\{overall\.completedRooms\} \/ \$\{overall\.totalRooms\}/);

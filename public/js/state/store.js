@@ -294,18 +294,20 @@ window.AgentBox.Store = (function () {
     const rank = getRankInfo();
     const overall = getOverallProgress();
     const lines = [
-      `# 2027 Playbook Status Update (Operator)`,
+      `# Space Eggz Status Update (Operator)`,
       `- **Date:** ${new Date().toISOString().slice(0, 10)}`,
-      `- **AgentBox Rank:** ${rank.current.name} (${state.xp} XP · ${overall.completedRooms}/${overall.totalRooms} Rooms Complete)`,
+      `- **Space Eggz Rank:** ${rank.current.name} (${state.xp} XP · ${overall.completedRooms}/${overall.totalRooms} Rooms Complete)`,
       ``,
       `## Progress Tracker`,
       ...window.AgentBox.DATA.milestones.map(m => {
         const st = state.milestones[m.id] || 'Not started';
         const box = st === 'Done' ? '[x]' : '[ ]';
-        return `- ${box} **${m.title}** (Due ${m.due}) — _${st}_`;
+        return m.due
+          ? `- ${box} **${m.title}** (Due ${m.due}) — _${st}_`
+          : `- ${box} **${m.title}** — _${st}_`;
       }),
       ``,
-      `## June 30, 2027 "1% Target" Readiness`,
+      `## 1% Target Readiness`,
       `- [${state.targetChecks.routines3 ? 'x' : ' '}] Three routines used weekly, each with a real harness`,
       `- [${state.targetChecks.evalsAndCost ? 'x' : ' '}] Each routine has an eval set, pass mark, and known cost per successful run`,
       `- [${state.targetChecks.rebuiltOne ? 'x' : ' '}] At least one routine rebuilt/improved due to eval or telemetry`

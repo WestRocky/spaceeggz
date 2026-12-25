@@ -67,7 +67,7 @@ export function summarizeProgress(state, extras = {}) {
 }
 
 function stripFlags(text) {
-  return String(text || '').replace(FLAG_RE, '[flag verified]');
+  return String(text || '').replace(FLAG_RE, '[flag withheld]');
 }
 
 export function renderRoomMarkdown(roomSummary) {
@@ -77,15 +77,15 @@ export function renderRoomMarkdown(roomSummary) {
     `- **Status:** ${roomSummary.complete ? 'Complete' : 'Incomplete'}`,
     `- **Pillar:** ${roomSummary.pillar}`,
     `- **Drill:** ${roomSummary.drill}`,
-    `- **Tasks verified:** ${roomSummary.solved}/${roomSummary.total}`,
+    `- **Tasks completed (self-reported):** ${roomSummary.solved}/${roomSummary.total}`,
     `- **Completed at:** ${roomSummary.completedAt || 'n/a'}`,
-    `- **Lab flag:** ${roomSummary.complete ? 'verified' : 'not yet verified'}`,
+    `- **Lab flag:** ${roomSummary.complete ? 'completed (self-reported)' : 'not yet completed'}`,
     '',
     '## Skills demonstrated',
     '',
     ...roomSummary.skills.map((skill) => `- ${skill}`),
     '',
-    '## Verification',
+    '## About this record',
     '',
     'This record was generated from AgentBox cloud progress on [spaceeggz.com](https://spaceeggz.com/).',
     'Raw lab flag answers are omitted so the portfolio does not spoil the rooms.',
@@ -157,10 +157,10 @@ export function renderReadme(summary, capstone = null) {
     '',
     ...roomRows,
     '',
-    '## Verification',
+    '## About this record',
     '',
     'This portfolio is synced from [spaceeggz.com](https://spaceeggz.com/) AgentBox cloud progress.',
-    'Each completed room file records skills demonstrated and marks lab flags as verified without publishing the answers.',
+    'Completion is self-reported by the learner’s browser and is not independently verified.',
     ''
   ];
   return stripFlags(lines.join('\n'));

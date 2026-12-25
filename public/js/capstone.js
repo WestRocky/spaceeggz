@@ -218,7 +218,7 @@ window.AgentBox.Capstone = (function () {
     const c = state.charter;
     const m = state.milestones;
     const lines = [
-      'Please review my AgentBox Capstone draft like a friendly senior engineer.',
+      'Please review my Space Eggz Capstone draft like a friendly senior engineer.',
       'Use beginner language. Be encouraging. Point out missing edge cases, security or human-approval gaps, and eval ideas.',
       'Do not write the whole project for me, and do not invent secrets or flags.',
       '',

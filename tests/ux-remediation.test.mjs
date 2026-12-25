@@ -158,7 +158,8 @@ test('layout, auth CTA, dates, GitHub PoW, and tracker remediations are present'
   assert.match(app, /Signed in as \$\{escapeHtml\(user\.displayName\)\} ✓/);
   assert.match(app, /labs completed/);
   assert.doesNotMatch(app, /6 interactive hands-on labs/);
-  assert.match(app, /DUE DEC 27, 2026/);
+  assert.doesNotMatch(app, /DUE DEC 27, 2026/);
+  assert.equal(App.formatDueTag(''), '');
   assert.equal(App.formatDueTag('Dec 27, 2026'), 'DUE DEC 27, 2026');
   assert.equal(App.formatDueTag('Jun 30, 2027'), 'DUE JUN 30, 2027');
 
