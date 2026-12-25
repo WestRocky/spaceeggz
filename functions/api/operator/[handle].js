@@ -28,7 +28,8 @@ export async function onRequestGet(context) {
     if (!row) return error('Operator profile not found.', 404);
     const profile = await loadPublicOperatorProfile(env.DB, row);
     return json({ operator: profile });
-  } catch {
+  } catch (err) {
+    console.error('operator profile lookup failed', err);
     return error('Unable to load operator profile.', 500);
   }
 }
