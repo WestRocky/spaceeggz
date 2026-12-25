@@ -407,12 +407,14 @@ html, body {
 /* ==========================================================================
    Main Content & Shared Containers
    ========================================================================== */
-.main-content {
+.main-content,
+main {
   flex: 1;
   width: 100%;
   max-width: 1420px;
   margin: 0 auto;
-  padding: 24px 24px 64px;
+  padding: 24px 24px 6rem;
+  padding-bottom: 6rem;
 }
 
 .page-header {
@@ -1692,8 +1694,10 @@ h3 { font-size: 16px; font-weight: 700; }
     min-width: 0;
     flex: 1 1 150px;
   }
-  .main-content {
-    padding: 16px 14px 108px;
+  .main-content,
+  main {
+    padding: 16px 14px 6rem;
+    padding-bottom: 6rem;
   }
   .hero-banner,
   .panel,
@@ -2155,9 +2159,9 @@ h3 { font-size: 16px; font-weight: 700; }
 /* Study Bot */
 .study-bot-fab {
   position: fixed;
-  right: 18px;
-  bottom: 18px;
-  z-index: 70;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 40;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -2562,6 +2566,35 @@ body.study-bot-open .toast-container {
   white-space: nowrap;
 }
 
+.watchdog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.watchdog-empty {
+  padding: 18px 16px;
+  border-radius: 8px;
+  border: 1px dashed rgba(20, 241, 201, 0.32);
+  background: rgba(8, 20, 24, 0.72);
+  color: var(--text-secondary);
+}
+
+.watchdog-empty-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--amber);
+  margin-bottom: 8px;
+}
+
+.watchdog-empty p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
 .intel-source-link {
   text-decoration: none;
 }
@@ -2640,8 +2673,8 @@ body.study-bot-open .toast-container {
     height: 48px;
     padding: 0;
     justify-content: center;
-    right: max(0.875rem, env(safe-area-inset-right));
-    bottom: max(0.875rem, env(safe-area-inset-bottom));
+    right: 0.75rem;
+    bottom: 0.75rem;
   }
 
   .study-bot-label {
@@ -2649,9 +2682,10 @@ body.study-bot-open .toast-container {
   }
 
   .main-content,
+  main,
   .room-workspace,
   .tasks-column {
-    padding-bottom: 5rem;
+    padding-bottom: 6rem;
   }
 }
 

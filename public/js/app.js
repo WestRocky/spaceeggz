@@ -593,8 +593,14 @@ window.AgentBox.App = (function () {
   function renderOpsTracker() {
     const Store = window.AgentBox.Store;
     const DATA = window.AgentBox.DATA;
+    const OpsTracker = window.AgentBox.OpsTracker || {};
     const st = Store.getState();
     const today = new Date();
+    const experiments = Array.isArray(st.experiments) ? st.experiments : [];
+    const watchdogPlaceholder = OpsTracker.WATCHDOG_INPUT_PLACEHOLDER || 'e.g., Automated PR Eval Gate (Day 1 baseline)';
+    const formatDaysAgo = typeof OpsTracker.formatDaysAgo === 'function'
+      ? OpsTracker.formatDaysAgo
+      : () => 'unknown';
 
     return `
       <div class="page-header">
@@ -655,30 +661,40 @@ window.AgentBox.App = (function () {
               <span class="tag tag-amber">NO PROGRESS 7D → DEAD OR RESTART</span>
             </div>
             <form id="add-exp-form" style="display:flex;gap:8px;margin-bottom:14px;">
-              <input type="text" id="new-exp-input" class="text-input" placeholder="Track active experiment (e.g., n8n Gmail Approval Gate)..." />
+              <input type="text" id="new-exp-input" class="text-input" placeholder="${escapeHtml(watchdogPlaceholder)}" />
               <button type="submit" class="btn btn-cyan btn-sm">Add</button>
             </form>
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              ${st.experiments.map(exp => {
-                const days = Math.max(0, Math.floor((today - new Date(exp.lastProgress)) / 86400000));
+            <div class="watchdog-list">
+              ${experiments.length ? experiments.map(exp => {
+                const parsed = new Date(exp.lastProgress).getTime();
+                const days = Number.isFinite(parsed)
+                  ? Math.max(0, Math.floor((today - parsed) / 86400000))
+                  : 0;
                 const stale = days >= 7 && exp.status !== 'Dead';
+                const ageLabel = formatDaysAgo(exp.lastProgress);
+                const progressDate = exp.lastProgress ? escapeHtml(String(exp.lastProgress)) : 'unknown';
                 return `
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:6px;background:var(--bg-input);border:1px solid ${stale ? 'var(--crimson)' : 'var(--border-subtle)'};">
+                  <div class="watchdog-item" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:6px;background:var(--bg-input);border:1px solid ${stale ? 'var(--crimson)' : 'var(--border-subtle)'};">
                     <div>
-                      <div style="font-weight:700;font-size:13.5px;">${exp.name}</div>
+                      <div style="font-weight:700;font-size:13.5px;">${escapeHtml(exp.name || 'Untitled experiment')}</div>
                       <div class="mono" style="font-size:11px;color:${stale ? 'var(--crimson)' : 'var(--text-muted)'};">
-                        Last progress: ${exp.lastProgress} (${days}d ago) · Status: ${exp.status}
+                        Last progress: ${progressDate} (${escapeHtml(ageLabel)}) · Status: ${escapeHtml(exp.status || 'Active')}
                         ${stale ? ' — ⚠️ EXCEEDED 7-DAY RULE!' : ''}
                       </div>
                     </div>
                     <div style="display:flex;gap:6px;">
-                      <button type="button" class="mini-btn" data-exp-touch="${exp.id}" data-exp-status="Active">Log Progress</button>
-                      <button type="button" class="mini-btn danger" data-exp-touch="${exp.id}" data-exp-status="Dead">Mark Dead</button>
-                      <button type="button" class="mini-btn danger" data-exp-del="${exp.id}">✕</button>
+                      <button type="button" class="mini-btn" data-exp-touch="${escapeHtml(exp.id)}" data-exp-status="Active">Log Progress</button>
+                      <button type="button" class="mini-btn danger" data-exp-touch="${escapeHtml(exp.id)}" data-exp-status="Dead">Mark Dead</button>
+                      <button type="button" class="mini-btn danger" data-exp-del="${escapeHtml(exp.id)}">✕</button>
                     </div>
                   </div>
                 `;
-              }).join('')}
+              }).join('') : `
+                <div class="watchdog-empty">
+                  <div class="watchdog-empty-kicker">WATCHDOG IDLE</div>
+                  <p>No experiments on the 7-day clock yet. Add the first one above — its age will show as <span class="mono">today</span> as soon as you log it.</p>
+                </div>
+              `}
             </div>
           </div>
         </div>
