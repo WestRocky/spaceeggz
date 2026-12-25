@@ -959,9 +959,6 @@ window.AgentBox.App = (function () {
 
     refreshHud();
     bindViewEvents(main);
-    if (typeof window.AgentBox.initRoomPlayers === 'function') {
-      window.AgentBox.initRoomPlayers(main);
-    }
   }
 
   function bindViewEvents(root) {
