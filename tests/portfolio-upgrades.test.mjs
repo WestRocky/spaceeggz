@@ -340,8 +340,9 @@ test('GET /api/operator/:handle returns a public profile without secrets', async
   const loginBody = await byLogin.json();
   assert.equal(byLogin.status, 200);
   assert.equal(loginBody.operator.githubHandle, 'octocat');
-  assert.equal(loginBody.operator.rank, 'Astronaut');
-  assert.equal(loginBody.operator.verifiedRooms, 1);
+  assert.equal(loginBody.operator.rank, 'Unverified');
+  assert.equal(loginBody.operator.verifiedRooms, 0);
+  assert.equal(loginBody.operator.artifacts[0].status, 'UNVERIFIED / SELF-REPORTED');
   assert.equal(loginBody.operator.totalRooms, 10);
   assert.equal(loginBody.operator.artifacts[0].roomId, 'ROOM-01');
   assert.equal(loginBody.operator.contact.email, 'operator@example.com');
@@ -391,9 +392,8 @@ test('UI wiring includes study bot clearance, artifact gate, codex, and operator
   assert.match(css, /\.study-bot-fab\s*\{[^}]*position:\s*fixed;[^}]*right:\s*1\.25rem;[^}]*bottom:\s*1\.25rem;[^}]*z-index:\s*40;/s);
   assert.match(css, /@media \(max-width: 768px\)[\s\S]*\.study-bot-fab[\s\S]*right:\s*0\.75rem;[\s\S]*bottom:\s*0\.75rem;/);
   assert.match(app, /Verified Artifact Gate \(Required for Public Profile\)/);
-  assert.match(app, /id="artifact-repo-url"/);
   assert.match(app, /id="artifact-run-url"/);
-  assert.match(app, /id="artifact-commit-sha"/);
+  assert.match(app, /\/api\/verify-artifact/);
   assert.match(app, /id="verify-artifact-btn"/);
   assert.match(app, /id="artifact-status"/);
   assert.match(app, /aria-live="polite"/);

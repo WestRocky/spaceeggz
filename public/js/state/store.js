@@ -293,7 +293,12 @@ window.AgentBox.Store = (function () {
       commitSha: String(artifact.commitSha || ''),
       type: String(artifact.type || 'workflow'),
       verifiedAt: artifact.verifiedAt || new Date().toISOString(),
-      status: 'verified'
+      status: artifact.receipt ? 'verified' : 'unverified',
+      receipt: artifact.receipt || null,
+      receiptVerified: artifact.receiptVerified === true ? true : (artifact.receiptVerified === false ? false : null),
+      owner: String(artifact.owner || ''),
+      repo: String(artifact.repo || ''),
+      runId: String(artifact.runId || '')
     };
     save();
   }

@@ -38,6 +38,8 @@ window.AgentBox.Capstone = (function () {
       },
       evals: {
         evidenceUrl: '',
+        receipt: null,
+        receiptVerified: false,
         evalJsonUrl: '',
         junitXmlUrl: '',
         baseline: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p50Latency: '', p95Latency: '' },
@@ -264,9 +266,8 @@ window.AgentBox.Capstone = (function () {
   }
 
   function evidenceStatus() {
-    const url = String(state.evals.evidenceUrl || '').trim();
-    const verified = /^https:\/\/github\.com\/[^/]+\/[^/]+\/(actions\/runs\/\d+|commit\/[0-9a-f]{7,40})\/?$/i.test(url);
-    return verified ? 'Verified' : 'Self-Reported';
+    const receipt = state.evals && state.evals.receipt;
+    return receipt && state.evals.receiptVerified ? 'VERIFIED (CI + SHA)' : 'UNVERIFIED / SELF-REPORTED';
   }
 
   function reviewPrompt() {
@@ -429,6 +430,8 @@ window.AgentBox.Capstone = (function () {
         <label class="capstone-form" style="display:block;margin-bottom:12px;">GitHub Actions run URL
           <input class="text-input" data-capstone-evidence maxlength="300" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;/actions/runs/..." value="${escapeHtml(state.evals.evidenceUrl || '')}" />
         </label>
+        <button type="button" class="btn btn-cyan btn-sm" id="verify-capstone-artifact-btn">Verify Capstone CI Artifact</button>
+        <p id="capstone-artifact-status" class="poW-gate-status" aria-live="polite">${escapeHtml(evidenceStatus())}</p>
         <label class="capstone-form" style="display:block;margin-bottom:12px;">Eval JSON artifact URL
           <input class="text-input" data-capstone-eval-json maxlength="300" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;/actions/runs/.../artifacts/..." value="${escapeHtml(state.evals.evalJsonUrl || '')}" />
         </label>
@@ -592,6 +595,36 @@ window.AgentBox.Capstone = (function () {
     });
     root.querySelector('[data-capstone-evidence]')?.addEventListener('change', () => {
       window.AgentBox.App && window.AgentBox.App.render();
+    });
+    root.querySelector('#verify-capstone-artifact-btn')?.addEventListener('click', async () => {
+      const status = root.querySelector('#capstone-artifact-status');
+      const githubRunUrl = String(state.evals.evidenceUrl || '').trim();
+      if (!/^https:\/\/github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)\/actions\/runs\/(\d+)\/?$/.test(githubRunUrl)) {
+        if (status) status.textContent = 'Invalid URL format. Use https://github.com/<owner>/<repo>/actions/runs/<run_id>.';
+        return;
+      }
+      if (status) status.textContent = 'Checking Capstone CI receipt…';
+      try {
+        const res = await fetch('/api/verify-artifact', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            room_id: 'CAPSTONE',
+            github_run_url: githubRunUrl,
+            claimed_github_username: state.profile.githubHandle || ''
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error((data && data.error) || 'Verification failed.');
+        state.evals.receipt = data.receipt;
+        state.evals.receiptVerified = true;
+        scheduleSave();
+        if (status) status.textContent = 'VERIFIED (CI + SHA)';
+      } catch (err) {
+        state.evals.receiptVerified = false;
+        if (status) status.textContent = err.message || 'Verification failed.';
+      }
     });
     root.querySelector('[data-capstone-eval-json]')?.addEventListener('input', (event) => {
       state.evals.evalJsonUrl = event.target.value;

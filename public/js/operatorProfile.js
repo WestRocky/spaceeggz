@@ -156,9 +156,10 @@ window.AgentBox.OperatorProfile = (function () {
     const user = Auth && Auth.getUser && Auth.getUser();
     const rank = Store.getRankInfo();
     const artifacts = Object.entries(st.verifiedArtifacts || {})
-      .filter(([, item]) => item && item.status === 'verified' && item.url)
+      .filter(([, item]) => item && item.url)
       .map(([roomId, item]) => {
         const room = (DATA.rooms || []).find((entry) => entry.id === roomId);
+        const receiptOk = Boolean(item.receipt && item.receiptVerified === true);
         return {
           roomId: room ? room.code : roomId,
           type: item.type || 'workflow',
@@ -166,19 +167,23 @@ window.AgentBox.OperatorProfile = (function () {
           repoUrl: item.repoUrl || '',
           workflowRunUrl: item.workflowRunUrl || item.url,
           commitSha: item.commitSha || '',
-          status: item.status
+          owner: item.owner || '',
+          repo: item.repo || '',
+          runId: item.runId || '',
+          verifiedAt: item.verifiedAt || '',
+          status: receiptOk ? 'VERIFIED (CI + SHA)' : 'UNVERIFIED / SELF-REPORTED'
         };
       });
     const github = (capstone.profile && capstone.profile.githubHandle) || '';
     return {
       operatorName: (capstone.profile && capstone.profile.operatorName) || (user && user.displayName) || 'Local Operator',
       githubHandle: github,
-      rank: artifacts.length ? rank.current.name : 'Unverified',
+      rank: artifacts.some((row) => row.status === 'VERIFIED (CI + SHA)') ? rank.current.name : 'Unverified',
       practiceRank: rank.current.name,
       practiceXp: st.xp || 0,
       localOnly: true,
       shareability: 'local',
-      verifiedRooms: artifacts.length,
+      verifiedRooms: artifacts.filter((row) => row.status === 'VERIFIED (CI + SHA)').length,
       totalRooms: (DATA.rooms || []).length || 10,
       capstone,
       artifacts,
@@ -280,7 +285,7 @@ window.AgentBox.OperatorProfile = (function () {
         <section class="panel operator-artifacts">
           <div class="panel-header">
             <h2>CI-Verified Artifacts</h2>
-            <span class="tag tag-green">${artifacts.length} VERIFIED</span>
+            <span class="tag tag-green">${artifacts.filter((row) => row.status === 'VERIFIED (CI + SHA)').length} CI-VERIFIED</span>
           </div>
           <p class="muted">Primary engineering standing. Practice flags, imported JSON, and Sunday Reviews do not appear here.</p>
           <div class="table-scroll">
@@ -298,16 +303,21 @@ window.AgentBox.OperatorProfile = (function () {
                 ${artifacts.length ? artifacts.map((row) => {
                   const href = window.AgentBox.safeHttpUrl ? window.AgentBox.safeHttpUrl(row.workflowRunUrl || row.url) : '';
                   const repoHref = window.AgentBox.safeHttpUrl ? window.AgentBox.safeHttpUrl(row.repoUrl) : '';
+                  const sha = String(row.commitSha || '');
+                  const commitHref = row.repoUrl && sha
+                    ? `https://github.com/${String(row.repoUrl).replace('https://github.com/', '')}/commit/${sha}`
+                    : '';
+                  const verified = row.status === 'VERIFIED (CI + SHA)';
                   return `
                     <tr>
                       <td class="mono">${escapeHtml(row.roomId)}</td>
                       <td>${repoHref ? `<a href="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(repoHref)}</a>` : '—'}</td>
                       <td>${href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(href)}</a>` : '—'}</td>
-                      <td class="mono">${escapeHtml(row.commitSha || '—')}</td>
-                      <td>${escapeHtml(row.status || 'verified')}</td>
+                      <td class="mono">${commitHref ? `<a href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha.slice(0, 7))}</a>` : escapeHtml(sha.slice(0, 7) || '—')}</td>
+                      <td>${verified ? 'VERIFIED (CI + SHA)' : 'UNVERIFIED / SELF-REPORTED'}${row.verifiedAt ? `<div class="mono muted">${escapeHtml(row.verifiedAt)}</div>` : ''}</td>
                     </tr>
                   `;
-                }).join('') : '<tr><td colspan="5">No CI-verified artifacts yet. Pass the Artifact Gate with repo URL, workflow run URL, and commit SHA.</td></tr>'}
+                }).join('') : '<tr><td colspan="5">No CI-verified artifacts yet. Pass the Artifact Gate to mint a signed receipt.</td></tr>'}
               </tbody>
             </table>
           </div>

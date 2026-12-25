@@ -551,26 +551,24 @@ window.AgentBox.App = (function () {
 
   function renderArtifactGate(room, st) {
     const saved = (st.verifiedArtifacts && st.verifiedArtifacts[room.id]) || null;
-    const statusText = saved
-      ? `VERIFIED · ${saved.commitSha || ''} · ${saved.url}`
-      : 'No CI-verified artifact linked yet.';
+    const receiptOk = Boolean(saved && saved.receipt && saved.receiptVerified);
+    const statusText = receiptOk
+      ? `VERIFIED (CI + SHA) · ${saved.commitSha || ''} · ${saved.url}`
+      : (saved ? 'UNVERIFIED / SELF-REPORTED — a signed CI receipt is required.' : 'No CI-verified artifact linked yet.');
     return `
       <section class="poW-gate" data-room-id="${escapeHtml(room.id)}">
         <h4>Verified Artifact Gate (Required for Public Profile)</h4>
-        <p class="poW-gate-copy">The Pre-Flight Architecture Check mints a PRACTICE flag only. The recruiter-facing VERIFIED badge requires a structured CI proof: GitHub repo URL, passing Actions run URL, and commit SHA. The workflow must run the real eval suite gated by <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups). Stub workflows such as <code>assert True</code> are rejected.</p>
+        <p class="poW-gate-copy">The Pre-Flight Architecture Check mints a PRACTICE flag only. The recruiter-facing VERIFIED badge requires <code>POST /api/verify-artifact</code> against a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups).</p>
         <div class="poW-gate-fields">
-          <label>GitHub Repo URL
-            <input id="artifact-repo-url" class="text-input" type="url" placeholder="https://github.com/&lt;owner&gt;/&lt;repo&gt;" value="${saved ? escapeHtml(saved.repoUrl || '') : ''}" />
-          </label>
           <label>GitHub Actions Workflow Run URL
             <input id="artifact-run-url" class="text-input" type="url" placeholder="https://github.com/&lt;owner&gt;/&lt;repo&gt;/actions/runs/&lt;run-id&gt;" value="${saved ? escapeHtml(saved.workflowRunUrl || saved.url || '') : ''}" />
           </label>
-          <label>Commit SHA
-            <input id="artifact-commit-sha" class="text-input" type="text" maxlength="40" placeholder="7–40 hex chars" value="${saved ? escapeHtml(saved.commitSha || '') : ''}" />
+          <label>Claimed GitHub username
+            <input id="artifact-github-username" class="text-input" type="text" maxlength="39" placeholder="optional unless the repo owner must match" value="${saved ? escapeHtml(saved.owner || '') : ''}" />
           </label>
           <button type="button" class="btn btn-cyan btn-sm" id="verify-artifact-btn">Verify CI Artifact</button>
         </div>
-        <p id="artifact-status" class="poW-gate-status" aria-live="polite" data-state="${saved ? 'verified' : ''}">${escapeHtml(statusText)}</p>
+        <p id="artifact-status" class="poW-gate-status" aria-live="polite" data-state="${receiptOk ? 'verified' : ''}">${escapeHtml(statusText)}</p>
       </section>
     `;
   }
@@ -1002,12 +1000,37 @@ window.AgentBox.App = (function () {
       return window.AgentBox.OperatorProfile.render(window.AgentBox.OperatorProfile.referenceDossier());
     }
     if (operatorHandle === 'me') {
+      hydrateLocalReceipts();
       return window.AgentBox.OperatorProfile.render(window.AgentBox.OperatorProfile.localDossier());
     }
     return window.AgentBox.OperatorProfile.render(operatorProfileState.profile, {
       loading: operatorProfileState.loading,
       error: operatorProfileState.error
     });
+  }
+
+  let receiptHydration = Promise.resolve();
+  function hydrateLocalReceipts() {
+    const Store = window.AgentBox.Store;
+    const st = Store.getState();
+    const pending = Object.entries(st.verifiedArtifacts || {}).filter(([, item]) => item && item.receipt && item.receiptVerified == null);
+    if (!pending.length) return receiptHydration;
+    receiptHydration = Promise.all(pending.map(async ([roomId, item]) => {
+      try {
+        const res = await fetch('/api/verify-receipt', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ receipt: item.receipt })
+        });
+        Store.setVerifiedArtifact(roomId, { ...item, receiptVerified: res.ok });
+      } catch (_) {
+        Store.setVerifiedArtifact(roomId, { ...item, receiptVerified: false });
+      }
+    })).then(() => {
+      if (currentView === 'operator' && operatorHandle === 'me') render();
+    });
+    return receiptHydration;
   }
 
   async function loadRemoteOperator(handle) {
@@ -1419,50 +1442,51 @@ window.AgentBox.App = (function () {
       });
 
       root.querySelector('#verify-artifact-btn')?.addEventListener('click', async () => {
-        const repoInput = root.querySelector('#artifact-repo-url');
         const runInput = root.querySelector('#artifact-run-url');
-        const shaInput = root.querySelector('#artifact-commit-sha');
+        const userInput = root.querySelector('#artifact-github-username');
         const status = root.querySelector('#artifact-status');
-        const spec = {
-          repoUrl: repoInput ? repoInput.value.trim() : '',
-          workflowRunUrl: runInput ? runInput.value.trim() : '',
-          commitSha: shaInput ? shaInput.value.trim() : ''
-        };
-        const checked = window.AgentBox.validateVerificationSpec
-          ? window.AgentBox.validateVerificationSpec(spec)
-          : { ok: false, error: 'Artifact validator unavailable.' };
-        if (!checked.ok) {
+        const githubRunUrl = runInput ? runInput.value.trim() : '';
+        if (!/^https:\/\/github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)\/actions\/runs\/(\d+)\/?$/.test(githubRunUrl)) {
           if (status) {
             status.dataset.state = 'error';
-            status.textContent = checked.error;
+            status.textContent = 'Invalid URL format. Use https://github.com/<owner>/<repo>/actions/runs/<run_id>.';
           }
           Sound.play('error');
           return;
         }
         if (status) {
           status.dataset.state = '';
-          status.textContent = 'Checking GitHub Actions run, commit SHA, and eval suite…';
+          status.textContent = 'Checking ownership, workflow integrity, and canonical file hashes…';
         }
         try {
-          const res = await fetch('/api/artifacts/verify', {
+          const res = await fetch('/api/verify-artifact', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(checked)
+            body: JSON.stringify({
+              room_id: room.code,
+              github_run_url: githubRunUrl,
+              claimed_github_username: userInput ? userInput.value.trim() : ''
+            })
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error((data && data.error) || 'Verification failed.');
+          const payload = data.receipt && data.receipt.payload;
+          if (!payload) throw new Error('Verification receipt missing.');
           Store.setVerifiedArtifact(room.id, {
-            url: data.workflowRunUrl || checked.workflowRunUrl,
-            repoUrl: data.repoUrl || checked.repoUrl,
-            workflowRunUrl: data.workflowRunUrl || checked.workflowRunUrl,
-            commitSha: data.commitSha || checked.commitSha,
-            type: data.type || 'workflow',
-            verifiedAt: data.verifiedAt,
+            url: `https://github.com/${payload.owner}/${payload.repo}/actions/runs/${payload.run_id}`,
+            repoUrl: `https://github.com/${payload.owner}/${payload.repo}`,
+            workflowRunUrl: `https://github.com/${payload.owner}/${payload.repo}/actions/runs/${payload.run_id}`,
+            commitSha: payload.head_sha,
+            owner: payload.owner,
+            type: 'workflow',
+            verifiedAt: payload.verified_at,
+            receipt: data.receipt,
+            receiptVerified: true,
             status: 'verified'
           });
           Sound.play('success');
-          toast('Artifact Verified', `${room.code} now has a public GitHub artifact.`);
+          toast('Artifact Verified', `${room.code} now has a signed CI receipt.`);
           render();
         } catch (err) {
           if (status) {

@@ -1,0 +1,279 @@
+const encoder = new TextEncoder();
+const RUN_URL_RE = /^https:\/\/github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)\/actions\/runs\/(\d+)\/?$/;
+const ALLOWED_WORKFLOW_PATHS = new Set([
+  '.github/workflows/agent-evals.yml',
+  '.github/workflows/eval-verify.yml'
+]);
+const GATE_SCRIPT_PATH = 'scripts/enforce_eval_gate.py';
+const GITHUB_TIMEOUT_MS = 8000;
+
+function fail(status, error) {
+  return { ok: false, status, error };
+}
+
+function bytesToHex(bytes) {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function timingSafeEqual(a, b) {
+  const left = String(a || '');
+  const right = String(b || '');
+  if (left.length !== right.length) return false;
+  let diff = 0;
+  for (let i = 0; i < left.length; i += 1) {
+    diff |= left.charCodeAt(i) ^ right.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function parseAllowlist(raw) {
+  return String(raw || '')
+    .split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function parseGithubRunUrl(url) {
+  const value = String(url || '').trim();
+  const match = value.match(RUN_URL_RE);
+  if (!match) {
+    return fail(400, 'Invalid URL format. Use https://github.com/<owner>/<repo>/actions/runs/<run_id>.');
+  }
+  return {
+    ok: true,
+    owner: match[1],
+    repo: match[2],
+    runId: match[3],
+    url: `https://github.com/${match[1]}/${match[2]}/actions/runs/${match[3]}`
+  };
+}
+
+export async function sha256HexBytes(bytes) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return bytesToHex(new Uint8Array(digest));
+}
+
+function canonicalPayload(payload) {
+  return JSON.stringify({
+    room_id: payload.room_id,
+    owner: payload.owner,
+    repo: payload.repo,
+    run_id: payload.run_id,
+    head_sha: payload.head_sha,
+    workflow_hash: payload.workflow_hash,
+    gate_script_hash: payload.gate_script_hash,
+    verified_at: payload.verified_at
+  });
+}
+
+async function hmacSha256Hex(secret, message) {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(message));
+  return bytesToHex(new Uint8Array(signature));
+}
+
+function toBase64Url(text) {
+  const bytes = encoder.encode(text);
+  let binary = '';
+  bytes.forEach((b) => {
+    binary += String.fromCharCode(b);
+  });
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+export async function signVerificationReceipt(payload, secret) {
+  if (!secret) return fail(503, 'Verification signing secret is not configured.');
+  const signature = await hmacSha256Hex(secret, canonicalPayload(payload));
+  return {
+    ok: true,
+    receipt: {
+      payload,
+      signature,
+      token: `${toBase64Url(canonicalPayload(payload))}.${signature}`
+    }
+  };
+}
+
+export async function verifySignedReceipt(receipt, secret) {
+  if (!secret) return fail(503, 'Verification signing secret is not configured.');
+  const source = receipt && typeof receipt === 'object' ? receipt : {};
+  const payload = source.payload && typeof source.payload === 'object' ? source.payload : null;
+  const signature = String(source.signature || '').toLowerCase();
+  if (!payload || !signature) return fail(422, 'Signed verification receipt is missing.');
+  const expected = await hmacSha256Hex(secret, canonicalPayload(payload));
+  if (!timingSafeEqual(expected, signature)) {
+    return fail(422, 'Signed verification receipt is invalid or forged.');
+  }
+  return { ok: true, payload };
+}
+
+function githubHeaders(env, accept = 'application/vnd.github+json') {
+  const headers = {
+    Accept: accept,
+    'User-Agent': 'SpaceEggz-AgentBox',
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+  if (env && env.GITHUB_TOKEN) headers.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
+  return headers;
+}
+
+async function githubFetch(url, env, { fetchImpl = fetch, accept, timeoutMs = GITHUB_TIMEOUT_MS } = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetchImpl(url, {
+      method: 'GET',
+      headers: githubHeaders(env, accept),
+      signal: controller.signal
+    });
+    if (response.status === 404) return fail(404, 'GitHub could not find that public Actions run or file.');
+    if (response.status === 403 || response.status === 429) {
+      return fail(429, 'GitHub rate-limited the verification check. Try again shortly.');
+    }
+    if (!response.ok) return fail(502, `GitHub returned HTTP ${response.status} while verifying the artifact.`);
+    return { ok: true, response };
+  } catch (err) {
+    if (err && (err.name === 'AbortError' || err.name === 'TimeoutError')) {
+      return fail(504, 'GitHub verification timed out. Try again.');
+    }
+    return fail(502, 'Unable to reach GitHub to verify the artifact.');
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function readJsonResponse(response) {
+  try {
+    return { ok: true, body: await response.json() };
+  } catch {
+    return fail(502, 'GitHub returned an unreadable JSON payload.');
+  }
+}
+
+async function fetchFileBytes(owner, repo, filePath, ref, env, fetchImpl) {
+  const url = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(ref)}`;
+  const raw = await githubFetch(url, env, { fetchImpl, accept: 'application/vnd.github.raw+json' });
+  if (raw.ok) {
+    const buffer = await raw.response.arrayBuffer();
+    return { ok: true, bytes: new Uint8Array(buffer) };
+  }
+  if (raw.status !== 404) return raw;
+
+  const encoded = await githubFetch(url, env, { fetchImpl });
+  if (!encoded.ok) return encoded;
+  const parsed = await readJsonResponse(encoded.response);
+  if (!parsed.ok) return parsed;
+  const content = String(parsed.body?.content || '').replace(/\n/g, '');
+  if (!content) return fail(422, `Missing ${filePath} at commit`);
+  try {
+    const binary = atob(content);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return { ok: true, bytes };
+  } catch {
+    return fail(502, `Unable to decode ${filePath} from GitHub.`);
+  }
+}
+
+export async function boundGithubLogin(db, userId) {
+  if (!db || !userId) return '';
+  const row = await db
+    .prepare('SELECT github_login FROM github_connections WHERE user_id = ?')
+    .bind(userId)
+    .first();
+  return String(row?.github_login || '').trim();
+}
+
+export async function verifyArtifactRequest(body, env, { fetchImpl = fetch, boundLogin = '' } = {}) {
+  const parsed = parseGithubRunUrl(body?.github_run_url);
+  if (!parsed.ok) return parsed;
+
+  const roomId = String(body?.room_id || '').trim();
+  if (!roomId) return fail(400, 'room_id is required.');
+
+  const claimed = String(body?.claimed_github_username || '').trim();
+  if (boundLogin && parsed.owner.toLowerCase() !== boundLogin.toLowerCase()) {
+    return fail(403, 'Repository ownership mismatch.');
+  }
+  if (claimed && parsed.owner.toLowerCase() !== claimed.toLowerCase()) {
+    return fail(403, 'Repository ownership mismatch.');
+  }
+
+  const workflowAllow = parseAllowlist(env?.EXPECTED_WORKFLOW_SHA256);
+  const gateAllow = parseAllowlist(env?.EXPECTED_GATE_SCRIPT_SHA256);
+  if (!workflowAllow.length || !gateAllow.length) {
+    return fail(503, 'Canonical workflow and gate-script hashes are not configured.');
+  }
+  if (!env?.VERIFICATION_SIGNING_SECRET) {
+    return fail(503, 'Verification signing secret is not configured.');
+  }
+
+  const runUrl = `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/actions/runs/${parsed.runId}`;
+  const runLive = await githubFetch(runUrl, env, { fetchImpl });
+  if (!runLive.ok) return runLive;
+  const runParsed = await readJsonResponse(runLive.response);
+  if (!runParsed.ok) return runParsed;
+  const run = runParsed.body || {};
+
+  const repoName = String(run.repository?.full_name || '').toLowerCase();
+  const headRepo = String(run.head_repository?.full_name || repoName).toLowerCase();
+  if (repoName && repoName !== `${parsed.owner}/${parsed.repo}`.toLowerCase()) {
+    return fail(403, 'Repository ownership mismatch.');
+  }
+  if (env?.ALLOW_FORKED_RUNS !== 'true' && headRepo && repoName && headRepo !== repoName) {
+    return fail(403, 'Forked workflow runs are rejected.');
+  }
+  if (String(run.status || '') !== 'completed' || String(run.conclusion || '') !== 'success') {
+    return fail(422, 'Workflow did not succeed.');
+  }
+  if (run.event !== 'push' && run.event !== 'pull_request') {
+    return fail(422, 'Workflow event must be push or pull_request.');
+  }
+
+  const workflowPath = String(run.path || '').replace(/^\.\//, '');
+  if (!ALLOWED_WORKFLOW_PATHS.has(workflowPath)) {
+    return fail(422, 'Workflow path must be .github/workflows/agent-evals.yml or .github/workflows/eval-verify.yml.');
+  }
+  const headSha = String(run.head_sha || '').toLowerCase();
+  if (!/^[0-9a-f]{7,40}$/.test(headSha)) {
+    return fail(422, 'Workflow run is missing a commit SHA.');
+  }
+
+  const workflowFile = await fetchFileBytes(parsed.owner, parsed.repo, workflowPath, headSha, env, fetchImpl);
+  if (!workflowFile.ok) {
+    if (workflowFile.status === 404) return fail(422, 'Tampered workflow file detected');
+    return workflowFile;
+  }
+  const gateFile = await fetchFileBytes(parsed.owner, parsed.repo, GATE_SCRIPT_PATH, headSha, env, fetchImpl);
+  if (!gateFile.ok) {
+    if (gateFile.status === 404) return fail(422, 'Missing scripts/enforce_eval_gate.py at commit');
+    return gateFile;
+  }
+
+  const workflowHash = await sha256HexBytes(workflowFile.bytes);
+  const gateHash = await sha256HexBytes(gateFile.bytes);
+  if (!workflowAllow.includes(workflowHash)) {
+    return fail(422, 'Tampered workflow file detected');
+  }
+  if (!gateAllow.includes(gateHash)) {
+    return fail(422, 'Tampered gate script detected');
+  }
+
+  const payload = {
+    room_id: roomId,
+    owner: parsed.owner,
+    repo: parsed.repo,
+    run_id: parsed.runId,
+    head_sha: headSha,
+    workflow_hash: workflowHash,
+    gate_script_hash: gateHash,
+    verified_at: new Date().toISOString()
+  };
+  return signVerificationReceipt(payload, env.VERIFICATION_SIGNING_SECRET);
+}
