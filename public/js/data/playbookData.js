@@ -8,12 +8,12 @@ window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.DATA = {
   ranks: [
-    { name: '99% Tourist', minXp: 0, badge: '🌱', desc: 'Casual chatbot user — still on the linear adoption curve.' },
-    { name: 'Prompt Apprentice', minXp: 250, badge: '🔧', desc: 'Learning specs, boundaries, and why models need guardrails.' },
-    { name: 'Harness Engineer', minXp: 650, badge: '🛡️', desc: 'Builds fail-closed harnesses, BLOCKED stops, and injection defenses.' },
-    { name: 'Skill Forger', minXp: 1150, badge: '📜', desc: 'Extracts portable Markdown skills and enforces Git & secret hygiene.' },
-    { name: 'Swarm Architect', minXp: 1700, badge: '🕸️', desc: 'Orchestrates multi-agent LangGraph swarms with checkpointers & caps.' },
-    { name: '1% AI-Native', minXp: 2300, badge: '⚡', desc: 'Operates 3+ harnessed weekly routines with evals, telemetry, and cyber hygiene.' }
+    { name: 'Civilian', title: '', subtitle: 'Civilian', minXp: 0, badge: '🌱', desc: 'Casual chatbot user — still on the linear adoption curve.' },
+    { name: 'Cadet', title: 'Cadet', subtitle: 'Prompt Apprentice', minXp: 250, badge: '🔧', desc: 'Learning specs, boundaries, and why models need guardrails.' },
+    { name: 'Astronaut', title: 'Astronaut', subtitle: 'Harness Engineer', minXp: 650, badge: '🛡️', desc: 'Builds fail-closed harnesses, BLOCKED stops, and injection defenses.' },
+    { name: 'Mission Specialist', title: 'Mission Specialist', subtitle: 'Skill Forger', minXp: 1150, badge: '📜', desc: 'Extracts portable Markdown skills and enforces Git & secret hygiene.' },
+    { name: 'Payload Commander', title: 'Payload Commander', subtitle: 'Swarm Architect', minXp: 1700, badge: '🕸️', desc: 'Orchestrates multi-agent LangGraph swarms with checkpointers & caps.' },
+    { name: 'Mission Commander', title: 'Mission Commander', subtitle: '1% AI-Native', minXp: 2300, badge: '⚡', desc: 'Operates 3+ harnessed weekly routines with evals, telemetry, and cyber hygiene.' }
   ],
 
   badges: [
@@ -26,7 +26,7 @@ window.AgentBox.DATA = {
     { id: 'eval-scientist', icon: '📊', name: 'Eval Scientist', desc: 'Audited the Home Lab and completed the 5x5 multi-model scorecard (Drill 4).', xp: 225 },
     { id: 'production-ops', icon: '📡', name: 'Production Ops Lead', desc: 'Shipped Drill 6: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.', xp: 250 },
     { id: 'terminal-hacker', icon: '💻', name: 'AttackBox Operator', desc: 'Discovered the hidden flag inside the AttackBox CLI terminal.', xp: 100 },
-    { id: 'playbook-master', icon: '👑', name: '2027 1% Certified', desc: 'Achieved 100% completion across all 7 Playbook Rooms.', xp: 300 }
+    { id: 'playbook-master', icon: '👑', name: '1% Certified', desc: 'Achieved 100% completion across all 7 Rooms.', xp: 300 }
   ],
 
   milestones: [

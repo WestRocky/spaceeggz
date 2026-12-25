@@ -762,7 +762,8 @@ window.AgentBox.App = (function () {
             return `
               <div class="graph-node ${current ? 'node-active' : (reached ? 'node-ok' : '')}">
                 <div style="font-size:22px;margin-bottom:4px;">${r.badge}</div>
-                <div class="node-label">${r.name}</div>
+                ${r.title ? `<div class="node-label">${r.title}</div>` : ''}
+                <div class="${r.title ? 'node-sub' : 'node-label'}">${r.subtitle || r.name}</div>
                 <div class="node-sub">${r.minXp} XP</div>
               </div>
             `;
@@ -1232,7 +1233,7 @@ window.AgentBox.App = (function () {
       root.querySelector('#reset-save-btn')?.addEventListener('click', () => {
         if (confirm('Reset all XP, badges, flags, and tracker logs?')) {
           Store.resetAll();
-          toast('Progress Reset', 'Returned to 99% Tourist baseline.', 'warn');
+          toast('Progress Reset', 'Returned to Civilian baseline.', 'warn');
           render();
         }
       });
