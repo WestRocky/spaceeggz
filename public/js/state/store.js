@@ -63,6 +63,13 @@ window.AgentBox.Sound = (function () {
 window.AgentBox.Store = (function () {
   const STORAGE_KEY = 'agentbox_2027_playbook_v1';
 
+  function seedWatchdogItems() {
+    const seed = window.AgentBox.OpsTracker && Array.isArray(window.AgentBox.OpsTracker.INITIAL_WATCHDOG_ITEMS)
+      ? window.AgentBox.OpsTracker.INITIAL_WATCHDOG_ITEMS
+      : [];
+    return seed.map((item) => ({ ...item }));
+  }
+
   function defaultState() {
     const milestones = {};
     window.AgentBox.DATA.milestones.forEach(m => {
@@ -74,9 +81,7 @@ window.AgentBox.Store = (function () {
       revealedHints: {},     // questionId -> true
       unlockedBadges: {},    // badgeId -> ISO timestamp
       milestones,
-      experiments: [
-        { id: 'exp-1', name: 'Weekday Inbox Scan (Grok Bot)', lastProgress: '2026-12-21', status: 'Active' }
-      ],
+      experiments: seedWatchdogItems(),
       weeklyReviews: [],
       targetChecks: {
         routines3: false,
@@ -102,7 +107,8 @@ window.AgentBox.Store = (function () {
         ...base,
         ...parsed,
         milestones: { ...base.milestones, ...(parsed.milestones || {}) },
-        targetChecks: { ...base.targetChecks, ...(parsed.targetChecks || {}) }
+        targetChecks: { ...base.targetChecks, ...(parsed.targetChecks || {}) },
+        experiments: Array.isArray(parsed.experiments) ? parsed.experiments : base.experiments
       };
     } catch (_) {
       return defaultState();
@@ -129,7 +135,8 @@ window.AgentBox.Store = (function () {
       ...base,
       ...parsed,
       milestones: { ...base.milestones, ...(parsed.milestones || {}) },
-      targetChecks: { ...base.targetChecks, ...(parsed.targetChecks || {}) }
+      targetChecks: { ...base.targetChecks, ...(parsed.targetChecks || {}) },
+      experiments: Array.isArray(parsed.experiments) ? parsed.experiments : base.experiments
     };
     suppressCloudSync = true;
     save();
