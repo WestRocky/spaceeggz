@@ -288,9 +288,17 @@ window.AgentBox.Store = (function () {
     state.verifiedArtifacts = state.verifiedArtifacts || {};
     state.verifiedArtifacts[roomId] = {
       url: String(artifact.url),
-      type: String(artifact.type || 'repo'),
+      repoUrl: String(artifact.repoUrl || ''),
+      workflowRunUrl: String(artifact.workflowRunUrl || artifact.url),
+      commitSha: String(artifact.commitSha || ''),
+      type: String(artifact.type || 'workflow'),
       verifiedAt: artifact.verifiedAt || new Date().toISOString(),
-      status: 'verified'
+      status: artifact.receipt ? 'verified' : 'unverified',
+      receipt: artifact.receipt || null,
+      receiptVerified: artifact.receiptVerified === true ? true : (artifact.receiptVerified === false ? false : null),
+      owner: String(artifact.owner || ''),
+      repo: String(artifact.repo || ''),
+      runId: String(artifact.runId || '')
     };
     save();
   }

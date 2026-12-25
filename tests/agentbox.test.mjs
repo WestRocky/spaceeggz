@@ -44,13 +44,13 @@ test('AgentBox sources no longer contain personal identifiers', () => {
   }
 });
 
-test('playbook data still exposes 7 rooms and original flags', () => {
+test('playbook data still exposes 10 rooms and original flags', () => {
   const sandbox = { window: {} };
   sandbox.window.AgentBox = {};
   vm.createContext(sandbox);
   vm.runInContext(readFileSync('public/js/data/playbookData.js', 'utf8'), sandbox);
   const data = sandbox.window.AgentBox.DATA;
-  assert.equal(data.rooms.length, 7);
+  assert.equal(data.rooms.length, 10);
   const flags = Array.from(data.rooms.flatMap((room) =>
     room.tasks.flatMap((task) => task.questions.filter((q) => q.type === 'flag').map((q) => q.answer))
   ));
@@ -61,7 +61,10 @@ test('playbook data still exposes 7 rooms and original flags', () => {
     'FLAG{N8N_EXTERNAL_GATE_FAILS_CLOSED}',
     'FLAG{TRIAD_SWARM_VERIFIED_ON_BUDGET}',
     'FLAG{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}',
-    'FLAG{C1_EVAL_G4T3_L0CK3D_2027}'
+    'FLAG{C1_EVAL_G4T3_L0CK3D_2027}',
+    'FLAG{RAG_RECALL_GROUNDED_POISON_BLOCKED}',
+    'FLAG{SANDBOX_EGRESS_CAPABILITY_LOCKED}',
+    'FLAG{IDEMPOTENT_BACKOFF_CIRCUIT_DLQ}'
   ]);
 });
 
@@ -74,7 +77,10 @@ test('lab engine still mints the same flags and uses scrubbed n8n identifiers', 
     'FLAG{N8N_EXTERNAL_GATE_FAILS_CLOSED}',
     'FLAG{TRIAD_SWARM_VERIFIED_ON_BUDGET}',
     'FLAG{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}',
-    'FLAG{C1_EVAL_G4T3_L0CK3D_2027}'
+    'FLAG{C1_EVAL_G4T3_L0CK3D_2027}',
+    'FLAG{RAG_RECALL_GROUNDED_POISON_BLOCKED}',
+    'FLAG{SANDBOX_EGRESS_CAPABILITY_LOCKED}',
+    'FLAG{IDEMPOTENT_BACKOFF_CIRCUIT_DLQ}'
   ]) {
     assert.match(engine, new RegExp(flag.replace(/[{}]/g, '\\$&')));
   }
@@ -149,8 +155,8 @@ test('Capstone track exposes beginner charter, starters, and milestones', () => 
   assert.match(capstone, /rel="noopener noreferrer"/);
   assert.match(capstone, /Use this template/);
   assert.match(capstone, /GitHub Proof of Work/);
-  assert.match(data, /Pick one real everyday problem you/);
-  assert.match(data, /love an AI agent to help with/);
+  assert.match(data, /Python 3\.12\+/);
+  assert.match(data, /JSON Schema \/ Pydantic/);
   assert.match(data, /Inbox & Support Triage Helper/);
   assert.match(data, /Home Network & Log Watchdog/);
   assert.match(data, /Receipt & Invoice Sanity Checker/);

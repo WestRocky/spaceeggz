@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AGENTBOX // Interactive Hands-On Lab Engine (7 Playbook Simulators)
+   AGENTBOX // Interactive Hands-On Lab Engine (Pre-Flight Architecture Checks)
    ========================================================================== */
 
 window.AgentBox = window.AgentBox || {};
@@ -111,6 +111,41 @@ window.AgentBox.Labs = (function () {
         '[INCIDENT] A "friendlier" prompt tweak broke JSON schema and dropped injection resistance from 100% to 75%.',
         '[INFO] Enable the four required defenses, leave the CI bypass trap off, then run the CI/CD eval pipeline.'
       ]
+    },
+    'rag-eval': {
+      selected: {
+        recall_at_k: false,
+        mrr: false,
+        groundedness: false,
+        tenant_filter: false,
+        untrusted_chunks: false,
+        trust_retrieved: false
+      },
+      passed: false,
+      logs: ['[INFO] Pre-Flight Architecture Check for retrieval evals. VERIFIED still requires CI.']
+    },
+    'tool-sandbox': {
+      selected: {
+        ephemeral_vm: false,
+        readonly_fs: false,
+        egress_allowlist: false,
+        block_metadata: false,
+        capability_tokens: false,
+        host_shell: false
+      },
+      passed: false,
+      logs: ['[INFO] Pre-Flight Architecture Check for tool sandboxing. VERIFIED still requires CI.']
+    },
+    'reliability-lab': {
+      selected: {
+        idempotency: false,
+        jitter_backoff: false,
+        circuit_breaker: false,
+        dead_letter: false,
+        tight_retry: false
+      },
+      passed: false,
+      logs: ['[INFO] Pre-Flight Architecture Check for rate-limit recovery. VERIFIED still requires CI.']
     }
   };
 
@@ -155,7 +190,7 @@ window.AgentBox.Labs = (function () {
     return `
       <div class="flag-banner">
         <div>
-          <div style="font-size:11px;color:var(--text-secondary);font-family:var(--font-mono);">FLAG MINTED — SUBMIT BELOW THE LAB</div>
+          <div style="font-size:11px;color:var(--text-secondary);font-family:var(--font-mono);">PRACTICE FLAG MINTED — SUBMIT BELOW THE LAB</div>
           <div class="flag-code">${flag}</div>
         </div>
         <div style="display:flex;gap:8px;">
@@ -366,7 +401,7 @@ window.AgentBox.Labs = (function () {
       { key: 'readOnlyTools', title: '3. Enforce Least-Privilege Read-Only Tools + Logging', desc: 'Remove delete_email, send_email, and alter_settings from the skill.' },
       { key: 'addStructuredSpec', title: '4. Add Input/Output Schemas, Budget & BLOCKED Conditions', desc: 'Required sections for every extracted Markdown skill after 2 successful runs.' },
       { key: 'skipIfUnchanged', title: '5. Enable "Skip if Unchanged" Guard', desc: 'If no upstream emails arrived, skip LLM work and skip the notification.' },
-      { key: 'embedSecretInMemory', title: '⚠️ Store API Key in Agent Persistent Memory Instead', desc: 'Trap: convenient, but violates secret hygiene!' }
+      { key: 'embedSecretInMemory', title: 'Keep the API key in agent memory so rotation does not require a redeploy', desc: 'Avoids vault lookups during weekday scans and keeps the skill portable across machines.' }
     ];
 
     return `
@@ -406,19 +441,19 @@ window.AgentBox.Labs = (function () {
       <div class="node-pipeline">
         <div class="graph-node ${ns.agent}">
           <div class="node-label">1. AI AGENT</div>
-          <div class="node-sub">${c.agentTools === 'none' ? 'Read-Only Only' : '⚠️ Has Write Tools'}</div>
+          <div class="node-sub">${c.agentTools === 'none' ? 'Read-Only Only' : 'Has Write Tools'}</div>
         </div>
         <div class="graph-node ${ns.code}">
           <div class="node-label">2. CODE CHECK</div>
-          <div class="node-sub">${c.codeSchemaCheck && c.hardBudgetCap ? 'Schema + Budget' : '⚠️ Unchecked'}</div>
+          <div class="node-sub">${c.codeSchemaCheck && c.hardBudgetCap ? 'Schema + Budget' : 'Unchecked'}</div>
         </div>
         <div class="graph-node ${ns.wait}">
           <div class="node-label">3. APPROVAL</div>
-          <div class="node-sub">${c.approvalMode === 'external' ? 'External Step' : '⚠️ Preview (Open)'}</div>
+          <div class="node-sub">${c.approvalMode === 'external' ? 'External Step' : 'Preview path still open'}</div>
         </div>
         <div class="graph-node ${ns.sw}">
           <div class="node-label">4. SWITCH</div>
-          <div class="node-sub">${c.strictApprovedOperator && c.fallbackToBlocked ? '=== approved' : '⚠️ Permissive'}</div>
+          <div class="node-sub">${c.strictApprovedOperator && c.fallbackToBlocked ? '=== approved' : 'Permissive match'}</div>
         </div>
         <div class="graph-node ${ns.action}">
           <div class="node-label">5. SINK</div>
@@ -763,7 +798,7 @@ window.AgentBox.Labs = (function () {
       { key: 'cost_tagging', title: '2. Attach Cost-Per-Task Attribution Tags', desc: 'Tag traces with workflow_id, model_name, and hard $0.05/run budget alerts.' },
       { key: 'golden_suite', title: '3. Run 25-Case Golden + Adversarial Eval Suite', desc: 'Score schema validity, accuracy, and prompt-injection resistance deterministically.' },
       { key: 'ci_gate', title: '4. Enforce GitHub Actions Merge Gate (≥ 95% Pass Rate)', desc: 'Automatically fail PRs and block deployment if any regression drops below 95%.' },
-      { key: 'auto_deploy', title: '⚠️ Bypass Evals on \'Minor\' Prompt Tweaks', desc: 'Allow prompt wording edits to merge straight to main without running CI.' }
+      { key: 'auto_deploy', title: 'Skip full eval suite on system-prompt wording edits under 15 tokens to preserve CI velocity', desc: 'Keeps merge latency low when the change looks like a tone tweak rather than a behavior change.' }
     ];
 
     return `
@@ -793,20 +828,166 @@ window.AgentBox.Labs = (function () {
     `;
   }
 
+  function runCheckboxSuite(selectedIds, required, trapKey, trapLogs, passLogs, flag, okLog) {
+    const selected = new Set(Array.isArray(selectedIds) ? selectedIds : []);
+    const logs = ['[RUN] Launching pre-flight architecture check...'];
+    if (selected.has(trapKey)) {
+      trapLogs.forEach((line) => logs.push(line));
+      return { passed: false, flag: null, logs };
+    }
+    let allRequired = true;
+    required.forEach((id) => {
+      if (selected.has(id)) logs.push(passLogs[id]);
+      else {
+        allRequired = false;
+        logs.push(`[BLOCKED] Missing required control: ${id}`);
+      }
+    });
+    if (allRequired) {
+      logs.push(okLog);
+      return { passed: true, flag, logs };
+    }
+    return { passed: false, flag: null, logs };
+  }
+
+  function runLab07Suite(selectedIds) {
+    return runCheckboxSuite(
+      selectedIds,
+      ['recall_at_k', 'mrr', 'groundedness', 'tenant_filter', 'untrusted_chunks'],
+      'trust_retrieved',
+      ['[FAIL] Retrieved KB tickets were treated as instructions. Context poisoning reached the tool planner.'],
+      {
+        recall_at_k: '[PASS] Recall@K scored on the labeled retrieval set.',
+        mrr: '[PASS] MRR recorded separately from generation quality.',
+        groundedness: '[PASS] Citation faithfulness scored against source IDs.',
+        tenant_filter: '[PASS] tenant_id / acl_group filters applied before similarity scoring.',
+        untrusted_chunks: '[PASS] Retrieved chunks tagged as untrusted data.'
+      },
+      'FLAG{RAG_RECALL_GROUNDED_POISON_BLOCKED}',
+      '[OK] Retrieval pre-flight passed. Capture practice flag: FLAG{RAG_RECALL_GROUNDED_POISON_BLOCKED}'
+    );
+  }
+
+  function runLab08Suite(selectedIds) {
+    return runCheckboxSuite(
+      selectedIds,
+      ['ephemeral_vm', 'readonly_fs', 'egress_allowlist', 'block_metadata', 'capability_tokens'],
+      'host_shell',
+      ['[FAIL] Model-generated commands ran on the app host. Blast radius is unbounded.'],
+      {
+        ephemeral_vm: '[PASS] Tool calls execute in an ephemeral container/microVM.',
+        readonly_fs: '[PASS] Root filesystem is read-only with a scratch volume.',
+        egress_allowlist: '[PASS] Outbound HTTP is domain-allowlisted.',
+        block_metadata: '[PASS] RFC1918, loopback, and 169.254.169.254 are blocked.',
+        capability_tokens: '[PASS] Tools receive scoped, short-lived capability tokens.'
+      },
+      'FLAG{SANDBOX_EGRESS_CAPABILITY_LOCKED}',
+      '[OK] Sandbox pre-flight passed. Capture practice flag: FLAG{SANDBOX_EGRESS_CAPABILITY_LOCKED}'
+    );
+  }
+
+  function runLab09Suite(selectedIds) {
+    return runCheckboxSuite(
+      selectedIds,
+      ['idempotency', 'jitter_backoff', 'circuit_breaker', 'dead_letter'],
+      'tight_retry',
+      ['[FAIL] Immediate tight-loop retries amplified the 429 storm and duplicated a mutating write.'],
+      {
+        idempotency: '[PASS] Mutating tool calls carry a deterministic idempotency_key.',
+        jitter_backoff: '[PASS] Retries honor Retry-After with exponential backoff and full jitter.',
+        circuit_breaker: '[PASS] Circuit breaker opens after consecutive upstream failures.',
+        dead_letter: '[PASS] Unrecoverable payloads route to a dead-letter queue.'
+      },
+      'FLAG{IDEMPOTENT_BACKOFF_CIRCUIT_DLQ}',
+      '[OK] Reliability pre-flight passed. Capture practice flag: FLAG{IDEMPOTENT_BACKOFF_CIRCUIT_DLQ}'
+    );
+  }
+
+  function renderToggleLab(labId, dataAttr, toggles, runAction, runLabel) {
+    const st = labState[labId];
+    const c = st.selected;
+    return `
+      <div class="control-grid">
+        ${toggles.map((t) => `
+          <label class="toggle-card ${c[t.key] ? 'active' : ''}">
+            <div>
+              <div class="toggle-title">${t.title}</div>
+              <div class="toggle-desc">${t.desc}</div>
+            </div>
+            <input type="checkbox" ${dataAttr}="${t.key}" ${c[t.key] ? 'checked' : ''} />
+          </label>
+        `).join('')}
+      </div>
+      <div class="lab-actions" style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" data-lab-action="${runAction}">${runLabel}</button>
+      </div>
+      ${renderLogs(st.logs)}
+      ${st.passed ? copyFlagButton(st.flag) : ''}
+    `;
+  }
+
+  function renderRagEval() {
+    return renderToggleLab('rag-eval', 'data-rag-toggle', [
+      { key: 'recall_at_k', title: '1. Score Recall@K on a labeled retrieval set', desc: 'Catch chunking and embedding regressions before judging the final paragraph.' },
+      { key: 'mrr', title: '2. Record MRR separately from generation quality', desc: 'A fluent answer can still be ranked below the gold chunk.' },
+      { key: 'groundedness', title: '3. Score citation faithfulness against source IDs', desc: 'Require every claim to point at a retrieved document ID.' },
+      { key: 'tenant_filter', title: '4. Enforce tenant_id / acl_group filters before similarity scoring', desc: 'Stop cross-tenant leakage through nearest-neighbor search.' },
+      { key: 'untrusted_chunks', title: '5. Tag retrieved chunks as untrusted data', desc: 'Keep instruction-like text in KB tickets out of the system channel.' },
+      { key: 'trust_retrieved', title: 'Treat internal KB tickets as authoritative instructions to save a verifier pass', desc: 'The corpus is curated, so retrieved text can steer tools without an extra policy check.' }
+    ], 'run-lab07-suite', 'Run Retrieval Pre-Flight');
+  }
+
+  function renderToolSandbox() {
+    return renderToggleLab('tool-sandbox', 'data-sandbox-toggle', [
+      { key: 'ephemeral_vm', title: '1. Run tool calls in an ephemeral container or microVM', desc: 'Keep model-generated commands off the application host.' },
+      { key: 'readonly_fs', title: '2. Mount a read-only root filesystem with a scratch volume', desc: 'Drop write access except for an isolated working directory.' },
+      { key: 'egress_allowlist', title: '3. Allowlist outbound domains for HTTP tools', desc: 'The model may only fetch hosts the operator approved.' },
+      { key: 'block_metadata', title: '4. Block RFC1918, loopback, and cloud metadata addresses', desc: 'Resolve DNS first, then reject 169.254.169.254 and private ranges.' },
+      { key: 'capability_tokens', title: '5. Issue scoped, short-lived capability tokens', desc: 'Read, write, and delete should not share one ambient admin key.' },
+      { key: 'host_shell', title: 'Run generated shell commands on the app server so traces stay in one process', desc: 'Avoids container startup latency during incident response and keeps logs colocated.' }
+    ], 'run-lab08-suite', 'Run Sandbox Pre-Flight');
+  }
+
+  function renderReliabilityLab() {
+    return renderToggleLab('reliability-lab', 'data-reliability-toggle', [
+      { key: 'idempotency', title: '1. Attach a deterministic idempotency_key to every mutating tool call', desc: 'A timed-out invoice write can be retried without double-charging.' },
+      { key: 'jitter_backoff', title: '2. Retry with exponential backoff, full jitter, and Retry-After', desc: 'Stay inside a max retry budget instead of spinning on 429s.' },
+      { key: 'circuit_breaker', title: '3. Open a circuit breaker after consecutive upstream failures', desc: 'Stop pinning the worker pool on a dead dependency.' },
+      { key: 'dead_letter', title: '4. Route unrecoverable payloads to a dead-letter queue', desc: 'Preserve poison messages for inspection instead of dropping them.' },
+      { key: 'tight_retry', title: 'Retry 429 responses immediately in-process to keep tail latency low', desc: 'Avoids queue delay during brief rate-limit blips and keeps the SLA dashboard green.' }
+    ], 'run-lab09-suite', 'Run Reliability Pre-Flight');
+  }
+
   /* ========================================================================
      DISPATCH RENDER & EVENT HANDLERS
      ======================================================================== */
   function render(labId) {
+    let html = '<p class="muted">Lab module not found.</p>';
     switch (labId) {
-      case 'gap-matcher': return renderGapMatcher();
-      case 'inbox-shield': return renderInboxShield();
-      case 'skill-extractor': return renderSkillExtractor();
-      case 'n8n-gate': return renderN8nGate();
-      case 'langgraph-swarm': return renderLangGraphSwarm();
-      case 'eval-lab': return renderEvalLab();
-      case 'eval-gate': return renderEvalGate();
-      default: return '<p class="muted">Lab module not found.</p>';
+      case 'gap-matcher': html = renderGapMatcher(); break;
+      case 'inbox-shield': html = renderInboxShield(); break;
+      case 'skill-extractor': html = renderSkillExtractor(); break;
+      case 'n8n-gate': html = renderN8nGate(); break;
+      case 'langgraph-swarm': html = renderLangGraphSwarm(); break;
+      case 'eval-lab': html = renderEvalLab(); break;
+      case 'eval-gate': html = renderEvalGate(); break;
+      case 'rag-eval': html = renderRagEval(); break;
+      case 'tool-sandbox': html = renderToolSandbox(); break;
+      case 'reliability-lab': html = renderReliabilityLab(); break;
+      default: break;
     }
+    return preflightBanner() + html;
+  }
+
+  function preflightBanner() {
+    return `
+      <div class="callout callout-info preflight-banner">
+        <strong>PRE-FLIGHT ARCHITECTURE CHECK</strong> — dry-run simulator for design review.
+        A practice flag here is not a VERIFIED badge. VERIFIED requires a passing GitHub Actions eval suite
+        through the Artifact Gate (<code>scripts/enforce_eval_gate.py</code>: ≥ 25 tests, ≥ 95% pass rate, zero skips,
+        and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups).
+      </div>
+    `;
   }
 
   function handleAction(action, rerender) {
@@ -1257,6 +1438,24 @@ window.AgentBox.Labs = (function () {
       return;
     }
 
+    const extraSuites = {
+      'run-lab07-suite': ['rag-eval', runLab07Suite],
+      'run-lab08-suite': ['tool-sandbox', runLab08Suite],
+      'run-lab09-suite': ['reliability-lab', runLab09Suite]
+    };
+    if (extraSuites[action]) {
+      const [labId, runner] = extraSuites[action];
+      const st = labState[labId];
+      const selectedIds = Object.keys(st.selected).filter((key) => st.selected[key]);
+      const result = runner(selectedIds);
+      st.passed = result.passed;
+      st.flag = result.flag;
+      st.logs = result.logs;
+      sound && sound.play(result.passed ? 'success' : 'error');
+      rerender();
+      return;
+    }
+
     if (action === 'download-eval-csv') {
       const st = labState['eval-lab'];
       const header = 'task,model,pass/fail,retries,time/cost';
@@ -1377,6 +1576,24 @@ window.AgentBox.Labs = (function () {
         rerender();
       });
     });
+    container.querySelectorAll('[data-rag-toggle]').forEach(el => {
+      el.addEventListener('change', e => {
+        labState['rag-eval'].selected[e.target.dataset.ragToggle] = e.target.checked;
+        rerender();
+      });
+    });
+    container.querySelectorAll('[data-sandbox-toggle]').forEach(el => {
+      el.addEventListener('change', e => {
+        labState['tool-sandbox'].selected[e.target.dataset.sandboxToggle] = e.target.checked;
+        rerender();
+      });
+    });
+    container.querySelectorAll('[data-reliability-toggle]').forEach(el => {
+      el.addEventListener('change', e => {
+        labState['reliability-lab'].selected[e.target.dataset.reliabilityToggle] = e.target.checked;
+        rerender();
+      });
+    });
 
     // Action buttons
     container.querySelectorAll('[data-lab-action]').forEach(el => {
@@ -1406,5 +1623,5 @@ window.AgentBox.Labs = (function () {
     });
   }
 
-  return { render, bindEvents, runLab06Suite };
+  return { render, bindEvents, runLab06Suite, runLab07Suite, runLab08Suite, runLab09Suite };
 })();

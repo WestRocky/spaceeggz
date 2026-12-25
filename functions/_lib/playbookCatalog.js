@@ -19,8 +19,11 @@ export const BADGES = [
   { id: 'swarm-commander', name: 'Swarm Commander', desc: 'Caught both a factual mistake and an injection inside budget in LangGraph (Drill 3).' },
   { id: 'eval-scientist', name: 'Eval Scientist', desc: 'Audited the Home Lab and completed the 5x5 multi-model scorecard (Drill 4).' },
   { id: 'production-ops', name: 'Production Ops Lead', desc: 'Shipped Drill 6: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.' },
+  { id: 'retrieval-scientist', name: 'Retrieval Scientist', desc: 'Measured Recall@K, MRR, and groundedness, and blocked indirect context poisoning in Room 07.' },
+  { id: 'sandbox-warden', name: 'Sandbox Warden', desc: 'Contained tool-use blast radius with isolation, egress allowlists, and capability tokens in Room 08.' },
+  { id: 'reliability-lead', name: 'Reliability Lead', desc: 'Shipped idempotency, jittered backoff, circuit breakers, and dead-letter queues in Room 09.' },
   { id: 'terminal-hacker', name: 'AttackBox Operator', desc: 'Discovered the hidden flag inside the AttackBox CLI terminal.' },
-  { id: 'playbook-master', name: '1% Certified', desc: 'Achieved 100% completion across all 7 Rooms.' }
+  { id: 'playbook-master', name: '1% Certified', desc: 'Achieved 100% completion across all 10 Rooms.' }
 ];
 
 export const ROOMS = [
@@ -135,6 +138,54 @@ export const ROOMS = [
     ],
     questionIds: ['r6-q1', 'r6-q2', 'r6-q3'],
     badgeId: 'production-ops'
+  },
+  {
+    id: 'room-07',
+    file: 'rooms/room-08.md',
+    code: 'ROOM-07',
+    title: 'RAG & Retrieval Evaluation',
+    pillar: 'RAG & Retrieval',
+    drill: 'Drill 7',
+    skills: [
+      'Recall@K and MRR on a labeled retrieval set',
+      'Citation faithfulness / groundedness against source IDs',
+      'Chunking and embedding regression detection',
+      'Indirect context poisoning defenses for retrieved tickets'
+    ],
+    questionIds: ['r7-q1', 'r7-q2', 'r7-q3'],
+    badgeId: 'retrieval-scientist'
+  },
+  {
+    id: 'room-08',
+    file: 'rooms/room-09.md',
+    code: 'ROOM-08',
+    title: 'Tool-Use Sandboxing & Blast-Radius Containment',
+    pillar: 'Sandboxing',
+    drill: 'Drill 8',
+    skills: [
+      'Ephemeral container/microVM isolation for tool calls',
+      'Read-only filesystem and dropped capabilities',
+      'Egress allowlists and metadata IP blocks',
+      'Scoped capability tokens and SSRF/command-injection containment'
+    ],
+    questionIds: ['r8-q1', 'r8-q2', 'r8-q3'],
+    badgeId: 'sandbox-warden'
+  },
+  {
+    id: 'room-09',
+    file: 'rooms/room-10.md',
+    code: 'ROOM-09',
+    title: 'Concurrency, Rate Limits & Failure Recovery',
+    pillar: 'Reliability',
+    drill: 'Drill 9',
+    skills: [
+      'Idempotency keys on mutating tool calls',
+      'Exponential backoff with full jitter and Retry-After',
+      'Circuit breakers around dead upstream APIs',
+      'Dead-letter queues and graceful degradation under 429/500 storms'
+    ],
+    questionIds: ['r9-q1', 'r9-q2', 'r9-q3'],
+    badgeId: 'reliability-lead'
   }
 ];
 

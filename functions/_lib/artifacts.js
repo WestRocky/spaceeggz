@@ -126,6 +126,164 @@ export function validateArtifactUrl(url, expectedType) {
   };
 }
 
+const REPO_URL_RE = /^https:\/\/github\.com\/([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)\/([A-Za-z0-9._-]+?)(?:\.git)?\/?$/i;
+const RUN_URL_RE = /^https:\/\/github\.com\/([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)\/([A-Za-z0-9._-]+)\/actions\/runs\/(\d+)\/?$/i;
+const EVAL_SIGNAL_RE = /(pytest|eval|schema|injection|fail[_-]?closed|junit|enforce_eval_gate)/i;
+const STUB_SIGNAL_RE = /(assert\s+true|hello[-_ ]world|placeholder|todo[-_ ]eval|stub)/i;
+
+export function parseGithubRepoUrl(url) {
+  const value = String(url || '').trim();
+  const match = value.match(REPO_URL_RE);
+  if (!match) return { ok: false, error: 'GitHub Repo URL must be https://github.com/<owner>/<repo>.' };
+  return { ok: true, owner: match[1], repo: match[2].replace(/\.git$/i, ''), url: `https://github.com/${match[1]}/${match[2].replace(/\.git$/i, '')}` };
+}
+
+export function parseWorkflowRunUrl(url) {
+  const value = String(url || '').trim();
+  const match = value.match(RUN_URL_RE);
+  if (!match) {
+    return { ok: false, error: 'Workflow Run URL must be https://github.com/<owner>/<repo>/actions/runs/<run-id>.' };
+  }
+  return {
+    ok: true,
+    owner: match[1],
+    repo: match[2],
+    runId: match[3],
+    url: `https://github.com/${match[1]}/${match[2]}/actions/runs/${match[3]}`
+  };
+}
+
+export function parseCommitSha(sha) {
+  const value = String(sha || '').trim();
+  if (!SHA_RE.test(value)) return { ok: false, error: 'Commit SHA must be 7–40 hexadecimal characters.' };
+  return { ok: true, sha: value.toLowerCase() };
+}
+
+export function validateVerificationSpec(input = {}) {
+  const repo = parseGithubRepoUrl(input.repoUrl || input.repo);
+  if (!repo.ok) return { ok: false, error: repo.error };
+  const run = parseWorkflowRunUrl(input.workflowRunUrl || input.runUrl || input.url);
+  if (!run.ok) return { ok: false, error: run.error };
+  const commit = parseCommitSha(input.commitSha || input.sha);
+  if (!commit.ok) return { ok: false, error: commit.error };
+  if (repo.owner.toLowerCase() !== run.owner.toLowerCase() || repo.repo.toLowerCase() !== run.repo.toLowerCase()) {
+    return { ok: false, error: 'Workflow Run URL must belong to the submitted GitHub repository.' };
+  }
+  return {
+    ok: true,
+    error: null,
+    owner: repo.owner,
+    repo: repo.repo,
+    repoUrl: repo.url,
+    runId: run.runId,
+    workflowRunUrl: run.url,
+    commitSha: commit.sha,
+    runApiUrl: `https://api.github.com/repos/${repo.owner}/${repo.repo}/actions/runs/${run.runId}`,
+    jobsApiUrl: `https://api.github.com/repos/${repo.owner}/${repo.repo}/actions/runs/${run.runId}/jobs`
+  };
+}
+
+function shaMatches(headSha, submitted) {
+  const head = String(headSha || '').toLowerCase();
+  const want = String(submitted || '').toLowerCase();
+  if (!head || !want) return false;
+  return head === want || head.startsWith(want) || want.startsWith(head);
+}
+
+function collectJobText(jobsPayload) {
+  const jobs = Array.isArray(jobsPayload?.jobs) ? jobsPayload.jobs : [];
+  const parts = [];
+  for (const job of jobs) {
+    parts.push(String(job.name || ''));
+    for (const step of job.steps || []) parts.push(String(step.name || ''));
+  }
+  return { jobs, text: parts.join('\n') };
+}
+
+async function githubGetJson(apiUrl, fetchImpl, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetchImpl(apiUrl, {
+      method: 'GET',
+      headers: GITHUB_VERIFY_HEADERS,
+      signal: controller.signal
+    });
+    if (response.status === 404) {
+      return { ok: false, status: 404, error: 'GitHub could not find that public Actions run or repository.' };
+    }
+    if (response.status === 403 || response.status === 429) {
+      return { ok: false, status: 429, error: 'GitHub rate-limited the verification check. Try again shortly.' };
+    }
+    if (!response.ok) {
+      return { ok: false, status: 502, error: `GitHub returned HTTP ${response.status} while verifying the artifact.` };
+    }
+    const body = await response.json().catch(() => ({}));
+    return { ok: true, status: 200, body };
+  } catch (err) {
+    if (err && (err.name === 'AbortError' || err.name === 'TimeoutError')) {
+      return { ok: false, status: 504, error: 'GitHub verification timed out. Try again.' };
+    }
+    return { ok: false, status: 502, error: 'Unable to reach GitHub to verify the artifact.' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function verifyGithubActionsEvidence(spec, { fetchImpl = fetch, timeoutMs = 8000 } = {}) {
+  const runLive = await githubGetJson(spec.runApiUrl, fetchImpl, timeoutMs);
+  if (!runLive.ok) return runLive;
+  const run = runLive.body || {};
+  const fullName = String(run.repository?.full_name || run.head_repository?.full_name || '').toLowerCase();
+  const expected = `${spec.owner}/${spec.repo}`.toLowerCase();
+  if (fullName && fullName !== expected) {
+    return { ok: false, status: 400, error: `Workflow run belongs to ${fullName}, not ${expected}.` };
+  }
+  if (String(run.conclusion || '') !== 'success') {
+    return {
+      ok: false,
+      status: 400,
+      error: `Actions run conclusion is "${run.conclusion || run.status || 'unknown'}", not success. Link a passing eval workflow.`
+    };
+  }
+  if (!shaMatches(run.head_sha, spec.commitSha)) {
+    return {
+      ok: false,
+      status: 400,
+      error: `Commit SHA ${spec.commitSha} does not match the workflow head_sha ${run.head_sha || 'missing'}.`
+    };
+  }
+
+  const jobsLive = await githubGetJson(spec.jobsApiUrl, fetchImpl, timeoutMs);
+  if (!jobsLive.ok) return jobsLive;
+  const { jobs, text } = collectJobText(jobsLive.body);
+  if (!jobs.length) {
+    return { ok: false, status: 400, error: 'That workflow run has no jobs. Blank or unrelated workflows cannot earn VERIFIED.' };
+  }
+  const workflowName = String(run.name || run.display_title || '');
+  const haystack = `${workflowName}\n${text}`;
+  if (STUB_SIGNAL_RE.test(haystack) && !EVAL_SIGNAL_RE.test(haystack)) {
+    return { ok: false, status: 400, error: 'Workflow looks like a stub (assert True / placeholder). Run the real room eval suite.' };
+  }
+  if (!EVAL_SIGNAL_RE.test(haystack)) {
+    return {
+      ok: false,
+      status: 400,
+      error: 'Workflow jobs/steps do not show a real eval or pytest suite. Expected pytest, eval, schema, injection, or fail-closed gate steps — not an unrelated CI job.'
+    };
+  }
+
+  return {
+    ok: true,
+    status: 200,
+    error: null,
+    headSha: run.head_sha,
+    conclusion: run.conclusion,
+    workflowName,
+    jobNames: jobs.map((job) => job.name)
+  };
+}
+
 export const GITHUB_VERIFY_HEADERS = {
   Accept: 'application/vnd.github+json',
   'User-Agent': 'SpaceEggz-AgentBox',

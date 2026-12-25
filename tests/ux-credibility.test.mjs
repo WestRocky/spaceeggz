@@ -70,14 +70,14 @@ test('guest dossier uses a populated Reference Showcase instead of empty me fiel
   assert.match(profile, /REFERENCE SHOWCASE \/\/ SAMPLE DOSSIER/);
   assert.match(profile, /Reference Showcase Operator/);
   assert.match(profile, /actions\/runs\/18442219001/);
-  assert.doesNotMatch(profile, /Eval Telemetry Summary/);
+  assert.match(profile, /CI-Verified Artifacts/);
   assert.match(profile, /Self-Reported/);
 });
 
-test('Ops Tracker uses Room-00 through Room-06 labels and unclipped Train buttons', () => {
+test('Ops Tracker uses Room-00 through Room-09 labels and unclipped Train buttons', () => {
   const data = loadPlaybook();
   const titles = data.milestones.map((item) => item.title);
-  for (const code of ['Room-00', 'Room-01', 'Room-02', 'Room-03', 'Room-04', 'Room-05', 'Room-06']) {
+  for (const code of ['Room-00', 'Room-01', 'Room-02', 'Room-03', 'Room-04', 'Room-05', 'Room-06', 'Room-07', 'Room-08', 'Room-09']) {
     assert.equal(titles.some((title) => title.startsWith(code)), true, code);
   }
   assert.equal(titles.some((title) => /Drill |Buffer/.test(title)), false);
@@ -113,7 +113,7 @@ test('AttackBox, Study Bot, lab rigor, resume template, and artifact gate copy a
   assert.match(engine, /FLAG\{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF\}/);
 
   assert.match(app, /Resume bullet template/);
-  assert.match(app, /https:\/\/github.com\/&lt;user&gt;\/&lt;repo&gt;\/actions\/runs\/... or \/commit\/\.\.\./);
+  assert.match(app, /artifact-run-url/);
   assert.match(capstone, /Self-Reported baseline eval metrics/);
   assert.match(capstone, /data-capstone-evidence/);
 });

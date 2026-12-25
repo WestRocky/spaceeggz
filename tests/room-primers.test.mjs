@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const ROOM_IDS = ['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-06'];
+const ROOM_IDS = ['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-06', 'room-07', 'room-08', 'room-09'];
 
 const EXPECTED = {
   'room-00': {
@@ -97,6 +97,39 @@ const EXPECTED = {
       ['Golden Cases:', 'A version-controlled set of 20–50 realistic + adversarial test cases.'],
       ['CI/CD Regression Gate:', 'Automated GitHub Actions tests blocking merges whenever pass rate drops below threshold (≥ 95%).']
     ]
+  },
+  'room-07': {
+    summary: '07 // Orientation &amp; Analogy — RAG &amp; Retrieval Evaluation',
+    mentalModel: 'Simple Mental Model (The Library Desk)',
+    analogy: 'A fluent waiter can still serve the wrong dish if the pantry handed them the wrong crate. Room 07 scores the pantry first: did retrieval return the gold chunk, how highly was it ranked, and did the answer cite that source? Poisoned tickets stay data, not orders.',
+    glossary: [
+      ['Recall@K:', 'Whether the gold chunk appears in the top K retrieved results.'],
+      ['MRR:', 'Mean reciprocal rank of the first relevant chunk.'],
+      ['Groundedness:', 'Whether claims cite retrieved source IDs instead of invented evidence.'],
+      ['Context poisoning:', 'Instruction-like text inside retrieved documents that tries to steer the agent.']
+    ]
+  },
+  'room-08': {
+    summary: '08 // Orientation &amp; Analogy — Tool-Use Sandboxing',
+    mentalModel: 'Simple Mental Model (The Blast Door)',
+    analogy: 'Handing a line cook the restaurant master key is not a tooling strategy. Room 08 puts generated commands behind a blast door: ephemeral isolation, a read-only floor, an allowlisted loading dock, and scoped keys that expire.',
+    glossary: [
+      ['MicroVM / container isolation:', 'Run untrusted tool calls off the application host.'],
+      ['Egress allowlist:', 'Permit only approved outbound destinations after DNS resolution.'],
+      ['Capability token:', 'A short-lived credential scoped to one action class.'],
+      ['SSRF:', 'Tricking a server into fetching internal or metadata URLs.']
+    ]
+  },
+  'room-09': {
+    summary: '09 // Orientation &amp; Analogy — Failure Recovery',
+    mentalModel: 'Simple Mental Model (The Ticket Rail)',
+    analogy: 'If every cook retries a jammed ticket printer at once, the kitchen melts down and the same order fires twice. Room 09 stamps each write with an idempotency key, waits with jitter, opens a breaker, and parks poison tickets in a dead-letter tray.',
+    glossary: [
+      ['Idempotency key:', 'A stable identifier that makes a mutating retry safe.'],
+      ['Full jitter:', 'Randomized backoff that prevents synchronized retry storms.'],
+      ['Circuit breaker:', 'A switch that stops calling a failing upstream for a cool-down window.'],
+      ['Dead-letter queue:', 'Storage for payloads that exhausted retries and need inspection.']
+    ]
   }
 };
 
@@ -162,6 +195,7 @@ function loadRoomApp() {
 
   for (const file of [
     'public/js/data/playbookData.js',
+    'public/js/data/labArtifacts.js',
     'public/js/data/roomVideos.js',
     'public/js/data/roomPrimers.js',
     'public/js/opsTracker.js',
@@ -196,9 +230,9 @@ test('index.html loads roomPrimers.js alongside roomVideos.js', () => {
   assert.ok(primersAt > videosAt, 'roomPrimers.js is included right after roomVideos.js');
 });
 
-test('all 7 rooms render the Room Primer beneath the room header and before .room-workspace', () => {
+test('all 10 rooms render the Room Primer beneath the room header and before .room-workspace', () => {
   const app = loadRoomApp();
-  assert.equal(app.DATA.rooms.length, 7);
+  assert.equal(app.DATA.rooms.length, 10);
   assert.deepEqual(Array.from(app.DATA.rooms.map((room) => room.id)), ROOM_IDS);
   assert.match(readFileSync('public/js/app.js', 'utf8'), /renderRoomPrimer\(room\.id\)/);
 

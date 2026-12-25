@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const ROOM_NUMS = ['00', '01', '02', '03', '04', '05', '06'];
+const ROOM_NUMS = ['00', '01', '02', '03', '04', '05', '06', '07', '08', '09'];
 
 function loadPrimerModule() {
   const sandbox = { window: { AgentBox: {} } };
@@ -13,7 +13,7 @@ function loadPrimerModule() {
   return sandbox.window.AgentBox;
 }
 
-test('all 7 rooms keep the Orientation accordion, Simple Mental Model, and Field Glossary without the animated explainer', () => {
+test('all 10 rooms keep the Orientation accordion, Simple Mental Model, and Field Glossary without the animated explainer', () => {
   const AgentBox = loadPrimerModule();
   assert.equal(AgentBox.ROOM_PLAYER_SCENES, undefined);
   assert.equal(AgentBox.initRoomPlayers, undefined);

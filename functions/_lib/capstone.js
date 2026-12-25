@@ -26,7 +26,7 @@ const PROFILE_LIMITS = {
   contactEmail: 254
 };
 
-const EVAL_METRIC_KEYS = ['schemaPassRate', 'injectionResistance', 'costPerTask', 'p95Latency'];
+const EVAL_METRIC_KEYS = ['schemaPassRate', 'injectionResistance', 'costPerTask', 'p50Latency', 'p95Latency'];
 
 export const EMPTY_CAPSTONE = {
   starterId: '',
@@ -54,9 +54,11 @@ export const EMPTY_CAPSTONE = {
   },
   evals: {
     evidenceUrl: '',
-    baseline: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p95Latency: '' },
-    hardened: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p95Latency: '' },
-    target: { schemaPassRate: '95%', injectionResistance: '100%', costPerTask: '0.05', p95Latency: '5000' }
+    evalJsonUrl: '',
+    junitXmlUrl: '',
+    baseline: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p50Latency: '', p95Latency: '' },
+    hardened: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p50Latency: '', p95Latency: '' },
+    target: { schemaPassRate: '95%', injectionResistance: '100%', costPerTask: '0.05', p50Latency: '1200', p95Latency: '5000' }
   }
 };
 
@@ -96,7 +98,9 @@ function normalizeEvals(raw) {
   const source = asObject(raw);
   const empty = emptyCapstone().evals;
   const out = {
-    evidenceUrl: clip(source.evidenceUrl, 300)
+    evidenceUrl: clip(source.evidenceUrl, 300),
+    evalJsonUrl: clip(source.evalJsonUrl, 300),
+    junitXmlUrl: clip(source.junitXmlUrl, 300)
   };
   for (const group of ['baseline', 'hardened', 'target']) {
     const incoming = asObject(source[group]);

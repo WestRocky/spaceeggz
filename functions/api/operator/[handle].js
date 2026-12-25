@@ -20,13 +20,13 @@ export async function onRequestGet(context) {
         id: user.id,
         display_name: user.displayName,
         github_login: connection?.github_login || null
-      });
+      }, env);
       return json({ operator: profile });
     }
 
     const row = await findUserByHandle(env.DB, handle);
     if (!row) return error('Operator profile not found.', 404);
-    const profile = await loadPublicOperatorProfile(env.DB, row);
+    const profile = await loadPublicOperatorProfile(env.DB, row, env);
     return json({ operator: profile });
   } catch (err) {
     console.error('operator profile lookup failed', err);

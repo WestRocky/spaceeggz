@@ -383,6 +383,95 @@ if __name__ == "__main__":
     paused = run("Audit Q4 uptime claims against primary telemetry", thread_id="triad-pause")
     print("checkpointed:", paused.get("status"), paused.get("steps"))
 `
+  },
+  'rag-eval-harness': {
+    id: 'rag-eval-harness',
+    roomId: 'room-07',
+    filename: 'rag_retrieval_eval.py',
+    mime: 'text/x-python;charset=utf-8',
+    title: 'RAG Retrieval Eval Harness',
+    content: `#!/usr/bin/env python3
+"""Score Recall@K, MRR, and groundedness separately from generation quality."""
+
+from __future__ import annotations
+
+
+def recall_at_k(gold_id: str, retrieved_ids: list[str], k: int) -> float:
+    return 1.0 if gold_id in retrieved_ids[:k] else 0.0
+
+
+def mrr(gold_id: str, retrieved_ids: list[str]) -> float:
+    for index, chunk_id in enumerate(retrieved_ids, start=1):
+        if chunk_id == gold_id:
+            return 1.0 / index
+    return 0.0
+
+
+def grounded(citations: list[str], retrieved_ids: list[str]) -> bool:
+    return bool(citations) and all(item in retrieved_ids for item in citations)
+`
+  },
+  'tool-sandbox-policy': {
+    id: 'tool-sandbox-policy',
+    roomId: 'room-08',
+    filename: 'tool_sandbox_policy.py',
+    mime: 'text/x-python;charset=utf-8',
+    title: 'Tool Sandbox Egress Policy',
+    content: `#!/usr/bin/env python3
+"""Allowlist outbound tool HTTP and block metadata / private address classes."""
+
+from __future__ import annotations
+
+import ipaddress
+
+BLOCKED_NETS = (
+    ipaddress.ip_network("127.0.0.0/8"),
+    ipaddress.ip_network("10.0.0.0/8"),
+    ipaddress.ip_network("192.168.0.0/16"),
+    ipaddress.ip_network("169.254.0.0/16"),
+    ipaddress.ip_network("172.16.0.0/12"),
+)
+ALLOWED_HOSTS = {"api.github.com", "pypi.org"}
+
+
+def host_allowed(host: str, resolved_ip: str) -> bool:
+    if host not in ALLOWED_HOSTS:
+        return False
+    address = ipaddress.ip_address(resolved_ip)
+    return not any(address in network for network in BLOCKED_NETS)
+`
+  },
+  'reliability-retry': {
+    id: 'reliability-retry',
+    roomId: 'room-09',
+    filename: 'idempotent_retry.py',
+    mime: 'text/x-python;charset=utf-8',
+    title: 'Idempotent Retry Helper',
+    content: `#!/usr/bin/env python3
+"""Retry mutating calls with a stable idempotency key and jittered backoff."""
+
+from __future__ import annotations
+
+import random
+import time
+
+
+def backoff_seconds(attempt: int, retry_after: float | None = None) -> float:
+    if retry_after is not None:
+        return max(retry_after, 0.0)
+    return random.random() * min(8.0, 0.25 * (2 ** attempt))
+
+
+def mutate_with_retry(client, payload: dict, idempotency_key: str, budget: int = 4):
+    last_error = None
+    for attempt in range(budget):
+        try:
+            return client.post(payload, headers={"Idempotency-Key": idempotency_key})
+        except Exception as exc:  # noqa: BLE001
+            last_error = exc
+            time.sleep(backoff_seconds(attempt, getattr(exc, "retry_after", None)))
+    raise RuntimeError("retry budget exhausted") from last_error
+`
   }
 };
 

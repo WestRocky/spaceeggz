@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AGENTBOX // Collapsible Room Primers for Playbook rooms 00–06
+   AGENTBOX // Collapsible Room Primers for Playbook rooms 00–09
    ========================================================================== */
 
 window.AgentBox = window.AgentBox || {};
@@ -148,6 +148,63 @@ window.AgentBox.ROOM_PRIMERS = {
       <li><strong>Cost-Per-Task Attribution:</strong> Tagging traces with <code>workflow_id</code>, <code>user_tier</code>, and <code>model_name</code> to isolate spend spikes.</li>
       <li><strong>Golden Cases:</strong> A version-controlled set of 20–50 realistic + adversarial test cases.</li>
       <li><strong>CI/CD Regression Gate:</strong> Automated GitHub Actions tests blocking merges whenever pass rate drops below threshold (≥ 95%).</li>
+    </ul>
+  </div>
+</details>
+`.trim(),
+
+  'room-07': `
+<details class="room-primer">
+  <summary>07 // Orientation &amp; Analogy — RAG &amp; Retrieval Evaluation</summary>
+  <div class="room-primer-body">
+    <p class="primer-label">Simple Mental Model (The Library Desk)</p>
+    <p class="primer-analogy">
+      A fluent waiter can still serve the wrong dish if the pantry handed them the wrong crate. Room 07 scores the pantry first: did retrieval return the gold chunk, how highly was it ranked, and did the answer cite that source? Poisoned tickets stay data, not orders.
+    </p>
+    <p class="primer-label">Field Glossary</p>
+    <ul class="primer-glossary">
+      <li><strong>Recall@K:</strong> Whether the gold chunk appears in the top K retrieved results.</li>
+      <li><strong>MRR:</strong> Mean reciprocal rank of the first relevant chunk.</li>
+      <li><strong>Groundedness:</strong> Whether claims cite retrieved source IDs instead of invented evidence.</li>
+      <li><strong>Context poisoning:</strong> Instruction-like text inside retrieved documents that tries to steer the agent.</li>
+    </ul>
+  </div>
+</details>
+`.trim(),
+
+  'room-08': `
+<details class="room-primer">
+  <summary>08 // Orientation &amp; Analogy — Tool-Use Sandboxing</summary>
+  <div class="room-primer-body">
+    <p class="primer-label">Simple Mental Model (The Blast Door)</p>
+    <p class="primer-analogy">
+      Handing a line cook the restaurant master key is not a tooling strategy. Room 08 puts generated commands behind a blast door: ephemeral isolation, a read-only floor, an allowlisted loading dock, and scoped keys that expire.
+    </p>
+    <p class="primer-label">Field Glossary</p>
+    <ul class="primer-glossary">
+      <li><strong>MicroVM / container isolation:</strong> Run untrusted tool calls off the application host.</li>
+      <li><strong>Egress allowlist:</strong> Permit only approved outbound destinations after DNS resolution.</li>
+      <li><strong>Capability token:</strong> A short-lived credential scoped to one action class.</li>
+      <li><strong>SSRF:</strong> Tricking a server into fetching internal or metadata URLs.</li>
+    </ul>
+  </div>
+</details>
+`.trim(),
+
+  'room-09': `
+<details class="room-primer">
+  <summary>09 // Orientation &amp; Analogy — Failure Recovery</summary>
+  <div class="room-primer-body">
+    <p class="primer-label">Simple Mental Model (The Ticket Rail)</p>
+    <p class="primer-analogy">
+      If every cook retries a jammed ticket printer at once, the kitchen melts down and the same order fires twice. Room 09 stamps each write with an idempotency key, waits with jitter, opens a breaker, and parks poison tickets in a dead-letter tray.
+    </p>
+    <p class="primer-label">Field Glossary</p>
+    <ul class="primer-glossary">
+      <li><strong>Idempotency key:</strong> A stable identifier that makes a mutating retry safe.</li>
+      <li><strong>Full jitter:</strong> Randomized backoff that prevents synchronized retry storms.</li>
+      <li><strong>Circuit breaker:</strong> A switch that stops calling a failing upstream for a cool-down window.</li>
+      <li><strong>Dead-letter queue:</strong> Storage for payloads that exhausted retries and need inspection.</li>
     </ul>
   </div>
 </details>

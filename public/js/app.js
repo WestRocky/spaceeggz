@@ -62,7 +62,7 @@ window.AgentBox.App = (function () {
   function parseHash(hash) {
     const path = String(hash || '').replace(/^#\/?/, '').replace(/\/+$/, '');
     if (!path) return { view: 'dashboard', roomId: null, handle: null };
-    const roomMatch = path.match(/^room\/0([0-6])$/);
+    const roomMatch = path.match(/^room\/0([0-9])$/);
     if (roomMatch) return { view: 'room', roomId: `room-0${roomMatch[1]}`, handle: null };
     const operatorMatch = path.match(/^operator\/([^/]+)$/);
     if (operatorMatch) {
@@ -120,7 +120,7 @@ window.AgentBox.App = (function () {
 
     document.getElementById('hud-streak').textContent = `${st.streakDays}d`;
     document.getElementById('hud-rank').textContent = `${rank.current.badge} ${rank.current.name}`;
-    document.getElementById('hud-xp').textContent = `${st.xp} XP`;
+    document.getElementById('hud-xp').textContent = `${st.xp} PRACTICE XP`;
     document.getElementById('hud-xp-fill').style.width = `${rank.pctToNext}%`;
     document.getElementById('sound-icon').textContent = st.soundEnabled ? '🔊' : '🔇';
 
@@ -188,9 +188,9 @@ window.AgentBox.App = (function () {
             <div class="stat-sub">${overall.solvedQ}/${overall.totalQ} targets captured</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Operator Rank</div>
+            <div class="stat-label">Practice Rank</div>
             <div class="stat-value cyan" style="font-size:17px;">${rank.current.badge} ${rank.current.name}</div>
-            <div class="stat-sub">${rank.next ? `${rank.next.minXp - st.xp} XP to ${rank.next.name}` : 'Max Rank Achieved!'}</div>
+            <div class="stat-sub">${rank.next ? `${rank.next.minXp - st.xp} PRACTICE XP to ${rank.next.name}` : 'Max practice rank'} · LOCAL</div>
           </div>
           <div class="stat-card">
             <div class="stat-label">Rooms Cleared</div>
@@ -248,6 +248,8 @@ window.AgentBox.App = (function () {
 
         ${heroStats}
       </section>
+
+      ${renderEngineeringPrereqs()}
 
       ${window.AgentBox.Capstone ? window.AgentBox.Capstone.renderCallout() : ''}
 
@@ -518,27 +520,55 @@ window.AgentBox.App = (function () {
           <button type="button" class="hint-btn" data-hint-qid="${q.id}">
             ${hintShown ? '💡 Hint unlocked' : '💡 Show Hint (-10 XP)'}
           </button>
-          ${solved ? '<span class="mono" style="color:var(--neon-cyan);font-size:11px;">VERIFIED</span>' : ''}
+          ${solved ? '<span class="mono" style="color:var(--neon-cyan);font-size:11px;">PRACTICE</span>' : ''}
         </div>
         ${hintShown ? `<div class="hint-box">💡 ${q.hint}</div>` : ''}
       </div>
     `;
   }
 
+  function renderEngineeringPrereqs() {
+    return `
+      <section class="panel engineering-prereqs" data-engineering-prereqs>
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">ENGINEERING PREREQUISITES</div>
+            <h2>Required before the labs count as hiring evidence</h2>
+          </div>
+          <span class="tag tag-amber">NOT A WEEKEND CHECKLIST</span>
+        </div>
+        <ul class="prereq-list">
+          <li><code>Python 3.12+</code></li>
+          <li><code>Git &amp; GitHub Actions</code></li>
+          <li><code>JSON Schema / Pydantic</code></li>
+          <li><code>CLI debugging</code></li>
+          <li><code>basic REST/LLM API error handling</code></li>
+        </ul>
+        <p class="muted">Labs assume you can write tests, read a failing CI log, and debug a schema or HTTP error without a no-code shortcut.</p>
+      </section>
+    `;
+  }
+
   function renderArtifactGate(room, st) {
     const saved = (st.verifiedArtifacts && st.verifiedArtifacts[room.id]) || null;
-    const statusText = saved
-      ? `VERIFIED · ${saved.type} · ${saved.url}`
-      : 'No public artifact linked yet.';
+    const receiptOk = Boolean(saved && saved.receipt && saved.receiptVerified);
+    const statusText = receiptOk
+      ? `VERIFIED (CI + SHA) · ${saved.commitSha || ''} · ${saved.url}`
+      : (saved ? 'UNVERIFIED / SELF-REPORTED — a signed CI receipt is required.' : 'No CI-verified artifact linked yet.');
     return `
       <section class="poW-gate" data-room-id="${escapeHtml(room.id)}">
         <h4>Verified Artifact Gate (Required for Public Profile)</h4>
-        <p class="poW-gate-copy">The sandbox mints a practice flag. To earn the recruiter-facing VERIFIED mark, paste a passing GitHub Actions run URL or commit link:</p>
-        <div class="poW-gate-row">
-          <input id="artifact-url" class="text-input" type="url" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;/actions/runs/... or /commit/..." value="${saved ? escapeHtml(saved.url) : ''}" />
-          <button type="button" class="btn btn-cyan btn-sm" id="verify-artifact-btn">Verify Artifact</button>
+        <p class="poW-gate-copy">The Pre-Flight Architecture Check mints a PRACTICE flag only. The recruiter-facing VERIFIED badge requires <code>POST /api/verify-artifact</code> against a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups).</p>
+        <div class="poW-gate-fields">
+          <label>GitHub Actions Workflow Run URL
+            <input id="artifact-run-url" class="text-input" type="url" placeholder="https://github.com/&lt;owner&gt;/&lt;repo&gt;/actions/runs/&lt;run-id&gt;" value="${saved ? escapeHtml(saved.workflowRunUrl || saved.url || '') : ''}" />
+          </label>
+          <label>Claimed GitHub username
+            <input id="artifact-github-username" class="text-input" type="text" maxlength="39" placeholder="optional unless the repo owner must match" value="${saved ? escapeHtml(saved.owner || '') : ''}" />
+          </label>
+          <button type="button" class="btn btn-cyan btn-sm" id="verify-artifact-btn">Verify CI Artifact</button>
         </div>
-        <p id="artifact-status" class="poW-gate-status" aria-live="polite" data-state="${saved ? 'verified' : ''}">${escapeHtml(statusText)}</p>
+        <p id="artifact-status" class="poW-gate-status" aria-live="polite" data-state="${receiptOk ? 'verified' : ''}">${escapeHtml(statusText)}</p>
       </section>
     `;
   }
@@ -555,7 +585,7 @@ window.AgentBox.App = (function () {
           </div>
           <span class="tag tag-cyan">SUBMIT FLAG</span>
         </div>
-        <p class="flag-dock-copy">Copy the flag minted by the interactive sandbox, then submit it here to capture XP.</p>
+        <p class="flag-dock-copy">Copy the PRACTICE flag minted by the Pre-Flight Architecture Check, then submit it here to capture LOCAL practice XP. VERIFIED standing comes only from the CI Artifact Gate.</p>
         <div class="question-list flag-dock-list">
           ${flagQuestions.map((q) => renderQuestionBox(q, st)).join('')}
         </div>
@@ -645,7 +675,7 @@ window.AgentBox.App = (function () {
                 <span class="terminal-dot"></span>
                 <span>${room.labTitle}</span>
               </div>
-              <span class="tag tag-cyan">INTERACTIVE SANDBOX</span>
+              <span class="tag tag-cyan">PRE-FLIGHT ARCHITECTURE CHECK</span>
             </div>
             <div class="lab-body" id="active-lab-body">
               ${window.AgentBox.Labs.render(room.labId)}
@@ -809,12 +839,12 @@ window.AgentBox.App = (function () {
         <div class="panel">
           <div class="panel-header">
             <h2>Sunday 10-Minute Review</h2>
-            <span class="tag tag-green">+40 XP / LOG</span>
+            <span class="tag tag-green">+40 PRACTICE XP / LOG · LOCAL</span>
           </div>
           <form id="sunday-review-form" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
             <div>
               <label class="mono" style="font-size:11px;color:var(--text-secondary);">WHAT WAS BUILT / TESTED THIS WEEK?</label>
-              <input type="text" name="built" class="text-input" placeholder="e.g., Hardened Drill 1 inbox scan with BLOCKED stop" required />
+              <input type="text" name="built" class="text-input" placeholder="e.g., Hardened Room-01 inbox scan with BLOCKED stop" required />
             </div>
             <div>
               <label class="mono" style="font-size:11px;color:var(--text-secondary);">WHAT BROKE?</label>
@@ -826,7 +856,7 @@ window.AgentBox.App = (function () {
             </div>
             <div>
               <label class="mono" style="font-size:11px;color:var(--text-secondary);">NEXT WEEK’S TARGET</label>
-              <input type="text" name="nextTarget" class="text-input" placeholder="e.g., Extract Drill 1.5 SKILL.md and commit to Git" required />
+              <input type="text" name="nextTarget" class="text-input" placeholder="e.g., Extract Room-02 SKILL.md and commit to Git" required />
             </div>
             <button type="submit" class="btn btn-primary">Log Sunday Review</button>
           </form>
@@ -865,9 +895,9 @@ window.AgentBox.App = (function () {
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm btn-cyan" id="preview-operator-btn">Preview Public Profile</button>
-          <button type="button" class="btn btn-sm" id="export-save-btn">⬇ Export Save JSON</button>
+          <button type="button" class="btn btn-sm" id="export-save-btn">⬇ Export Save JSON · LOCAL</button>
           <label class="btn btn-sm" style="cursor:pointer;">
-            ⬆ Import Save JSON
+            ⬆ Import Save JSON · PRACTICE
             <input type="file" id="import-save-input" accept="application/json" style="display:none;" />
           </label>
           <button type="button" class="btn btn-danger btn-sm" id="reset-save-btn">Reset Progress</button>
@@ -877,7 +907,7 @@ window.AgentBox.App = (function () {
       <div class="panel" style="margin-bottom:20px;">
         <div class="panel-header">
           <h2>Operator Rank Progression</h2>
-          <span class="tag tag-green">${st.xp} XP TOTAL</span>
+          <span class="tag tag-green">${st.xp} PRACTICE XP · LOCAL</span>
         </div>
         <div class="rank-grid">
           ${DATA.ranks.map(r => {
@@ -923,13 +953,13 @@ window.AgentBox.App = (function () {
 
   function renderOperatorCodex() {
     const entries = window.AgentBox.CODEX_ENTRIES || [];
-    const categories = ['All', 'Architecture', 'Threat Vector', 'Observability', 'CI/CD'];
+    const categories = ['All', 'Architecture', 'Threat Vector', 'RAG & Retrieval', 'Sandboxing', 'Observability', 'CI/CD & Evals', 'Reliability'];
     const visible = codexFilter === 'All' ? entries : entries.filter((entry) => entry.category === codexFilter);
     return `
       <div class="panel" style="margin-top:20px;" id="operator-codex">
         <div class="panel-header">
           <div>
-            <div class="eyebrow">FIELD RULES FROM THE ROOMS</div>
+            <div class="eyebrow">FIELD MANUAL // PRODUCTION PATTERNS</div>
             <h2>Operator Codex</h2>
           </div>
           <span class="tag tag-cyan">${visible.length} ENTRIES</span>
@@ -944,6 +974,7 @@ window.AgentBox.App = (function () {
             <span class="tag tag-amber">${escapeHtml(entry.category)}</span>
             <h3>${escapeHtml(entry.title)}</h3>
             <p class="codex-rule">${escapeHtml(entry.rule)}</p>
+            <p class="codex-failure"><strong>Failure mode prevented:</strong> ${escapeHtml(entry.failureMode || '')}</p>
             <div class="codex-patterns">
               <div class="codex-pattern bad">
                 <div class="codex-pattern-label">Bad Pattern</div>
@@ -969,12 +1000,37 @@ window.AgentBox.App = (function () {
       return window.AgentBox.OperatorProfile.render(window.AgentBox.OperatorProfile.referenceDossier());
     }
     if (operatorHandle === 'me') {
+      hydrateLocalReceipts();
       return window.AgentBox.OperatorProfile.render(window.AgentBox.OperatorProfile.localDossier());
     }
     return window.AgentBox.OperatorProfile.render(operatorProfileState.profile, {
       loading: operatorProfileState.loading,
       error: operatorProfileState.error
     });
+  }
+
+  let receiptHydration = Promise.resolve();
+  function hydrateLocalReceipts() {
+    const Store = window.AgentBox.Store;
+    const st = Store.getState();
+    const pending = Object.entries(st.verifiedArtifacts || {}).filter(([, item]) => item && item.receipt && item.receiptVerified == null);
+    if (!pending.length) return receiptHydration;
+    receiptHydration = Promise.all(pending.map(async ([roomId, item]) => {
+      try {
+        const res = await fetch('/api/verify-receipt', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ receipt: item.receipt })
+        });
+        Store.setVerifiedArtifact(roomId, { ...item, receiptVerified: res.ok });
+      } catch (_) {
+        Store.setVerifiedArtifact(roomId, { ...item, receiptVerified: false });
+      }
+    })).then(() => {
+      if (currentView === 'operator' && operatorHandle === 'me') render();
+    });
+    return receiptHydration;
   }
 
   async function loadRemoteOperator(handle) {
@@ -1386,41 +1442,51 @@ window.AgentBox.App = (function () {
       });
 
       root.querySelector('#verify-artifact-btn')?.addEventListener('click', async () => {
-        const input = root.querySelector('#artifact-url');
+        const runInput = root.querySelector('#artifact-run-url');
+        const userInput = root.querySelector('#artifact-github-username');
         const status = root.querySelector('#artifact-status');
-        const url = input ? input.value.trim() : '';
-        const checked = window.AgentBox.validateVerifiedArtifactUrl
-          ? window.AgentBox.validateVerifiedArtifactUrl(url)
-          : { ok: false, error: 'Artifact validator unavailable.' };
-        if (!checked.ok) {
+        const githubRunUrl = runInput ? runInput.value.trim() : '';
+        if (!/^https:\/\/github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)\/actions\/runs\/(\d+)\/?$/.test(githubRunUrl)) {
           if (status) {
             status.dataset.state = 'error';
-            status.textContent = checked.error;
+            status.textContent = 'Invalid URL format. Use https://github.com/<owner>/<repo>/actions/runs/<run_id>.';
           }
           Sound.play('error');
           return;
         }
         if (status) {
           status.dataset.state = '';
-          status.textContent = 'Checking GitHub…';
+          status.textContent = 'Checking ownership, workflow integrity, and canonical file hashes…';
         }
         try {
-          const res = await fetch('/api/artifacts/verify', {
+          const res = await fetch('/api/verify-artifact', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url: checked.url, type: checked.type })
+            body: JSON.stringify({
+              room_id: room.code,
+              github_run_url: githubRunUrl,
+              claimed_github_username: userInput ? userInput.value.trim() : ''
+            })
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error((data && data.error) || 'Verification failed.');
+          const payload = data.receipt && data.receipt.payload;
+          if (!payload) throw new Error('Verification receipt missing.');
           Store.setVerifiedArtifact(room.id, {
-            url: data.url || checked.url,
-            type: data.type || checked.type,
-            verifiedAt: data.verifiedAt,
+            url: `https://github.com/${payload.owner}/${payload.repo}/actions/runs/${payload.run_id}`,
+            repoUrl: `https://github.com/${payload.owner}/${payload.repo}`,
+            workflowRunUrl: `https://github.com/${payload.owner}/${payload.repo}/actions/runs/${payload.run_id}`,
+            commitSha: payload.head_sha,
+            owner: payload.owner,
+            type: 'workflow',
+            verifiedAt: payload.verified_at,
+            receipt: data.receipt,
+            receiptVerified: true,
             status: 'verified'
           });
           Sound.play('success');
-          toast('Artifact Verified', `${room.code} now has a public GitHub artifact.`);
+          toast('Artifact Verified', `${room.code} now has a signed CI receipt.`);
           render();
         } catch (err) {
           if (status) {

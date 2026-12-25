@@ -8,12 +8,12 @@ test('public/index.html renders a global footer with the four exact href values'
   assert.match(html, /href="https:\/\/github\.com\/WestRocky"/);
   assert.match(html, /href="https:\/\/x\.com\/west7lol"/);
   assert.match(html, /href="https:\/\/www\.youtube\.com\/@SpaceEggz-west7lol"/);
-  assert.match(html, /href="#\/operator\/me"/);
+  assert.match(html, /href="#\/operator\/reference"/);
 
   const footer = html.match(/<footer class="site-footer"[\s\S]*?<\/footer>/);
   assert.ok(footer, 'global footer is present in index.html');
   assert.match(footer[0], /href="https:\/\/github\.com\/WestRocky"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
   assert.match(footer[0], /href="https:\/\/x\.com\/west7lol"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
   assert.match(footer[0], /href="https:\/\/www\.youtube\.com\/@SpaceEggz-west7lol"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
-  assert.match(footer[0], /href="#\/operator\/me"/);
+  assert.match(footer[0], /href="#\/operator\/reference"/);
 });

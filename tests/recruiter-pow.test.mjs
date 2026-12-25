@@ -13,7 +13,10 @@ const PACING = {
   'room-03': 'Drill 2',
   'room-04': 'Days 30–90',
   'room-05': 'Quarterly',
-  'room-06': 'Production Ops'
+  'room-06': 'Production Ops',
+  'room-07': 'Retrieval Evals',
+  'room-08': 'Sandboxing',
+  'room-09': 'Reliability'
 };
 
 const TITLES = {
@@ -23,7 +26,10 @@ const TITLES = {
   'room-03': ['External Approval Gates (n8n)', 'Operation Zero Trust Flow'],
   'room-04': ['Stateful Multi-Agent Routing (LangGraph)', 'Operation Triad'],
   'room-05': ['Eval Telemetry & Cost Tracking', 'Operation Scorecard'],
-  'room-06': ['Observability & CI/CD Eval Gates', 'Production Ops']
+  'room-06': ['Observability & CI/CD Eval Gates', 'Production Ops'],
+  'room-07': ['RAG & Retrieval Evaluation', 'Operation Retriever'],
+  'room-08': ['Tool-Use Sandboxing & Blast-Radius Containment', 'Operation Blast Radius'],
+  'room-09': ['Concurrency, Rate Limits & Failure Recovery', 'Operation Recover']
 };
 
 function loadAgentBox() {
@@ -70,6 +76,9 @@ test('AttackBox rooms command prints pacing and never prints undefined', () => {
   assert.match(output, /Pacing: Days 30–90/);
   assert.match(output, /Pacing: Quarterly/);
   assert.match(output, /Pacing: Production Ops/);
+  assert.match(output, /Pacing: Retrieval Evals/);
+  assert.match(output, /Pacing: Sandboxing/);
+  assert.match(output, /Pacing: Reliability/);
   for (const room of AgentBox.DATA.rooms) {
     assert.match(output, new RegExp(room.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   }

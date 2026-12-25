@@ -1,5 +1,6 @@
 import { loadCapstone } from './capstone.js';
 import { rankForXp, ROOMS } from './playbookCatalog.js';
+import { verifySignedReceipt } from './verifyArtifact.js';
 
 function asObject(value) {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -40,19 +41,41 @@ function completedRoomCount(progress) {
   return ROOMS.filter((room) => room.questionIds.every((id) => solved[id])).length;
 }
 
-function verifiedArtifacts(progress) {
+async function verifiedArtifacts(progress, env) {
   const source = asObject(progress.verifiedArtifacts);
   const rows = [];
   for (const room of ROOMS) {
     const item = asObject(source[room.id]);
     const url = safeHttpUrl(item.url);
-    if (!url || item.status !== 'verified') continue;
+    if (!url) continue;
+    const checked = await verifySignedReceipt(item.receipt, env?.VERIFICATION_SIGNING_SECRET);
+    if (!checked.ok) {
+      rows.push({
+        roomId: room.code,
+        type: String(item.type || 'workflow'),
+        url,
+        repoUrl: safeHttpUrl(item.repoUrl),
+        workflowRunUrl: safeHttpUrl(item.workflowRunUrl || item.url),
+        commitSha: String(item.commitSha || ''),
+        status: 'UNVERIFIED / SELF-REPORTED',
+        verifiedAt: item.verifiedAt || null
+      });
+      continue;
+    }
+    const payload = checked.payload;
     rows.push({
       roomId: room.code,
-      type: String(item.type || 'repo'),
-      url,
-      status: 'verified',
-      verifiedAt: item.verifiedAt || null
+      type: 'workflow',
+      url: `https://github.com/${payload.owner}/${payload.repo}/actions/runs/${payload.run_id}`,
+      repoUrl: `https://github.com/${payload.owner}/${payload.repo}`,
+      workflowRunUrl: `https://github.com/${payload.owner}/${payload.repo}/actions/runs/${payload.run_id}`,
+      commitSha: payload.head_sha,
+      owner: payload.owner,
+      repo: payload.repo,
+      runId: payload.run_id,
+      status: 'VERIFIED (CI + SHA)',
+      verifiedAt: payload.verified_at,
+      receipt: item.receipt
     });
   }
   return rows;
@@ -97,7 +120,7 @@ export async function findUserByHandle(db, handle) {
   return matches.length === 1 ? matches[0] : null;
 }
 
-export async function loadPublicOperatorProfile(db, userRow) {
+export async function loadPublicOperatorProfile(db, userRow, env = {}) {
   const progressRow = await db
     .prepare('SELECT state_json FROM progress WHERE user_id = ?')
     .bind(userRow.id)
@@ -113,7 +136,8 @@ export async function loadPublicOperatorProfile(db, userRow) {
   const capstone = loaded.capstone || {};
   const profile = asObject(capstone.profile);
   const evals = asObject(capstone.evals);
-  const artifacts = verifiedArtifacts(progress);
+  const artifacts = await verifiedArtifacts(progress, env);
+  const verifiedCount = artifacts.filter((row) => row.status === 'VERIFIED (CI + SHA)').length;
   const github = githubHandle(profile.githubHandle || userRow.github_login);
   const rank = rankForXp(progress.xp);
 
@@ -121,8 +145,10 @@ export async function loadPublicOperatorProfile(db, userRow) {
     handle: github || slugify(userRow.display_name) || userRow.display_name,
     operatorName: String(profile.operatorName || userRow.display_name || 'Operator'),
     githubHandle: github,
-    rank: rank.name,
-    verifiedRooms: artifacts.length,
+    rank: verifiedCount ? rank.name : 'Unverified',
+    practiceRank: rank.name,
+    practiceXp: Number(progress.xp) || 0,
+    verifiedRooms: verifiedCount,
     totalRooms: ROOMS.length,
     completedRooms: completedRoomCount(progress),
     capstone: {
@@ -143,6 +169,8 @@ export async function loadPublicOperatorProfile(db, userRow) {
     artifacts,
     evals: {
       evidenceUrl: String(evals.evidenceUrl || ''),
+      evalJsonUrl: String(evals.evalJsonUrl || ''),
+      junitXmlUrl: String(evals.junitXmlUrl || ''),
       baseline: asObject(evals.baseline),
       hardened: asObject(evals.hardened),
       target: asObject(evals.target)

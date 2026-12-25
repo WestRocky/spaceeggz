@@ -138,6 +138,36 @@ window.AgentBox = window.AgentBox || {};
     return checked;
   }
 
+  const REPO_URL_RE = /^https:\/\/github\.com\/([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)\/([A-Za-z0-9._-]+?)(?:\.git)?\/?$/i;
+  const RUN_URL_RE = /^https:\/\/github\.com\/([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)\/([A-Za-z0-9._-]+)\/actions\/runs\/(\d+)\/?$/i;
+
+  function validateVerificationSpec(input) {
+    const source = input && typeof input === 'object' ? input : {};
+    const repoUrl = String(source.repoUrl || '').trim();
+    const workflowRunUrl = String(source.workflowRunUrl || source.runUrl || '').trim();
+    const commitSha = String(source.commitSha || source.sha || '').trim();
+    const repoMatch = repoUrl.match(REPO_URL_RE);
+    if (!repoMatch) return fail('GitHub Repo URL must be https://github.com/<owner>/<repo>.');
+    const runMatch = workflowRunUrl.match(RUN_URL_RE);
+    if (!runMatch) return fail('Workflow Run URL must be https://github.com/<owner>/<repo>/actions/runs/<run-id>.');
+    if (!SHA_RE.test(commitSha)) return fail('Commit SHA must be 7–40 hexadecimal characters.');
+    const repoOwner = repoMatch[1];
+    const repoName = repoMatch[2].replace(/\.git$/i, '');
+    if (repoOwner.toLowerCase() !== runMatch[1].toLowerCase() || repoName.toLowerCase() !== runMatch[2].toLowerCase()) {
+      return fail('Workflow Run URL must belong to the submitted GitHub repository.');
+    }
+    return {
+      ok: true,
+      error: null,
+      type: 'workflow',
+      repoUrl: `https://github.com/${repoOwner}/${repoName}`,
+      workflowRunUrl: `https://github.com/${runMatch[1]}/${runMatch[2]}/actions/runs/${runMatch[3]}`,
+      commitSha: commitSha.toLowerCase(),
+      url: `https://github.com/${runMatch[1]}/${runMatch[2]}/actions/runs/${runMatch[3]}`
+    };
+  }
+
   window.AgentBox.validateArtifactUrl = validateArtifactUrl;
   window.AgentBox.validateVerifiedArtifactUrl = validateVerifiedArtifactUrl;
+  window.AgentBox.validateVerificationSpec = validateVerificationSpec;
 })();

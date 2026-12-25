@@ -151,7 +151,9 @@ Learners then:
 | `POST` | `/api/github/disconnect` | Unlink GitHub from the current operator |
 | `GET` | `/api/tutor/status` | Whether the Workers AI Study Bot binding is present |
 | `POST` | `/api/tutor/chat` | Signed-in Study Bot chat with hourly rate limits |
-| `POST` | `/api/artifacts/verify` | Validate a public GitHub artifact URL and confirm it is reachable |
+| `POST` | `/api/artifacts/verify` | Verify a GitHub repo URL, Actions run URL, and commit SHA against a passing eval workflow |
+| `POST` | `/api/verify-artifact` | Fail-closed GitHub Artifact Verification Service: ownership, success, event, canonical file hashes, HMAC receipt |
+| `POST` | `/api/verify-receipt` | Verify an HMAC-SHA256 artifact receipt before rendering `VERIFIED (CI + SHA)` |
 | `GET` | `/api/operator/:handle` | Read-only public operator profile by GitHub login, display name, or `me` |
 
 Passwords are hashed with Web Crypto PBKDF2-SHA-256, a per-user random salt, and 100,000 iterations. Hosted Cloudflare Workers reject PBKDF2 above 100,000 iterations, even though `wrangler pages dev` does not enforce that cap. Sessions use `HttpOnly`, `SameSite=Lax` cookies (`Secure` on HTTPS) backed by hashed tokens in D1.
@@ -163,4 +165,8 @@ GitHub-only accounts still store password hash/salt/iterations (an unusable rand
 ```bash
 npm test
 npm run verify
+node scripts/compute-canonical-hashes.mjs .github/workflows/agent-evals.yml scripts/enforce_eval_gate.py
+node scripts/compute-canonical-hashes.mjs --github owner/repo@main
 ```
+
+Set `EXPECTED_WORKFLOW_SHA256`, `EXPECTED_GATE_SCRIPT_SHA256`, and `VERIFICATION_SIGNING_SECRET` on the Pages project. Optional `GITHUB_TOKEN` stays server-side.

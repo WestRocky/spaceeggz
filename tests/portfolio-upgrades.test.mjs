@@ -137,27 +137,18 @@ test('buildSeniorReviewPrompt uses the principal engineer structure and not-prov
   assert.match(filled, /Keep a human in the loop/);
 });
 
-test('CODEX_ENTRIES exposes the four operator rules and room links', () => {
+test('CODEX_ENTRIES exposes the twenty-entry field manual across seven categories', () => {
   const { CODEX_ENTRIES } = loadBrowserHelpers();
-  assert.equal(CODEX_ENTRIES.length, 4);
-  assert.deepEqual(Array.from(CODEX_ENTRIES.map((entry) => entry.id)), [
-    'fail-closed-gate',
-    'indirect-prompt-injection',
-    'cost-attribution-tags',
-    'eval-regression-gate'
-  ]);
-  assert.equal(CODEX_ENTRIES[0].category, 'Architecture');
-  assert.equal(CODEX_ENTRIES[0].room, 'ROOM-03');
-  assert.equal(CODEX_ENTRIES[1].category, 'Threat Vector');
-  assert.equal(CODEX_ENTRIES[1].room, 'ROOM-01');
-  assert.equal(CODEX_ENTRIES[2].category, 'Observability');
-  assert.equal(CODEX_ENTRIES[2].room, 'ROOM-06');
-  assert.equal(CODEX_ENTRIES[3].category, 'CI/CD');
-  assert.equal(CODEX_ENTRIES[3].room, 'ROOM-06');
+  assert.equal(CODEX_ENTRIES.length, 20);
+  const categories = new Set(Array.from(CODEX_ENTRIES.map((entry) => entry.category)));
+  for (const category of ['Architecture', 'Threat Vector', 'RAG & Retrieval', 'Sandboxing', 'Observability', 'CI/CD & Evals', 'Reliability']) {
+    assert.equal(categories.has(category), true, category);
+  }
   for (const entry of CODEX_ENTRIES) {
     assert.ok(entry.rule);
     assert.ok(entry.badPattern);
     assert.ok(entry.goodPattern);
+    assert.ok(entry.failureMode);
   }
 });
 
@@ -217,15 +208,25 @@ test('generateCapstoneBriefMarkdown emits the engineering brief template', () =>
   assert.match(markdown, /\*Generated via Space Eggz 1% OPS — Verified Artifact Dossier\*/);
 });
 
-test('POST /api/artifacts/verify validates format and checks GitHub reachability', async () => {
+test('POST /api/artifacts/verify requires repo URL, workflow run URL, and commit SHA', async () => {
   const originalFetch = globalThis.fetch;
   const calls = [];
   globalThis.fetch = async (url, options = {}) => {
     calls.push({ url: String(url), headers: options.headers || {} });
-    if (String(url).includes('/repos/octocat/Hello-World/commits/')) {
-      return new Response(JSON.stringify({ sha: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }), { status: 200 });
+    if (String(url).includes('/repos/octocat/Hello-World/actions/runs/99/jobs')) {
+      return new Response(JSON.stringify({
+        jobs: [{ name: 'pytest-evals', steps: [{ name: 'Run pytest eval suite' }, { name: 'test_schema' }] }]
+      }), { status: 200 });
     }
-    if (String(url).includes('/repos/missing/repo/commits/')) {
+    if (String(url).includes('/repos/octocat/Hello-World/actions/runs/99')) {
+      return new Response(JSON.stringify({
+        conclusion: 'success',
+        head_sha: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        name: 'Agent Evals',
+        repository: { full_name: 'octocat/Hello-World' }
+      }), { status: 200 });
+    }
+    if (String(url).includes('/repos/missing/repo/actions/runs/')) {
       return new Response(JSON.stringify({ message: 'Not Found' }), { status: 404 });
     }
     return new Response('nope', { status: 500 });
@@ -240,18 +241,14 @@ test('POST /api/artifacts/verify validates format and checks GitHub reachability
     });
     assert.equal(invalid.status, 400);
 
-    const genericRepo = await verifyApi.onRequestPost({
-      request: jsonRequest('https://spaceeggz.com/api/artifacts/verify', {
-        method: 'POST',
-        body: { url: 'https://github.com/octocat/Hello-World' }
-      })
-    });
-    assert.equal(genericRepo.status, 400);
-
     const missing = await verifyApi.onRequestPost({
       request: jsonRequest('https://spaceeggz.com/api/artifacts/verify', {
         method: 'POST',
-        body: { url: 'https://github.com/missing/repo/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }
+        body: {
+          repoUrl: 'https://github.com/missing/repo',
+          workflowRunUrl: 'https://github.com/missing/repo/actions/runs/99',
+          commitSha: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+        }
       })
     });
     const missingBody = await missing.json();
@@ -261,14 +258,18 @@ test('POST /api/artifacts/verify validates format and checks GitHub reachability
     const ok = await verifyApi.onRequestPost({
       request: jsonRequest('https://spaceeggz.com/api/artifacts/verify', {
         method: 'POST',
-        body: { url: 'https://github.com/octocat/Hello-World/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }
+        body: {
+          repoUrl: 'https://github.com/octocat/Hello-World',
+          workflowRunUrl: 'https://github.com/octocat/Hello-World/actions/runs/99',
+          commitSha: 'aaaaaaa'
+        }
       })
     });
     const okBody = await ok.json();
     assert.equal(ok.status, 200);
     assert.equal(okBody.status, 'verified');
-    assert.equal(okBody.type, 'prOrCommit');
-    const helloCall = calls.find((call) => call.url.includes('/repos/octocat/Hello-World/commits/'));
+    assert.equal(okBody.type, 'workflow');
+    const helloCall = calls.find((call) => call.url.includes('/repos/octocat/Hello-World/actions/runs/99'));
     assert.equal(helloCall.headers['User-Agent'], 'SpaceEggz-AgentBox');
   } finally {
     globalThis.fetch = originalFetch;
@@ -339,9 +340,10 @@ test('GET /api/operator/:handle returns a public profile without secrets', async
   const loginBody = await byLogin.json();
   assert.equal(byLogin.status, 200);
   assert.equal(loginBody.operator.githubHandle, 'octocat');
-  assert.equal(loginBody.operator.rank, 'Astronaut');
-  assert.equal(loginBody.operator.verifiedRooms, 1);
-  assert.equal(loginBody.operator.totalRooms, 7);
+  assert.equal(loginBody.operator.rank, 'Unverified');
+  assert.equal(loginBody.operator.verifiedRooms, 0);
+  assert.equal(loginBody.operator.artifacts[0].status, 'UNVERIFIED / SELF-REPORTED');
+  assert.equal(loginBody.operator.totalRooms, 10);
   assert.equal(loginBody.operator.artifacts[0].roomId, 'ROOM-01');
   assert.equal(loginBody.operator.contact.email, 'operator@example.com');
   assert.equal(loginBody.operator.evals.hardened.schemaPassRate, '94%');
@@ -386,11 +388,12 @@ test('UI wiring includes study bot clearance, artifact gate, codex, and operator
   const html = readFileSync('public/index.html', 'utf8');
   const capstone = readFileSync('public/js/capstone.js', 'utf8');
 
-  assert.match(css, /padding-bottom:\s*6rem;/);
+  assert.match(css, /padding-bottom:\s*8rem;/);
   assert.match(css, /\.study-bot-fab\s*\{[^}]*position:\s*fixed;[^}]*right:\s*1\.25rem;[^}]*bottom:\s*1\.25rem;[^}]*z-index:\s*40;/s);
   assert.match(css, /@media \(max-width: 768px\)[\s\S]*\.study-bot-fab[\s\S]*right:\s*0\.75rem;[\s\S]*bottom:\s*0\.75rem;/);
   assert.match(app, /Verified Artifact Gate \(Required for Public Profile\)/);
-  assert.match(app, /id="artifact-url"/);
+  assert.match(app, /id="artifact-run-url"/);
+  assert.match(app, /\/api\/verify-artifact/);
   assert.match(app, /id="verify-artifact-btn"/);
   assert.match(app, /id="artifact-status"/);
   assert.match(app, /aria-live="polite"/);
