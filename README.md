@@ -151,6 +151,8 @@ Learners then:
 | `POST` | `/api/github/disconnect` | Unlink GitHub from the current operator |
 | `GET` | `/api/tutor/status` | Whether the Workers AI Study Bot binding is present |
 | `POST` | `/api/tutor/chat` | Signed-in Study Bot chat with hourly rate limits |
+| `POST` | `/api/artifacts/verify` | Validate a public GitHub artifact URL and confirm it is reachable |
+| `GET` | `/api/operator/:handle` | Read-only public operator profile by GitHub login, display name, or `me` |
 
 Passwords are hashed with Web Crypto PBKDF2-SHA-256, a per-user random salt, and 100,000 iterations. Hosted Cloudflare Workers reject PBKDF2 above 100,000 iterations, even though `wrangler pages dev` does not enforce that cap. Sessions use `HttpOnly`, `SameSite=Lax` cookies (`Secure` on HTTPS) backed by hashed tokens in D1.
 

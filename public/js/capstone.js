@@ -28,6 +28,19 @@ window.AgentBox.Capstone = (function () {
         postmortem: { whatBroke: '', howFixed: '' },
         caseStudy: { demoUrl: '', architecture: '', lessons: '' }
       },
+      profile: {
+        operatorName: '',
+        liveDemoUrl: '',
+        repoUrl: '',
+        githubHandle: '',
+        linkedinUrl: '',
+        contactEmail: ''
+      },
+      evals: {
+        baseline: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p95Latency: '' },
+        hardened: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p95Latency: '' },
+        target: { schemaPassRate: '95%', injectionResistance: '100%', costPerTask: '0.05', p95Latency: '5000' }
+      },
       updatedAt: null
     };
   }
@@ -53,7 +66,8 @@ window.AgentBox.Capstone = (function () {
     const milestoneFilled = Object.values(capstone.milestones || {}).some((group) =>
       Object.values(group || {}).some((v) => String(v || '').trim())
     );
-    return charterFilled || milestoneFilled || Boolean(capstone.starterId);
+    const profileFilled = Object.values(capstone.profile || {}).some((v) => String(v || '').trim());
+    return charterFilled || milestoneFilled || profileFilled || Boolean(capstone.starterId);
   }
 
   function completedRooms() {
@@ -102,6 +116,15 @@ window.AgentBox.Capstone = (function () {
         if (value != null) next.milestones[group][key] = String(value);
       });
     });
+    Object.keys(next.profile).forEach((key) => {
+      if (incoming.profile && incoming.profile[key] != null) next.profile[key] = String(incoming.profile[key]);
+    });
+    ['baseline', 'hardened', 'target'].forEach((group) => {
+      Object.keys(next.evals[group]).forEach((key) => {
+        const value = incoming.evals && incoming.evals[group] && incoming.evals[group][key];
+        if (value != null) next.evals[group][key] = String(value);
+      });
+    });
     return next;
   }
 
@@ -124,7 +147,9 @@ window.AgentBox.Capstone = (function () {
     return {
       starterId: state.starterId,
       charter: state.charter,
-      milestones: state.milestones
+      milestones: state.milestones,
+      profile: state.profile,
+      evals: state.evals
     };
   }
 
@@ -214,33 +239,81 @@ window.AgentBox.Capstone = (function () {
     scheduleSave();
   }
 
+  function setProfileField(key, value) {
+    if (!(key in state.profile)) return;
+    state.profile[key] = value;
+    scheduleSave();
+  }
+
+  function setEvalField(group, key, value) {
+    if (!state.evals[group] || !(key in state.evals[group])) return;
+    state.evals[group][key] = value;
+    scheduleSave();
+  }
+
   function reviewPrompt() {
+    if (typeof window.AgentBox.buildSeniorReviewPrompt === 'function') {
+      return window.AgentBox.buildSeniorReviewPrompt(state).slice(0, 3400);
+    }
+    return '';
+  }
+
+  function briefDossier() {
+    const user = window.AgentBox.Auth && window.AgentBox.Auth.getUser && window.AgentBox.Auth.getUser();
     const c = state.charter;
     const m = state.milestones;
-    const lines = [
-      'Please review my Space Eggz Capstone draft like a friendly senior engineer.',
-      'Use beginner language. Be encouraging. Point out missing edge cases, security or human-approval gaps, and eval ideas.',
-      'Do not write the whole project for me, and do not invent secrets or flags.',
-      '',
-      `Title: ${c.title || '(blank)'}`,
-      `Domain: ${c.domain || '(blank)'}`,
-      `Problem: ${c.problem || '(blank)'}`,
-      `Who it helps: ${c.targetUser || '(blank)'}`,
-      `Success criteria: ${c.successCriteria || '(blank)'}`,
-      `Hard safety rule: ${c.safetyRule || '(blank)'}`,
-      `Inputs: ${m.toolsHarness.inputs || '(blank)'}`,
-      `Tools: ${m.toolsHarness.tools || '(blank)'}`,
-      `Approval: ${m.toolsHarness.approval || '(blank)'}`,
-      `Test cases: ${m.guardrails.testCases || '(blank)'}`,
-      `Edge cases: ${m.guardrails.edgeCases || '(blank)'}`,
-      `Measurement: ${m.guardrails.measurement || '(blank)'}`,
-      `What broke: ${m.postmortem.whatBroke || '(blank)'}`,
-      `How I fixed it: ${m.postmortem.howFixed || '(blank)'}`,
-      `Demo URL: ${m.caseStudy.demoUrl || '(blank)'}`,
-      `Architecture: ${m.caseStudy.architecture || '(blank)'}`,
-      `Lessons: ${m.caseStudy.lessons || '(blank)'}`
-    ];
-    return lines.join('\n').slice(0, 3400);
+    return {
+      operator: state.profile.operatorName || (user && user.displayName) || '',
+      operatorName: state.profile.operatorName || (user && user.displayName) || '',
+      domain: c.domain,
+      repo: state.profile.repoUrl || m.caseStudy.demoUrl,
+      repoUrl: state.profile.repoUrl || m.caseStudy.demoUrl,
+      liveDemo: state.profile.liveDemoUrl,
+      liveDemoUrl: state.profile.liveDemoUrl,
+      charter: [
+        c.title && `Title: ${c.title}`,
+        c.problem && `Problem: ${c.problem}`,
+        c.targetUser && `Target user: ${c.targetUser}`,
+        c.successCriteria && `Success criteria: ${c.successCriteria}`
+      ].filter(Boolean).join('\n'),
+      architecture: [
+        c.safetyRule && `Hard safety rule: ${c.safetyRule}`,
+        m.toolsHarness.inputs && `Inputs: ${m.toolsHarness.inputs}`,
+        m.toolsHarness.tools && `Tools: ${m.toolsHarness.tools}`,
+        m.toolsHarness.approval && `Approval: ${m.toolsHarness.approval}`,
+        m.caseStudy.architecture && `Architecture: ${m.caseStudy.architecture}`
+      ].filter(Boolean).join('\n'),
+      evals: state.evals,
+      postmortem: [
+        m.postmortem.whatBroke && `What broke: ${m.postmortem.whatBroke}`,
+        m.postmortem.howFixed && `How it was fixed: ${m.postmortem.howFixed}`
+      ].filter(Boolean).join('\n'),
+      lessons: m.caseStudy.lessons
+    };
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {}
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.left = '-9999px';
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (_) {
+      ok = false;
+    }
+    area.remove();
+    return ok;
   }
 
   function renderCallout() {
@@ -271,6 +344,9 @@ window.AgentBox.Capstone = (function () {
         </div>
         <div class="capstone-header-actions">
           <button type="button" class="btn btn-primary" id="capstone-review-btn">Senior Engineer Review</button>
+          <button type="button" class="btn btn-cyan" id="copy-senior-review-btn">Copy Senior Review Prompt</button>
+          <button type="button" class="btn" id="export-brief-btn">Export Engineering Brief (.md)</button>
+          <button type="button" class="btn" id="preview-operator-btn">Preview Public Profile</button>
           <button type="button" class="btn" data-open-pow>Sync Proof of Work</button>
         </div>
       </section>
@@ -290,6 +366,60 @@ window.AgentBox.Capstone = (function () {
           <p class="muted">Click <strong>Use this template</strong> on GitHub to spin up your own hiring-manager-ready repo (with architecture, threat model, eval scorecard, postmortem, and resume-entry templates), then connect that repo in <strong>GitHub Proof of Work</strong>.</p>
         </div>
         <a class="btn btn-primary" href="https://github.com/WestRocky/agentbox-capstone-template" target="_blank" rel="noopener noreferrer">Open Capstone Template on GitHub</a>
+      </section>
+
+      <section class="panel" id="capstone-dossier">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">PUBLIC OPERATOR DOSSIER</div>
+            <h2>Engineering brief inputs</h2>
+          </div>
+          <span class="tag tag-cyan">EXPORT READY</span>
+        </div>
+        <p class="muted">These fields feed the Senior Review Prompt, the Markdown engineering brief, and your public operator profile.</p>
+        <form id="capstone-profile-form" class="capstone-form">
+          <label>Operator Name
+            <input class="text-input" data-capstone-profile="operatorName" maxlength="80" placeholder="e.g., Lab Operator" value="${escapeHtml(state.profile.operatorName)}" />
+          </label>
+          <label>Live Demo URL
+            <input class="text-input" data-capstone-profile="liveDemoUrl" maxlength="300" placeholder="https://example.com/demo" value="${escapeHtml(state.profile.liveDemoUrl)}" />
+          </label>
+          <label>Repo URL
+            <input class="text-input" data-capstone-profile="repoUrl" maxlength="300" placeholder="https://github.com/you/agentbox-labs" value="${escapeHtml(state.profile.repoUrl)}" />
+          </label>
+          <label>GitHub Handle
+            <input class="text-input" data-capstone-profile="githubHandle" maxlength="39" placeholder="octocat" value="${escapeHtml(state.profile.githubHandle)}" />
+          </label>
+          <label>LinkedIn URL
+            <input class="text-input" data-capstone-profile="linkedinUrl" maxlength="300" placeholder="https://www.linkedin.com/in/you" value="${escapeHtml(state.profile.linkedinUrl)}" />
+          </label>
+          <label>Contact Email
+            <input class="text-input" data-capstone-profile="contactEmail" maxlength="254" placeholder="operator@example.com" value="${escapeHtml(state.profile.contactEmail)}" />
+          </label>
+        </form>
+        <div class="capstone-dossier-grid" style="margin-top:16px;">
+          ${['baseline', 'hardened'].map((group) => `
+            <div class="panel" style="margin:0;">
+              <div class="panel-header">
+                <h3>${group === 'baseline' ? 'Baseline eval metrics' : 'Hardened eval metrics'}</h3>
+              </div>
+              <div class="capstone-form">
+                <label>Schema Pass Rate
+                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="schemaPassRate" placeholder="e.g., 62%" value="${escapeHtml(state.evals[group].schemaPassRate)}" />
+                </label>
+                <label>Prompt Injection Resistance
+                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="injectionResistance" placeholder="e.g., 40%" value="${escapeHtml(state.evals[group].injectionResistance)}" />
+                </label>
+                <label>Cost/Task USD
+                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="costPerTask" placeholder="e.g., 0.084" value="${escapeHtml(state.evals[group].costPerTask)}" />
+                </label>
+                <label>P95 Latency ms
+                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="p95Latency" placeholder="e.g., 3200" value="${escapeHtml(state.evals[group].p95Latency)}" />
+                </label>
+              </div>
+            </div>
+          `).join('')}
+        </div>
       </section>
 
       <section class="panel">
@@ -406,12 +536,49 @@ window.AgentBox.Capstone = (function () {
       el.addEventListener('input', () => setMilestoneField(el.dataset.capstoneGroup, el.dataset.capstoneField, el.value));
     });
 
+    root.querySelectorAll('[data-capstone-profile]').forEach((el) => {
+      el.addEventListener('input', () => setProfileField(el.dataset.capstoneProfile, el.value));
+    });
+
+    root.querySelectorAll('[data-capstone-eval]').forEach((el) => {
+      el.addEventListener('input', () => setEvalField(el.dataset.capstoneEvalGroup, el.dataset.capstoneEval, el.value));
+    });
+
     root.querySelector('#capstone-review-btn')?.addEventListener('click', () => {
       window.AgentBox.Sound.play('click');
       const prompt = reviewPrompt();
       if (window.AgentBox.StudyBot && window.AgentBox.StudyBot.openWithPrompt) {
         window.AgentBox.StudyBot.openWithPrompt(prompt, 'Capstone Senior Engineer Review');
       }
+    });
+
+    root.querySelector('#copy-senior-review-btn')?.addEventListener('click', async (event) => {
+      window.AgentBox.Sound.play('click');
+      const btn = event.currentTarget;
+      const prompt = window.AgentBox.buildSeniorReviewPrompt
+        ? window.AgentBox.buildSeniorReviewPrompt(state)
+        : reviewPrompt();
+      const copied = await copyText(prompt);
+      const original = btn.textContent;
+      btn.textContent = copied ? 'Copied' : 'Copy failed';
+      window.AgentBox.App && window.AgentBox.App.toast(
+        copied ? 'Senior Review Prompt Copied' : 'Copy Failed',
+        copied ? 'Paste the prompt into your reviewer or interview prep notes.' : 'Clipboard access was blocked. Copy the prompt manually.',
+        copied ? '' : 'err'
+      );
+      setTimeout(() => { btn.textContent = original; }, 1800);
+    });
+
+    root.querySelector('#export-brief-btn')?.addEventListener('click', () => {
+      window.AgentBox.Sound.play('click');
+      const markdown = window.AgentBox.generateCapstoneBriefMarkdown(briefDossier());
+      window.AgentBox.downloadMarkdownFile('capstone-engineering-brief.md', markdown);
+      window.AgentBox.App && window.AgentBox.App.toast('Engineering Brief Exported', 'Downloaded capstone-engineering-brief.md');
+    });
+
+    root.querySelector('#preview-operator-btn')?.addEventListener('click', () => {
+      window.AgentBox.Sound.play('click');
+      window.AgentBox.App && window.AgentBox.App.navigate('operator');
     });
   }
 
@@ -434,6 +601,7 @@ window.AgentBox.Capstone = (function () {
     onAuthChanged,
     getState,
     reviewPrompt,
+    briefDossier,
     hasContent
   };
 })();
