@@ -168,7 +168,7 @@ test('Command HQ hero, dossier nav, showcase, post-mortem, and PoW buttons are w
   assert.match(app, /View Public Dossier/);
   assert.match(app, /Browse Labs/);
   assert.match(app, /data-reference-showcase/);
-  assert.match(app, /REFERENCE SHOWCASE \/\/ BASELINE VS\. HARDENED/);
+  assert.match(app, /DETERMINISTIC FIXTURE COVERAGE \/\/ BASELINE VS\. HARDENED/);
   assert.match(app, /60\/60/);
   assert.match(app, /102\/102/);
   assert.match(app, /Verifier Overhead \(P95\)/);

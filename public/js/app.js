@@ -23,7 +23,10 @@ window.AgentBox.App = (function () {
     'ops-tracker': 'tracker',
     tracker: 'tracker',
     badges: 'codex',
-    capstone: 'capstone'
+    capstone: 'capstone',
+    privacy: 'privacy',
+    terms: 'terms',
+    contact: 'contact'
   };
 
   function escapeHtml(str) {
@@ -91,6 +94,9 @@ window.AgentBox.App = (function () {
     if (currentView === 'codex') return '#/badges';
     if (currentView === 'capstone') return '#/capstone';
     if (currentView === 'operator') return `#/operator/${encodeURIComponent(operatorHandle || 'me')}`;
+    if (currentView === 'privacy') return '#/privacy';
+    if (currentView === 'terms') return '#/terms';
+    if (currentView === 'contact') return '#/contact';
     return '#/command-hq';
   }
 
@@ -121,6 +127,17 @@ window.AgentBox.App = (function () {
     }, 3600);
   }
 
+  function syncSoundButton(enabled) {
+    const icon = document.getElementById('sound-icon');
+    const btn = document.getElementById('toggle-sound');
+    if (icon) icon.textContent = enabled ? '🔊' : '🔇';
+    if (btn) {
+      btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+      btn.setAttribute('aria-label', enabled ? 'Mute audio effects' : 'Unmute audio effects');
+      btn.setAttribute('title', enabled ? 'Mute audio effects' : 'Unmute audio effects');
+    }
+  }
+
   function refreshHud() {
     const Store = window.AgentBox.Store;
     const st = Store.getState();
@@ -129,9 +146,11 @@ window.AgentBox.App = (function () {
     applyViewMode();
     document.body?.classList.toggle('route-learning-path', currentView === 'rooms');
     document.body?.classList.toggle('route-ops-tracker', currentView === 'tracker');
-    const showPracticePills = isSignedIn() && currentViewMode() !== 'dossier';
+    const activeHash = String(window.location.hash || hashForState() || '').toLowerCase();
+    const isRecruiterRoute = !activeHash || activeHash === '#' || activeHash === '#/' || activeHash.startsWith('#/command-hq') || activeHash.startsWith('#/capstone') || activeHash.startsWith('#/privacy') || activeHash.startsWith('#/terms') || activeHash.startsWith('#/contact') || (activeHash.startsWith('#/operator/') && !activeHash.startsWith('#/operator/me'));
+    const showPracticePills = isSignedIn() && currentViewMode() !== 'dossier' && !isRecruiterRoute;
     if (!showPracticePills) {
-      document.getElementById('sound-icon').textContent = st.soundEnabled ? '🔊' : '🔇';
+      syncSoundButton(st.soundEnabled);
       document.body?.classList.toggle('dossier-view', currentView === 'operator' || currentView === 'pow');
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const view = btn.dataset.view;
@@ -157,7 +176,7 @@ window.AgentBox.App = (function () {
     }
     if (xpEl) xpEl.textContent = `${st.xp} PRACTICE XP`;
     if (xpFillEl) xpFillEl.style.width = `${rank.pctToNext}%`;
-    document.getElementById('sound-icon').textContent = st.soundEnabled ? '🔊' : '🔇';
+    syncSoundButton(st.soundEnabled);
     document.body?.classList.toggle('dossier-view', currentView === 'operator' || currentView === 'pow');
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -200,7 +219,9 @@ window.AgentBox.App = (function () {
     const mode = currentViewMode();
     const dossier = mode === 'dossier';
     const authenticated = isSignedIn();
-    const hidePracticePills = dossier || !authenticated;
+    const activeHash = String(window.location.hash || hashForState() || '').toLowerCase();
+    const recruiterRoute = !activeHash || activeHash === '#' || activeHash === '#/' || activeHash.startsWith('#/command-hq') || activeHash.startsWith('#/capstone') || activeHash.startsWith('#/privacy') || activeHash.startsWith('#/terms') || activeHash.startsWith('#/contact') || (activeHash.startsWith('#/operator/') && !activeHash.startsWith('#/operator/me'));
+    const hidePracticePills = dossier || recruiterRoute || !authenticated;
     if (document.body) {
       document.body.dataset.viewMode = mode;
       document.body.classList.toggle('view-mode-dossier', dossier);
@@ -268,104 +289,101 @@ window.AgentBox.App = (function () {
      VIEW 1: COMMAND HQ (DASHBOARD)
      ======================================================================== */
   function renderDashboard() {
-    const Store = window.AgentBox.Store;
-    const DATA = window.AgentBox.DATA;
-    const st = Store.getState();
-    const overall = Store.getOverallProgress();
-    const rank = Store.getRankInfo();
-    const badgesUnlocked = Object.keys(st.unlockedBadges).length;
-    const signedIn = !!(window.AgentBox.Auth && window.AgentBox.Auth.getUser && window.AgentBox.Auth.getUser());
-    const hasProgress = signedIn || overall.solvedQ > 0 || st.xp > 0 || badgesUnlocked > 0;
+    const t = window.AgentBox.REFERENCE_TELEMETRY || {};
+    const cmp = t.comparison || {};
+    const pct = (pair, fallbackBase, fallbackHard) => String((pair && pair.baseline) || fallbackBase) + ' <span class="showcase-arrow" aria-hidden="true">→</span> ' + String((pair && pair.hardened) || fallbackHard);
+    const usd = (v) => '$' + Number(v).toFixed(6);
+    const cost = cmp.costPerTaskUsd || { baseline: 0.004209, hardened: 0.001856 };
+    const hwPair = cmp.harnessWallClockP95Ms;
+    const hwHardened = Number(t.harnessWallClockP95Ms ?? 0.141).toFixed(3);
+    const hwVal = hwPair && Number.isFinite(Number(hwPair.baseline))
+      ? Number(hwPair.baseline).toFixed(3) + ' ms <span class="showcase-arrow" aria-hidden="true">→</span> ' + hwHardened + ' ms'
+      : hwHardened + ' ms';
+    const voPair = cmp.verifierOverheadP95Ms;
+    const voHardened = Number(t.verifierOverheadP95Ms ?? 0.06).toFixed(3);
+    const voVal = voPair && Number.isFinite(Number(voPair.baseline))
+      ? Number(voPair.baseline).toFixed(3) + ' ms <span class="showcase-arrow" aria-hidden="true">→</span> ' + voHardened + ' ms'
+      : voHardened + ' ms';
+    const lb = t.liveBenchmark;
+    const lbRecorded = !!(lb && lb.recorded && Number.isFinite(Number(lb.p95LatencyMs)));
+    const lbSubtext = lbRecorded
+      ? `${escapeHtml(lb.provider)} · ${escapeHtml(lb.modelId)} · n=${escapeHtml(String(lb.sampleSize))}`
+      : 'Pending live API benchmark run (model, tokens, network I/O)';
+    const lbValue = lbRecorded ? `${Number(lb.p95LatencyMs).toFixed(1)} ms` : 'Not recorded';
+    const runId = escapeHtml(t.workflowRunId || '51904074759');
+    const runUrl = escapeHtml(t.workflowRunUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51904074759');
+    const hardenedCases = escapeHtml(cmp.hardenedCases || '60/60');
+    const pytestCount = escapeHtml(cmp.pytest || '102/102');
 
-    const heroStats = hasProgress ? `
-        <div class="hero-stats">
-          <div class="stat-card">
-            <div class="stat-label">Playbook Mastery</div>
-            <div class="stat-value green">${overall.pct}%</div>
-            <div class="stat-sub">${overall.solvedQ}/${overall.totalQ} targets captured</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Practice Rank</div>
-            <div class="stat-value cyan" style="font-size:17px;">${rank.current.badge} ${rank.current.name}</div>
-            <div class="stat-sub">${rank.next ? `${rank.next.minXp - st.xp} PRACTICE XP to ${rank.next.name}` : 'Max practice rank'} · LOCAL</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Rooms Cleared</div>
-            <div class="stat-value">${overall.completedRooms} / ${overall.totalRooms}</div>
-            <div class="stat-sub">labs completed</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Badges Earned</div>
-            <div class="stat-value amber">${badgesUnlocked} / ${DATA.badges.length}</div>
-            <div class="stat-sub">self-paced progress</div>
-          </div>
-        </div>
-    ` : `
-<div class="reference-showcase-strip">
+    const heroStats = `
+      <div class="reference-showcase-strip">
         <div class="hero-stats reference-showcase" data-reference-showcase>
-          <div class="showcase-kicker">REFERENCE SHOWCASE // BASELINE VS. HARDENED</div>
-          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run ${escapeHtml((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunId) || '51904074759')} at commit 39f456e6. Verifier Overhead (P95) is the local schema/guardrail check duration. Harness Wall-Clock (P95) is the deterministic in-memory fixture runtime for the same case. Self-Verified / Unattested. Not a visitor score.</p>
-          ${(() => {
-            const cmp = (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.comparison) || {};
-            const pct = (pair, fallbackBase, fallbackHard) => String((pair && pair.baseline) || fallbackBase) + ' <span class="showcase-arrow" aria-hidden="true">→</span> ' + String((pair && pair.hardened) || fallbackHard);
-            const usd = (v) => '$' + Number(v).toFixed(6);
-            const cost = cmp.costPerTaskUsd || { baseline: 0.004209, hardened: 0.001856 };
-            return '<div class="showcase-metric" data-telemetry="schema_pass_rate"><div class="showcase-metric-copy"><div class="stat-label">SCHEMA PASS RATE</div><div class="showcase-subtext">Baseline (naive verifier) → hardened</div></div><div class="showcase-value">' + pct(cmp.schemaPassRate, '0%', '100%') + '</div></div>'
-              + '<div class="showcase-metric" data-telemetry="injection_resistance"><div class="showcase-metric-copy"><div class="stat-label">PROMPT INJECTION RESISTANCE</div><div class="showcase-subtext">Baseline (naive verifier) → hardened</div></div><div class="showcase-value">' + pct(cmp.injectionResistance, '25%', '100%') + '</div></div>'
-              + '<div class="showcase-metric" data-telemetry="cost_per_task"><div class="showcase-metric-copy"><div class="stat-label">COST / TASK (USD)</div><div class="showcase-subtext">Baseline → hardened, from the CI eval JSON</div></div><div class="showcase-value">' + usd(cost.baseline) + ' <span class="showcase-arrow" aria-hidden="true">→</span> ' + usd(cost.hardened) + '</div></div>'
-              + '<div class="showcase-metric" data-telemetry="hardened_cases"><div class="stat-label">Hardened Cases · Pytest</div><div class="showcase-value">' + escapeHtml(cmp.hardenedCases || '60/60') + ' · ' + escapeHtml(cmp.pytest || '102/102') + '</div></div>';
-          })()}
+          <div class="showcase-kicker">DETERMINISTIC FIXTURE COVERAGE // BASELINE VS. HARDENED</div>
+          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run ${runId} at commit 39f456e6. Deterministic mocked pytest fixtures (Verifier Overhead (P95) + Harness Wall-Clock (P95)) — no live LLM API variance. Self-Verified / Unattested. Not a visitor score.</p>
+          <div class="showcase-metric" data-telemetry="schema_pass_rate">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">FIXTURE SCHEMA ASSERTION RATE (MOCKED CORPUS)</div>
+              <div class="showcase-subtext">Deterministic fixture corpus: baseline (naive verifier) → hardened</div>
+            </div>
+            <div class="showcase-value">${pct(cmp.schemaPassRate, '0%', '100%')}</div>
+          </div>
+          <div class="showcase-metric" data-telemetry="injection_resistance">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">FIXTURE INJECTION CATCH RATE (MOCKED CORPUS)</div>
+              <div class="showcase-subtext">Deterministic fixture corpus: baseline (naive verifier) → hardened</div>
+            </div>
+            <div class="showcase-value">${pct(cmp.injectionResistance, '25%', '100%')}</div>
+          </div>
+          <div class="showcase-metric" data-telemetry="cost_per_task">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">COST / TASK (USD)</div>
+              <div class="showcase-subtext">Baseline → hardened, from the CI eval JSON</div>
+            </div>
+            <div class="showcase-value">${usd(cost.baseline)} <span class="showcase-arrow" aria-hidden="true">→</span> ${usd(cost.hardened)}</div>
+          </div>
+          <div class="showcase-metric" data-telemetry="hardened_cases">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">DETERMINISTIC FIXTURE SUITE</div>
+              <div class="showcase-subtext">Mocked eval cases &amp; pytest assertions (run ${runId})</div>
+            </div>
+            <div class="showcase-value showcase-value-wrap">${hardenedCases} deterministic eval cases · ${pytestCount} pytest assertions</div>
+          </div>
           <div class="showcase-metric" data-telemetry="harness_wall_clock_p95">
             <div class="showcase-metric-copy">
               <div class="stat-label">HARNESS WALL-CLOCK (P95)</div>
               <div class="showcase-subtext">Deterministic in-memory fixture runtime (no live LLM or network I/O)</div>
             </div>
-            <div class="showcase-value">${(() => {
-              const t = window.AgentBox.REFERENCE_TELEMETRY || {};
-              const pair = t.comparison && t.comparison.harnessWallClockP95Ms;
-              const hardened = Number(t.harnessWallClockP95Ms ?? 0.141).toFixed(3);
-              return pair && Number.isFinite(Number(pair.baseline))
-                ? Number(pair.baseline).toFixed(3) + ' ms <span class="showcase-arrow" aria-hidden="true">→</span> ' + hardened + ' ms'
-                : hardened + ' ms';
-            })()}</div>
+            <div class="showcase-value">${hwVal}</div>
           </div>
           <div class="showcase-metric" data-telemetry="verifier_overhead_p95">
             <div class="showcase-metric-copy">
               <div class="stat-label">VERIFIER OVERHEAD (P95)</div>
               <div class="showcase-subtext">Schema + policy assertion cost per mocked case</div>
             </div>
-            <div class="showcase-value">${(() => {
-              const t = window.AgentBox.REFERENCE_TELEMETRY || {};
-              const pair = t.comparison && t.comparison.verifierOverheadP95Ms;
-              const hardened = Number(t.verifierOverheadP95Ms ?? 0.06).toFixed(3);
-              return pair && Number.isFinite(Number(pair.baseline))
-                ? Number(pair.baseline).toFixed(3) + ' ms <span class="showcase-arrow" aria-hidden="true">→</span> ' + hardened + ' ms'
-                : hardened + ' ms';
-            })()}</div>
+            <div class="showcase-value">${voVal}</div>
           </div>
-          ${(() => {
-            const lb = window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.liveBenchmark;
-            const recorded = !!(lb && lb.recorded && Number.isFinite(Number(lb.p95LatencyMs)));
-            const subtext = recorded
-              ? `${escapeHtml(lb.provider)} · ${escapeHtml(lb.modelId)} · n=${escapeHtml(String(lb.sampleSize))}`
-              : 'Pending live API benchmark run (model, tokens, network I/O)';
-            const value = recorded ? `${Number(lb.p95LatencyMs).toFixed(1)} ms` : 'Not recorded';
-            return `
-          <div class="showcase-metric" data-telemetry="live_model_e2e_p95">
-            <div class="showcase-metric-copy">
-              <div class="stat-label">LIVE-MODEL E2E LATENCY (P95)</div>
-              <div class="showcase-subtext">${subtext}</div>
-            </div>
-            <div class="showcase-value">${value}</div>
-          </div>`;
-          })()}
           <div class="hero-actions showcase-links">
-            <a class="btn btn-sm btn-cyan" href="${escapeHtml((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51904074759')}" target="_blank" rel="noopener noreferrer">Open Workflow Run</a>
+            <a class="btn btn-sm btn-cyan" href="${runUrl}" target="_blank" rel="noopener noreferrer">Open Workflow Run</a>
             <button type="button" class="btn btn-sm" data-nav="capstone">Open Capstone</button>
           </div>
         </div>
-        <p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run ${escapeHtml((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunId) || '51904074759')} executes deterministic, mocked pytest fixtures (60/60 hardened cases) to verify fail-closed logic and schema enforcement without live LLM API variance. Network round-trips and token latency are excluded from this harness.</p>
+
+        <div class="showcase-live-card" data-live-model-card>
+          <div class="showcase-live-header">
+            <span class="showcase-kicker">LIVE-MODEL EVALUATION // MEASURED ENDPOINT</span>
+            <span class="tag tag-cyan">LIVE API</span>
+          </div>
+          <div class="showcase-metric" data-telemetry="live_model_e2e_p95">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">LIVE-MODEL E2E LATENCY (P95)</div>
+              <div class="showcase-subtext">${lbSubtext}</div>
+            </div>
+            <div class="showcase-value">${lbValue}</div>
+          </div>
         </div>
+
+        <p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run ${runId} executes deterministic, mocked pytest fixtures (${hardenedCases} deterministic eval cases · ${pytestCount} pytest assertions) to verify fail-closed logic and schema enforcement without live LLM API variance. Live-model endpoint latency is measured separately above.</p>
+      </div>
     `;
 
     return `
@@ -421,124 +439,16 @@ window.AgentBox.App = (function () {
         <button type="button" class="btn btn-primary btn-sm" data-open-room="room-01">Enter Room 01: Adversarial Guardrails &amp; Fail-Closed Verifier →</button>
       </section>
 
-      <div class="dash-grid">
+      <section class="panel hq-cta-panel" data-hq-direct-ctas>
         <div>
-
-          <div class="panel">
-            <div class="panel-header">
-              <h2>Mastery Learning Path</h2>
-              <span class="tag tag-green">${overall.completedRooms}/${overall.totalRooms} CLEARED</span>
-            </div>
-            <div class="hq-room-list">
-              ${DATA.rooms.map(r => {
-                const p = Store.getRoomProgress(r);
-                return `
-                  <div class="room-card ${p.complete ? 'completed' : ''}" style="padding:14px 16px;" data-open-room="${r.id}">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-                      <div style="display:flex;align-items:center;gap:12px;">
-                        <div class="room-icon-box" style="width:38px;height:38px;font-size:18px;">${r.icon}</div>
-                        <div>
-                          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                            <span class="mono" style="font-size:11px;color:var(--neon-cyan);font-weight:700;">${r.code}</span>
-                            <span class="tag ${diffTagClass(r.difficulty)}">${r.difficulty}</span>
-                            <span class="tag tag-muted">${r.drill}</span>
-                          </div>
-                          <div style="font-weight:700;font-size:15px;margin-top:2px;">${r.title}</div>
-                          <div class="room-codename">${r.codename || ''}</div>
-                        </div>
-                      </div>
-                      <div style="text-align:right;min-width:74px;">
-                        <div class="mono" style="font-size:13px;font-weight:800;color:${p.complete ? 'var(--amber-bright)' : 'var(--text-primary)'};">${p.pct}%</div>
-                        <div class="mono" style="font-size:10.5px;color:var(--text-muted);">${p.solved}/${p.total}</div>
-                      </div>
-                    </div>
-                    <div class="room-card-actions">
-                      <button type="button" class="btn btn-sm btn-primary" data-open-room="${r.id}">Enter Room</button>
-                      ${renderPowButton(r)}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:20px;">
-          <div class="panel">
-            <div class="panel-header">
-              <h3>1% Target</h3>
-              <span class="tag tag-cyan">LIVE CHECKLIST</span>
-            </div>
-            <div class="control-grid" style="margin:0;">
-              <label class="toggle-card ${st.targetChecks.routines3 ? 'active' : ''}">
-                <div>
-                  <div class="toggle-title">3 Weekly Harnessed Routines</div>
-                  <div class="toggle-desc">Three real routines used weekly, each with a real harness.</div>
-                </div>
-                <input type="checkbox" data-target-check="routines3" ${st.targetChecks.routines3 ? 'checked' : ''} />
-              </label>
-              <label class="toggle-card ${st.targetChecks.evalsAndCost ? 'active' : ''}">
-                <div>
-                  <div class="toggle-title">Eval Sets + Known Cost/Run</div>
-                  <div class="toggle-desc">Each routine has pass marks &amp; tracked cost per successful run.</div>
-                </div>
-                <input type="checkbox" data-target-check="evalsAndCost" ${st.targetChecks.evalsAndCost ? 'checked' : ''} />
-              </label>
-              <label class="toggle-card ${st.targetChecks.rebuiltOne ? 'active' : ''}">
-                <div>
-                  <div class="toggle-title">1 Telemetry-Driven Rebuild</div>
-                  <div class="toggle-desc">At least one routine rebuilt/improved after an eval or telemetry caught a problem.</div>
-                </div>
-                <input type="checkbox" data-target-check="rebuiltOne" ${st.targetChecks.rebuiltOne ? 'checked' : ''} />
-              </label>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-header">
-              <h3>Weekly Operating Rhythm</h3>
-              <button type="button" class="btn btn-sm" data-nav="tracker">Log Review →</button>
-            </div>
-            <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text-secondary);">
-              <li style="margin-bottom:6px;"><strong style="color:var(--text-primary);">One hands-on build/week</strong> tied to the active drill.</li>
-              <li style="margin-bottom:6px;"><strong style="color:var(--text-primary);">Ship every session:</strong> end with something built or tested.</li>
-              <li style="margin-bottom:6px;"><strong style="color:var(--amber);">Stale-Experiment Stop Rule (7-Day Sunset):</strong> no progress in 7 days → archive or deliberately restart.</li>
-              <li style="margin-bottom:6px;"><strong style="color:var(--text-primary);">Weekly engineering review:</strong> built, broke, cost/retries, next target.</li>
-              <li><strong style="color:var(--crimson);">Fail-closed rule:</strong> nothing sent, published, spent, or altered without Operator’s explicit approval.</li>
-            </ul>
-          </div>
-
-          <div class="panel">
-            <div class="panel-header">
-              <h3>Intel Sources</h3>
-              <span class="tag tag-muted">PRIMARY REFERENCES</span>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              ${DATA.references.map(ref => `
-                <div class="intel-source" style="padding:10px 12px;border-radius:6px;background:var(--bg-input);border:1px solid var(--border-subtle);">
-                  <div style="display:flex;justify-content:space-between;gap:8px;">
-                    <strong style="font-size:13px;">${ref.title}</strong>
-                    <span class="intel-source-meta" style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                      ${ref.kind ? '<span class="tag tag-muted intel-source-kind" data-intel-kind>' + escapeHtml(ref.kind) + '</span>' : ''}
-                      <a class="mono intel-source-link" href="${escapeHtml(ref.href)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:var(--cyan);">${escapeHtml(ref.host)}</a>
-                    </span>
-                  </div>
-                  <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${ref.desc}</div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <section class="panel start-here-callout">
-        <div>
-          <div class="eyebrow">NEW TO SPACEEGGZ?</div>
-          <h2>Start Here</h2>
-          <p class="muted">A four-step orientation for operators who already have Python 3.12+, Git &amp; GitHub Actions, and JSON Schema / Pydantic fluency: sign in, open Room 00, save Proof of Work, and use Study Bot if you want help.</p>
+          <div class="eyebrow">CONTINUE // EXPLORE OR AUDIT</div>
+          <h2>Inspect the Proof of Work or Start the 10-Room Learning Path</h2>
+          <p class="muted">Review CI-verified artifacts, live-model benchmarks, and control mappings in the Public Dossier, or work through all 10 fail-closed engineering labs in the Learning Path.</p>
         </div>
         <div class="hero-actions">
-          <button type="button" class="btn btn-primary" data-nav="start">New to SpaceEggz? Start Here</button>
+          <button type="button" class="btn btn-primary" data-open-dossier="${publicDossierHandle()}">Open Public Dossier →</button>
+          <button type="button" class="btn btn-cyan" data-nav="rooms">Open Learning Path (10 Rooms) →</button>
+          <button type="button" class="btn" data-nav="start">New to SpaceEggz? Start Here</button>
           <button type="button" class="btn" id="dash-open-attackbox">⌘ Open QuickNav</button>
         </div>
       </section>
@@ -922,9 +832,18 @@ window.AgentBox.App = (function () {
         </div>
       </div>
 
-      <div class="personal-pacing-banner" data-personal-pacing-notice>
-        <strong>Personal Study Pacing (Browser Local Storage):</strong>
-        Milestone status toggles, experiment logs, and weekly reviews are stored locally in <code>localStorage</code> for personal study pacing only. They are visually and architecturally separate from CI-backed Proof of Work on your Public Dossier.
+      <div class="personal-pacing-banner local-practice-save-bar" data-personal-pacing-notice>
+        <div class="local-practice-copy">
+          <span class="tag tag-muted">LOCAL / PRACTICE</span>
+          <span><strong>Personal Study Pacing (Browser <code>localStorage</code>):</strong> Milestone toggles, weekly reviews, and Export / Import Save JSON are mutable local study state only — visually and architecturally separate from CI-backed Proof of Work on your Public Dossier.</span>
+        </div>
+        <div class="local-practice-actions">
+          <button type="button" class="btn btn-sm" id="export-save-btn">⬇ Export Save JSON · LOCAL</button>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            ⬆ Import Save JSON · PRACTICE
+            <input type="file" id="import-save-input" accept="application/json" style="display:none;" />
+          </label>
+        </div>
       </div>
 
       <div class="dash-grid">
@@ -1188,6 +1107,8 @@ window.AgentBox.App = (function () {
     const actions = `
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm btn-cyan" id="preview-operator-btn">Preview Public Profile</button>
+          <span class="tag tag-muted" data-codex-local-notice>LOCAL / PRACTICE</span>
+          <span class="local-practice-inline-note">Browser <code>localStorage</code> only — not CI Proof of Work</span>
           <button type="button" class="btn btn-sm" id="export-save-btn">⬇ Export Save JSON · LOCAL</button>
           <label class="btn btn-sm" style="cursor:pointer;">
             ⬆ Import Save JSON · PRACTICE
@@ -1465,6 +1386,72 @@ window.AgentBox.App = (function () {
     `;
   }
 
+  function renderGovernancePage(kind) {
+    if (kind === 'privacy') {
+      return `
+        <section class="panel governance-page" data-governance-page="privacy">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">GOVERNANCE // DATA HANDLING</div>
+              <h1>Privacy Policy</h1>
+            </div>
+            <span class="tag tag-cyan">SPACEEGGZ v1.0.0</span>
+          </div>
+          <p>Space Eggz stores guest lab progress, milestone toggles, and weekly reviews locally in your browser via <code>localStorage</code>. No third-party ad trackers or behavioral analytics scripts are loaded.</p>
+          <p>If you choose to create an account or sign in with GitHub, your handle, public Proof of Work receipt metadata, and Study Bot rate-limit counters are stored in Cloudflare D1 solely to operate the workspace. Custom Study Bot prompts are processed via Cloudflare Workers AI (<code>@cf/meta/llama-3.1-8b-instruct-fast</code>).</p>
+          <p class="muted">You can export or clear local browser state at any time from Ops Tracker or Badges &amp; Codex, or request account deletion via GitHub Issues.</p>
+          <div class="hero-actions">
+            <a class="btn btn-sm btn-cyan" href="#/command-hq">← Back to Command HQ</a>
+            <a class="btn btn-sm" href="#/terms">Terms of Service</a>
+            <a class="btn btn-sm" href="#/contact">Contact &amp; Support</a>
+          </div>
+        </section>
+      `;
+    }
+    if (kind === 'terms') {
+      return `
+        <section class="panel governance-page" data-governance-page="terms">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">GOVERNANCE // USAGE TERMS</div>
+              <h1>Terms of Service</h1>
+            </div>
+            <span class="tag tag-cyan">MIT LICENSE</span>
+          </div>
+          <p>Space Eggz labs, reference harnesses, and public documentation are provided "as is" under the MIT License for educational and engineering evaluation purposes.</p>
+          <p>Self-hosted GitHub Actions receipts remain <strong>Tier 1 · Self-Verified / Unattested</strong> until externally verified by a pinned OIDC/Cosign grader. Regulatory tables are <strong>Control Mapping Targets only — not a certification</strong> or formal audit opinion.</p>
+          <div class="hero-actions">
+            <a class="btn btn-sm btn-cyan" href="#/command-hq">← Back to Command HQ</a>
+            <a class="btn btn-sm" href="#/privacy">Privacy Policy</a>
+            <a class="btn btn-sm" href="#/contact">Contact &amp; Support</a>
+          </div>
+        </section>
+      `;
+    }
+    return `
+      <section class="panel governance-page" data-governance-page="contact">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">GOVERNANCE // SUPPORT &amp; SECURITY</div>
+            <h1>Contact &amp; Support</h1>
+          </div>
+          <span class="tag tag-cyan">OPEN SOURCE</span>
+        </div>
+        <p>For bug reports, security disclosures, or engineering questions about Space Eggz and the <code>agentbox-capstone-template</code> eval harness:</p>
+        <ul class="start-plain-list">
+          <li><strong>Repository &amp; Issue Tracker:</strong> <a class="dossier-link" href="https://github.com/WestRocky/spaceeggz/issues" target="_blank" rel="noopener noreferrer">github.com/WestRocky/spaceeggz/issues</a></li>
+          <li><strong>Reference Capstone Template:</strong> <a class="dossier-link" href="https://github.com/WestRocky/agentbox-capstone-template" target="_blank" rel="noopener noreferrer">github.com/WestRocky/agentbox-capstone-template</a></li>
+          <li><strong>Maintainer Profile:</strong> <a class="dossier-link" href="https://github.com/WestRocky" target="_blank" rel="noopener noreferrer">github.com/WestRocky</a> · <a class="dossier-link" href="https://x.com/west7lol" target="_blank" rel="noopener noreferrer">@west7lol</a></li>
+        </ul>
+        <div class="hero-actions">
+          <a class="btn btn-sm btn-cyan" href="#/command-hq">← Back to Command HQ</a>
+          <a class="btn btn-sm" href="#/privacy">Privacy Policy</a>
+          <a class="btn btn-sm" href="#/terms">Terms of Service</a>
+        </div>
+      </section>
+    `;
+  }
+
   /* ========================================================================
      RENDER DISPATCH & EVENT BINDING
      ======================================================================== */
@@ -1489,6 +1476,9 @@ window.AgentBox.App = (function () {
     else if (currentView === 'pow') main.innerHTML = window.AgentBox.PowBlueprint
       ? window.AgentBox.PowBlueprint.render(powRoomId)
       : '<section class="panel"><p>Proof of Work blueprint renderer is unavailable.</p></section>';
+    else if (currentView === 'privacy' || currentView === 'terms' || currentView === 'contact') {
+      main.innerHTML = renderGovernancePage(currentView);
+    }
 
     refreshHud();
     bindViewEvents(main);

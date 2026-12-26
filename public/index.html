@@ -75,8 +75,8 @@
           </div>
         </div>
 
-        <button id="toggle-sound" class="icon-btn" type="button" title="Toggle Tactical Audio FX">
-          <span id="sound-icon">🔊</span>
+        <button id="toggle-sound" class="icon-btn" type="button" title="Toggle Audio FX" aria-label="Mute audio effects" aria-pressed="true">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
         </button>
 
         <button id="toggle-attackbox" class="attackbox-btn" type="button" title="Toggle QuickNav Command Palette (`)" aria-controls="attackbox-drawer" aria-expanded="false" aria-haspopup="dialog">
@@ -115,12 +115,21 @@
     </main>
 
     <footer class="site-footer" role="contentinfo">
-      <nav class="site-footer-nav" aria-label="Footer">
-        <a href="https://github.com/WestRocky" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://x.com/west7lol" target="_blank" rel="noopener noreferrer">X.com</a>
-        <a href="https://www.youtube.com/@SpaceEggz-west7lol" target="_blank" rel="noopener noreferrer">YouTube</a>
-        <a href="#/operator/reference">Public Dossier</a>
-      </nav>
+      <div class="site-footer-inner">
+        <nav class="site-footer-nav" aria-label="Footer">
+          <a href="https://github.com/WestRocky" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://x.com/west7lol" target="_blank" rel="noopener noreferrer">X.com</a>
+          <a href="https://www.youtube.com/@SpaceEggz-west7lol" target="_blank" rel="noopener noreferrer">YouTube</a>
+          <a href="#/operator/reference">Public Dossier</a>
+          <span class="site-footer-sep" aria-hidden="true">·</span>
+          <a href="#/privacy">Privacy Policy</a>
+          <a href="#/terms">Terms of Service</a>
+          <a href="#/contact">Contact &amp; Support</a>
+        </nav>
+        <div class="site-footer-meta mono" data-repo-version>
+          <a href="https://github.com/WestRocky/spaceeggz" target="_blank" rel="noopener noreferrer">spaceeggz v1.0.0</a> · MIT License
+        </div>
+      </div>
     </footer>
 
     <!-- Collapsible QuickNav Command Palette -->

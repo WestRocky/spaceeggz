@@ -115,7 +115,7 @@ test('QuickNav ASCII banner rows share one monospace column width', () => {
   const css = readFileSync('public/styles/main.css', 'utf8');
   const rows = [
     '╔════════════════════════════════════════════╗',
-    '║        AGENTBOX QUICKNAV v2027.1           ║',
+    '║         AGENTBOX QUICKNAV v1.0             ║',
     '╚════════════════════════════════════════════╝'
   ];
   for (const row of rows) {
@@ -139,7 +139,7 @@ test('Playbook Intel citations are outbound https links', () => {
     assert.equal(ref.href, expected[ref.host]);
     assert.match(ref.href, /^https:\/\//);
   }
-  assert.match(app, /class="mono intel-source-link"/);
+  assert.match(app, /data-hq-direct-ctas/);
   assert.match(app, /target="_blank" rel="noopener noreferrer"/);
 });
 
@@ -163,7 +163,7 @@ test('layout, auth CTA, dates, GitHub PoW, and tracker remediations are present'
   assert.match(css, /#github-pow-sync:disabled[\s\S]*background:\s*#334155;/);
 
   assert.match(app, /Signed in as \$\{escapeHtml\(user\.displayName\)\} ✓/);
-  assert.match(app, /labs completed/);
+  assert.match(app, /Open Learning Path \(10 Rooms\)/);
   assert.doesNotMatch(app, /6 interactive hands-on labs/);
   assert.doesNotMatch(app, /DUE DEC 27, 2026/);
   assert.equal(App.formatDueTag(''), '');

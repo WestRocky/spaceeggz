@@ -12,7 +12,7 @@ window.AgentBox.AttackBox = (function () {
   const toggleBtn = () => document.getElementById('toggle-attackbox');
 
   const VIRTUAL_FS = {
-    'README.md': 'AGENTBOX 2027 PLAYBOOK SANDBOX\nStart Today: Drill 1 — harden Weekday Inbox Scan in Grok Bot.\nTip: Try `ls -a` to inspect hidden operator files.',
+    'README.md': 'AGENTBOX PLAYBOOK SANDBOX\nStart Today: Drill 1 — harden Weekday Inbox Scan in Grok Bot.\nTip: Try `ls -a` to inspect hidden operator files.',
     'playbook.spec.yaml': 'target_date: 2027-06-30\nroutines_weekly: 3\nfail_closed: true\napprover: Operator\nseven_day_dead_rule: enabled',
     'n8n-warning.txt': 'WARNING: n8n Agent Guardrails/Approvals are in Preview.\nA tool call continues if its review request cannot reach a reviewer!\nAlways isolate consequential actions in a separate post-agent workflow step.',
     '.1pct_secret': 'ACCESS GRANTED // QUICKNAV OPERATOR VERIFIED\nBonus Flag Discovered: DRILL-CHECKPOINT{CLI_HYGIENE_LOCAL_FIRST}\nBadge unlocked automatically!'
@@ -36,7 +36,7 @@ window.AgentBox.AttackBox = (function () {
     if (booted) return;
     booted = true;
     println('╔════════════════════════════════════════════╗', 'log-info attackbox-banner');
-    println('║        AGENTBOX QUICKNAV v2027.1           ║', 'log-info attackbox-banner');
+    println('║         AGENTBOX QUICKNAV v1.0             ║', 'log-info attackbox-banner');
     println('╚════════════════════════════════════════════╝', 'log-info attackbox-banner');
     println('QuickNav Command Palette for fast keyboard jumps across rooms and playbook utilities — not a live container shell.', 'log-dim');
     println('Type `help` for available commands. Press ` (backtick) to toggle terminal.', 'log-dim');
@@ -63,7 +63,7 @@ window.AgentBox.AttackBox = (function () {
         println(`  status          Show completion progress across all ${DATA.rooms.length} rooms`);
         println('  rooms           List all rooms and jump with `open room-01`');
         println('  open <room-id>  Navigate directly to a room (e.g., open room-01)');
-        println('  ls [-a]         List files in ~/2027-playbook');
+        println('  ls [-a]         List files in ~/agentbox-playbook');
         println('  cat <file>      Inspect a local playbook file');
         println('  scan-inbox      Simulate Drill 1 quick threat check');
         println('  check-n8n       Print Drill 2 fail-closed gate checklist');
@@ -79,7 +79,7 @@ window.AgentBox.AttackBox = (function () {
         println(`Operator: ${signedIn ? signedIn.displayName : 'Lab Operator'}`, 'log-ok');
         println(`Rank:     ${rank.current.badge} ${rank.current.name} (${st.xp} XP)`);
         println(`Streak:   ${st.streakDays} day(s)`);
-        println(`Mission:  Reach the 1% AI-native tier by June 30, 2027`);
+        println(`Mission:  Ship fail-closed, CI-verified AI agent systems`);
         break;
       }
 

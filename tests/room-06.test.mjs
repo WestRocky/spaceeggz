@@ -147,7 +147,7 @@ test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, an
   assert.ok(drill4 > -1 && drill6 === drill4 + 1);
 
   assert.match(app, /Browse Labs/);
-  assert.match(app, /\$\{overall\.completedRooms\} \/ \$\{overall\.totalRooms\}/);
+  assert.match(app, /Open Learning Path \(10 Rooms\)/);
   assert.match(app, /STRUCTURED CAMPAIGN \/\/ \$\{DATA\.rooms\.length\} INTERACTIVE SANDBOXES/);
   assert.match(app, /data-open-room="\$\{nextRoom\.id\}"/);
   assert.match(app, /Next ›/);

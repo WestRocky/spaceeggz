@@ -43,7 +43,7 @@ test('Learning Path and Command HQ room lists use a balanced 2-column desktop gr
   assert.match(css, /@media \(min-width: 768px\) \{\s*\.rooms-grid \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
   assert.doesNotMatch(css, /\.rooms-grid \{\s*display: grid;\s*grid-template-columns: repeat\(auto-fill/);
   const app = readFileSync('public/js/app.js', 'utf8');
-  assert.match(app, /<div class="hq-room-list">/);
+  assert.doesNotMatch(app, /<div class="hq-room-list">/);
   assert.match(css, /\.hq-room-list \{\s*display: grid;\s*grid-template-columns: 1fr;/);
   assert.match(css, /@media \(min-width: 768px\) \{\s*\.hq-room-list \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
 });
@@ -81,7 +81,7 @@ test('Round-3 pass leaves eval gate, dossier comparison telemetry, and Study Bot
   const css = readFileSync('public/styles/main.css', 'utf8');
   assert.match(css, /@media \(min-width: 1280px\) \{\s*body\.study-bot-open \.main-content \{\s*padding-right: calc\(min\(400px, 100vw\) \+ 24px\);/);
   const app = readFileSync('public/js/app.js', 'utf8');
-  assert.match(app, /REFERENCE SHOWCASE \/\/ BASELINE VS\. HARDENED/);
+  assert.match(app, /DETERMINISTIC FIXTURE COVERAGE \/\/ BASELINE VS\. HARDENED/);
   const AB = dataBundle();
   assert.equal(AB.REFERENCE_TELEMETRY.comparison.schemaPassRate.baseline, '0%');
   assert.equal(AB.CODEX_ENTRIES.length, 20);

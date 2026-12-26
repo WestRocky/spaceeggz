@@ -144,7 +144,12 @@ test('Fix 2: top-nav streak/rank/XP pills hide in dossier mode and stay in pract
     assert.ok(body.classes.has('view-mode-dossier'), hash);
     for (const pill of pills) assert.equal(pill.hidden, true, `${hash} pill hidden`);
   }
-  for (const hash of ['#/command-hq', '#/operator/me', '#/badges']) {
+  for (const hash of ['#/command-hq', '#/capstone']) {
+    const authedRecruiter = loadApp({ hash, signedIn: true });
+    authedRecruiter.App.refreshHud();
+    for (const pill of authedRecruiter.pills) assert.equal(pill.hidden, true, `${hash} hides practice pill even when signed in`);
+  }
+  for (const hash of ['#/operator/me', '#/badges']) {
     const guest = loadApp({ hash, signedIn: false });
     guest.App.refreshHud();
     assert.equal(guest.body.dataset.viewMode, 'practice', hash);
