@@ -169,9 +169,11 @@ test('Command HQ hero, dossier nav, showcase, post-mortem, and PoW buttons are w
   assert.match(app, /Browse Labs/);
   assert.match(app, /data-reference-showcase/);
   assert.match(app, /REFERENCE SHOWCASE \/\/ BASELINE VS\. HARDENED/);
-  assert.match(app, /22% → 100%/);
-  assert.match(app, /0\.005ms → 0\.039ms/);
-  assert.match(app, /\$0\.0040 → \$0\.0018/);
+  assert.match(app, /8\.7% → 100%/);
+  assert.match(app, /Verifier Overhead \(P95\)/);
+  assert.match(app, /End-to-End Task Latency \(P95\)/);
+  assert.match(app, /0\.004ms → 0\.063ms/);
+  assert.doesNotMatch(app, /P95 Latency/);
   assert.match(app, /data-postmortem-card/);
   assert.match(app, /Root Cause/);
   assert.match(app, /Blast Radius/);

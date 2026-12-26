@@ -135,7 +135,9 @@ test('B1 start-here matches Command HQ engineering prerequisites', () => {
   assert.match(start, /Python 3\.12\+/);
   assert.match(start, /Git &amp; GitHub Actions/);
   assert.match(start, /JSON Schema \/ Pydantic/);
-  assert.match(start, /Yes—you need working fluency in Python, Git, and CLI debugging to pass the CI gates\./);
+  assert.match(start, /Who should NOT start here\?/);
+  assert.match(start, /This is not a weekend checklist/);
+  assert.match(start, /Python 3\.12\+/);
   assert.doesNotMatch(start, /BEGINNER GUIDE \/\/ ZERO EXPERIENCE NEEDED/);
   assert.doesNotMatch(start, /You do not need coding, cybersecurity, or your own AI bot to begin/);
   assert.doesNotMatch(start, /zero experience/i);

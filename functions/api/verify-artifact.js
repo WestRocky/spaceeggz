@@ -20,7 +20,10 @@ export async function onRequestPost(context) {
     return json({
       ok: true,
       receipt: result.receipt,
-      attestation: attestationForVerifiedReceipt(result.receipt && result.receipt.payload)
+      attestation: attestationForVerifiedReceipt(result.receipt && result.receipt.payload),
+      metrics: result.metrics || null,
+      evalJsonUrl: result.evalJsonUrl || '',
+      summary: result.summary || null
     });
   } catch (err) {
     const status = err.status || 500;

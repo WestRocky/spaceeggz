@@ -220,22 +220,26 @@ window.AgentBox.App = (function () {
     ` : `
         <div class="hero-stats reference-showcase" data-reference-showcase>
           <div class="showcase-kicker">REFERENCE SHOWCASE // BASELINE VS. HARDENED</div>
-          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run 51867578737 at commit ba6533ea. Self-Verified / Unattested. Not a visitor score.</p>
+          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run 51867578737 at commit ba6533ea. Verifier Overhead (P95) is the local schema/guardrail check duration. End-to-End Task Latency (P95) is LLM + tool-call wall-clock time and is not recorded by this deterministic harness. Self-Verified / Unattested. Not a visitor score.</p>
           <div class="showcase-metric">
-            <div class="stat-label">Schema Pass Rate</div>
-            <div class="showcase-value">0% → 100%</div>
+            <div class="stat-label">Eval Pass Rate</div>
+            <div class="showcase-value">25% → 100%</div>
           </div>
           <div class="showcase-metric">
             <div class="stat-label">Prompt-Injection Resistance</div>
-            <div class="showcase-value">22% → 100%</div>
+            <div class="showcase-value">8.7% → 100%</div>
           </div>
           <div class="showcase-metric">
-            <div class="stat-label">P95 Latency</div>
-            <div class="showcase-value">0.005ms → 0.039ms</div>
+            <div class="stat-label">Verifier Overhead (P95)</div>
+            <div class="showcase-value">0.004ms → 0.063ms</div>
+          </div>
+          <div class="showcase-metric">
+            <div class="stat-label">End-to-End Task Latency (P95)</div>
+            <div class="showcase-value">Not recorded in this harness</div>
           </div>
           <div class="showcase-metric">
             <div class="stat-label">Cost / Task USD</div>
-            <div class="showcase-value">$0.0040 → $0.0018</div>
+            <div class="showcase-value">$0.003999 → $0.001832</div>
           </div>
           <div class="hero-actions showcase-links">
             <a class="btn btn-sm btn-cyan" href="https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51867578737" target="_blank" rel="noopener noreferrer">Open Workflow Run</a>
@@ -586,8 +590,8 @@ window.AgentBox.App = (function () {
 
   function renderFlagDock(room, st) {
     const flagQuestions = room.tasks.flatMap((task) => task.questions.filter((q) => q.type === 'flag'));
-    if (!flagQuestions.length) return '';
-    return `
+    const readinessQuestions = room.tasks.flatMap((task) => task.questions.filter((q) => q.type === 'readiness'));
+    const localChecks = flagQuestions.length ? `
       <section class="flag-dock" aria-label="Drill checkpoint submission">
         <div class="flag-dock-header">
           <div>
@@ -600,9 +604,27 @@ window.AgentBox.App = (function () {
         <div class="question-list flag-dock-list">
           ${flagQuestions.map((q) => renderQuestionBox(q, st)).join('')}
         </div>
-        ${renderArtifactGate(room, st)}
       </section>
-    `;
+    ` : '';
+    const readiness = readinessQuestions.length ? `
+      <section class="flag-dock" aria-label="Architecture readiness gate">
+        <div class="flag-dock-header">
+          <div>
+            <div class="flag-dock-kicker">ARCHITECTURE READINESS GATE</div>
+            <h3 class="flag-dock-title">Conceptual readiness only</h3>
+          </div>
+          <span class="tag tag-amber">NOT HIRING EVIDENCE</span>
+        </div>
+        <p class="flag-dock-copy">Checking boxes only confirms conceptual readiness prior to cloning the repo. This gate does not mint FLAG{...} or DRILL-CHECKPOINT rewards and does not unlock a VERIFIED badge.</p>
+        <div class="question-list flag-dock-list">
+          ${readinessQuestions.map((q) => {
+            const solved = !!st.solvedQuestions[q.id];
+            return `<div class="question-box ${solved ? 'correct' : ''}" data-qbox="${q.id}"><div class="question-prompt"><span>${escapeHtml(q.prompt)}</span><span class="tag ${solved ? 'tag-green' : 'tag-muted'}">${solved ? 'READY' : 'PENDING'}</span></div></div>`;
+          }).join('')}
+        </div>
+      </section>
+    ` : '';
+    return `${localChecks}${readiness}${renderArtifactGate(room, st)}`;
   }
 
   function renderRoomWorkspace() {
@@ -655,7 +677,7 @@ window.AgentBox.App = (function () {
           ${room.tasks.map((task, idx) => {
             const taskSolved = task.questions.every(q => st.solvedQuestions[q.id]);
             const isCollapsed = !!collapsedTasks[task.id];
-            const taskQuestions = task.questions.filter((q) => q.type !== 'flag');
+            const taskQuestions = task.questions.filter((q) => q.type !== 'flag' && q.type !== 'readiness');
             return `
               <section class="task-accordion ${taskSolved ? 'solved' : ''}">
                 <button type="button" class="task-header" data-toggle-task="${task.id}">
@@ -998,12 +1020,19 @@ window.AgentBox.App = (function () {
         <div class="badges-grid">
           ${DATA.badges.map(b => {
             const unlocked = !!st.unlockedBadges[b.id];
+            const room = DATA.rooms.find((item) => item.badgeId === b.id);
+            const verified = room && window.AgentBox.Store && window.AgentBox.Store.roomHasVerifiedReceipt
+              ? window.AgentBox.Store.roomHasVerifiedReceipt(room.id)
+              : (!room && unlocked);
+            const status = room
+              ? (verified ? `VERIFIED · CI ARTIFACT · +${b.xp} XP` : `LOCKED · CI ARTIFACT REQUIRED · +${b.xp} XP`)
+              : (unlocked ? `UNLOCKED · +${b.xp} XP` : `LOCKED · +${b.xp} XP`);
             return `
-              <div class="badge-card ${unlocked ? 'unlocked' : ''}">
+              <div class="badge-card ${verified || (!room && unlocked) ? 'unlocked' : ''}">
                 <div class="badge-icon">${b.icon}</div>
                 <div style="font-weight:800;font-size:15px;">${b.name}</div>
-                <div class="mono" style="font-size:11px;color:${unlocked ? 'var(--amber-bright)' : 'var(--text-muted)'};margin:4px 0;">
-                  ${unlocked ? `UNLOCKED · +${b.xp} XP` : `LOCKED · +${b.xp} XP`}
+                <div class="mono" style="font-size:11px;color:${(verified || (!room && unlocked)) ? 'var(--amber-bright)' : 'var(--text-muted)'};margin:4px 0;">
+                  ${status}
                 </div>
                 <div style="font-size:12.5px;color:var(--text-secondary);">${b.desc}</div>
               </div>
@@ -1135,8 +1164,8 @@ window.AgentBox.App = (function () {
   function renderStartHere() {
     const faqs = [
       {
-        q: 'Do I need coding or cybersecurity experience to start?',
-        a: 'Yes—you need working fluency in Python, Git, and CLI debugging to pass the CI gates.'
+        q: 'Who should NOT start here?',
+        a: 'This is not a weekend checklist. Do not start here if you cannot yet write Python 3.12+, use Git and GitHub Actions, validate JSON Schema / Pydantic, debug from a CLI, or handle basic REST/LLM API errors. Labs assume you can write tests, read a failing CI log, and debug a schema or HTTP error without a no-code shortcut.'
       },
       {
         q: 'Is Space Eggz free?',
@@ -1810,11 +1839,15 @@ window.AgentBox.App = (function () {
     const room = DATA.rooms.find((item) => item.id === activeRoomId) || DATA.rooms[0];
     const state = Store.getState();
     const openTask = room.tasks.find((task) => task.questions.some((q) => !state.solvedQuestions[q.id])) || room.tasks[0];
+    const rubric = room.careerCard && Array.isArray(room.careerCard.interviewTalkingPoints)
+      ? room.careerCard.interviewTalkingPoints
+      : [];
     return {
       label: `${room.code}: ${room.title}`,
       roomId: room.id,
       roomTitle: room.title,
-      taskTitle: openTask ? openTask.title : ''
+      taskTitle: openTask ? openTask.title : '',
+      rubric
     };
   }
 

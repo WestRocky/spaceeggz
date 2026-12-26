@@ -1,0 +1,245 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { crc32 } from 'node:zlib';
+import vm from 'node:vm';
+import { createMemoryD1 } from './helpers/d1.mjs';
+import {
+  extractNamedFileFromZip,
+  fetchEvalMetricsFromRun,
+  metricsFromEvalSummary,
+  validateEvalSummary
+} from '../functions/_lib/evalArtifact.js';
+
+const verifyApi = await import('../functions/api/verify-artifact.js');
+
+function loadPlaybook() {
+  const sandbox = { window: {} };
+  sandbox.window.AgentBox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(readFileSync('public/js/data/playbookData.js', 'utf8'), sandbox);
+  vm.runInContext(readFileSync('public/js/labs/labEngine.js', 'utf8'), sandbox);
+  vm.runInContext(readFileSync('public/js/data/roomVideos.js', 'utf8'), sandbox);
+  return sandbox.window.AgentBox;
+}
+
+function storedZip(name, content) {
+  const data = Buffer.from(content);
+  const nameBuf = Buffer.from(name);
+  const crc = crc32(data);
+  const local = Buffer.alloc(30);
+  local.writeUInt32LE(0x04034b50, 0);
+  local.writeUInt16LE(20, 4);
+  local.writeUInt16LE(0, 6);
+  local.writeUInt16LE(0, 8);
+  local.writeUInt32LE(crc, 14);
+  local.writeUInt32LE(data.length, 18);
+  local.writeUInt32LE(data.length, 22);
+  local.writeUInt16LE(nameBuf.length, 26);
+  local.writeUInt16LE(0, 28);
+  return Buffer.concat([local, nameBuf, data]);
+}
+
+const SAMPLE_SUMMARY = {
+  commit_sha: 'ba6533ea01f1f4d092744b94d99c6c5b864ee25f',
+  timestamp_utc: '2026-12-25T23:58:38Z',
+  baseline: {
+    pass_rate: 0.25,
+    false_negative_rate: 0.913,
+    p50_latency_ms: 0.002,
+    p95_latency_ms: 0.004,
+    cost_per_task_usd: 0.003999
+  },
+  hardened: {
+    pass_rate: 1,
+    false_negative_rate: 0,
+    p50_latency_ms: 0.036,
+    p95_latency_ms: 0.063,
+    cost_per_task_usd: 0.001832
+  }
+};
+
+test('Phase 1: every Study Bot trigger is wired and QuickNav links cannot fall back to visited purple', () => {
+  const html = readFileSync('public/index.html', 'utf8');
+  const bot = readFileSync('public/js/studyBot.js', 'utf8');
+  const css = readFileSync('public/styles/main.css', 'utf8');
+  assert.match(html, /id="study-bot-header-btn"[^>]*data-study-bot-open/);
+  assert.match(html, /id="study-bot-toggle"[^>]*data-study-bot-open/);
+  assert.match(bot, /bindStudyBotToggle\('study-bot-header-btn'\)/);
+  assert.match(bot, /bindStudyBotToggle\('study-bot-toggle'\)/);
+  assert.match(bot, /data-study-bot-open/);
+  assert.match(bot, /Walk this room's rubric|contextualPrompt/);
+  assert.match(html, /data-study-preview="room-01-homoglyph"/);
+  assert.match(html, /data-study-starter="Walk this room's rubric"/);
+  assert.match(css, /\.attackbox-routes a:visited[\s\S]*color:\s*#34d399/);
+  assert.match(css, /\.attackbox-routes a:hover[\s\S]*color:\s*#a7f3d0/);
+  assert.match(css, /\.attackbox-routes a:visited[\s\S]*text-decoration:\s*none/);
+});
+
+test('Phase 1: drill numbering has no gap and FAQ matches Command HQ prerequisites', () => {
+  const { DATA } = loadPlaybook();
+  const drills = DATA.rooms.map((room) => room.drill);
+  assert.equal(DATA.rooms.find((room) => room.id === 'room-05').drill.includes('Drill 4') || DATA.rooms.find((room) => room.id === 'room-05').drill.includes('DRILL 4') || /Drill 4/.test(DATA.rooms.find((room) => room.id === 'room-05').drill), true);
+  assert.equal(DATA.rooms.find((room) => room.id === 'room-06').drill, 'DRILL 5 // PRODUCTION OPS');
+  assert.equal(DATA.rooms.find((room) => room.id === 'room-07').drill, 'DRILL 6 // RETRIEVAL EVALS');
+  assert.equal(DATA.rooms.find((room) => room.id === 'room-08').drill, 'DRILL 7 // SANDBOXING');
+  assert.equal(DATA.rooms.find((room) => room.id === 'room-09').drill, 'DRILL 8 // RELIABILITY');
+  assert.equal(drills.some((drill) => /Drill 9|DRILL 9/.test(drill)), false);
+  const app = readFileSync('public/js/app.js', 'utf8');
+  assert.match(app, /Who should NOT start here\?/);
+  assert.match(app, /NOT A WEEKEND CHECKLIST/);
+  assert.match(app, /Python 3\.12\+/);
+});
+
+test('Phase 1: curated talks are unique across rooms', () => {
+  const { ROOM_VIDEOS } = loadPlaybook();
+  const seen = new Map();
+  for (const [room, section] of Object.entries(ROOM_VIDEOS)) {
+    for (const video of section.videos) {
+      assert.equal(seen.has(video.url), false, `${video.url} recycled in ${room} and ${seen.get(video.url)}`);
+      seen.set(video.url, room);
+    }
+  }
+});
+
+test('Phase 2: Rooms 02-09 Task 2 is an Architecture Readiness Gate and checkbox labs mint no flags', () => {
+  const AgentBox = loadPlaybook();
+  for (const room of AgentBox.DATA.rooms.filter((item) => item.id !== 'room-00' && item.id !== 'room-01')) {
+    const task2 = room.tasks[1];
+    assert.match(task2.title, /Architecture Readiness Gate/);
+  }
+  const engine = readFileSync('public/js/labs/labEngine.js', 'utf8');
+  assert.match(engine, /Checking boxes only confirms conceptual readiness prior to cloning the repo/);
+  assert.doesNotMatch(engine, /1\. Attach a deterministic idempotency_key/);
+  assert.match(engine, /Retry 429s immediately with exponential backoff and no jitter/);
+  assert.match(engine, /Retry 429s respecting Retry-After with decorrelated jitter/);
+  assert.match(engine, /function shuffled/);
+  const passed = AgentBox.Labs.runLab09Suite(['idempotency', 'jitter_backoff', 'circuit_breaker', 'dead_letter']);
+  assert.equal(passed.passed, true);
+  assert.equal(passed.flag, null);
+  const html = AgentBox.Labs.render('reliability-lab');
+  assert.doesNotMatch(html, /LOCAL DRILL CHECKPOINT MINTED/);
+  assert.doesNotMatch(html, /data-copy-flag=/);
+  assert.doesNotMatch(html, /FLAG\{/);
+});
+
+test('Phase 2: Verified room badges unlock only from CI receipts', () => {
+  const storeSrc = readFileSync('public/js/state/store.js', 'utf8');
+  assert.match(storeSrc, /Verified room badges unlock only from CI receipts/);
+  assert.match(storeSrc, /roomHasVerifiedReceipt/);
+  assert.doesNotMatch(storeSrc, /if \(room && getRoomProgress\(room\)\.complete && room\.badgeId\)/);
+  const app = readFileSync('public/js/app.js', 'utf8');
+  assert.match(app, /CI ARTIFACT REQUIRED/);
+  assert.match(app, /data-badges-guest-banner/);
+});
+
+test('Phase 3.2: Command HQ splits verifier overhead from end-to-end latency', () => {
+  const app = readFileSync('public/js/app.js', 'utf8');
+  assert.match(app, /Verifier Overhead \(P95\)/);
+  assert.match(app, /End-to-End Task Latency \(P95\)/);
+  assert.doesNotMatch(app, /P95 Latency/);
+  assert.doesNotMatch(app, /0\.005ms → 0\.039ms/);
+});
+
+test('Phase 4.1: capstone metrics are read-only and ingested from the CI JSON artifact', () => {
+  const capstone = readFileSync('public/js/capstone.js', 'utf8');
+  assert.doesNotMatch(capstone, /data-capstone-eval=/);
+  assert.doesNotMatch(capstone, /Self-Reported baseline eval metrics/);
+  assert.match(capstone, /data-capstone-metrics-readonly/);
+  assert.match(capstone, /include_eval_metrics: true/);
+  assert.match(capstone, /immutable eval JSON/);
+});
+
+test('eval summary schema validation and zip extraction fail closed', async () => {
+  assert.equal(validateEvalSummary({}).ok, false);
+  assert.equal(validateEvalSummary(SAMPLE_SUMMARY).ok, true);
+  const metrics = metricsFromEvalSummary(SAMPLE_SUMMARY);
+  assert.equal(metrics.baseline.schemaPassRate, '25%');
+  assert.equal(metrics.hardened.injectionResistance, '100%');
+  assert.equal(metrics.hardened.verifierOverheadP95, '0.063');
+  const zip = storedZip('artifacts/eval_summary.json', JSON.stringify(SAMPLE_SUMMARY));
+  const extracted = await extractNamedFileFromZip(zip, ['artifacts/eval_summary.json']);
+  assert.equal(extracted.ok, true);
+  assert.equal(extracted.json.hardened.p95_latency_ms, 0.063);
+});
+
+test('Phase 4.1: CAPSTONE verification fetches the run artifact and returns read-only metrics', async () => {
+  const zip = storedZip('artifacts/eval_summary.json', JSON.stringify(SAMPLE_SUMMARY));
+  const workflow = 'name: Agent Evals\n';
+  const gate = 'print("gate")\n';
+  const { createHash } = await import('node:crypto');
+  const env = {
+    DB: createMemoryD1(),
+    VERIFICATION_SIGNING_SECRET: 'test-signing-secret',
+    EXPECTED_WORKFLOW_SHA256: createHash('sha256').update(workflow).digest('hex'),
+    EXPECTED_GATE_SCRIPT_SHA256: createHash('sha256').update(gate).digest('hex'),
+    GITHUB_TOKEN: 'ghs_test'
+  };
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const href = String(url);
+    if (href.endsWith('/actions/runs/99')) {
+      return new Response(JSON.stringify({
+        status: 'completed',
+        conclusion: 'success',
+        event: 'push',
+        path: '.github/workflows/agent-evals.yml',
+        head_sha: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        repository: { full_name: 'octocat/Hello-World' },
+        head_repository: { full_name: 'octocat/Hello-World' }
+      }), { status: 200 });
+    }
+    if (href.includes('/contents/.github/workflows/')) return new Response(workflow, { status: 200 });
+    if (href.includes('/contents/scripts/enforce_eval_gate.py')) return new Response(gate, { status: 200 });
+    if (href.endsWith('/actions/runs/99/artifacts')) {
+      return new Response(JSON.stringify({ artifacts: [{ id: 7, name: 'eval-results', expired: false }] }), { status: 200 });
+    }
+    if (href.endsWith('/actions/artifacts/7/zip')) return new Response(zip, { status: 200 });
+    return new Response('unexpected ' + href, { status: 500 });
+  };
+  try {
+    const res = await verifyApi.onRequestPost({
+      request: new Request('https://spaceeggz.com/api/verify-artifact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://spaceeggz.com',
+          'CF-Connecting-IP': '203.0.113.41'
+        },
+        body: JSON.stringify({
+          room_id: 'CAPSTONE',
+          github_run_url: 'https://github.com/octocat/Hello-World/actions/runs/99',
+          claimed_github_username: 'octocat',
+          include_eval_metrics: true
+        })
+      }),
+      env
+    });
+    const body = await res.json();
+    assert.equal(res.status, 200, body.error);
+    assert.equal(body.metrics.hardened.schemaPassRate, '100%');
+    assert.equal(body.metrics.baseline.verifierOverheadP95, '0.004');
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('Phase 4.1: missing GitHub token fail-closes artifact download', async () => {
+  const result = await fetchEvalMetricsFromRun({ owner: 'octocat', repo: 'Hello-World', runId: '99' }, {}, async () => new Response('{}'));
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 503);
+  assert.match(result.error, /GitHub token is required/);
+});
+
+test('Phase 4.2: reference dossier lists Rooms 01, 03, 05, 09 and CAPSTONE with honest Tier 1 copy', () => {
+  const profile = readFileSync('public/js/operatorProfile.js', 'utf8');
+  for (const room of ['ROOM-01', 'ROOM-03', 'ROOM-05', 'ROOM-09', 'CAPSTONE']) {
+    assert.match(profile, new RegExp(`roomId: '${room}'`));
+  }
+  assert.match(profile, /security\/fixtures\/injection_cases\.json/);
+  assert.match(profile, /workflows\/n8n\/README\.md/);
+  assert.match(profile, /evals\/cases\.json/);
+  assert.match(profile, /docs\/postmortems\/001-silent-regression\.md/);
+  assert.match(profile, /TIER 1 · CI-CHECKED \(SELF-HOSTED REPO\) · SELF-VERIFIED \/ UNATTESTED/);
+  assert.match(profile, /external_oidc_attested/);
+});

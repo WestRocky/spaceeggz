@@ -118,13 +118,19 @@ test('all ten rooms render flag forms under the lab and keep MCQs in the tasks c
     const flagDockAt = labHtml.indexOf('class="flag-dock"');
     assert.ok(labShellAt >= 0, `${roomId} renders the lab shell`);
     assert.ok(flagDockAt > labShellAt, `${roomId} docks flag submission below the lab shell`);
-    assert.match(labHtml, /Drill Checkpoint Submission/);
     assert.doesNotMatch(tasksHtml, /data-flag-qid=/);
     assert.doesNotMatch(tasksHtml, /class="flag-form"/);
 
     const flagQuestions = room.tasks.flatMap((task) => task.questions.filter((q) => q.type === 'flag'));
+    const readinessQuestions = room.tasks.flatMap((task) => task.questions.filter((q) => q.type === 'readiness'));
     const mcqQuestions = room.tasks.flatMap((task) => task.questions.filter((q) => q.type === 'mcq'));
-    assert.ok(flagQuestions.length >= 1, `${roomId} has a flag question`);
+    if (flagQuestions.length) {
+      assert.match(labHtml, /Drill Checkpoint Submission/);
+    } else {
+      assert.ok(readinessQuestions.length >= 1, `${roomId} has a readiness question`);
+      assert.match(labHtml, /Architecture Readiness Gate|ARCHITECTURE READINESS GATE/);
+      assert.match(labHtml, /conceptual readiness prior to cloning the repo/);
+    }
     assert.ok(mcqQuestions.length >= 1, `${roomId} has MCQ questions`);
 
     for (const question of flagQuestions) {
@@ -142,7 +148,7 @@ test('all ten rooms render flag forms under the lab and keep MCQs in the tasks c
 
     for (const task of room.tasks) {
       assert.match(tasksHtml, new RegExp(task.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-      const nonFlag = task.questions.filter((q) => q.type !== 'flag');
+      const nonFlag = task.questions.filter((q) => q.type !== 'flag' && q.type !== 'readiness');
       if (!nonFlag.length) {
         const taskBlockStart = tasksHtml.indexOf(`data-toggle-task="${task.id}"`);
         assert.ok(taskBlockStart >= 0, `${task.id} accordion stays in the tasks column`);

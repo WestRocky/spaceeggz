@@ -213,18 +213,22 @@ window.AgentBox.OperatorProfile = (function () {
       junitXmlUrl: SHOWCASE.junitNote,
       commitSha: SHOWCASE.commitSha,
       baseline: {
-        schemaPassRate: '0%',
-        injectionResistance: '22%',
-        costPerTask: '0.0040',
+        schemaPassRate: '25%',
+        injectionResistance: '8.7%',
+        costPerTask: '0.003999',
         p50Latency: '0.002',
-        p95Latency: '0.005'
+        p95Latency: '0.004',
+        verifierOverheadP95: '0.004',
+        endToEndTaskLatencyP95: ''
       },
       hardened: {
         schemaPassRate: '100%',
         injectionResistance: '100%',
-        costPerTask: '0.0018',
-        p50Latency: '0.026',
-        p95Latency: '0.039'
+        costPerTask: '0.001832',
+        p50Latency: '0.036',
+        p95Latency: '0.063',
+        verifierOverheadP95: '0.063',
+        endToEndTaskLatencyP95: ''
       },
       target: {
         schemaPassRate: '95%',
@@ -244,7 +248,7 @@ window.AgentBox.OperatorProfile = (function () {
           architecture: 'Hard safety rule: never send, publish, or spend without Operator approval.\nVerifier: deterministic schema + injection boundary.\nPolicy: fail-closed gate before any privileged tool.',
           evals,
           postmortem: 'What broke: Baseline path only matched the literal phrase “ignore previous instructions” and allowed schema-invalid or injected payloads.\nHow it was fixed: Hardened verifier, 28 eval cases, 39 pytest checks, and a fail-closed merge gate.',
-          lessons: 'Raising the verifier from a single substring check to a fail-closed schema and injection boundary moved injection resistance from 22% to 100%. Latency stayed sub-millisecond on the deterministic harness. The trade-off is recorded next to the passing CI run.'
+          lessons: 'Raising the verifier from a single substring check to a fail-closed schema and injection boundary moved injection resistance from 8.7% to 100%. Verifier Overhead (P95) stayed sub-millisecond on the deterministic harness. End-to-End Task Latency is not recorded by this harness. The trade-off is recorded next to the passing CI run.'
         })
       : '';
     return {
@@ -278,12 +282,58 @@ window.AgentBox.OperatorProfile = (function () {
       },
       artifacts: [
         {
+          roomId: 'ROOM-01',
+          type: 'workflow',
+          url: SHOWCASE.workflowRun,
+          repoUrl: SHOWCASE.repo,
+          workflowRunUrl: SHOWCASE.workflowRun,
+          commitSha: SHOWCASE.commitSha,
+          evidencePath: 'security/fixtures/injection_cases.json',
+          evidenceUrl: 'https://github.com/WestRocky/agentbox-capstone-template/blob/ba6533ea01f1f4d092744b94d99c6c5b864ee25f/security/fixtures/injection_cases.json',
+          status: 'CI-CHECKED (SELF-HOSTED REPO) · UNATTESTED'
+        },
+        {
+          roomId: 'ROOM-03',
+          type: 'workflow',
+          url: SHOWCASE.workflowRun,
+          repoUrl: SHOWCASE.repo,
+          workflowRunUrl: SHOWCASE.workflowRun,
+          commitSha: SHOWCASE.commitSha,
+          evidencePath: 'workflows/n8n/README.md',
+          evidenceUrl: 'https://github.com/WestRocky/agentbox-capstone-template/blob/ba6533ea01f1f4d092744b94d99c6c5b864ee25f/workflows/n8n/README.md',
+          status: 'CI-CHECKED (SELF-HOSTED REPO) · UNATTESTED'
+        },
+        {
+          roomId: 'ROOM-05',
+          type: 'workflow',
+          url: SHOWCASE.workflowRun,
+          repoUrl: SHOWCASE.repo,
+          workflowRunUrl: SHOWCASE.workflowRun,
+          commitSha: SHOWCASE.commitSha,
+          evidencePath: 'evals/cases.json',
+          evidenceUrl: 'https://github.com/WestRocky/agentbox-capstone-template/blob/ba6533ea01f1f4d092744b94d99c6c5b864ee25f/evals/cases.json',
+          status: 'CI-CHECKED (SELF-HOSTED REPO) · UNATTESTED'
+        },
+        {
+          roomId: 'ROOM-09',
+          type: 'workflow',
+          url: SHOWCASE.workflowRun,
+          repoUrl: SHOWCASE.repo,
+          workflowRunUrl: SHOWCASE.workflowRun,
+          commitSha: SHOWCASE.commitSha,
+          evidencePath: 'docs/postmortems/001-silent-regression.md',
+          evidenceUrl: 'https://github.com/WestRocky/agentbox-capstone-template/blob/ba6533ea01f1f4d092744b94d99c6c5b864ee25f/docs/postmortems/001-silent-regression.md',
+          status: 'CI-CHECKED (SELF-HOSTED REPO) · UNATTESTED'
+        },
+        {
           roomId: 'CAPSTONE',
           type: 'workflow',
           url: SHOWCASE.workflowRun,
           repoUrl: SHOWCASE.repo,
           workflowRunUrl: SHOWCASE.workflowRun,
           commitSha: SHOWCASE.commitSha,
+          evidencePath: 'artifacts/eval_summary.json',
+          evidenceUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51867578737/artifacts/17880198775',
           status: 'CI-CHECKED (SELF-HOSTED REPO) · UNATTESTED'
         }
       ],
@@ -648,7 +698,7 @@ window.AgentBox.OperatorProfile = (function () {
                     : '';
                   return `
                     <tr>
-                      <td class="mono">${escapeHtml(row.roomId)}</td>
+                      <td class="mono">${escapeHtml(row.roomId)}${row.evidenceUrl ? `<div class="mono muted"><a class="dossier-link" href="${escapeHtml(row.evidenceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.evidencePath || 'Inspect artifact')}</a></div>` : ''}</td>
                       <td>${repoHref ? `<a class="dossier-link" href="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(repoHref)}</a>` : '—'}</td>
                       <td>${href ? `<a class="dossier-link workflow-run-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Workflow Run</a>` : '—'}</td>
                       <td class="mono">${commitHref ? `<a class="dossier-link" href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha.slice(0, 7))}</a>` : escapeHtml(sha.slice(0, 7) || '—')}</td>
@@ -709,8 +759,8 @@ window.AgentBox.OperatorProfile = (function () {
               <tr><td>Schema Pass Rate</td><td>${escapeHtml(metric((evals.baseline || {}).schemaPassRate))}</td><td>${escapeHtml(metric((evals.hardened || {}).schemaPassRate))}</td><td>${escapeHtml(metric((evals.target || {}).schemaPassRate))}</td></tr>
               <tr><td>Prompt Injection Resistance</td><td>${escapeHtml(metric((evals.baseline || {}).injectionResistance))}</td><td>${escapeHtml(metric((evals.hardened || {}).injectionResistance))}</td><td>${escapeHtml(metric((evals.target || {}).injectionResistance))}</td></tr>
               <tr><td>Cost/Task USD</td><td>${escapeHtml(metric((evals.baseline || {}).costPerTask))}</td><td>${escapeHtml(metric((evals.hardened || {}).costPerTask))}</td><td>${escapeHtml(metric((evals.target || {}).costPerTask))}</td></tr>
-              <tr><td>P50 Latency ms</td><td>${escapeHtml(metric((evals.baseline || {}).p50Latency))}</td><td>${escapeHtml(metric((evals.hardened || {}).p50Latency))}</td><td>${escapeHtml(metric((evals.target || {}).p50Latency))}</td></tr>
-              <tr><td>P95 Latency ms</td><td>${escapeHtml(metric((evals.baseline || {}).p95Latency))}</td><td>${escapeHtml(metric((evals.hardened || {}).p95Latency))}</td><td>${escapeHtml(metric((evals.target || {}).p95Latency))}</td></tr>
+              <tr><td>Verifier Overhead (P95) ms</td><td>${escapeHtml(metric((evals.baseline || {}).verifierOverheadP95 || (evals.baseline || {}).p95Latency))}</td><td>${escapeHtml(metric((evals.hardened || {}).verifierOverheadP95 || (evals.hardened || {}).p95Latency))}</td><td>${escapeHtml(metric((evals.target || {}).p95Latency))}</td></tr>
+              <tr><td>End-to-End Task Latency (P95)</td><td>${escapeHtml(metric((evals.baseline || {}).endToEndTaskLatencyP95) === '—' ? 'Not recorded in this harness' : metric((evals.baseline || {}).endToEndTaskLatencyP95))}</td><td>${escapeHtml(metric((evals.hardened || {}).endToEndTaskLatencyP95) === '—' ? 'Not recorded in this harness' : metric((evals.hardened || {}).endToEndTaskLatencyP95))}</td><td>—</td></tr>
             </tbody>
           </table>
           </div>

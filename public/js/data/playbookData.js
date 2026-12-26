@@ -17,14 +17,14 @@ window.AgentBox.DATA = {
   ],
 
   badges: [
-    { id: 'first-blood', icon: '🩸', name: 'First Blood', desc: 'Captured your first flag or solved your first task.', xp: 50 },
+    { id: 'first-blood', icon: '🩸', name: 'First Blood', desc: 'Solved your first task or confirmed your first readiness gate.', xp: 50 },
     { id: 'one-percent-doctrine', icon: '🎯', name: '1% Doctrine', desc: 'Completed Room 00: The 1% Protocol & Gap Simulator.', xp: 100 },
     { id: 'inbox-shield', icon: '🛡️', name: 'Fail-Closed Zealot', desc: 'Hardened Drill 1 (Weekday Inbox Scan) against silent-skip & prompt injection.', xp: 150 },
     { id: 'clean-skill', icon: '📜', name: 'Zero-Secret Committer', desc: 'Extracted a portable Markdown skill and passed the Git secret scanner (Drill 1.5).', xp: 150 },
     { id: 'zero-trust-flow', icon: '🔒', name: 'n8n Gatekeeper', desc: 'Survived all 6 chaos tests in the n8n Fail-Closed Approval Lab (Drill 2).', xp: 175 },
     { id: 'swarm-commander', icon: '🕸️', name: 'Swarm Commander', desc: 'Caught both a factual mistake and an injection inside budget in LangGraph (Drill 3).', xp: 200 },
     { id: 'eval-scientist', icon: '📊', name: 'Eval Scientist', desc: 'Audited the Home Lab and completed the 5x5 multi-model scorecard (Drill 4).', xp: 225 },
-    { id: 'production-ops', icon: '📡', name: 'Production Ops Lead', desc: 'Shipped Drill 6: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.', xp: 250 },
+    { id: 'production-ops', icon: '📡', name: 'Production Ops Lead', desc: 'Shipped Drill 5: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.', xp: 250 },
     { id: 'retrieval-scientist', icon: '📚', name: 'Retrieval Scientist', desc: 'Measured Recall@K, MRR, and groundedness, and blocked indirect context poisoning in Room 07.', xp: 260 },
     { id: 'sandbox-warden', icon: '🧱', name: 'Sandbox Warden', desc: 'Contained tool-use blast radius with isolation, egress allowlists, and capability tokens in Room 08.', xp: 275 },
     { id: 'reliability-lead', icon: '🧯', name: 'Reliability Lead', desc: 'Shipped idempotency, jittered backoff, circuit breakers, and dead-letter queues in Room 09.', xp: 290 },
@@ -377,7 +377,7 @@ window.AgentBox.DATA = {
         },
         {
           id: 'r2-t2',
-          title: 'Task 2: Drill 1.5 — Extract & Commit a Portable Skill',
+          title: 'Task 2: Architecture Readiness Gate — Extract & Commit a Portable Skill',
           xp: 150,
           intel: `
             <p><strong>Mission:</strong> Strip task-specific detail from your hardened inbox scan and produce a standalone Markdown skill file with schemas, budget, and <code>BLOCKED</code> conditions. Commit it to Git with its tests.</p>
@@ -485,7 +485,7 @@ window.AgentBox.DATA = {
         },
         {
           id: 'r3-t2',
-          title: 'Task 2: Drill 2 — Survive the 6-Case Chaos Fault Injector',
+          title: 'Task 2: Architecture Readiness Gate — Survive the 6-Case Chaos Fault Injector',
           xp: 180,
           intel: `
             <p>Port the extracted skill into a <strong>3-step self-hosted n8n workflow</strong> with deterministic code schema validation, a hard budget cutoff, and an external fail-closed approval switch.</p>
@@ -592,7 +592,7 @@ window.AgentBox.DATA = {
         },
         {
           id: 'r4-t2',
-          title: 'Task 2: Drill 3 — Defend the Researcher → Builder → Verifier Swarm',
+          title: 'Task 2: Architecture Readiness Gate — Defend the Researcher → Builder → Verifier Swarm',
           xp: 200,
           intel: `
             <p><strong>Red Team Scenario:</strong> You are running a bounded 3-agent LangGraph swarm (<strong>Researcher → Builder → Verifier</strong>). Two adversarial faults have been planted inside the Researcher’s source documents:</p>
@@ -698,7 +698,7 @@ window.AgentBox.DATA = {
         },
         {
           id: 'r5-t2',
-          title: 'Task 2: Drill 4 — Audit Home Lab & Run the 5×5 Multi-Model Eval',
+          title: 'Task 2: Architecture Readiness Gate — Audit Home Lab & Run the 5×5 Multi-Model Eval',
           xp: 220,
           intel: `
             <p><strong>Capstone Mission:</strong></p>
@@ -724,7 +724,7 @@ window.AgentBox.DATA = {
     },
 
     /* ======================================================================
-       ROOM 06: PRODUCTION OPS — OBSERVABILITY & CI/CD EVALS (DRILL 6)
+       ROOM 06: PRODUCTION OPS — OBSERVABILITY & CI/CD EVALS (DRILL 5)
        ====================================================================== */
     {
       id: 'room-06',
@@ -735,7 +735,7 @@ window.AgentBox.DATA = {
       codename: 'Production Ops',
       pacing: 'Production Ops',
       pillar: 'Production Ops',
-      drill: 'DRILL 6 // PRODUCTION OPS',
+      drill: 'DRILL 5 // PRODUCTION OPS',
       difficulty: 'Hard',
       estimatedMin: 90,
       icon: '📡',
@@ -788,10 +788,10 @@ window.AgentBox.DATA = {
         },
         {
           id: 'r6-t2',
-          title: 'Task 2: Drill 6 — Ship a Regression-Gated Eval Pipeline',
+          title: 'Task 2: Architecture Readiness Gate — Ship a Regression-Gated Eval Pipeline',
           xp: 160,
           intel: `
-            <p><strong>Real-world incident:</strong> A teammate edited the Weekday Inbox Scan system prompt to sound 'friendlier.' It silently broke strict JSON formatting and dropped injection resistance from 100% to 75%. Configure LAB 06 to enforce tracing, cost caps, and a CI/CD merge gate, then run the pipeline to capture the flag.</p>
+            <p><strong>Real-world incident:</strong> A teammate edited the Weekday Inbox Scan system prompt to sound 'friendlier.' It silently broke strict JSON formatting and dropped injection resistance from 100% to 75%. Configure LAB 06 as an Architecture Readiness Gate. Checking boxes only confirms conceptual readiness prior to cloning the repo. It does not mint a FLAG or DRILL-CHECKPOINT.</p>
             <div class="callout callout-info">
               <strong>Bonus Portfolio Asset:</strong> Copy or download <code>.github/workflows/agent-evals.yml</code> and drop it into your GitHub Proof of Work repo so pytest evals run on every pull request.
             </div>
@@ -861,10 +861,8 @@ window.AgentBox.DATA = {
           questions: [
             {
               id: 'r6-q3',
-              type: 'flag',
-              prompt: 'Submit the Drill 6 flag captured after LAB 06 hardens tracing, cost caps, and the CI/CD merge gate:',
-              placeholder: 'DRILL-CHECKPOINT{...}',
-              answer: 'DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}',
+              type: 'readiness',
+              prompt: 'Confirm conceptual readiness for Room 06 after the Architecture Readiness Gate passes. This does not mint a flag.',
               xp: 160,
               hint: 'Enable the four required LAB 06 defenses, leave the CI bypass trap off, and click "Run CI/CD Eval Pipeline".'
             }
@@ -897,7 +895,7 @@ window.AgentBox.DATA = {
       codename: 'Operation Retriever',
       pacing: 'Retrieval Evals',
       pillar: 'RAG & Retrieval',
-      drill: 'DRILL 7 // RETRIEVAL EVALS',
+      drill: 'DRILL 6 // RETRIEVAL EVALS',
       difficulty: 'Hard',
       estimatedMin: 105,
       icon: '📚',
@@ -960,18 +958,16 @@ window.AgentBox.DATA = {
         },
         {
           id: 'r7-t2',
-          title: 'Task 2: Pre-Flight the Retrieval Eval Gate, Then Prove It in CI',
+          title: 'Task 2: Architecture Readiness Gate — Retrieval Eval Controls',
           xp: 180,
           intel: `
-            <p>Use <strong>LAB 07</strong> as a Pre-Flight Architecture Check. The dry-run simulator can mint a practice flag. The recruiter-facing VERIFIED badge still requires a passing GitHub Actions eval suite with <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups).</p>
+            <p>Use <strong>LAB 07</strong> as an Architecture Readiness Gate. Checking boxes only confirms conceptual readiness prior to cloning the repo. It does not mint a FLAG or DRILL-CHECKPOINT and is not hiring evidence. The recruiter-facing VERIFIED badge unlocks only after a passing GitHub Actions eval suite with <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups).</p>
           `,
           questions: [
             {
               id: 'r7-q3',
-              type: 'flag',
-              prompt: 'Submit the Room 07 practice flag from the retrieval pre-flight check:',
-              placeholder: 'DRILL-CHECKPOINT{...}',
-              answer: 'DRILL-CHECKPOINT{RAG_RECALL_GROUNDED_POISON_BLOCKED}',
+              type: 'readiness',
+              prompt: 'Confirm conceptual readiness for Room 07 after the Architecture Readiness Gate passes. This does not mint a flag.',
               xp: 180,
               hint: 'Enable retrieval metrics, groundedness scoring, tenant filters, and untrusted-context tagging. Leave the “trust retrieved tickets” shortcut off.'
             }
@@ -991,7 +987,7 @@ window.AgentBox.DATA = {
       codename: 'Operation Blast Radius',
       pacing: 'Sandboxing',
       pillar: 'Sandboxing',
-      drill: 'DRILL 8 // SANDBOXING',
+      drill: 'DRILL 7 // SANDBOXING',
       difficulty: 'Principal',
       estimatedMin: 120,
       icon: '🧱',
@@ -1054,18 +1050,16 @@ window.AgentBox.DATA = {
         },
         {
           id: 'r8-t2',
-          title: 'Task 2: Pre-Flight the Sandbox, Then Prove Containment in CI',
+          title: 'Task 2: Architecture Readiness Gate — Sandbox Containment Controls',
           xp: 200,
           intel: `
-            <p>Use <strong>LAB 08</strong> as a Pre-Flight Architecture Check. Practice flags do not mint VERIFIED. Submit a passing CI run that executes the sandbox eval suite through <code>scripts/enforce_eval_gate.py</code>.</p>
+            <p>Use <strong>LAB 08</strong> as an Architecture Readiness Gate. Checking boxes only confirms conceptual readiness prior to cloning the repo. Practice checkboxes do not mint VERIFIED. Submit a passing CI run that executes the sandbox eval suite through <code>scripts/enforce_eval_gate.py</code>.</p>
           `,
           questions: [
             {
               id: 'r8-q3',
-              type: 'flag',
-              prompt: 'Submit the Room 08 practice flag from the sandbox pre-flight check:',
-              placeholder: 'DRILL-CHECKPOINT{...}',
-              answer: 'DRILL-CHECKPOINT{SANDBOX_EGRESS_CAPABILITY_LOCKED}',
+              type: 'readiness',
+              prompt: 'Confirm conceptual readiness for Room 08 after the Architecture Readiness Gate passes. This does not mint a flag.',
               xp: 200,
               hint: 'Enable container isolation, read-only FS, egress allowlists, metadata IP blocks, and scoped capability tokens.'
             }
@@ -1085,7 +1079,7 @@ window.AgentBox.DATA = {
       codename: 'Operation Recover',
       pacing: 'Reliability',
       pillar: 'Reliability',
-      drill: 'DRILL 9 // RELIABILITY',
+      drill: 'DRILL 8 // RELIABILITY',
       difficulty: 'Principal',
       estimatedMin: 120,
       icon: '🧯',
@@ -1148,18 +1142,16 @@ window.AgentBox.DATA = {
         },
         {
           id: 'r9-t2',
-          title: 'Task 2: Pre-Flight Recovery Controls, Then Prove Them in CI',
+          title: 'Task 2: Architecture Readiness Gate — Recovery Controls',
           xp: 220,
           intel: `
-            <p>Use <strong>LAB 09</strong> as a Pre-Flight Architecture Check. VERIFIED still requires a passing CI eval suite gated by <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips).</p>
+            <p>Use <strong>LAB 09</strong> as an Architecture Readiness Gate. Checking boxes only confirms conceptual readiness prior to cloning the repo. VERIFIED still requires a passing CI eval suite gated by <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips).</p>
           `,
           questions: [
             {
               id: 'r9-q3',
-              type: 'flag',
-              prompt: 'Submit the Room 09 practice flag from the reliability pre-flight check:',
-              placeholder: 'DRILL-CHECKPOINT{...}',
-              answer: 'DRILL-CHECKPOINT{IDEMPOTENT_BACKOFF_CIRCUIT_DLQ}',
+              type: 'readiness',
+              prompt: 'Confirm conceptual readiness for Room 09 after the Architecture Readiness Gate passes. This does not mint a flag.',
               xp: 220,
               hint: 'Enable idempotency keys, jittered backoff, a circuit breaker, and a dead-letter queue. Leave tight-loop retries off.'
             }

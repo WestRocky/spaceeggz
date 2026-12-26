@@ -1,5 +1,6 @@
 /* ==========================================================================
-   AGENTBOX // Recommended lectures & talks mapped to Playbook rooms 00–05
+   AGENTBOX // Recommended lectures & talks mapped to Playbook rooms 00–09
+   Each room uses unique, topic-specific talks. No recycled foundational videos.
    ========================================================================== */
 
 window.AgentBox = window.AgentBox || {};
@@ -43,11 +44,11 @@ window.AgentBox.ROOM_VIDEOS = {
         note: 'Building deterministic scaffolding so agents execute reliably under human control.'
       },
       {
-        title: 'Securing AI Agents: Prevent Hidden Prompt Injection',
-        speaker: 'IBM Technology',
-        duration: '~10 min',
-        url: 'https://www.youtube.com/watch?v=5ZA1lTxTH3c',
-        note: 'How indirect/buried prompt injections hijack tool-using agents.'
+        title: 'Defending LLM - Prompt Injection',
+        speaker: 'LiveOverflow',
+        duration: '~17 min',
+        url: 'https://www.youtube.com/watch?v=VbNPZ1n6_vY',
+        note: 'Treat model output as untrusted input and constrain what a successful injection can do.'
       }
     ]
   },
@@ -81,6 +82,13 @@ window.AgentBox.ROOM_VIDEOS = {
         duration: '~40 min',
         url: 'https://www.youtube.com/watch?v=xxqZzVZ4gE0',
         note: 'Interrupts, pause-and-resume execution, and checkpoints for high-stakes actions.'
+      },
+      {
+        title: 'Human-in-the-Loop Automation with n8n',
+        speaker: 'Liam McGarrigle (AI Engineer)',
+        duration: '~45 min',
+        url: 'https://www.youtube.com/watch?v=tDArkCqjA-c',
+        note: 'Gate destructive n8n tools behind an explicit human review step.'
       }
     ]
   },
@@ -149,18 +157,18 @@ window.AgentBox.ROOM_VIDEOS = {
     label: 'Room 07 // RAG & Retrieval Evaluation',
     videos: [
       {
-        title: 'Attacking AI',
-        speaker: 'Jason Haddix (NDC Security 2026)',
-        duration: '~56 min',
-        url: 'https://www.youtube.com/watch?v=j51uMah-3js',
-        note: 'Indirect injection and poisoned context that also show up in retrieved documents.'
+        title: 'Building Production-Ready RAG Applications',
+        speaker: 'Jerry Liu (LlamaIndex / AI Engineer)',
+        duration: '~35 min',
+        url: 'https://www.youtube.com/watch?v=TRjq7t2Ms5I',
+        note: 'Measure retrieval with hit rate, MRR, and NDCG before judging the generated paragraph.'
       },
       {
-        title: 'Evals for High-Stakes AI Agents',
-        speaker: 'Doneyli De Jesus & Annabell Schäfer (Langfuse / AI Engineer)',
-        duration: '~54 min',
-        url: 'https://www.youtube.com/watch?v=obfPzbapMIM',
-        note: 'Eval datasets and CI gates that retrieval metrics can plug into.'
+        title: 'Navigating RAG Optimization with an Evaluation Driven Compass',
+        speaker: 'Atita Arora & Deanna Emery (AI Engineer)',
+        duration: '~30 min',
+        url: 'https://www.youtube.com/watch?v=DId2KP8Ykz4',
+        note: 'Use an evaluation loop to find whether retrieval, chunking, or synthesis is the failing stage.'
       }
     ]
   },
@@ -169,18 +177,18 @@ window.AgentBox.ROOM_VIDEOS = {
     label: 'Room 08 // Tool-Use Sandboxing & Blast-Radius Containment',
     videos: [
       {
-        title: 'Securing AI Agents: Prevent Hidden Prompt Injection',
-        speaker: 'IBM Technology',
-        duration: '~10 min',
-        url: 'https://www.youtube.com/watch?v=5ZA1lTxTH3c',
-        note: 'Why tool-using agents need isolation once an injection lands.'
+        title: 'Safely Giving AI Agents Access to Your Company with Docker Sandboxes',
+        speaker: 'Mark Lechner (CISO, Docker)',
+        duration: '~25 min',
+        url: 'https://www.youtube.com/watch?v=yprhNWNkAnU',
+        note: 'Give tool-using agents a microVM boundary and enforce network policy outside the workload.'
       },
       {
-        title: 'Harness Engineering: Humans Steer, Agents Execute',
-        speaker: 'Ryan Lopopolo (OpenAI)',
-        duration: '~46 min',
-        url: 'https://www.youtube.com/watch?v=am_oeAoUhew',
-        note: 'Deterministic scaffolding around tool execution and human control.'
+        title: 'Zero Secrets: Building Secure Infrastructure for AI Agents',
+        speaker: 'Jonathan Ström (Jfokus)',
+        duration: '~30 min',
+        url: 'https://www.youtube.com/watch?v=ci67MiS9oE8',
+        note: 'Keep credentials off the agent host and mediate tool access through a control plane.'
       }
     ]
   },
@@ -189,18 +197,18 @@ window.AgentBox.ROOM_VIDEOS = {
     label: 'Room 09 // Concurrency, Rate Limits & Failure Recovery',
     videos: [
       {
-        title: 'Build Agents That Run for Hours (Workshop)',
-        speaker: 'Anthropic (AI Engineer)',
-        duration: '~1 hr 15 min',
-        url: 'https://www.youtube.com/watch?v=mR-WAvEPRwE',
-        note: 'Long-running agent loops, retries, and why unbounded recovery fails in production.'
+        title: 'Better Call Fallback: Designing resilient services',
+        speaker: 'Tomasz Nurkiewicz (Infoshare 2023)',
+        duration: '~38 min',
+        url: 'https://www.youtube.com/watch?v=qAnNqEvcRso',
+        note: 'Retries, circuit breakers, idempotence, and thundering-herd jitter under load.'
       },
       {
-        title: 'How We Build Effective Agents',
-        speaker: 'Barry Zhang (Anthropic)',
-        duration: '~15 min',
-        url: 'https://www.youtube.com/watch?v=D7_ipDqhtwk',
-        note: 'Keep agent loops simple, observable, and bounded under load.'
+        title: 'Self-Healing Systems: The Road to 99.99% Uptime',
+        speaker: 'William Ting (PyBay 2016)',
+        duration: '~39 min',
+        url: 'https://www.youtube.com/watch?v=_nybfUxPhco',
+        note: 'Circuit breakers, queues, and idempotent operations for failure recovery.'
       }
     ]
   }

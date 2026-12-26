@@ -298,7 +298,8 @@ window.AgentBox.StudyBot = (function () {
           history: history.slice(0, -1),
           roomId: ctx.roomId || undefined,
           roomTitle: ctx.roomTitle || undefined,
-          taskTitle: ctx.taskTitle || undefined
+          taskTitle: ctx.taskTitle || undefined,
+          rubric: Array.isArray(ctx.rubric) ? ctx.rubric.join(' ') : undefined
         })
       });
       if (res.status === 401) {
@@ -327,23 +328,49 @@ window.AgentBox.StudyBot = (function () {
   }
 
   function setToggleExpanded(openNow) {
-    $('study-bot-toggle')?.setAttribute('aria-expanded', openNow ? 'true' : 'false');
-    $('study-bot-header-btn')?.setAttribute('aria-expanded', openNow ? 'true' : 'false');
+    document.querySelectorAll('[data-study-bot-open], #study-bot-toggle, #study-bot-header-btn').forEach((btn) => {
+      btn.setAttribute('aria-expanded', openNow ? 'true' : 'false');
+    });
   }
 
   function bindStudyBotToggle(id) {
     $(id)?.addEventListener('click', () => {
-      const drawer = $('study-bot-drawer');
-      const openNow = !(drawer && drawer.classList.contains('open'));
-      if (openNow) open();
-      else close();
-      setToggleExpanded(openNow);
+      toggleDrawer();
     });
+  }
+
+  function toggleDrawer() {
+    const drawer = $('study-bot-drawer');
+    const openNow = !(drawer && drawer.classList.contains('open'));
+    if (openNow) open();
+    else close();
+    setToggleExpanded(openNow);
+  }
+
+  function contextualPrompt(raw) {
+    const prompt = String(raw || '').trim();
+    const ctx = context();
+    if (!ctx || !ctx.roomId) return prompt;
+    const rubric = Array.isArray(ctx.rubric) ? ctx.rubric.filter(Boolean).join(' ') : '';
+    if (/walk this room'?s rubric/i.test(prompt) && rubric) {
+      return `Walk the ${ctx.label} rubric without revealing answers: ${rubric}`;
+    }
+    if (/explain this room simply/i.test(prompt) && rubric) {
+      return `Explain ${ctx.label} simply. Rubric: ${rubric}`;
+    }
+    if (/hint/i.test(prompt) && ctx.taskTitle) {
+      return `${prompt} Current task: ${ctx.taskTitle}.`;
+    }
+    return prompt;
   }
 
   function init() {
     bindStudyBotToggle('study-bot-toggle');
     bindStudyBotToggle('study-bot-header-btn');
+    document.querySelectorAll('[data-study-bot-open]').forEach((btn) => {
+      if (btn.id === 'study-bot-toggle' || btn.id === 'study-bot-header-btn') return;
+      btn.addEventListener('click', () => toggleDrawer());
+    });
     $('study-bot-close')?.addEventListener('click', () => {
       close();
       setToggleExpanded(false);
@@ -354,7 +381,7 @@ window.AgentBox.StudyBot = (function () {
     });
     document.querySelectorAll('[data-study-starter]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const prompt = btn.dataset.studyStarter || '';
+        const prompt = contextualPrompt(btn.dataset.studyStarter || '');
         const input = $('study-bot-input');
         if (input) input.value = prompt;
         if (!signedIn()) {

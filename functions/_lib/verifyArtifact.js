@@ -295,5 +295,17 @@ export async function verifyArtifactRequest(body, env, { fetchImpl = fetch, boun
     gate_script_hash: gateHash,
     verified_at: new Date().toISOString()
   };
-  return signVerificationReceipt(payload, env.VERIFICATION_SIGNING_SECRET);
+  const signed = await signVerificationReceipt(payload, env.VERIFICATION_SIGNING_SECRET);
+  if (!signed.ok) return signed;
+  if (body?.include_eval_metrics === true || String(roomId).toUpperCase() === 'CAPSTONE') {
+    const { fetchEvalMetricsFromRun } = await import('./evalArtifact.js');
+    const metrics = await fetchEvalMetricsFromRun(
+      { owner: parsed.owner, repo: parsed.repo, runId: parsed.runId },
+      env,
+      fetchImpl
+    );
+    if (!metrics.ok) return metrics;
+    return { ...signed, metrics: metrics.metrics, evalJsonUrl: metrics.artifactUrl, summary: metrics.summary };
+  }
+  return signed;
 }

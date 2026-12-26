@@ -170,7 +170,7 @@ node scripts/compute-canonical-hashes.mjs .github/workflows/agent-evals.yml scri
 node scripts/compute-canonical-hashes.mjs --github owner/repo@main
 ```
 
-Set `EXPECTED_WORKFLOW_SHA256`, `EXPECTED_GATE_SCRIPT_SHA256`, and `VERIFICATION_SIGNING_SECRET` on the Pages project. Optional `GITHUB_TOKEN` stays server-side.
+Set `EXPECTED_WORKFLOW_SHA256`, `EXPECTED_GATE_SCRIPT_SHA256`, and `VERIFICATION_SIGNING_SECRET` on the Pages project. `GITHUB_TOKEN` stays server-side and is required to download the immutable `eval-results` JSON artifact when verifying a Capstone run.
 
 ## Attestation tiers
 
@@ -179,4 +179,4 @@ Hiring evidence uses two explicit tiers:
 1. **Tier 1 — `self_hosted_ci`**: candidate-owned GitHub Actions on a mutable repository. SpaceEggz may check the run and mint an HMAC receipt. The public label is **CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested**.
 2. **Tier 2 — `external_oidc_attested`**: platform-owned runner or reusable workflow with `oidc_issuer`, SHA-pinned `reusable_workflow_ref`, `blind_suite_version`, and `cosign_bundle_digest`. The live runner is not deployed. `/api/attestation/external` exposes the contract and fail-closes.
 
-The reference showcase on `#/operator/reference` links the public [agentbox-capstone-template](https://github.com/WestRocky/agentbox-capstone-template) repository, [workflow run 51867578737](https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51867578737), and commit [`ba6533ea01f1f4d092744b94d99c6c5b864ee25f`](https://github.com/WestRocky/agentbox-capstone-template/commit/ba6533ea01f1f4d092744b94d99c6c5b864ee25f).
+The reference showcase on `#/operator/reference` links the public [agentbox-capstone-template](https://github.com/WestRocky/agentbox-capstone-template) repository, [workflow run 51867578737](https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51867578737), commit [`ba6533ea01f1f4d092744b94d99c6c5b864ee25f`](https://github.com/WestRocky/agentbox-capstone-template/commit/ba6533ea01f1f4d092744b94d99c6c5b864ee25f), and inspectable Room 01 / 03 / 05 / 09 evidence paths at that SHA. Standing remains **TIER 1 · CI-CHECKED (SELF-HOSTED REPO) · SELF-VERIFIED / UNATTESTED** until attested OIDC/Cosign runs are live.

@@ -198,8 +198,7 @@ async function verifyBrowser(account) {
     await click(page, `[data-evalgate-toggle="${key}"]`);
   }
   await click(page, '[data-lab-action="run-lab06-suite"]');
-  await page.waitForSelector('[data-autofill-flag="DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}"]');
-  await submitFlag(page, 'r6-q3', 'DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}');
+  await page.waitForFunction(() => document.body.innerText.includes('Conceptual readiness confirmed'));
 
   // AttackBox hidden flag
   await click(page, '#toggle-attackbox');

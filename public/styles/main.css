@@ -1595,6 +1595,10 @@ h3 { font-size: 16px; font-weight: 700; }
   border-radius: var(--radius-sm);
 }
 
+.operator-artifacts .table-scroll {
+  max-height: none;
+}
+
 /* Topology / Hardware Cards */
 .hw-grid {
   display: grid;
@@ -1673,14 +1677,24 @@ h3 { font-size: 16px; font-weight: 700; }
   padding: 8px 14px 0;
 }
 
-.attackbox-routes a {
+.attackbox-routes a,
+.attackbox-routes a:link,
+.attackbox-routes a:visited,
+.attackbox-routes a:hover,
+.attackbox-routes a:active,
+.attackbox-routes a:focus {
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--cyan);
+  color: #34d399;
   text-decoration: none;
   border: 1px solid var(--border-subtle);
   border-radius: 999px;
   padding: 2px 8px;
+}
+
+.attackbox-routes a:hover,
+.attackbox-routes a:focus {
+  color: #a7f3d0;
 }
 
 .guest-preview-banner {
@@ -2347,6 +2361,28 @@ h3 { font-size: 16px; font-weight: 700; }
 }
 
 /* Study Bot */
+.capstone-readonly-metrics {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.capstone-readonly-metrics div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.capstone-readonly-metrics dt {
+  color: var(--text-secondary);
+}
+
+.capstone-readonly-metrics dd {
+  margin: 0;
+  font-family: var(--font-mono);
+}
+
 .study-bot-header-btn {
   display: none;
 }

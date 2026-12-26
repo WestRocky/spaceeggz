@@ -248,21 +248,19 @@ window.AgentBox.Store = (function () {
     state.xp += earned;
     save();
     window.AgentBox.Sound.play('success');
-    window.AgentBox.App && window.AgentBox.App.toast('✓ Target Captured', `+${earned} XP earned${hintPenalty ? ' (-10 XP hint used)' : ''}`);
+    const readiness = question && question.type === 'readiness';
+    window.AgentBox.App && window.AgentBox.App.toast(
+      readiness ? '✓ Conceptual readiness confirmed' : '✓ Target Captured',
+      readiness
+        ? `+${earned} practice XP. Checking boxes only confirms readiness prior to cloning the repo.`
+        : `+${earned} XP earned${hintPenalty ? ' (-10 XP hint used)' : ''}`
+    );
 
     // First blood badge
     awardBadge('first-blood');
 
-    // Room completion badge
-    if (room && getRoomProgress(room).complete && room.badgeId) {
-      awardBadge(room.badgeId);
-    }
-
-    // Master badge
-    const overall = getOverallProgress();
-    if (overall.completedRooms === overall.totalRooms) {
-      awardBadge('playbook-master');
-    }
+    // Practice completion stays local. Verified room badges unlock only from CI receipts.
+    maybeAwardVerifiedBadges();
     return true;
   }
 
@@ -307,6 +305,21 @@ window.AgentBox.Store = (function () {
     save();
   }
 
+  function roomHasVerifiedReceipt(roomId) {
+    const item = state.verifiedArtifacts && state.verifiedArtifacts[roomId];
+    return Boolean(item && item.receipt && item.receipt.signature && item.receiptVerified === true && item.url);
+  }
+
+  function maybeAwardVerifiedBadges() {
+    const rooms = (window.AgentBox.DATA && window.AgentBox.DATA.rooms) || [];
+    rooms.forEach((room) => {
+      if (room.badgeId && roomHasVerifiedReceipt(room.id)) awardBadge(room.badgeId);
+    });
+    if (rooms.length && rooms.every((room) => roomHasVerifiedReceipt(room.id))) {
+      awardBadge('playbook-master');
+    }
+  }
+
   function setVerifiedArtifact(roomId, artifact) {
     if (!roomId || !artifact || !artifact.url) return;
     state.verifiedArtifacts = state.verifiedArtifacts || {};
@@ -324,6 +337,7 @@ window.AgentBox.Store = (function () {
       repo: String(artifact.repo || ''),
       runId: String(artifact.runId || '')
     };
+    maybeAwardVerifiedBadges();
     save();
   }
 
@@ -437,6 +451,7 @@ window.AgentBox.Store = (function () {
     deleteExperiment,
     setVerifiedArtifact,
     getVerifiedArtifact,
+    roomHasVerifiedReceipt,
     addWeeklyReview,
     formatDaysAgo: window.AgentBox.formatDaysAgo,
     generateChiefOfStaffMarkdown,
