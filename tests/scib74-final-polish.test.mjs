@@ -78,12 +78,14 @@ test('CI-Verified Artifacts rows carry inline field labels and the run id for st
   ]);
   const Profile = AB.OperatorProfile;
   const html = Profile.render(Profile.referenceDossier());
-  for (const label of ['Room ID:', 'Repo:', 'Artifact:', 'Workflow Run:', 'Commit:', 'Status:']) {
+  assert.match(html, /data-unified-reference-run/);
+  assert.match(html, /SINGLE UNIFIED REFERENCE RUN/);
+  for (const label of ['Room ID:', 'Artifact:', 'Workflow Run:', 'Status:']) {
     const count = (html.match(new RegExp(`<span class="artifact-field-label">${label}</span>`, 'g')) || []).length;
     assert.equal(count, 5, label);
   }
-  assert.equal((html.match(/<span class="workflow-run-id">#51904074759<\/span>/g) || []).length, 5);
-  assert.match(html, /<span class="artifact-field-label">Commit:<\/span><a class="dossier-link"[^>]*>39f456e<\/a>/);
+  assert.equal((html.match(/Unified Run #51904074759 · Commit 39f456e/g) || []).length, 5);
+  assert.match(html, /Unified Run #51904074759 · Commit 39f456e/);
   const css = readFileSync('public/styles/main.css', 'utf8');
   assert.match(css, /\.operator-artifacts \.artifact-field-label \{\s*display: none;\s*\}/);
   assert.match(css, /\.operator-artifacts \.workflow-run-id \{\s*display: none;\s*\}/);

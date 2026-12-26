@@ -2474,9 +2474,6 @@ body.study-bot-open .toast-container {
   }
 }
 
-body.dossier-view #toggle-sound {
-  display: none;
-}
 
 /* Presentation mode: streak / rank / PRACTICE XP pills only in private practice mode. */
 body.view-mode-dossier .topbar-right .streak-pill,
@@ -3519,13 +3516,15 @@ body.view-mode-dossier .topbar-right .rank-pill,
 .codex-pattern pre {
   margin: 0;
   padding: 10px;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: auto;
   border-radius: 6px;
   background: #071216;
   border: 1px solid var(--border-subtle);
   font-size: 12px;
   line-height: 1.45;
-  white-space: pre-wrap;
+  white-space: pre;
+  word-break: normal;
 }
 
 .codex-room-link {
@@ -3986,6 +3985,8 @@ body.view-mode-dossier .topbar-right .rank-pill,
 .pow-table td.col-status {
   width: auto;
   white-space: nowrap;
+  min-width: 156px;
+  overflow: visible;
   flex-shrink: 0;
 }
 
@@ -3994,11 +3995,14 @@ body.view-mode-dossier .topbar-right .rank-pill,
   align-items: center;
   flex-shrink: 0;
   gap: 6px;
-  padding: 3px 8px;
+  padding: 3px 9px;
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  max-width: none;
   color: var(--amber);
   background: var(--amber-dim);
   border: 1px solid rgba(255, 176, 32, 0.35);
@@ -4432,16 +4436,17 @@ body:not(.is-authenticated) .brand-sub {
   }
 }
 
-/* Learning Path and Ops Tracker: align the content column with the topbar edges. */
+/* Learning Path and Ops Tracker: keep left alignment while reserving bottom-right Study Bot FAB clearance. */
 @media (min-width: 961px) {
   body.route-learning-path .main-content,
   body.route-ops-tracker .main-content {
-    padding-left: 18px;
-    padding-right: 18px;
+    padding-left: 24px;
+    padding-right: max(24px, 11.5rem);
+    padding-bottom: 8rem;
   }
   body.study-bot-open.route-learning-path .main-content,
   body.study-bot-open.route-ops-tracker .main-content {
-    padding-right: 18px;
+    padding-right: max(24px, 11.5rem);
   }
 }
 @media (min-width: 1280px) {
@@ -4579,4 +4584,136 @@ button.phase-jump-link:focus-visible {
     width: 100%;
     min-width: 0;
   }
+}
+
+/* ==========================================================================
+   SCIB-75: Surgical Remediation (Live Card, Unified Run Banner, Footer, Local Save)
+   ========================================================================== */
+
+.showcase-value-wrap {
+  white-space: normal !important;
+  text-align: right;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.showcase-live-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(20, 241, 201, 0.35);
+  background: linear-gradient(135deg, rgba(20, 241, 201, 0.08), rgba(7, 18, 22, 0.9));
+}
+
+.showcase-live-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.unified-run-banner {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(20, 241, 201, 0.32);
+  background: rgba(20, 241, 201, 0.06);
+}
+
+.unified-run-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+}
+
+.unified-run-banner p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.hq-cta-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hq-cta-panel p {
+  margin: 6px 0 0;
+  max-width: 66ch;
+}
+
+.site-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  max-width: 1420px;
+  margin: 0 auto;
+}
+
+.site-footer-inner .site-footer-nav {
+  margin: 0;
+}
+
+.site-footer-sep {
+  color: var(--text-muted);
+}
+
+.site-footer-meta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.site-footer-meta a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.site-footer-meta a:hover,
+.site-footer-meta a:focus-visible {
+  color: var(--neon-cyan);
+}
+
+.local-practice-save-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.local-practice-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  flex: 1 1 320px;
+}
+
+.local-practice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.local-practice-inline-note {
+  font-size: 12px;
+  color: var(--text-secondary);
+  align-self: center;
+}
+
+.governance-page p {
+  max-width: 72ch;
+  line-height: 1.6;
 }

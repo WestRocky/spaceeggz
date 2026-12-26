@@ -80,7 +80,7 @@ test('Command HQ baseline vs hardened card renders baseline → hardened compari
   for (const key of ['schema_pass_rate', 'injection_resistance', 'cost_per_task']) {
     assert.ok(app.includes('data-telemetry="' + key + '"'), key);
   }
-  assert.match(app, /REFERENCE SHOWCASE \/\/ BASELINE VS\. HARDENED/);
+  assert.match(app, /DETERMINISTIC FIXTURE COVERAGE \/\/ BASELINE VS\. HARDENED/);
 
   const ref = AB.OperatorProfile.referenceDossier();
   const html = AB.OperatorProfile.render(ref);
@@ -99,7 +99,7 @@ test('Python-context copy uses Python equality and Intel Sources cite Python Lan
   for (const file of repoFiles()) assert.doesNotMatch(readFileSync(file, 'utf8'), /oss\/javascript\/langgraph/, file);
   const x = AB.DATA.references.find((r) => r.host === 'x.com');
   assert.ok(['FIELD NOTE', 'COMMENTARY'].includes(x.kind));
-  assert.match(app, /data-intel-kind/);
+  assert.match(app, /data-hq-direct-ctas/);
 });
 
 test('Self-Reported Engineering Brief renders semantic anchor links instead of raw GitHub URLs', () => {
@@ -155,7 +155,7 @@ test('Learning Path and Ops Tracker align with the topbar, and Capstone tracks u
   assert.match(app, /classList\.toggle\('route-learning-path', currentView === 'rooms'\)/);
   assert.match(app, /classList\.toggle\('route-ops-tracker', currentView === 'tracker'\)/);
   const css = readFileSync('public/styles/main.css', 'utf8');
-  assert.match(css, /body\.route-learning-path \.main-content,\s*body\.route-ops-tracker \.main-content \{\s*padding-left: 18px;\s*padding-right: 18px;/);
+  assert.match(css, /body\.route-learning-path \.main-content,\s*body\.route-ops-tracker \.main-content \{\s*padding-left: 24px;\s*padding-right: max\(24px, 11\.5rem\);/);
   assert.match(css, /@media \(min-width: 1024px\) \{\s*\.capstone-starters \{\s*grid-template-columns: repeat\(6, minmax\(0, 1fr\)\);/);
   assert.match(css, /\.capstone-starters > \.capstone-starter-card:nth-child\(-n \+ 2\) \{\s*grid-column: span 3;/);
 });

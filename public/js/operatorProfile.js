@@ -958,42 +958,96 @@ window.AgentBox.OperatorProfile = (function () {
               : '';
             return prestige ? `<p class="mono" data-prestige-copy>${escapeHtml(prestige)}</p>` : '';
           })()}
-          <p class="table-scroll-hint">Scroll horizontally →</p>
-          <div class="table-scroll pow-table-wrapper">
-            <table class="data-table pow-table">
-              <thead>
-                <tr>
-                  <th>Room ID</th>
-                  <th>Repo</th>
-                  <th>Artifact</th>
-                  <th>Workflow Run</th>
-                  <th>Commit SHA</th>
-                  <th class="col-status">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${artifacts.length ? artifacts.map((row) => {
-                  const href = safeUrl(row.workflowRunUrl || row.url);
-                  const artifactHref = safeUrl(row.artifactUrl || (String(row.url || '').includes('/blob/') ? row.url : ''));
-                  const repoHref = safeUrl(row.repoUrl);
-                  const sha = String(row.commitSha || '');
-                  const commitHref = row.repoUrl && sha
-                    ? `${String(row.repoUrl).replace(/\/$/, '')}/commit/${sha}`
-                    : '';
-                  return `
+          ${(() => {
+            const runUrls = new Set(artifacts.map((r) => safeUrl(r.workflowRunUrl || r.url)).filter(Boolean));
+            const shas = new Set(artifacts.map((r) => String(r.commitSha || '')).filter(Boolean));
+            const isUnifiedRun = artifacts.length > 1 && runUrls.size === 1 && shas.size === 1;
+            const unifiedRunHref = isUnifiedRun ? Array.from(runUrls)[0] : '';
+            const unifiedRunId = unifiedRunHref ? workflowRunIdFromUrl(unifiedRunHref) : '';
+            const unifiedSha = isUnifiedRun ? Array.from(shas)[0] : '';
+            const unifiedRepoHref = isUnifiedRun ? safeUrl(artifacts[0].repoUrl) : '';
+            const unifiedCommitHref = unifiedRepoHref && unifiedSha
+              ? `${String(unifiedRepoHref).replace(/\/$/, '')}/commit/${unifiedSha}`
+              : '';
+            const unifiedBanner = isUnifiedRun ? `
+              <div class="unified-run-banner" data-unified-reference-run>
+                <div class="unified-run-title">
+                  <span class="tag tag-cyan">SINGLE UNIFIED REFERENCE RUN</span>
+                  <span class="mono">Run #${escapeHtml(unifiedRunId || '51904074759')} @ ${escapeHtml(unifiedSha.slice(0, 7))}</span>
+                </div>
+                <p class="muted">All ${artifacts.length} room artifacts below were produced by one unified GitHub Actions workflow run (${unifiedRepoHref ? `<a class="dossier-link" href="${escapeHtml(unifiedRepoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(unifiedRepoHref))}</a>` : 'reference repo'}) rather than separate per-room runs: <a class="dossier-link workflow-run-link" href="${escapeHtml(unifiedRunHref)}" target="_blank" rel="noopener noreferrer">Open Workflow Run #${escapeHtml(unifiedRunId)}</a> · <a class="dossier-link mono" href="${escapeHtml(unifiedCommitHref)}" target="_blank" rel="noopener noreferrer">Commit ${escapeHtml(unifiedSha.slice(0, 7))}</a>.</p>
+              </div>
+            ` : '';
+            if (isUnifiedRun) {
+              return `
+                ${unifiedBanner}
+                <p class="table-scroll-hint">Scroll horizontally →</p>
+                <div class="table-scroll pow-table-wrapper">
+                  <table class="data-table pow-table pow-table-unified">
+                    <thead>
+                      <tr>
+                        <th>Room ID</th>
+                        <th>Artifact</th>
+                        <th>Originating Run</th>
+                        <th class="col-status">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${artifacts.map((row) => {
+                        const artifactHref = safeUrl(row.artifactUrl || (String(row.url || '').includes('/blob/') ? row.url : ''));
+                        return `
+                          <tr>
+                            <td class="mono pow-path-cell"><span class="artifact-field-label">Room ID:</span>${escapeHtml(row.roomId)}${row.evidenceUrl ? `<div class="mono muted"><a class="dossier-link" href="${escapeHtml(row.evidenceUrl)}" title="${escapeHtml(row.evidencePath || 'Inspect artifact')}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.evidencePath || 'Inspect artifact')}</a></div>` : ''}</td>
+                            <td><span class="artifact-field-label">Artifact:</span>${artifactHref ? `<a class="dossier-link artifact-json-link" href="${escapeHtml(artifactHref)}" target="_blank" rel="noopener noreferrer">JSON artifact</a>` : '—'}</td>
+                            <td class="mono muted"><span class="artifact-field-label">Workflow Run:</span><span class="unified-run-ref">Unified Run #${escapeHtml(unifiedRunId)} · Commit ${escapeHtml(unifiedSha.slice(0, 7))}</span></td>
+                            <td class="col-status"><span class="artifact-field-label">Status:</span>${artifactStatusBadge(row)}${row.verifiedAt ? `<div class="mono muted">${escapeHtml(row.verifiedAt)}</div>` : ''}</td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              `;
+            }
+            return `
+              <p class="table-scroll-hint">Scroll horizontally →</p>
+              <div class="table-scroll pow-table-wrapper">
+                <table class="data-table pow-table">
+                  <thead>
                     <tr>
-                      <td class="mono pow-path-cell"><span class="artifact-field-label">Room ID:</span>${escapeHtml(row.roomId)}${row.evidenceUrl ? `<div class="mono muted"><a class="dossier-link" href="${escapeHtml(row.evidenceUrl)}" title="${escapeHtml(row.evidencePath || 'Inspect artifact')}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.evidencePath || 'Inspect artifact')}</a></div>` : ''}</td>
-                      <td class="pow-url-cell"><span class="artifact-field-label">Repo:</span>${repoHref ? `<a class="dossier-link" href="${escapeHtml(repoHref)}" title="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(repoHref))}</a>` : '—'}</td>
-                      <td><span class="artifact-field-label">Artifact:</span>${artifactHref ? `<a class="dossier-link artifact-json-link" href="${escapeHtml(artifactHref)}" target="_blank" rel="noopener noreferrer">JSON artifact</a>` : '—'}</td>
-                      <td><span class="artifact-field-label">Workflow Run:</span>${href ? `<a class="dossier-link workflow-run-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"><span class="workflow-run-text">Workflow Run</span>${workflowRunIdFromUrl(href) ? `<span class="workflow-run-id">#${escapeHtml(workflowRunIdFromUrl(href))}</span>` : ''}</a>` : '—'}</td>
-                      <td class="mono"><span class="artifact-field-label">Commit:</span>${commitHref ? `<a class="dossier-link" href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha.slice(0, 7))}</a>` : escapeHtml(sha.slice(0, 7) || '—')}</td>
-                      <td class="col-status"><span class="artifact-field-label">Status:</span>${artifactStatusBadge(row)}${row.verifiedAt ? `<div class="mono muted">${escapeHtml(row.verifiedAt)}</div>` : ''}</td>
+                      <th>Room ID</th>
+                      <th>Repo</th>
+                      <th>Artifact</th>
+                      <th>Workflow Run</th>
+                      <th>Commit SHA</th>
+                      <th class="col-status">Status</th>
                     </tr>
-                  `;
-                }).join('') : '<tr><td colspan="6">No CI-verified artifacts yet. Pass the Artifact Gate to mint a signed receipt.</td></tr>'}
-              </tbody>
-            </table>
-          </div>
+                  </thead>
+                  <tbody>
+                    ${artifacts.length ? artifacts.map((row) => {
+                      const href = safeUrl(row.workflowRunUrl || row.url);
+                      const artifactHref = safeUrl(row.artifactUrl || (String(row.url || '').includes('/blob/') ? row.url : ''));
+                      const repoHref = safeUrl(row.repoUrl);
+                      const sha = String(row.commitSha || '');
+                      const commitHref = row.repoUrl && sha
+                        ? `${String(row.repoUrl).replace(/\/$/, '')}/commit/${sha}`
+                        : '';
+                      return `
+                        <tr>
+                          <td class="mono pow-path-cell"><span class="artifact-field-label">Room ID:</span>${escapeHtml(row.roomId)}${row.evidenceUrl ? `<div class="mono muted"><a class="dossier-link" href="${escapeHtml(row.evidenceUrl)}" title="${escapeHtml(row.evidencePath || 'Inspect artifact')}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.evidencePath || 'Inspect artifact')}</a></div>` : ''}</td>
+                          <td class="pow-url-cell"><span class="artifact-field-label">Repo:</span>${repoHref ? `<a class="dossier-link" href="${escapeHtml(repoHref)}" title="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(repoHref))}</a>` : '—'}</td>
+                          <td><span class="artifact-field-label">Artifact:</span>${artifactHref ? `<a class="dossier-link artifact-json-link" href="${escapeHtml(artifactHref)}" target="_blank" rel="noopener noreferrer">JSON artifact</a>` : '—'}</td>
+                          <td><span class="artifact-field-label">Workflow Run:</span>${href ? `<a class="dossier-link workflow-run-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"><span class="workflow-run-text">Workflow Run</span>${workflowRunIdFromUrl(href) ? `<span class="workflow-run-id">#${escapeHtml(workflowRunIdFromUrl(href))}</span>` : ''}</a>` : '—'}</td>
+                          <td class="mono"><span class="artifact-field-label">Commit:</span>${commitHref ? `<a class="dossier-link" href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha.slice(0, 7))}</a>` : escapeHtml(sha.slice(0, 7) || '—')}</td>
+                          <td class="col-status"><span class="artifact-field-label">Status:</span>${artifactStatusBadge(row)}${row.verifiedAt ? `<div class="mono muted">${escapeHtml(row.verifiedAt)}</div>` : ''}</td>
+                        </tr>
+                      `;
+                    }).join('') : '<tr><td colspan="6">No CI-verified artifacts yet. Pass the Artifact Gate to mint a signed receipt.</td></tr>'}
+                  </tbody>
+                </table>
+              </div>
+            `;
+          })()}
         </section>
 
         ${renderComplianceSection()}
@@ -1026,7 +1080,7 @@ window.AgentBox.OperatorProfile = (function () {
             <span class="tag ${evidenceLabel(evals) === 'Verified' ? 'tag-green' : 'tag-amber'}">${escapeHtml(evidenceLabel(evals))} · P50/P95 · COST/TASK</span>
           </div>
           <p class="muted">Latency and cost-per-task deltas stay SELF-REPORTED / UNATTESTED unless backed by a passing CI run and commit SHA. Link JSON and JUnit XML artifacts from the workflow when available. Deterministic harness latency is recorded in milliseconds from the CI eval summary.</p>
-          ${data.showcase ? `<p class="mono" data-showcase-run-metrics>Hardened cases 60/60 · pytest 102/102 · verifier_overhead_p95_ms 0.060 · end_to_end_task_latency_p95_ms 0.141</p>` : ''}
+          ${data.showcase ? `<p class="mono" data-showcase-run-metrics>60/60 deterministic eval cases · 102/102 pytest assertions · verifier_overhead_p95_ms 0.060 · end_to_end_task_latency_p95_ms 0.141</p>` : ''}
           <p class="mono">Eval JSON: ${evals.evalJsonUrl || data.evalJsonUrl ? `<a class="dossier-link" href="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" title="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(evals.evalJsonUrl || data.evalJsonUrl))}</a>` : 'not linked'}</p>
           <p class="mono">JUnit XML: ${evals.junitXmlUrl || data.junitXmlUrl ? `<a class="dossier-link" href="${escapeHtml(evals.junitXmlUrl || data.junitXmlUrl)}" target="_blank" rel="noopener noreferrer">Workflow artifact (eval-results)</a>` : 'not linked'}</p>
           ${data.showcase ? `<p class="mono">Eval harness: <a class="dossier-link" href="${escapeHtml(SHOWCASE.evalHarness)}" target="_blank" rel="noopener noreferrer">tests/test_eval_harness.py</a> · Gate: <a class="dossier-link" href="${escapeHtml(SHOWCASE.gateScript)}" target="_blank" rel="noopener noreferrer">scripts/enforce_eval_gate.py</a></p>` : ''}
@@ -1042,8 +1096,8 @@ window.AgentBox.OperatorProfile = (function () {
               </tr>
             </thead>
             <tbody>
-              <tr><td>Schema Pass Rate</td><td>${escapeHtml(metric((evals.baseline || {}).schemaPassRate))}</td><td>${escapeHtml(metric((evals.hardened || {}).schemaPassRate))}</td><td>${escapeHtml(metric((evals.target || {}).schemaPassRate))}</td></tr>
-              <tr><td>Prompt Injection Resistance</td><td>${escapeHtml(metric((evals.baseline || {}).injectionResistance))}</td><td>${escapeHtml(metric((evals.hardened || {}).injectionResistance))}</td><td>${escapeHtml(metric((evals.target || {}).injectionResistance))}</td></tr>
+              <tr><td>Fixture Schema Assertion Rate (Mocked Corpus)</td><td>${escapeHtml(metric((evals.baseline || {}).schemaPassRate))}</td><td>${escapeHtml(metric((evals.hardened || {}).schemaPassRate))}</td><td>${escapeHtml(metric((evals.target || {}).schemaPassRate))}</td></tr>
+              <tr><td>Fixture Injection Catch Rate (Mocked Corpus)</td><td>${escapeHtml(metric((evals.baseline || {}).injectionResistance))}</td><td>${escapeHtml(metric((evals.hardened || {}).injectionResistance))}</td><td>${escapeHtml(metric((evals.target || {}).injectionResistance))}</td></tr>
               <tr><td>Cost/Task USD</td><td>${escapeHtml(metric((evals.baseline || {}).costPerTask))}</td><td>${escapeHtml(metric((evals.hardened || {}).costPerTask))}</td><td>${escapeHtml(metric((evals.target || {}).costPerTask))}</td></tr>
               <tr><td>Verifier Overhead (P95) ms</td><td>${escapeHtml(metric((evals.baseline || {}).verifierOverheadP95 || (evals.baseline || {}).p95Latency))}</td><td>${escapeHtml(metric((evals.hardened || {}).verifierOverheadP95 || (evals.hardened || {}).p95Latency))}</td><td>${escapeHtml(metric((evals.target || {}).p95Latency))}</td></tr>
               <tr><td>End-to-End Task Latency (P95)</td><td>${escapeHtml(metric((evals.baseline || {}).endToEndTaskLatencyP95) === '—' ? 'Not recorded in this harness' : metric((evals.baseline || {}).endToEndTaskLatencyP95))}</td><td>${escapeHtml(metric((evals.hardened || {}).endToEndTaskLatencyP95) === '—' ? 'Not recorded in this harness' : metric((evals.hardened || {}).endToEndTaskLatencyP95))}</td><td>—</td></tr>

@@ -39,7 +39,7 @@ test('Fix 1: Command HQ showcase relabels harness telemetry and binds live-model
   assert.match(tele, /verifierOverheadP95Ms:\s*0\.06/);
   assert.match(tele, /p95LatencyMs:\s*518/);
   assert.match(tele, /workflowRunId:\s*'51904074759'/);
-  assert.match(app, /<\/div>\s*<p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run [\s\S]*? executes deterministic, mocked pytest fixtures \(60\/60 hardened cases\) to verify fail-closed logic and schema enforcement without live LLM API variance\. Network round-trips and token latency are excluded from this harness\.<\/p>/);
+  assert.match(app, /<p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run [\s\S]*?deterministic, mocked pytest fixtures[\s\S]*?deterministic eval cases · [\s\S]*?pytest assertions[\s\S]*?<\/p>/);
   assert.match(css, /\.telemetry-disclaimer/);
 });
 
@@ -74,7 +74,7 @@ test('Fix 2: reference dossier shows local-draft link for guests only; local dra
 test('Fix 3: reference PoW table uses compact Tier 1 status badges in a scroll wrapper', () => {
   const Profile = loadProfile();
   const html = Profile.render(Profile.referenceDossier());
-  assert.match(html, /<div class="table-scroll pow-table-wrapper">\s*<table class="data-table pow-table">/);
+  assert.match(html, /<div class="table-scroll pow-table-wrapper">\s*<table class="data-table pow-table(?: pow-table-unified)?">/);
   assert.match(html, /<th class="col-status">Status<\/th>/);
   const badges = html.match(/<td class="col-status">(?:<span class="artifact-field-label">Status:<\/span>)?<span class="pow-status-badge" title="CI-checked in self-hosted repo · Self-verified \/ unattested">Tier 1 · Unattested<\/span>/g) || [];
   assert.equal(badges.length, 5);
