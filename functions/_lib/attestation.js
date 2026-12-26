@@ -44,6 +44,14 @@ export const TIER2_ATTESTATION_TIER = 'tier2_oidc_cosign';
 export const TIER2_VERIFICATION_STATUS = 'external_oidc_attested';
 export const GRADER_REPO = 'WestRocky/spaceeggz-grader';
 export const GRADER_WORKFLOW_REF = '.github/workflows/tier2-attest.yml';
+// Full GitHub Actions workflow ref emitted by the locked grader (job_workflow_ref / OIDC ref format).
+export const GRADER_WORKFLOW_REF_FULL =
+  'WestRocky/spaceeggz-grader/.github/workflows/tier2-attest.yml@refs/heads/main';
+// Only these two exact spellings are accepted; any other repo, workflow path, or git ref fails closed.
+export const GRADER_WORKFLOW_REFS_ACCEPTED = Object.freeze([
+  GRADER_WORKFLOW_REF,
+  GRADER_WORKFLOW_REF_FULL
+]);
 export const GRADER_WORKFLOW_IDENTITY =
   'https://github.com/WestRocky/spaceeggz-grader/.github/workflows/tier2-attest.yml@refs/heads/main';
 export const OIDC_ISSUER = 'https://token.actions.githubusercontent.com';
@@ -131,6 +139,60 @@ export function normalizeRepoFullName(value) {
 export function normalizeBundleSha256(value) {
   const digest = lower(value).replace(/^sha256:/, '');
   return SHA256.test(digest) ? digest : '';
+}
+
+export function isAcceptedGraderWorkflowRef(value) {
+  return GRADER_WORKFLOW_REFS_ACCEPTED.includes(trim(value));
+}
+
+/**
+ * Split a Tier 2 ingest body into the attestation fields used for validation and
+ * the exact signed attestation object that must be forwarded to the Cosign verifier.
+ *
+ * Preferred shape: { action: "ingest", attestation: <exact signed tier2-attestation.json>, cosign_bundle }
+ * Legacy shape:    { action: "ingest", attestation: { ...fields, bundle_sha256, cosign_bundle } }
+ *
+ * The signed object is returned by reference and is never rebuilt, extended, or trimmed.
+ */
+export function splitTier2IngestBody(body = {}) {
+  const payload = asObject(body) || {};
+  const nested = asObject(payload.attestation);
+  if (!nested) {
+    return { signed: payload, fields: payload, cosignBundle: payload.cosign_bundle, bundleSha256: payload.bundle_sha256 };
+  }
+  const siblingBundle = payload.cosign_bundle;
+  const nestedBundle = nested.cosign_bundle;
+  const cosignBundle = serializeCosignBundle(siblingBundle) ? siblingBundle : nestedBundle;
+  const bundleSha256 = trim(payload.bundle_sha256) ? payload.bundle_sha256 : nested.bundle_sha256;
+  const detached = Boolean(serializeCosignBundle(siblingBundle))
+    || (!Object.prototype.hasOwnProperty.call(nested, 'cosign_bundle')
+      && !Object.prototype.hasOwnProperty.call(nested, 'bundle_sha256'));
+  if (detached) {
+    // The nested object is the raw signed attestation: validate a copy, forward the original.
+    return {
+      signed: nested,
+      fields: { ...nested, cosign_bundle: cosignBundle, bundle_sha256: bundleSha256 },
+      cosignBundle,
+      bundleSha256
+    };
+  }
+  return { signed: nested, fields: nested, cosignBundle, bundleSha256 };
+}
+
+export function rekorLogIndexFromBundle(bundle) {
+  let parsed = bundle;
+  if (typeof bundle === 'string') {
+    try {
+      parsed = JSON.parse(bundle);
+    } catch {
+      return null;
+    }
+  }
+  const rekor = asObject(parsed)?.rekorBundle;
+  const value = asObject(rekor)?.Payload?.logIndex ?? asObject(rekor)?.payload?.logIndex;
+  if (value == null || value === '') return null;
+  const num = Number(value);
+  return Number.isSafeInteger(num) && num >= 0 ? num : null;
 }
 
 export function serializeCosignBundle(bundle) {
@@ -279,6 +341,7 @@ export function publicTier2Summary(row) {
     oidc_issuer: row.oidc_issuer || OIDC_ISSUER,
     oidc_subject: row.oidc_subject || GRADER_WORKFLOW_IDENTITY,
     verification_status: row.verification_status || TIER2_VERIFICATION_STATUS,
+    rekor_log_index: rekorLogIndexFromBundle(row.cosign_bundle),
     metrics: {
       tests_total: finiteNumber(metrics.tests_total),
       tests_passed: finiteNumber(metrics.tests_passed),
@@ -362,8 +425,8 @@ export function validateTier2AttestationShape(body = {}) {
   if (graderRepo !== GRADER_REPO) {
     return fail(422, `grader_repo must be pinned to "${GRADER_REPO}".`);
   }
-  if (workflowRef !== GRADER_WORKFLOW_REF) {
-    return fail(422, `grader_workflow_ref must be pinned to "${GRADER_WORKFLOW_REF}".`);
+  if (!isAcceptedGraderWorkflowRef(workflowRef)) {
+    return fail(422, `grader_workflow_ref must be pinned to "${GRADER_WORKFLOW_REF_FULL}".`);
   }
   if (!RUN_ID.test(runId)) return fail(422, 'grader_run_id must be a numeric GitHub Actions run id.');
   if (!isHttpsUrl(runUrl) || !runUrl.startsWith(`https://github.com/${GRADER_REPO}/actions/runs/`)) {
@@ -406,7 +469,7 @@ export function validateTier2AttestationShape(body = {}) {
       candidate_repo: candidateRepo,
       candidate_commit_sha: candidateSha,
       grader_repo: GRADER_REPO,
-      grader_workflow_ref: GRADER_WORKFLOW_REF,
+      grader_workflow_ref: workflowRef,
       grader_run_id: runId,
       grader_run_url: runUrl,
       issued_at: issuedAt,
@@ -443,7 +506,7 @@ export function enforceTier2MetricGates(attestation) {
   return { ok: true };
 }
 
-export async function verifyCosignBundle(attestation, env = {}, fetchImpl = globalThis.fetch) {
+export async function verifyCosignBundle(attestation, env = {}, fetchImpl = globalThis.fetch, signedPayload = null) {
   const verifyUrl = trim(env.TIER2_COSIGN_VERIFY_URL);
   if (!verifyUrl) {
     return fail(503, 'TIER2_COSIGN_VERIFY_URL is not configured. Tier 2 attestation is fail-closed.');
@@ -456,8 +519,12 @@ export async function verifyCosignBundle(attestation, env = {}, fetchImpl = glob
   const verifierKey = trim(env.COSIGN_VERIFIER_API_KEY);
   if (verifierKey) headers.Authorization = `Bearer ${verifierKey}`;
 
-  const attestationPayload = { ...attestation };
-  delete attestationPayload.cosign_bundle;
+  // Forward the exact signed attestation object when the caller supplies it; never rebuild it.
+  let attestationPayload = signedPayload && typeof signedPayload === 'object' ? signedPayload : null;
+  if (!attestationPayload) {
+    attestationPayload = { ...attestation };
+    delete attestationPayload.cosign_bundle;
+  }
   let response;
   try {
     response = await fetchImpl(verifyUrl, {
@@ -492,7 +559,13 @@ export async function verifyCosignBundle(attestation, env = {}, fetchImpl = glob
 }
 
 export async function verifyTier2Attestation(body, env = {}, fetchImpl = globalThis.fetch) {
-  const shaped = validateTier2AttestationShape(body);
+  const split = splitTier2IngestBody(body);
+  const fields = { ...split.fields };
+  // bundle_sha256 is optional when the Cosign bundle is supplied separately; derive it from the bundle.
+  if (!trim(fields.bundle_sha256) && serializeCosignBundle(fields.cosign_bundle)) {
+    fields.bundle_sha256 = await computeBundleSha256(fields.cosign_bundle);
+  }
+  const shaped = validateTier2AttestationShape(fields);
   if (!shaped.ok) return shaped;
 
   const computed = await computeBundleSha256(shaped.attestation.cosign_bundle);
@@ -503,7 +576,7 @@ export async function verifyTier2Attestation(body, env = {}, fetchImpl = globalT
   const gates = enforceTier2MetricGates(shaped.attestation);
   if (!gates.ok) return gates;
 
-  const cosign = await verifyCosignBundle(shaped.attestation, env, fetchImpl);
+  const cosign = await verifyCosignBundle(shaped.attestation, env, fetchImpl, split.signed);
   if (!cosign.ok) return cosign;
 
   return {
@@ -515,7 +588,8 @@ export async function verifyTier2Attestation(body, env = {}, fetchImpl = globalT
       ...shaped.attestation,
       verification_status: TIER2_VERIFICATION_STATUS,
       oidc_issuer: OIDC_ISSUER,
-      oidc_subject: GRADER_WORKFLOW_IDENTITY
+      oidc_subject: GRADER_WORKFLOW_IDENTITY,
+      rekor_log_index: rekorLogIndexFromBundle(shaped.attestation.cosign_bundle)
     }
   };
 }
@@ -625,7 +699,7 @@ export async function loadTier2Attestations(db, { userId = '', githubLogin = '' 
         .prepare(
           `SELECT id, user_id, github_login, room_id, candidate_repo, candidate_commit_sha,
                   grader_repo, grader_workflow_ref, grader_run_id, grader_run_url, issued_at,
-                  metrics_json, bundle_sha256, oidc_issuer, oidc_subject, verification_status,
+                  metrics_json, bundle_sha256, cosign_bundle, oidc_issuer, oidc_subject, verification_status,
                   verified_at, created_at
            FROM tier2_attestations
            WHERE user_id = ? OR LOWER(github_login) = LOWER(?)
@@ -638,7 +712,7 @@ export async function loadTier2Attestations(db, { userId = '', githubLogin = '' 
         .prepare(
           `SELECT id, user_id, github_login, room_id, candidate_repo, candidate_commit_sha,
                   grader_repo, grader_workflow_ref, grader_run_id, grader_run_url, issued_at,
-                  metrics_json, bundle_sha256, oidc_issuer, oidc_subject, verification_status,
+                  metrics_json, bundle_sha256, cosign_bundle, oidc_issuer, oidc_subject, verification_status,
                   verified_at, created_at
            FROM tier2_attestations
            WHERE user_id = ?
@@ -651,7 +725,7 @@ export async function loadTier2Attestations(db, { userId = '', githubLogin = '' 
         .prepare(
           `SELECT id, user_id, github_login, room_id, candidate_repo, candidate_commit_sha,
                   grader_repo, grader_workflow_ref, grader_run_id, grader_run_url, issued_at,
-                  metrics_json, bundle_sha256, oidc_issuer, oidc_subject, verification_status,
+                  metrics_json, bundle_sha256, cosign_bundle, oidc_issuer, oidc_subject, verification_status,
                   verified_at, created_at
            FROM tier2_attestations
            WHERE LOWER(github_login) = LOWER(?)
@@ -717,7 +791,7 @@ export async function persistTier2Attestation(db, {
     .prepare(
       `SELECT id, user_id, github_login, room_id, candidate_repo, candidate_commit_sha,
               grader_repo, grader_workflow_ref, grader_run_id, grader_run_url, issued_at,
-              metrics_json, bundle_sha256, oidc_issuer, oidc_subject, verification_status,
+              metrics_json, bundle_sha256, cosign_bundle, oidc_issuer, oidc_subject, verification_status,
               verified_at, created_at
        FROM tier2_attestations
        WHERE bundle_sha256 = ?`

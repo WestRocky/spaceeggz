@@ -84,10 +84,9 @@ export async function onRequestPost(context) {
     }
 
     if (action === 'ingest') {
-      const candidate = body.attestation && typeof body.attestation === 'object'
-        ? body.attestation
-        : body;
-      const verified = await verifyTier2Attestation(candidate, env);
+      // Pass the whole request body so a detached cosign_bundle (sibling of the raw
+      // signed attestation) is available, while the signed attestation stays unmutated.
+      const verified = await verifyTier2Attestation(body, env);
       if (!verified.ok) return error(verified.error, verified.status);
 
       const user = await getUserFromRequest(env.DB, request);
