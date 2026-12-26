@@ -939,7 +939,7 @@ window.AgentBox.App = (function () {
       <div class="panel">
         <div class="panel-header">
           <h2>Achievement Badges (${Object.keys(st.unlockedBadges).length}/${DATA.badges.length})</h2>
-          <span class="tag tag-amber">PRO TIP: CHECK THE ATTACKBOX CLI FOR A HIDDEN BADGE</span>
+          <span class="tag tag-amber">PRO TIP: CHECK THE QUICKNAV COMMAND PALETTE FOR A HIDDEN BADGE</span>
         </div>
         <div class="badges-grid">
           ${DATA.badges.map(b => {
