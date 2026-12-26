@@ -131,6 +131,9 @@ test('Start Here guide and FAQ cover beginner onboarding', () => {
   assert.match(app, /agentbox-labs/);
   assert.match(app, /grok\.com/);
   assert.match(app, /Do I need coding or cybersecurity experience to start\?/);
+  assert.match(app, /Yes—you need working fluency in Python, Git, and CLI debugging to pass the CI gates\./);
+  assert.doesNotMatch(app, /BEGINNER GUIDE \/\/ ZERO EXPERIENCE NEEDED/);
+  assert.doesNotMatch(app, /You do not need coding, cybersecurity, or your own AI bot to begin/);
   assert.match(app, /Is Space Eggz free\?/);
   assert.match(app, /What is Proof of Work and why connect GitHub\?/);
   assert.match(app, /Is connecting the SpaceEggz GitHub App safe\?/);

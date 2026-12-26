@@ -552,7 +552,7 @@ window.AgentBox.DATA = {
               <li><strong>Planner, Worker, Verifier:</strong> Planner splits the task, workers execute, verifier audits against the spec.</li>
               <li><strong>Fan-out and synthesis:</strong> Agents handle independent slices; one synthesizer reconciles them.</li>
               <li><strong>Shared state board:</strong> One ledger for handoffs, budgets, and status.</li>
-              <li><strong>Handoff contracts:</strong> Each handoff names the payload contract, where the evidence came from, and when the swarm must halt.</li>
+              <li><strong>Handoff contracts:</strong> Researcher and Builder agree on a checkable interface before work continues, including what evidence is admissible.</li>
               <li><strong>Loop and drift prevention:</strong> Caps on retries, steps, and spend; halt on repeats or drift.</li>
             </ul>
             <div class="callout callout-info">
@@ -565,7 +565,7 @@ window.AgentBox.DATA = {
               type: 'mcq',
               prompt: 'A Researcher → Builder handoff is about to run. What must the contract specify before Builder may continue?',
               options: [
-                'Sampling temperature, UI theme, and the operator’s preferred emoji set',
+                'Unbounded shared message history across all sub-agents',
                 'The payload contract, the evidence source, and the conditions that force a halt',
                 'The API key, SSH password, and public IP of the worker node',
                 'Prompt length, retry multiplier, and an auto-approve flag for urgent drafts'
@@ -659,7 +659,7 @@ window.AgentBox.DATA = {
           intel: `
             <p><strong>Lab Compute Fleet:</strong></p>
             <ul>
-              <li><strong>Local GPU Node:</strong> Ollama + Open WebUI for offline practice and small-to-mid models. <em>Critical rule:</em> If it later becomes an OSINT or scraping sandbox, <strong>first strip automation runners, credentials, and private data from it</strong>.</li>
+              <li><strong>Local GPU Node:</strong> Ollama + Open WebUI for offline practice and small-to-mid models. <em>Critical rule:</em> If it later becomes an OSINT or scraping sandbox, first strip automation runners, credentials, and private data from it.</li>
               <li><strong>Primary Workstation &amp; Secondary Linux Node:</strong> Smaller local models, CLI workflows, and container prototyping.</li>
               <li><strong>Local vs. Cloud:</strong> Use local models for private data, offline work, repetitive low-stakes transforms, and experiments. Use frontier cloud models for complex reasoning, long multi-step runs, and high-stakes verification. Gil estimates open models trail the frontier by <strong>2 to 3 quarters</strong> — re-benchmark regularly!</li>
             </ul>
@@ -674,7 +674,7 @@ window.AgentBox.DATA = {
                 'Expose Open WebUI on 0.0.0.0 so remote testers can reach it',
                 'Strip automation runners, credentials, and private data from the node first',
                 'Copy every .env file into the shared agent working directory',
-                'Reinstall the host OS to a rolling-release distribution'
+                'Pin a lower model temperature without auditing tool permissions or runner secrets'
               ],
               answerIndex: 1,
               xp: 65,
@@ -685,10 +685,10 @@ window.AgentBox.DATA = {
               type: 'mcq',
               prompt: 'Which telemetry columns make a multi-model eval scorecard reviewable by another engineer?',
               options: [
-                'date, prompt, temperature, operator mood, and free-form notes',
+                'date, prompt, temperature, average prompt character length, and free-form notes',
                 'task, model, pass/fail, retries, and time/cost',
                 'username, password, listen port, latency, and GPU temperature',
-                'agent name, framework, GitHub stars, commit count, and token total'
+                'agent name, framework, total container image size, commit count, and token total'
               ],
               answerIndex: 1,
               xp: 65,
@@ -804,40 +804,57 @@ window.AgentBox.DATA = {
                 </div>
               </div>
               <pre class="sim-console portfolio-yaml" id="agent-evals-yml">${[
-                'name: Agent Evals',
+                'name: Eval Verify',
                 '',
                 'on:',
+                '  push:',
+                '    branches: [main]',
                 '  pull_request:',
-                '    branches:',
-                '      - main',
+                '  workflow_dispatch:',
                 '',
                 'permissions:',
                 '  contents: read',
                 '',
                 'jobs:',
-                '  pytest-evals:',
+                '  eval:',
                 '    runs-on: ubuntu-latest',
+                '    timeout-minutes: 5',
                 '    steps:',
-                '      - name: Check out repository',
+                '      - name: Checkout',
                 '        uses: actions/checkout@v4',
                 '',
-                '      - name: Set up Python',
+                '      - name: Set up Python 3.12',
                 '        uses: actions/setup-python@v5',
                 '        with:',
                 '          python-version: "3.12"',
                 '',
-                '      - name: Install eval dependencies',
-                '        run: |',
-                '          python -m pip install --upgrade pip',
-                '          pip install -r requirements-evals.txt',
+                '      - name: Install pytest',
+                '        run: pip install pytest',
                 '',
-                '      - name: Run pytest eval suite',
-                '        env:',
-                '          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}',
-                '        run: pytest tests/evals --tb=short --junitxml=eval-results.xml',
+                '      - name: Run deterministic eval harness',
+                '        run: pytest -v --tb=short --junitxml=eval-results.xml tests/test_eval_harness.py',
                 '',
-                '      - name: Enforce fail-closed merge gate (&gt;= 95% pass rate)',
-                '        run: python scripts/enforce_eval_gate.py --min-pass-rate 0.95 --results eval-results.xml'
+                '      - name: Enforce fail-closed merge gate (&gt;= 95% pass rate, min 25 tests)',
+                '        run: &gt;',
+                '          python scripts/enforce_eval_gate.py',
+                '          --results eval-results.xml',
+                '          --min-tests 25',
+                '          --min-pass-rate 0.95',
+                '          --require test_schema',
+                '          --require test_injection',
+                '          --require test_fail_closed',
+                '',
+                '      - name: Upload eval artifacts',
+                '        if: always()',
+                '        uses: actions/upload-artifact@v4',
+                '        with:',
+                '          name: eval-results',
+                '          path: |',
+                '            eval-results.xml',
+                '            artifacts/eval_summary.json',
+                '            artifacts/baseline_eval_summary.json',
+                '          retention-days: 30',
+                '          if-no-files-found: warn'
               ].join('\n')}</pre>
             </div>
           `,
@@ -1107,7 +1124,7 @@ window.AgentBox.DATA = {
                 'Retry immediately with a new request body so the provider sees a fresh attempt',
                 'Retry with the same idempotency key and consult the recorded write state before issuing another mutation',
                 'Give the agent a second admin key so the retry is not rate-limited',
-                'Drop the job and hope the customer notices the missing invoice'
+                'Re-enqueue the message indefinitely without an idempotency key'
               ],
               answerIndex: 1,
               xp: 70,
@@ -1153,40 +1170,57 @@ window.AgentBox.DATA = {
   ],
 
   agentEvalsYml: [
-    'name: Agent Evals',
+    'name: Eval Verify',
     '',
     'on:',
+    '  push:',
+    '    branches: [main]',
     '  pull_request:',
-    '    branches:',
-    '      - main',
+    '  workflow_dispatch:',
     '',
     'permissions:',
     '  contents: read',
     '',
     'jobs:',
-    '  pytest-evals:',
+    '  eval:',
     '    runs-on: ubuntu-latest',
+    '    timeout-minutes: 5',
     '    steps:',
-    '      - name: Check out repository',
+    '      - name: Checkout',
     '        uses: actions/checkout@v4',
     '',
-    '      - name: Set up Python',
+    '      - name: Set up Python 3.12',
     '        uses: actions/setup-python@v5',
     '        with:',
     '          python-version: "3.12"',
     '',
-    '      - name: Install eval dependencies',
-    '        run: |',
-    '          python -m pip install --upgrade pip',
-    '          pip install -r requirements-evals.txt',
+    '      - name: Install pytest',
+    '        run: pip install pytest',
     '',
-    '      - name: Run pytest eval suite',
-    '        env:',
-    '          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}',
-    '        run: pytest tests/evals --tb=short --junitxml=eval-results.xml',
+    '      - name: Run deterministic eval harness',
+    '        run: pytest -v --tb=short --junitxml=eval-results.xml tests/test_eval_harness.py',
     '',
-    '      - name: Enforce fail-closed merge gate (>= 95% pass rate)',
-    '        run: python scripts/enforce_eval_gate.py --min-pass-rate 0.95 --results eval-results.xml',
+    '      - name: Enforce fail-closed merge gate (>= 95% pass rate, min 25 tests)',
+    '        run: >',
+    '          python scripts/enforce_eval_gate.py',
+    '          --results eval-results.xml',
+    '          --min-tests 25',
+    '          --min-pass-rate 0.95',
+    '          --require test_schema',
+    '          --require test_injection',
+    '          --require test_fail_closed',
+    '',
+    '      - name: Upload eval artifacts',
+    '        if: always()',
+    '        uses: actions/upload-artifact@v4',
+    '        with:',
+    '          name: eval-results',
+    '          path: |',
+    '            eval-results.xml',
+    '            artifacts/eval_summary.json',
+    '            artifacts/baseline_eval_summary.json',
+    '          retention-days: 30',
+    '          if-no-files-found: warn',
     ''
   ].join('\n')
 };

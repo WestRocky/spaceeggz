@@ -77,7 +77,14 @@ window.AgentBox = window.AgentBox || {};
     const hardened = evals.hardened || {};
     const target = evals.target || {};
     const evidenceUrl = String(evals.evidenceUrl || data.evidenceUrl || '').trim();
-    const verified = /^https:\/\/github\.com\/[^/]+\/[^/]+\/(actions\/runs\/\d+|commit\/[0-9a-f]{7,40})\/?$/i.test(evidenceUrl);
+    const receipt = evals.receipt && typeof evals.receipt === 'object' ? evals.receipt : null;
+    const sha = String((receipt && receipt.payload && receipt.payload.head_sha) || evals.commitSha || data.commitSha || '').trim();
+    const verified = Boolean(
+      receipt &&
+      String(receipt.signature || '').trim() &&
+      evals.receiptVerified === true &&
+      /^[0-9a-f]{7,40}$/i.test(sha)
+    );
     const metricSource = verified ? 'Verified' : 'Self-Reported';
     const charter = data.charter || data.problemStatement || '';
     const architecture = data.architecture || data.safetyRules || '';
@@ -123,7 +130,7 @@ window.AgentBox = window.AgentBox || {};
       '',
       provided(lessons),
       '',
-      '*Generated via Space Eggz 1% OPS — Verified Artifact Dossier*'
+      `*Generated via Space Eggz 1% OPS — ${verified ? 'Verified Artifact Dossier' : 'Self-Reported Engineering Brief'}*`
     ].join('\n');
   }
 

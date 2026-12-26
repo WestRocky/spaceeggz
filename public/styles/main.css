@@ -2308,6 +2308,10 @@ h3 { font-size: 16px; font-weight: 700; }
 }
 
 /* Study Bot */
+.study-bot-header-btn {
+  display: none;
+}
+
 .study-bot-fab {
   position: fixed;
   right: 1.25rem;
@@ -2916,6 +2920,45 @@ body.study-bot-open .toast-container {
   }
 }
 
+@media (max-width: 640px) {
+  .study-bot-fab {
+    display: none;
+  }
+
+  .study-bot-header-btn {
+    display: inline-flex;
+  }
+
+  main,
+  .main-content {
+    padding-right: 0;
+  }
+
+  .site-footer {
+    padding-right: 14px;
+  }
+
+  .table-scroll-hint {
+    display: block;
+  }
+
+  .operator-eval table,
+  .operator-artifacts table,
+  .operator-brief table {
+    min-width: 504px;
+  }
+
+  .operator-eval th,
+  .operator-eval td,
+  .operator-artifacts th,
+  .operator-artifacts td,
+  .operator-brief th,
+  .operator-brief td {
+    padding: 6px 6px;
+    font-size: 12px;
+  }
+}
+
 @media (max-width: 560px) {
   .rank-grid,
   .badges-grid {
@@ -3385,6 +3428,25 @@ body.study-bot-open .toast-container {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
+}
+
+.table-scroll-hint {
+  display: none;
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--cyan);
+}
+
+.operator-eval-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+  .table-scroll-hint {
+    display: block;
+  }
 }
 
 .operator-brief th,

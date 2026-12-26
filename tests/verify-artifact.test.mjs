@@ -89,14 +89,32 @@ async function post(body, { d1 = createMemoryD1(), env, fetchImpl, cookie } = {}
 
 const validBody = {
   room_id: 'ROOM-06',
-  github_run_url: 'https://github.com/octocat/Hello-World/actions/runs/99'
+  github_run_url: 'https://github.com/octocat/Hello-World/actions/runs/99',
+  claimed_github_username: 'octocat'
 };
 
 test('invalid run URL is rejected with 400', async () => {
-  const res = await post({ room_id: 'ROOM-06', github_run_url: 'https://github.com/octocat/Hello-World' });
+  const res = await post({ room_id: 'ROOM-06', github_run_url: 'https://github.com/octocat/Hello-World', claimed_github_username: 'octocat' });
   const body = await res.json();
   assert.equal(res.status, 400);
   assert.match(body.error, /Invalid URL format/);
+});
+
+test('omitted, null, empty, or whitespace claimed_github_username is 400 before GitHub', async () => {
+  let githubCalls = 0;
+  const fetchImpl = async () => {
+    githubCalls += 1;
+    return new Response('{}', { status: 200 });
+  };
+  for (const claimed of [undefined, null, '', '   ']) {
+    const body = { room_id: 'ROOM-06', github_run_url: validBody.github_run_url };
+    if (claimed !== undefined) body.claimed_github_username = claimed;
+    const res = await post(body, { fetchImpl });
+    const payload = await res.json();
+    assert.equal(res.status, 400);
+    assert.match(payload.error, /claimed_github_username is required/);
+  }
+  assert.equal(githubCalls, 0);
 });
 
 test('ownership mismatch against claimed username is 403', async () => {
@@ -104,6 +122,20 @@ test('ownership mismatch against claimed username is 403', async () => {
   const body = await res.json();
   assert.equal(res.status, 403);
   assert.match(body.error, /ownership mismatch/i);
+});
+
+test('GitHub OAuth session username satisfies the mandatory claimed username check', async () => {
+  const d1 = createMemoryD1();
+  await insertUser(d1, { displayName: 'Lab Operator' });
+  insertGithubConnection(d1, { user_id: 'user-1', github_user_id: '99', github_login: 'octocat' });
+  const token = await insertSession(d1, 'user-1');
+  const res = await post({
+    room_id: 'ROOM-06',
+    github_run_url: validBody.github_run_url
+  }, { d1, cookie: token });
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.ok, true);
 });
 
 test('ownership mismatch against bound OAuth login is 403', async () => {
@@ -176,6 +208,7 @@ test('GitHub 404, 429, and timeout fail closed', async () => {
   assert.equal(missing.status, 404);
   const limited = await post(validBody, { fetchImpl: mockGithub({ runStatus: 429 }) });
   assert.equal(limited.status, 429);
+  assert.equal((await limited.json()).error, 'GitHub API rate limit hit; wait and retry');
   const timeout = await post(validBody, { fetchImpl: mockGithub({ runStatus: 'timeout' }) });
   assert.equal(timeout.status, 504);
 });
@@ -214,7 +247,7 @@ test('per-IP rate limit returns 429 after 20 requests', async () => {
   const d1 = createMemoryD1();
   const env = envFor(d1);
   for (let i = 0; i < 20; i += 1) {
-    const res = await post({ room_id: 'ROOM-06', github_run_url: 'https://example.com/bad' }, { d1, env });
+    const res = await post({ room_id: 'ROOM-06', github_run_url: 'https://example.com/bad', claimed_github_username: 'octocat' }, { d1, env });
     assert.equal(res.status, 400);
   }
   const blocked = await post(validBody, { d1, env });

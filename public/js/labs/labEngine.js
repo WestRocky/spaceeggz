@@ -109,7 +109,7 @@ window.AgentBox.Labs = (function () {
       logs: [
         '[WARN] Inbox Shield v2 pipeline is missing production eval gates.',
         '[INCIDENT] A "friendlier" prompt tweak broke JSON schema and dropped injection resistance from 100% to 75%.',
-        '[INFO] Enable the four required defenses, leave the CI bypass trap off, then run the CI/CD eval pipeline.'
+        '[INFO] Enable the four required defenses, then run the CI/CD eval pipeline.'
       ]
     },
     'rag-eval': {
