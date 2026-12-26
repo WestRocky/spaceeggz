@@ -28,7 +28,7 @@ window.AgentBox.DATA = {
     { id: 'retrieval-scientist', icon: '📚', name: 'Retrieval Scientist', desc: 'Measured Recall@K, MRR, and groundedness, and blocked indirect context poisoning in Room 07.', xp: 260 },
     { id: 'sandbox-warden', icon: '🧱', name: 'Sandbox Warden', desc: 'Contained tool-use blast radius with isolation, egress allowlists, and capability tokens in Room 08.', xp: 275 },
     { id: 'reliability-lead', icon: '🧯', name: 'Reliability Lead', desc: 'Shipped idempotency, jittered backoff, circuit breakers, and dead-letter queues in Room 09.', xp: 290 },
-    { id: 'terminal-hacker', icon: '💻', name: 'AttackBox Operator', desc: 'Discovered the hidden flag inside the AttackBox CLI terminal.', xp: 100 },
+    { id: 'terminal-hacker', icon: '💻', name: 'QuickNav Operator', desc: 'Discovered the hidden flag inside the QuickNav Command Palette.', xp: 100 },
     { id: 'playbook-master', icon: '👑', name: '1% Certified', desc: 'Achieved 100% completion across all 10 Rooms.', xp: 300 }
   ],
 

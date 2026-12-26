@@ -22,7 +22,7 @@ export const BADGES = [
   { id: 'retrieval-scientist', name: 'Retrieval Scientist', desc: 'Measured Recall@K, MRR, and groundedness, and blocked indirect context poisoning in Room 07.' },
   { id: 'sandbox-warden', name: 'Sandbox Warden', desc: 'Contained tool-use blast radius with isolation, egress allowlists, and capability tokens in Room 08.' },
   { id: 'reliability-lead', name: 'Reliability Lead', desc: 'Shipped idempotency, jittered backoff, circuit breakers, and dead-letter queues in Room 09.' },
-  { id: 'terminal-hacker', name: 'AttackBox Operator', desc: 'Discovered the hidden flag inside the AttackBox CLI terminal.' },
+  { id: 'terminal-hacker', name: 'QuickNav Operator', desc: 'Discovered the hidden flag inside the QuickNav Command Palette.' },
   { id: 'playbook-master', name: '1% Certified', desc: 'Achieved 100% completion across all 10 Rooms.' }
 ];
 

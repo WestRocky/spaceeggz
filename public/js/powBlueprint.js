@@ -1,0 +1,127 @@
+/* ==========================================================================
+   AGENTBOX // Room Proof of Work blueprint renderer
+   ========================================================================== */
+
+window.AgentBox = window.AgentBox || {};
+
+window.AgentBox.PowBlueprint = (function () {
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function roomNumber(roomId) {
+    return String(roomId || '').replace('room-', '');
+  }
+
+  function render(roomId) {
+    const catalog = window.AgentBox.POW_BLUEPRINTS;
+    const DATA = window.AgentBox.DATA;
+    const spec = catalog && catalog.blueprintFor ? catalog.blueprintFor(roomId) : null;
+    const room = DATA && DATA.rooms ? DATA.rooms.find((item) => item.id === roomId) : null;
+    if (!spec || !room) {
+      return `
+        <section class="page-header">
+          <div>
+            <div class="eyebrow">PROOF OF WORK BLUEPRINT</div>
+            <h1>Room blueprint unavailable</h1>
+            <p class="muted">Open a room from the <a href="#/learning-path">Learning Path</a>.</p>
+          </div>
+        </section>
+      `;
+    }
+
+    const num = roomNumber(room.id);
+    const receiptJson = JSON.stringify(spec.sampleReceipt, null, 2);
+
+    return `
+      <article class="pow-blueprint" data-pow-blueprint="${escapeHtml(room.id)}">
+        <section class="page-header">
+          <div>
+            <div class="eyebrow">PROOF OF WORK BLUEPRINT // ${escapeHtml(room.code)}</div>
+            <h1>${escapeHtml(room.title)}</h1>
+            <p class="muted">${escapeHtml(spec.problem)}</p>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#/room/${escapeHtml(num)}">Back to ${escapeHtml(room.code)}</a>
+            <a class="btn btn-cyan" href="#/learning-path">Learning Path</a>
+            <a class="btn" href="#/capstone">Capstone</a>
+            <a class="btn" href="#/operator/reference">Dossier</a>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>What broke / blast radius</h2>
+            <span class="tag tag-amber">THREAT MODEL</span>
+          </div>
+          <p>${escapeHtml(spec.blastRadius)}</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Expected deliverable files</h2>
+            <span class="tag tag-cyan">REPOSITORY STRUCTURE</span>
+          </div>
+          <ul class="pow-file-list">
+            ${spec.files.map((file) => `<li><code>${escapeHtml(file)}</code></li>`).join('')}
+          </ul>
+          <pre class="pow-tree" aria-label="Expected repository structure">${escapeHtml(spec.tree.join('\n'))}</pre>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Artifact Gate test groups</h2>
+            <span class="tag tag-green">PASSING SUITE</span>
+          </div>
+          <p class="muted">A recruiter-facing receipt requires these groups in the JUnit XML, plus the room-specific assertions below. Practice flags do not substitute for this gate.</p>
+          <ul class="pow-group-list">
+            ${spec.groups.map((group) => `<li><code>${escapeHtml(group)}</code></li>`).join('')}
+          </ul>
+          <ul>
+            ${spec.assertions.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}
+          </ul>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Attestation tiers</h2>
+            <span class="tag tag-amber">SELF-VERIFIED / UNATTESTED</span>
+          </div>
+          <div class="attestation-grid">
+            <div class="attestation-card">
+              <div class="eyebrow">TIER 1</div>
+              <h3>Local / Self-Hosted CI Runs</h3>
+              <p>Candidate-owned mutable repository. GitHub Actions on that repo is <strong>CI-Checked (Self-Hosted Repo)</strong> and <strong>Self-Verified / Unattested</strong>. SpaceEggz may check hashes and mint an HMAC receipt. That is not external cryptographic provenance.</p>
+              <p class="mono">attestation_tier: self_hosted_ci</p>
+            </div>
+            <div class="attestation-card">
+              <div class="eyebrow">TIER 2</div>
+              <h3>Externally Attested Certification Runs</h3>
+              <p>Platform-owned runner or reusable workflow with OIDC, Cosign, and a SHA-pinned attestation over blind held-out payloads. The live runner is <strong>not deployed</strong>. The contract fields are reserved and stay empty until that runner exists.</p>
+              <p class="mono">attestation_tier: external_oidc_attested · live: false</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Sample passing receipt JSON</h2>
+            <span class="tag tag-amber">SCHEMA SAMPLE</span>
+          </div>
+          <p class="muted">This preview shows the receipt shape a passing Artifact Gate would mint. Placeholder hash fields are intentional. It is not a live signature and not a Tier 2 attestation.</p>
+          <div class="verification-badge-preview" role="status">
+            <span class="tag tag-amber">CI-CHECKED (SELF-HOSTED REPO)</span>
+            <span class="mono">Self-Verified / Unattested · ${escapeHtml(room.code)}</span>
+          </div>
+          <pre class="pow-receipt-sample" data-pow-receipt-sample>${escapeHtml(receiptJson)}</pre>
+        </section>
+      </article>
+    `;
+  }
+
+  return { render };
+})();

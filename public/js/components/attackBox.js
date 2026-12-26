@@ -1,6 +1,6 @@
 /* ==========================================================================
-   AGENTBOX // Interactive AttackBox CLI Terminal
-   AgentBox sandboxed command console
+   AGENTBOX // QuickNav Command Palette
+   Client-side navigation palette — not a live container shell
    ========================================================================== */
 
 window.AgentBox = window.AgentBox || {};
@@ -15,7 +15,7 @@ window.AgentBox.AttackBox = (function () {
     'README.md': 'AGENTBOX 2027 PLAYBOOK SANDBOX\nStart Today: Drill 1 — harden Weekday Inbox Scan in Grok Bot.\nTip: Try `ls -a` to inspect hidden operator files.',
     'playbook.spec.yaml': 'target_date: 2027-06-30\nroutines_weekly: 3\nfail_closed: true\napprover: Operator\nseven_day_dead_rule: enabled',
     'n8n-warning.txt': 'WARNING: n8n Agent Guardrails/Approvals are in Preview.\nA tool call continues if its review request cannot reach a reviewer!\nAlways isolate consequential actions in a separate post-agent workflow step.',
-    '.1pct_secret': 'ACCESS GRANTED // ATTACKBOX OPERATOR VERIFIED\nBonus Flag Discovered: FLAG{CLI_HYGIENE_LOCAL_FIRST}\nBadge unlocked automatically!'
+    '.1pct_secret': 'ACCESS GRANTED // QUICKNAV OPERATOR VERIFIED\nBonus Flag Discovered: FLAG{CLI_HYGIENE_LOCAL_FIRST}\nBadge unlocked automatically!'
   };
 
   let history = [];
@@ -36,9 +36,9 @@ window.AgentBox.AttackBox = (function () {
     if (booted) return;
     booted = true;
     println('╔════════════════════════════════════════════╗', 'log-info attackbox-banner');
-    println('║        AGENTBOX ATTACKBOX v2027.1          ║', 'log-info attackbox-banner');
+    println('║        AGENTBOX QUICKNAV v2027.1           ║', 'log-info attackbox-banner');
     println('╚════════════════════════════════════════════╝', 'log-info attackbox-banner');
-    println('QuickNav CLI for fast keyboard jumps across rooms and playbook utilities — not a live container shell.', 'log-dim');
+    println('QuickNav Command Palette for fast keyboard jumps across rooms and playbook utilities — not a live container shell.', 'log-dim');
     println('Type `help` for available commands. Press ` (backtick) to toggle terminal.', 'log-dim');
   }
 

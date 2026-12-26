@@ -360,15 +360,11 @@ window.AgentBox.Capstone = (function () {
           <div class="eyebrow">PERSONAL CAPSTONE PROJECT TRACK // DAY 1 TO DEMO</div>
           <h1>Build a hire-worthy project as you learn</h1>
           <p class="muted capstone-intro">${escapeHtml(DATA().intro)}</p>
-          <div class="engineering-prereqs" data-engineering-prereqs>
+          <div class="engineering-prereqs" data-engineering-prereqs style="margin-top:12px;">
             <div class="eyebrow">ENGINEERING PREREQUISITES</div>
-            <ul class="prereq-list">
-              <li><code>Python 3.12+</code></li>
-              <li><code>Git &amp; GitHub Actions</code></li>
-              <li><code>JSON Schema / Pydantic</code></li>
-              <li><code>CLI debugging</code></li>
-              <li><code>basic REST/LLM API error handling</code></li>
-            </ul>
+            <p class="prereq-inline" data-prereq-inline>
+              <span>Python 3.12+</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>Git &amp; GitHub Actions</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>JSON Schema / Pydantic</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>CLI debugging</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>basic REST/LLM API error handling</span>
+            </p>
           </div>
         </div>
         <div class="capstone-header-actions">
@@ -392,7 +388,7 @@ window.AgentBox.Capstone = (function () {
         <div>
           <div class="eyebrow">OFFICIAL CAPSTONE TEMPLATE // GITHUB</div>
           <h2>Start from a hiring-manager-ready repo</h2>
-          <p class="muted">Click <strong>Use this template</strong> on GitHub to spin up your own hiring-manager-ready repo (with architecture, threat model, eval scorecard, postmortem, and resume-entry templates), then connect that repo in <strong>GitHub Proof of Work</strong>. CI must run <code>scripts/enforce_eval_gate.py</code> with ≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups. Stub <code>assert True</code> suites cannot earn VERIFIED.</p>
+          <p class="muted">Click <strong>Use this template</strong> on GitHub to spin up your own hiring-manager-ready repo (with architecture, threat model, eval scorecard, postmortem, and resume-entry templates), then connect that repo in <strong>GitHub Proof of Work</strong>. CI must run <code>scripts/enforce_eval_gate.py</code> with ≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups. Stub <code>assert True</code> suites cannot earn a receipt. A passing run on your repository is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <strong>Tier 2 — Externally Attested Certification</strong> needs a platform-owned OIDC/Cosign runner and is not live.</p>
         </div>
         <a class="btn btn-primary" href="https://github.com/WestRocky/agentbox-capstone-template" target="_blank" rel="noopener noreferrer">Open Capstone Template on GitHub</a>
       </section>
@@ -411,7 +407,7 @@ window.AgentBox.Capstone = (function () {
             <input class="text-input" data-capstone-profile="operatorName" maxlength="80" placeholder="e.g., Lab Operator" value="${escapeHtml(state.profile.operatorName)}" />
           </label>
           <label>Live Demo URL
-            <input class="text-input" data-capstone-profile="liveDemoUrl" maxlength="300" placeholder="https://example.com/demo" value="${escapeHtml(state.profile.liveDemoUrl)}" />
+            <input class="text-input" data-capstone-profile="liveDemoUrl" maxlength="300" placeholder="https://spaceeggz.com/#/capstone" value="${escapeHtml(state.profile.liveDemoUrl)}" />
           </label>
           <label>Repo URL
             <input class="text-input" data-capstone-profile="repoUrl" maxlength="300" placeholder="https://github.com/you/agentbox-labs" value="${escapeHtml(state.profile.repoUrl)}" />
@@ -423,10 +419,10 @@ window.AgentBox.Capstone = (function () {
             <input class="text-input" data-capstone-profile="linkedinUrl" maxlength="300" placeholder="https://www.linkedin.com/in/you" value="${escapeHtml(state.profile.linkedinUrl)}" />
           </label>
           <label>Contact Email
-            <input class="text-input" data-capstone-profile="contactEmail" maxlength="254" placeholder="operator@example.com" value="${escapeHtml(state.profile.contactEmail)}" />
+            <input class="text-input" data-capstone-profile="contactEmail" maxlength="254" placeholder="operator@spaceeggz.com" value="${escapeHtml(state.profile.contactEmail)}" />
           </label>
         </form>
-        <p class="muted">Baseline vs. Hardened numbers stay <strong>SELF-REPORTED</strong> until you pair them with a passing GitHub Actions run URL and commit SHA. Link the JSON and JUnit XML artifacts from that workflow.</p>
+        <p class="muted">Baseline vs. Hardened numbers stay <strong>SELF-REPORTED</strong> until you pair them with a passing GitHub Actions run URL and commit SHA. Even then the run is <strong>Tier 1 Self-Verified / Unattested</strong> unless a live Tier 2 OIDC/Cosign runner attests it. Link the JSON and JUnit XML artifacts from that workflow.</p>
         <label class="capstone-form" style="display:block;margin-bottom:12px;">GitHub Actions run URL
           <input class="text-input" data-capstone-evidence maxlength="300" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;/actions/runs/..." value="${escapeHtml(state.evals.evidenceUrl || '')}" />
         </label>

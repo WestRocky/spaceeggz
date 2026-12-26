@@ -86,7 +86,7 @@ test('lab engine still mints the same flags and uses scrubbed n8n identifiers', 
   }
   assert.match(engine, /strictApprovedOperator/);
   assert.match(engine, /signer === 'Operator'/);
-  assert.match(engine, /operator@example.com/);
+  assert.match(engine, /operator@lab.invalid/);
   assert.match(engine, /operator-mail-sync-tuesday/);
   assert.match(engine, /Local GPU Node/);
   assert.match(engine, /Primary Workstation/);

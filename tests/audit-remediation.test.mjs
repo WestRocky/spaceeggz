@@ -216,6 +216,9 @@ test('B polish LAB 06 log, canonical YAML hash, and room aliases', () => {
     const parsed = App.parseHash(`#/room/room-${num}`);
     assert.equal(parsed.view, 'room');
     assert.equal(parsed.roomId, `room-${num}`);
+    const pow = App.parseHash(`#/room/room-${num}/pow`);
+    assert.equal(pow.view, 'pow');
+    assert.equal(pow.roomId, `room-${num}`);
   }
 });
 
