@@ -452,27 +452,23 @@ export async function verifyCosignBundle(attestation, env = {}, fetchImpl = glob
     return fail(503, 'TIER2_COSIGN_VERIFY_URL must be an HTTPS verifier endpoint.');
   }
 
+  const headers = { 'Content-Type': 'application/json', Accept: 'application/json' };
+  const verifierKey = trim(env.COSIGN_VERIFIER_API_KEY);
+  if (verifierKey) headers.Authorization = `Bearer ${verifierKey}`;
+
+  const attestationPayload = { ...attestation };
+  delete attestationPayload.cosign_bundle;
   let response;
   try {
     response = await fetchImpl(verifyUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers,
       body: JSON.stringify({
         bundle: attestation.cosign_bundle,
         bundle_sha256: attestation.bundle_sha256,
         certificate_identity: GRADER_WORKFLOW_IDENTITY,
         certificate_oidc_issuer: OIDC_ISSUER,
-        attestation: {
-          schema_version: attestation.schema_version,
-          attestation_tier: attestation.attestation_tier,
-          room_id: attestation.room_id,
-          candidate_repo: attestation.candidate_repo,
-          candidate_commit_sha: attestation.candidate_commit_sha,
-          grader_repo: attestation.grader_repo,
-          grader_workflow_ref: attestation.grader_workflow_ref,
-          grader_run_id: attestation.grader_run_id,
-          issued_at: attestation.issued_at
-        }
+        attestation: attestationPayload
       })
     });
   } catch {
@@ -565,6 +561,7 @@ export async function dispatchGraderWorkflow({
   candidate_repo,
   candidate_commit_sha
 }, env = {}, fetchImpl = globalThis.fetch) {
+  // Least privilege: this path is grader workflow_dispatch only.
   const token = trim(env.GRADER_DISPATCH_TOKEN);
   if (!token) {
     return fail(503, 'GRADER_DISPATCH_TOKEN is not configured. Tier 2 dispatch is fail-closed.');
@@ -598,8 +595,8 @@ export async function dispatchGraderWorkflow({
   }
 
   if (!response || (response.status !== 204 && response.status !== 200)) {
-    const status = response && response.status === 401 ? 503 : 502;
-    return fail(status, 'GitHub rejected the Tier 2 grader workflow_dispatch.');
+    const rejected = response && (response.status === 401 || response.status === 403);
+    return fail(rejected ? 503 : 502, 'GitHub rejected the Tier 2 grader workflow_dispatch.');
   }
 
   return {

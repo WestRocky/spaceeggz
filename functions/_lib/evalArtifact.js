@@ -124,13 +124,19 @@ export async function extractNamedFileFromZip(zipBytes, names) {
   return fail(422, 'Eval JSON artifact was not found in the workflow zip.');
 }
 
+function readOnlyGithubToken(env) {
+  // Least privilege: this path is read-only GitHub artifact download.
+  return String(env && env.GITHUB_TOKEN ? env.GITHUB_TOKEN : '').trim();
+}
+
 async function githubJson(url, env, fetchImpl) {
+  const token = readOnlyGithubToken(env);
   const headers = {
     Accept: 'application/vnd.github+json',
     'User-Agent': 'SpaceEggz-AgentBox',
     'X-GitHub-Api-Version': '2022-11-28'
   };
-  if (env && env.GITHUB_TOKEN) headers.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
+  if (token) headers.Authorization = `Bearer ${token}`;
   const response = await fetchImpl(url, { method: 'GET', headers });
   if (response.status === 404) return fail(404, 'GitHub could not find that workflow artifact.');
   if (response.status === 401 || response.status === 403) {
@@ -145,7 +151,8 @@ async function githubJson(url, env, fetchImpl) {
 }
 
 export async function fetchEvalMetricsFromRun({ owner, repo, runId }, env, fetchImpl = fetch) {
-  if (!env?.GITHUB_TOKEN) {
+  const token = readOnlyGithubToken(env);
+  if (!token) {
     return fail(503, 'GitHub token is required to download the immutable eval JSON artifact.');
   }
   const listed = await githubJson(
@@ -162,7 +169,7 @@ export async function fetchEvalMetricsFromRun({ owner, repo, runId }, env, fetch
   const headers = {
     Accept: 'application/vnd.github+json',
     'User-Agent': 'SpaceEggz-AgentBox',
-    Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+    Authorization: `Bearer ${token}`,
     'X-GitHub-Api-Version': '2022-11-28'
   };
   const zipResponse = await fetchImpl(

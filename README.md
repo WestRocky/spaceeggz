@@ -16,6 +16,7 @@ public/                 Static assets
   favicon.*             SpaceEggz favicons
   _redirects            /agentbox → /
 functions/              Cloudflare Pages Functions
+services/cosign-verifier/  Official Cosign CLI HTTP verifier (Tier 2, deploy separately)
 migrations/0001_init.sql
 migrations/0002_github_pow.sql
 migrations/0003_tutor_usage.sql
@@ -176,9 +177,16 @@ node scripts/compute-canonical-hashes.mjs .github/workflows/agent-evals.yml scri
 node scripts/compute-canonical-hashes.mjs --github owner/repo@main
 ```
 
-Set `EXPECTED_WORKFLOW_SHA256`, `EXPECTED_GATE_SCRIPT_SHA256`, and `VERIFICATION_SIGNING_SECRET` on the Pages project. `GITHUB_TOKEN` stays server-side and is required to download the immutable `eval-results` JSON artifact when verifying a Capstone run.
+Set `EXPECTED_WORKFLOW_SHA256`, `EXPECTED_GATE_SCRIPT_SHA256`, and `VERIFICATION_SIGNING_SECRET` on the Pages project.
 
-Tier 2 ingest also needs `TIER2_COSIGN_VERIFY_URL` (HTTPS Cosign verifier) and `GRADER_DISPATCH_TOKEN` (GitHub token that can `workflow_dispatch` the locked grader). If either secret is missing, dispatch and ingest fail closed and dossiers stay Tier 1.
+Use two separate GitHub fine-grained PATs. Do not combine them:
+
+- `GITHUB_TOKEN` — read-only (`Contents: Read`, `Actions: Read`). Used only by artifact/workflow verification (`functions/_lib/verifyArtifact.js`, `functions/_lib/evalArtifact.js`). Required to download the immutable `eval-results` JSON artifact. Never used for grader dispatch.
+- `GRADER_DISPATCH_TOKEN` — `Actions: Read and write` on `WestRocky/spaceeggz-grader` only. Used only by `dispatchGraderWorkflow` in `functions/_lib/attestation.js`. Never used for artifact verification.
+
+If either secret is missing or GitHub returns `401`/`403`, the affected endpoint fails closed with a non-200 status and never reports a verified/passing state.
+
+Tier 2 ingest also needs `TIER2_COSIGN_VERIFY_URL` (HTTPS Cosign verifier) and optional `COSIGN_VERIFIER_API_KEY`. Leave `TIER2_COSIGN_VERIFY_URL` unset until `services/cosign-verifier/` is deployed. Missing URL keeps Tier 2 fail-closed and `#/operator/reference` labeled not live. Deploy notes: [`services/cosign-verifier/README.md`](services/cosign-verifier/README.md).
 
 ## Attestation tiers
 
