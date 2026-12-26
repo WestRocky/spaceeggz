@@ -1013,11 +1013,11 @@ window.AgentBox.App = (function () {
           <form id="sunday-review-form" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
             <div>
               <label class="mono" style="font-size:11px;color:var(--text-secondary);">WHAT WAS BUILT / TESTED THIS WEEK?</label>
-              <input type="text" name="built" class="text-input" placeholder="e.g., Hardened Room-01 inbox scan with BLOCKED stop" required />
+              <input type="text" name="built" class="text-input" placeholder="e.g., Hardened Room 01 inbox scan with BLOCKED stop" required />
             </div>
             <div>
               <label class="mono" style="font-size:11px;color:var(--text-secondary);">WHAT BROKE?</label>
-              <input type="text" name="broke" class="text-input" placeholder="e.g., Upstream mail connector OAuth token expired silently" required />
+              <input type="text" name="broke" class="text-input" placeholder="e.g., OAuth token expired silently" required />
             </div>
             <div>
               <label class="mono" style="font-size:11px;color:var(--text-secondary);">COST &amp; RETRIES TELEMETRY</label>
@@ -1025,7 +1025,7 @@ window.AgentBox.App = (function () {
             </div>
             <div>
               <label class="mono" style="font-size:11px;color:var(--text-secondary);">NEXT WEEK’S TARGET</label>
-              <input type="text" name="nextTarget" class="text-input" placeholder="e.g., Extract Room-02 SKILL.md and commit to Git" required />
+              <input type="text" name="nextTarget" class="text-input" placeholder="e.g., Extract Room 02 SKILL.md and commit to Git" required />
             </div>
             <button type="submit" class="btn btn-primary">Log Weekly Review</button>
           </form>
