@@ -29,12 +29,17 @@ function loadProfile({ signedIn = false, savedState = {} } = {}) {
   return sandbox.window.AgentBox.OperatorProfile;
 }
 
-test('Fix 1: Command HQ showcase relabels harness telemetry and adds live-model latency', () => {
+test('Fix 1: Command HQ showcase relabels harness telemetry and binds live-model latency to REFERENCE_TELEMETRY', () => {
+  const tele = readFileSync('public/js/data/referenceTelemetry.js', 'utf8');
   assert.doesNotMatch(app, /End-to-End Task Latency \(P95\)/);
-  assert.match(app, /data-telemetry="harness_wall_clock_p95">[\s\S]*?HARNESS WALL-CLOCK \(P95\)[\s\S]*?Deterministic in-memory fixture runtime \(no live LLM or network I\/O\)[\s\S]*?0\.141 ms/);
-  assert.match(app, /data-telemetry="verifier_overhead_p95">[\s\S]*?VERIFIER OVERHEAD \(P95\)[\s\S]*?Schema \+ policy assertion cost per mocked case[\s\S]*?0\.060 ms/);
-  assert.match(app, /data-telemetry="live_model_e2e_p95">[\s\S]*?LIVE-MODEL E2E LATENCY \(P95\)[\s\S]*?Pending live API benchmark run \(model, tokens, network I\/O\)[\s\S]*?Not recorded/);
-  assert.match(app, /<\/div>\s*<p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run 51904074759 executes deterministic, mocked pytest fixtures \(60\/60 hardened cases\) to verify fail-closed logic and schema enforcement without live LLM API variance\. Network round-trips and token latency are excluded from this harness\.<\/p>/);
+  assert.match(app, /data-telemetry="harness_wall_clock_p95">[\s\S]*?HARNESS WALL-CLOCK \(P95\)[\s\S]*?Deterministic in-memory fixture runtime \(no live LLM or network I\/O\)/);
+  assert.match(app, /data-telemetry="verifier_overhead_p95">[\s\S]*?VERIFIER OVERHEAD \(P95\)[\s\S]*?Schema \+ policy assertion cost per mocked case/);
+  assert.match(app, /data-telemetry="live_model_e2e_p95">[\s\S]*?LIVE-MODEL E2E LATENCY \(P95\)/);
+  assert.match(tele, /harnessWallClockP95Ms:\s*0\.141/);
+  assert.match(tele, /verifierOverheadP95Ms:\s*0\.06/);
+  assert.match(tele, /p95LatencyMs:\s*518/);
+  assert.match(tele, /workflowRunId:\s*'51904074759'/);
+  assert.match(app, /<\/div>\s*<p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run [\s\S]*? executes deterministic, mocked pytest fixtures \(60\/60 hardened cases\) to verify fail-closed logic and schema enforcement without live LLM API variance\. Network round-trips and token latency are excluded from this harness\.<\/p>/);
   assert.match(css, /\.telemetry-disclaimer/);
 });
 
@@ -76,7 +81,7 @@ test('Fix 3: reference PoW table uses compact Tier 1 status badges in a scroll w
   assert.doesNotMatch(html, /<td>CI-CHECKED \(SELF-HOSTED REPO\) · UNATTESTED/);
 
   assert.match(css, /\.pow-table-wrapper \{\s*width: 100%;\s*overflow-x: auto;\s*-webkit-overflow-scrolling: touch;/);
-  assert.match(css, /\.pow-table \{\s*width: 100%;\s*min-width: 640px;\s*border-collapse: collapse;\s*table-layout: fixed;/);
+  assert.match(css, /\.pow-table \{\s*width: 100%;\s*min-width: 640px;\s*border-collapse: collapse;\s*table-layout: auto;/);
   assert.match(css, /\.pow-table th\.col-status,\s*\.pow-table td\.col-status \{\s*width: 165px;\s*white-space: nowrap;/);
   assert.match(css, /\.pow-status-badge \{[\s\S]*?white-space: nowrap;/);
 });

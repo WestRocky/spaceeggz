@@ -1026,7 +1026,7 @@ window.AgentBox.DATA = {
                 'On the application server with shell=True so debugging stays simple',
                 'Inside an ephemeral container or microVM with network policy, a read-only root filesystem, and dropped capabilities',
                 'In the same process as the API so latency stays under 50ms',
-                'On the operator laptop over SSH using the production deploy key'
+                'Inside a shared long-lived container pool with the host Docker socket mounted for faster cold starts'
               ],
               answerIndex: 1,
               xp: 70,

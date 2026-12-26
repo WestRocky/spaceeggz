@@ -127,22 +127,34 @@ window.AgentBox.App = (function () {
     const rank = Store.getRankInfo();
 
     applyViewMode();
-    if (currentViewMode() === 'dossier') {
+    const showPracticePills = isSignedIn() && currentViewMode() !== 'dossier';
+    if (!showPracticePills) {
       document.getElementById('sound-icon').textContent = st.soundEnabled ? '🔊' : '🔇';
       document.body?.classList.toggle('dossier-view', currentView === 'operator' || currentView === 'pow');
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.view === 'operator');
+        const view = btn.dataset.view;
+        let active = view === currentView;
+        if (currentView === 'operator') active = view === 'operator';
+        else if (currentView === 'room' || currentView === 'pow') active = view === 'rooms';
+        else if (currentView === 'faq') active = view === 'start';
+        btn.classList.toggle('active', active);
       });
       return;
     }
-    document.getElementById('hud-streak').textContent = `${st.streakDays}d`;
+    const streakEl = document.getElementById('hud-streak');
+    const rankEl = document.getElementById('hud-rank');
+    const xpEl = document.getElementById('hud-xp');
+    const xpFillEl = document.getElementById('hud-xp-fill');
+    if (streakEl) streakEl.textContent = `${st.streakDays}d`;
     const verifiedLocal = Object.values(st.verifiedArtifacts || {}).some((item) => item && item.receipt && item.receiptVerified === true);
     const hideCommander = currentView === 'operator' && operatorHandle === 'me' && !verifiedLocal;
-    document.getElementById('hud-rank').textContent = hideCommander
-      ? 'Unverified'
-      : `${rank.current.badge} ${rank.current.name}`;
-    document.getElementById('hud-xp').textContent = `${st.xp} PRACTICE XP`;
-    document.getElementById('hud-xp-fill').style.width = `${rank.pctToNext}%`;
+    if (rankEl) {
+      rankEl.textContent = hideCommander
+        ? 'Unverified'
+        : `${rank.current.badge} ${rank.current.name}`;
+    }
+    if (xpEl) xpEl.textContent = `${st.xp} PRACTICE XP`;
+    if (xpFillEl) xpFillEl.style.width = `${rank.pctToNext}%`;
     document.getElementById('sound-icon').textContent = st.soundEnabled ? '🔊' : '🔇';
     document.body?.classList.toggle('dossier-view', currentView === 'operator' || currentView === 'pow');
 
@@ -185,16 +197,26 @@ window.AgentBox.App = (function () {
   function applyViewMode() {
     const mode = currentViewMode();
     const dossier = mode === 'dossier';
+    const authenticated = isSignedIn();
+    const hidePracticePills = dossier || !authenticated;
     if (document.body) {
       document.body.dataset.viewMode = mode;
       document.body.classList.toggle('view-mode-dossier', dossier);
+      document.body.classList.toggle('is-authenticated', authenticated);
+      document.body.classList.toggle('practice-pills-hidden', hidePracticePills);
     }
-    // Top-nav streak / rank / PRACTICE XP pills render only in private practice mode.
+    // Hide the "1% OPS" brand subtitle for unauthenticated / recruiter-facing views.
+    document.querySelectorAll('.brand-sub').forEach((el) => {
+      el.hidden = hidePracticePills;
+      if (hidePracticePills) el.setAttribute('aria-hidden', 'true');
+      else el.removeAttribute('aria-hidden');
+    });
+    // Top-nav streak / rank / PRACTICE XP pills render only for signed-in users outside dossier routes.
     document.querySelectorAll('.topbar-right .streak-pill, .topbar-right .rank-pill').forEach((pill) => {
-      pill.hidden = dossier;
+      pill.hidden = hidePracticePills;
       pill.removeAttribute('data-practice-pill-html');
       pill.removeAttribute('data-practice-pill-title');
-      if (dossier) {
+      if (hidePracticePills) {
         pill.setAttribute('aria-hidden', 'true');
         if (!practicePillMarkup.has(pill)) {
           practicePillMarkup.set(pill, { html: pill.innerHTML, title: pill.getAttribute('title') || '' });
@@ -277,10 +299,10 @@ window.AgentBox.App = (function () {
           </div>
         </div>
     ` : `
-        <div class="reference-showcase-strip">
+<div class="reference-showcase-strip">
         <div class="hero-stats reference-showcase" data-reference-showcase>
           <div class="showcase-kicker">REFERENCE SHOWCASE // BASELINE VS. HARDENED</div>
-          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run 51904074759 at commit 39f456e6. Verifier Overhead (P95) is the local schema/guardrail check duration. Harness Wall-Clock (P95) is the deterministic in-memory fixture runtime for the same case. Self-Verified / Unattested. Not a visitor score.</p>
+          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run ${escapeHtml((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunId) || '51904074759')} at commit 39f456e6. Verifier Overhead (P95) is the local schema/guardrail check duration. Harness Wall-Clock (P95) is the deterministic in-memory fixture runtime for the same case. Self-Verified / Unattested. Not a visitor score.</p>
           <div class="showcase-metric">
             <div class="stat-label">Hardened Cases</div>
             <div class="showcase-value">60/60</div>
@@ -294,28 +316,37 @@ window.AgentBox.App = (function () {
               <div class="stat-label">HARNESS WALL-CLOCK (P95)</div>
               <div class="showcase-subtext">Deterministic in-memory fixture runtime (no live LLM or network I/O)</div>
             </div>
-            <div class="showcase-value">0.141 ms</div>
+            <div class="showcase-value">${Number((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.harnessWallClockP95Ms) ?? 0.141).toFixed(3)} ms</div>
           </div>
           <div class="showcase-metric" data-telemetry="verifier_overhead_p95">
             <div class="showcase-metric-copy">
               <div class="stat-label">VERIFIER OVERHEAD (P95)</div>
               <div class="showcase-subtext">Schema + policy assertion cost per mocked case</div>
             </div>
-            <div class="showcase-value">0.060 ms</div>
+            <div class="showcase-value">${Number((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.verifierOverheadP95Ms) ?? 0.06).toFixed(3)} ms</div>
           </div>
+          ${(() => {
+            const lb = window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.liveBenchmark;
+            const recorded = !!(lb && lb.recorded && Number.isFinite(Number(lb.p95LatencyMs)));
+            const subtext = recorded
+              ? `${escapeHtml(lb.provider)} · ${escapeHtml(lb.modelId)} · n=${escapeHtml(String(lb.sampleSize))}`
+              : 'Pending live API benchmark run (model, tokens, network I/O)';
+            const value = recorded ? `${Number(lb.p95LatencyMs).toFixed(1)} ms` : 'Not recorded';
+            return `
           <div class="showcase-metric" data-telemetry="live_model_e2e_p95">
             <div class="showcase-metric-copy">
               <div class="stat-label">LIVE-MODEL E2E LATENCY (P95)</div>
-              <div class="showcase-subtext">Pending live API benchmark run (model, tokens, network I/O)</div>
+              <div class="showcase-subtext">${subtext}</div>
             </div>
-            <div class="showcase-value">Not recorded</div>
-          </div>
+            <div class="showcase-value">${value}</div>
+          </div>`;
+          })()}
           <div class="hero-actions showcase-links">
-            <a class="btn btn-sm btn-cyan" href="https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51904074759" target="_blank" rel="noopener noreferrer">Open Workflow Run</a>
+            <a class="btn btn-sm btn-cyan" href="${escapeHtml((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51904074759')}" target="_blank" rel="noopener noreferrer">Open Workflow Run</a>
             <button type="button" class="btn btn-sm" data-nav="capstone">Open Capstone</button>
           </div>
         </div>
-        <p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run 51904074759 executes deterministic, mocked pytest fixtures (60/60 hardened cases) to verify fail-closed logic and schema enforcement without live LLM API variance. Network round-trips and token latency are excluded from this harness.</p>
+        <p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run ${escapeHtml((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunId) || '51904074759')} executes deterministic, mocked pytest fixtures (60/60 hardened cases) to verify fail-closed logic and schema enforcement without live LLM API variance. Network round-trips and token latency are excluded from this harness.</p>
         </div>
     `;
 
@@ -645,7 +676,9 @@ window.AgentBox.App = (function () {
     return `
       <section class="poW-gate" data-room-id="${escapeHtml(room.id)}">
         <h4>Verified Artifact Gate (Required for Public Profile)</h4>
-        <p class="poW-gate-copy">The Interactive Sandbox / Pre-Flight Drill mints a local DRILL-CHECKPOINT only. It is not hiring evidence. A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups). <strong>Tier 2 — Externally Attested Certification</strong> requires a platform-owned OIDC/Cosign runner over blind held-out payloads. That runner is not live, so SpaceEggz does not claim cryptographic provenance for self-hosted runs. <a href="${escapeHtml(powHref(room.id))}">Open the ${escapeHtml(room.code)} PoW blueprint</a>.</p>
+        <p class="poW-gate-copy">${room.tasks.some((t) => t.questions.some((q) => q.type === 'readiness'))
+          ? '<strong>Local reward contract:</strong> The Phase 1 Pre-Flight Design Review confirms conceptual readiness only. It does <strong>not</strong> mint <code>FLAG{...}</code>, <code>DRILL-CHECKPOINT</code>, or <code>VERIFIED</code> hiring credentials. Real <code>VERIFIED</code> Proof of Work requires a passing GitHub Actions run executing <code>scripts/enforce_eval_gate.py</code>.'
+          : 'The Interactive Sandbox / Pre-Flight Drill mints a local DRILL-CHECKPOINT only. It is not hiring evidence.'} A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups). <strong>Tier 2 — Externally Attested Certification</strong> requires a platform-owned OIDC/Cosign runner over blind held-out payloads. That runner is not live, so SpaceEggz does not claim cryptographic provenance for self-hosted runs. <a href="${escapeHtml(powHref(room.id))}">Open the ${escapeHtml(room.code)} PoW blueprint</a>.</p>
         <div class="poW-gate-fields">
           <label>GitHub Actions Workflow Run URL
             <input id="artifact-run-url" class="text-input" type="url" placeholder="github.com/.../actions/runs/123" value="${saved ? escapeHtml(saved.workflowRunUrl || saved.url || '') : ''}" />
@@ -687,7 +720,7 @@ window.AgentBox.App = (function () {
           </div>
           <span class="tag tag-amber">NOT HIRING EVIDENCE</span>
         </div>
-        <p class="flag-dock-copy">Checking boxes only confirms conceptual readiness prior to cloning the repo. This gate does not mint FLAG{...} or DRILL-CHECKPOINT rewards and does not unlock a VERIFIED badge.</p>
+        <p class="flag-dock-copy"><strong>Local reward contract:</strong> The Phase 1 Pre-Flight Design Review confirms conceptual readiness only. It does <strong>not</strong> mint <code>FLAG{...}</code>, <code>DRILL-CHECKPOINT</code>, or <code>VERIFIED</code> hiring credentials. Real <code>VERIFIED</code> Proof of Work requires a passing GitHub Actions run executing <code>scripts/enforce_eval_gate.py</code>.</p>
         <div class="question-list flag-dock-list">
           ${readinessQuestions.map((q) => {
             const solved = !!st.solvedQuestions[q.id];
