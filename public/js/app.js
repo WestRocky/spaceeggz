@@ -424,7 +424,7 @@ window.AgentBox.App = (function () {
   function renderRoomsCatalog() {
     const Store = window.AgentBox.Store;
     const DATA = window.AgentBox.DATA;
-    const filters = ['All', 'Easy', 'Medium', 'Hard', 'Insane'];
+    const filters = ['All', 'Easy', 'Medium', 'Hard', 'Principal'];
     const filtered = difficultyFilter === 'All'
       ? DATA.rooms
       : DATA.rooms.filter(r => r.difficulty === difficultyFilter);
@@ -432,7 +432,7 @@ window.AgentBox.App = (function () {
     return `
       <div class="page-header">
         <div>
-          <div class="eyebrow">STRUCTURED CAMPAIGN // ${DATA.rooms.length} INTERACTIVE ROOMS</div>
+          <div class="eyebrow">STRUCTURED CAMPAIGN // ${DATA.rooms.length} INTERACTIVE SANDBOXES</div>
           <h1>Mastery Learning Path</h1>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -520,7 +520,7 @@ window.AgentBox.App = (function () {
             <input
               type="text"
               class="text-input"
-              placeholder="${q.placeholder || 'FLAG{...}'}"
+              placeholder="${q.placeholder || 'DRILL-CHECKPOINT{...}'}"
               value="${solved ? q.answer : ''}"
               ${solved ? 'disabled' : ''}
               spellcheck="false"
@@ -569,7 +569,7 @@ window.AgentBox.App = (function () {
     return `
       <section class="poW-gate" data-room-id="${escapeHtml(room.id)}">
         <h4>Verified Artifact Gate (Required for Public Profile)</h4>
-        <p class="poW-gate-copy">The Pre-Flight Architecture Check mints a PRACTICE flag only. A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups). <strong>Tier 2 — Externally Attested Certification</strong> requires a platform-owned OIDC/Cosign runner over blind held-out payloads. That runner is not live, so SpaceEggz does not claim cryptographic provenance for self-hosted runs. <a href="${escapeHtml(powHref(room.id))}">Open the ${escapeHtml(room.code)} PoW blueprint</a>.</p>
+        <p class="poW-gate-copy">The Interactive Sandbox / Pre-Flight Drill mints a local DRILL-CHECKPOINT only. It is not hiring evidence. A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups). <strong>Tier 2 — Externally Attested Certification</strong> requires a platform-owned OIDC/Cosign runner over blind held-out payloads. That runner is not live, so SpaceEggz does not claim cryptographic provenance for self-hosted runs. <a href="${escapeHtml(powHref(room.id))}">Open the ${escapeHtml(room.code)} PoW blueprint</a>.</p>
         <div class="poW-gate-fields">
           <label>GitHub Actions Workflow Run URL
             <input id="artifact-run-url" class="text-input" type="url" placeholder="github.com/.../actions/runs/123" value="${saved ? escapeHtml(saved.workflowRunUrl || saved.url || '') : ''}" />
@@ -588,15 +588,15 @@ window.AgentBox.App = (function () {
     const flagQuestions = room.tasks.flatMap((task) => task.questions.filter((q) => q.type === 'flag'));
     if (!flagQuestions.length) return '';
     return `
-      <section class="flag-dock" aria-label="Flag submission">
+      <section class="flag-dock" aria-label="Drill checkpoint submission">
         <div class="flag-dock-header">
           <div>
-            <div class="flag-dock-kicker">LAB CHECK</div>
-            <h3 class="flag-dock-title">Flag Submission</h3>
+            <div class="flag-dock-kicker">PRE-FLIGHT CHECK</div>
+            <h3 class="flag-dock-title">Drill Checkpoint Submission</h3>
           </div>
-          <span class="tag tag-cyan">SUBMIT FLAG</span>
+          <span class="tag tag-cyan">LOCAL CHECKPOINT</span>
         </div>
-        <p class="flag-dock-copy">Copy the PRACTICE flag minted by the Pre-Flight Architecture Check, then submit it here to capture LOCAL practice XP. VERIFIED standing comes only from the CI Artifact Gate.</p>
+        <p class="flag-dock-copy">Copy the local DRILL-CHECKPOINT minted by the Interactive Sandbox / Pre-Flight Drill, then submit it here to capture LOCAL practice XP. Legacy FLAG{...} tokens still submit. These checkpoints stay in this browser and are not hiring evidence. VERIFIED standing comes only from the CI Artifact Gate.</p>
         <div class="question-list flag-dock-list">
           ${flagQuestions.map((q) => renderQuestionBox(q, st)).join('')}
         </div>
@@ -678,7 +678,7 @@ window.AgentBox.App = (function () {
           }).join('')}
         </div>
 
-        <!-- RIGHT COLUMN: Live Interactive Lab Simulator + Flag Submission -->
+        <!-- RIGHT COLUMN: Interactive Sandbox / Pre-Flight Drill + Drill Checkpoint Submission -->
         <div class="lab-column">
           <div class="lab-shell">
             <div class="lab-chrome">
@@ -686,7 +686,7 @@ window.AgentBox.App = (function () {
                 <span class="terminal-dot"></span>
                 <span>${room.labTitle}</span>
               </div>
-              <span class="tag tag-cyan">PRE-FLIGHT ARCHITECTURE CHECK</span>
+              <span class="tag tag-cyan">INTERACTIVE SANDBOX / PRE-FLIGHT DRILL</span>
             </div>
             <div class="lab-body" id="active-lab-body">
               ${window.AgentBox.Labs.render(room.labId)}
@@ -892,17 +892,70 @@ window.AgentBox.App = (function () {
   /* ========================================================================
      VIEW 5: BADGES, RANKS & SAVE CODEX
      ======================================================================== */
+  function guestCatalogState() {
+    const DATA = window.AgentBox.DATA || { badges: [], ranks: [] };
+    return {
+      xp: 0,
+      unlockedBadges: {},
+      ranks: DATA.ranks || []
+    };
+  }
+
+  function renderCodexFallback() {
+    const DATA = window.AgentBox.DATA || { badges: [], ranks: [] };
+    return `
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">OPERATOR CREDENTIALS // PUBLIC CATALOG</div>
+          <h1>Badges &amp; Operator Codex</h1>
+        </div>
+      </div>
+      <div class="guest-preview-banner" data-badges-guest-banner>
+        <strong>Guest preview.</strong>
+        Badges &amp; Operator Codex stay readable without an account. Browser drill checkpoints remain local to this device.
+        GitHub sign-in attaches Tier 1 / Tier 2 credentials to the Public Dossier.
+      </div>
+      <div class="panel">
+        <div class="badges-grid">
+          ${(DATA.badges || []).map((b) => `
+            <div class="badge-card">
+              <div class="badge-icon">${b.icon}</div>
+              <div style="font-weight:800;font-size:15px;">${b.name}</div>
+              <div class="mono" style="font-size:11px;color:var(--text-muted);margin:4px 0;">LOCKED · +${b.xp} XP</div>
+              <div style="font-size:12.5px;color:var(--text-secondary);">${b.desc}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      ${renderOperatorCodex()}
+    `;
+  }
+
   function renderCodex() {
-    const Store = window.AgentBox.Store;
-    const DATA = window.AgentBox.DATA;
-    const st = Store.getState();
-    const rankInfo = Store.getRankInfo();
+    const DATA = window.AgentBox.DATA || { badges: [], ranks: [] };
+    let st = guestCatalogState();
+    let rankInfo = { current: (DATA.ranks && DATA.ranks[0]) || { badge: '', name: 'Civilian' } };
+    try {
+      const Store = window.AgentBox.Store;
+      if (Store && typeof Store.getState === 'function') st = Store.getState() || st;
+      if (Store && typeof Store.getRankInfo === 'function') rankInfo = Store.getRankInfo() || rankInfo;
+    } catch (_) {
+      st = guestCatalogState();
+    }
+    const signedIn = isSignedIn();
+    const guestBanner = signedIn ? '' : `
+      <div class="guest-preview-banner" data-badges-guest-banner>
+        <strong>Guest preview.</strong>
+        Badges &amp; Operator Codex stay readable without an account. Browser drill checkpoints remain local to this device.
+        GitHub sign-in attaches Tier 1 / Tier 2 credentials to the Public Dossier.
+      </div>
+    `;
 
     return `
       <div class="page-header">
         <div>
           <div class="eyebrow">OPERATOR CREDENTIALS // RANKS, ACHIEVEMENTS &amp; DATA</div>
-          <h1>Badges &amp; 1% Rank Ladder</h1>
+          <h1>Badges &amp; Operator Codex</h1>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm btn-cyan" id="preview-operator-btn">Preview Public Profile</button>
@@ -914,6 +967,7 @@ window.AgentBox.App = (function () {
           <button type="button" class="btn btn-danger btn-sm" id="reset-save-btn">Reset Progress</button>
         </div>
       </div>
+      ${guestBanner}
 
       <div class="panel" style="margin-bottom:20px;">
         <div class="panel-header">
@@ -1155,7 +1209,7 @@ window.AgentBox.App = (function () {
               <li><strong>Tasks</strong> explain the idea, then ask a multiple-choice question.</li>
               <li><strong>Hints</strong> are optional. Use one if you are stuck. A hint costs a few XP.</li>
               <li><strong>The lab workspace</strong> is a safe practice pane. Change the controls, run the check, and read the result.</li>
-              <li><strong>Flag checks</strong> sit directly under the lab. Paste the minted flag and submit it. A correct check marks the task verified.</li>
+              <li><strong>Drill checkpoint checks</strong> sit directly under the Interactive Sandbox / Pre-Flight Drill. Paste the minted local DRILL-CHECKPOINT and submit it. A correct check marks the task complete for LOCAL practice XP. Legacy FLAG{...} tokens still work.</li>
             </ul>
             <div class="hero-actions">
               <button type="button" class="btn btn-primary" data-open-room="room-00">Open Room 00</button>
@@ -1233,7 +1287,13 @@ window.AgentBox.App = (function () {
     else if (currentView === 'rooms') main.innerHTML = renderRoomsCatalog();
     else if (currentView === 'room') main.innerHTML = renderRoomWorkspace();
     else if (currentView === 'tracker') main.innerHTML = renderOpsTracker();
-    else if (currentView === 'codex') main.innerHTML = renderCodex();
+    else if (currentView === 'codex') {
+      try {
+        main.innerHTML = renderCodex();
+      } catch (_) {
+        main.innerHTML = renderCodexFallback();
+      }
+    }
     else if (currentView === 'capstone') main.innerHTML = window.AgentBox.Capstone.render();
     else if (currentView === 'operator') main.innerHTML = renderOperatorView();
     else if (currentView === 'pow') main.innerHTML = window.AgentBox.PowBlueprint
@@ -1383,12 +1443,16 @@ window.AgentBox.App = (function () {
           const inp = form.querySelector('input');
           if (!q || !inp) return;
           const val = inp.value.trim();
-          if (val.toUpperCase() === q.answer.toUpperCase()) {
+          const checkpoint = window.AgentBox.DrillCheckpoint;
+          const matched = checkpoint && typeof checkpoint.matches === 'function'
+            ? checkpoint.matches(val, q.answer)
+            : val.toUpperCase() === q.answer.toUpperCase();
+          if (matched) {
             Store.markQuestionSolved(q, room);
             render();
           } else {
             Sound.play('error');
-            toast('Invalid Flag', 'That flag does not match. Complete the interactive lab to mint the flag.', 'err');
+            toast('Invalid Drill Checkpoint', 'That local checkpoint does not match. Complete the Interactive Sandbox / Pre-Flight Drill to mint it. Legacy FLAG{...} tokens still work.', 'err');
           }
         });
       });
@@ -1596,7 +1660,7 @@ window.AgentBox.App = (function () {
     if (currentView === 'codex') {
       root.querySelector('#preview-operator-btn')?.addEventListener('click', () => {
         Sound.play('click');
-        navigate('operator');
+        openOperator(publicDossierHandle());
       });
 
       root.querySelectorAll('[data-codex-filter]').forEach((btn) => {
@@ -1711,6 +1775,7 @@ window.AgentBox.App = (function () {
       currentView = parsed.view;
     }
     closeMobileNav();
+    window.AgentBox.AttackBox && window.AgentBox.AttackBox.close && window.AgentBox.AttackBox.close();
     render();
     applyingHash = false;
     const canonical = hashForState();

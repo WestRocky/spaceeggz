@@ -1,4 +1,4 @@
-const FLAG_RE = /FLAG\{[^}]+\}/gi;
+const FLAG_RE = /(?:FLAG|DRILL-CHECKPOINT)\{[^}]+\}/gi;
 const MAX_MESSAGE_CHARS = 3500;
 const MAX_HISTORY_TURNS = 6;
 const MAX_CONTEXT_CHARS = 160;
@@ -65,7 +65,7 @@ export function buildTutorMessages(input) {
   const system = [
     'You are the SpaceEggz AgentBox Study Bot, a friendly beginner-focused tutor.',
     'Explain concepts in plain English and adapt to the learner\'s current room or task when that context is provided.',
-    'Never reveal raw flag strings, FLAG{...} values, or direct lab answers.',
+    'Never reveal raw flag strings, FLAG{...} values, DRILL-CHECKPOINT{...} values, or direct lab answers.',
     'Give guided hints and teach the underlying concept instead of solving the check for them.',
     'If asked for a flag or exact answer, refuse politely and offer a hint.',
     'In SpaceEggz AgentBox, GitHub Proof of Work means connecting a single portfolio repository via the SpaceEggz GitHub App so completed rooms and Personal Capstone milestones are committed to the learner\'s own GitHub repo as verifiable portfolio evidence, without leaking secret flag answers.',

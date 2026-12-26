@@ -459,7 +459,13 @@ window.AgentBox.OperatorProfile = (function () {
             <h2>CI-Verified Artifacts</h2>
             <span class="tag ${verifiedArtifactCount(artifacts) ? 'tag-green' : 'tag-amber'}">${data.showcase ? `REFERENCE SAMPLE — ${verifiedArtifactCount(artifacts)} VERIFIED` : `${verifiedArtifactCount(artifacts)} CI-VERIFIED`}</span>
           </div>
-          <p class="muted">Primary engineering standing. Self-hosted GitHub Actions are CI-Checked and remain Self-Verified / Unattested. Practice flags, imported JSON, and Sunday Reviews do not appear here.</p>
+          <p class="muted">Primary engineering standing. Self-hosted GitHub Actions are CI-Checked and remain Self-Verified / Unattested. Local drill checkpoints, imported JSON, and Sunday Reviews do not appear here.</p>
+          ${(() => {
+            const prestige = window.AgentBox.CopyGuard && window.AgentBox.CopyGuard.prestigeCopy
+              ? window.AgentBox.CopyGuard.prestigeCopy(data)
+              : '';
+            return prestige ? `<p class="mono" data-prestige-copy>${escapeHtml(prestige)}</p>` : '';
+          })()}
           <p class="table-scroll-hint">Scroll horizontally →</p>
           <div class="table-scroll">
             <table class="data-table">

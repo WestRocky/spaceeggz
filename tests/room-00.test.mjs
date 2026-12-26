@@ -62,5 +62,5 @@ test('Room 00 Task 1 links the Elad Gil essay and briefs all six theses', () => 
   assert.equal(task2.xp, 120);
   assert.equal(task1.questions[0].xp, 50);
   assert.equal(task1.questions[1].xp, 50);
-  assert.equal(task2.questions[0].answer, 'FLAG{1PCT_BUILD_BOUND_GOVERN}');
+  assert.equal(task2.questions[0].answer, 'DRILL-CHECKPOINT{1PCT_BUILD_BOUND_GOVERN}');
 });

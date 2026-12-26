@@ -127,18 +127,22 @@ test('View PoW Artifact routes to room-specific blueprints', () => {
   }
 });
 
-test('Study Bot closes on navigation and offers two guest preview walkthroughs', () => {
+test('Study Bot closes on navigation and offers five guest demo walkthroughs', () => {
   const bot = readFileSync('public/js/studyBot.js', 'utf8');
   const html = readFileSync('public/index.html', 'utf8');
   const css = readFileSync('public/styles/main.css', 'utf8');
   assert.match(bot, /hashchange[\s\S]*close\(\)/);
   assert.match(bot, /max-width: 960px/);
-  assert.match(bot, /room-01-fail-closed/);
-  assert.match(bot, /room-06-ci-gate/);
-  assert.match(bot, /Walk me through Room 01's fail-closed verifier/);
-  assert.match(bot, /How does the Room 06 CI anti-tamper gate work\?/);
-  assert.match(html, /data-study-preview="room-01-fail-closed"/);
-  assert.match(html, /data-study-preview="room-06-ci-gate"/);
+  assert.match(bot, /room-01-homoglyph/);
+  assert.match(bot, /room-05-token-budget/);
+  assert.match(bot, /room-06-sha-mismatch/);
+  assert.match(bot, /room-08-seccomp-ssrf/);
+  assert.match(bot, /room-09-webhook-dlq/);
+  assert.match(html, /data-study-preview="room-01-homoglyph"/);
+  assert.match(html, /data-study-preview="room-05-token-budget"/);
+  assert.match(html, /data-study-preview="room-06-sha-mismatch"/);
+  assert.match(html, /data-study-preview="room-08-seccomp-ssrf"/);
+  assert.match(html, /data-study-preview="room-09-webhook-dlq"/);
   assert.match(css, /body\.study-bot-open \.app-shell[\s\S]*padding-right:\s*min\(400px, 100vw\)/);
   assert.match(css, /\.study-bot-drawer[\s\S]*top:\s*var\(--topbar-height/);
   assert.match(css, /\.study-bot-drawer[\s\S]*z-index:\s*35/);

@@ -32,6 +32,7 @@ test('proof-of-work summary includes rank, badges, and room completion without f
   assert.equal(summary.rooms[0].flag, 'verified');
   assert.equal(summary.rooms[2].complete, false);
   assert.equal(JSON.stringify(summary).includes('FLAG{'), false);
+  assert.equal(JSON.stringify(summary).includes('DRILL-CHECKPOINT{'), false);
 });
 
 test('generated portfolio files omit raw flag answers and include verification footer', () => {
@@ -49,6 +50,7 @@ test('generated portfolio files omit raw flag answers and include verification f
 
   for (const content of Object.values(files)) {
     assert.equal(content.includes('FLAG{'), false);
+    assert.equal(content.includes('DRILL-CHECKPOINT{'), false);
     assert.equal(/1PCT_BUILD_BOUND_GOVERN|BLOCKED_NO_SILENT_SKIP/.test(content), false);
   }
 
