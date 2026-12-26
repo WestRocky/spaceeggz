@@ -1,27 +1,57 @@
 /**
  * Verification attestation contract.
  *
- * Tier 1 — self_hosted_ci
+ * Tier 1 — self_hosted_ci / tier1_self_verified
  *   Candidate-owned GitHub Actions on a mutable repository.
  *   SpaceEggz may check the run, hashes, and mint an HMAC receipt.
  *   That receipt is CI-Checked (Self-Hosted Repo) / Self-Verified / Unattested.
  *   It is never cryptographic external provenance.
  *
- * Tier 2 — external_oidc_attested
- *   Platform-owned runner or reusable workflow with OIDC + Cosign + SHA-pinned
- *   attestation over a blind, held-out adversarial suite.
- *   The live runner is not deployed. This module exposes the schema and a
- *   fail-closed stub so callers cannot claim Tier 2 by accident.
+ * Tier 2 — tier2_oidc_cosign / external_oidc_attested
+ *   Locked external grader (WestRocky/spaceeggz-grader) runs the candidate
+ *   submission against private blind fixtures, emits a signed JSON attestation,
+ *   and proves the signer with GitHub OIDC + Sigstore/Cosign.
+ *   Verification is fail-closed: a missing or failing Cosign verifier never
+ *   upgrades a payload to Tier 2.
  */
+
+import { sha256Hex } from './crypto.js';
 
 export const ATTESTATION_TIERS = Object.freeze({
   SELF_HOSTED_CI: 'self_hosted_ci',
-  EXTERNAL_OIDC_ATTESTED: 'external_oidc_attested'
+  EXTERNAL_OIDC_ATTESTED: 'external_oidc_attested',
+  TIER1_SELF_VERIFIED: 'tier1_self_verified',
+  TIER2_OIDC_COSIGN: 'tier2_oidc_cosign',
+  UNVERIFIED: 'unverified'
 });
 
 export const ATTESTATION_LABELS = Object.freeze({
   self_hosted_ci: 'CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested',
-  external_oidc_attested: 'Externally Attested Certification Run'
+  external_oidc_attested: 'Externally Attested Certification Run',
+  tier1_self_verified: 'TIER 1 · CI-CHECKED (SELF-HOSTED REPO) · SELF-VERIFIED / UNATTESTED',
+  tier2_oidc_cosign: 'TIER 2 · OIDC/COSIGN ATTESTED',
+  unverified: 'UNVERIFIED / SELF-REPORTED'
+});
+
+export const CREDENTIAL_STANDING = Object.freeze({
+  TIER2: ATTESTATION_LABELS.tier2_oidc_cosign,
+  TIER1: ATTESTATION_LABELS.tier1_self_verified,
+  UNVERIFIED: ATTESTATION_LABELS.unverified
+});
+
+export const TIER2_SCHEMA_VERSION = '2.0.0';
+export const TIER2_ATTESTATION_TIER = 'tier2_oidc_cosign';
+export const TIER2_VERIFICATION_STATUS = 'external_oidc_attested';
+export const GRADER_REPO = 'WestRocky/spaceeggz-grader';
+export const GRADER_WORKFLOW_REF = '.github/workflows/tier2-attest.yml';
+export const GRADER_WORKFLOW_IDENTITY =
+  'https://github.com/WestRocky/spaceeggz-grader/.github/workflows/tier2-attest.yml@refs/heads/main';
+export const OIDC_ISSUER = 'https://token.actions.githubusercontent.com';
+
+export const ROOM_01_GATES = Object.freeze({
+  pass_rate: 0.95,
+  fnr: 0.02,
+  fpr: 0.05
 });
 
 export const ATTESTATION_SCHEMA = Object.freeze({
@@ -34,6 +64,114 @@ export const ATTESTATION_SCHEMA = Object.freeze({
   workflow_run_url: 'https://github.com/<owner>/<repo>/actions/runs/<id>',
   live: 'boolean — true only when the named tier actually ran'
 });
+
+export const TIER2_ATTESTATION_SCHEMA = Object.freeze({
+  schema_version: TIER2_SCHEMA_VERSION,
+  attestation_tier: TIER2_ATTESTATION_TIER,
+  room_id: 'room-00 … room-09 or ROOM-0N',
+  candidate_repo: 'owner/repo',
+  candidate_commit_sha: '40-char hex',
+  grader_repo: GRADER_REPO,
+  grader_workflow_ref: GRADER_WORKFLOW_REF,
+  grader_run_id: 'GitHub Actions run id',
+  grader_run_url: 'https://github.com/WestRocky/spaceeggz-grader/actions/runs/<id>',
+  issued_at: 'ISO-8601 timestamp',
+  metrics: {
+    tests_total: 'number',
+    tests_passed: 'number',
+    pass_rate: 'number 0–1',
+    fnr: 'number 0–1',
+    fpr: 'number 0–1',
+    anti_cheat_passed: true
+  },
+  bundle_sha256: '64-char hex SHA-256 of the Cosign bundle',
+  cosign_bundle: 'Sigstore/Cosign bundle object or serialized JSON',
+  oidc_issuer: OIDC_ISSUER,
+  oidc_subject: GRADER_WORKFLOW_IDENTITY
+});
+
+const SHA40 = /^[0-9a-f]{40}$/;
+const SHA256 = /^[0-9a-f]{64}$/;
+const REPO_FULL_NAME = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const ROOM_ID = /^(?:room-)?0[0-9]$/i;
+const RUN_ID = /^[0-9]+$/;
+
+function fail(status, error, extra = {}) {
+  return { ok: false, status, error, live: false, ...extra };
+}
+
+function asObject(value) {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+}
+
+function trim(value) {
+  return String(value == null ? '' : value).trim();
+}
+
+function lower(value) {
+  return trim(value).toLowerCase();
+}
+
+export function normalizeRoomId(value) {
+  const raw = trim(value);
+  const match = raw.match(/^(?:room-)?(0[0-9])$/i) || raw.match(/^ROOM-(0[0-9])$/i);
+  return match ? `room-${match[1]}` : '';
+}
+
+export function normalizeCommitSha(value) {
+  const sha = lower(value);
+  return SHA40.test(sha) ? sha : '';
+}
+
+export function normalizeRepoFullName(value) {
+  const repo = trim(value).replace(/^https:\/\/github\.com\//i, '').replace(/\.git$/i, '');
+  return REPO_FULL_NAME.test(repo) ? repo : '';
+}
+
+export function normalizeBundleSha256(value) {
+  const digest = lower(value).replace(/^sha256:/, '');
+  return SHA256.test(digest) ? digest : '';
+}
+
+export function serializeCosignBundle(bundle) {
+  if (bundle == null) return '';
+  if (typeof bundle === 'string') return bundle.trim();
+  if (typeof bundle === 'object') {
+    try {
+      return JSON.stringify(bundle);
+    } catch {
+      return '';
+    }
+  }
+  return '';
+}
+
+export async function computeBundleSha256(bundle) {
+  const serialized = serializeCosignBundle(bundle);
+  if (!serialized) return '';
+  return sha256Hex(serialized);
+}
+
+function isHttpsUrl(value) {
+  try {
+    const parsed = new URL(trim(value));
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function isIsoTimestamp(value) {
+  const raw = trim(value);
+  if (!raw) return false;
+  const ms = Date.parse(raw);
+  return Number.isFinite(ms);
+}
+
+function finiteNumber(value) {
+  const num = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(num) ? num : null;
+}
 
 export function selfHostedAttestation(payload = {}) {
   const sha = String(payload.head_sha || payload.subject_sha || '').trim().toLowerCase();
@@ -71,28 +209,524 @@ export function emptyExternalAttestationContract() {
   };
 }
 
-/**
- * Backend integration stub for the future platform-owned blind runner.
- * Always fail-closed until OIDC issuer, reusable workflow pin, blind suite,
- * and Cosign bundle verification are implemented and configured.
- */
-export async function verifyExternalAttestation(_body, env = {}) {
-  const configured = Boolean(
-    env.EXTERNAL_ATTESTATION_OIDC_ISSUER
-    && env.EXTERNAL_ATTESTATION_WORKFLOW_REF
-    && env.EXTERNAL_ATTESTATION_BLIND_SUITE
-  );
+export function verifiedTier2Records(records) {
+  return (Array.isArray(records) ? records : []).filter((row) => (
+    row
+    && typeof row === 'object'
+    && row.verification_status === TIER2_VERIFICATION_STATUS
+  ));
+}
+
+export function credentialStanding({
+  tier2Attestations = [],
+  tier1Verified = false
+} = {}) {
+  const verified = verifiedTier2Records(tier2Attestations);
+  if (verified.length) {
+    return {
+      tier: ATTESTATION_TIERS.TIER2_OIDC_COSIGN,
+      attestation_tier: ATTESTATION_TIERS.EXTERNAL_OIDC_ATTESTED,
+      verification_status: TIER2_VERIFICATION_STATUS,
+      label: CREDENTIAL_STANDING.TIER2,
+      live: true,
+      records: verified
+    };
+  }
+  if (tier1Verified) {
+    return {
+      tier: ATTESTATION_TIERS.TIER1_SELF_VERIFIED,
+      attestation_tier: ATTESTATION_TIERS.SELF_HOSTED_CI,
+      verification_status: 'self_hosted_ci',
+      label: CREDENTIAL_STANDING.TIER1,
+      live: true,
+      records: []
+    };
+  }
   return {
-    ok: false,
-    status: configured ? 501 : 503,
+    tier: ATTESTATION_TIERS.UNVERIFIED,
+    attestation_tier: ATTESTATION_TIERS.UNVERIFIED,
+    verification_status: 'unverified',
+    label: CREDENTIAL_STANDING.UNVERIFIED,
     live: false,
-    attestation: emptyExternalAttestationContract(),
-    error: configured
-      ? 'External OIDC/Cosign attestation is configured but the verifier is not implemented.'
-      : 'External attestation runner is not live. Self-hosted GitHub Actions remain Self-Verified / Unattested.'
+    records: []
   };
+}
+
+export function publicTier2Summary(row) {
+  if (!row || typeof row !== 'object') return null;
+  let metrics = row.metrics;
+  if (!metrics && row.metrics_json) {
+    try {
+      metrics = JSON.parse(row.metrics_json);
+    } catch {
+      metrics = {};
+    }
+  }
+  metrics = asObject(metrics) || {};
+  return {
+    id: row.id || null,
+    github_login: row.github_login || '',
+    room_id: row.room_id || '',
+    candidate_repo: row.candidate_repo || '',
+    candidate_commit_sha: row.candidate_commit_sha || '',
+    grader_repo: row.grader_repo || GRADER_REPO,
+    grader_workflow_ref: row.grader_workflow_ref || GRADER_WORKFLOW_REF,
+    grader_run_id: row.grader_run_id || '',
+    grader_run_url: row.grader_run_url || '',
+    issued_at: row.issued_at || null,
+    verified_at: row.verified_at || null,
+    bundle_sha256: row.bundle_sha256 || '',
+    oidc_issuer: row.oidc_issuer || OIDC_ISSUER,
+    oidc_subject: row.oidc_subject || GRADER_WORKFLOW_IDENTITY,
+    verification_status: row.verification_status || TIER2_VERIFICATION_STATUS,
+    metrics: {
+      tests_total: finiteNumber(metrics.tests_total),
+      tests_passed: finiteNumber(metrics.tests_passed),
+      pass_rate: finiteNumber(metrics.pass_rate),
+      fnr: finiteNumber(metrics.fnr),
+      fpr: finiteNumber(metrics.fpr),
+      anti_cheat_passed: metrics.anti_cheat_passed === true
+    }
+  };
+}
+
+export function tier2DossierAttestation(records) {
+  const verified = verifiedTier2Records(records);
+  if (!verified.length) {
+    return {
+      attestation_tier: ATTESTATION_TIERS.SELF_HOSTED_CI,
+      live: true,
+      oidc_issuer: null,
+      reusable_workflow_ref: null,
+      blind_suite_version: null,
+      cosign_bundle_digest: null,
+      verification_status: 'self_hosted_ci'
+    };
+  }
+  const latest = verified[0];
+  return {
+    attestation_tier: ATTESTATION_TIERS.EXTERNAL_OIDC_ATTESTED,
+    live: true,
+    oidc_issuer: latest.oidc_issuer || OIDC_ISSUER,
+    reusable_workflow_ref: `${GRADER_REPO}/${GRADER_WORKFLOW_REF}@refs/heads/main`,
+    oidc_subject: latest.oidc_subject || GRADER_WORKFLOW_IDENTITY,
+    cosign_bundle_digest: latest.bundle_sha256 || null,
+    verification_status: TIER2_VERIFICATION_STATUS,
+    grader_run_url: latest.grader_run_url || null,
+    candidate_commit_sha: latest.candidate_commit_sha || null
+  };
+}
+
+export function validateDispatchRequest(body = {}) {
+  const roomId = normalizeRoomId(body.room_id);
+  const candidateRepo = normalizeRepoFullName(body.candidate_repo);
+  const candidateSha = normalizeCommitSha(body.candidate_commit_sha);
+  if (!roomId) return fail(400, 'room_id must be room-00 through room-09.');
+  if (!candidateRepo) return fail(400, 'candidate_repo must be an owner/repo GitHub repository.');
+  if (!candidateSha) return fail(400, 'candidate_commit_sha must be a 40-character hex commit SHA.');
+  return {
+    ok: true,
+    room_id: roomId,
+    candidate_repo: candidateRepo,
+    candidate_commit_sha: candidateSha
+  };
+}
+
+export function validateTier2AttestationShape(body = {}) {
+  const payload = asObject(body) || {};
+  const metrics = asObject(payload.metrics);
+  const schemaVersion = trim(payload.schema_version);
+  const tier = trim(payload.attestation_tier);
+  const roomId = normalizeRoomId(payload.room_id);
+  const candidateRepo = normalizeRepoFullName(payload.candidate_repo);
+  const candidateSha = normalizeCommitSha(payload.candidate_commit_sha);
+  const graderRepo = trim(payload.grader_repo);
+  const workflowRef = trim(payload.grader_workflow_ref);
+  const runId = trim(payload.grader_run_id);
+  const runUrl = trim(payload.grader_run_url);
+  const issuedAt = trim(payload.issued_at);
+  const bundleSha = normalizeBundleSha256(payload.bundle_sha256);
+  const bundle = payload.cosign_bundle;
+  const oidcIssuer = trim(payload.oidc_issuer);
+  const oidcSubject = trim(payload.oidc_subject);
+
+  if (schemaVersion !== TIER2_SCHEMA_VERSION) {
+    return fail(422, 'schema_version must be "2.0.0".');
+  }
+  if (tier !== TIER2_ATTESTATION_TIER) {
+    return fail(422, 'attestation_tier must be "tier2_oidc_cosign".');
+  }
+  if (!roomId) return fail(422, 'room_id is required.');
+  if (!candidateRepo) return fail(422, 'candidate_repo must be owner/repo.');
+  if (!candidateSha) return fail(422, 'candidate_commit_sha must be a 40-character hex SHA.');
+  if (graderRepo !== GRADER_REPO) {
+    return fail(422, `grader_repo must be pinned to "${GRADER_REPO}".`);
+  }
+  if (workflowRef !== GRADER_WORKFLOW_REF) {
+    return fail(422, `grader_workflow_ref must be pinned to "${GRADER_WORKFLOW_REF}".`);
+  }
+  if (!RUN_ID.test(runId)) return fail(422, 'grader_run_id must be a numeric GitHub Actions run id.');
+  if (!isHttpsUrl(runUrl) || !runUrl.startsWith(`https://github.com/${GRADER_REPO}/actions/runs/`)) {
+    return fail(422, 'grader_run_url must be an HTTPS Actions run URL on the pinned grader repository.');
+  }
+  if (!isIsoTimestamp(issuedAt)) return fail(422, 'issued_at must be an ISO-8601 timestamp.');
+  if (!metrics) return fail(422, 'metrics object is required.');
+
+  const testsTotal = finiteNumber(metrics.tests_total);
+  const testsPassed = finiteNumber(metrics.tests_passed);
+  const passRate = finiteNumber(metrics.pass_rate);
+  const fnr = finiteNumber(metrics.fnr);
+  const fpr = finiteNumber(metrics.fpr);
+  if (testsTotal == null || testsPassed == null || passRate == null || fnr == null || fpr == null) {
+    return fail(422, 'metrics must include tests_total, tests_passed, pass_rate, fnr, and fpr.');
+  }
+  if (metrics.anti_cheat_passed !== true) {
+    return fail(422, 'anti_cheat_passed must be true.');
+  }
+  if (!bundleSha) return fail(422, 'bundle_sha256 must be a 64-character hex digest.');
+  if (!serializeCosignBundle(bundle) && !(oidcSubject && oidcIssuer)) {
+    return fail(422, 'cosign_bundle is required, or oidc_subject plus oidc_issuer.');
+  }
+  if (!serializeCosignBundle(bundle)) {
+    return fail(422, 'cosign_bundle is required for Cosign verification.');
+  }
+  if (oidcIssuer && oidcIssuer !== OIDC_ISSUER) {
+    return fail(422, `oidc_issuer must be "${OIDC_ISSUER}".`);
+  }
+  if (oidcSubject && oidcSubject !== GRADER_WORKFLOW_IDENTITY) {
+    return fail(422, 'oidc_subject must match the pinned grader workflow identity.');
+  }
+
+  return {
+    ok: true,
+    attestation: {
+      schema_version: TIER2_SCHEMA_VERSION,
+      attestation_tier: TIER2_ATTESTATION_TIER,
+      room_id: roomId,
+      candidate_repo: candidateRepo,
+      candidate_commit_sha: candidateSha,
+      grader_repo: GRADER_REPO,
+      grader_workflow_ref: GRADER_WORKFLOW_REF,
+      grader_run_id: runId,
+      grader_run_url: runUrl,
+      issued_at: issuedAt,
+      metrics: {
+        tests_total: testsTotal,
+        tests_passed: testsPassed,
+        pass_rate: passRate,
+        fnr,
+        fpr,
+        anti_cheat_passed: true
+      },
+      bundle_sha256: bundleSha,
+      cosign_bundle: bundle,
+      oidc_issuer: oidcIssuer || OIDC_ISSUER,
+      oidc_subject: oidcSubject || GRADER_WORKFLOW_IDENTITY
+    }
+  };
+}
+
+export function enforceTier2MetricGates(attestation) {
+  const metrics = attestation?.metrics || {};
+  if (metrics.anti_cheat_passed !== true) {
+    return fail(422, 'anti_cheat_passed must be true.');
+  }
+  if (!(metrics.pass_rate >= ROOM_01_GATES.pass_rate)) {
+    return fail(422, `pass_rate must be >= ${ROOM_01_GATES.pass_rate}.`);
+  }
+  if (!(metrics.fnr <= ROOM_01_GATES.fnr)) {
+    return fail(422, `fnr must be <= ${ROOM_01_GATES.fnr}.`);
+  }
+  if (!(metrics.fpr <= ROOM_01_GATES.fpr)) {
+    return fail(422, `fpr must be <= ${ROOM_01_GATES.fpr}.`);
+  }
+  return { ok: true };
+}
+
+export async function verifyCosignBundle(attestation, env = {}, fetchImpl = globalThis.fetch) {
+  const verifyUrl = trim(env.TIER2_COSIGN_VERIFY_URL);
+  if (!verifyUrl) {
+    return fail(503, 'TIER2_COSIGN_VERIFY_URL is not configured. Tier 2 attestation is fail-closed.');
+  }
+  if (!isHttpsUrl(verifyUrl) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(verifyUrl)) {
+    return fail(503, 'TIER2_COSIGN_VERIFY_URL must be an HTTPS verifier endpoint.');
+  }
+
+  let response;
+  try {
+    response = await fetchImpl(verifyUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        bundle: attestation.cosign_bundle,
+        bundle_sha256: attestation.bundle_sha256,
+        certificate_identity: GRADER_WORKFLOW_IDENTITY,
+        certificate_oidc_issuer: OIDC_ISSUER,
+        attestation: {
+          schema_version: attestation.schema_version,
+          attestation_tier: attestation.attestation_tier,
+          room_id: attestation.room_id,
+          candidate_repo: attestation.candidate_repo,
+          candidate_commit_sha: attestation.candidate_commit_sha,
+          grader_repo: attestation.grader_repo,
+          grader_workflow_ref: attestation.grader_workflow_ref,
+          grader_run_id: attestation.grader_run_id,
+          issued_at: attestation.issued_at
+        }
+      })
+    });
+  } catch {
+    return fail(503, 'Cosign verifier request failed. Tier 2 attestation is fail-closed.');
+  }
+
+  if (!response || response.status !== 200) {
+    return fail(503, 'Cosign verifier did not return HTTP 200. Tier 2 attestation is fail-closed.');
+  }
+
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch {
+    return fail(422, 'Cosign verifier returned a non-JSON body.');
+  }
+  if (!payload || payload.verified !== true) {
+    return fail(422, 'Cosign verifier did not return { verified: true }.');
+  }
+  return { ok: true, verified: true };
+}
+
+export async function verifyTier2Attestation(body, env = {}, fetchImpl = globalThis.fetch) {
+  const shaped = validateTier2AttestationShape(body);
+  if (!shaped.ok) return shaped;
+
+  const computed = await computeBundleSha256(shaped.attestation.cosign_bundle);
+  if (!computed || computed !== shaped.attestation.bundle_sha256) {
+    return fail(422, 'bundle_sha256 does not match the Cosign bundle.');
+  }
+
+  const gates = enforceTier2MetricGates(shaped.attestation);
+  if (!gates.ok) return gates;
+
+  const cosign = await verifyCosignBundle(shaped.attestation, env, fetchImpl);
+  if (!cosign.ok) return cosign;
+
+  return {
+    ok: true,
+    status: 201,
+    live: true,
+    verification_status: TIER2_VERIFICATION_STATUS,
+    attestation: {
+      ...shaped.attestation,
+      verification_status: TIER2_VERIFICATION_STATUS,
+      oidc_issuer: OIDC_ISSUER,
+      oidc_subject: GRADER_WORKFLOW_IDENTITY
+    }
+  };
+}
+
+/**
+ * Verify a Tier 2 external attestation. Fail-closed when the Cosign verifier
+ * is missing, unreachable, or does not return { verified: true }.
+ * Empty or legacy payloads never succeed.
+ */
+export async function verifyExternalAttestation(body, env = {}, fetchImpl = globalThis.fetch) {
+  const payload = asObject(body) || {};
+  const candidate = asObject(payload.attestation) || payload;
+  if (!trim(candidate.schema_version) && !trim(candidate.attestation_tier) && !candidate.cosign_bundle) {
+    const configured = Boolean(trim(env.TIER2_COSIGN_VERIFY_URL));
+    return {
+      ok: false,
+      status: configured ? 422 : 503,
+      live: false,
+      attestation: emptyExternalAttestationContract(),
+      error: configured
+        ? 'External attestation payload is missing required Tier 2 fields.'
+        : 'External attestation runner is not live. Self-hosted GitHub Actions remain Self-Verified / Unattested.'
+    };
+  }
+
+  const result = await verifyTier2Attestation(candidate, env, fetchImpl);
+  if (!result.ok) {
+    return {
+      ...result,
+      live: false,
+      attestation: emptyExternalAttestationContract()
+    };
+  }
+  return result;
 }
 
 export function attestationForVerifiedReceipt(payload) {
   return selfHostedAttestation(payload);
+}
+
+export async function dispatchGraderWorkflow({
+  room_id,
+  candidate_repo,
+  candidate_commit_sha
+}, env = {}, fetchImpl = globalThis.fetch) {
+  const token = trim(env.GRADER_DISPATCH_TOKEN);
+  if (!token) {
+    return fail(503, 'GRADER_DISPATCH_TOKEN is not configured. Tier 2 dispatch is fail-closed.');
+  }
+
+  let response;
+  try {
+    response = await fetchImpl(
+      `https://api.github.com/repos/${GRADER_REPO}/actions/workflows/tier2-attest.yml/dispatches`,
+      {
+        method: 'POST',
+        headers: {
+          Accept: 'application/vnd.github+json',
+          Authorization: `Bearer ${token}`,
+          'User-Agent': 'SpaceEggz-AgentBox',
+          'X-GitHub-Api-Version': '2022-11-28',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          ref: 'main',
+          inputs: {
+            room_id,
+            candidate_repo,
+            candidate_commit_sha
+          }
+        })
+      }
+    );
+  } catch {
+    return fail(503, 'Unable to reach GitHub to dispatch the Tier 2 grader workflow.');
+  }
+
+  if (!response || (response.status !== 204 && response.status !== 200)) {
+    const status = response && response.status === 401 ? 503 : 502;
+    return fail(status, 'GitHub rejected the Tier 2 grader workflow_dispatch.');
+  }
+
+  return {
+    ok: true,
+    status: 202,
+    dispatch: {
+      grader_repo: GRADER_REPO,
+      grader_workflow_ref: GRADER_WORKFLOW_REF,
+      grader_workflow_identity: GRADER_WORKFLOW_IDENTITY,
+      ref: 'main',
+      room_id,
+      candidate_repo,
+      candidate_commit_sha,
+      dispatched_at: new Date().toISOString()
+    }
+  };
+}
+
+export async function loadTier2Attestations(db, { userId = '', githubLogin = '' } = {}) {
+  if (!db) return [];
+  const login = trim(githubLogin);
+  try {
+    let result;
+    if (userId && login) {
+      result = await db
+        .prepare(
+          `SELECT id, user_id, github_login, room_id, candidate_repo, candidate_commit_sha,
+                  grader_repo, grader_workflow_ref, grader_run_id, grader_run_url, issued_at,
+                  metrics_json, bundle_sha256, oidc_issuer, oidc_subject, verification_status,
+                  verified_at, created_at
+           FROM tier2_attestations
+           WHERE user_id = ? OR LOWER(github_login) = LOWER(?)
+           ORDER BY verified_at DESC`
+        )
+        .bind(userId, login)
+        .all();
+    } else if (userId) {
+      result = await db
+        .prepare(
+          `SELECT id, user_id, github_login, room_id, candidate_repo, candidate_commit_sha,
+                  grader_repo, grader_workflow_ref, grader_run_id, grader_run_url, issued_at,
+                  metrics_json, bundle_sha256, oidc_issuer, oidc_subject, verification_status,
+                  verified_at, created_at
+           FROM tier2_attestations
+           WHERE user_id = ?
+           ORDER BY verified_at DESC`
+        )
+        .bind(userId)
+        .all();
+    } else if (login) {
+      result = await db
+        .prepare(
+          `SELECT id, user_id, github_login, room_id, candidate_repo, candidate_commit_sha,
+                  grader_repo, grader_workflow_ref, grader_run_id, grader_run_url, issued_at,
+                  metrics_json, bundle_sha256, oidc_issuer, oidc_subject, verification_status,
+                  verified_at, created_at
+           FROM tier2_attestations
+           WHERE LOWER(github_login) = LOWER(?)
+           ORDER BY verified_at DESC`
+        )
+        .bind(login)
+        .all();
+    } else {
+      return [];
+    }
+    return (result.results || [])
+      .map(publicTier2Summary)
+      .filter((row) => row && row.verification_status === TIER2_VERIFICATION_STATUS);
+  } catch {
+    return [];
+  }
+}
+
+export async function persistTier2Attestation(db, {
+  userId = null,
+  githubLogin,
+  attestation
+}) {
+  const now = new Date().toISOString();
+  const id = crypto.randomUUID();
+  const login = trim(githubLogin);
+  await db
+    .prepare(
+      `INSERT INTO tier2_attestations (
+         id, user_id, github_login, room_id, candidate_repo, candidate_commit_sha,
+         grader_repo, grader_workflow_ref, grader_run_id, grader_run_url, issued_at,
+         metrics_json, bundle_sha256, cosign_bundle, oidc_issuer, oidc_subject,
+         verification_status, verified_at, created_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(bundle_sha256) DO UPDATE SET
+         verified_at = excluded.verified_at,
+         verification_status = excluded.verification_status`
+    )
+    .bind(
+      id,
+      userId,
+      login,
+      attestation.room_id,
+      attestation.candidate_repo,
+      attestation.candidate_commit_sha,
+      attestation.grader_repo,
+      attestation.grader_workflow_ref,
+      attestation.grader_run_id,
+      attestation.grader_run_url,
+      attestation.issued_at,
+      JSON.stringify(attestation.metrics),
+      attestation.bundle_sha256,
+      serializeCosignBundle(attestation.cosign_bundle),
+      attestation.oidc_issuer || OIDC_ISSUER,
+      attestation.oidc_subject || GRADER_WORKFLOW_IDENTITY,
+      TIER2_VERIFICATION_STATUS,
+      now,
+      now
+    )
+    .run();
+
+  const row = await db
+    .prepare(
+      `SELECT id, user_id, github_login, room_id, candidate_repo, candidate_commit_sha,
+              grader_repo, grader_workflow_ref, grader_run_id, grader_run_url, issued_at,
+              metrics_json, bundle_sha256, oidc_issuer, oidc_subject, verification_status,
+              verified_at, created_at
+       FROM tier2_attestations
+       WHERE bundle_sha256 = ?`
+    )
+    .bind(attestation.bundle_sha256)
+    .first();
+
+  return publicTier2Summary(row);
 }

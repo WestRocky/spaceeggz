@@ -17,9 +17,20 @@ window.AgentBox.CopyGuard = (function () {
     return source;
   }
 
+  function verifiedTier2Records(source) {
+    const rows = source && Array.isArray(source.tier2Attestations) ? source.tier2Attestations : [];
+    return rows.filter((row) => row && row.verification_status === 'external_oidc_attested');
+  }
+
   function isTier2Attested(source) {
+    if (verifiedTier2Records(source).length) return true;
     const attestation = attestationOf(source);
     if (!attestation) return false;
+    if (String(attestation.verification_status || '').trim() === 'external_oidc_attested') {
+      const issuer = String(attestation.oidc_issuer || '').trim();
+      const digest = String(attestation.cosign_bundle_digest || attestation.bundle_sha256 || '').trim();
+      return Boolean(issuer) && Boolean(digest);
+    }
     const tier = String(attestation.attestation_tier || attestation.tier || '').trim();
     const live = attestation.live === true;
     const issuer = String(attestation.oidc_issuer || '').trim();
@@ -50,6 +61,7 @@ window.AgentBox.CopyGuard = (function () {
 
   return {
     PRESTIGE_COPY,
+    verifiedTier2Records,
     isTier2Attested,
     prestigeCopy,
     containsPrestigeCopy,

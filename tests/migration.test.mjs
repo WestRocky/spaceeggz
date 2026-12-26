@@ -141,6 +141,77 @@ test('0005_rate_limit.sql is additive and stores auth attempt timestamps', () =>
   assert.equal(attempt.created_at, 1730000000000);
 });
 
+test('0006_tier2_attestations.sql is additive and stores verified grader records', () => {
+  const init = readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
+  const github = readFileSync(new URL('../migrations/0002_github_pow.sql', import.meta.url), 'utf8');
+  const tutor = readFileSync(new URL('../migrations/0003_tutor_usage.sql', import.meta.url), 'utf8');
+  const capstone = readFileSync(new URL('../migrations/0004_capstone.sql', import.meta.url), 'utf8');
+  const rateLimit = readFileSync(new URL('../migrations/0005_rate_limit.sql', import.meta.url), 'utf8');
+  const tier2 = readFileSync(new URL('../migrations/0006_tier2_attestations.sql', import.meta.url), 'utf8');
+  const db = new DatabaseSync(':memory:');
+  db.exec(init);
+  db.exec(github);
+  db.exec(tutor);
+  db.exec(capstone);
+  db.exec(rateLimit);
+  db.prepare(
+    `INSERT INTO users (id, email, display_name, password_hash, password_salt, password_iterations, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run('u1', 'operator@example.com', 'Lab Operator', 'hash', 'salt', 100000, '2026-12-23T00:00:00.000Z', '2026-12-23T00:00:00.000Z');
+  db.exec(tier2);
+  db.exec(tier2);
+
+  const tables = db.prepare(
+    `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name`
+  ).all().map((row) => row.name);
+  assert.deepEqual(tables, [
+    'auth_attempts',
+    'capstones',
+    'github_connections',
+    'progress',
+    'sessions',
+    'tier2_attestations',
+    'tutor_usage',
+    'users'
+  ]);
+
+  db.prepare(
+    `INSERT INTO tier2_attestations (
+       id, user_id, github_login, room_id, candidate_repo, candidate_commit_sha,
+       grader_repo, grader_workflow_ref, grader_run_id, grader_run_url, issued_at,
+       metrics_json, bundle_sha256, cosign_bundle, oidc_issuer, oidc_subject,
+       verification_status, verified_at, created_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(
+    'att-1',
+    'u1',
+    'octocat',
+    'room-01',
+    'octocat/Hello-World',
+    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    'WestRocky/spaceeggz-grader',
+    '.github/workflows/tier2-attest.yml',
+    '4242',
+    'https://github.com/WestRocky/spaceeggz-grader/actions/runs/4242',
+    '2026-12-26T00:00:00.000Z',
+    '{"tests_total":40,"tests_passed":40,"pass_rate":1,"fnr":0,"fpr":0,"anti_cheat_passed":true}',
+    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+    '{"mock":true}',
+    'https://token.actions.githubusercontent.com',
+    'https://github.com/WestRocky/spaceeggz-grader/.github/workflows/tier2-attest.yml@refs/heads/main',
+    'external_oidc_attested',
+    '2026-12-26T00:00:01.000Z',
+    '2026-12-26T00:00:01.000Z'
+  );
+
+  const user = db.prepare('SELECT email FROM users WHERE id = ?').get('u1');
+  const row = db.prepare('SELECT github_login, room_id, verification_status FROM tier2_attestations WHERE id = ?').get('att-1');
+  assert.equal(user.email, 'operator@example.com');
+  assert.equal(row.github_login, 'octocat');
+  assert.equal(row.room_id, 'room-01');
+  assert.equal(row.verification_status, 'external_oidc_attested');
+});
+
 test('0005_rate_limit.sql applies cleanly on local D1', () => {
   const result = spawnSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'spaceeggz-agentbox-db', '--local'], {
     encoding: 'utf8'
