@@ -3,7 +3,7 @@
    NIST AI RMF 1.0, OWASP Top 10 for LLM Applications (2025), and
    FedRAMP / CMMC / DoD high-assurance evidence-pack crosswalks.
 
-   These rows describe how Space Eggz rooms and repository artifacts relate
+   These rows describe how SpaceEggz rooms and repository artifacts relate
    to published control language. They are not a FedRAMP authorization,
    CMMC certification, or NIST attestation. Current CI-verified runs remain
    TIER 1 · SELF-VERIFIED / UNATTESTED.
@@ -13,7 +13,7 @@ window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.COMPLIANCE_MAPPINGS = {
   provenanceNote:
-    'Each mapped control links to a named Space Eggz room, a concrete engineering artifact, and a CI or repository evidence source a reviewer can open. Practice flags, browser Pre-Flight Drills, and imported save JSON are not evidence. A passing self-hosted GitHub Actions run can support a Tier 1 receipt after Space Eggz checks the workflow path, commit SHA, and canonical SHA-256 hashes of the workflow file and scripts/enforce_eval_gate.py. That receipt stays TIER 1 · SELF-VERIFIED / UNATTESTED. These mappings are Control Mapping & Architectural Alignment Targets only — not a certification, FedRAMP authorization, CMMC certification, or NIST compliance claim. Tier 2 · OIDC/Cosign attested remains reserved until the platform grader returns live OIDC and Cosign attestations.',
+    'Each mapped control links to a named SpaceEggz room, a concrete engineering artifact, and a CI or repository evidence source a reviewer can open. Practice flags, browser Pre-Flight Drills, and imported save JSON are not evidence. A passing self-hosted GitHub Actions run can support a Tier 1 receipt after SpaceEggz checks the workflow path, commit SHA, and canonical SHA-256 hashes of the workflow file and scripts/enforce_eval_gate.py. That receipt stays TIER 1 · SELF-VERIFIED / UNATTESTED. These mappings are Control Mapping & Architectural Alignment Targets only — not a certification, FedRAMP authorization, CMMC certification, or NIST compliance claim. Tier 2 · OIDC/Cosign attested remains reserved until the platform grader returns live OIDC and Cosign attestations.',
   honestyLabel: 'TIER 1 · SELF-VERIFIED / UNATTESTED',
   nistAiRmf: {
     id: 'nist',
@@ -241,7 +241,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           '.github/workflows/eval-verify.yml runs pytest with JUnit XML and then scripts/enforce_eval_gate.py.',
           'scripts/enforce_eval_gate.py fail-closes when eval-results.xml is missing, fewer than 25 tests ran, any test was skipped, pass rate is below 95 percent, or a required group never executed.',
           'OpenTelemetry or Langfuse spans record each LLM call, tool call, latency, and token count, with workflow_id cost tags and a hard per-run budget alert.',
-          'Space Eggz POST /api/verify-artifact recomputes SHA-256 hashes of the workflow file and gate script at the commit SHA and compares them to the canonical allowlist.'
+          'SpaceEggz POST /api/verify-artifact recomputes SHA-256 hashes of the workflow file and gate script at the commit SHA and compares them to the canonical allowlist.'
         ],
         evidenceSources: [
           'Successful GitHub Actions run URL, head SHA, eval-results.xml, and gate exit code.',
@@ -307,7 +307,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         evidenceSources: [
           'CI group test_sandbox_egress plus the shared fail-closed groups.',
           'Threat model and sandbox runner source at the pinned commit SHA.',
-          'Operator-attached isolation notes for ephemeral container or microVM execution. Space Eggz currently verifies the CI policy tests; it does not ingest live seccomp or network-namespace dumps from a platform runner. Status remains Self-Verified / Unattested.'
+          'Operator-attached isolation notes for ephemeral container or microVM execution. SpaceEggz currently verifies the CI policy tests; it does not ingest live seccomp or network-namespace dumps from a platform runner. Status remains Self-Verified / Unattested.'
         ]
       },
       {
@@ -338,7 +338,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         evidenceSources: [
           'CI group test_reliability plus the shared schema, injection, and fail-closed groups.',
           'Dead-letter inspection notes and reliability tests at the pinned commit SHA.',
-          'Capstone or room postmortem describing the failure drill. A 24-hour live failure drill is operator-supplied evidence, not an automatic Space Eggz runner. Status remains Self-Verified / Unattested.'
+          'Capstone or room postmortem describing the failure drill. A 24-hour live failure drill is operator-supplied evidence, not an automatic SpaceEggz runner. Status remains Self-Verified / Unattested.'
         ]
       },
       {
@@ -558,7 +558,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'scripts/enforce_eval_gate.py exit code, requiring at least 25 tests, 95 percent pass rate, zero skips, and the groups test_schema, test_injection, and test_fail_closed.',
           'Public Dossier workflow-run URL and commit SHA for the same tree.'
         ],
-        provenanceStatus: 'TIER 1 · SELF-VERIFIED / UNATTESTED. The candidate repository is mutable. Space Eggz checks the run; it does not independently re-execute a blind held-out suite.'
+        provenanceStatus: 'TIER 1 · SELF-VERIFIED / UNATTESTED. The candidate repository is mutable. SpaceEggz checks the run; it does not independently re-execute a blind held-out suite.'
       },
       {
         evidenceId: 'sha256-anti-tamper',
@@ -573,7 +573,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'Receipt payload fields workflow_hash and gate_script_hash, signed with HMAC-SHA-256 only after the canonical allowlist matches.',
           'A hash mismatch, unexpected workflow path, or missing gate script fails closed and mints no receipt.'
         ],
-        provenanceStatus: 'TIER 1 · SELF-VERIFIED / UNATTESTED. HMAC receipts prove Space Eggz checked hashes on a self-hosted run. They are not Cosign bundles or OIDC attestations.'
+        provenanceStatus: 'TIER 1 · SELF-VERIFIED / UNATTESTED. HMAC receipts prove SpaceEggz checked hashes on a self-hosted run. They are not Cosign bundles or OIDC attestations.'
       },
       {
         evidenceId: 'sandbox-isolation',
@@ -588,7 +588,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'Downloadable tool_sandbox_policy.py allowlists outbound hosts and blocks RFC1918, loopback, and link-local metadata addresses after DNS resolution.',
           'Lab 08 pre-flight requires ephemeral container or microVM execution, a read-only root filesystem, egress allowlists, metadata IP blocks, and scoped capability tokens.'
         ],
-        provenanceStatus: 'TIER 1 · SELF-VERIFIED / UNATTESTED. Current Space Eggz verification covers the operator CI policy tests and threat model. Live seccomp profiles and network-namespace dumps from a platform-owned runner are not ingested yet.'
+        provenanceStatus: 'TIER 1 · SELF-VERIFIED / UNATTESTED. Current SpaceEggz verification covers the operator CI policy tests and threat model. Live seccomp profiles and network-namespace dumps from a platform-owned runner are not ingested yet.'
       },
       {
         evidenceId: 'secret-hygiene',
@@ -648,8 +648,390 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'rooms/room-09.md incident notes and the Capstone incident postmortem on the Public Dossier.',
           'Dead-letter inspection path that preserves poison messages for replay instead of dropping them or retrying forever.'
         ],
-        provenanceStatus: 'TIER 1 · SELF-VERIFIED / UNATTESTED. Room 09 CI proves idempotency, breaker, and dead-letter behavior. A 24-hour live failure drill postmortem and DLQ replay log are operator-supplied attachments; Space Eggz does not currently run that live drill.'
+        provenanceStatus: 'TIER 1 · SELF-VERIFIED / UNATTESTED. Room 09 CI proves idempotency, breaker, and dead-letter behavior. A 24-hour live failure drill postmortem and DLQ replay log are operator-supplied attachments; SpaceEggz does not currently run that live drill.'
       }
     ]
   }
 };
+
+window.AgentBox.COMPLIANCE_MAPPINGS.evidenceLinks = Object.freeze({
+  repoBase: 'https://github.com/WestRocky/agentbox-capstone-template/blob/0ddde8d1f18426d89ffbaa06ed6677685851d347',
+  nist: Object.freeze({
+  "ROOM-00": [
+    {
+      "label": "labs/room-00/policies/agent_boundary.rego",
+      "path": "labs/room-00/policies/agent_boundary.rego"
+    },
+    {
+      "label": "tests/test_room00_policy_gate.py",
+      "path": "tests/test_room00_policy_gate.py"
+    },
+    {
+      "label": "security/THREAT_MODEL.md",
+      "path": "security/THREAT_MODEL.md"
+    }
+  ],
+  "ROOM-01": [
+    {
+      "label": "src/verifier.py",
+      "path": "src/verifier.py"
+    },
+    {
+      "label": "tests/test_eval_harness.py",
+      "path": "tests/test_eval_harness.py"
+    },
+    {
+      "label": "tests/test_verifier_attack_classes.py",
+      "path": "tests/test_verifier_attack_classes.py"
+    },
+    {
+      "label": "artifacts/rooms/room-01.json",
+      "path": "artifacts/rooms/room-01.json"
+    }
+  ],
+  "ROOM-02": [
+    {
+      "label": "labs/room-02/.gitleaks.toml",
+      "path": "labs/room-02/.gitleaks.toml"
+    },
+    {
+      "label": "tests/test_room02_git_hygiene.py",
+      "path": "tests/test_room02_git_hygiene.py"
+    },
+    {
+      "label": "labs/room-02/docs/SECRET_ROTATION_RUNBOOK.md",
+      "path": "labs/room-02/docs/SECRET_ROTATION_RUNBOOK.md"
+    }
+  ],
+  "ROOM-03": [
+    {
+      "label": "src/approval_gate.py",
+      "path": "src/approval_gate.py"
+    },
+    {
+      "label": "tests/test_fail_closed_approval.py",
+      "path": "tests/test_fail_closed_approval.py"
+    },
+    {
+      "label": "workflows/fail_closed_approval_gate.n8n.json",
+      "path": "workflows/fail_closed_approval_gate.n8n.json"
+    }
+  ],
+  "ROOM-04": [
+    {
+      "label": "architecture/STATE_SCHEMA.md",
+      "path": "architecture/STATE_SCHEMA.md"
+    },
+    {
+      "label": "tests/test_fail_closed_gaps.py",
+      "path": "tests/test_fail_closed_gaps.py"
+    },
+    {
+      "label": "workflows/langgraph/README.md",
+      "path": "workflows/langgraph/README.md"
+    }
+  ],
+  "ROOM-05": [
+    {
+      "label": "tests/test_room05_otel_eval.py",
+      "path": "tests/test_room05_otel_eval.py"
+    },
+    {
+      "label": "evals/cases.json",
+      "path": "evals/cases.json"
+    },
+    {
+      "label": "scripts/enforce_eval_gate.py",
+      "path": "scripts/enforce_eval_gate.py"
+    },
+    {
+      "label": "artifacts/rooms/room-05.json",
+      "path": "artifacts/rooms/room-05.json"
+    }
+  ],
+  "ROOM-06": [
+    {
+      "label": "labs/room-05/src/otel_harness.py",
+      "path": "labs/room-05/src/otel_harness.py"
+    },
+    {
+      "label": "labs/room-05/src/budget_breaker.py",
+      "path": "labs/room-05/src/budget_breaker.py"
+    },
+    {
+      "label": "evals/scorecard.md",
+      "path": "evals/scorecard.md"
+    }
+  ],
+  "ROOM-07": [
+    {
+      "label": "security/fixtures/injection_cases.json",
+      "path": "security/fixtures/injection_cases.json"
+    },
+    {
+      "label": "evals/datasets/golden_set.json",
+      "path": "evals/datasets/golden_set.json"
+    },
+    {
+      "label": "tests/test_verifier_hardening.py",
+      "path": "tests/test_verifier_hardening.py"
+    }
+  ],
+  "ROOM-08": [
+    {
+      "label": "labs/room-08/seccomp-profile.json",
+      "path": "labs/room-08/seccomp-profile.json"
+    },
+    {
+      "label": "labs/room-08/src/sandbox_guard.py",
+      "path": "labs/room-08/src/sandbox_guard.py"
+    },
+    {
+      "label": "labs/room-08/tests/test_sandbox_escape.py",
+      "path": "labs/room-08/tests/test_sandbox_escape.py"
+    }
+  ],
+  "ROOM-09": [
+    {
+      "label": "src/reliability.py",
+      "path": "src/reliability.py"
+    },
+    {
+      "label": "tests/test_reliability.py",
+      "path": "tests/test_reliability.py"
+    },
+    {
+      "label": "labs/room-09/tests/test_chaos_recovery.py",
+      "path": "labs/room-09/tests/test_chaos_recovery.py"
+    }
+  ],
+  "CAPSTONE": [
+    {
+      "label": ".github/workflows/eval-verify.yml",
+      "path": ".github/workflows/eval-verify.yml"
+    },
+    {
+      "label": "scripts/build_provenance_manifest.py",
+      "path": "scripts/build_provenance_manifest.py"
+    },
+    {
+      "label": "artifacts/rooms/capstone.json",
+      "path": "artifacts/rooms/capstone.json"
+    },
+    {
+      "label": "docs/ARCHITECTURE.md",
+      "path": "docs/ARCHITECTURE.md"
+    }
+  ]
+}),
+  owasp: Object.freeze({
+  "LLM01": [
+    {
+      "label": "src/verifier.py",
+      "path": "src/verifier.py"
+    },
+    {
+      "label": "tests/test_verifier_attack_classes.py",
+      "path": "tests/test_verifier_attack_classes.py"
+    },
+    {
+      "label": "evals/cases.json",
+      "path": "evals/cases.json"
+    }
+  ],
+  "LLM02": [
+    {
+      "label": "labs/room-02/.gitleaks.toml",
+      "path": "labs/room-02/.gitleaks.toml"
+    },
+    {
+      "label": "tests/test_room02_git_hygiene.py",
+      "path": "tests/test_room02_git_hygiene.py"
+    }
+  ],
+  "LLM03": [
+    {
+      "label": ".github/workflows/eval-verify.yml",
+      "path": ".github/workflows/eval-verify.yml"
+    },
+    {
+      "label": "scripts/build_provenance_manifest.py",
+      "path": "scripts/build_provenance_manifest.py"
+    },
+    {
+      "label": "scripts/enforce_eval_gate.py",
+      "path": "scripts/enforce_eval_gate.py"
+    }
+  ],
+  "LLM04": [
+    {
+      "label": "security/fixtures/injection_cases.json",
+      "path": "security/fixtures/injection_cases.json"
+    },
+    {
+      "label": "evals/datasets/golden_set.json",
+      "path": "evals/datasets/golden_set.json"
+    }
+  ],
+  "LLM05": [
+    {
+      "label": "tests/test_eval_harness.py",
+      "path": "tests/test_eval_harness.py"
+    },
+    {
+      "label": "tests/test_verifier_hardening.py",
+      "path": "tests/test_verifier_hardening.py"
+    }
+  ],
+  "LLM06": [
+    {
+      "label": "src/approval_gate.py",
+      "path": "src/approval_gate.py"
+    },
+    {
+      "label": "tests/test_fail_closed_approval.py",
+      "path": "tests/test_fail_closed_approval.py"
+    },
+    {
+      "label": "labs/room-08/seccomp-profile.json",
+      "path": "labs/room-08/seccomp-profile.json"
+    }
+  ],
+  "LLM07": [
+    {
+      "label": "security/THREAT_MODEL.md",
+      "path": "security/THREAT_MODEL.md"
+    },
+    {
+      "label": "tests/test_verifier_attack_classes.py",
+      "path": "tests/test_verifier_attack_classes.py"
+    }
+  ],
+  "LLM08": [
+    {
+      "label": "security/fixtures/injection_cases.json",
+      "path": "security/fixtures/injection_cases.json"
+    },
+    {
+      "label": "tests/test_ws3_gauntlets.py",
+      "path": "tests/test_ws3_gauntlets.py"
+    }
+  ],
+  "LLM09": [
+    {
+      "label": "evals/cases.json",
+      "path": "evals/cases.json"
+    },
+    {
+      "label": "labs/redteam/judge_calibration.py",
+      "path": "labs/redteam/judge_calibration.py"
+    }
+  ],
+  "LLM10": [
+    {
+      "label": "labs/room-05/src/budget_breaker.py",
+      "path": "labs/room-05/src/budget_breaker.py"
+    },
+    {
+      "label": "src/reliability.py",
+      "path": "src/reliability.py"
+    },
+    {
+      "label": "tests/test_reliability.py",
+      "path": "tests/test_reliability.py"
+    }
+  ]
+}),
+  fedramp: Object.freeze({
+  "ci-test-logs": [
+    {
+      "label": ".github/workflows/eval-verify.yml",
+      "path": ".github/workflows/eval-verify.yml"
+    },
+    {
+      "label": "tests/test_eval_harness.py",
+      "path": "tests/test_eval_harness.py"
+    }
+  ],
+  "sha256-anti-tamper": [
+    {
+      "label": "scripts/enforce_eval_gate.py",
+      "path": "scripts/enforce_eval_gate.py"
+    },
+    {
+      "label": "scripts/build_provenance_manifest.py",
+      "path": "scripts/build_provenance_manifest.py"
+    }
+  ],
+  "sandbox-isolation": [
+    {
+      "label": "labs/room-08/seccomp-profile.json",
+      "path": "labs/room-08/seccomp-profile.json"
+    },
+    {
+      "label": "labs/room-08/src/sandbox_guard.py",
+      "path": "labs/room-08/src/sandbox_guard.py"
+    },
+    {
+      "label": "labs/room-08/tests/test_sandbox_escape.py",
+      "path": "labs/room-08/tests/test_sandbox_escape.py"
+    }
+  ],
+  "secret-hygiene": [
+    {
+      "label": "labs/room-02/.gitleaks.toml",
+      "path": "labs/room-02/.gitleaks.toml"
+    },
+    {
+      "label": "tests/test_room02_git_hygiene.py",
+      "path": "tests/test_room02_git_hygiene.py"
+    }
+  ],
+  "otel-cost-breaker": [
+    {
+      "label": "labs/room-05/src/otel_harness.py",
+      "path": "labs/room-05/src/otel_harness.py"
+    },
+    {
+      "label": "labs/room-05/src/budget_breaker.py",
+      "path": "labs/room-05/src/budget_breaker.py"
+    },
+    {
+      "label": "tests/test_room05_otel_eval.py",
+      "path": "tests/test_room05_otel_eval.py"
+    }
+  ],
+  "redteam-judge": [
+    {
+      "label": "labs/redteam/multi_turn_redteam.py",
+      "path": "labs/redteam/multi_turn_redteam.py"
+    },
+    {
+      "label": "labs/redteam/judge_calibration.py",
+      "path": "labs/redteam/judge_calibration.py"
+    },
+    {
+      "label": "labs/redteam/tests/test_redteam_and_judge.py",
+      "path": "labs/redteam/tests/test_redteam_and_judge.py"
+    }
+  ],
+  "failure-drill-dlq": [
+    {
+      "label": "src/reliability.py",
+      "path": "src/reliability.py"
+    },
+    {
+      "label": "tests/test_reliability.py",
+      "path": "tests/test_reliability.py"
+    },
+    {
+      "label": "labs/room-09/src/dlq_replay.py",
+      "path": "labs/room-09/src/dlq_replay.py"
+    },
+    {
+      "label": "docs/LIVE_FAILURE_DRILL_SPEC.md",
+      "path": "docs/LIVE_FAILURE_DRILL_SPEC.md"
+    }
+  ]
+})
+});

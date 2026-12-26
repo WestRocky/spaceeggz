@@ -36,10 +36,10 @@ window.AgentBox.AttackBox = (function () {
     if (booted) return;
     booted = true;
     println('╔════════════════════════════════════════════╗', 'log-info attackbox-banner');
-    println('║         AGENTBOX QUICKNAV v1.0             ║', 'log-info attackbox-banner');
+    println('║         SpaceEggz QuickNav v1.0            ║', 'log-info attackbox-banner');
     println('╚════════════════════════════════════════════╝', 'log-info attackbox-banner');
-    println('QuickNav Command Palette for fast keyboard jumps across rooms and playbook utilities — not a live container shell.', 'log-dim');
-    println('Type `help` for available commands. Press ` (backtick) to toggle terminal.', 'log-dim');
+    println('Fast keyboard command palette for jumping across rooms, Dossier, and audit views (not a live container shell).', 'log-dim');
+    println('Type `help` for commands. Press ` (backtick) or Esc to toggle.', 'log-dim');
   }
 
   function runCommand(raw) {
@@ -47,7 +47,7 @@ window.AgentBox.AttackBox = (function () {
     if (!cmdLine) return;
     history.unshift(cmdLine);
     historyIdx = -1;
-    println(`operator@agentbox:~$ ${cmdLine}`, 'log-ok');
+    println(`quicknav › ${cmdLine}`, 'log-ok');
 
     const parts = cmdLine.split(/\s+/);
     const cmd = parts[0].toLowerCase();

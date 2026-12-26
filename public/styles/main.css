@@ -436,8 +436,7 @@ main,
   margin-top: auto;
   border-top: 1px solid var(--border-subtle);
   background: rgba(5, 13, 16, 0.78);
-  padding: 14px 24px 8rem;
-  padding-right: max(24px, 12rem);
+  padding: 16px max(24px, 12rem) 18px 24px;
 }
 
 .site-footer-nav {
@@ -4723,4 +4722,147 @@ button.phase-jump-link:focus-visible {
 .governance-page p {
   max-width: 72ch;
   line-height: 1.6;
+}
+
+/* ==========================================================================
+   SCIB-76 Surgical Hardening: Links, Codex Pills/Code, Command HQ & Dossier
+   ========================================================================== */
+
+/* High-contrast dark-mode links inside all panels / Verified Artifact Gate cards (contrast >= 10:1) */
+.panel a:not(.btn),
+.artifact-gate a:not(.btn),
+.flag-dock a:not(.btn),
+.verified-gate a:not(.btn) {
+  color: var(--neon-cyan, #38e8ff);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.panel a:not(.btn):hover,
+.artifact-gate a:not(.btn):hover,
+.flag-dock a:not(.btn):hover,
+.verified-gate a:not(.btn):hover {
+  color: #8df5ff;
+}
+
+.panel a:not(.btn):focus-visible,
+.artifact-gate a:not(.btn):focus-visible,
+.flag-dock a:not(.btn):focus-visible,
+.verified-gate a:not(.btn):focus-visible {
+  outline: 2px solid var(--neon-cyan, #38e8ff);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Badges & Codex: keep all 8 category filter pills on 1 row on desktop (>= 1024px) */
+.codex-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.codex-filters .btn,
+.codex-filters button {
+  padding: 5px 10px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+/* Stack Bad/Good code blocks cleanly below 1100px so code never clips */
+@media (max-width: 1100px) {
+  .codex-patterns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.codex-pattern pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* Command HQ: keep Continue // Explore or Audit buttons on one row on desktop */
+@media (min-width: 960px) {
+  .hq-continue-actions {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .hq-continue-actions .btn {
+    white-space: nowrap;
+  }
+}
+
+/* Compact 1-line prerequisites strip on Command HQ */
+.hq-prereq-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 18px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Dossier per-room matrix & suite coverage badges */
+.pow-status-matrix {
+  border-color: rgba(56, 232, 255, 0.45);
+  color: var(--neon-cyan, #38e8ff);
+  background: rgba(56, 232, 255, 0.08);
+}
+
+.pow-status-suite {
+  border-color: rgba(148, 163, 184, 0.35);
+  color: var(--text-secondary);
+  background: rgba(148, 163, 184, 0.08);
+}
+
+/* Auditable Cost/Task Math Breakdown panel on Dossier */
+.cost-math-audit {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 232, 255, 0.22);
+  background: rgba(7, 18, 22, 0.65);
+}
+
+.cost-math-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.cost-math-table {
+  margin-top: 10px;
+  font-size: 12.5px;
+}
+
+/* Machine-checkable evidence links in Regulatory Crosswalk tabs */
+.compliance-evidence-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.compliance-evidence-link {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  border: 1px solid rgba(56, 232, 255, 0.28);
+  background: rgba(56, 232, 255, 0.06);
+  text-decoration: none;
+}
+
+.compliance-evidence-link:hover,
+.compliance-evidence-link:focus-visible {
+  border-color: var(--neon-cyan, #38e8ff);
+  background: rgba(56, 232, 255, 0.14);
 }

@@ -1,11 +1,14 @@
 {
   "model_id": "@cf/meta/llama-3.1-8b-instruct-fast",
   "provider": "Cloudflare Workers AI",
-  "run_timestamp_utc": "2026-12-26T18:19:06.044Z",
-  "sample_size": 25,
-  "p50_latency_ms": 382,
-  "p95_latency_ms": 518,
+  "run_timestamp_utc": "2026-12-26T21:22:04.664Z",
+  "sample_size": 100,
+  "p50_latency_ms": 242,
+  "p95_latency_ms": 500,
+  "p99_latency_ms": 1020,
   "rate_limit_retries": 0,
   "success_rate_pct": 100,
-  "cost_per_1k_success_usd": 0.0133
+  "cost_per_1k_success_usd": 0.0056,
+  "avg_prompt_tokens": 107.9,
+  "avg_completion_tokens": 2
 }

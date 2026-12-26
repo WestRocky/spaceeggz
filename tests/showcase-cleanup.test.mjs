@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const SHOWCASE_SHA = '39f456e6c614fb4a2287f0a61c864392b0a4064c';
-const SHOWCASE_RUN = '51904074759';
+const SHOWCASE_SHA = '0ddde8d1f18426d89ffbaa06ed6677685851d347';
+const SHOWCASE_RUN = '52010570121';
 const ARTIFACTS = [
   'artifacts/rooms/room-01.json',
   'artifacts/rooms/room-03.json',
@@ -49,7 +49,7 @@ test('reference dossier and Command HQ pin the attested main run and inspectable
   assert.match(html, new RegExp(`actions/runs/${SHOWCASE_RUN}`));
   assert.match(html, new RegExp(SHOWCASE_SHA));
   assert.match(html, /TIER 1 · CI-CHECKED \(SELF-HOSTED REPO\) · SELF-VERIFIED \/ UNATTESTED/);
-  assert.match(html, /60\/60 deterministic eval cases · 102\/102 pytest assertions · verifier_overhead_p95_ms 0\.060 · end_to_end_task_latency_p95_ms 0\.141/);
+  assert.match(html, /60\/60 deterministic eval cases · 489\/489 pytest assertions · verifier_overhead_p95_ms 0\.060 · end_to_end_task_latency_p95_ms 0\.141/);
   assert.doesNotMatch(html, /51867578737/);
   assert.doesNotMatch(html, /ba6533ea01f1f4d092744b94d99c6c5b864ee25f/);
   assert.doesNotMatch(profileSrc, /51867578737/);
@@ -62,12 +62,12 @@ test('reference dossier and Command HQ pin the attested main run and inspectable
 
   assert.match(app, /data-reference-showcase/);
   const tele = readFileSync('public/js/data/referenceTelemetry.js', 'utf8');
-  assert.match(tele, /workflowRunId:\s*'51904074759'/);
+  assert.match(tele, /workflowRunId:\s*'52010570121'/);
   assert.match(tele, /verifierOverheadP95Ms:\s*0\.06/);
   assert.match(tele, /harnessWallClockP95Ms:\s*0\.141/);
-  assert.match(app, /at commit 39f456e6/);
+  assert.match(app, /at commit \$\{shortSha\}/);
   assert.match(app, /60\/60/);
-  assert.match(app, /102\/102/);
+  assert.match(app, /489\/489/);
   assert.match(app, /Self-Verified \/ Unattested/);
   assert.doesNotMatch(app, /51867578737/);
   assert.doesNotMatch(app, /ba6533ea/);

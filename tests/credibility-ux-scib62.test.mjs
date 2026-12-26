@@ -34,11 +34,11 @@ test('Fix 1: Command HQ showcase relabels harness telemetry and binds live-model
   assert.doesNotMatch(app, /End-to-End Task Latency \(P95\)/);
   assert.match(app, /data-telemetry="harness_wall_clock_p95">[\s\S]*?HARNESS WALL-CLOCK \(P95\)[\s\S]*?Deterministic in-memory fixture runtime \(no live LLM or network I\/O\)/);
   assert.match(app, /data-telemetry="verifier_overhead_p95">[\s\S]*?VERIFIER OVERHEAD \(P95\)[\s\S]*?Schema \+ policy assertion cost per mocked case/);
-  assert.match(app, /data-telemetry="live_model_e2e_p95">[\s\S]*?LIVE-MODEL E2E LATENCY \(P95\)/);
+  assert.match(app, /data-telemetry="live_model_e2e_p95">[\s\S]*?LIVE-MODEL E2E LATENCY \(P50 \/ P95 \/ P99\)/);
   assert.match(tele, /harnessWallClockP95Ms:\s*0\.141/);
   assert.match(tele, /verifierOverheadP95Ms:\s*0\.06/);
-  assert.match(tele, /p95LatencyMs:\s*518/);
-  assert.match(tele, /workflowRunId:\s*'51904074759'/);
+  assert.match(tele, /p95LatencyMs:\s*500/);
+  assert.match(tele, /workflowRunId:\s*'52010570121'/);
   assert.match(app, /<p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run [\s\S]*?deterministic, mocked pytest fixtures[\s\S]*?deterministic eval cases · [\s\S]*?pytest assertions[\s\S]*?<\/p>/);
   assert.match(css, /\.telemetry-disclaimer/);
 });
@@ -76,8 +76,10 @@ test('Fix 3: reference PoW table uses compact Tier 1 status badges in a scroll w
   const html = Profile.render(Profile.referenceDossier());
   assert.match(html, /<div class="table-scroll pow-table-wrapper">\s*<table class="data-table pow-table(?: pow-table-unified)?">/);
   assert.match(html, /<th class="col-status">Status<\/th>/);
-  const badges = html.match(/<td class="col-status">(?:<span class="artifact-field-label">Status:<\/span>)?<span class="pow-status-badge" title="CI-checked in self-hosted repo · Self-verified \/ unattested">Tier 1 · Unattested<\/span>/g) || [];
-  assert.equal(badges.length, 5);
+  const matrixBadges = html.match(/pow-status-matrix[^>]*>CI Matrix · OIDC<\/span>/g) || [];
+  const suiteBadges = html.match(/pow-status-suite[^>]*>Covered by Suite<\/span>/g) || [];
+  assert.equal(matrixBadges.length, 5);
+  assert.equal(suiteBadges.length, 6);
   assert.doesNotMatch(html, /<td>CI-CHECKED \(SELF-HOSTED REPO\) · UNATTESTED/);
 
   assert.match(css, /\.pow-table-wrapper \{\s*width: 100%;\s*overflow-x: auto;\s*-webkit-overflow-scrolling: touch;/);
@@ -102,5 +104,5 @@ test('Fix 3: local unverified rows stay honestly labeled and Tier 2 rows keep a 
   ref.artifacts = ref.artifacts.map((row, i) => (i === 0 ? { ...row, verification_status: 'external_oidc_attested' } : row));
   const html = Profile.render(ref);
   assert.match(html, /pow-status-badge pow-status-badge-tier2"[^>]*>Tier 2 · Attested</);
-  assert.equal((html.match(/>Tier 1 · Unattested</g) || []).length, 4);
+  assert.equal((html.match(/>CI Matrix · OIDC</g) || []).length, 5);
 });

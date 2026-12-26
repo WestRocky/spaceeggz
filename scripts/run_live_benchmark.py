@@ -51,6 +51,7 @@ def run_benchmark(
         "sample_size": len(cases),
         "p50_latency_ms": round(statistics.median(latencies_ms), 1) if latencies_ms else 0.0,
         "p95_latency_ms": round(percentile(latencies_ms, 95), 1),
+        "p99_latency_ms": round(percentile(latencies_ms, 99), 1),
         "rate_limit_retries": total_retries,
         "success_rate_pct": round(success_rate, 2),
         "cost_per_1k_success_usd": round(cost_per_1k_success, 4),

@@ -42,7 +42,7 @@ test('Room 08 Skip to Phase 2 is a button with no hash href, and clicks scroll w
 
 test('QuickNav header and placeholder are shortened for narrow viewports', () => {
   const html = readFileSync('public/index.html', 'utf8');
-  assert.match(html, /<span>QUICKNAV \/\/ agentbox<\/span>/);
+  assert.match(html, /<span>QUICKNAV \/\/ SpaceEggz<\/span>/);
   assert.doesNotMatch(html, /QUICKNAV \/\/ operator@agentbox:~\/2027-playbook/);
   assert.match(html, /id="attackbox-input"[\s\S]*?placeholder="Type 'help', 'status', or 'audit'\.\.\."/);
   assert.doesNotMatch(html, /placeholder="Type 'help', 'status', 'scan-inbox'/);
@@ -78,14 +78,14 @@ test('CI-Verified Artifacts rows carry inline field labels and the run id for st
   ]);
   const Profile = AB.OperatorProfile;
   const html = Profile.render(Profile.referenceDossier());
-  assert.match(html, /data-unified-reference-run/);
-  assert.match(html, /SINGLE UNIFIED REFERENCE RUN/);
+  assert.match(html, /workflow-run-link/);
+  assert.match(html, /Room Evidence \(room-01\)/);
   for (const label of ['Room ID:', 'Artifact:', 'Workflow Run:', 'Status:']) {
     const count = (html.match(new RegExp(`<span class="artifact-field-label">${label}</span>`, 'g')) || []).length;
-    assert.equal(count, 5, label);
+    assert.equal(count, 11, label);
   }
-  assert.equal((html.match(/Unified Run #51904074759 · Commit 39f456e/g) || []).length, 5);
-  assert.match(html, /Unified Run #51904074759 · Commit 39f456e/);
+  assert.match(html, /Job #160811704295/);
+  assert.match(html, /0ddde8d/);
   const css = readFileSync('public/styles/main.css', 'utf8');
   assert.match(css, /\.operator-artifacts \.artifact-field-label \{\s*display: none;\s*\}/);
   assert.match(css, /\.operator-artifacts \.workflow-run-id \{\s*display: none;\s*\}/);
