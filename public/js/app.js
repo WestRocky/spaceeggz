@@ -309,17 +309,19 @@ window.AgentBox.App = (function () {
     const lbSubtext = lbRecorded
       ? `${escapeHtml(lb.provider)} · ${escapeHtml(lb.modelId)} · n=${escapeHtml(String(lb.sampleSize))}`
       : 'Pending live API benchmark run (model, tokens, network I/O)';
-    const lbValue = lbRecorded ? `${Number(lb.p95LatencyMs).toFixed(1)} ms` : 'Not recorded';
-    const runId = escapeHtml(t.workflowRunId || '51904074759');
-    const runUrl = escapeHtml(t.workflowRunUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51904074759');
+    const lbValue = lbRecorded ? `P50 ${Number(lb.p50LatencyMs).toFixed(0)} · P95 ${Number(lb.p95LatencyMs).toFixed(0)} · P99 ${Number(lb.p99LatencyMs ?? lb.p95LatencyMs).toFixed(0)} ms` : 'Not recorded';
+    const runId = escapeHtml(t.workflowRunId || '52010570121');
+    const runUrl = escapeHtml(t.workflowRunUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52010570121');
     const hardenedCases = escapeHtml(cmp.hardenedCases || '60/60');
-    const pytestCount = escapeHtml(cmp.pytest || '102/102');
+    const pytestCount = escapeHtml(cmp.pytest || '489/489');
+    const shortSha = escapeHtml((t.commitSha || '0ddde8d1').slice(0, 7));
+    const cosignUrl = escapeHtml(t.cosignProvenanceJobUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52010570121/job/160811980652');
 
     const heroStats = `
       <div class="reference-showcase-strip">
         <div class="hero-stats reference-showcase" data-reference-showcase>
           <div class="showcase-kicker">DETERMINISTIC FIXTURE COVERAGE // BASELINE VS. HARDENED</div>
-          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run ${runId} at commit 39f456e6. Deterministic mocked pytest fixtures (Verifier Overhead (P95) + Harness Wall-Clock (P95)) — no live LLM API variance. Self-Verified / Unattested. Not a visitor score.</p>
+          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run ${runId} at commit ${shortSha} (signed via keyless GitHub OIDC + Sigstore Cosign). Deterministic mocked pytest fixtures — no live LLM API variance. Self-hosted repo provenance. Not a visitor score.</p>
           <div class="showcase-metric" data-telemetry="schema_pass_rate">
             <div class="showcase-metric-copy">
               <div class="stat-label">FIXTURE SCHEMA ASSERTION RATE (MOCKED CORPUS)</div>
@@ -364,6 +366,7 @@ window.AgentBox.App = (function () {
           </div>
           <div class="hero-actions showcase-links">
             <a class="btn btn-sm btn-cyan" href="${runUrl}" target="_blank" rel="noopener noreferrer">Open Workflow Run</a>
+            <a class="btn btn-sm" href="${cosignUrl}" target="_blank" rel="noopener noreferrer">OIDC/Cosign Proof</a>
             <button type="button" class="btn btn-sm" data-nav="capstone">Open Capstone</button>
           </div>
         </div>
@@ -375,7 +378,7 @@ window.AgentBox.App = (function () {
           </div>
           <div class="showcase-metric" data-telemetry="live_model_e2e_p95">
             <div class="showcase-metric-copy">
-              <div class="stat-label">LIVE-MODEL E2E LATENCY (P95)</div>
+              <div class="stat-label">LIVE-MODEL E2E LATENCY (P50 / P95 / P99)</div>
               <div class="showcase-subtext">${lbSubtext}</div>
             </div>
             <div class="showcase-value">${lbValue}</div>
@@ -406,7 +409,10 @@ window.AgentBox.App = (function () {
         ${heroStats}
       </section>
 
-      ${renderEngineeringPrereqs()}
+      <section class="panel hq-prereq-strip" data-hq-prereq-strip>
+        <span class="mono">PREREQUISITES:</span> Python 3.12+ · Git &amp; GitHub Actions · JSON Schema / Pydantic · CLI debugging
+        <a class="dossier-link" href="#/start-here" style="margin-left:auto;">Full checklist on Start Here →</a>
+      </section>
 
       ${window.AgentBox.Capstone ? window.AgentBox.Capstone.renderCallout() : ''}
 
@@ -445,10 +451,10 @@ window.AgentBox.App = (function () {
           <h2>Inspect the Proof of Work or Start the 10-Room Learning Path</h2>
           <p class="muted">Review CI-verified artifacts, live-model benchmarks, and control mappings in the Public Dossier, or work through all 10 fail-closed engineering labs in the Learning Path.</p>
         </div>
-        <div class="hero-actions">
+        <div class="hero-actions hq-continue-actions">
           <button type="button" class="btn btn-primary" data-open-dossier="${publicDossierHandle()}">Open Public Dossier →</button>
-          <button type="button" class="btn btn-cyan" data-nav="rooms">Open Learning Path (10 Rooms) →</button>
-          <button type="button" class="btn" data-nav="start">New to SpaceEggz? Start Here</button>
+          <button type="button" class="btn btn-cyan" data-nav="rooms">Learning Path (10 Rooms) →</button>
+          <button type="button" class="btn" data-nav="start">Start Here</button>
           <button type="button" class="btn" id="dash-open-attackbox">⌘ Open QuickNav</button>
         </div>
       </section>
@@ -609,8 +615,8 @@ window.AgentBox.App = (function () {
       <section class="poW-gate" data-room-id="${escapeHtml(room.id)}">
         <h4>Verified Artifact Gate (Required for Public Profile)</h4>
         <p class="poW-gate-copy">${room.tasks.some((t) => t.questions.some((q) => q.type === 'readiness'))
-          ? '<strong>Local reward contract:</strong> The Phase 1 Pre-Flight Design Review confirms conceptual readiness only. It does <strong>not</strong> mint <code>FLAG{...}</code>, <code>DRILL-CHECKPOINT</code>, or <code>VERIFIED</code> hiring credentials. Real <code>VERIFIED</code> Proof of Work requires a passing GitHub Actions run executing <code>scripts/enforce_eval_gate.py</code>.'
-          : 'The Interactive Sandbox / Pre-Flight Drill mints a local DRILL-CHECKPOINT only. It is not hiring evidence.'} A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups). <strong>Tier 2 — Externally Attested Certification</strong> requires a platform-owned OIDC/Cosign runner over blind held-out payloads. That runner is not live, so SpaceEggz does not claim cryptographic provenance for self-hosted runs. <a href="${escapeHtml(powHref(room.id))}">Open the ${escapeHtml(room.code)} PoW blueprint</a>.</p>
+          ? '<strong>Local reward contract:</strong> The Phase 1 Pre-Flight Design Review confirms conceptual readiness only. It does <strong>not</strong> mint <code>DRILL-CHECKPOINT{...}</code> or <code>VERIFIED</code> hiring credentials. Real <code>VERIFIED</code> Proof of Work requires a passing GitHub Actions run executing <code>scripts/enforce_eval_gate.py</code>.'
+          : 'The Interactive Sandbox / Pre-Flight Drill mints a local DRILL-CHECKPOINT only. It is not hiring evidence.'} A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups). Keyless GitHub OIDC + Sigstore/Cosign provenance is live in <code>WestRocky/agentbox-capstone-template</code> (signing JUnit XML + eval JSON per commit). External blind-grader <strong>Tier 2</strong> attestation (<code>WestRocky/spaceeggz-grader</code>) remains distinct from self-hosted repository runs. <a class="dossier-link" href="${escapeHtml(powHref(room.id))}">Open the ${escapeHtml(room.code)} PoW blueprint</a>.</p>
         <div class="poW-gate-fields">
           <label>GitHub Actions Workflow Run URL
             <input id="artifact-run-url" class="text-input" type="url" placeholder="github.com/.../actions/runs/123" value="${saved ? escapeHtml(saved.workflowRunUrl || saved.url || '') : ''}" />
@@ -637,7 +643,7 @@ window.AgentBox.App = (function () {
           </div>
           <span class="tag tag-cyan">LOCAL CHECKPOINT</span>
         </div>
-        <p class="flag-dock-copy">Copy the local DRILL-CHECKPOINT minted by the Interactive Sandbox / Pre-Flight Drill, then submit it here to capture LOCAL practice XP. Legacy FLAG{...} tokens still submit. These checkpoints stay in this browser and are not hiring evidence. VERIFIED standing comes only from the CI Artifact Gate.</p>
+        <p class="flag-dock-copy">Copy the local DRILL-CHECKPOINT minted by the Interactive Sandbox / Pre-Flight Drill, then submit it here to capture LOCAL practice XP. These checkpoints stay in this browser and are not hiring evidence. VERIFIED standing comes only from the CI Artifact Gate.</p>
         <div class="question-list flag-dock-list">
           ${flagQuestions.map((q) => renderQuestionBox(q, st)).join('')}
         </div>
@@ -652,7 +658,7 @@ window.AgentBox.App = (function () {
           </div>
           <span class="tag tag-amber">NOT HIRING EVIDENCE</span>
         </div>
-        <p class="flag-dock-copy"><strong>Local reward contract:</strong> The Phase 1 Pre-Flight Design Review confirms conceptual readiness only. It does <strong>not</strong> mint <code>FLAG{...}</code>, <code>DRILL-CHECKPOINT</code>, or <code>VERIFIED</code> hiring credentials. Real <code>VERIFIED</code> Proof of Work requires a passing GitHub Actions run executing <code>scripts/enforce_eval_gate.py</code>.</p>
+        <p class="flag-dock-copy"><strong>Local reward contract:</strong> The Phase 1 Pre-Flight Design Review confirms conceptual readiness only. It does <strong>not</strong> mint <code>DRILL-CHECKPOINT{...}</code> or <code>VERIFIED</code> hiring credentials. Real <code>VERIFIED</code> Proof of Work requires a passing GitHub Actions run executing <code>scripts/enforce_eval_gate.py</code>.</p>
         <div class="question-list flag-dock-list">
           ${readinessQuestions.map((q) => {
             const solved = !!st.solvedQuestions[q.id];
@@ -1250,16 +1256,16 @@ window.AgentBox.App = (function () {
         a: 'This is not a weekend checklist. Do not start here if you cannot yet write Python 3.12+, use Git and GitHub Actions, validate JSON Schema / Pydantic, debug from a CLI, or handle basic REST/LLM API errors. Labs assume you can write tests, read a failing CI log, and debug a schema or HTTP error without a no-code shortcut.'
       },
       {
-        q: 'Is Space Eggz free?',
-        a: 'Yes. The Space Eggz labs on spaceeggz.com are free to use. GitHub and the optional AI assistants have their own free plans if you choose to use them.'
+        q: 'Is SpaceEggz free?',
+        a: 'Yes. The SpaceEggz labs on spaceeggz.com are free to use. GitHub and the optional AI assistants have their own free plans if you choose to use them.'
       },
       {
         q: 'What is Proof of Work and why connect GitHub?',
-        a: 'Proof of Work is a public record of the rooms you finished. Connecting GitHub lets Space Eggz write that record to one portfolio repository you choose, so you can share what you completed.'
+        a: 'Proof of Work is a public record of the rooms you finished. Connecting GitHub lets SpaceEggz write that record to one portfolio repository you choose, so you can share what you completed.'
       },
       {
         q: 'Is connecting the SpaceEggz GitHub App safe?',
-        a: 'Yes, when you install it on only one repository. Create a dedicated portfolio repo such as agentbox-labs, then install the SpaceEggz GitHub App on that single repo. Space Eggz does not get access to your other repositories.'
+        a: 'Yes, when you install it on only one repository. Create a dedicated portfolio repo such as agentbox-labs, then install the SpaceEggz GitHub App on that single repo. SpaceEggz does not get access to your other repositories.'
       },
       {
         q: 'Will syncing spoil flag answers in my public repo?',
@@ -1320,7 +1326,7 @@ window.AgentBox.App = (function () {
               <li><strong>Tasks</strong> explain the idea, then ask a multiple-choice question.</li>
               <li><strong>Hints</strong> are optional. Use one if you are stuck. A hint costs a few XP.</li>
               <li><strong>The lab workspace</strong> is a safe practice pane. Change the controls, run the check, and read the result.</li>
-              <li><strong>Drill checkpoint checks</strong> sit directly under the Interactive Sandbox / Pre-Flight Drill. Paste the minted local DRILL-CHECKPOINT and submit it. A correct check marks the task complete for LOCAL practice XP. Legacy FLAG{...} tokens still work.</li>
+              <li><strong>Drill checkpoint checks</strong> sit directly under the Interactive Sandbox / Pre-Flight Drill. Paste the minted local DRILL-CHECKPOINT and submit it. A correct check marks the task complete for LOCAL practice XP.</li>
             </ul>
             <div class="hero-actions">
               <button type="button" class="btn btn-primary" data-open-room="room-00">Open Room 00</button>
@@ -1357,7 +1363,7 @@ window.AgentBox.App = (function () {
               <li>ChatGPT, Claude, or Gemini in the browser</li>
               <li><a href="https://ollama.com" target="_blank" rel="noopener noreferrer">Ollama</a> if you want a private local setup</li>
             </ul>
-            <p class="muted">The labs themselves run in Space Eggz. An assistant is optional help, not a requirement.</p>
+            <p class="muted">The labs themselves run in SpaceEggz. An assistant is optional help, not a requirement.</p>
           </div>
         </li>
       </ol>
@@ -1397,7 +1403,7 @@ window.AgentBox.App = (function () {
             </div>
             <span class="tag tag-cyan">SPACEEGGZ v1.0.0</span>
           </div>
-          <p>Space Eggz stores guest lab progress, milestone toggles, and weekly reviews locally in your browser via <code>localStorage</code>. No third-party ad trackers or behavioral analytics scripts are loaded.</p>
+          <p>SpaceEggz stores guest lab progress, milestone toggles, and weekly reviews locally in your browser via <code>localStorage</code>. No third-party ad trackers or behavioral analytics scripts are loaded.</p>
           <p>If you choose to create an account or sign in with GitHub, your handle, public Proof of Work receipt metadata, and Study Bot rate-limit counters are stored in Cloudflare D1 solely to operate the workspace. Custom Study Bot prompts are processed via Cloudflare Workers AI (<code>@cf/meta/llama-3.1-8b-instruct-fast</code>).</p>
           <p class="muted">You can export or clear local browser state at any time from Ops Tracker or Badges &amp; Codex, or request account deletion via GitHub Issues.</p>
           <div class="hero-actions">
@@ -1418,7 +1424,7 @@ window.AgentBox.App = (function () {
             </div>
             <span class="tag tag-cyan">MIT LICENSE</span>
           </div>
-          <p>Space Eggz labs, reference harnesses, and public documentation are provided "as is" under the MIT License for educational and engineering evaluation purposes.</p>
+          <p>SpaceEggz labs, reference harnesses, and public documentation are provided "as is" under the MIT License for educational and engineering evaluation purposes.</p>
           <p>Self-hosted GitHub Actions receipts remain <strong>Tier 1 · Self-Verified / Unattested</strong> until externally verified by a pinned OIDC/Cosign grader. Regulatory tables are <strong>Control Mapping Targets only — not a certification</strong> or formal audit opinion.</p>
           <div class="hero-actions">
             <a class="btn btn-sm btn-cyan" href="#/command-hq">← Back to Command HQ</a>
@@ -1437,7 +1443,7 @@ window.AgentBox.App = (function () {
           </div>
           <span class="tag tag-cyan">OPEN SOURCE</span>
         </div>
-        <p>For bug reports, security disclosures, or engineering questions about Space Eggz and the <code>agentbox-capstone-template</code> eval harness:</p>
+        <p>For bug reports, security disclosures, or engineering questions about SpaceEggz and the <code>agentbox-capstone-template</code> eval harness:</p>
         <ul class="start-plain-list">
           <li><strong>Repository &amp; Issue Tracker:</strong> <a class="dossier-link" href="https://github.com/WestRocky/spaceeggz/issues" target="_blank" rel="noopener noreferrer">github.com/WestRocky/spaceeggz/issues</a></li>
           <li><strong>Reference Capstone Template:</strong> <a class="dossier-link" href="https://github.com/WestRocky/agentbox-capstone-template" target="_blank" rel="noopener noreferrer">github.com/WestRocky/agentbox-capstone-template</a></li>
@@ -1645,7 +1651,7 @@ window.AgentBox.App = (function () {
             render();
           } else {
             Sound.play('error');
-            toast('Invalid Drill Checkpoint', 'That local checkpoint does not match. Complete the Interactive Sandbox / Pre-Flight Drill to mint it. Legacy FLAG{...} tokens still work.', 'err');
+            toast('Invalid Drill Checkpoint', 'That local checkpoint does not match. Complete the Interactive Sandbox / Pre-Flight Drill to mint it.', 'err');
           }
         });
       });

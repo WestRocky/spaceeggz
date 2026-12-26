@@ -13,7 +13,7 @@ window.AgentBox.CODEX_ENTRIES = [
     title: 'Unbounded Tool Loops',
     rule: 'Hard max_steps=8, max_wall_seconds=45, and max_cost_usd=0.05 terminating in BLOCKED.',
     badPattern: 'while not done: response = agent.step()',
-    goodPattern: "for step in range(MAX_STEPS):  # MAX_STEPS = 8\n    if time.monotonic() - start > 45.0 or spent_usd >= 0.05:\n        return Verdict(status=\"BLOCKED\", reason=\"budget_exceeded\")\n    resp = agent.step(budget_remaining=0.05 - spent_usd)\n    if resp.done: return resp",
+    goodPattern: "MAX_STEPS = 8\nfor step in range(MAX_STEPS):\n    if time.monotonic() - start > 45.0 or spent_usd >= 0.05:\n        return Verdict(status=\"BLOCKED\", reason=\"budget_exceeded\")\n    resp = agent.step(budget_remaining=0.05 - spent_usd)\n    if resp.done: return resp",
     failureMode: 'Runaway API bills and infinite retry loops on malformed tool responses.'
   },
   {

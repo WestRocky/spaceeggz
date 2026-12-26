@@ -166,7 +166,7 @@ test('Phase 2: Verified room badges unlock only from CI receipts', () => {
 
 test('Phase 3.2: Command HQ splits verifier overhead from end-to-end latency', () => {
   const app = readFileSync('public/js/app.js', 'utf8');
-  assert.match(app, /Verifier Overhead \(P95\)/);
+  assert.match(app, /VERIFIER OVERHEAD \(P95\)/);
   assert.match(app, /HARNESS WALL-CLOCK \(P95\)/);
   assert.doesNotMatch(app, /P95 Latency/);
   assert.doesNotMatch(app, /0\.005ms → 0\.039ms/);
@@ -272,7 +272,7 @@ test('Phase 4.2: reference dossier lists Rooms 01, 03, 05, 09 and CAPSTONE with 
   assert.match(profile, /artifacts\/rooms\/room-05\.json/);
   assert.match(profile, /artifacts\/rooms\/room-09\.json/);
   assert.match(profile, /artifacts\/rooms\/capstone\.json/);
-  assert.match(profile, /39f456e6c614fb4a2287f0a61c864392b0a4064c/);
+  assert.match(profile, /0ddde8d1f18426d89ffbaa06ed6677685851d347/);
   assert.match(profile, /51904074759/);
   assert.match(profile, /TIER 1 · CI-CHECKED \(SELF-HOSTED REPO\) · SELF-VERIFIED \/ UNATTESTED/);
   assert.match(profile, /external_oidc_attested/);

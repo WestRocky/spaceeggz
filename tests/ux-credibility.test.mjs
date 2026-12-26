@@ -58,7 +58,7 @@ test('Command HQ keeps one View Public Dossier CTA and an above-fold Start Here 
   assert.match(app, /href="#\/start-here"/);
   assert.match(app, /data-open-dossier="\$\{publicDossierHandle\(\)\}"/);
   assert.match(app, /return isSignedIn\(\) \? 'me' : 'reference'/);
-  assert.match(app, /New to SpaceEggz\? Start Here/);
+  assert.match(app, /Start Here/);
 
   const start = app.slice(app.indexOf('function renderStartHere'));
   assert.doesNotMatch(start, /renderCallout/);
@@ -69,8 +69,8 @@ test('guest dossier uses a populated Reference Showcase instead of empty me fiel
   assert.match(profile, /function referenceDossier/);
   assert.match(profile, /REFERENCE SHOWCASE \/\/ SAMPLE DOSSIER/);
   assert.match(profile, /Reference Showcase Operator/);
-  assert.match(profile, /actions\/runs\/51904074759/);
-  assert.match(profile, /39f456e6c614fb4a2287f0a61c864392b0a4064c/);
+  assert.match(profile, /actions\/runs\/52010570121/);
+  assert.match(profile, /0ddde8d1f18426d89ffbaa06ed6677685851d347/);
   assert.match(profile, /artifacts\/rooms\/room-01\.json/);
   assert.match(profile, /WestRocky\/agentbox-capstone-template/);
   assert.match(profile, /CI-Verified Artifacts/);

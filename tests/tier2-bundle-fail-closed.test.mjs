@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const PINNED_SHA = '39f456e6c614fb4a2287f0a61c864392b0a4064c';
+const PINNED_SHA = '0ddde8d1f18426d89ffbaa06ed6677685851d347';
 const GOOD_GRADE_SHA256 = 'a'.repeat(64);
 const GOOD_SIGSTORE_SHA256 = 'b'.repeat(64);
 

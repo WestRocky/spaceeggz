@@ -107,21 +107,21 @@ function loadAppContext({ hash = '#/command-hq', signedIn = false } = {}) {
 test('Fix 1: Command HQ and Reference Dossier render identical live-model latency from REFERENCE_TELEMETRY', () => {
   const { AgentBox, viewRoot } = loadAppContext({ hash: '#/command-hq' });
   const tele = AgentBox.REFERENCE_TELEMETRY;
-  assert.equal(tele.workflowRunId, '51904074759');
+  assert.equal(tele.workflowRunId, '52010570121');
   assert.equal(tele.liveBenchmark.recorded, true);
-  assert.equal(tele.liveBenchmark.p95LatencyMs, 518.0);
+  assert.equal(tele.liveBenchmark.p95LatencyMs, 500.0);
 
   AgentBox.App.navigate('dashboard');
   const hqHtml = viewRoot.innerHTML;
-  assert.match(hqHtml, /data-telemetry="live_model_e2e_p95"[\s\S]*?518\.0 ms/);
-  assert.ok(hqHtml.includes('Cloudflare Workers AI · @cf/meta/llama-3.1-8b-instruct-fast · n=25'));
+  assert.match(hqHtml, /data-telemetry="live_model_e2e_p95"[\s\S]*?P50 242 · P95 500 · P99 1020 ms/);
+  assert.ok(hqHtml.includes('Cloudflare Workers AI · @cf/meta/llama-3.1-8b-instruct-fast · n=100'));
   assert.doesNotMatch(hqHtml, /Pending live API benchmark run/);
   assert.doesNotMatch(hqHtml, /Not recorded/);
 
   const refHtml = AgentBox.OperatorProfile.render(AgentBox.OperatorProfile.referenceDossier());
-  assert.match(refHtml, /<td>518\.0 ms<\/td>/);
-  assert.match(refHtml, /<td>382\.0 ms<\/td>/);
-  assert.match(refHtml, /<td>\$0\.0133<\/td>/);
+  assert.match(refHtml, /<td>500\.0 ms<\/td>/);
+  assert.match(refHtml, /<td>242\.0 ms<\/td>/);
+  assert.match(refHtml, /<td>\$0\.0056<\/td>/);
 });
 
 test('Fix 2: 5194074759 typo does not appear anywhere in the repository', () => {
@@ -138,10 +138,10 @@ test('Fix 2: 5194074759 typo does not appear anywhere in the repository', () => 
 test('Fix 3: cosign verify-blob is collapsed on #/operator/reference and open on attested dossiers', () => {
   const { AgentBox } = loadAppContext();
   const refHtml = AgentBox.OperatorProfile.render(AgentBox.OperatorProfile.referenceDossier());
-  assert.match(refHtml, /<details class="planned-tier2-spec">/);
+  assert.match(refHtml, /data-cosign-state="live"/);
   assert.doesNotMatch(refHtml, /<details class="planned-tier2-spec"\s+open/);
-  assert.match(refHtml, /<summary>Planned Tier 2 Verification Specification \(Not Yet Live\)<\/summary>/);
-  assert.match(refHtml, /No live Tier 2 signed bundle is\s+published for this reference dossier yet\./);
+  assert.match(refHtml, /Live Keyless OIDC \/ Sigstore Cosign Provenance/);
+  assert.match(refHtml, /External blind-grader Tier 2 attestation/);
 
   const attested = {
     ...AgentBox.OperatorProfile.referenceDossier(),
@@ -161,7 +161,7 @@ test('Fix 3: cosign verify-blob is collapsed on #/operator/reference and open on
   };
   const attHtml = AgentBox.OperatorProfile.render(attested);
   assert.doesNotMatch(attHtml, /class="planned-tier2-spec"/);
-  assert.match(attHtml, /<h2>Independently verify a Tier 2 artifact<\/h2>/);
+  assert.match(attHtml, /<h2>Live Keyless OIDC \/ Sigstore Cosign Provenance<\/h2>/);
 });
 
 test('Fix 4: unauthenticated visitors do not see streak/rank/XP pills or 1% OPS on any route', () => {
@@ -187,7 +187,7 @@ test('Fix 6 & 7: Room 08 reward contract is unified and distractors use realisti
   const { AgentBox, viewRoot } = loadAppContext({ hash: '#/room/08' });
   AgentBox.App.openRoom('room-08');
   const html = viewRoot.innerHTML;
-  const contract = 'Local reward contract:</strong> The Phase 1 Pre-Flight Design Review confirms conceptual readiness only. It does <strong>not</strong> mint <code>FLAG{...}</code>, <code>DRILL-CHECKPOINT</code>, or <code>VERIFIED</code> hiring credentials. Real <code>VERIFIED</code> Proof of Work requires a passing GitHub Actions run executing <code>scripts/enforce_eval_gate.py</code>.';
+  const contract = 'Local reward contract:</strong> The Phase 1 Pre-Flight Design Review confirms conceptual readiness only. It does <strong>not</strong> mint <code>DRILL-CHECKPOINT{...}</code> or <code>VERIFIED</code> hiring credentials. Real <code>VERIFIED</code> Proof of Work requires a passing GitHub Actions run executing <code>scripts/enforce_eval_gate.py</code>.';
   const count = html.split(contract).length - 1;
   assert.equal(count, 2, 'Both Architecture Readiness Gate and Verified Artifact Gate state the exact unified contract');
 

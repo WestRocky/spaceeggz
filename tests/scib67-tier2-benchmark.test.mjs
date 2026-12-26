@@ -11,6 +11,7 @@ const REQUIRED = [
   'sample_size',
   'p50_latency_ms',
   'p95_latency_ms',
+  'p99_latency_ms',
   'rate_limit_retries',
   'success_rate_pct',
   'cost_per_1k_success_usd'
@@ -18,10 +19,10 @@ const REQUIRED = [
 
 const COSIGN_COMMAND = [
   'cosign verify-blob \\',
-  '  --bundle tier2_grade.sigstore.json \\',
-  '  --certificate-identity-regexp "^https://github.com/WestRocky/spaceeggz-grader/" \\',
+  '  --bundle provenance_manifest.sigstore.json \\',
+  '  --certificate-identity-regexp "^https://github\\.com/WestRocky/agentbox-capstone-template/" \\',
   '  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \\',
-  '  tier2_grade.json'
+  '  provenance_manifest.json'
 ].join('\n');
 
 const FORBIDDEN = [/\bXP\b/, /\bCivilian\b/, /\bCadet\b/, /\bAstronaut\b/, /Payload Commander/, /Mission Commander/, /\b1d\b/, /QuickNav Operator/];
@@ -93,11 +94,11 @@ test('live benchmark schema is Draft 2020-12 LiveModelBenchmark with the nine re
   assert.equal(schema.title, 'LiveModelBenchmark');
   assert.equal(schema.type, 'object');
   assert.deepEqual([...schema.required].sort(), [...REQUIRED].sort());
-  assert.equal(schema.properties.sample_size.minimum, 25);
+  assert.equal(schema.properties.sample_size.minimum, 100);
   assert.equal(schema.properties.sample_size.type, 'integer');
 });
 
-test('published live benchmark reports satisfy the schema and carry the real n=25 run', () => {
+test('published live benchmark reports satisfy the schema and carry the real n=100 run', () => {
   const schema = readJson('artifacts/live_benchmark.schema.json');
   const a = readFileSync('artifacts/live_benchmark.json', 'utf8');
   const b = readFileSync('public/data/live_benchmark.json', 'utf8');
@@ -121,12 +122,12 @@ test('published live benchmark reports satisfy the schema and carry the real n=2
   const data = JSON.parse(a);
   assert.equal(data.provider, 'Cloudflare Workers AI');
   assert.equal(data.model_id, '@cf/meta/llama-3.1-8b-instruct-fast');
-  assert.equal(data.sample_size, 25);
-  assert.equal(data.p50_latency_ms, 382);
-  assert.equal(data.p95_latency_ms, 518);
+  assert.equal(data.sample_size, 100);
+  assert.equal(data.p50_latency_ms, 242);
+  assert.equal(data.p95_latency_ms, 500);
   assert.equal(data.rate_limit_retries, 0);
   assert.equal(data.success_rate_pct, 100);
-  assert.equal(data.cost_per_1k_success_usd, 0.0133);
+  assert.equal(data.cost_per_1k_success_usd, 0.0056);
 });
 
 test('scripts/run_live_benchmark.py passes its deterministic Python unit tests', () => {
@@ -142,16 +143,16 @@ test('Reference Dossier shows the exact cosign verify-blob command and the LiveB
   assert.equal(cosignCommandFrom(html), COSIGN_COMMAND);
   assert.match(html, /class="panel live-benchmark-card"/);
   assert.match(html, /<h3>Live-Model Cost &amp; Latency Benchmark<\/h3>/);
-  assert.match(html, /Cloudflare Workers AI · @cf\/meta\/llama-3\.1-8b-instruct-fast · n=25/);
-  for (const col of ['P50 Latency', 'P95 Latency', '429 Retries', 'Success Rate', 'Cost \/ 1K Successful Runs']) {
+  assert.match(html, /Cloudflare Workers AI · @cf\/meta\/llama-3\.1-8b-instruct-fast · n=100/);
+  for (const col of ['P50 Latency', 'P95 Latency', '429 Retries', 'Success Rate', 'Cost \/ 1K Runs']) {
     assert.match(html, new RegExp(`<th>${col}<\/th>`));
   }
   const card = html.match(/<section class="panel live-benchmark-card"[\s\S]*?<\/section>/)[0];
-  assert.match(card, /<td>382\.0 ms<\/td>/);
-  assert.match(card, /<td>518\.0 ms<\/td>/);
+  assert.match(card, /<td>242\.0 ms<\/td>/);
+  assert.match(card, /<td>500\.0 ms<\/td>/);
   assert.match(card, /<td>0<\/td>/);
   assert.match(card, /<td>100\.00%<\/td>/);
-  assert.match(card, /<td>\$0\.0133<\/td>/);
+  assert.match(card, /<td>\$0\.0056<\/td>/);
   assert.match(card, /href="\/data\/live_benchmark\.json"/);
 });
 
@@ -162,7 +163,7 @@ test('attested operator dossier shows Tier 2 pill, cosign verify-blob command, a
   assert.match(html, /TIER 2 · OIDC\/COSIGN ATTESTED/);
   assert.equal(cosignCommandFrom(html), COSIGN_COMMAND);
   assert.match(html, /class="panel live-benchmark-card"/);
-  assert.match(html, /<td>382\.0 ms<\/td>/);
+  assert.match(html, /<td>242\.0 ms<\/td>/);
 });
 
 test('public dossiers with the new Tier 2 blocks keep zero gamification terms', () => {

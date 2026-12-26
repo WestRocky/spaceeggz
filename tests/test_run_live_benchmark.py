@@ -56,6 +56,7 @@ class RunBenchmarkTests(unittest.TestCase):
                 "sample_size",
                 "p50_latency_ms",
                 "p95_latency_ms",
+                "p99_latency_ms",
                 "rate_limit_retries",
                 "success_rate_pct",
                 "cost_per_1k_success_usd",
@@ -91,12 +92,12 @@ class PublishedReportTests(unittest.TestCase):
     def test_published_reports_match_schema_required_fields(self):
         schema = json.loads((ROOT / "artifacts" / "live_benchmark.schema.json").read_text(encoding="utf-8"))
         self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
-        self.assertEqual(schema["properties"]["sample_size"]["minimum"], 25)
+        self.assertEqual(schema["properties"]["sample_size"]["minimum"], 100)
         for rel in ("artifacts/live_benchmark.json", "public/data/live_benchmark.json"):
             data = json.loads((ROOT / rel).read_text(encoding="utf-8"))
             for key in schema["required"]:
                 self.assertIn(key, data, f"{rel} missing {key}")
-            self.assertGreaterEqual(data["sample_size"], 25)
+            self.assertGreaterEqual(data["sample_size"], 100)
             try:
                 import jsonschema  # optional dependency
             except ImportError:

@@ -9,6 +9,7 @@
     "sample_size",
     "p50_latency_ms",
     "p95_latency_ms",
+    "p99_latency_ms",
     "rate_limit_retries",
     "success_rate_pct",
     "cost_per_1k_success_usd"
@@ -26,13 +27,17 @@
     },
     "sample_size": {
       "type": "integer",
-      "minimum": 25
+      "minimum": 100
     },
     "p50_latency_ms": {
       "type": "number",
       "minimum": 0
     },
     "p95_latency_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "p99_latency_ms": {
       "type": "number",
       "minimum": 0
     },
@@ -46,6 +51,14 @@
       "maximum": 100
     },
     "cost_per_1k_success_usd": {
+      "type": "number",
+      "minimum": 0
+    },
+    "avg_prompt_tokens": {
+      "type": "number",
+      "minimum": 0
+    },
+    "avg_completion_tokens": {
       "type": "number",
       "minimum": 0
     }

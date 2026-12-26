@@ -170,14 +170,14 @@ test('Command HQ hero, dossier nav, showcase, post-mortem, and PoW buttons are w
   assert.match(app, /data-reference-showcase/);
   assert.match(app, /DETERMINISTIC FIXTURE COVERAGE \/\/ BASELINE VS\. HARDENED/);
   assert.match(app, /60\/60/);
-  assert.match(app, /102\/102/);
-  assert.match(app, /Verifier Overhead \(P95\)/);
+  assert.match(app, /489\/489/);
+  assert.match(app, /VERIFIER OVERHEAD \(P95\)/);
   assert.match(app, /HARNESS WALL-CLOCK \(P95\)/);
   const tele = readFileSync('public/js/data/referenceTelemetry.js', 'utf8');
   assert.match(tele, /verifierOverheadP95Ms:\s*0\.06/);
   assert.match(tele, /harnessWallClockP95Ms:\s*0\.141/);
-  assert.match(app, /51904074759/);
-  assert.match(app, /39f456e6/);
+  assert.match(app, /52010570121/);
+  assert.match(app, /at commit \$\{shortSha\}/);
   assert.doesNotMatch(app, /P95 Latency/);
   assert.match(app, /data-postmortem-card/);
   assert.match(app, /Root Cause/);
@@ -188,7 +188,7 @@ test('Command HQ hero, dossier nav, showcase, post-mortem, and PoW buttons are w
   assert.match(app, /Open QuickNav/);
   assert.doesNotMatch(app, /Launch AttackBox CLI/);
   assert.doesNotMatch(app, /AttackBox CLI/);
-  assert.match(app, /New to SpaceEggz\? Start Here/);
+  assert.match(app, /Start Here/);
   assert.match(html, /data-view="operator"/);
   assert.match(html, /> Dossier/);
   assert.match(css, /@media \(max-width: 640px\)[\s\S]*\.tracker-status-select[\s\S]*min-width:\s*140px;/);

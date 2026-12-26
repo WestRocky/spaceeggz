@@ -5,7 +5,7 @@
 window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.OperatorProfile = (function () {
-  const SHOWCASE_SHA = '39f456e6c614fb4a2287f0a61c864392b0a4064c';
+  const SHOWCASE_SHA = (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.commitSha) || '0ddde8d1f18426d89ffbaa06ed6677685851d347';
   const SHOWCASE_REPO = 'https://github.com/WestRocky/agentbox-capstone-template';
   function showcaseBlob(path) {
     return `${SHOWCASE_REPO}/blob/${SHOWCASE_SHA}/${path}`;
@@ -15,13 +15,14 @@ window.AgentBox.OperatorProfile = (function () {
     liveDemo: 'https://spaceeggz.com/#/capstone',
     architecture: showcaseBlob('docs/ARCHITECTURE.md'),
     threatModel: showcaseBlob('security/THREAT_MODEL.md'),
-    workflowRun: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51904074759',
+    workflowRun: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52010570121',
+    cosignJobUrl: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.cosignProvenanceJobUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52010570121/job/160811980652',
     commitSha: SHOWCASE_SHA,
     commitUrl: `${SHOWCASE_REPO}/commit/${SHOWCASE_SHA}`,
     evalJson: showcaseBlob('evals/cases.json'),
     evalHarness: showcaseBlob('tests/test_eval_harness.py'),
     gateScript: showcaseBlob('scripts/enforce_eval_gate.py'),
-    junitNote: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51904074759',
+    junitNote: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.evalGateJobUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52010570121/job/160811704159',
     roomArtifacts: {
       'ROOM-01': showcaseBlob('artifacts/rooms/room-01.json'),
       'ROOM-03': showcaseBlob('artifacts/rooms/room-03.json'),
@@ -32,17 +33,40 @@ window.AgentBox.OperatorProfile = (function () {
   };
 
   function showcaseArtifactRow(roomId, evidencePath) {
+    const roomJobs = (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.roomJobs) || {};
+    const job = roomJobs[roomId] || null;
     return {
       roomId,
       type: 'json',
       url: SHOWCASE.roomArtifacts[roomId],
       artifactUrl: SHOWCASE.roomArtifacts[roomId],
+      artifactLabel: job ? job.artifactName : 'JSON artifact',
       repoUrl: SHOWCASE.repo,
-      workflowRunUrl: SHOWCASE.workflowRun,
+      workflowRunUrl: (job && job.jobUrl) || SHOWCASE.workflowRun,
+      jobId: job ? job.jobId : '',
+      jobName: job ? job.jobName : '',
       commitSha: SHOWCASE.commitSha,
       evidencePath,
       evidenceUrl: SHOWCASE.roomArtifacts[roomId],
-      status: 'CI-CHECKED (SELF-HOSTED REPO) · UNATTESTED'
+      status: 'CI-MATRIX + OIDC/COSIGN (SELF-HOSTED REPO)'
+    };
+  }
+
+  function curriculumCoverageRow(roomId, evidencePath, note) {
+    return {
+      roomId,
+      type: 'suite',
+      url: showcaseBlob(evidencePath),
+      artifactUrl: showcaseBlob(evidencePath),
+      artifactLabel: note || 'Suite / Lab',
+      repoUrl: SHOWCASE.repo,
+      workflowRunUrl: SHOWCASE.junitNote,
+      jobId: '160811704159',
+      jobName: 'Eval Gate (Full Suite)',
+      commitSha: SHOWCASE.commitSha,
+      evidencePath,
+      evidenceUrl: showcaseBlob(evidencePath),
+      status: 'COVERED BY FULL SUITE'
     };
   }
 
@@ -242,24 +266,38 @@ window.AgentBox.OperatorProfile = (function () {
         sample_size: lb.sampleSize,
         p50_latency_ms: lb.p50LatencyMs,
         p95_latency_ms: lb.p95LatencyMs,
+        p99_latency_ms: lb.p99LatencyMs,
         rate_limit_retries: lb.rateLimitRetries,
         success_rate_pct: lb.successRatePct,
-        cost_per_1k_success_usd: lb.costPer1kSuccessUsd
+        cost_per_1k_success_usd: lb.costPer1kSuccessUsd,
+        avg_prompt_tokens: lb.avgPromptTokens,
+        avg_completion_tokens: lb.avgCompletionTokens
       };
     }
     return {
       recorded: true,
       model_id: '@cf/meta/llama-3.1-8b-instruct-fast',
       provider: 'Cloudflare Workers AI',
-      run_timestamp_utc: '2026-12-26T18:19:06.044Z',
-      sample_size: 25,
-      p50_latency_ms: 382.0,
-      p95_latency_ms: 518.0,
+      run_timestamp_utc: '2026-12-26T21:22:04.664Z',
+      sample_size: 100,
+      p50_latency_ms: 242.0,
+      p95_latency_ms: 500.0,
+      p99_latency_ms: 1020.0,
       rate_limit_retries: 0,
       success_rate_pct: 100.0,
-      cost_per_1k_success_usd: 0.0133
+      cost_per_1k_success_usd: 0.0056,
+      avg_prompt_tokens: 107.9,
+      avg_completion_tokens: 2.0
     };
   }
+
+  const TEMPLATE_COSIGN_VERIFY_COMMAND = [
+    'cosign verify-blob \\',
+    '  --bundle provenance_manifest.sigstore.json \\',
+    '  --certificate-identity-regexp "^https://github\\.com/WestRocky/agentbox-capstone-template/" \\',
+    '  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \\',
+    '  provenance_manifest.json'
+  ].join('\n');
 
   const COSIGN_VERIFY_COMMAND = [
     'cosign verify-blob \\',
@@ -275,29 +313,19 @@ window.AgentBox.OperatorProfile = (function () {
   }
 
   function renderCosignVerifyCommand(isAttested) {
-    if (!isAttested) {
-      return `
-      <section class="panel cosign-verify-block" data-cosign-verify data-cosign-state="planned">
-        <details class="planned-tier2-spec">
-          <summary>Planned Tier 2 Verification Specification (Not Yet Live)</summary>
-          <p class="muted-note">
-            This command is reserved for future platform-signed runs from
-            <code>WestRocky/spaceeggz-grader</code>. No live Tier 2 signed bundle is
-            published for this reference dossier yet.
-          </p>
-          <pre class="cosign-verify-command" data-cosign-verify-command><code>${escapeHtml(COSIGN_VERIFY_COMMAND)}</code></pre>
-        </details>
-      </section>
-    `;
-    }
     return `
       <section class="panel cosign-verify-block" data-cosign-verify data-cosign-state="live">
         <div class="panel-header">
-          <h2>Independently verify a Tier 2 artifact</h2>
-          <span class="tag tag-muted">KEYLESS OIDC · SIGSTORE</span>
+          <h2>Live Keyless OIDC / Sigstore Cosign Provenance</h2>
+          <span class="tag tag-green">LIVE · KEYLESS OIDC · SIGSTORE</span>
         </div>
-        <p>Hiring managers can verify any Tier 2 grade artifact themselves. Download <code>tier2_grade.json</code> and its <code>tier2_grade.sigstore.json</code> bundle from the grader run, then check the signature against the pinned GitHub Actions OIDC identity:</p>
-        <pre class="cosign-verify-command" data-cosign-verify-command><code>${escapeHtml(COSIGN_VERIFY_COMMAND)}</code></pre>
+        <p>Every push to <code>WestRocky/agentbox-capstone-template</code> signs <code>provenance_manifest.json</code> (binding commit SHA <code>${escapeHtml(SHOWCASE.commitSha.slice(0, 7))}</code>, full JUnit XML, <code>eval_summary.json</code>, and all 5 per-room matrix artifacts) via GitHub Actions OIDC (<code>id-token: write</code>) and verifies it fail-closed in <a class="dossier-link" href="${escapeHtml(SHOWCASE.cosignJobUrl)}" target="_blank" rel="noopener noreferrer">Sign Provenance Job #160811980652</a>. Verify the downloaded <code>cosign-oidc-provenance</code> bundle locally:</p>
+        <pre class="cosign-verify-command" data-cosign-verify-command><code>${escapeHtml(TEMPLATE_COSIGN_VERIFY_COMMAND)}</code></pre>
+        <p class="muted-note" style="margin-top:10px;">
+          ${isAttested
+            ? 'External blind-grader Tier 2 attestation (<code>WestRocky/spaceeggz-grader</code>) is also live for this dossier.'
+            : 'Distinction: the command above verifies self-hosted repository OIDC/Cosign provenance on <code>WestRocky/agentbox-capstone-template</code>. External blind-grader Tier 2 attestation (<code>WestRocky/spaceeggz-grader</code>) remains fail-closed Tier 1 on this reference view until a blind-grader bundle is committed for this SHA.'}
+        </p>
       </section>
     `;
   }
@@ -327,15 +355,17 @@ window.AgentBox.OperatorProfile = (function () {
               <tr>
                 <th>P50 Latency</th>
                 <th>P95 Latency</th>
+                <th>P99 Latency</th>
                 <th>429 Retries</th>
                 <th>Success Rate</th>
-                <th>Cost / 1K Successful Runs</th>
+                <th>Cost / 1K Runs</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>${fixedNumber(b.p50_latency_ms, 1)} ms</td>
                 <td>${fixedNumber(b.p95_latency_ms, 1)} ms</td>
+                <td>${fixedNumber(b.p99_latency_ms, 1)} ms</td>
                 <td>${escapeHtml(String(b.rate_limit_retries))}</td>
                 <td>${fixedNumber(b.success_rate_pct, 2)}%</td>
                 <td>$${fixedNumber(b.cost_per_1k_success_usd, 4)}</td>
@@ -343,7 +373,7 @@ window.AgentBox.OperatorProfile = (function () {
             </tbody>
           </table>
         </div>
-        <p class="muted live-benchmark-note">Measured against the live provider endpoint on ${escapeHtml(String(b.run_timestamp_utc))}. Published report: <a class="dossier-link" href="/data/live_benchmark.json" target="_blank" rel="noopener noreferrer">/data/live_benchmark.json</a>.</p>
+        <p class="muted live-benchmark-note">Measured against the live provider endpoint (${escapeHtml(String(b.sample_size))} live requests; avg ${fixedNumber(b.avg_prompt_tokens ?? 107.9, 1)} prompt / ${fixedNumber(b.avg_completion_tokens ?? 2.0, 1)} completion tokens) on ${escapeHtml(String(b.run_timestamp_utc))}. Published report: <a class="dossier-link" href="/data/live_benchmark.json" target="_blank" rel="noopener noreferrer">/data/live_benchmark.json</a>.</p>
       </section>
     `;
   }
@@ -556,9 +586,15 @@ window.AgentBox.OperatorProfile = (function () {
         safetyRule: 'Never send, publish, or spend without Operator approval. Any exception, timeout, or unknown decision becomes BLOCK.'
       },
       artifacts: [
+        curriculumCoverageRow('ROOM-00', 'tests/test_room00_policy_gate.py', 'Full Suite (15 tests)'),
         showcaseArtifactRow('ROOM-01', 'artifacts/rooms/room-01.json'),
+        curriculumCoverageRow('ROOM-02', 'tests/test_room02_git_hygiene.py', 'Full Suite (3 tests)'),
         showcaseArtifactRow('ROOM-03', 'artifacts/rooms/room-03.json'),
+        curriculumCoverageRow('ROOM-04', 'tests/test_fail_closed_gaps.py', 'Full Suite (93 tests)'),
         showcaseArtifactRow('ROOM-05', 'artifacts/rooms/room-05.json'),
+        curriculumCoverageRow('ROOM-06', 'labs/room-05/src/budget_breaker.py', 'Lab Harness'),
+        curriculumCoverageRow('ROOM-07', 'security/fixtures/injection_cases.json', 'Fixture Corpus'),
+        curriculumCoverageRow('ROOM-08', 'labs/room-08/tests/test_sandbox_escape.py', 'Sandbox Lab'),
         showcaseArtifactRow('ROOM-09', 'artifacts/rooms/room-09.json'),
         showcaseArtifactRow('CAPSTONE', 'artifacts/rooms/capstone.json')
       ],
@@ -687,6 +723,12 @@ window.AgentBox.OperatorProfile = (function () {
     if (status === 'UNVERIFIED / SELF-REPORTED') {
       return `<span class="pow-status-badge pow-status-badge-unverified" title="${escapeHtml(status)}">Unverified · Self-Reported</span>`;
     }
+    if (row.status === 'CI-MATRIX + OIDC/COSIGN (SELF-HOSTED REPO)') {
+      return '<span class="pow-status-badge pow-status-matrix" title="Independent per-room CI matrix job signed with keyless GitHub OIDC + Sigstore Cosign (self-hosted repo)">CI Matrix · OIDC</span>';
+    }
+    if (row.status === 'COVERED BY FULL SUITE') {
+      return '<span class="pow-status-badge pow-status-suite" title="Covered by full-suite CI or lab harness — no standalone per-room matrix job yet">Covered by Suite</span>';
+    }
     return '<span class="pow-status-badge" title="CI-checked in self-hosted repo · Self-verified / unattested">Tier 1 · Unattested</span>';
   }
 
@@ -702,6 +744,17 @@ window.AgentBox.OperatorProfile = (function () {
 
   function listHtml(items) {
     return `<ul class="compliance-list">${(items || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
+  }
+
+  function evidenceLinksHtml(category, key) {
+    const mappings = complianceMappings();
+    const linksMap = mappings && mappings.evidenceLinks;
+    const items = linksMap && linksMap[category] && linksMap[category][key];
+    if (!items || !items.length) return '';
+    const base = linksMap.repoBase || `${SHOWCASE_REPO}/blob/${SHOWCASE_SHA}`;
+    return `<div class="compliance-evidence-links" data-evidence-links="${escapeHtml(key)}">${items.map((item) => (
+      `<a class="dossier-link mono compliance-evidence-link" href="${escapeHtml(base)}/${escapeHtml(item.path)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.label)}</a>`
+    )).join('')}</div>`;
   }
 
   function subcategoryHtml(subcategories) {
@@ -736,11 +789,11 @@ window.AgentBox.OperatorProfile = (function () {
         </td>
         <td>${subcategoryHtml(mod.subcategories)}</td>
         <td>${listHtml(mod.engineeringArtifacts)}</td>
-        <td>${listHtml(mod.evidenceSources)}</td>
+        <td>${listHtml(mod.evidenceSources)}${evidenceLinksHtml('nist', mod.moduleCode)}</td>
       </tr>
     `).join('');
     return renderComplianceTable(
-      ['Space Eggz Module', 'NIST AI RMF 1.0 Subcategories', 'Engineering Artifacts', 'Verifiable Evidence Sources'],
+      ['SpaceEggz Module', 'NIST AI RMF 1.0 Subcategories', 'Engineering Artifacts', 'Verifiable Evidence Sources'],
       rows
     );
   }
@@ -754,11 +807,11 @@ window.AgentBox.OperatorProfile = (function () {
         </td>
         <td class="mono">${escapeHtml((risk.rooms || []).join(', '))}</td>
         <td>${listHtml(risk.deterministicDefenses)}</td>
-        <td>${listHtml(risk.ciEvidence)}</td>
+        <td>${listHtml(risk.ciEvidence)}${evidenceLinksHtml('owasp', risk.riskId)}</td>
       </tr>
     `).join('');
     return renderComplianceTable(
-      ['OWASP LLM Risk', 'Space Eggz Rooms', 'Deterministic Defenses', 'CI-Verified Test and Artifact Evidence'],
+      ['OWASP LLM Risk', 'SpaceEggz Rooms', 'Deterministic Defenses', 'CI-Verified Test and Artifact Evidence'],
       rows
     );
   }
@@ -768,7 +821,7 @@ window.AgentBox.OperatorProfile = (function () {
       <tr data-fedramp-item="${escapeHtml(item.evidenceId)}">
         <td>${escapeHtml(item.title)}</td>
         <td>${listHtml(item.controlFamilies)}</td>
-        <td>${listHtml(item.repositoryEvidence)}</td>
+        <td>${listHtml(item.repositoryEvidence)}${evidenceLinksHtml('fedramp', item.evidenceId)}</td>
         <td>${escapeHtml(item.provenanceStatus)}</td>
       </tr>
     `).join('');
@@ -801,11 +854,11 @@ window.AgentBox.OperatorProfile = (function () {
           <button type="button" class="compliance-tab" role="tab" id="compliance-tab-fedramp" aria-controls="compliance-panel-fedramp" aria-selected="false" tabindex="-1" data-compliance-tab="fedramp">FedRAMP / CMMC Pack</button>
         </div>
         <div class="compliance-panel" role="tabpanel" id="compliance-panel-nist" aria-labelledby="compliance-tab-nist" data-compliance-panel="nist">
-          <p class="muted">${escapeHtml(nist.framework || 'NIST AI Risk Management Framework 1.0')} maps all 11 Space Eggz modules — Rooms 00 through 09 and the Capstone — to GOVERN, MAP, MEASURE, and MANAGE subcategories.</p>
+          <p class="muted">${escapeHtml(nist.framework || 'NIST AI Risk Management Framework 1.0')} maps all 11 SpaceEggz modules — Rooms 00 through 09 and the Capstone — to GOVERN, MAP, MEASURE, and MANAGE subcategories.</p>
           ${renderNistPanel(nist)}
         </div>
         <div class="compliance-panel" role="tabpanel" id="compliance-panel-owasp" aria-labelledby="compliance-tab-owasp" data-compliance-panel="owasp" hidden>
-          <p class="muted">${escapeHtml(owasp.framework || 'OWASP Top 10 for LLM Applications (2025)')} maps LLM01 Prompt Injection through LLM10 Unbounded Consumption to Space Eggz rooms, deterministic defenses, and CI-verified evidence.</p>
+          <p class="muted">${escapeHtml(owasp.framework || 'OWASP Top 10 for LLM Applications (2025)')} maps LLM01 Prompt Injection through LLM10 Unbounded Consumption to SpaceEggz rooms, deterministic defenses, and CI-verified evidence.</p>
           ${renderOwaspPanel(owasp)}
         </div>
         <div class="compliance-panel" role="tabpanel" id="compliance-panel-fedramp" aria-labelledby="compliance-tab-fedramp" data-compliance-panel="fedramp" hidden>
@@ -998,7 +1051,7 @@ window.AgentBox.OperatorProfile = (function () {
                         return `
                           <tr>
                             <td class="mono pow-path-cell"><span class="artifact-field-label">Room ID:</span>${escapeHtml(row.roomId)}${row.evidenceUrl ? `<div class="mono muted"><a class="dossier-link" href="${escapeHtml(row.evidenceUrl)}" title="${escapeHtml(row.evidencePath || 'Inspect artifact')}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.evidencePath || 'Inspect artifact')}</a></div>` : ''}</td>
-                            <td><span class="artifact-field-label">Artifact:</span>${artifactHref ? `<a class="dossier-link artifact-json-link" href="${escapeHtml(artifactHref)}" target="_blank" rel="noopener noreferrer">JSON artifact</a>` : '—'}</td>
+                            <td><span class="artifact-field-label">Artifact:</span>${artifactHref ? `<a class="dossier-link artifact-json-link" href="${escapeHtml(artifactHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.artifactLabel || 'JSON artifact')}</a>` : '—'}</td>
                             <td class="mono muted"><span class="artifact-field-label">Workflow Run:</span><span class="unified-run-ref">Unified Run #${escapeHtml(unifiedRunId)} · Commit ${escapeHtml(unifiedSha.slice(0, 7))}</span></td>
                             <td class="col-status"><span class="artifact-field-label">Status:</span>${artifactStatusBadge(row)}${row.verifiedAt ? `<div class="mono muted">${escapeHtml(row.verifiedAt)}</div>` : ''}</td>
                           </tr>
@@ -1037,7 +1090,7 @@ window.AgentBox.OperatorProfile = (function () {
                           <td class="mono pow-path-cell"><span class="artifact-field-label">Room ID:</span>${escapeHtml(row.roomId)}${row.evidenceUrl ? `<div class="mono muted"><a class="dossier-link" href="${escapeHtml(row.evidenceUrl)}" title="${escapeHtml(row.evidencePath || 'Inspect artifact')}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.evidencePath || 'Inspect artifact')}</a></div>` : ''}</td>
                           <td class="pow-url-cell"><span class="artifact-field-label">Repo:</span>${repoHref ? `<a class="dossier-link" href="${escapeHtml(repoHref)}" title="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(repoHref))}</a>` : '—'}</td>
                           <td><span class="artifact-field-label">Artifact:</span>${artifactHref ? `<a class="dossier-link artifact-json-link" href="${escapeHtml(artifactHref)}" target="_blank" rel="noopener noreferrer">JSON artifact</a>` : '—'}</td>
-                          <td><span class="artifact-field-label">Workflow Run:</span>${href ? `<a class="dossier-link workflow-run-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"><span class="workflow-run-text">Workflow Run</span>${workflowRunIdFromUrl(href) ? `<span class="workflow-run-id">#${escapeHtml(workflowRunIdFromUrl(href))}</span>` : ''}</a>` : '—'}</td>
+                          <td><span class="artifact-field-label">Workflow Run:</span>${href ? `<a class="dossier-link workflow-run-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"><span class="workflow-run-text">${escapeHtml(row.jobName || 'Workflow Run')}</span>${row.jobId ? `<span class="workflow-run-id">Job #${escapeHtml(row.jobId)}</span>` : (workflowRunIdFromUrl(href) ? `<span class="workflow-run-id">#${escapeHtml(workflowRunIdFromUrl(href))}</span>` : '')}</a>` : '—'}</td>
                           <td class="mono"><span class="artifact-field-label">Commit:</span>${commitHref ? `<a class="dossier-link" href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha.slice(0, 7))}</a>` : escapeHtml(sha.slice(0, 7) || '—')}</td>
                           <td class="col-status"><span class="artifact-field-label">Status:</span>${artifactStatusBadge(row)}${row.verifiedAt ? `<div class="mono muted">${escapeHtml(row.verifiedAt)}</div>` : ''}</td>
                         </tr>
@@ -1080,7 +1133,7 @@ window.AgentBox.OperatorProfile = (function () {
             <span class="tag ${evidenceLabel(evals) === 'Verified' ? 'tag-green' : 'tag-amber'}">${escapeHtml(evidenceLabel(evals))} · P50/P95 · COST/TASK</span>
           </div>
           <p class="muted">Latency and cost-per-task deltas stay SELF-REPORTED / UNATTESTED unless backed by a passing CI run and commit SHA. Link JSON and JUnit XML artifacts from the workflow when available. Deterministic harness latency is recorded in milliseconds from the CI eval summary.</p>
-          ${data.showcase ? `<p class="mono" data-showcase-run-metrics>60/60 deterministic eval cases · 102/102 pytest assertions · verifier_overhead_p95_ms 0.060 · end_to_end_task_latency_p95_ms 0.141</p>` : ''}
+          ${data.showcase ? `<p class="mono" data-showcase-run-metrics>60/60 deterministic eval cases · 489/489 pytest assertions · verifier_overhead_p95_ms 0.060 · end_to_end_task_latency_p95_ms 0.141</p>` : ''}
           <p class="mono">Eval JSON: ${evals.evalJsonUrl || data.evalJsonUrl ? `<a class="dossier-link" href="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" title="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(evals.evalJsonUrl || data.evalJsonUrl))}</a>` : 'not linked'}</p>
           <p class="mono">JUnit XML: ${evals.junitXmlUrl || data.junitXmlUrl ? `<a class="dossier-link" href="${escapeHtml(evals.junitXmlUrl || data.junitXmlUrl)}" target="_blank" rel="noopener noreferrer">Workflow artifact (eval-results)</a>` : 'not linked'}</p>
           ${data.showcase ? `<p class="mono">Eval harness: <a class="dossier-link" href="${escapeHtml(SHOWCASE.evalHarness)}" target="_blank" rel="noopener noreferrer">tests/test_eval_harness.py</a> · Gate: <a class="dossier-link" href="${escapeHtml(SHOWCASE.gateScript)}" target="_blank" rel="noopener noreferrer">scripts/enforce_eval_gate.py</a></p>` : ''}
@@ -1104,6 +1157,48 @@ window.AgentBox.OperatorProfile = (function () {
             </tbody>
           </table>
           </div>
+          ${data.showcase ? (() => {
+            const cb = (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.costBreakdown) || {};
+            const srcHref = showcaseBlob(cb.sourcePath || 'src/verifier.py');
+            return `
+              <div class="cost-math-audit" data-cost-math-audit>
+                <div class="cost-math-header">
+                  <strong>Auditable Cost/Task Math ($0.004209 → $0.001856 · -55.9%)</strong>
+                  <a class="dossier-link mono" href="${escapeHtml(srcHref)}" target="_blank" rel="noopener noreferrer">src/verifier.py::estimate_cost_usd</a>
+                </div>
+                <p class="muted">Deterministic cost model over the 60-case corpus (avg <code>~200.7 chars</code> ≈ <code>~50.2 tokens</code>/payload at 4 chars/token). Not a live provider invoice (see Live-Model Benchmark above for measured Cloudflare Workers AI billing).</p>
+                <div class="table-scroll">
+                  <table class="data-table cost-math-table">
+                    <thead>
+                      <tr>
+                        <th>Path</th>
+                        <th>Routing / Early-Exit Mechanism</th>
+                        <th>Pricing Formula</th>
+                        <th>60-Case Total</th>
+                        <th>Mean / Task</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="mono">Baseline (Fail-Open)</td>
+                        <td>60/60 payloads reach downstream LLM + tool invocation (55 adversarial slips)</td>
+                        <td class="mono">$0.00180 overhead + $0.000012/char (~$0.000048/tok)</td>
+                        <td class="mono">$0.252528</td>
+                        <td class="mono">$0.004209</td>
+                      </tr>
+                      <tr>
+                        <td class="mono">Hardened (Fail-Closed)</td>
+                        <td>55/60 adversarial blocked pre-LLM at local gate; 5/60 benign proceed with compact schema</td>
+                        <td class="mono">BLOCK $0.00025 / ALLOW $0.00090 + $0.000008/char (~$0.000032/tok)</td>
+                        <td class="mono">$0.111352</td>
+                        <td class="mono">$0.001856</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `;
+          })() : ''}
         </section>
 
         <section class="panel">

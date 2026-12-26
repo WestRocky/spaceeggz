@@ -105,14 +105,14 @@ test('Python-context copy uses Python equality and Intel Sources cite Python Lan
 test('Self-Reported Engineering Brief renders semantic anchor links instead of raw GitHub URLs', () => {
   const AB = dataBundle();
   const md = AB.OperatorProfile.referenceDossier().briefMarkdown;
-  assert.match(md, /\*\*Eval JSON artifact:\*\* \[evals\/cases\.json @ 39f456e\]\(https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/blob\/39f456e6c614fb4a2287f0a61c864392b0a4064c\/evals\/cases\.json\)/);
-  assert.match(md, /\*\*JUnit XML artifact:\*\* \[Workflow run #51904074759\]\(https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/51904074759\)/);
+  assert.match(md, /\*\*Eval JSON artifact:\*\* \[evals\/cases\.json @ 0ddde8d\]\(https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/blob\/0ddde8d1f18426d89ffbaa06ed6677685851d347\/evals\/cases\.json\)/);
+  assert.match(md, /\*\*JUnit XML artifact:\*\* \[Workflow run #52010570121\]\(https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/52010570121(?:\/job\/\d+)?\)/);
   assert.match(md, /\*Generated via Space Eggz Reference Harness — Self-Reported Engineering Brief\*/);
   const html = AB.OperatorProfile.render(AB.OperatorProfile.referenceDossier());
   const brief = html.slice(html.indexOf('operator-brief'));
   const briefHtml = brief.slice(0, brief.indexOf('</section>'));
-  assert.match(briefHtml, /<a href="https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/blob\/[^"]+evals\/cases\.json" target="_blank" rel="noopener noreferrer">evals\/cases\.json @ 39f456e<\/a>/);
-  assert.match(briefHtml, />Workflow run #51904074759<\/a>/);
+  assert.match(briefHtml, /<a href="https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/blob\/[^"]+evals\/cases\.json" target="_blank" rel="noopener noreferrer">evals\/cases\.json @ 0ddde8d<\/a>/);
+  assert.match(briefHtml, />Workflow run #52010570121<\/a>/);
   const textOnly = briefHtml.replace(/<a [^>]*>[\s\S]*?<\/a>/g, '');
   assert.doesNotMatch(textOnly, /https?:\/\/github\.com/);
 });

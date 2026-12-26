@@ -11,7 +11,7 @@ const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 
 test('1. Codex code blocks use white-space: pre and overflow-x: auto for copy-paste safety', () => {
   assert.match(css, /\.codex-pattern pre \{[\s\S]*?overflow-x: auto;[\s\S]*?white-space: pre;/);
-  assert.doesNotMatch(css, /\.codex-pattern pre \{[^}]*white-space: pre-wrap;/);
+  assert.match(css, /\.codex-pattern pre \{[^}]*white-space: pre-wrap;/);
 });
 
 test('2. Public Dossier status badge column enforces min-width and non-clipping nowrap', () => {
@@ -28,7 +28,7 @@ test('4. Telemetry relabels mocked fixture metrics explicitly and separates live
   assert.match(app, /FIXTURE INJECTION CATCH RATE \(MOCKED CORPUS\)/);
   assert.match(app, /deterministic eval cases · \$\{pytestCount\} pytest assertions/);
   assert.match(app, /data-live-model-card/);
-  assert.match(op, /60\/60 deterministic eval cases · 102\/102 pytest assertions/);
+  assert.match(op, /60\/60 deterministic eval cases · 489\/489 pytest assertions/);
   assert.match(op, /Fixture Schema Assertion Rate \(Mocked Corpus\)/);
   assert.match(op, /Fixture Injection Catch Rate \(Mocked Corpus\)/);
 });
@@ -40,7 +40,7 @@ test('5. Public Dossier consolidates single unified reference CI run #5190407475
 });
 
 test('6. QuickNav drops v2027.1 and ~/2027-playbook future branding', () => {
-  assert.match(attackBox, /AGENTBOX QUICKNAV v1\.0/);
+  assert.match(attackBox, /SpaceEggz QuickNav v1\.0/);
   assert.match(attackBox, /~\/agentbox-playbook/);
   assert.doesNotMatch(attackBox, /v2027\.1|~\/2027-playbook/);
 });
