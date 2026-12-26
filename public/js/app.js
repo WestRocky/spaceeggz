@@ -1939,6 +1939,9 @@ window.AgentBox.App = (function () {
     if (currentView === 'capstone') {
       return { label: 'Capstone Project Review' };
     }
+    if (currentView === 'start' || currentView === 'faq') {
+      return { label: 'Start Here Orientation' };
+    }
     if (currentView === 'operator') {
       return { label: 'Public Operator Profile' };
     }

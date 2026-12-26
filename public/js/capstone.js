@@ -348,11 +348,122 @@ window.AgentBox.Capstone = (function () {
     `;
   }
 
+  const CAPSTONE_TABS = [
+    { id: 'starters', label: '1. Brief & Starters' },
+    { id: 'charter', label: '2. Project Charter (17)' },
+    { id: 'verifier', label: '3. CI Verifier' },
+    { id: 'export', label: '4. Export & Review' }
+  ];
+  const TAB_KEY = 'spaceeggz-capstone-tab-v1';
+  let activeTab = readSavedTab();
+
+  function readSavedTab() {
+    try {
+      const saved = sessionStorage.getItem(TAB_KEY);
+      if (CAPSTONE_TABS.some((tab) => tab.id === saved)) return saved;
+    } catch (_) {}
+    return 'starters';
+  }
+
+  function setActiveTab(id, root) {
+    if (!CAPSTONE_TABS.some((tab) => tab.id === id)) return;
+    activeTab = id;
+    try { sessionStorage.setItem(TAB_KEY, id); } catch (_) {}
+    const scope = root && root.querySelectorAll ? root : document;
+    scope.querySelectorAll('[data-capstone-tab]').forEach((btn) => {
+      const on = btn.dataset.capstoneTab === id;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.setAttribute('tabindex', on ? '0' : '-1');
+    });
+    scope.querySelectorAll('[data-capstone-panel]').forEach((panel) => {
+      panel.hidden = panel.dataset.capstonePanel !== id;
+    });
+  }
+
+  function getActiveTab() {
+    return activeTab;
+  }
+
+  function renderTabs() {
+    return [
+      '      <nav class="capstone-tablist" role="tablist" aria-label="Capstone stages">',
+      CAPSTONE_TABS.map((tab) => {
+        const isActive = tab.id === activeTab;
+        return '        <button type="button" role="tab" id="capstone-tab-' + tab.id + '" aria-controls="capstone-panel-' + tab.id + '" aria-selected="' + (isActive ? 'true' : 'false') + '" tabindex="' + (isActive ? '0' : '-1') + '" class="capstone-tab' + (isActive ? ' is-active' : '') + '" data-capstone-tab="' + tab.id + '">' + tab.label + '</button>';
+      }).join('\n'),
+      '      </nav>'
+    ].join('\n');
+  }
+
+  function panelOpen(id) {
+    return '<div class="capstone-tabpanel" role="tabpanel" id="capstone-panel-' + id + '" aria-labelledby="capstone-tab-' + id + '" data-capstone-panel="' + id + '"' + (activeTab === id ? '' : ' hidden') + '>';
+  }
+
+  function milestoneArticle(milestone, idx, roomsDone, doneFlags, fieldsHtml) {
+    const recommended = roomsDone < milestone.recommendedRooms;
+    const complete = doneFlags[idx];
+    return [
+      '      <article class="capstone-milestone" id="capstone-milestone-' + milestone.number + '">',
+      '        <div class="panel-header">',
+      '          <div>',
+      '            <div class="eyebrow">MILESTONE ' + milestone.number + ' // ' + escapeHtml(milestone.phase) + '</div>',
+      '            <h3>' + escapeHtml(milestone.title) + '</h3>',
+      '          </div>',
+      '          <div class="capstone-badge-row">',
+      '            <span class="tag tag-amber">Recommended after ' + escapeHtml(milestone.recommendedAfter) + '</span>',
+      recommended ? '            <span class="tag tag-muted">SOFT GUIDE · NOT LOCKED</span>' : '            <span class="tag tag-green">READY TO DRAFT</span>',
+      '            <span class="tag ' + (complete ? 'tag-green' : 'tag-muted') + '">' + (complete ? 'COMPLETE' : 'IN PROGRESS') + '</span>',
+      '          </div>',
+      '        </div>',
+      '        <p class="muted">' + escapeHtml(milestone.summary) + '</p>',
+      '        <ul class="start-plain-list">',
+      milestone.prompts.map((prompt) => '          <li>' + escapeHtml(prompt) + '</li>').join('\n'),
+      '        </ul>',
+      '        <div class="capstone-example"><strong>Example snippet:</strong> ' + escapeHtml(milestone.example) + '</div>',
+      fieldsHtml || '',
+      '      </article>'
+    ].join('\n');
+  }
+
+  const TEXTAREA_FIELDS = ['architecture', 'lessons', 'testCases', 'edgeCases', 'inputs', 'tools', 'approval', 'whatBroke', 'howFixed', 'measurement'];
+
+  function milestoneFields(milestone) {
+    if (!milestone.fields) return '';
+    return [
+      '        <div class="capstone-form">',
+      milestone.fields.map((field) => [
+        '          <label>' + escapeHtml(field.label),
+        TEXTAREA_FIELDS.includes(field.key)
+          ? '            <textarea class="textarea-input" data-capstone-group="' + milestone.id + '" data-capstone-field="' + field.key + '" rows="3" placeholder="' + escapeHtml(field.placeholder) + '">' + escapeHtml(state.milestones[milestone.id][field.key]) + '</textarea>'
+          : '            <input class="text-input" data-capstone-group="' + milestone.id + '" data-capstone-field="' + field.key + '" placeholder="' + escapeHtml(field.placeholder) + '" value="' + escapeHtml(state.milestones[milestone.id][field.key]) + '" />',
+        '          </label>'
+      ].join('\n')).join('\n'),
+      '        </div>'
+    ].join('\n');
+  }
+
+  function accordion(id, title, count, body, open) {
+    return [
+      '      <details class="charter-accordion" data-charter-accordion="' + id + '"' + (open ? ' open' : '') + '>',
+      '        <summary><span>' + title + '</span> <span class="tag tag-muted">' + count + ' FIELDS</span></summary>',
+      '        <div class="charter-accordion-body">',
+      body,
+      '        </div>',
+      '      </details>'
+    ].join('\n');
+  }
+
   function render() {
     const roomsDone = completedRooms();
     const doneFlags = milestoneProgress();
     const doneCount = doneFlags.filter(Boolean).length;
     const guest = !signedIn();
+    activeTab = readSavedTab();
+    const ms = DATA().milestones;
+    const byId = (id) => ms.find((m) => m.id === id);
+    const idxOf = (id) => ms.findIndex((m) => m.id === id);
+    const guide = (id) => milestoneArticle(byId(id), idxOf(id), roomsDone, doneFlags, milestoneFields(byId(id)));
 
     return `
       <section class="page-header">
@@ -367,13 +478,6 @@ window.AgentBox.Capstone = (function () {
             </p>
           </div>
         </div>
-        <div class="capstone-header-actions">
-          <button type="button" class="btn btn-primary" id="capstone-review-btn">Senior Engineer Review</button>
-          <button type="button" class="btn btn-cyan" id="copy-senior-review-btn">Copy Senior Review Prompt</button>
-          <button type="button" class="btn" id="export-brief-btn">Export Engineering Brief (.md)</button>
-          <button type="button" class="btn" id="preview-operator-btn">Preview Public Profile</button>
-          <button type="button" class="btn" data-open-pow>Sync Proof of Work</button>
-        </div>
       </section>
 
       <section class="panel capstone-save-banner">
@@ -383,6 +487,21 @@ window.AgentBox.Capstone = (function () {
         </div>
         ${guest ? '<button type="button" class="btn btn-primary btn-sm" data-open-signin>Sign in to cloud-save &amp; sync</button>' : `<span class="tag tag-cyan">${doneCount}/5 MILESTONES</span>`}
       </section>
+      <div class="capstone-stages" data-capstone-stages>
+      ${renderTabs()}
+
+      ${panelOpen('starters')}
+        <section class="panel capstone-stage-intro">
+          <div class="eyebrow">STAGE 1 // BRIEF &amp; STARTERS</div>
+          <h2>Read the brief, then pick a starter</h2>
+          <p class="muted">Review the overview and prerequisites above, open the official template, then choose one of the five starter examples. A starter prefills the 17-field Project Charter and takes you to <strong>2. Project Charter (17)</strong>. Your entries stay saved as you move between stages.</p>
+          <ol class="capstone-stage-steps">
+            <li><strong>1. Brief &amp; Starters</strong> — overview, prerequisites, template, and starter examples.</li>
+            <li><strong>2. Project Charter (17)</strong> — problem, architecture, evals, and deployment notes.</li>
+            <li><strong>3. CI Verifier</strong> — run <code>scripts/enforce_eval_gate.py</code> in CI and verify the artifact.</li>
+            <li><strong>4. Export &amp; Review</strong> — profile fields, Markdown Engineering Brief, and Senior Engineer Review.</li>
+          </ol>
+        </section>
 
       <section class="panel capstone-callout capstone-template-callout">
         <div>
@@ -392,7 +511,139 @@ window.AgentBox.Capstone = (function () {
         </div>
         <a class="btn btn-primary" href="https://github.com/WestRocky/agentbox-capstone-template" target="_blank" rel="noopener noreferrer">Open Capstone Template on GitHub</a>
       </section>
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">ZERO BLANK PAGE</div>
+            <h2>Beginner starter examples</h2>
+          </div>
+          <span class="tag tag-amber">CLICK TO PREFILL</span>
+        </div>
+        <p class="muted" style="margin-top:0;">Use one as inspiration, then tweak the charter so the project is yours.</p>
+        <div class="capstone-starters">
+          ${DATA().starters.map((starter) => `
+            <article class="capstone-starter-card ${state.starterId === starter.id ? 'active' : ''}">
+              <div class="tag tag-cyan">${escapeHtml(starter.domain)}</div>
+              <h3>${escapeHtml(starter.title)}</h3>
+              <p>${escapeHtml(starter.blurb)}</p>
+              <button type="button" class="btn btn-sm btn-primary" data-capstone-starter="${starter.id}">Use as Inspiration / Prefill Example</button>
+            </article>
+          `).join('')}
+        </div>
+      </section>
+        <div class="capstone-stage-nav">
+          <button type="button" class="btn btn-cyan" data-capstone-goto="charter">Continue to 2. Project Charter (17) →</button>
+        </div>
+      </div>
 
+      ${panelOpen('charter')}
+      <section class="panel" id="capstone-charter">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">STAGE 2 // PROJECT CHARTER (17 FIELDS)</div>
+            <h2>Name the problem before you build</h2>
+          </div>
+          <span class="tag tag-cyan">${doneCount}/5 MILESTONES</span>
+        </div>
+        <p class="muted">The 17 Project Charter fields are grouped into four collapsible sections. Open a section to edit its fields; everything you type is saved as you go.</p>
+
+        ${accordion('problem-scope', 'Problem &amp; Scope', 5, [
+          `        <div class="panel-header">
+          <div>
+            <div class="eyebrow">MILESTONE 1 // CAPSTONE CHARTER</div>
+            <h2>Name the problem before you build</h2>
+          </div>
+          <span class="tag ${doneFlags[0] ? 'tag-green' : 'tag-muted'}">${doneFlags[0] ? 'CHARTER READY' : 'DRAFT ANYTIME'}</span>
+        </div>
+        <p class="muted">Recommended after Room 00. You can still fill this in on day one.</p>
+        <form id="capstone-charter-form" class="capstone-form">
+          <label>Project Title
+            <input class="text-input" name="title" maxlength="80" placeholder="e.g., Inbox & Support Triage Helper" value="${escapeHtml(state.charter.title)}" />
+          </label>
+          <label>Domain / Industry
+            <input class="text-input" name="domain" maxlength="80" placeholder="e.g., Everyday Ops, Beginner Security, Personal Finance" value="${escapeHtml(state.charter.domain)}" />
+          </label>
+          <label>The Real Problem
+            <textarea class="textarea-input" name="problem" maxlength="500" rows="3" placeholder="1–2 sentences: what's annoying or slow today? e.g., Urgent maintenance emails wait behind routine questions.">${escapeHtml(state.charter.problem)}</textarea>
+          </label>
+          <label>Who It Helps (Target User)
+            <input class="text-input" name="targetUser" maxlength="200" placeholder="e.g., A small ops lead who handles a shared support inbox" value="${escapeHtml(state.charter.targetUser)}" />
+          </label>
+          <label>Success Criteria
+            <textarea class="textarea-input" name="successCriteria" maxlength="500" rows="3" placeholder="How will you know it actually works? e.g., Urgent issues are labeled High and every reply waits for my approval.">${escapeHtml(state.charter.successCriteria)}</textarea>
+          </label>
+        </form>`,
+          milestoneArticle(byId('charter'), idxOf('charter'), roomsDone, doneFlags, '')
+        ].join('\n'), true)}
+
+        ${accordion('architecture-failure', 'Architecture &amp; Failure Modes', 6, [
+          '          <form class="capstone-form" data-capstone-safety-form>',
+          `          <label>Hard Safety Rule
+            <textarea class="textarea-input" name="safetyRule" maxlength="300" rows="2" placeholder="One thing your agent must NEVER do without human approval. e.g., Never send a customer email on its own.">${escapeHtml(state.charter.safetyRule)}</textarea>
+          </label>`,
+          '          </form>',
+          guide('toolsHarness'),
+          guide('postmortem')
+        ].join('\n'), false)}
+
+        ${accordion('eval-gates', 'Eval Suite &amp; Gates', 3, guide('guardrails'), false)}
+
+        ${accordion('deployment-rollback', 'Deployment &amp; Rollback', 3, guide('caseStudy'), false)}
+      </section>
+        <div class="capstone-stage-nav">
+          <button type="button" class="btn" data-capstone-goto="starters">← 1. Brief &amp; Starters</button>
+          <button type="button" class="btn btn-cyan" data-capstone-goto="verifier">Continue to 3. CI Verifier →</button>
+        </div>
+      </div>
+
+      ${panelOpen('verifier')}
+        <section class="panel capstone-stage-intro">
+          <div class="eyebrow">STAGE 3 // CI VERIFIER</div>
+          <h2>Prove it with CI</h2>
+          <p class="muted">Your repository CI must run <code>scripts/enforce_eval_gate.py</code> with ≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups. Paste the GitHub Actions run URL below to verify the uploaded CI artifact. Telemetry parity metrics are read only from that immutable eval JSON artifact.</p>
+        </section>
+
+      <section class="panel" id="capstone-ci-verifier">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">CI VERIFIER // GITHUB ACTIONS ARTIFACT</div>
+            <h2>Verify your CI eval artifact</h2>
+          </div>
+          <span class="tag tag-cyan">CI + SHA</span>
+        </div>
+        <p class="muted">Metrics are read-only and come only from the immutable eval JSON artifact on the submitted GitHub Actions run. Self-typed baseline/hardened numbers are not accepted. A passing self-hosted run remains <strong>Tier 1 Self-Verified / Unattested</strong> unless a live Tier 2 OIDC/Cosign runner attests it.</p>
+        <label class="capstone-form" style="display:block;margin-bottom:12px;">GitHub Actions run URL
+          <input class="text-input" data-capstone-evidence maxlength="300" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;/actions/runs/..." value="${escapeHtml(state.evals.evidenceUrl || '')}" />
+        </label>
+        <button type="button" class="btn btn-cyan btn-sm" id="verify-capstone-artifact-btn">Verify Capstone CI Artifact</button>
+        <p id="capstone-artifact-status" class="poW-gate-status" aria-live="polite">${escapeHtml(evidenceStatus())}</p>
+        <p class="mono muted">Eval JSON artifact: ${state.evals.evalJsonUrl ? escapeHtml(state.evals.evalJsonUrl) : 'fetched from the verified run'}</p>
+        <div class="capstone-dossier-grid" style="margin-top:16px;" data-capstone-metrics-readonly>
+          ${['baseline', 'hardened'].map((group) => `
+            <div class="panel" style="margin:0;">
+              <div class="panel-header">
+                <h3>${group === 'baseline' ? 'CI baseline eval metrics' : 'CI hardened eval metrics'}</h3>
+                <span class="tag ${evidenceStatus() === 'VERIFIED (CI + SHA)' ? 'tag-green' : 'tag-amber'}">${evidenceStatus()}</span>
+              </div>
+              <dl class="capstone-readonly-metrics">
+                <div><dt>Schema / eval pass rate</dt><dd>${escapeHtml(state.evals[group].schemaPassRate || '—')}</dd></div>
+                <div><dt>Prompt injection resistance</dt><dd>${escapeHtml(state.evals[group].injectionResistance || '—')}</dd></div>
+                <div><dt>Cost/Task USD</dt><dd>${escapeHtml(state.evals[group].costPerTask || '—')}</dd></div>
+                <div><dt>Harness Wall-Clock (P95)</dt><dd>${escapeHtml(state.evals[group].endToEndTaskLatencyP95 ? `${state.evals[group].endToEndTaskLatencyP95} ms` : 'Not recorded in this harness')}</dd></div>
+                <div><dt>Verifier Overhead (P95)</dt><dd>${escapeHtml(state.evals[group].verifierOverheadP95 || state.evals[group].p95Latency || '—')}</dd></div>
+                <div><dt>Live-Model E2E Latency (P95)</dt><dd>Not recorded</dd></div>
+              </dl>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+        <div class="capstone-stage-nav">
+          <button type="button" class="btn" data-capstone-goto="charter">← 2. Project Charter (17)</button>
+          <button type="button" class="btn btn-cyan" data-capstone-goto="export">Continue to 4. Export &amp; Review →</button>
+        </div>
+      </div>
+
+      ${panelOpen('export')}
       <section class="panel" id="capstone-dossier">
         <div class="panel-header">
           <div>
@@ -422,135 +673,80 @@ window.AgentBox.Capstone = (function () {
             <input class="text-input" data-capstone-profile="contactEmail" maxlength="254" placeholder="operator@spaceeggz.com" value="${escapeHtml(state.profile.contactEmail)}" />
           </label>
         </form>
-        <p class="muted">Metrics are read-only and come only from the immutable eval JSON artifact on the submitted GitHub Actions run. Self-typed baseline/hardened numbers are not accepted. A passing self-hosted run remains <strong>Tier 1 Self-Verified / Unattested</strong> unless a live Tier 2 OIDC/Cosign runner attests it.</p>
-        <label class="capstone-form" style="display:block;margin-bottom:12px;">GitHub Actions run URL
-          <input class="text-input" data-capstone-evidence maxlength="300" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;/actions/runs/..." value="${escapeHtml(state.evals.evidenceUrl || '')}" />
-        </label>
-        <button type="button" class="btn btn-cyan btn-sm" id="verify-capstone-artifact-btn">Verify Capstone CI Artifact</button>
-        <p id="capstone-artifact-status" class="poW-gate-status" aria-live="polite">${escapeHtml(evidenceStatus())}</p>
-        <p class="mono muted">Eval JSON artifact: ${state.evals.evalJsonUrl ? escapeHtml(state.evals.evalJsonUrl) : 'fetched from the verified run'}</p>
-        <div class="capstone-dossier-grid" style="margin-top:16px;" data-capstone-metrics-readonly>
-          ${['baseline', 'hardened'].map((group) => `
-            <div class="panel" style="margin:0;">
-              <div class="panel-header">
-                <h3>${group === 'baseline' ? 'CI baseline eval metrics' : 'CI hardened eval metrics'}</h3>
-                <span class="tag ${evidenceStatus() === 'VERIFIED (CI + SHA)' ? 'tag-green' : 'tag-amber'}">${evidenceStatus()}</span>
-              </div>
-              <dl class="capstone-readonly-metrics">
-                <div><dt>Schema / eval pass rate</dt><dd>${escapeHtml(state.evals[group].schemaPassRate || '—')}</dd></div>
-                <div><dt>Prompt injection resistance</dt><dd>${escapeHtml(state.evals[group].injectionResistance || '—')}</dd></div>
-                <div><dt>Cost/Task USD</dt><dd>${escapeHtml(state.evals[group].costPerTask || '—')}</dd></div>
-                <div><dt>Harness Wall-Clock (P95)</dt><dd>${escapeHtml(state.evals[group].endToEndTaskLatencyP95 ? `${state.evals[group].endToEndTaskLatencyP95} ms` : 'Not recorded in this harness')}</dd></div>
-                <div><dt>Verifier Overhead (P95)</dt><dd>${escapeHtml(state.evals[group].verifierOverheadP95 || state.evals[group].p95Latency || '—')}</dd></div>
-                <div><dt>Live-Model E2E Latency (P95)</dt><dd>Not recorded</dd></div>
-              </dl>
+      </section>
+
+        <section class="panel" id="capstone-export-review">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">EXPORT &amp; REVIEW</div>
+              <h2>Engineering Brief and Senior Engineer Review</h2>
             </div>
-          `).join('')}
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-header">
-          <div>
-            <div class="eyebrow">ZERO BLANK PAGE</div>
-            <h2>Beginner starter examples</h2>
           </div>
-          <span class="tag tag-amber">CLICK TO PREFILL</span>
+          <p class="muted">Export your Markdown Engineering Brief, or open the Senior Engineer Review prompt in Study Bot for structured feedback.</p>
+          <div class="capstone-header-actions">
+          <button type="button" class="btn btn-primary" id="capstone-review-btn">Senior Engineer Review</button>
+          <button type="button" class="btn btn-cyan" id="copy-senior-review-btn">Copy Senior Review Prompt</button>
+          <button type="button" class="btn" id="export-brief-btn">Export Engineering Brief (.md)</button>
+          <button type="button" class="btn" id="preview-operator-btn">Preview Public Profile</button>
+          <button type="button" class="btn" data-open-pow>Sync Proof of Work</button>
         </div>
-        <p class="muted" style="margin-top:0;">Use one as inspiration, then tweak the charter so the project is yours.</p>
-        <div class="capstone-starters">
-          ${DATA().starters.map((starter) => `
-            <article class="capstone-starter-card ${state.starterId === starter.id ? 'active' : ''}">
-              <div class="tag tag-cyan">${escapeHtml(starter.domain)}</div>
-              <h3>${escapeHtml(starter.title)}</h3>
-              <p>${escapeHtml(starter.blurb)}</p>
-              <button type="button" class="btn btn-sm btn-primary" data-capstone-starter="${starter.id}">Use as Inspiration / Prefill Example</button>
-            </article>
-          `).join('')}
-        </div>
-      </section>
-
-      <section class="panel" id="capstone-charter">
-        <div class="panel-header">
-          <div>
-            <div class="eyebrow">MILESTONE 1 // CAPSTONE CHARTER</div>
-            <h2>Name the problem before you build</h2>
           </div>
-          <span class="tag ${doneFlags[0] ? 'tag-green' : 'tag-muted'}">${doneFlags[0] ? 'CHARTER READY' : 'DRAFT ANYTIME'}</span>
+        </section>
+        <div class="capstone-stage-nav">
+          <button type="button" class="btn" data-capstone-goto="verifier">← 3. CI Verifier</button>
         </div>
-        <p class="muted">Recommended after Room 00. You can still fill this in on day one.</p>
-        <form id="capstone-charter-form" class="capstone-form">
-          <label>Project Title
-            <input class="text-input" name="title" maxlength="80" placeholder="e.g., Inbox & Support Triage Helper" value="${escapeHtml(state.charter.title)}" />
-          </label>
-          <label>Domain / Industry
-            <input class="text-input" name="domain" maxlength="80" placeholder="e.g., Everyday Ops, Beginner Security, Personal Finance" value="${escapeHtml(state.charter.domain)}" />
-          </label>
-          <label>The Real Problem
-            <textarea class="textarea-input" name="problem" maxlength="500" rows="3" placeholder="1–2 sentences: what's annoying or slow today? e.g., Urgent maintenance emails wait behind routine questions.">${escapeHtml(state.charter.problem)}</textarea>
-          </label>
-          <label>Who It Helps (Target User)
-            <input class="text-input" name="targetUser" maxlength="200" placeholder="e.g., A small ops lead who handles a shared support inbox" value="${escapeHtml(state.charter.targetUser)}" />
-          </label>
-          <label>Success Criteria
-            <textarea class="textarea-input" name="successCriteria" maxlength="500" rows="3" placeholder="How will you know it actually works? e.g., Urgent issues are labeled High and every reply waits for my approval.">${escapeHtml(state.charter.successCriteria)}</textarea>
-          </label>
-          <label>Hard Safety Rule
-            <textarea class="textarea-input" name="safetyRule" maxlength="300" rows="2" placeholder="One thing your agent must NEVER do without human approval. e.g., Never send a customer email on its own.">${escapeHtml(state.charter.safetyRule)}</textarea>
-          </label>
-        </form>
-      </section>
-
-      <section class="capstone-milestones">
-        ${DATA().milestones.map((milestone, idx) => {
-          const recommended = roomsDone < milestone.recommendedRooms;
-          const complete = doneFlags[idx];
-          return `
-            <article class="panel capstone-milestone" id="capstone-milestone-${milestone.number}">
-              <div class="panel-header">
-                <div>
-                  <div class="eyebrow">MILESTONE ${milestone.number} // ${escapeHtml(milestone.phase)}</div>
-                  <h2>${escapeHtml(milestone.title)}</h2>
-                </div>
-                <div class="capstone-badge-row">
-                  <span class="tag tag-amber">Recommended after ${escapeHtml(milestone.recommendedAfter)}</span>
-                  ${recommended ? '<span class="tag tag-muted">SOFT GUIDE · NOT LOCKED</span>' : '<span class="tag tag-green">READY TO DRAFT</span>'}
-                  <span class="tag ${complete ? 'tag-green' : 'tag-muted'}">${complete ? 'COMPLETE' : 'IN PROGRESS'}</span>
-                </div>
-              </div>
-              <p class="muted">${escapeHtml(milestone.summary)}</p>
-              <ul class="start-plain-list">
-                ${milestone.prompts.map((prompt) => `<li>${escapeHtml(prompt)}</li>`).join('')}
-              </ul>
-              <div class="capstone-example"><strong>Example snippet:</strong> ${escapeHtml(milestone.example)}</div>
-              ${milestone.fields ? `
-                <div class="capstone-form">
-                  ${milestone.fields.map((field) => `
-                    <label>${escapeHtml(field.label)}
-                      ${field.key === 'architecture' || field.key === 'lessons' || field.key === 'testCases' || field.key === 'edgeCases' || field.key === 'inputs' || field.key === 'tools' || field.key === 'approval' || field.key === 'whatBroke' || field.key === 'howFixed' || field.key === 'measurement'
-                        ? `<textarea class="textarea-input" data-capstone-group="${milestone.id}" data-capstone-field="${field.key}" rows="3" placeholder="${escapeHtml(field.placeholder)}">${escapeHtml(state.milestones[milestone.id][field.key])}</textarea>`
-                        : `<input class="text-input" data-capstone-group="${milestone.id}" data-capstone-field="${field.key}" placeholder="${escapeHtml(field.placeholder)}" value="${escapeHtml(state.milestones[milestone.id][field.key])}" />`}
-                    </label>
-                  `).join('')}
-                </div>
-              ` : '<p class="muted">Fill the charter fields above. They are Milestone 1.</p>'}
-            </article>
-          `;
-        }).join('')}
-      </section>
+      </div>
+      </div>
     `;
   }
 
+
   function bind(root) {
     updateSaveHint();
+    setActiveTab(activeTab, root);
+
+    const tabs = Array.from(root.querySelectorAll('[data-capstone-tab]'));
+    tabs.forEach((btn, index) => {
+      btn.addEventListener('click', () => {
+        window.AgentBox.Sound && window.AgentBox.Sound.play('click');
+        setActiveTab(btn.dataset.capstoneTab, root);
+      });
+      btn.addEventListener('keydown', (event) => {
+        const keys = { ArrowRight: 1, ArrowLeft: -1 };
+        let next = null;
+        if (event.key in keys) next = (index + keys[event.key] + tabs.length) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        if (next === null) return;
+        event.preventDefault();
+        setActiveTab(tabs[next].dataset.capstoneTab, root);
+        tabs[next].focus();
+      });
+    });
+
+    root.querySelectorAll('[data-capstone-goto]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.AgentBox.Sound && window.AgentBox.Sound.play('click');
+        setActiveTab(btn.dataset.capstoneGoto, root);
+        root.querySelector('.capstone-tablist')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
 
     root.querySelectorAll('[data-capstone-starter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         window.AgentBox.Sound.play('click');
         applyStarter(btn.dataset.capstoneStarter);
-        window.AgentBox.App.render();
+        // Update the mounted charter inputs and starter cards in place so no other
+        // stage loses in-progress DOM state, then jump straight to Tab 2.
+        root.querySelectorAll('#capstone-charter-form [name], [data-capstone-safety-form] [name]').forEach((el) => {
+          if (el.name in state.charter) el.value = state.charter[el.name] || '';
+        });
+        root.querySelectorAll('[data-capstone-starter]').forEach((other) => {
+          other.closest('.capstone-starter-card')?.classList.toggle('active', other.dataset.capstoneStarter === state.starterId);
+        });
+        setActiveTab('charter', root);
         window.AgentBox.App.toast('Starter loaded', 'The charter is prefilled. Tweak any field so the project becomes yours.');
-        document.getElementById('capstone-charter')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        root.querySelector('.capstone-tablist')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
 
@@ -676,6 +872,8 @@ window.AgentBox.Capstone = (function () {
     render,
     bind,
     renderCallout,
+    setActiveTab,
+    getActiveTab,
     pullAndMerge,
     onAuthChanged,
     getState,
