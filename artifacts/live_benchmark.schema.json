@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LiveModelBenchmark",
+  "type": "object",
+  "required": [
+    "model_id",
+    "provider",
+    "run_timestamp_utc",
+    "sample_size",
+    "p50_latency_ms",
+    "p95_latency_ms",
+    "rate_limit_retries",
+    "success_rate_pct",
+    "cost_per_1k_success_usd"
+  ],
+  "properties": {
+    "model_id": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "run_timestamp_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sample_size": {
+      "type": "integer",
+      "minimum": 25
+    },
+    "p50_latency_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "p95_latency_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "rate_limit_retries": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "success_rate_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "cost_per_1k_success_usd": {
+      "type": "number",
+      "minimum": 0
+    }
+  }
+}
