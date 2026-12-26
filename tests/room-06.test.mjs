@@ -26,7 +26,7 @@ test('ROOM-06 data matches Production Ops schema, quizzes, flag, YAML asset, and
   assert.equal(room.due, undefined);
   assert.equal(room.dueDate, undefined);
   assert.equal(room.title, 'Observability & CI/CD Eval Gates');
-  assert.equal(room.subtitle, 'Production Ops — Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.');
+  assert.equal(room.subtitle, 'Production Ops — Drill 5 — Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.');
   assert.equal(room.codename, 'Production Ops');
   assert.equal(room.pacing, 'Production Ops');
   assert.equal(room.totalXp, 360);
