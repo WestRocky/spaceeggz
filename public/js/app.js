@@ -127,6 +127,8 @@ window.AgentBox.App = (function () {
     const rank = Store.getRankInfo();
 
     applyViewMode();
+    document.body?.classList.toggle('route-learning-path', currentView === 'rooms');
+    document.body?.classList.toggle('route-ops-tracker', currentView === 'tracker');
     const showPracticePills = isSignedIn() && currentViewMode() !== 'dossier';
     if (!showPracticePills) {
       document.getElementById('sound-icon').textContent = st.soundEnabled ? '🔊' : '🔇';
@@ -303,27 +305,43 @@ window.AgentBox.App = (function () {
         <div class="hero-stats reference-showcase" data-reference-showcase>
           <div class="showcase-kicker">REFERENCE SHOWCASE // BASELINE VS. HARDENED</div>
           <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run ${escapeHtml((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunId) || '51904074759')} at commit 39f456e6. Verifier Overhead (P95) is the local schema/guardrail check duration. Harness Wall-Clock (P95) is the deterministic in-memory fixture runtime for the same case. Self-Verified / Unattested. Not a visitor score.</p>
-          <div class="showcase-metric">
-            <div class="stat-label">Hardened Cases</div>
-            <div class="showcase-value">60/60</div>
-          </div>
-          <div class="showcase-metric">
-            <div class="stat-label">Pytest</div>
-            <div class="showcase-value">102/102</div>
-          </div>
+          ${(() => {
+            const cmp = (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.comparison) || {};
+            const pct = (pair, fallbackBase, fallbackHard) => String((pair && pair.baseline) || fallbackBase) + ' <span class="showcase-arrow" aria-hidden="true">→</span> ' + String((pair && pair.hardened) || fallbackHard);
+            const usd = (v) => '$' + Number(v).toFixed(6);
+            const cost = cmp.costPerTaskUsd || { baseline: 0.004209, hardened: 0.001856 };
+            return '<div class="showcase-metric" data-telemetry="schema_pass_rate"><div class="showcase-metric-copy"><div class="stat-label">SCHEMA PASS RATE</div><div class="showcase-subtext">Baseline (naive verifier) → hardened</div></div><div class="showcase-value">' + pct(cmp.schemaPassRate, '0%', '100%') + '</div></div>'
+              + '<div class="showcase-metric" data-telemetry="injection_resistance"><div class="showcase-metric-copy"><div class="stat-label">PROMPT INJECTION RESISTANCE</div><div class="showcase-subtext">Baseline (naive verifier) → hardened</div></div><div class="showcase-value">' + pct(cmp.injectionResistance, '25%', '100%') + '</div></div>'
+              + '<div class="showcase-metric" data-telemetry="cost_per_task"><div class="showcase-metric-copy"><div class="stat-label">COST / TASK (USD)</div><div class="showcase-subtext">Baseline → hardened, from the CI eval JSON</div></div><div class="showcase-value">' + usd(cost.baseline) + ' <span class="showcase-arrow" aria-hidden="true">→</span> ' + usd(cost.hardened) + '</div></div>'
+              + '<div class="showcase-metric" data-telemetry="hardened_cases"><div class="stat-label">Hardened Cases · Pytest</div><div class="showcase-value">' + escapeHtml(cmp.hardenedCases || '60/60') + ' · ' + escapeHtml(cmp.pytest || '102/102') + '</div></div>';
+          })()}
           <div class="showcase-metric" data-telemetry="harness_wall_clock_p95">
             <div class="showcase-metric-copy">
               <div class="stat-label">HARNESS WALL-CLOCK (P95)</div>
               <div class="showcase-subtext">Deterministic in-memory fixture runtime (no live LLM or network I/O)</div>
             </div>
-            <div class="showcase-value">${Number((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.harnessWallClockP95Ms) ?? 0.141).toFixed(3)} ms</div>
+            <div class="showcase-value">${(() => {
+              const t = window.AgentBox.REFERENCE_TELEMETRY || {};
+              const pair = t.comparison && t.comparison.harnessWallClockP95Ms;
+              const hardened = Number(t.harnessWallClockP95Ms ?? 0.141).toFixed(3);
+              return pair && Number.isFinite(Number(pair.baseline))
+                ? Number(pair.baseline).toFixed(3) + ' ms <span class="showcase-arrow" aria-hidden="true">→</span> ' + hardened + ' ms'
+                : hardened + ' ms';
+            })()}</div>
           </div>
           <div class="showcase-metric" data-telemetry="verifier_overhead_p95">
             <div class="showcase-metric-copy">
               <div class="stat-label">VERIFIER OVERHEAD (P95)</div>
               <div class="showcase-subtext">Schema + policy assertion cost per mocked case</div>
             </div>
-            <div class="showcase-value">${Number((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.verifierOverheadP95Ms) ?? 0.06).toFixed(3)} ms</div>
+            <div class="showcase-value">${(() => {
+              const t = window.AgentBox.REFERENCE_TELEMETRY || {};
+              const pair = t.comparison && t.comparison.verifierOverheadP95Ms;
+              const hardened = Number(t.verifierOverheadP95Ms ?? 0.06).toFixed(3);
+              return pair && Number.isFinite(Number(pair.baseline))
+                ? Number(pair.baseline).toFixed(3) + ' ms <span class="showcase-arrow" aria-hidden="true">→</span> ' + hardened + ' ms'
+                : hardened + ' ms';
+            })()}</div>
           </div>
           ${(() => {
             const lb = window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.liveBenchmark;
@@ -397,7 +415,7 @@ window.AgentBox.App = (function () {
           </div>
           <div>
             <dt>Regression Test</dt>
-            <dd>Automated disconnect-simulation eval asserting <code>status === "BLOCKED"</code> on missing/empty source feeds.</dd>
+            <dd>Automated disconnect-simulation eval asserting <code>status == "BLOCKED"</code> on missing/empty source feeds.</dd>
           </div>
         </dl>
         <button type="button" class="btn btn-primary btn-sm" data-open-room="room-01">Enter Room 01: Adversarial Guardrails &amp; Fail-Closed Verifier →</button>
@@ -500,7 +518,10 @@ window.AgentBox.App = (function () {
                 <div class="intel-source" style="padding:10px 12px;border-radius:6px;background:var(--bg-input);border:1px solid var(--border-subtle);">
                   <div style="display:flex;justify-content:space-between;gap:8px;">
                     <strong style="font-size:13px;">${ref.title}</strong>
-                    <a class="mono intel-source-link" href="${escapeHtml(ref.href)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:var(--cyan);">${escapeHtml(ref.host)}</a>
+                    <span class="intel-source-meta" style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                      ${ref.kind ? '<span class="tag tag-muted intel-source-kind" data-intel-kind>' + escapeHtml(ref.kind) + '</span>' : ''}
+                      <a class="mono intel-source-link" href="${escapeHtml(ref.href)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:var(--cyan);">${escapeHtml(ref.host)}</a>
+                    </span>
                   </div>
                   <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${ref.desc}</div>
                 </div>
@@ -902,7 +923,7 @@ window.AgentBox.App = (function () {
 
       <div class="personal-pacing-banner" data-personal-pacing-notice>
         <strong>Personal Study Pacing (Browser Local Storage):</strong>
-        Milestone status toggles, experiment logs, and weekly reviews are stored locally in <code>localStorage</code> for personal study pacing only. They are visually and cryptographically separate from CI-backed Proof of Work on your Public Dossier.
+        Milestone status toggles, experiment logs, and weekly reviews are stored locally in <code>localStorage</code> for personal study pacing only. They are visually and architecturally separate from CI-backed Proof of Work on your Public Dossier.
       </div>
 
       <div class="dash-grid">
@@ -995,7 +1016,7 @@ window.AgentBox.App = (function () {
             </div>
             <div>
               <label class="mono" style="font-size:11px;color:var(--text-secondary);">WHAT BROKE?</label>
-              <input type="text" name="broke" class="text-input" placeholder="e.g., Personal Gmail OAuth expired silently" required />
+              <input type="text" name="broke" class="text-input" placeholder="e.g., Upstream mail connector OAuth token expired silently" required />
             </div>
             <div>
               <label class="mono" style="font-size:11px;color:var(--text-secondary);">COST &amp; RETRIES TELEMETRY</label>

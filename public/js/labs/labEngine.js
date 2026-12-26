@@ -28,7 +28,7 @@ window.AgentBox.Labs = (function () {
       passed: false,
       logs: [
         '[WARN] Current Grok Bot Weekday Inbox Scan is UNHARDENED.',
-        '[INCIDENT] Last run silently skipped Personal Gmail when OAuth token expired.',
+        '[INCIDENT] Last run: upstream mail connector OAuth token expired silently, and the disconnected input was skipped.',
         '[INFO] Configure harness controls above, then launch the 4-case Red Team Suite.'
       ]
     },

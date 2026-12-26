@@ -25,11 +25,11 @@ window.AgentBox.CAPSTONE = {
     {
       id: 'log-watchdog',
       title: 'Home Network & Log Watchdog',
-      domain: 'Beginner Security',
+      domain: 'Network Security',
       blurb: 'Summarizes suspicious login attempts or unknown devices from a log file into a plain-English morning brief.',
       charter: {
         title: 'Home Network & Log Watchdog',
-        domain: 'Beginner Security',
+        domain: 'Network Security',
         problem: 'Home router and login logs are noisy, so unusual devices or failed sign-ins are easy to miss until something goes wrong.',
         targetUser: 'A beginner home-lab operator who wants a calm morning security brief.',
         successCriteria: 'Each morning brief names unknown devices, failed logins, and anything that needs a human look, in plain English.',

@@ -34,7 +34,7 @@ window.AgentBox.DATA = {
 
   milestones: [
     { id: 'm-room00', title: 'Room-00: Agent Governance & Operating Rhythm', roomId: 'room-00', defaultStatus: 'Not started' },
-    { id: 'm-drill1', title: 'Room-01: harden weekday inbox scan in Grok Bot', roomId: 'room-01', defaultStatus: 'Not started' },
+    { id: 'm-drill1', title: 'Room 01: harden ingress triage verifier', roomId: 'room-01', defaultStatus: 'Not started' },
     { id: 'm-drill15', title: 'Room-02: extract skill file and commit tests', roomId: 'room-02', defaultStatus: 'Not started' },
     { id: 'm-drill2', title: 'Room-03: n8n fail-closed approval gate and code checks', roomId: 'room-03', defaultStatus: 'Not started' },
     { id: 'm-drill3', title: 'Room-04: LangGraph three-agent swarm', roomId: 'room-04', defaultStatus: 'Not started' },
@@ -46,9 +46,9 @@ window.AgentBox.DATA = {
   ],
 
   references: [
-    { title: 'AI 10X acceleration in 2027, by Elad Gil', host: 'x.com', href: 'https://x.com/eladgil/status/2133665154470683001', desc: 'Exponential capability vs. linear adoption; 99% vs. 1% vs. 0.0001%.' },
+    { title: 'AI 10X acceleration in 2027, by Elad Gil', host: 'x.com', kind: 'FIELD NOTE', href: 'https://x.com/eladgil/status/2133665154470683001', desc: 'Exponential capability vs. linear adoption; 99% vs. 1% vs. 0.0001%.' },
     { title: 'Guardrails and approvals in n8n Agents', host: 'docs.n8n.io', href: 'https://docs.n8n.io/build/build-and-manage-agents/guardrails-and-approvals', desc: 'Why Preview approvals fail-open and require external workflow gates.' },
-    { title: 'LangGraph checkpointers', host: 'docs.langchain.com', href: 'https://docs.langchain.com/oss/javascript/langgraph/checkpointers', desc: 'Stateful graphs, deterministic routing, pause/resume, and human approval.' }
+    { title: 'LangGraph checkpointers', host: 'docs.langchain.com', href: 'https://docs.langchain.com/oss/python/langgraph/checkpointers', desc: 'Stateful graphs, deterministic routing, pause/resume, and human approval.' }
   ],
 
   rooms: [
@@ -1023,9 +1023,9 @@ window.AgentBox.DATA = {
               type: 'mcq',
               prompt: 'The model emits a shell command. Where should that command run?',
               options: [
-                'On the application server with shell=True so debugging stays simple',
+                'In a warm pool of Firecracker microVMs restored from a shared snapshot between tenants, trading per-call VM teardown for sub-100 ms cold starts',
                 'Inside an ephemeral container or microVM with seccomp/AppArmor, --cap-drop=ALL, a read-only rootfs, and strict egress policy',
-                'In the same process as the API so latency stays under 50ms',
+                'Under nsjail on the shared host kernel with user, PID, and network namespaces, trading a smaller isolation boundary for full syscall compatibility and low startup latency',
                 'Inside a shared long-lived container pool with the host Docker socket mounted for faster cold starts'
               ],
               answerIndex: 1,
@@ -1037,14 +1037,14 @@ window.AgentBox.DATA = {
               type: 'mcq',
               prompt: 'An HTTP tool can fetch any URL the model supplies. Which control actually contains SSRF?',
               options: [
-                'Reject URLs that contain the substring “169.254” and allow everything else',
+                'Resolve the hostname once, validate that IP against RFC1918, loopback, and metadata ranges, then let the HTTP client resolve the hostname again when it opens the connection',
                 'Enforce a domain allowlist AND re-validate the resolved IP at connect time (blocking RFC1918, loopback, and 169.254.169.254) to prevent DNS-rebinding TOCTOU',
-                'Set temperature=0 so the model never asks for internal URLs',
-                'Log the URL after the request completes and alert if it looks internal'
+                'Route every request through an egress proxy that enforces the domain allowlist on the CONNECT hostname, while the proxy itself connects to whatever address its own resolver returns',
+                'Issue short-lived, audience-scoped capability tokens to the HTTP tool and rely on token expiry and revocation to keep requests off internal addresses'
               ],
               answerIndex: 1,
               xp: 70,
-              hint: 'SSRF defense is allowlisting plus address-class blocks after DNS resolution, not a substring filter.'
+              hint: 'SSRF defense pins the connection to the exact IP that passed the address-class check. A separate check-then-resolve step, a hostname-only proxy, or token scoping leaves a DNS-rebinding TOCTOU window.'
             }
           ]
         },
