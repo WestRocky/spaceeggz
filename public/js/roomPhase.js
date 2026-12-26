@@ -64,7 +64,7 @@ window.AgentBox = window.AgentBox || {};
       <section class="room-phase-banner${orientation ? ' room-phase-banner--orientation' : ''}" aria-label="${orientation ? 'Orientation check notice' : 'Pre-flight design review notice'}" data-room-phase-banner>
         <div class="room-phase-header">
           <span class="phase-pill phase-pill--preflight">${escapeHtml(config.browserPhaseLabel)}</span>
-          <a href="#${escapeHtml(anchor)}" class="phase-jump-link" data-phase-jump="${escapeHtml(anchor)}">Skip to Phase 2: Engineering Crucible &rarr;</a>
+          <button type="button" class="phase-jump-link" data-phase-jump="${escapeHtml(anchor)}">Skip to Phase 2: Engineering Crucible &rarr;</button>
         </div>
         <p class="room-phase-disclaimer">${escapeHtml(config.browserDisclaimer)}</p>
       </section>

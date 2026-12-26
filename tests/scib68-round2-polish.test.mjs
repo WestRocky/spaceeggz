@@ -177,7 +177,7 @@ test('Fix 5: Skip to Phase 2 targets #phase-2-crucible with 88px scroll-margin-t
   const { AgentBox, viewRoot } = loadAppContext({ hash: '#/room/08' });
   AgentBox.App.openRoom('room-08');
   const html = viewRoot.innerHTML;
-  assert.match(html, /href="#phase-2-crucible" class="phase-jump-link" data-phase-jump="phase-2-crucible"/);
+  assert.match(html, /<button type="button" class="phase-jump-link" data-phase-jump="phase-2-crucible"/);
   assert.match(html, /id="phase-2-crucible"/);
   const css = readFileSync('public/styles/main.css', 'utf8');
   assert.match(css, /#phase-2-crucible,\s*\.room-phase-pow \{\s*scroll-margin-top:\s*88px;\s*\}/);

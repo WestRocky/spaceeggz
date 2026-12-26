@@ -107,7 +107,7 @@ test('#/badges stays a public catalog route and never loads a private operator p
   const app = readFileSync('public/js/app.js', 'utf8');
   assert.match(app, /data-badges-guest-banner/);
   assert.match(app, /Browser drill checkpoints remain local to this device/);
-  assert.match(app, /GitHub sign-in attaches Tier 1 \/ Tier 2 credentials to the Public Dossier/);
+  assert.match(app, /GitHub sign-in attaches Tier 1 \(self-hosted CI\) credentials to the Public Dossier\. Tier 2 external OIDC\/Cosign attestation is planned and not yet live\./);
   assert.match(app, /function renderCodexFallback/);
   assert.match(app, /if \(currentView === 'codex'\)/);
   assert.doesNotMatch(app, /parsed\.view === 'codex'[\s\S]{0,80}loadRemoteOperator/);

@@ -4510,3 +4510,73 @@ body:not(.is-authenticated) .brand-sub {
 .answer-rationale strong {
   color: var(--neon-cyan);
 }
+
+/* ==========================================================================
+   SCIB-74: Final polish — phase jump button reset and mobile artifact labels
+   ========================================================================== */
+
+/* The Phase 2 jump control is a <button> so it can never rewrite the hash route. */
+button.phase-jump-link {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+button.phase-jump-link:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* Desktop keeps the plain "Workflow Run" link text; the run id is mobile-only. */
+.operator-artifacts .workflow-run-id {
+  display: none;
+}
+
+/* Inline field labels stay hidden while the table shows its column headers. */
+.operator-artifacts .artifact-field-label {
+  display: none;
+}
+
+/* Stacked CI-Verified Artifacts rows (<= 768px): show inline field labels. */
+@media (max-width: 768px) {
+  .operator-artifacts .pow-table .artifact-field-label {
+    display: inline-block;
+    margin-right: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .operator-artifacts .pow-table td.pow-path-cell .artifact-field-label {
+    display: block;
+    margin: 0 0 2px;
+  }
+  .operator-artifacts .workflow-run-text {
+    display: none;
+  }
+  .operator-artifacts .workflow-run-id {
+    display: inline;
+  }
+}
+
+/* QuickNav on narrow phones: drop the prompt prefix onto its own line so the
+   shortened placeholder "Type 'help', 'status', or 'audit'..." is never clipped. */
+@media (max-width: 480px) {
+  .attackbox-input-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .attackbox-input-row .attackbox-input {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+}

@@ -129,7 +129,7 @@ test('Fix 2: ROOM-01 through ROOM-09 render the Pre-Flight banner above MCQs wit
     assert.match(html, /<section class="room-phase-banner" aria-label="Pre-flight design review notice"/);
     assert.ok(html.includes(`<span class="phase-pill phase-pill--preflight">${PREFLIGHT}</span>`), `${roomId} preflight label`);
     assert.match(html, /Passing these sanity checks does NOT validate (Core|Senior|Principal)-level mastery\. Real Proof of Work requires implementing the controls in your repository and passing the CI eval gate below\./);
-    assert.match(html, /<a href="#phase-2-crucible" class="phase-jump-link" data-phase-jump="phase-2-crucible">Skip to Phase 2: Engineering Crucible &rarr;<\/a>/);
+    assert.match(html, /<button type="button" class="phase-jump-link" data-phase-jump="phase-2-crucible">Skip to Phase 2: Engineering Crucible &rarr;<\/button>/);
     const targetAt = html.indexOf('id="phase-2-crucible"');
     assert.ok(targetAt > labAt, `${roomId} Phase 2 section exists below the lab`);
     assert.equal((html.match(/id="phase-2-crucible"/g) || []).length, 1);

@@ -33,16 +33,16 @@ window.AgentBox.DATA = {
   ],
 
   milestones: [
-    { id: 'm-room00', title: 'Room 00: Agent Governance & Operating Rhythm', roomId: 'room-00', defaultStatus: 'Not started' },
-    { id: 'm-drill1', title: 'Room 01: harden ingress triage verifier', roomId: 'room-01', defaultStatus: 'Not started' },
-    { id: 'm-drill15', title: 'Room 02: extract skill file and commit tests', roomId: 'room-02', defaultStatus: 'Not started' },
+    { id: 'm-room00', title: 'Room 00: Agent governance and operating rhythm', roomId: 'room-00', defaultStatus: 'Not started' },
+    { id: 'm-drill1', title: 'Room 01: Harden ingress triage verifier', roomId: 'room-01', defaultStatus: 'Not started' },
+    { id: 'm-drill15', title: 'Room 02: Extract skill file and commit tests', roomId: 'room-02', defaultStatus: 'Not started' },
     { id: 'm-drill2', title: 'Room 03: n8n fail-closed approval gate and code checks', roomId: 'room-03', defaultStatus: 'Not started' },
     { id: 'm-drill3', title: 'Room 04: LangGraph three-agent swarm', roomId: 'room-04', defaultStatus: 'Not started' },
-    { id: 'm-drill4', title: 'Room 05: eval scorecard across 2 to 3 models', roomId: 'room-05', defaultStatus: 'Not started' },
-    { id: 'm-drill6', title: 'Room 06: production observability, cost attribution, and CI/CD eval gate', roomId: 'room-06', defaultStatus: 'Not started' },
+    { id: 'm-drill4', title: 'Room 05: Eval scorecard across 2 to 3 models', roomId: 'room-05', defaultStatus: 'Not started' },
+    { id: 'm-drill6', title: 'Room 06: Production observability, cost attribution, and CI/CD eval gate', roomId: 'room-06', defaultStatus: 'Not started' },
     { id: 'm-room07', title: 'Room 07: RAG retrieval evaluation, Recall@K, and context-poisoning defenses', roomId: 'room-07', defaultStatus: 'Not started' },
-    { id: 'm-room08', title: 'Room 08: tool-use sandboxing, egress allowlists, and capability tokens', roomId: 'room-08', defaultStatus: 'Not started' },
-    { id: 'm-room09', title: 'Room 09: idempotency, backoff, circuit breakers, and dead-letter queues', roomId: 'room-09', defaultStatus: 'Not started' }
+    { id: 'm-room08', title: 'Room 08: Tool-use sandboxing, egress allowlists, and capability tokens', roomId: 'room-08', defaultStatus: 'Not started' },
+    { id: 'm-room09', title: 'Room 09: Idempotency, backoff, circuit breakers, and dead-letter queues', roomId: 'room-09', defaultStatus: 'Not started' }
   ],
 
   references: [

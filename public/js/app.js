@@ -1158,7 +1158,7 @@ window.AgentBox.App = (function () {
       <div class="guest-preview-banner" data-badges-guest-banner>
         <strong>Guest preview.</strong>
         Badges &amp; Operator Codex stay readable without an account. Browser drill checkpoints remain local to this device.
-        GitHub sign-in attaches Tier 1 / Tier 2 credentials to the Public Dossier.
+        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to the Public Dossier. Tier 2 external OIDC/Cosign attestation is planned and not yet live.
       </div>
       ${renderOperatorCodex()}
       ${renderPracticeGamification(st, rankInfo, false)}
@@ -1181,7 +1181,7 @@ window.AgentBox.App = (function () {
       <div class="guest-preview-banner" data-badges-guest-banner>
         <strong>Guest preview.</strong>
         Badges &amp; Operator Codex stay readable without an account. Browser drill checkpoints remain local to this device.
-        GitHub sign-in attaches Tier 1 / Tier 2 credentials to the Public Dossier.
+        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to the Public Dossier. Tier 2 external OIDC/Cosign attestation is planned and not yet live.
       </div>
     `;
 

@@ -76,7 +76,7 @@ test('Fix 3: reference PoW table uses compact Tier 1 status badges in a scroll w
   const html = Profile.render(Profile.referenceDossier());
   assert.match(html, /<div class="table-scroll pow-table-wrapper">\s*<table class="data-table pow-table">/);
   assert.match(html, /<th class="col-status">Status<\/th>/);
-  const badges = html.match(/<td class="col-status"><span class="pow-status-badge" title="CI-checked in self-hosted repo · Self-verified \/ unattested">Tier 1 · Unattested<\/span>/g) || [];
+  const badges = html.match(/<td class="col-status">(?:<span class="artifact-field-label">Status:<\/span>)?<span class="pow-status-badge" title="CI-checked in self-hosted repo · Self-verified \/ unattested">Tier 1 · Unattested<\/span>/g) || [];
   assert.equal(badges.length, 5);
   assert.doesNotMatch(html, /<td>CI-CHECKED \(SELF-HOSTED REPO\) · UNATTESTED/);
 
