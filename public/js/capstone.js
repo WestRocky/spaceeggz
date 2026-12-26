@@ -689,7 +689,6 @@ window.AgentBox.Capstone = (function () {
           <button type="button" class="btn" id="export-brief-btn">Export Engineering Brief (.md)</button>
           <button type="button" class="btn" id="preview-operator-btn">Preview Public Profile</button>
           <button type="button" class="btn" data-open-pow>Sync Proof of Work</button>
-        </div>
           </div>
         </section>
         <div class="capstone-stage-nav">
