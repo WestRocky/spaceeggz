@@ -80,7 +80,7 @@ export const TIER2_ATTESTATION_SCHEMA = Object.freeze({
   candidate_repo: 'owner/repo',
   candidate_commit_sha: '40-char hex',
   grader_repo: GRADER_REPO,
-  grader_workflow_ref: GRADER_WORKFLOW_REF,
+  grader_workflow_ref: GRADER_WORKFLOW_REF_FULL,
   grader_run_id: 'GitHub Actions run id',
   grader_run_url: 'https://github.com/WestRocky/spaceeggz-grader/actions/runs/<id>',
   issued_at: 'ISO-8601 timestamp',
@@ -95,7 +95,8 @@ export const TIER2_ATTESTATION_SCHEMA = Object.freeze({
   bundle_sha256: '64-char hex SHA-256 of the Cosign bundle',
   cosign_bundle: 'Sigstore/Cosign bundle object or serialized JSON',
   oidc_issuer: OIDC_ISSUER,
-  oidc_subject: GRADER_WORKFLOW_IDENTITY
+  oidc_subject: GRADER_WORKFLOW_IDENTITY,
+  rekor_log_index: 'integer — Rekor transparency log index recorded at verification'
 });
 
 const SHA40 = /^[0-9a-f]{40}$/;
