@@ -2,6 +2,7 @@ const FLAG_RE = /(?:FLAG|DRILL-CHECKPOINT)\{[^}]+\}/gi;
 const MAX_MESSAGE_CHARS = 3500;
 const MAX_HISTORY_TURNS = 6;
 const MAX_CONTEXT_CHARS = 160;
+const MAX_RUBRIC_CHARS = 900;
 export const TUTOR_RATE_LIMIT = 20;
 export const TUTOR_RATE_WINDOW_MS = 60 * 60 * 1000;
 export const TUTOR_MODEL = '@cf/meta/llama-3.1-8b-instruct-fast';
@@ -52,7 +53,8 @@ export function validateTutorChat(body) {
     history,
     roomId: clip(body?.roomId, 40),
     roomTitle: clip(body?.roomTitle, MAX_CONTEXT_CHARS),
-    taskTitle: clip(body?.taskTitle, MAX_CONTEXT_CHARS)
+    taskTitle: clip(body?.taskTitle, MAX_CONTEXT_CHARS),
+    rubric: clip(body?.rubric, MAX_RUBRIC_CHARS)
   };
 }
 
@@ -61,6 +63,7 @@ export function buildTutorMessages(input) {
   if (input.roomId) contextBits.push(`Room id: ${input.roomId}`);
   if (input.roomTitle) contextBits.push(`Room: ${input.roomTitle}`);
   if (input.taskTitle) contextBits.push(`Current task: ${input.taskTitle}`);
+  if (input.rubric) contextBits.push(`Room rubric: ${input.rubric}`);
 
   const system = [
     'You are the SpaceEggz AgentBox Study Bot, a friendly beginner-focused tutor.',

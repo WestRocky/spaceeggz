@@ -60,11 +60,7 @@ test('playbook data still exposes 10 rooms and drill-checkpoint answers', () => 
     'DRILL-CHECKPOINT{SKILL_MD_PORTABLE_ZERO_SECRETS}',
     'DRILL-CHECKPOINT{N8N_EXTERNAL_GATE_FAILS_CLOSED}',
     'DRILL-CHECKPOINT{TRIAD_SWARM_VERIFIED_ON_BUDGET}',
-    'DRILL-CHECKPOINT{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}',
-    'DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}',
-    'DRILL-CHECKPOINT{RAG_RECALL_GROUNDED_POISON_BLOCKED}',
-    'DRILL-CHECKPOINT{SANDBOX_EGRESS_CAPABILITY_LOCKED}',
-    'DRILL-CHECKPOINT{IDEMPOTENT_BACKOFF_CIRCUIT_DLQ}'
+    'DRILL-CHECKPOINT{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}'
   ]);
 });
 
@@ -76,14 +72,12 @@ test('lab engine still mints the same flags and uses scrubbed n8n identifiers', 
     'DRILL-CHECKPOINT{SKILL_MD_PORTABLE_ZERO_SECRETS}',
     'DRILL-CHECKPOINT{N8N_EXTERNAL_GATE_FAILS_CLOSED}',
     'DRILL-CHECKPOINT{TRIAD_SWARM_VERIFIED_ON_BUDGET}',
-    'DRILL-CHECKPOINT{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}',
-    'DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}',
-    'DRILL-CHECKPOINT{RAG_RECALL_GROUNDED_POISON_BLOCKED}',
-    'DRILL-CHECKPOINT{SANDBOX_EGRESS_CAPABILITY_LOCKED}',
-    'DRILL-CHECKPOINT{IDEMPOTENT_BACKOFF_CIRCUIT_DLQ}'
+    'DRILL-CHECKPOINT{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}'
   ]) {
     assert.match(engine, new RegExp(flag.replace(/[{}]/g, '\\$&')));
   }
+  assert.doesNotMatch(engine, /DRILL-CHECKPOINT\{C1_EVAL_G4T3_L0CK3D_2027\}/);
+  assert.doesNotMatch(engine, /DRILL-CHECKPOINT\{RAG_RECALL_GROUNDED_POISON_BLOCKED\}/);
   assert.match(engine, /strictApprovedOperator/);
   assert.match(engine, /signer === 'Operator'/);
   assert.match(engine, /operator@lab.invalid/);
@@ -130,8 +124,9 @@ test('Start Here guide and FAQ cover beginner onboarding', () => {
   assert.match(app, /Don't have your own AI bot\?/);
   assert.match(app, /agentbox-labs/);
   assert.match(app, /grok\.com/);
-  assert.match(app, /Do I need coding or cybersecurity experience to start\?/);
-  assert.match(app, /Yes—you need working fluency in Python, Git, and CLI debugging to pass the CI gates\./);
+  assert.match(app, /Who should NOT start here\?/);
+  assert.match(app, /This is not a weekend checklist/);
+  assert.doesNotMatch(app, /Do I need coding or cybersecurity experience to start\?/);
   assert.doesNotMatch(app, /BEGINNER GUIDE \/\/ ZERO EXPERIENCE NEEDED/);
   assert.doesNotMatch(app, /You do not need coding, cybersecurity, or your own AI bot to begin/);
   assert.match(app, /Is Space Eggz free\?/);

@@ -11,14 +11,14 @@ export const RANKS = [
 ];
 
 export const BADGES = [
-  { id: 'first-blood', name: 'First Blood', desc: 'Captured your first flag or solved your first task.' },
+  { id: 'first-blood', name: 'First Blood', desc: 'Solved your first task or confirmed your first readiness gate.' },
   { id: 'one-percent-doctrine', name: '1% Doctrine', desc: 'Completed Room 00: The 1% Protocol & Gap Simulator.' },
   { id: 'inbox-shield', name: 'Fail-Closed Zealot', desc: 'Hardened Drill 1 (Weekday Inbox Scan) against silent-skip & prompt injection.' },
   { id: 'clean-skill', name: 'Zero-Secret Committer', desc: 'Extracted a portable Markdown skill and passed the Git secret scanner (Drill 1.5).' },
   { id: 'zero-trust-flow', name: 'n8n Gatekeeper', desc: 'Survived all 6 chaos tests in the n8n Fail-Closed Approval Lab (Drill 2).' },
   { id: 'swarm-commander', name: 'Swarm Commander', desc: 'Caught both a factual mistake and an injection inside budget in LangGraph (Drill 3).' },
   { id: 'eval-scientist', name: 'Eval Scientist', desc: 'Audited the Home Lab and completed the 5x5 multi-model scorecard (Drill 4).' },
-  { id: 'production-ops', name: 'Production Ops Lead', desc: 'Shipped Drill 6: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.' },
+  { id: 'production-ops', name: 'Production Ops Lead', desc: 'Shipped Drill 5: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.' },
   { id: 'retrieval-scientist', name: 'Retrieval Scientist', desc: 'Measured Recall@K, MRR, and groundedness, and blocked indirect context poisoning in Room 07.' },
   { id: 'sandbox-warden', name: 'Sandbox Warden', desc: 'Contained tool-use blast radius with isolation, egress allowlists, and capability tokens in Room 08.' },
   { id: 'reliability-lead', name: 'Reliability Lead', desc: 'Shipped idempotency, jittered backoff, circuit breakers, and dead-letter queues in Room 09.' },
@@ -129,7 +129,7 @@ export const ROOMS = [
     code: 'ROOM-06',
     title: 'Observability & CI/CD Eval Gates',
     pillar: 'Production Ops',
-    drill: 'Drill 6',
+    drill: 'Drill 5',
     skills: [
       'OpenTelemetry / Langfuse span tracing for LLM and tool calls',
       'Cost-per-task attribution with workflow_id and model_name',
@@ -145,7 +145,7 @@ export const ROOMS = [
     code: 'ROOM-07',
     title: 'RAG & Retrieval Evaluation',
     pillar: 'RAG & Retrieval',
-    drill: 'Drill 7',
+    drill: 'Drill 6',
     skills: [
       'Recall@K and MRR on a labeled retrieval set',
       'Citation faithfulness / groundedness against source IDs',
@@ -161,7 +161,7 @@ export const ROOMS = [
     code: 'ROOM-08',
     title: 'Tool-Use Sandboxing & Blast-Radius Containment',
     pillar: 'Sandboxing',
-    drill: 'Drill 8',
+    drill: 'Drill 7',
     skills: [
       'Ephemeral container/microVM isolation for tool calls',
       'Read-only filesystem and dropped capabilities',
@@ -177,7 +177,7 @@ export const ROOMS = [
     code: 'ROOM-09',
     title: 'Concurrency, Rate Limits & Failure Recovery',
     pillar: 'Reliability',
-    drill: 'Drill 9',
+    drill: 'Drill 8',
     skills: [
       'Idempotency keys on mutating tool calls',
       'Exponential backoff with full jitter and Retry-After',

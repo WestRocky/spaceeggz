@@ -85,7 +85,7 @@
           <kbd>`</kbd>
         </button>
 
-        <button id="study-bot-header-btn" class="btn btn-sm study-bot-header-btn" type="button" aria-controls="study-bot-drawer" aria-expanded="false" aria-label="Open Study Bot">
+        <button id="study-bot-header-btn" class="btn btn-sm study-bot-header-btn" type="button" data-study-bot-open aria-controls="study-bot-drawer" aria-expanded="false" aria-label="Open Study Bot">
           Study Bot
         </button>
 
@@ -162,7 +162,7 @@
     <!-- Toast Notifications Container -->
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-    <button id="study-bot-toggle" class="study-bot-fab" type="button" aria-controls="study-bot-drawer" aria-expanded="false" aria-label="Open Study Bot">
+    <button id="study-bot-toggle" class="study-bot-fab" type="button" data-study-bot-open aria-controls="study-bot-drawer" aria-expanded="false" aria-label="Open Study Bot">
       <span class="study-bot-fab-dot" aria-hidden="true"></span>
       <span class="study-bot-label">Study Bot</span>
     </button>
@@ -186,6 +186,7 @@
       </div>
       <div id="study-bot-starters" class="study-bot-starters">
         <button type="button" class="study-bot-starter" data-study-starter="Explain this room simply">Explain this room simply</button>
+        <button type="button" class="study-bot-starter" data-study-starter="Walk this room's rubric">Walk this room's rubric</button>
         <button type="button" class="study-bot-starter" data-study-starter="Give me a hint (no spoilers)">Give me a hint (no spoilers)</button>
         <button type="button" class="study-bot-starter" data-study-starter="How does GitHub Proof of Work work?">How does GitHub Proof of Work work?</button>
       </div>

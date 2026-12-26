@@ -120,7 +120,8 @@ test('QuickNav, Study Bot, lab rigor, resume template, and artifact gate copy ar
 
   assert.match(app, /Resume bullet template/);
   assert.match(app, /artifact-run-url/);
-  assert.match(capstone, /Self-Reported baseline eval metrics/);
+  assert.match(capstone, /CI baseline eval metrics/);
+  assert.doesNotMatch(capstone, /data-capstone-eval=/);
   assert.match(capstone, /data-capstone-evidence/);
 });
 

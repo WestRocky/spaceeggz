@@ -15,14 +15,15 @@ const EXPECTED_VIDEOS = {
   room01: [
     ['How We Build Effective Agents', 'Barry Zhang (Anthropic)', '~15 min', 'D7_ipDqhtwk', 'Keep agent loops simple, composable, and grounded in observable behavior.'],
     ['Harness Engineering: Humans Steer, Agents Execute', 'Ryan Lopopolo (OpenAI)', '~46 min', 'am_oeAoUhew', 'Building deterministic scaffolding so agents execute reliably under human control.'],
-    ['Securing AI Agents: Prevent Hidden Prompt Injection', 'IBM Technology', '~10 min', '5ZA1lTxTH3c', 'How indirect/buried prompt injections hijack tool-using agents.']
+    ['Defending LLM - Prompt Injection', 'LiveOverflow', '~17 min', 'VbNPZ1n6_vY', 'Treat model output as untrusted input and constrain what a successful injection can do.']
   ],
   room02: [
     ["Don't Build Agents, Build Skills Instead", 'Barry Zhang & Mahesh Murag (Anthropic)', '~16 min', 'CEvIs9y1uog', 'Packaging procedural knowledge into portable, reusable skills.'],
     ['Build a Coding Agent Harness From an Empty Loop', 'Tejas Kumar (IBM)', '~61 min', 'hUCn9ZnXujQ', 'Hands-on build: tool registries, usage budgets, permissions, and compaction.']
   ],
   room03: [
-    ['Human in the Loop (HITL) using LangGraph', 'CampusX', '~40 min', 'xxqZzVZ4gE0', 'Interrupts, pause-and-resume execution, and checkpoints for high-stakes actions.']
+    ['Human in the Loop (HITL) using LangGraph', 'CampusX', '~40 min', 'xxqZzVZ4gE0', 'Interrupts, pause-and-resume execution, and checkpoints for high-stakes actions.'],
+    ['Human-in-the-Loop Automation with n8n', 'Liam McGarrigle (AI Engineer)', '~45 min', 'tDArkCqjA-c', 'Gate destructive n8n tools behind an explicit human review step.']
   ],
   room04: [
     ['Agentic AI With LangGraph & MCP Crash Course', 'Krish Naik', '~2 hr 27 min', 'dIb-DujRNEo', 'Deep reference covering state, memory, streaming, HITL, and MCP servers.']
@@ -35,6 +36,18 @@ const EXPECTED_VIDEOS = {
     ['OpenTelemetry GenAI in Practice: What the Spec Says Vs. What You Actually See', 'Zach Groves (Datadog / CNCF)', '~24 min', '289rsaYNLOA', 'GenAI semantic conventions, span attributes, and how to validate LLM traces in production.'],
     ['Langfuse Walkthrough - Full Demo of Agent Tracing, Evals, Experiments and Prompt Management', 'Langfuse', '~15 min', 'THfB4p2xCFY', 'OpenTelemetry-native agent tracing, eval datasets, and CI/CD experiment gates in Langfuse.'],
     ['Evals for High-Stakes AI Agents', 'Doneyli De Jesus & Annabell Schäfer (Langfuse / AI Engineer)', '~54 min', 'obfPzbapMIM', 'Build eval datasets, run CI on every prompt change, and block merges when scores drop.']
+  ],
+  room07: [
+    ['Building Production-Ready RAG Applications', 'Jerry Liu (LlamaIndex / AI Engineer)', '~35 min', 'TRjq7t2Ms5I', 'Measure retrieval with hit rate, MRR, and NDCG before judging the generated paragraph.'],
+    ['Navigating RAG Optimization with an Evaluation Driven Compass', 'Atita Arora & Deanna Emery (AI Engineer)', '~30 min', 'DId2KP8Ykz4', 'Use an evaluation loop to find whether retrieval, chunking, or synthesis is the failing stage.']
+  ],
+  room08: [
+    ['Safely Giving AI Agents Access to Your Company with Docker Sandboxes', 'Mark Lechner (CISO, Docker)', '~25 min', 'yprhNWNkAnU', 'Give tool-using agents a microVM boundary and enforce network policy outside the workload.'],
+    ['Zero Secrets: Building Secure Infrastructure for AI Agents', 'Jonathan Ström (Jfokus)', '~30 min', 'ci67MiS9oE8', 'Keep credentials off the agent host and mediate tool access through a control plane.']
+  ],
+  room09: [
+    ['Better Call Fallback: Designing resilient services', 'Tomasz Nurkiewicz (Infoshare 2023)', '~38 min', 'qAnNqEvcRso', 'Retries, circuit breakers, idempotence, and thundering-herd jitter under load.'],
+    ['Self-Healing Systems: The Road to 99.99% Uptime', 'William Ting (PyBay 2016)', '~39 min', '_nybfUxPhco', 'Circuit breakers, queues, and idempotent operations for failure recovery.']
   ]
 };
 
@@ -75,7 +88,7 @@ test('room videos map room00–room09 onto the original playbook room views', ()
 test('all room videos keep exact metadata and HTTPS YouTube URLs', () => {
   const AgentBox = loadAgentBox();
   const videos = ROOM_KEYS.flatMap((key) => Array.from(AgentBox.ROOM_VIDEOS[key].videos));
-  assert.equal(videos.length, 20);
+  assert.equal(videos.length, 21);
 
   for (const key of ROOM_KEYS) {
     const actual = Array.from(AgentBox.ROOM_VIDEOS[key].videos);

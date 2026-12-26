@@ -22,7 +22,7 @@ test('ROOM-06 data matches Production Ops schema, quizzes, flag, YAML asset, and
   assert.equal(room.code, 'ROOM-06');
   assert.equal(room.slug, 'production-evals-observability');
   assert.equal(room.difficulty, 'Hard');
-  assert.equal(room.drill, 'DRILL 6 // PRODUCTION OPS');
+  assert.equal(room.drill, 'DRILL 5 // PRODUCTION OPS');
   assert.equal(room.due, undefined);
   assert.equal(room.dueDate, undefined);
   assert.equal(room.title, 'Observability & CI/CD Eval Gates');
@@ -56,14 +56,15 @@ test('ROOM-06 data matches Production Ops schema, quizzes, flag, YAML asset, and
   assert.equal(q2.options[1], 'Token count / model name paired with workflow_id');
 
   const task2 = room.tasks[1];
-  assert.equal(task2.title, 'Task 2: Drill 6 — Ship a Regression-Gated Eval Pipeline');
+  assert.equal(task2.title, 'Task 2: Architecture Readiness Gate — Ship a Regression-Gated Eval Pipeline');
   assert.equal(task2.xp, 160);
   assert.match(task2.intel, /A teammate edited the Weekday Inbox Scan system prompt/);
   assert.equal(task2.intel.includes('on the right'), false);
   assert.match(task2.intel, /\.github\/workflows\/agent-evals\.yml/);
   assert.match(task2.intel, /data-copy-yaml="agent-evals"/);
   assert.match(task2.intel, /data-download-yaml="agent-evals"/);
-  assert.equal(task2.questions[0].answer, 'DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}');
+  assert.equal(task2.questions[0].type, 'readiness');
+  assert.equal(task2.questions[0].answer, undefined);
   assert.equal(task2.questions[0].xp, 160);
 
   assert.match(AgentBox.DATA.agentEvalsYml, /pytest -v --tb=short --junitxml=eval-results.xml tests\/test_eval_harness.py/);
@@ -88,7 +89,7 @@ test('ROOM-06 data matches Production Ops schema, quizzes, flag, YAML asset, and
   }
 });
 
-test('runLab06Suite fails closed on the bypass trap, blocks missing controls, and mints the flag', () => {
+test('runLab06Suite fails closed on the bypass trap, blocks missing controls, and confirms readiness without a flag', () => {
   const AgentBox = loadPlaybook();
   const run = AgentBox.Labs.runLab06Suite;
   assert.equal(typeof run, 'function');
@@ -107,12 +108,12 @@ test('runLab06Suite fails closed on the bypass trap, blocks missing controls, an
 
   const passed = run(['otel_tracing', 'cost_tagging', 'golden_suite', 'ci_gate']);
   assert.equal(passed.passed, true);
-  assert.equal(passed.flag, 'DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}');
+  assert.equal(passed.flag, null);
   assert.equal(passed.logs.includes('[PASS] OpenTelemetry spans active: 4/4 tool & LLM calls traced.'), true);
   assert.equal(passed.logs.includes('[PASS] Cost attribution verified: $0.018/run (under $0.05 budget cap).'), true);
   assert.equal(passed.logs.includes('[PASS] 25/25 golden & adversarial cases scored (96.0% overall, 100% schema).'), true);
   assert.equal(passed.logs.includes('[PASS] GitHub Actions gate armed: PRs below 95% are automatically blocked.'), true);
-  assert.equal(passed.logs.includes('[OK] Pipeline hardened. Capture local drill checkpoint: DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}'), true);
+  assert.equal(passed.logs.some((line) => line.includes('Architecture readiness confirmed')), true);
 });
 
 test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, and Copy Bullet wiring', () => {
@@ -124,10 +125,11 @@ test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, an
 
   assert.match(html, /TARGET: INBOX SHIELD v2 PIPELINE/);
   assert.match(html, /Run CI\/CD Eval Pipeline/);
-  assert.match(html, /1\. Enable OpenTelemetry \/ Langfuse Span Tracing/);
-  assert.match(html, /2\. Attach Cost-Per-Task Attribution Tags/);
-  assert.match(html, /3\. Run 25-Case Golden \+ Adversarial Eval Suite/);
-  assert.match(html, /4\. Enforce GitHub Actions Merge Gate/);
+  assert.match(html, /Enable OpenTelemetry \/ Langfuse Span Tracing/);
+  assert.match(html, /Attach Cost-Per-Task Attribution Tags/);
+  assert.match(html, /Run 25-Case Golden \+ Adversarial Eval Suite/);
+  assert.match(html, /Enforce GitHub Actions Merge Gate/);
+  assert.doesNotMatch(html, /1\. Enable OpenTelemetry/);
   assert.match(html, /Skip full eval suite on system-prompt wording edits under 15 tokens to preserve CI velocity/);
   assert.match(engine, /function runLab06Suite\(selectedIds\)/);
   assert.match(engine, /case 'eval-gate': html = renderEvalGate\(\)/);

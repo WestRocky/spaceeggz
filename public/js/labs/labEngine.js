@@ -150,8 +150,43 @@ window.AgentBox.Labs = (function () {
     }
   };
 
-  const LAB06_FLAG = 'DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}';
   const LAB06_REQUIRED = ['otel_tracing', 'cost_tagging', 'golden_suite', 'ci_gate'];
+  const READINESS_OK = '[OK] Architecture readiness confirmed. Checking boxes only confirms conceptual readiness prior to cloning the repo. Clone the template and prove these controls in CI.';
+
+  const shuffleOrders = {};
+
+  function shuffled(list, cacheKey) {
+    const keys = list.map((item) => item.key).join('|');
+    const cached = cacheKey && shuffleOrders[cacheKey];
+    if (cached && cached.sig === keys) {
+      return cached.order.map((key) => list.find((item) => item.key === key)).filter(Boolean);
+    }
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    if (cacheKey) shuffleOrders[cacheKey] = { sig: keys, order: copy.map((item) => item.key) };
+    return copy;
+  }
+
+  function markReadiness(roomId) {
+    const Store = window.AgentBox.Store;
+    const DATA = window.AgentBox.DATA;
+    if (!Store || !DATA || !roomId) return;
+    const room = (DATA.rooms || []).find((item) => item.id === roomId);
+    if (!room) return;
+    room.tasks.forEach((task) => {
+      task.questions.filter((q) => q.type === 'readiness').forEach((q) => {
+        Store.markQuestionSolved(q, room);
+      });
+    });
+    if (window.AgentBox.App && typeof window.AgentBox.App.render === 'function') {
+      window.AgentBox.App.render();
+    } else if (window.AgentBox.App && typeof window.AgentBox.App.refreshHud === 'function') {
+      window.AgentBox.App.refreshHud();
+    }
+  }
   const LAB06_PASS_LOGS = {
     otel_tracing: '[PASS] OpenTelemetry spans active: 4/4 tool & LLM calls traced.',
     cost_tagging: '[PASS] Cost attribution verified: $0.018/run (under $0.05 budget cap).',
@@ -180,8 +215,8 @@ window.AgentBox.Labs = (function () {
     });
 
     if (allRequired) {
-      logs.push('[OK] Pipeline hardened. Capture local drill checkpoint: DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}');
-      return { passed: true, flag: LAB06_FLAG, logs };
+      logs.push(READINESS_OK);
+      return { passed: true, flag: null, logs };
     }
 
     return { passed: false, flag: null, logs };
@@ -789,18 +824,18 @@ window.AgentBox.Labs = (function () {
   }
 
   /* ========================================================================
-     LAB 06: OBSERVABILITY & CI/CD EVAL GATE (DRILL 6)
+     LAB 06: OBSERVABILITY & CI/CD EVAL GATE (DRILL 5)
      ======================================================================== */
   function renderEvalGate() {
     const st = labState['eval-gate'];
     const c = st.selected;
-    const toggles = [
-      { key: 'otel_tracing', title: '1. Enable OpenTelemetry / Langfuse Span Tracing', desc: 'Capture every LLM call, tool call, latency (ms), and token count per run.' },
-      { key: 'cost_tagging', title: '2. Attach Cost-Per-Task Attribution Tags', desc: 'Tag traces with workflow_id, model_name, and hard $0.05/run budget alerts.' },
-      { key: 'golden_suite', title: '3. Run 25-Case Golden + Adversarial Eval Suite', desc: 'Score schema validity, accuracy, and prompt-injection resistance deterministically.' },
-      { key: 'ci_gate', title: '4. Enforce GitHub Actions Merge Gate (≥ 95% Pass Rate)', desc: 'Automatically fail PRs and block deployment if any regression drops below 95%.' },
+    const toggles = shuffled([
+      { key: 'otel_tracing', title: 'Enable OpenTelemetry / Langfuse Span Tracing', desc: 'Capture every LLM call, tool call, latency (ms), and token count per run.' },
+      { key: 'cost_tagging', title: 'Attach Cost-Per-Task Attribution Tags', desc: 'Tag traces with workflow_id, model_name, and hard $0.05/run budget alerts.' },
+      { key: 'golden_suite', title: 'Run 25-Case Golden + Adversarial Eval Suite', desc: 'Score schema validity, accuracy, and prompt-injection resistance deterministically.' },
+      { key: 'ci_gate', title: 'Enforce GitHub Actions Merge Gate (≥ 95% Pass Rate)', desc: 'Automatically fail PRs and block deployment if any regression drops below 95%.' },
       { key: 'auto_deploy', title: 'Skip full eval suite on system-prompt wording edits under 15 tokens to preserve CI velocity', desc: 'Keeps merge latency low when the change looks like a tone tweak rather than a behavior change.' }
-    ];
+    ], 'eval-gate');
 
     return `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
@@ -825,7 +860,7 @@ window.AgentBox.Labs = (function () {
       </div>
 
       ${renderLogs(st.logs)}
-      ${st.passed ? copyFlagButton(LAB06_FLAG) : ''}
+      ${st.passed ? '<p class="muted">Conceptual readiness confirmed. VERIFIED unlocks only after a passing GitHub Actions CI artifact.</p>' : ''}
     `;
   }
 
@@ -864,8 +899,8 @@ window.AgentBox.Labs = (function () {
         tenant_filter: '[PASS] tenant_id / acl_group filters applied before similarity scoring.',
         untrusted_chunks: '[PASS] Retrieved chunks tagged as untrusted data.'
       },
-      'DRILL-CHECKPOINT{RAG_RECALL_GROUNDED_POISON_BLOCKED}',
-      '[OK] Retrieval pre-flight passed. Capture local drill checkpoint: DRILL-CHECKPOINT{RAG_RECALL_GROUNDED_POISON_BLOCKED}'
+      null,
+      READINESS_OK
     );
   }
 
@@ -882,8 +917,8 @@ window.AgentBox.Labs = (function () {
         block_metadata: '[PASS] RFC1918, loopback, and 169.254.169.254 are blocked.',
         capability_tokens: '[PASS] Tools receive scoped, short-lived capability tokens.'
       },
-      'DRILL-CHECKPOINT{SANDBOX_EGRESS_CAPABILITY_LOCKED}',
-      '[OK] Sandbox pre-flight passed. Capture local drill checkpoint: DRILL-CHECKPOINT{SANDBOX_EGRESS_CAPABILITY_LOCKED}'
+      null,
+      READINESS_OK
     );
   }
 
@@ -899,8 +934,8 @@ window.AgentBox.Labs = (function () {
         circuit_breaker: '[PASS] Circuit breaker opens after consecutive upstream failures.',
         dead_letter: '[PASS] Unrecoverable payloads route to a dead-letter queue.'
       },
-      'DRILL-CHECKPOINT{IDEMPOTENT_BACKOFF_CIRCUIT_DLQ}',
-      '[OK] Reliability pre-flight passed. Capture local drill checkpoint: DRILL-CHECKPOINT{IDEMPOTENT_BACKOFF_CIRCUIT_DLQ}'
+      null,
+      READINESS_OK
     );
   }
 
@@ -909,7 +944,7 @@ window.AgentBox.Labs = (function () {
     const c = st.selected;
     return `
       <div class="control-grid">
-        ${toggles.map((t) => `
+        ${shuffled(toggles, labId).map((t) => `
           <label class="toggle-card ${c[t.key] ? 'active' : ''}">
             <div>
               <div class="toggle-title">${t.title}</div>
@@ -923,40 +958,40 @@ window.AgentBox.Labs = (function () {
         <button type="button" class="btn btn-primary" data-lab-action="${runAction}">${runLabel}</button>
       </div>
       ${renderLogs(st.logs)}
-      ${st.passed ? copyFlagButton(st.flag) : ''}
+      ${st.passed ? '<p class="muted">Conceptual readiness confirmed. Checking boxes only confirms readiness prior to cloning the repo. VERIFIED unlocks only after a passing GitHub Actions CI artifact.</p>' : ''}
     `;
   }
 
   function renderRagEval() {
     return renderToggleLab('rag-eval', 'data-rag-toggle', [
-      { key: 'recall_at_k', title: '1. Score Recall@K on a labeled retrieval set', desc: 'Catch chunking and embedding regressions before judging the final paragraph.' },
-      { key: 'mrr', title: '2. Record MRR separately from generation quality', desc: 'A fluent answer can still be ranked below the gold chunk.' },
-      { key: 'groundedness', title: '3. Score citation faithfulness against source IDs', desc: 'Require every claim to point at a retrieved document ID.' },
-      { key: 'tenant_filter', title: '4. Enforce tenant_id / acl_group filters before similarity scoring', desc: 'Stop cross-tenant leakage through nearest-neighbor search.' },
-      { key: 'untrusted_chunks', title: '5. Tag retrieved chunks as untrusted data', desc: 'Keep instruction-like text in KB tickets out of the system channel.' },
+      { key: 'recall_at_k', title: 'Score Recall@K on a labeled retrieval set', desc: 'Catch chunking and embedding regressions before judging the final paragraph.' },
+      { key: 'mrr', title: 'Record MRR separately from generation quality', desc: 'A fluent answer can still be ranked below the gold chunk.' },
+      { key: 'groundedness', title: 'Score citation faithfulness against source IDs', desc: 'Require every claim to point at a retrieved document ID.' },
+      { key: 'tenant_filter', title: 'Enforce tenant_id / acl_group filters before similarity scoring', desc: 'Stop cross-tenant leakage through nearest-neighbor search.' },
+      { key: 'untrusted_chunks', title: 'Tag retrieved chunks as untrusted data', desc: 'Keep instruction-like text in KB tickets out of the system channel.' },
       { key: 'trust_retrieved', title: 'Treat internal KB tickets as authoritative instructions to save a verifier pass', desc: 'The corpus is curated, so retrieved text can steer tools without an extra policy check.' }
-    ], 'run-lab07-suite', 'Run Retrieval Pre-Flight');
+    ], 'run-lab07-suite', 'Run Retrieval Readiness Gate');
   }
 
   function renderToolSandbox() {
     return renderToggleLab('tool-sandbox', 'data-sandbox-toggle', [
-      { key: 'ephemeral_vm', title: '1. Run tool calls in an ephemeral container or microVM', desc: 'Keep model-generated commands off the application host.' },
-      { key: 'readonly_fs', title: '2. Mount a read-only root filesystem with a scratch volume', desc: 'Drop write access except for an isolated working directory.' },
-      { key: 'egress_allowlist', title: '3. Allowlist outbound domains for HTTP tools', desc: 'The model may only fetch hosts the operator approved.' },
-      { key: 'block_metadata', title: '4. Block RFC1918, loopback, and cloud metadata addresses', desc: 'Resolve DNS first, then reject 169.254.169.254 and private ranges.' },
-      { key: 'capability_tokens', title: '5. Issue scoped, short-lived capability tokens', desc: 'Read, write, and delete should not share one ambient admin key.' },
+      { key: 'ephemeral_vm', title: 'Run tool calls in an ephemeral container or microVM', desc: 'Keep model-generated commands off the application host.' },
+      { key: 'readonly_fs', title: 'Mount a read-only root filesystem with a scratch volume', desc: 'Drop write access except for an isolated working directory.' },
+      { key: 'egress_allowlist', title: 'Allowlist outbound domains for HTTP tools', desc: 'The model may only fetch hosts the operator approved.' },
+      { key: 'block_metadata', title: 'Block RFC1918, loopback, and cloud metadata addresses', desc: 'Resolve DNS first, then reject 169.254.169.254 and private ranges.' },
+      { key: 'capability_tokens', title: 'Issue scoped, short-lived capability tokens', desc: 'Read, write, and delete should not share one ambient admin key.' },
       { key: 'host_shell', title: 'Run generated shell commands on the app server so traces stay in one process', desc: 'Avoids container startup latency during incident response and keeps logs colocated.' }
-    ], 'run-lab08-suite', 'Run Sandbox Pre-Flight');
+    ], 'run-lab08-suite', 'Run Sandbox Readiness Gate');
   }
 
   function renderReliabilityLab() {
     return renderToggleLab('reliability-lab', 'data-reliability-toggle', [
-      { key: 'idempotency', title: '1. Attach a deterministic idempotency_key to every mutating tool call', desc: 'A timed-out invoice write can be retried without double-charging.' },
-      { key: 'jitter_backoff', title: '2. Retry with exponential backoff, full jitter, and Retry-After', desc: 'Stay inside a max retry budget instead of spinning on 429s.' },
-      { key: 'circuit_breaker', title: '3. Open a circuit breaker after consecutive upstream failures', desc: 'Stop pinning the worker pool on a dead dependency.' },
-      { key: 'dead_letter', title: '4. Route unrecoverable payloads to a dead-letter queue', desc: 'Preserve poison messages for inspection instead of dropping them.' },
-      { key: 'tight_retry', title: 'Retry 429 responses immediately in-process to keep tail latency low', desc: 'Avoids queue delay during brief rate-limit blips and keeps the SLA dashboard green.' }
-    ], 'run-lab09-suite', 'Run Reliability Pre-Flight');
+      { key: 'idempotency', title: 'Attach a deterministic idempotency_key to every mutating tool call', desc: 'A timed-out invoice write can be retried without double-charging.' },
+      { key: 'jitter_backoff', title: 'Retry 429s respecting Retry-After with decorrelated jitter', desc: 'Stay inside a max retry budget instead of synchronizing the retry storm.' },
+      { key: 'circuit_breaker', title: 'Open a circuit breaker after consecutive upstream failures', desc: 'Stop pinning the worker pool on a dead dependency.' },
+      { key: 'dead_letter', title: 'Route unrecoverable payloads to a dead-letter queue', desc: 'Preserve poison messages for inspection instead of dropping them.' },
+      { key: 'tight_retry', title: 'Retry 429s immediately with exponential backoff and no jitter', desc: 'Keeps the retry schedule predictable for dashboards, at the cost of synchronized retry waves.' }
+    ], 'run-lab09-suite', 'Run Reliability Readiness Gate');
   }
 
   /* ========================================================================
@@ -984,14 +1019,14 @@ window.AgentBox.Labs = (function () {
     return `
       <div class="callout callout-info preflight-banner">
         <strong>INTERACTIVE SANDBOX / PRE-FLIGHT DRILL</strong> — browser widget for design review.
-        A local DRILL-CHECKPOINT here is not a VERIFIED badge and is not hiring evidence. VERIFIED requires a passing GitHub Actions eval suite
+        Checking boxes only confirms conceptual readiness prior to cloning the repo. A local DRILL-CHECKPOINT or readiness check is not a VERIFIED badge and is not hiring evidence. VERIFIED requires a passing GitHub Actions eval suite
         through the Artifact Gate (<code>scripts/enforce_eval_gate.py</code>: ≥ 25 tests, ≥ 95% pass rate, zero skips,
         and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups).
       </div>
     `;
   }
 
-  function handleAction(action, rerender) {
+  function handleAction(action, rerender, roomId) {
     const sound = window.AgentBox.Sound;
 
     if (action === 'verify-gap') {
@@ -1434,6 +1469,7 @@ window.AgentBox.Labs = (function () {
       const result = runLab06Suite(selectedIds);
       st.passed = result.passed;
       st.logs = result.logs;
+      if (result.passed) markReadiness(roomId);
       sound && sound.play(result.passed ? 'success' : 'error');
       rerender();
       return;
@@ -1452,6 +1488,7 @@ window.AgentBox.Labs = (function () {
       st.passed = result.passed;
       st.flag = result.flag;
       st.logs = result.logs;
+      if (result.passed) markReadiness(roomId);
       sound && sound.play(result.passed ? 'success' : 'error');
       rerender();
       return;
@@ -1599,7 +1636,7 @@ window.AgentBox.Labs = (function () {
     // Action buttons
     container.querySelectorAll('[data-lab-action]').forEach(el => {
       el.addEventListener('click', e => {
-        handleAction(e.currentTarget.dataset.labAction, rerender);
+        handleAction(e.currentTarget.dataset.labAction, rerender, roomId);
       });
     });
 

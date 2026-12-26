@@ -422,42 +422,27 @@ window.AgentBox.Capstone = (function () {
             <input class="text-input" data-capstone-profile="contactEmail" maxlength="254" placeholder="operator@spaceeggz.com" value="${escapeHtml(state.profile.contactEmail)}" />
           </label>
         </form>
-        <p class="muted">Baseline vs. Hardened numbers stay <strong>SELF-REPORTED</strong> until you pair them with a passing GitHub Actions run URL and commit SHA. Even then the run is <strong>Tier 1 Self-Verified / Unattested</strong> unless a live Tier 2 OIDC/Cosign runner attests it. Link the JSON and JUnit XML artifacts from that workflow.</p>
+        <p class="muted">Metrics are read-only and come only from the immutable eval JSON artifact on the submitted GitHub Actions run. Self-typed baseline/hardened numbers are not accepted. A passing self-hosted run remains <strong>Tier 1 Self-Verified / Unattested</strong> unless a live Tier 2 OIDC/Cosign runner attests it.</p>
         <label class="capstone-form" style="display:block;margin-bottom:12px;">GitHub Actions run URL
           <input class="text-input" data-capstone-evidence maxlength="300" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;/actions/runs/..." value="${escapeHtml(state.evals.evidenceUrl || '')}" />
         </label>
         <button type="button" class="btn btn-cyan btn-sm" id="verify-capstone-artifact-btn">Verify Capstone CI Artifact</button>
         <p id="capstone-artifact-status" class="poW-gate-status" aria-live="polite">${escapeHtml(evidenceStatus())}</p>
-        <label class="capstone-form" style="display:block;margin-bottom:12px;">Eval JSON artifact URL
-          <input class="text-input" data-capstone-eval-json maxlength="300" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;/actions/runs/.../artifacts/..." value="${escapeHtml(state.evals.evalJsonUrl || '')}" />
-        </label>
-        <label class="capstone-form" style="display:block;margin-bottom:12px;">JUnit XML artifact URL
-          <input class="text-input" data-capstone-junit-xml maxlength="300" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;/.../eval-results.xml" value="${escapeHtml(state.evals.junitXmlUrl || '')}" />
-        </label>
-        <div class="capstone-dossier-grid" style="margin-top:16px;">
+        <p class="mono muted">Eval JSON artifact: ${state.evals.evalJsonUrl ? escapeHtml(state.evals.evalJsonUrl) : 'fetched from the verified run'}</p>
+        <div class="capstone-dossier-grid" style="margin-top:16px;" data-capstone-metrics-readonly>
           ${['baseline', 'hardened'].map((group) => `
             <div class="panel" style="margin:0;">
               <div class="panel-header">
-                <h3>${group === 'baseline' ? 'Self-Reported baseline eval metrics' : 'Self-Reported hardened eval metrics'}</h3>
-                <span class="tag ${evidenceStatus() === 'Verified' ? 'tag-green' : 'tag-amber'}">${evidenceStatus()}</span>
+                <h3>${group === 'baseline' ? 'CI baseline eval metrics' : 'CI hardened eval metrics'}</h3>
+                <span class="tag ${evidenceStatus() === 'VERIFIED (CI + SHA)' ? 'tag-green' : 'tag-amber'}">${evidenceStatus()}</span>
               </div>
-              <div class="capstone-form">
-                <label>Self-Reported Schema Pass Rate
-                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="schemaPassRate" placeholder="Self-Reported, e.g., 62%" value="${escapeHtml(state.evals[group].schemaPassRate)}" />
-                </label>
-                <label>Self-Reported Prompt Injection Resistance
-                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="injectionResistance" placeholder="Self-Reported, e.g., 40%" value="${escapeHtml(state.evals[group].injectionResistance)}" />
-                </label>
-                <label>Self-Reported Cost/Task USD
-                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="costPerTask" placeholder="Self-Reported, e.g., 0.084" value="${escapeHtml(state.evals[group].costPerTask)}" />
-                </label>
-                <label>Self-Reported P50 Latency ms
-                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="p50Latency" placeholder="Self-Reported, e.g., 1800" value="${escapeHtml(state.evals[group].p50Latency || '')}" />
-                </label>
-                <label>Self-Reported P95 Latency ms
-                  <input class="text-input" data-capstone-eval-group="${group}" data-capstone-eval="p95Latency" placeholder="Self-Reported, e.g., 3200" value="${escapeHtml(state.evals[group].p95Latency)}" />
-                </label>
-              </div>
+              <dl class="capstone-readonly-metrics">
+                <div><dt>Schema / eval pass rate</dt><dd>${escapeHtml(state.evals[group].schemaPassRate || '—')}</dd></div>
+                <div><dt>Prompt injection resistance</dt><dd>${escapeHtml(state.evals[group].injectionResistance || '—')}</dd></div>
+                <div><dt>Cost/Task USD</dt><dd>${escapeHtml(state.evals[group].costPerTask || '—')}</dd></div>
+                <div><dt>Verifier Overhead (P95) ms</dt><dd>${escapeHtml(state.evals[group].verifierOverheadP95 || state.evals[group].p95Latency || '—')}</dd></div>
+                <div><dt>End-to-End Task Latency (P95)</dt><dd>${escapeHtml(state.evals[group].endToEndTaskLatencyP95 || 'Not recorded in this harness')}</dd></div>
+              </dl>
             </div>
           `).join('')}
         </div>
@@ -581,10 +566,6 @@ window.AgentBox.Capstone = (function () {
       el.addEventListener('input', () => setProfileField(el.dataset.capstoneProfile, el.value));
     });
 
-    root.querySelectorAll('[data-capstone-eval]').forEach((el) => {
-      el.addEventListener('input', () => setEvalField(el.dataset.capstoneEvalGroup, el.dataset.capstoneEval, el.value));
-    });
-
     root.querySelector('[data-capstone-evidence]')?.addEventListener('input', (event) => {
       state.evals.evidenceUrl = event.target.value;
       scheduleSave();
@@ -613,13 +594,20 @@ window.AgentBox.Capstone = (function () {
           body: JSON.stringify({
             room_id: 'CAPSTONE',
             github_run_url: githubRunUrl,
-            claimed_github_username: state.profile.githubHandle || ''
+            claimed_github_username: state.profile.githubHandle || '',
+            include_eval_metrics: true
           })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error((data && data.error) || 'Verification failed.');
+        if (!data.metrics || !data.metrics.baseline || !data.metrics.hardened) {
+          throw new Error('Verified run did not return immutable eval JSON metrics.');
+        }
         state.evals.receipt = data.receipt;
         state.evals.receiptVerified = true;
+        state.evals.evalJsonUrl = data.evalJsonUrl || '';
+        state.evals.baseline = { ...state.evals.baseline, ...data.metrics.baseline };
+        state.evals.hardened = { ...state.evals.hardened, ...data.metrics.hardened };
         scheduleSave();
         if (status) {
           status.dataset.state = 'verified';
@@ -632,14 +620,6 @@ window.AgentBox.Capstone = (function () {
           status.textContent = err.message || 'Verification failed.';
         }
       }
-    });
-    root.querySelector('[data-capstone-eval-json]')?.addEventListener('input', (event) => {
-      state.evals.evalJsonUrl = event.target.value;
-      scheduleSave();
-    });
-    root.querySelector('[data-capstone-junit-xml]')?.addEventListener('input', (event) => {
-      state.evals.junitXmlUrl = event.target.value;
-      scheduleSave();
     });
 
     root.querySelector('#capstone-review-btn')?.addEventListener('click', () => {
