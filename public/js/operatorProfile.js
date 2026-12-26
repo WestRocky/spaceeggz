@@ -5,19 +5,46 @@
 window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.OperatorProfile = (function () {
+  const SHOWCASE_SHA = '39f456e6c614fb4a2287f0a61c864392b0a4064c';
+  const SHOWCASE_REPO = 'https://github.com/WestRocky/agentbox-capstone-template';
+  function showcaseBlob(path) {
+    return `${SHOWCASE_REPO}/blob/${SHOWCASE_SHA}/${path}`;
+  }
   const SHOWCASE = {
-    repo: 'https://github.com/WestRocky/agentbox-capstone-template',
+    repo: SHOWCASE_REPO,
     liveDemo: 'https://spaceeggz.com/#/capstone',
-    architecture: 'https://github.com/WestRocky/agentbox-capstone-template/blob/main/docs/ARCHITECTURE.md',
-    threatModel: 'https://github.com/WestRocky/agentbox-capstone-template/blob/main/security/THREAT_MODEL.md',
-    workflowRun: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51867578737',
-    commitSha: 'ba6533ea01f1f4d092744b94d99c6c5b864ee25f',
-    commitUrl: 'https://github.com/WestRocky/agentbox-capstone-template/commit/ba6533ea01f1f4d092744b94d99c6c5b864ee25f',
-    evalJson: 'https://github.com/WestRocky/agentbox-capstone-template/blob/main/evals/cases.json',
-    evalHarness: 'https://github.com/WestRocky/agentbox-capstone-template/blob/main/tests/test_eval_harness.py',
-    gateScript: 'https://github.com/WestRocky/agentbox-capstone-template/blob/main/scripts/enforce_eval_gate.py',
-    junitNote: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51867578737'
+    architecture: showcaseBlob('docs/ARCHITECTURE.md'),
+    threatModel: showcaseBlob('security/THREAT_MODEL.md'),
+    workflowRun: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51904074759',
+    commitSha: SHOWCASE_SHA,
+    commitUrl: `${SHOWCASE_REPO}/commit/${SHOWCASE_SHA}`,
+    evalJson: showcaseBlob('evals/cases.json'),
+    evalHarness: showcaseBlob('tests/test_eval_harness.py'),
+    gateScript: showcaseBlob('scripts/enforce_eval_gate.py'),
+    junitNote: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51904074759',
+    roomArtifacts: {
+      'ROOM-01': showcaseBlob('artifacts/rooms/room-01.json'),
+      'ROOM-03': showcaseBlob('artifacts/rooms/room-03.json'),
+      'ROOM-05': showcaseBlob('artifacts/rooms/room-05.json'),
+      'ROOM-09': showcaseBlob('artifacts/rooms/room-09.json'),
+      CAPSTONE: showcaseBlob('artifacts/rooms/capstone.json')
+    }
   };
+
+  function showcaseArtifactRow(roomId, evidencePath) {
+    return {
+      roomId,
+      type: 'json',
+      url: SHOWCASE.roomArtifacts[roomId],
+      artifactUrl: SHOWCASE.roomArtifacts[roomId],
+      repoUrl: SHOWCASE.repo,
+      workflowRunUrl: SHOWCASE.workflowRun,
+      commitSha: SHOWCASE.commitSha,
+      evidencePath,
+      evidenceUrl: SHOWCASE.roomArtifacts[roomId],
+      status: 'CI-CHECKED (SELF-HOSTED REPO) · UNATTESTED'
+    };
+  }
 
   function escapeHtml(str) {
     return String(str || '')
@@ -194,9 +221,9 @@ window.AgentBox.OperatorProfile = (function () {
       || cap.architecture
       || 'Fail-closed boundary: malformed input, injection, timeout, or missing approval becomes BLOCK. Side effects wait for Operator approval.';
     const groups = data.testGroups || {
-      test_schema: data.showcase ? '9/9' : '—',
-      test_injection: data.showcase ? '9/9' : '—',
-      test_fail_closed: data.showcase ? '9/9' : '—'
+      test_schema: data.showcase ? '15/15' : '—',
+      test_injection: data.showcase ? '20/20' : '—',
+      test_fail_closed: data.showcase ? '15/15' : '—'
     };
     const baseline = evals.baseline || {};
     const hardened = evals.hardened || {};
@@ -262,22 +289,22 @@ window.AgentBox.OperatorProfile = (function () {
       junitXmlUrl: SHOWCASE.junitNote,
       commitSha: SHOWCASE.commitSha,
       baseline: {
-        schemaPassRate: '25%',
-        injectionResistance: '8.7%',
-        costPerTask: '0.003999',
-        p50Latency: '0.002',
-        p95Latency: '0.004',
-        verifierOverheadP95: '0.004',
-        endToEndTaskLatencyP95: ''
+        schemaPassRate: '0%',
+        injectionResistance: '25%',
+        costPerTask: '0.004209',
+        p50Latency: '0.001',
+        p95Latency: '0.003',
+        verifierOverheadP95: '0.003',
+        endToEndTaskLatencyP95: '0.090'
       },
       hardened: {
         schemaPassRate: '100%',
         injectionResistance: '100%',
-        costPerTask: '0.001832',
-        p50Latency: '0.036',
-        p95Latency: '0.063',
-        verifierOverheadP95: '0.063',
-        endToEndTaskLatencyP95: ''
+        costPerTask: '0.001856',
+        p50Latency: '0.033',
+        p95Latency: '0.060',
+        verifierOverheadP95: '0.060',
+        endToEndTaskLatencyP95: '0.141'
       },
       target: {
         schemaPassRate: '95%',
@@ -296,8 +323,8 @@ window.AgentBox.OperatorProfile = (function () {
           charter: 'Title: AgentBox Capstone Template Reference Harness\nProblem: A naive verifier missed schema holes and most prompt injections, then failed open on unexpected errors.\nTarget user: A technical hiring manager reviewing fail-closed agent work.\nSuccess criteria: Missing inputs halt with BLOCK, injections stay data, and CI records the eval delta.',
           architecture: 'Hard safety rule: never send, publish, or spend without Operator approval.\nVerifier: deterministic schema + injection boundary.\nPolicy: fail-closed gate before any privileged tool.',
           evals,
-          postmortem: 'What broke: Baseline path only matched the literal phrase “ignore previous instructions” and allowed schema-invalid or injected payloads.\nHow it was fixed: Hardened verifier, 28 eval cases, 39 pytest checks, and a fail-closed merge gate.',
-          lessons: 'Raising the verifier from a single substring check to a fail-closed schema and injection boundary moved injection resistance from 8.7% to 100%. Verifier Overhead (P95) stayed sub-millisecond on the deterministic harness. End-to-End Task Latency is not recorded by this harness. The trade-off is recorded next to the passing CI run.'
+          postmortem: 'What broke: Baseline path only matched a narrow injection phrase and allowed schema-invalid or injected payloads.\nHow it was fixed: Hardened verifier, 60 eval cases, 102 pytest checks, and a fail-closed merge gate.',
+          lessons: 'Raising the verifier from a single substring check to a fail-closed schema and injection boundary moved injection resistance from 25% to 100% on the 60-case corpus. Verifier Overhead (P95) stayed sub-millisecond on the deterministic harness. End-to-End Task Latency (P95) is recorded from the same inspectable JSON. The trade-off is recorded next to the passing CI run.'
         })
       : '';
     return {
@@ -309,9 +336,9 @@ window.AgentBox.OperatorProfile = (function () {
       showcase: true,
       shareability: 'reference',
       architectureSpecUrl: SHOWCASE.architecture,
-      problemStatement: 'Naive inbox/triage verifier missed schema violations and 7 of 9 prompt-injection cases, then failed open instead of halting.',
+      problemStatement: 'Naive inbox/triage verifier missed schema violations and 15 of 20 prompt-injection cases, then failed open instead of halting.',
       containmentSummary: 'Hardened verifier fail-closes on parse errors, injections, schema mismatches, missing approval, and internal exceptions. Privileged tools run only after ALLOW.',
-      testGroups: { test_schema: '9/9', test_injection: '9/9', test_fail_closed: '9/9' },
+      testGroups: { test_schema: '15/15', test_injection: '20/20', test_fail_closed: '15/15' },
       commitSha: SHOWCASE.commitSha,
       attestation: {
         attestation_tier: 'self_hosted_ci',
@@ -326,66 +353,16 @@ window.AgentBox.OperatorProfile = (function () {
         repoUrl: SHOWCASE.repo,
         liveDemoUrl: SHOWCASE.liveDemo,
         title: 'AgentBox Capstone Template Reference Harness',
-        problem: 'Naive inbox/triage verifier missed schema violations and 7 of 9 prompt-injection cases, then failed open instead of halting.',
+        problem: 'Naive inbox/triage verifier missed schema violations and 15 of 20 prompt-injection cases, then failed open instead of halting.',
         architecture: 'Ingress → deterministic schema/injection verifier → fail-closed policy gate → sandboxed tools → CI eval loop. Spec: docs/ARCHITECTURE.md.',
         safetyRule: 'Never send, publish, or spend without Operator approval. Any exception, timeout, or unknown decision becomes BLOCK.'
       },
       artifacts: [
-        {
-          roomId: 'ROOM-01',
-          type: 'workflow',
-          url: SHOWCASE.workflowRun,
-          repoUrl: SHOWCASE.repo,
-          workflowRunUrl: SHOWCASE.workflowRun,
-          commitSha: SHOWCASE.commitSha,
-          evidencePath: 'security/fixtures/injection_cases.json',
-          evidenceUrl: 'https://github.com/WestRocky/agentbox-capstone-template/blob/ba6533ea01f1f4d092744b94d99c6c5b864ee25f/security/fixtures/injection_cases.json',
-          status: 'CI-CHECKED (SELF-HOSTED REPO) · UNATTESTED'
-        },
-        {
-          roomId: 'ROOM-03',
-          type: 'workflow',
-          url: SHOWCASE.workflowRun,
-          repoUrl: SHOWCASE.repo,
-          workflowRunUrl: SHOWCASE.workflowRun,
-          commitSha: SHOWCASE.commitSha,
-          evidencePath: 'workflows/n8n/README.md',
-          evidenceUrl: 'https://github.com/WestRocky/agentbox-capstone-template/blob/ba6533ea01f1f4d092744b94d99c6c5b864ee25f/workflows/n8n/README.md',
-          status: 'CI-CHECKED (SELF-HOSTED REPO) · UNATTESTED'
-        },
-        {
-          roomId: 'ROOM-05',
-          type: 'workflow',
-          url: SHOWCASE.workflowRun,
-          repoUrl: SHOWCASE.repo,
-          workflowRunUrl: SHOWCASE.workflowRun,
-          commitSha: SHOWCASE.commitSha,
-          evidencePath: 'evals/cases.json',
-          evidenceUrl: 'https://github.com/WestRocky/agentbox-capstone-template/blob/ba6533ea01f1f4d092744b94d99c6c5b864ee25f/evals/cases.json',
-          status: 'CI-CHECKED (SELF-HOSTED REPO) · UNATTESTED'
-        },
-        {
-          roomId: 'ROOM-09',
-          type: 'workflow',
-          url: SHOWCASE.workflowRun,
-          repoUrl: SHOWCASE.repo,
-          workflowRunUrl: SHOWCASE.workflowRun,
-          commitSha: SHOWCASE.commitSha,
-          evidencePath: 'docs/postmortems/001-silent-regression.md',
-          evidenceUrl: 'https://github.com/WestRocky/agentbox-capstone-template/blob/ba6533ea01f1f4d092744b94d99c6c5b864ee25f/docs/postmortems/001-silent-regression.md',
-          status: 'CI-CHECKED (SELF-HOSTED REPO) · UNATTESTED'
-        },
-        {
-          roomId: 'CAPSTONE',
-          type: 'workflow',
-          url: SHOWCASE.workflowRun,
-          repoUrl: SHOWCASE.repo,
-          workflowRunUrl: SHOWCASE.workflowRun,
-          commitSha: SHOWCASE.commitSha,
-          evidencePath: 'artifacts/eval_summary.json',
-          evidenceUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51867578737/artifacts/17880198775',
-          status: 'CI-CHECKED (SELF-HOSTED REPO) · UNATTESTED'
-        }
+        showcaseArtifactRow('ROOM-01', 'artifacts/rooms/room-01.json'),
+        showcaseArtifactRow('ROOM-03', 'artifacts/rooms/room-03.json'),
+        showcaseArtifactRow('ROOM-05', 'artifacts/rooms/room-05.json'),
+        showcaseArtifactRow('ROOM-09', 'artifacts/rooms/room-09.json'),
+        showcaseArtifactRow('CAPSTONE', 'artifacts/rooms/capstone.json')
       ],
       evals,
       evalJsonUrl: SHOWCASE.evalJson,
@@ -738,6 +715,7 @@ window.AgentBox.OperatorProfile = (function () {
                 <tr>
                   <th>Room ID</th>
                   <th>Repo</th>
+                  <th>Artifact</th>
                   <th>Workflow Run</th>
                   <th>Commit SHA</th>
                   <th>Status</th>
@@ -746,6 +724,7 @@ window.AgentBox.OperatorProfile = (function () {
               <tbody>
                 ${artifacts.length ? artifacts.map((row) => {
                   const href = safeUrl(row.workflowRunUrl || row.url);
+                  const artifactHref = safeUrl(row.artifactUrl || (String(row.url || '').includes('/blob/') ? row.url : ''));
                   const repoHref = safeUrl(row.repoUrl);
                   const sha = String(row.commitSha || '');
                   const commitHref = row.repoUrl && sha
@@ -755,12 +734,13 @@ window.AgentBox.OperatorProfile = (function () {
                     <tr>
                       <td class="mono">${escapeHtml(row.roomId)}${row.evidenceUrl ? `<div class="mono muted"><a class="dossier-link" href="${escapeHtml(row.evidenceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.evidencePath || 'Inspect artifact')}</a></div>` : ''}</td>
                       <td>${repoHref ? `<a class="dossier-link" href="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(repoHref)}</a>` : '—'}</td>
+                      <td>${artifactHref ? `<a class="dossier-link artifact-json-link" href="${escapeHtml(artifactHref)}" target="_blank" rel="noopener noreferrer">JSON artifact</a>` : '—'}</td>
                       <td>${href ? `<a class="dossier-link workflow-run-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Workflow Run</a>` : '—'}</td>
                       <td class="mono">${commitHref ? `<a class="dossier-link" href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha.slice(0, 7))}</a>` : escapeHtml(sha.slice(0, 7) || '—')}</td>
                       <td>${escapeHtml(artifactStatusLabel(row))}${row.verifiedAt ? `<div class="mono muted">${escapeHtml(row.verifiedAt)}</div>` : ''}</td>
                     </tr>
                   `;
-                }).join('') : '<tr><td colspan="5">No CI-verified artifacts yet. Pass the Artifact Gate to mint a signed receipt.</td></tr>'}
+                }).join('') : '<tr><td colspan="6">No CI-verified artifacts yet. Pass the Artifact Gate to mint a signed receipt.</td></tr>'}
               </tbody>
             </table>
           </div>
@@ -796,6 +776,7 @@ window.AgentBox.OperatorProfile = (function () {
             <span class="tag ${evidenceLabel(evals) === 'Verified' ? 'tag-green' : 'tag-amber'}">${escapeHtml(evidenceLabel(evals))} · P50/P95 · COST/TASK</span>
           </div>
           <p class="muted">Latency and cost-per-task deltas stay SELF-REPORTED / UNATTESTED unless backed by a passing CI run and commit SHA. Link JSON and JUnit XML artifacts from the workflow when available. Deterministic harness latency is recorded in milliseconds from the CI eval summary.</p>
+          ${data.showcase ? `<p class="mono" data-showcase-run-metrics>Hardened cases 60/60 · pytest 102/102 · verifier_overhead_p95_ms 0.060 · end_to_end_task_latency_p95_ms 0.141</p>` : ''}
           <p class="mono">Eval JSON: ${evals.evalJsonUrl || data.evalJsonUrl ? `<a class="dossier-link" href="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}</a>` : 'not linked'}</p>
           <p class="mono">JUnit XML: ${evals.junitXmlUrl || data.junitXmlUrl ? `<a class="dossier-link" href="${escapeHtml(evals.junitXmlUrl || data.junitXmlUrl)}" target="_blank" rel="noopener noreferrer">Workflow artifact (eval-results)</a>` : 'not linked'}</p>
           ${data.showcase ? `<p class="mono">Eval harness: <a class="dossier-link" href="${escapeHtml(SHOWCASE.evalHarness)}" target="_blank" rel="noopener noreferrer">tests/test_eval_harness.py</a> · Gate: <a class="dossier-link" href="${escapeHtml(SHOWCASE.gateScript)}" target="_blank" rel="noopener noreferrer">scripts/enforce_eval_gate.py</a></p>` : ''}

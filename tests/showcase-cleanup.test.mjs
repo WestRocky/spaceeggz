@@ -1,0 +1,96 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const SHOWCASE_SHA = '39f456e6c614fb4a2287f0a61c864392b0a4064c';
+const SHOWCASE_RUN = '51904074759';
+const ARTIFACTS = [
+  'artifacts/rooms/room-01.json',
+  'artifacts/rooms/room-03.json',
+  'artifacts/rooms/room-05.json',
+  'artifacts/rooms/room-09.json',
+  'artifacts/rooms/capstone.json'
+];
+const LAB_IDS = [
+  'gap-matcher',
+  'inbox-shield',
+  'skill-extractor',
+  'n8n-gate',
+  'langgraph-swarm',
+  'eval-lab',
+  'eval-gate',
+  'rag-eval',
+  'tool-sandbox',
+  'reliability-lab'
+];
+
+function loadProfile() {
+  const sandbox = { window: { AgentBox: { generateCapstoneBriefMarkdown: () => 'brief' } } };
+  vm.createContext(sandbox);
+  vm.runInContext(readFileSync('public/js/data/complianceMappings.js', 'utf8'), sandbox);
+  vm.runInContext(readFileSync('public/js/operatorProfile.js', 'utf8'), sandbox);
+  return sandbox.window.AgentBox.OperatorProfile;
+}
+
+function loadLabs() {
+  const sandbox = { window: { AgentBox: {} } };
+  vm.createContext(sandbox);
+  vm.runInContext(readFileSync('public/js/labs/labEngine.js', 'utf8'), sandbox);
+  return sandbox.window.AgentBox.Labs;
+}
+
+test('reference dossier and Command HQ pin the attested main run and inspectable room artifacts', () => {
+  const Profile = loadProfile();
+  const html = Profile.render(Profile.referenceDossier());
+  const app = readFileSync('public/js/app.js', 'utf8');
+  const profileSrc = readFileSync('public/js/operatorProfile.js', 'utf8');
+
+  assert.match(html, new RegExp(`actions/runs/${SHOWCASE_RUN}`));
+  assert.match(html, new RegExp(SHOWCASE_SHA));
+  assert.match(html, /TIER 1 · CI-CHECKED \(SELF-HOSTED REPO\) · SELF-VERIFIED \/ UNATTESTED/);
+  assert.match(html, /Hardened cases 60\/60 · pytest 102\/102 · verifier_overhead_p95_ms 0\.060 · end_to_end_task_latency_p95_ms 0\.141/);
+  assert.doesNotMatch(html, /51867578737/);
+  assert.doesNotMatch(html, /ba6533ea01f1f4d092744b94d99c6c5b864ee25f/);
+  assert.doesNotMatch(profileSrc, /51867578737/);
+  assert.doesNotMatch(profileSrc, /ba6533ea01f1f4d092744b94d99c6c5b864ee25f/);
+
+  for (const artifact of ARTIFACTS) {
+    const href = `https://github.com/WestRocky/agentbox-capstone-template/blob/${SHOWCASE_SHA}/${artifact}`;
+    assert.match(html, new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  }
+
+  assert.match(app, /data-reference-showcase/);
+  assert.match(app, /run 51904074759 at commit 39f456e6/);
+  assert.match(app, /60\/60/);
+  assert.match(app, /102\/102/);
+  assert.match(app, /0\.060ms/);
+  assert.match(app, /0\.141ms/);
+  assert.match(app, /Self-Verified \/ Unattested/);
+  assert.doesNotMatch(app, /51867578737/);
+  assert.doesNotMatch(app, /ba6533ea/);
+});
+
+test('Rooms 01-09 lab checkbox titles have zero numeric prefixes', () => {
+  const Labs = loadLabs();
+  const engine = readFileSync('public/js/labs/labEngine.js', 'utf8');
+  assert.doesNotMatch(engine, /title: '[1-5]\. /);
+  assert.doesNotMatch(engine, /toggle-title">[1-5]\. /);
+
+  for (const labId of LAB_IDS) {
+    const html = Labs.render(labId);
+    const titles = [...html.matchAll(/<div class="toggle-title"[^>]*>([^<]+)<\/div>/g)].map((match) => match[1].trim());
+    for (const title of titles) {
+      assert.doesNotMatch(title, /^[1-5]\.\s/, `${labId} checkbox title still numbered: ${title}`);
+    }
+  }
+
+  const room01 = Labs.render('inbox-shield');
+  const room02 = Labs.render('skill-extractor');
+  assert.match(room01, /Define Explicit Input & Output Schemas/);
+  assert.match(room01, /Choose a verifier confidence threshold/);
+  assert.doesNotMatch(room01, /1\. Define Explicit/);
+  assert.doesNotMatch(room01, /5\. Choose a verifier/);
+  assert.match(room02, /Scrub Hardcoded API Key/);
+  assert.doesNotMatch(room02, /1\. Scrub Hardcoded/);
+});
