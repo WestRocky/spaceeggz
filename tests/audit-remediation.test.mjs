@@ -133,7 +133,9 @@ test('B1 start-here matches Command HQ engineering prerequisites', () => {
   const app = readFileSync('public/js/app.js', 'utf8');
   const start = app.slice(app.indexOf('function renderStartHere'));
   assert.match(start, /Python 3\.12\+/);
-  assert.match(start, /Git &amp; GitHub Actions/);
+  assert.match(app.slice(app.indexOf('function renderEngineeringPrereqs'), app.indexOf('function renderStartHere')), /Git &amp; GitHub Actions/);
+  assert.match(start, /\$\{renderEngineeringPrereqs\(\)\}/);
+  assert.doesNotMatch(start.slice(0, start.indexOf('renderEngineeringPrereqs()')), /Python 3\.12\+ · Git/);
   assert.match(start, /JSON Schema \/ Pydantic/);
   assert.match(start, /Who should NOT start here\?/);
   assert.match(start, /This is not a weekend checklist/);
@@ -181,7 +183,7 @@ test('B3 reference dossier and evidence labels require signed receipts', () => {
   const reference = Profile.referenceDossier();
   const html = Profile.render(reference);
   assert.equal(reference.verifiedRooms, 0);
-  assert.match(html, /REFERENCE SAMPLE · TIER 1 UNATTESTED/);
+  assert.match(html, /REFERENCE SAMPLE · TIER 1B KEYLESS OIDC \(LIVE\)/);
   assert.doesNotMatch(html, /CI-Verified Rooms 10\/10/);
   assert.match(html, /Self-Reported METRICS/);
   assert.doesNotMatch(html, /Verified METRICS/);

@@ -112,7 +112,7 @@ window.AgentBox.GitHubPow = (function () {
         </section>
         <section class="github-pow-step">
           <strong>Step 3 — Sync proof of work</strong>
-          <p>Writes README, completed room files, and progress.json to the selected repo. Lab flag answers stay off GitHub.</p>
+          <p>Writes README, completed room files, and progress.json to the selected repo. Lab checkpoint answers stay off GitHub.</p>
           <div class="github-pow-actions">
             <button type="button" class="btn btn-primary github-pow-sync" id="github-pow-sync" ${status.linked && status.repo_full_name ? '' : 'disabled'}>Sync Proof of Work Now</button>
           </div>

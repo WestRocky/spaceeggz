@@ -325,7 +325,7 @@ test('Tier 1 honesty is preserved when no Tier 2 record exists', async () => {
   assert.equal(standing.label, CREDENTIAL_STANDING.TIER1);
 
   const reference = AgentBox.OperatorProfile.render(AgentBox.OperatorProfile.referenceDossier());
-  assert.match(reference, /TIER 1 · CI-CHECKED \(SELF-HOSTED REPO\) · SELF-VERIFIED \/ UNATTESTED/);
+  assert.match(reference, /TIER 1B · KEYLESS OIDC \(LIVE\)/);
   assert.doesNotMatch(reference, /TIER 2 · OIDC\/COSIGN ATTESTED/);
   assert.doesNotMatch(reference, /Verified Credential \/ 1% OPS/);
 });

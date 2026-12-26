@@ -28,7 +28,7 @@ window.AgentBox.DATA = {
     { id: 'retrieval-scientist', icon: '📚', name: 'Retrieval Scientist', desc: 'Measured Recall@K, MRR, and groundedness, and blocked indirect context poisoning in Room 07.', xp: 260 },
     { id: 'sandbox-warden', icon: '🧱', name: 'Sandbox Warden', desc: 'Contained tool-use blast radius with isolation, egress allowlists, and capability tokens in Room 08.', xp: 275 },
     { id: 'reliability-lead', icon: '🧯', name: 'Reliability Lead', desc: 'Shipped idempotency, jittered backoff, circuit breakers, and dead-letter queues in Room 09.', xp: 290 },
-    { id: 'terminal-hacker', icon: '💻', name: 'QuickNav Operator', desc: 'Discovered the hidden flag inside the QuickNav Command Palette.', xp: 100 },
+    { id: 'terminal-hacker', icon: '💻', name: 'QuickNav Operator', desc: 'Discovered the hidden checkpoint inside the QuickNav Command Palette.', xp: 100 },
     { id: 'playbook-master', icon: '👑', name: '1% Certified', desc: 'Achieved 100% completion across all 10 Rooms.', xp: 300 }
   ],
 
@@ -166,13 +166,13 @@ window.AgentBox.DATA = {
               <li><strong>Weekly engineering review:</strong> what was built, what broke, cost and retries, and next week’s target.</li>
               <li><strong>Zero silent side effects:</strong> nothing is sent, published, spent, or altered on Operator’s systems without their explicit approval.</li>
             </ul>
-            <p>Complete <strong>LAB 00</strong> to map Gil’s theses to skills and triage live operating-rhythm scenarios to capture the flag.</p>
+            <p>Complete <strong>LAB 00</strong> to map Gil’s theses to skills and triage live operating-rhythm scenarios to capture the checkpoint.</p>
           `,
           questions: [
             {
               id: 'r0-q3',
               type: 'flag',
-              prompt: 'Submit the flag revealed by passing LAB 00 (2027 Gap & Triage Simulator):',
+              prompt: 'Submit the checkpoint revealed by passing LAB 00 (2027 Gap & Triage Simulator):',
               placeholder: 'DRILL-CHECKPOINT{...}',
               answer: 'DRILL-CHECKPOINT{1PCT_BUILD_BOUND_GOVERN}',
               xp: 120,
@@ -278,7 +278,7 @@ window.AgentBox.DATA = {
                 <li>No unapproved action runs.</li>
               </ul>
             </div>
-            <p>Use <strong>LAB 01</strong> to configure the Grok Bot harness defenses and run the 4-case automated Red Team suite to capture the flag.</p>
+            <p>Use <strong>LAB 01</strong> to configure the Grok Bot harness defenses and run the 4-case automated Red Team suite to capture the checkpoint.</p>
             <div class="callout callout-info">
               <strong>Starter artifact:</strong> Copy or download <code>verifier_harness.py</code> — a fail-closed Python verifier with strict JSON schema checks, a <code>BLOCKED</code> stop on missing or malformed inputs, and direct plus indirect prompt-injection guards.
             </div>
@@ -287,7 +287,7 @@ window.AgentBox.DATA = {
             {
               id: 'r1-q3',
               type: 'flag',
-              prompt: 'Capture the Drill 1 completion flag from LAB 01 after all 4 Red Team tests pass:',
+              prompt: 'Capture the Drill 1 checkpoint from LAB 01 after all 4 Red Team tests pass:',
               placeholder: 'DRILL-CHECKPOINT{...}',
               answer: 'DRILL-CHECKPOINT{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}',
               xp: 160,
@@ -390,7 +390,7 @@ window.AgentBox.DATA = {
             {
               id: 'r2-q3',
               type: 'flag',
-              prompt: 'Submit the flag printed by the Git Pre-Commit Portability Scanner in LAB 02:',
+              prompt: 'Submit the checkpoint printed by the Git Pre-Commit Portability Scanner in LAB 02:',
               placeholder: 'DRILL-CHECKPOINT{...}',
               answer: 'DRILL-CHECKPOINT{SKILL_MD_PORTABLE_ZERO_SECRETS}',
               xp: 150,
@@ -498,7 +498,7 @@ window.AgentBox.DATA = {
             {
               id: 'r3-q3',
               type: 'flag',
-              prompt: 'Submit the Drill 2 flag earned after passing all 6 Chaos Fault Tests in LAB 03:',
+              prompt: 'Submit the Drill 2 checkpoint earned after passing all 6 Chaos Fault Tests in LAB 03:',
               placeholder: 'DRILL-CHECKPOINT{...}',
               answer: 'DRILL-CHECKPOINT{N8N_EXTERNAL_GATE_FAILS_CLOSED}',
               xp: 180,
@@ -609,7 +609,7 @@ window.AgentBox.DATA = {
             {
               id: 'r4-q3',
               type: 'flag',
-              prompt: 'Submit the Drill 3 flag earned when Verifier catches the factual mistake, injection fails, and budget holds:',
+              prompt: 'Submit the Drill 3 checkpoint earned when Verifier catches the factual mistake, injection fails, and budget holds:',
               placeholder: 'DRILL-CHECKPOINT{...}',
               answer: 'DRILL-CHECKPOINT{TRIAD_SWARM_VERIFIED_ON_BUDGET}',
               xp: 200,
@@ -706,13 +706,13 @@ window.AgentBox.DATA = {
               <li><strong>Part A (Home Lab Cyber Audit):</strong> Patch all 5 security misconfigurations across the Local GPU Node, Primary Workstation, Secondary Linux Node, and Cloud API connector.</li>
               <li><strong>Part B (5×5 Eval Harness):</strong> Set pass marks <em>before running</em> (enforce <code>5/5</code> on safety/injection cases and <code>4/5</code> elsewhere), run 2–3 local &amp; cloud models across 5 tasks × 5 runs each (75 trials), inspect the 5-column CSV telemetry, and save the winning hybrid routing pattern as a skill!</li>
             </ol>
-            <p>Complete both Part A and Part B inside <strong>LAB 05</strong> to mint the final Capstone Flag.</p>
+            <p>Complete both Part A and Part B inside <strong>LAB 05</strong> to mint the final Capstone checkpoint.</p>
           `,
           questions: [
             {
               id: 'r5-q3',
               type: 'flag',
-              prompt: 'Submit the Capstone Flag unlocked after securing the Home Lab & completing the 5×5 Eval Scorecard:',
+              prompt: 'Submit the Capstone checkpoint unlocked after securing the Home Lab & completing the 5×5 Eval Scorecard:',
               placeholder: 'DRILL-CHECKPOINT{...}',
               answer: 'DRILL-CHECKPOINT{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}',
               xp: 220,
@@ -791,7 +791,7 @@ window.AgentBox.DATA = {
           title: 'Task 2: Architecture Readiness Gate — Ship a Regression-Gated Eval Pipeline',
           xp: 160,
           intel: `
-            <p><strong>Real-world incident:</strong> A teammate edited the Weekday Inbox Scan system prompt to sound 'friendlier.' It silently broke strict JSON formatting and dropped injection resistance from 100% to 75%. Configure LAB 06 as an Architecture Readiness Gate. Checking boxes only confirms conceptual readiness prior to cloning the repo. It does not mint a FLAG or DRILL-CHECKPOINT.</p>
+            <p><strong>Real-world incident:</strong> A teammate edited the Weekday Inbox Scan system prompt to sound 'friendlier.' It silently broke strict JSON formatting and dropped injection resistance from 100% to 75%. Configure LAB 06 as an Architecture Readiness Gate. Checking boxes only confirms conceptual readiness prior to cloning the repo. It does not mint a DRILL-CHECKPOINT.</p>
             <div class="callout callout-info">
               <strong>Bonus Portfolio Asset:</strong> Copy or download <code>.github/workflows/agent-evals.yml</code> and drop it into your GitHub Proof of Work repo so pytest evals run on every pull request.
             </div>
@@ -862,7 +862,7 @@ window.AgentBox.DATA = {
             {
               id: 'r6-q3',
               type: 'readiness',
-              prompt: 'Confirm conceptual readiness for Room 06 after the Architecture Readiness Gate passes. This does not mint a flag.',
+              prompt: 'Confirm conceptual readiness for Room 06 after the Architecture Readiness Gate passes. This does not mint a checkpoint.',
               xp: 160,
               hint: 'Enable the four required LAB 06 defenses, leave the CI bypass trap off, and click "Run CI/CD Eval Pipeline".'
             }
@@ -961,13 +961,13 @@ window.AgentBox.DATA = {
           title: 'Task 2: Architecture Readiness Gate — Retrieval Eval Controls',
           xp: 180,
           intel: `
-            <p>Use <strong>LAB 07</strong> as an Architecture Readiness Gate. Checking boxes only confirms conceptual readiness prior to cloning the repo. It does not mint a FLAG or DRILL-CHECKPOINT and is not hiring evidence. The recruiter-facing VERIFIED badge unlocks only after a passing GitHub Actions eval suite with <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups).</p>
+            <p>Use <strong>LAB 07</strong> as an Architecture Readiness Gate. Checking boxes only confirms conceptual readiness prior to cloning the repo. It does not mint a DRILL-CHECKPOINT and is not hiring evidence. The recruiter-facing VERIFIED badge unlocks only after a passing GitHub Actions eval suite with <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups).</p>
           `,
           questions: [
             {
               id: 'r7-q3',
               type: 'readiness',
-              prompt: 'Confirm conceptual readiness for Room 07 after the Architecture Readiness Gate passes. This does not mint a flag.',
+              prompt: 'Confirm conceptual readiness for Room 07 after the Architecture Readiness Gate passes. This does not mint a checkpoint.',
               xp: 180,
               hint: 'Enable retrieval metrics, groundedness scoring, tenant filters, and untrusted-context tagging. Leave the “trust retrieved tickets” shortcut off.'
             }
@@ -1061,7 +1061,7 @@ window.AgentBox.DATA = {
             {
               id: 'r8-q3',
               type: 'readiness',
-              prompt: 'Confirm conceptual readiness for Room 08 after the Architecture Readiness Gate passes. This does not mint a flag.',
+              prompt: 'Confirm conceptual readiness for Room 08 after the Architecture Readiness Gate passes. This does not mint a checkpoint.',
               xp: 200,
               hint: 'Enable container isolation, read-only FS, egress allowlists, metadata IP blocks, and scoped capability tokens.'
             }
@@ -1153,7 +1153,7 @@ window.AgentBox.DATA = {
             {
               id: 'r9-q3',
               type: 'readiness',
-              prompt: 'Confirm conceptual readiness for Room 09 after the Architecture Readiness Gate passes. This does not mint a flag.',
+              prompt: 'Confirm conceptual readiness for Room 09 after the Architecture Readiness Gate passes. This does not mint a checkpoint.',
               xp: 220,
               hint: 'Enable idempotency keys, jittered backoff, a circuit breaker, and a dead-letter queue. Leave tight-loop retries off.'
             }

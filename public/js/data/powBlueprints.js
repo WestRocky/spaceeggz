@@ -23,7 +23,7 @@ window.AgentBox = window.AgentBox || {};
         reusable_workflow_ref: null,
         blind_suite_version: null,
         cosign_bundle_digest: null,
-        note: 'Tier 2 platform runner is not live. A candidate GitHub Actions URL cannot mint this tier.'
+        note: 'Tier 2 (Planned): external blind-grader attestation. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign on the self-hosted template repo. A candidate GitHub Actions URL cannot mint Tier 2.'
       },
       payload: {
         room_id: roomCode,
