@@ -144,14 +144,11 @@ test('Reference Dossier shows the exact cosign verify-blob command and the LiveB
   assert.match(html, /class="panel live-benchmark-card"/);
   assert.match(html, /<h3>Live-Model Cost &amp; Latency Benchmark<\/h3>/);
   assert.match(html, /Cloudflare Workers AI · @cf\/meta\/llama-3\.1-8b-instruct-fast · n=100/);
-  for (const col of ['P50 Latency', 'P95 Latency', '429 Retries', 'Success Rate', 'Cost \/ 1K Runs']) {
+  for (const col of ['Suite', 'Latency \\(P50 \\/ P95 \\/ P99\\)', 'Avg Tokens \\(In \\/ Out\\)', 'Schema Pass', 'Adversarial Block', 'Cost \\/ 1K Runs']) {
     assert.match(html, new RegExp(`<th>${col}<\/th>`));
   }
   const card = html.match(/<section class="panel live-benchmark-card"[\s\S]*?<\/section>/)[0];
-  assert.match(card, /<td>242\.0 ms<\/td>/);
-  assert.match(card, /<td>500\.0 ms<\/td>/);
-  assert.match(card, /<td>0<\/td>/);
-  assert.match(card, /<td>100\.00%<\/td>/);
+  assert.match(card, /242\.0 \/ 500\.0 \/ 1020\.0 ms/);
   assert.match(card, /<td>\$0\.0056<\/td>/);
   assert.match(card, /href="\/data\/live_benchmark\.json"/);
 });
@@ -163,7 +160,7 @@ test('attested operator dossier shows Tier 2 pill, cosign verify-blob command, a
   assert.match(html, /TIER 2 · OIDC\/COSIGN ATTESTED/);
   assert.equal(cosignCommandFrom(html), COSIGN_COMMAND);
   assert.match(html, /class="panel live-benchmark-card"/);
-  assert.match(html, /<td>242\.0 ms<\/td>/);
+  assert.match(html, /242\.0 \/ 500\.0 \/ 1020\.0 ms/);
 });
 
 test('public dossiers with the new Tier 2 blocks keep zero gamification terms', () => {
