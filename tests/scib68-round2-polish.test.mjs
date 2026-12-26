@@ -119,8 +119,7 @@ test('Fix 1: Command HQ and Reference Dossier render identical live-model latenc
   assert.doesNotMatch(hqHtml, /Not recorded/);
 
   const refHtml = AgentBox.OperatorProfile.render(AgentBox.OperatorProfile.referenceDossier());
-  assert.match(refHtml, /<td>500\.0 ms<\/td>/);
-  assert.match(refHtml, /<td>242\.0 ms<\/td>/);
+  assert.match(refHtml, /242\.0 \/ 500\.0 \/ 1020\.0 ms/);
   assert.match(refHtml, /<td>\$0\.0056<\/td>/);
 });
 

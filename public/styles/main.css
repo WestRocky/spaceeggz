@@ -5061,3 +5061,18 @@ button.phase-jump-link:focus-visible {
     padding-top: 8px;
   }
 }
+
+.live-benchmark-card .live-benchmark-six-col {
+  width: 100%;
+  table-layout: auto;
+}
+
+.live-benchmark-card .live-benchmark-six-col th,
+.live-benchmark-card .live-benchmark-six-col td {
+  white-space: nowrap;
+  padding: 8px 8px;
+}
+
+.live-benchmark-card [data-live-benchmark-footnote] {
+  white-space: normal;
+}

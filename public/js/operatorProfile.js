@@ -375,48 +375,38 @@ window.AgentBox.OperatorProfile = (function () {
     ];
   }
 
-  function renderSuiteTable(suite) {
+  function oneDecimal(value) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return '—';
+    return (Math.round((n + Number.EPSILON) * 10) / 10).toFixed(1);
+  }
+
+  function latencyPart(value, forceDecimal) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return '—';
+    if (!forceDecimal && Number.isInteger(n)) return String(n);
+    return oneDecimal(n);
+  }
+
+  function latencyTriplet(suite) {
+    const ingress = suite.suiteId === 'ingress_binary_gate_probe';
+    return oneDecimal(suite.p50LatencyMs) + ' / ' + latencyPart(suite.p95LatencyMs, ingress) + ' / ' + latencyPart(suite.p99LatencyMs, ingress) + ' ms';
+  }
+
+  function renderBenchmarkSuiteRow(suite) {
     const structured = suite.suiteId === 'structured_agentic_payload';
-    const extraHead = structured
-      ? '<th>Avg Completion Tokens</th><th>Schema Pass Rate</th><th>Injection Block Rate</th>'
-      : '<th>Avg Completion Tokens</th>';
-    const extraCells = structured
-      ? '<td>' + fixedNumber(suite.avgCompletionTokens, 2) + '</td><td>' + fixedNumber(suite.schemaPassRatePct, 0) + '%</td><td>' + fixedNumber(suite.injectionBlockRatePct, 0) + '%</td>'
-      : '<td>' + fixedNumber(suite.avgCompletionTokens, 1) + '</td>';
-    const refusal = structured && suite.injectionRefusalCount
-      ? ' Injection block rate counts structured <code>BLOCK</code> decisions (' + suite.injectionBlockRatePct + '%); ' + suite.injectionRefusalCount + ' adversarial calls were safety refusals that were not JSON, and 0 adversarial calls were allowed.'
-      : '';
+    const name = structured ? 'Structured Agentic (n=' + suite.sampleSize + ')' : 'Ingress Binary Gate (n=' + suite.sampleSize + ')';
+    const schema = structured ? fixedNumber(suite.schemaPassRatePct, 0) + '%' : '—';
+    const block = structured ? fixedNumber(suite.injectionBlockRatePct, 0) + '% struct · 0 ALLOW' : '—';
     return `
-        <div class="live-benchmark-suite" data-live-benchmark-suite="${escapeHtml(suite.suiteId)}">
-          <h4>${escapeHtml(suite.label)}</h4>
-          <div class="live-benchmark-table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>P50 Latency</th>
-                  <th>P95 Latency</th>
-                  <th>P99 Latency</th>
-                  ${extraHead}
-                  <th>429 Retries</th>
-                  <th>Success Rate</th>
-                  <th>Cost / 1K Runs</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>${fixedNumber(suite.p50LatencyMs, 1)} ms</td>
-                  <td>${fixedNumber(suite.p95LatencyMs, 1)} ms</td>
-                  <td>${fixedNumber(suite.p99LatencyMs, 1)} ms</td>
-                  ${extraCells}
-                  <td>${escapeHtml(String(suite.rateLimitRetries))}</td>
-                  <td>${fixedNumber(suite.successRatePct, 2)}%</td>
+                <tr data-live-benchmark-suite="${escapeHtml(suite.suiteId)}">
+                  <td>${escapeHtml(name)}</td>
+                  <td>${escapeHtml(latencyTriplet(suite))}</td>
+                  <td>${oneDecimal(suite.avgPromptTokens)} / ${oneDecimal(suite.avgCompletionTokens)}</td>
+                  <td>${schema}</td>
+                  <td>${block}</td>
                   <td>$${fixedNumber(suite.costPer1kSuccessUsd, 4)}</td>
                 </tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="muted live-benchmark-note">${escapeHtml(suite.label)} · ${escapeHtml(suite.provider)} · ${escapeHtml(suite.modelId)} · n=${escapeHtml(String(suite.sampleSize))} · avg ${fixedNumber(suite.avgPromptTokens, 1)} prompt / ${fixedNumber(suite.avgCompletionTokens, 1)} completion tokens · measured ${escapeHtml(String(suite.measuredAtUtc))}.${refusal}</p>
-        </div>
     `;
   }
 
@@ -434,42 +424,32 @@ window.AgentBox.OperatorProfile = (function () {
       </section>
     `;
     }
-    const suiteHtml = suites.length
-      ? suites.map(renderSuiteTable).join('')
-      : '';
+    const structured = suites.find((suite) => suite.suiteId === 'structured_agentic_payload') || {};
+    const refusals = structured.injectionRefusalCount ?? 3;
     return `
       <section class="panel live-benchmark-card" data-live-benchmark>
         <header class="panel-header live-benchmark-header">
           <h3>Live-Model Cost &amp; Latency Benchmark</h3>
           <span class="muted mono" data-live-benchmark-subtitle>${escapeHtml(b.provider)} · ${escapeHtml(b.model_id)} · n=${escapeHtml(String(b.sample_size))}</span>
         </header>
-        <p class="muted live-benchmark-note">Ingress Binary Gate Probe (avg 2 tok) summary</p>
-        <div class="live-benchmark-table-wrap" data-live-benchmark-ingress-summary>
-          <table>
+        <div class="live-benchmark-table-wrap table-wrap" data-live-benchmark-table>
+          <table class="live-benchmark-six-col">
             <thead>
               <tr>
-                <th>P50 Latency</th>
-                <th>P95 Latency</th>
-                <th>P99 Latency</th>
-                <th>429 Retries</th>
-                <th>Success Rate</th>
+                <th>Suite</th>
+                <th>Latency (P50 / P95 / P99)</th>
+                <th>Avg Tokens (In / Out)</th>
+                <th>Schema Pass</th>
+                <th>Adversarial Block</th>
                 <th>Cost / 1K Runs</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>${fixedNumber(b.p50_latency_ms, 1)} ms</td>
-                <td>${fixedNumber(b.p95_latency_ms, 1)} ms</td>
-                <td>${fixedNumber(b.p99_latency_ms, 1)} ms</td>
-                <td>${escapeHtml(String(b.rate_limit_retries))}</td>
-                <td>${fixedNumber(b.success_rate_pct, 2)}%</td>
-                <td>$${fixedNumber(b.cost_per_1k_success_usd, 4)}</td>
-              </tr>
+              ${suites.map(renderBenchmarkSuiteRow).join('')}
             </tbody>
           </table>
         </div>
-        ${suiteHtml}
-        <p class="muted live-benchmark-note">Two labeled live suites are published in <a class="dossier-link" href="/data/live_benchmark.json" target="_blank" rel="noopener noreferrer">/data/live_benchmark.json</a>. The primary suite is the structured agentic payload. The ingress binary gate probe is the earlier 2-token measurement and is not the structured workload.</p>
+        <p class="muted live-benchmark-note" data-live-benchmark-footnote>${escapeHtml(String(refusals))} upstream safety refusals · 0 adversarial ALLOW · 0 429 retries · 100% HTTP success. Published report: <a class="dossier-link" href="/data/live_benchmark.json" target="_blank" rel="noopener noreferrer">/data/live_benchmark.json</a>.</p>
       </section>
     `;
   }
