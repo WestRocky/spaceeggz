@@ -173,6 +173,92 @@ window.AgentBox.OperatorProfile = (function () {
     return verifiedTier2Attestations(data)[0] || null;
   }
 
+  // Published live-model benchmark (artifacts/live_benchmark.json, mirrored at
+  // /data/live_benchmark.json). Embedded so the dossier renders it synchronously
+  // and reliably without a network round trip.
+  const LIVE_BENCHMARK = Object.freeze({
+    "model_id": "@cf/meta/llama-3.1-8b-instruct-fast",
+    "provider": "Cloudflare Workers AI",
+    "run_timestamp_utc": "2026-12-26T18:19:06.044Z",
+    "sample_size": 25,
+    "p50_latency_ms": 382,
+    "p95_latency_ms": 518,
+    "rate_limit_retries": 0,
+    "success_rate_pct": 100,
+    "cost_per_1k_success_usd": 0.0133
+  });
+
+  const COSIGN_VERIFY_COMMAND = [
+    'cosign verify-blob \\',
+    '  --bundle tier2_grade.sigstore.json \\',
+    '  --certificate-identity-regexp "^https://github.com/WestRocky/spaceeggz-grader/" \\',
+    '  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \\',
+    '  tier2_grade.json'
+  ].join('\n');
+
+  function fixedNumber(value, digits) {
+    const n = Number(value);
+    return Number.isFinite(n) ? n.toFixed(digits) : '—';
+  }
+
+  function renderCosignVerifyCommand() {
+    return `
+      <section class="panel cosign-verify-block" data-cosign-verify>
+        <div class="panel-header">
+          <h2>Independently verify a Tier 2 artifact</h2>
+          <span class="tag tag-muted">KEYLESS OIDC · SIGSTORE</span>
+        </div>
+        <p>Hiring managers can verify any Tier 2 grade artifact themselves. Download <code>tier2_grade.json</code> and its <code>tier2_grade.sigstore.json</code> bundle from the grader run, then check the signature against the pinned GitHub Actions OIDC identity:</p>
+        <pre class="cosign-verify-command" data-cosign-verify-command><code>${escapeHtml(COSIGN_VERIFY_COMMAND)}</code></pre>
+      </section>
+    `;
+  }
+
+  function renderLiveBenchmarkCard(data) {
+    const b = data || LIVE_BENCHMARK;
+    return `
+      <section class="panel live-benchmark-card" data-live-benchmark>
+        <header class="panel-header live-benchmark-header">
+          <h3>Live-Model Cost &amp; Latency Benchmark</h3>
+          <span class="muted mono" data-live-benchmark-subtitle>${escapeHtml(b.provider)} · ${escapeHtml(b.model_id)} · n=${escapeHtml(String(b.sample_size))}</span>
+        </header>
+        <div class="live-benchmark-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>P50 Latency</th>
+                <th>P95 Latency</th>
+                <th>429 Retries</th>
+                <th>Success Rate</th>
+                <th>Cost / 1K Successful Runs</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>${fixedNumber(b.p50_latency_ms, 1)} ms</td>
+                <td>${fixedNumber(b.p95_latency_ms, 1)} ms</td>
+                <td>${escapeHtml(String(b.rate_limit_retries))}</td>
+                <td>${fixedNumber(b.success_rate_pct, 2)}%</td>
+                <td>$${fixedNumber(b.cost_per_1k_success_usd, 4)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted live-benchmark-note">Measured against the live provider endpoint on ${escapeHtml(String(b.run_timestamp_utc))}. Published report: <a class="dossier-link" href="/data/live_benchmark.json" target="_blank" rel="noopener noreferrer">/data/live_benchmark.json</a>.</p>
+      </section>
+    `;
+  }
+
+  function renderTier2Verification(data, shareMode) {
+    const isReference = shareMode === 'reference';
+    const isAttestedPublic = shareMode === 'public' && verifiedTier2Attestations(data).length > 0;
+    if (!isReference && !isAttestedPublic) return '';
+    return `
+        ${renderCosignVerifyCommand()}
+        ${renderLiveBenchmarkCard(LIVE_BENCHMARK)}
+    `;
+  }
+
   function renderTier2Evidence(data) {
     const record = latestTier2(data);
     if (!record) return '';
@@ -723,6 +809,7 @@ window.AgentBox.OperatorProfile = (function () {
         </section>` : ''}
         ${recruiterSummary(data)}
         ${renderTier2Evidence(data)}
+        ${renderTier2Verification(data, shareMode)}
 
         <section class="panel dossier-share-banner" data-dossier-share="${escapeHtml(shareMode)}">
           <div class="eyebrow">DOSSIER SHAREABILITY</div>

@@ -4103,3 +4103,65 @@ body.view-mode-dossier .topbar-right .rank-pill,
 .charter-accordion-body .capstone-milestone h3 {
   margin: 4px 0;
 }
+
+/* Tier 2 verification command + live-model benchmark card (dossier routes) */
+.cosign-verify-command {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  background: var(--bg-void);
+  border: 1px solid var(--border-subtle);
+  color: var(--neon-cyan);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre;
+}
+
+.live-benchmark-card .live-benchmark-header {
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.live-benchmark-card .live-benchmark-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.live-benchmark-table-wrap {
+  overflow-x: auto;
+}
+
+.live-benchmark-card table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.live-benchmark-card th,
+.live-benchmark-card td {
+  padding: 9px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.live-benchmark-card th {
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--bg-panel-elevated);
+}
+
+.live-benchmark-card td {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+.live-benchmark-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+}
