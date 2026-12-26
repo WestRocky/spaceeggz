@@ -868,14 +868,14 @@ window.AgentBox.OperatorProfile = (function () {
           </div>
         </section>
 
-        <details class="panel practice-standing" data-practice-standing>
+        ${shareMode === 'local' ? `<details class="panel practice-standing" data-practice-standing>
           <summary>
             <span>Practice / Local Standing</span>
             <span class="tag tag-amber">NOT HIRING EVIDENCE</span>
           </summary>
           <p class="muted">Self-reported XP, rank, badges, Sunday Reviews, Ops Tracker milestones, and imported save JSON are pacing tools. They are not hiring evidence.</p>
           <p class="mono muted">PRACTICE / LOCAL rank: ${escapeHtml(data.practiceRank || 'Practice')} · ${Number(data.practiceXp || 0)} XP</p>
-        </details>
+        </details>` : ''}
 
         <section class="panel">
           <div class="panel-header">

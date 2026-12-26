@@ -50,7 +50,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         engineeringArtifacts: [
           'rooms/room-00.md records the written operating rhythm, 7-Day Dead Rule, and weekly ship log.',
           'The Room 00 governance charter states the fail-closed rule: nothing is sent, published, spent, or altered without Operator approval.',
-          'README.md Proof of Work index points reviewers at CI runs rather than practice XP.',
+          'README.md Proof of Work index points reviewers at CI runs rather than self-reported practice scores.',
           'Room 00 orientation defines operator proficiency against fail-closed harness standards before later rooms treat CI receipts as hiring evidence.'
         ],
         evidenceSources: [

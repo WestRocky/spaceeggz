@@ -94,7 +94,7 @@ test('AttackBox is renamed to QuickNav in user-facing views', () => {
   assert.doesNotMatch(html, /AttackBox/);
   assert.match(app, /Open QuickNav/);
   assert.doesNotMatch(app, /AttackBox CLI/);
-  assert.match(app, /PRO TIP: CHECK THE QUICKNAV COMMAND PALETTE FOR A HIDDEN BADGE/);
+  assert.doesNotMatch(app, /PRO TIP: CHECK THE QUICKNAV COMMAND PALETTE FOR A HIDDEN BADGE/);
   assert.doesNotMatch(app, /ATTACKBOX/);
   assert.doesNotMatch(app, /AttackBox CLI/i);
   assert.match(attack, /not a live container shell/);
@@ -191,7 +191,8 @@ test('public dossiers lead with recruiter scan and demote practice XP', () => {
   assert.match(html, /Externally attested or self-reported\?/);
   assert.match(html, /SELF-VERIFIED \/ UNATTESTED/);
   assert.match(html, /test_schema/);
-  assert.match(html, /<details class="panel practice-standing"/);
+  assert.doesNotMatch(html, /<details class="panel practice-standing"/);
+  assert.doesNotMatch(html, /\bXP\b/);
   assert.doesNotMatch(html, /PRACTICE XP/);
   assert.doesNotMatch(html, /Civilian/);
   const me = readFileSync('public/js/operatorProfile.js', 'utf8');
