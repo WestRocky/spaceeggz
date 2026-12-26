@@ -66,9 +66,12 @@ test('ROOM-06 data matches Production Ops schema, quizzes, flag, YAML asset, and
   assert.equal(task2.questions[0].answer, 'FLAG{C1_EVAL_G4T3_L0CK3D_2027}');
   assert.equal(task2.questions[0].xp, 160);
 
-  assert.match(AgentBox.DATA.agentEvalsYml, /pytest tests\/evals/);
+  assert.match(AgentBox.DATA.agentEvalsYml, /pytest -v --tb=short --junitxml=eval-results.xml tests\/test_eval_harness.py/);
   assert.match(AgentBox.DATA.agentEvalsYml, /pull_request/);
-  assert.match(AgentBox.DATA.agentEvalsYml, /min-pass-rate 0\.95/);
+  assert.match(AgentBox.DATA.agentEvalsYml, /--min-pass-rate 0\.95/);
+  assert.match(AgentBox.DATA.agentEvalsYml, /--min-tests 25/);
+  assert.match(AgentBox.DATA.agentEvalsYml, /--require test_schema/);
+  assert.doesNotMatch(AgentBox.DATA.agentEvalsYml, /OPENAI_API_KEY/);
 
   assert.equal(room.careerCard.heading, 'Career Translation // Proof of Work');
   assert.match(room.careerCard.resumeBullet, /Hardened \[agent\/workflow\] against \[specific failure mode\]/);
@@ -145,7 +148,7 @@ test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, an
   assert.match(app, /data-open-room="\$\{nextRoom\.id\}"/);
   assert.match(app, /Next ›/);
   assert.match(app, /‹ Prev/);
-  assert.match(app, /room\\\/0\(\[0-9\]\)/);
+  assert.match(app, /room\\\/\(\?:room-\)\?0\(\[0-9\]\)/);
   assert.match(app, /details class="career-card"/);
   assert.match(app, /data-copy-career-bullet/);
   assert.match(app, /navigator\.clipboard && navigator\.clipboard\.writeText\(bullet\)/);

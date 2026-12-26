@@ -593,17 +593,22 @@ window.AgentBox.Capstone = (function () {
       state.evals.evidenceUrl = event.target.value;
       scheduleSave();
     });
-    root.querySelector('[data-capstone-evidence]')?.addEventListener('change', () => {
-      window.AgentBox.App && window.AgentBox.App.render();
-    });
     root.querySelector('#verify-capstone-artifact-btn')?.addEventListener('click', async () => {
       const status = root.querySelector('#capstone-artifact-status');
-      const githubRunUrl = String(state.evals.evidenceUrl || '').trim();
+      const evidenceInput = root.querySelector('[data-capstone-evidence]');
+      const githubRunUrl = String((evidenceInput && evidenceInput.value) || state.evals.evidenceUrl || '').trim();
+      state.evals.evidenceUrl = githubRunUrl;
       if (!/^https:\/\/github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)\/actions\/runs\/(\d+)\/?$/.test(githubRunUrl)) {
-        if (status) status.textContent = 'Invalid URL format. Use https://github.com/<owner>/<repo>/actions/runs/<run_id>.';
+        if (status) {
+          status.dataset.state = 'error';
+          status.textContent = 'Invalid URL format. Use https://github.com/<owner>/<repo>/actions/runs/<run_id>.';
+        }
         return;
       }
-      if (status) status.textContent = 'Checking Capstone CI receipt…';
+      if (status) {
+        status.dataset.state = '';
+        status.textContent = 'Checking Capstone CI receipt…';
+      }
       try {
         const res = await fetch('/api/verify-artifact', {
           method: 'POST',
@@ -620,10 +625,16 @@ window.AgentBox.Capstone = (function () {
         state.evals.receipt = data.receipt;
         state.evals.receiptVerified = true;
         scheduleSave();
-        if (status) status.textContent = 'VERIFIED (CI + SHA)';
+        if (status) {
+          status.dataset.state = 'verified';
+          status.textContent = 'VERIFIED (CI + SHA)';
+        }
       } catch (err) {
         state.evals.receiptVerified = false;
-        if (status) status.textContent = err.message || 'Verification failed.';
+        if (status) {
+          status.dataset.state = 'error';
+          status.textContent = err.message || 'Verification failed.';
+        }
       }
     });
     root.querySelector('[data-capstone-eval-json]')?.addEventListener('input', (event) => {

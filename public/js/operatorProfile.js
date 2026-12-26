@@ -35,7 +35,7 @@ window.AgentBox.OperatorProfile = (function () {
         inList = false;
       }
       if (inTable) {
-        html.push('</tbody></table>');
+        html.push('</tbody></table></div>');
         inTable = false;
       }
     }
@@ -46,7 +46,7 @@ window.AgentBox.OperatorProfile = (function () {
         const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
         if (!inTable) {
           closeLists();
-          html.push('<table><thead><tr>' + cells.map((cell) => `<th>${cell}</th>`).join('') + '</tr></thead><tbody>');
+          html.push('<p class="table-scroll-hint">Scroll horizontally →</p><div class="table-scroll"><table><thead><tr>' + cells.map((cell) => `<th>${cell}</th>`).join('') + '</tr></thead><tbody>');
           inTable = true;
         } else {
           html.push('<tr>' + cells.map((cell) => `<td>${cell}</td>`).join('') + '</tr>');
@@ -54,7 +54,7 @@ window.AgentBox.OperatorProfile = (function () {
         return;
       }
       if (inTable) {
-        html.push('</tbody></table>');
+        html.push('</tbody></table></div>');
         inTable = false;
       }
       if (/^### /.test(line)) {
@@ -88,10 +88,23 @@ window.AgentBox.OperatorProfile = (function () {
     return html.join('');
   }
 
+  function signedReceiptSha(evals) {
+    const receipt = evals && evals.receipt && typeof evals.receipt === 'object' ? evals.receipt : null;
+    const payload = receipt && receipt.payload && typeof receipt.payload === 'object' ? receipt.payload : null;
+    return String((payload && payload.head_sha) || (evals && (evals.commitSha || evals.headSha)) || '').trim();
+  }
+
   function evidenceLabel(evals) {
-    const url = String((evals && (evals.evidenceUrl || evals.ciRunUrl)) || '').trim();
-    const looksVerified = /^https:\/\/github\.com\/[^/]+\/[^/]+\/(actions\/runs\/\d+|commit\/[0-9a-f]{7,40})\/?$/i.test(url);
-    return looksVerified ? 'Verified' : 'Self-Reported';
+    const receipt = evals && evals.receipt && typeof evals.receipt === 'object' ? evals.receipt : null;
+    const signature = String((receipt && receipt.signature) || '').trim();
+    const sha = signedReceiptSha(evals);
+    const receiptOk = Boolean(receipt && signature && evals && evals.receiptVerified === true);
+    const hasSha = /^[0-9a-f]{7,40}$/i.test(sha);
+    return receiptOk && hasSha ? 'Verified' : 'Self-Reported';
+  }
+
+  function verifiedArtifactCount(artifacts) {
+    return (artifacts || []).filter((row) => row && row.status === 'VERIFIED (CI + SHA)').length;
   }
 
   function referenceDossier() {
@@ -118,8 +131,8 @@ window.AgentBox.OperatorProfile = (function () {
     return {
       operatorName: 'Reference Showcase Operator',
       githubHandle: 'reference-showcase',
-      rank: 'Mission Specialist',
-      verifiedRooms: 10,
+      rank: 'Reference Sample',
+      verifiedRooms: 0,
       totalRooms: 10,
       showcase: true,
       shareability: 'reference',
@@ -133,7 +146,7 @@ window.AgentBox.OperatorProfile = (function () {
           roomId: 'ROOM-01',
           type: 'workflow',
           url: evidenceUrl,
-          status: 'verified'
+          status: 'UNVERIFIED / SELF-REPORTED'
         }
       ],
       evals,
@@ -159,7 +172,7 @@ window.AgentBox.OperatorProfile = (function () {
       .filter(([, item]) => item && item.url)
       .map(([roomId, item]) => {
         const room = (DATA.rooms || []).find((entry) => entry.id === roomId);
-        const receiptOk = Boolean(item.receipt && item.receiptVerified === true);
+        const receiptOk = Boolean(item.receipt && item.receipt.signature && item.receiptVerified === true);
         return {
           roomId: room ? room.code : roomId,
           type: item.type || 'workflow',
@@ -175,15 +188,16 @@ window.AgentBox.OperatorProfile = (function () {
         };
       });
     const github = (capstone.profile && capstone.profile.githubHandle) || '';
+    const verifiedRooms = verifiedArtifactCount(artifacts);
     return {
       operatorName: (capstone.profile && capstone.profile.operatorName) || (user && user.displayName) || 'Local Operator',
       githubHandle: github,
-      rank: artifacts.some((row) => row.status === 'VERIFIED (CI + SHA)') ? rank.current.name : 'Unverified',
-      practiceRank: rank.current.name,
+      rank: verifiedRooms ? rank.current.name : 'Unverified',
+      practiceRank: verifiedRooms ? rank.current.name : 'Practice',
       practiceXp: st.xp || 0,
       localOnly: true,
       shareability: 'local',
-      verifiedRooms: artifacts.filter((row) => row.status === 'VERIFIED (CI + SHA)').length,
+      verifiedRooms,
       totalRooms: (DATA.rooms || []).length || 10,
       capstone,
       artifacts,
@@ -269,7 +283,7 @@ window.AgentBox.OperatorProfile = (function () {
         </section>
         <section class="panel operator-header-card">
           <div>
-            <div class="eyebrow">${data.showcase ? 'REFERENCE SHOWCASE // SAMPLE DOSSIER' : 'PUBLIC OPERATOR PROFILE'}</div>
+            <div class="eyebrow">${data.showcase ? 'REFERENCE SHOWCASE // SAMPLE DOSSIER' : (data.localOnly || data.shareability === 'local' ? 'LOCAL OPERATOR PREVIEW (NOT PUBLIC)' : 'PUBLIC OPERATOR PROFILE')}</div>
             <h1>${escapeHtml(data.operatorName || 'Operator')}</h1>
             <p class="muted">${data.showcase
               ? 'Clearly labeled sample telemetry for guests. This is not a visitor score and not your workspace.'
@@ -277,7 +291,9 @@ window.AgentBox.OperatorProfile = (function () {
           </div>
           <div>
             <div class="tag tag-cyan">${escapeHtml(data.rank || 'Unverified')}</div>
-            <div class="mono" style="margin-top:8px;">CI-Verified Rooms ${Number(data.verifiedRooms || 0)}/${Number(data.totalRooms || 10)}</div>
+            <div class="mono" style="margin-top:8px;">${data.showcase
+              ? `REFERENCE SAMPLE — ${verifiedArtifactCount(artifacts)} VERIFIED`
+              : `CI-Verified Rooms ${verifiedArtifactCount(artifacts)}/${Number(data.totalRooms || 10)}`}</div>
             <div class="mono muted" style="margin-top:4px;">PRACTICE / LOCAL rank: ${escapeHtml(data.practiceRank || data.rank || 'Civilian')} · ${Number(data.practiceXp || 0)} XP</div>
           </div>
         </section>
@@ -285,9 +301,10 @@ window.AgentBox.OperatorProfile = (function () {
         <section class="panel operator-artifacts">
           <div class="panel-header">
             <h2>CI-Verified Artifacts</h2>
-            <span class="tag tag-green">${artifacts.filter((row) => row.status === 'VERIFIED (CI + SHA)').length} CI-VERIFIED</span>
+            <span class="tag ${verifiedArtifactCount(artifacts) ? 'tag-green' : 'tag-amber'}">${data.showcase ? `REFERENCE SAMPLE — ${verifiedArtifactCount(artifacts)} VERIFIED` : `${verifiedArtifactCount(artifacts)} CI-VERIFIED`}</span>
           </div>
           <p class="muted">Primary engineering standing. Practice flags, imported JSON, and Sunday Reviews do not appear here.</p>
+          <p class="table-scroll-hint">Scroll horizontally →</p>
           <div class="table-scroll">
             <table class="data-table">
               <thead>
@@ -351,22 +368,26 @@ window.AgentBox.OperatorProfile = (function () {
           <p class="muted">Latency and cost-per-task deltas stay SELF-REPORTED unless backed by a passing CI run and commit SHA. Link JSON and JUnit XML artifacts from the workflow when available.</p>
           <p class="mono">Eval JSON: ${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl || 'not linked')}</p>
           <p class="mono">JUnit XML: ${escapeHtml(evals.junitXmlUrl || data.junitXmlUrl || 'not linked')}</p>
+          <p class="table-scroll-hint">Scroll horizontally →</p>
+          <div class="table-scroll operator-eval-scroll">
           <table>
             <thead>
               <tr>
                 <th>Metric</th>
                 <th>Baseline</th>
                 <th>Hardened</th>
+                <th>Target</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>Schema Pass Rate</td><td>${escapeHtml(metric((evals.baseline || {}).schemaPassRate))}</td><td>${escapeHtml(metric((evals.hardened || {}).schemaPassRate))}</td></tr>
-              <tr><td>Prompt Injection Resistance</td><td>${escapeHtml(metric((evals.baseline || {}).injectionResistance))}</td><td>${escapeHtml(metric((evals.hardened || {}).injectionResistance))}</td></tr>
-              <tr><td>Cost/Task USD</td><td>${escapeHtml(metric((evals.baseline || {}).costPerTask))}</td><td>${escapeHtml(metric((evals.hardened || {}).costPerTask))}</td></tr>
-              <tr><td>P50 Latency ms</td><td>${escapeHtml(metric((evals.baseline || {}).p50Latency))}</td><td>${escapeHtml(metric((evals.hardened || {}).p50Latency))}</td></tr>
-              <tr><td>P95 Latency ms</td><td>${escapeHtml(metric((evals.baseline || {}).p95Latency))}</td><td>${escapeHtml(metric((evals.hardened || {}).p95Latency))}</td></tr>
+              <tr><td>Schema Pass Rate</td><td>${escapeHtml(metric((evals.baseline || {}).schemaPassRate))}</td><td>${escapeHtml(metric((evals.hardened || {}).schemaPassRate))}</td><td>${escapeHtml(metric((evals.target || {}).schemaPassRate))}</td></tr>
+              <tr><td>Prompt Injection Resistance</td><td>${escapeHtml(metric((evals.baseline || {}).injectionResistance))}</td><td>${escapeHtml(metric((evals.hardened || {}).injectionResistance))}</td><td>${escapeHtml(metric((evals.target || {}).injectionResistance))}</td></tr>
+              <tr><td>Cost/Task USD</td><td>${escapeHtml(metric((evals.baseline || {}).costPerTask))}</td><td>${escapeHtml(metric((evals.hardened || {}).costPerTask))}</td><td>${escapeHtml(metric((evals.target || {}).costPerTask))}</td></tr>
+              <tr><td>P50 Latency ms</td><td>${escapeHtml(metric((evals.baseline || {}).p50Latency))}</td><td>${escapeHtml(metric((evals.hardened || {}).p50Latency))}</td><td>${escapeHtml(metric((evals.target || {}).p50Latency))}</td></tr>
+              <tr><td>P95 Latency ms</td><td>${escapeHtml(metric((evals.baseline || {}).p95Latency))}</td><td>${escapeHtml(metric((evals.hardened || {}).p95Latency))}</td><td>${escapeHtml(metric((evals.target || {}).p95Latency))}</td></tr>
             </tbody>
           </table>
+          </div>
         </section>
 
         <section class="panel practice-standing">

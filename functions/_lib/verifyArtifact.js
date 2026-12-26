@@ -123,6 +123,20 @@ function githubHeaders(env, accept = 'application/vnd.github+json') {
   return headers;
 }
 
+async function isGithubRateLimited(response) {
+  if (!response) return false;
+  if (response.status === 429) return true;
+  if (response.status !== 403) return false;
+  const remaining = String(response.headers.get('x-ratelimit-remaining') || '').trim();
+  if (remaining === '0') return true;
+  try {
+    const text = await response.clone().text();
+    return /rate limit/i.test(text);
+  } catch {
+    return false;
+  }
+}
+
 async function githubFetch(url, env, { fetchImpl = fetch, accept, timeoutMs = GITHUB_TIMEOUT_MS } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -133,8 +147,8 @@ async function githubFetch(url, env, { fetchImpl = fetch, accept, timeoutMs = GI
       signal: controller.signal
     });
     if (response.status === 404) return fail(404, 'GitHub could not find that public Actions run or file.');
-    if (response.status === 403 || response.status === 429) {
-      return fail(429, 'GitHub rate-limited the verification check. Try again shortly.');
+    if (await isGithubRateLimited(response)) {
+      return fail(429, 'GitHub API rate limit hit; wait and retry');
     }
     if (!response.ok) return fail(502, `GitHub returned HTTP ${response.status} while verifying the artifact.`);
     return { ok: true, response };
@@ -191,14 +205,20 @@ export async function boundGithubLogin(db, userId) {
 }
 
 export async function verifyArtifactRequest(body, env, { fetchImpl = fetch, boundLogin = '' } = {}) {
+  const claimedRaw = body?.claimed_github_username;
+  const claimed = claimedRaw == null ? '' : String(claimedRaw).trim();
+  const sessionLogin = String(boundLogin || '').trim();
+  if (!claimed && !sessionLogin) {
+    return fail(400, 'claimed_github_username is required unless a GitHub OAuth session provides the username.');
+  }
+
   const parsed = parseGithubRunUrl(body?.github_run_url);
   if (!parsed.ok) return parsed;
 
   const roomId = String(body?.room_id || '').trim();
   if (!roomId) return fail(400, 'room_id is required.');
 
-  const claimed = String(body?.claimed_github_username || '').trim();
-  if (boundLogin && parsed.owner.toLowerCase() !== boundLogin.toLowerCase()) {
+  if (sessionLogin && parsed.owner.toLowerCase() !== sessionLogin.toLowerCase()) {
     return fail(403, 'Repository ownership mismatch.');
   }
   if (claimed && parsed.owner.toLowerCase() !== claimed.toLowerCase()) {

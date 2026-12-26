@@ -237,17 +237,27 @@ window.AgentBox.StudyBot = (function () {
     document.body.classList.toggle('attackbox-open', !!(attack && !attack.classList.contains('hidden')));
   }
 
-  function init() {
-    $('study-bot-toggle')?.addEventListener('click', () => {
+  function setToggleExpanded(openNow) {
+    $('study-bot-toggle')?.setAttribute('aria-expanded', openNow ? 'true' : 'false');
+    $('study-bot-header-btn')?.setAttribute('aria-expanded', openNow ? 'true' : 'false');
+  }
+
+  function bindStudyBotToggle(id) {
+    $(id)?.addEventListener('click', () => {
       const drawer = $('study-bot-drawer');
       const openNow = !(drawer && drawer.classList.contains('open'));
       if (openNow) open();
       else close();
-      $('study-bot-toggle')?.setAttribute('aria-expanded', openNow ? 'true' : 'false');
+      setToggleExpanded(openNow);
     });
+  }
+
+  function init() {
+    bindStudyBotToggle('study-bot-toggle');
+    bindStudyBotToggle('study-bot-header-btn');
     $('study-bot-close')?.addEventListener('click', () => {
       close();
-      $('study-bot-toggle')?.setAttribute('aria-expanded', 'false');
+      setToggleExpanded(false);
     });
     $('study-bot-form')?.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -269,7 +279,7 @@ window.AgentBox.StudyBot = (function () {
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
         close();
-        $('study-bot-toggle')?.setAttribute('aria-expanded', 'false');
+        setToggleExpanded(false);
       }
     });
     window.addEventListener('hashchange', () => {

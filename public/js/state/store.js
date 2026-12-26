@@ -93,6 +93,20 @@ window.AgentBox.Store = (function () {
   let state = load();
   let suppressCloudSync = false;
 
+  function distrustVerifiedArtifacts(artifacts) {
+    const source = artifacts && typeof artifacts === 'object' ? artifacts : {};
+    const next = {};
+    Object.entries(source).forEach(([roomId, item]) => {
+      if (!item || typeof item !== 'object') return;
+      next[roomId] = {
+        ...item,
+        receiptVerified: null,
+        status: item.receipt ? 'unverified' : (item.status === 'verified' ? 'unverified' : (item.status || 'unverified'))
+      };
+    });
+    return next;
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -105,7 +119,7 @@ window.AgentBox.Store = (function () {
         milestones: { ...base.milestones, ...(parsed.milestones || {}) },
         targetChecks: { ...base.targetChecks, ...(parsed.targetChecks || {}) },
         experiments: Array.isArray(parsed.experiments) ? parsed.experiments : base.experiments,
-        verifiedArtifacts: { ...base.verifiedArtifacts, ...(parsed.verifiedArtifacts || {}) }
+        verifiedArtifacts: distrustVerifiedArtifacts({ ...base.verifiedArtifacts, ...(parsed.verifiedArtifacts || {}) })
       };
     } catch (_) {
       return defaultState();
@@ -134,12 +148,17 @@ window.AgentBox.Store = (function () {
       milestones: { ...base.milestones, ...(parsed.milestones || {}) },
       targetChecks: { ...base.targetChecks, ...(parsed.targetChecks || {}) },
       experiments: Array.isArray(parsed.experiments) ? parsed.experiments : base.experiments,
-      verifiedArtifacts: { ...base.verifiedArtifacts, ...(parsed.verifiedArtifacts || {}) }
+      verifiedArtifacts: distrustVerifiedArtifacts({ ...base.verifiedArtifacts, ...(parsed.verifiedArtifacts || {}) })
     };
     suppressCloudSync = true;
     save();
     suppressCloudSync = false;
     window.AgentBox.Sound.setEnabled(state.soundEnabled);
+  }
+
+  function distrustClientReceiptFlags() {
+    state.verifiedArtifacts = distrustVerifiedArtifacts(state.verifiedArtifacts);
+    save();
   }
 
   function updateStreak() {
@@ -363,8 +382,12 @@ window.AgentBox.Store = (function () {
     const parsed = JSON.parse(jsonStr);
     const base = defaultState();
     hydrate({ ...base, ...parsed });
+    distrustClientReceiptFlags();
     if (window.AgentBox.CloudSync && typeof window.AgentBox.CloudSync.onLocalSave === 'function') {
       window.AgentBox.CloudSync.onLocalSave(state);
+    }
+    if (window.AgentBox.App && typeof window.AgentBox.App.hydrateLocalReceipts === 'function') {
+      window.AgentBox.App.hydrateLocalReceipts(true);
     }
   }
 
@@ -393,6 +416,7 @@ window.AgentBox.Store = (function () {
     getState: () => state,
     exportState: () => cloneState(state),
     hydrate,
+    distrustClientReceiptFlags,
     hasMeaningfulProgress,
     save,
     getRoomProgress,

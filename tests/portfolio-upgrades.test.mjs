@@ -205,7 +205,7 @@ test('generateCapstoneBriefMarkdown emits the engineering brief template', () =>
   assert.match(markdown, /\| Self-Reported P95 Latency ms \| 3200 \| 4100 \| 5000 \|/);
   assert.match(markdown, /## Incident Postmortem/);
   assert.match(markdown, /## Key Trade-offs & Lessons Learned/);
-  assert.match(markdown, /\*Generated via Space Eggz 1% OPS — Verified Artifact Dossier\*/);
+  assert.match(markdown, /\*Generated via Space Eggz 1% OPS — Self-Reported Engineering Brief\*/);
 });
 
 test('POST /api/artifacts/verify requires repo URL, workflow run URL, and commit SHA', async () => {

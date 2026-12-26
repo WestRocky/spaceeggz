@@ -212,8 +212,11 @@ async function githubGetJson(apiUrl, fetchImpl, timeoutMs) {
     if (response.status === 404) {
       return { ok: false, status: 404, error: 'GitHub could not find that public Actions run or repository.' };
     }
-    if (response.status === 403 || response.status === 429) {
-      return { ok: false, status: 429, error: 'GitHub rate-limited the verification check. Try again shortly.' };
+    if (response.status === 429 || (response.status === 403 && String(response.headers.get('x-ratelimit-remaining') || '') === '0')) {
+      return { ok: false, status: 429, error: 'GitHub API rate limit hit; wait and retry' };
+    }
+    if (response.status === 403) {
+      return { ok: false, status: 429, error: 'GitHub API rate limit hit; wait and retry' };
     }
     if (!response.ok) {
       return { ok: false, status: 502, error: `GitHub returned HTTP ${response.status} while verifying the artifact.` };
@@ -302,8 +305,11 @@ export async function checkPassingCiRun(apiUrl, { fetchImpl = fetch, timeoutMs =
     if (response.status === 404) {
       return { ok: false, status: 404, error: 'GitHub could not find that public Actions run.' };
     }
-    if (response.status === 403 || response.status === 429) {
-      return { ok: false, status: 429, error: 'GitHub rate-limited the verification check. Try again shortly.' };
+    if (response.status === 429 || (response.status === 403 && String(response.headers.get('x-ratelimit-remaining') || '') === '0')) {
+      return { ok: false, status: 429, error: 'GitHub API rate limit hit; wait and retry' };
+    }
+    if (response.status === 403) {
+      return { ok: false, status: 429, error: 'GitHub API rate limit hit; wait and retry' };
     }
     if (!response.ok) {
       return { ok: false, status: 502, error: `GitHub returned HTTP ${response.status} while verifying the artifact.` };
@@ -335,8 +341,11 @@ export async function checkGithubReachability(apiUrl, { fetchImpl = fetch, timeo
     if (response.status === 404) {
       return { ok: false, status: 404, error: 'GitHub could not find that public artifact.' };
     }
-    if (response.status === 403 || response.status === 429) {
-      return { ok: false, status: 429, error: 'GitHub rate-limited the verification check. Try again shortly.' };
+    if (response.status === 429 || (response.status === 403 && String(response.headers.get('x-ratelimit-remaining') || '') === '0')) {
+      return { ok: false, status: 429, error: 'GitHub API rate limit hit; wait and retry' };
+    }
+    if (response.status === 403) {
+      return { ok: false, status: 429, error: 'GitHub API rate limit hit; wait and retry' };
     }
     if (!response.ok) {
       return { ok: false, status: 502, error: `GitHub returned HTTP ${response.status} while verifying the artifact.` };

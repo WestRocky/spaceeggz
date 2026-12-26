@@ -18,6 +18,7 @@ window.AgentBox.App = (function () {
     'command-hq': 'dashboard',
     'start-here': 'start',
     'learning-path': 'rooms',
+    rooms: 'rooms',
     'ops-tracker': 'tracker',
     tracker: 'tracker',
     badges: 'codex',
@@ -62,7 +63,7 @@ window.AgentBox.App = (function () {
   function parseHash(hash) {
     const path = String(hash || '').replace(/^#\/?/, '').replace(/\/+$/, '');
     if (!path) return { view: 'dashboard', roomId: null, handle: null };
-    const roomMatch = path.match(/^room\/0([0-9])$/);
+    const roomMatch = path.match(/^room\/(?:room-)?0([0-9])$/);
     if (roomMatch) return { view: 'room', roomId: `room-0${roomMatch[1]}`, handle: null };
     const operatorMatch = path.match(/^operator\/([^/]+)$/);
     if (operatorMatch) {
@@ -119,7 +120,11 @@ window.AgentBox.App = (function () {
     const rank = Store.getRankInfo();
 
     document.getElementById('hud-streak').textContent = `${st.streakDays}d`;
-    document.getElementById('hud-rank').textContent = `${rank.current.badge} ${rank.current.name}`;
+    const verifiedLocal = Object.values(st.verifiedArtifacts || {}).some((item) => item && item.receipt && item.receiptVerified === true);
+    const hideCommander = currentView === 'operator' && operatorHandle === 'me' && !verifiedLocal;
+    document.getElementById('hud-rank').textContent = hideCommander
+      ? 'Unverified'
+      : `${rank.current.badge} ${rank.current.name}`;
     document.getElementById('hud-xp').textContent = `${st.xp} PRACTICE XP`;
     document.getElementById('hud-xp-fill').style.width = `${rank.pctToNext}%`;
     document.getElementById('sound-icon').textContent = st.soundEnabled ? '🔊' : '🔇';
@@ -155,7 +160,7 @@ window.AgentBox.App = (function () {
 
   function verifiedArtifactUrl(roomId, state) {
     const saved = state && state.verifiedArtifacts && state.verifiedArtifacts[roomId];
-    if (saved && saved.status === 'verified' && saved.url) return saved.url;
+    if (saved && saved.receipt && saved.receiptVerified === true && saved.url) return saved.url;
     return '';
   }
 
@@ -393,7 +398,7 @@ window.AgentBox.App = (function () {
         <div>
           <div class="eyebrow">NEW TO SPACEEGGZ?</div>
           <h2>Start Here</h2>
-          <p class="muted">A four-step beginner guide: sign in, open your first room, save Proof of Work, and use a free AI assistant if you need one.</p>
+          <p class="muted">A four-step orientation for operators who already have Python 3.12+, Git &amp; GitHub Actions, and JSON Schema / Pydantic fluency: sign in, open Room 00, save Proof of Work, and use Study Bot if you want help.</p>
         </div>
         <div class="hero-actions">
           <button type="button" class="btn btn-primary" data-nav="start">New to SpaceEggz? Start Here</button>
@@ -551,7 +556,7 @@ window.AgentBox.App = (function () {
 
   function renderArtifactGate(room, st) {
     const saved = (st.verifiedArtifacts && st.verifiedArtifacts[room.id]) || null;
-    const receiptOk = Boolean(saved && saved.receipt && saved.receiptVerified);
+    const receiptOk = Boolean(saved && saved.receipt && saved.receipt.signature && saved.receiptVerified === true);
     const statusText = receiptOk
       ? `VERIFIED (CI + SHA) · ${saved.commitSha || ''} · ${saved.url}`
       : (saved ? 'UNVERIFIED / SELF-REPORTED — a signed CI receipt is required.' : 'No CI-verified artifact linked yet.');
@@ -561,10 +566,10 @@ window.AgentBox.App = (function () {
         <p class="poW-gate-copy">The Pre-Flight Architecture Check mints a PRACTICE flag only. The recruiter-facing VERIFIED badge requires <code>POST /api/verify-artifact</code> against a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups).</p>
         <div class="poW-gate-fields">
           <label>GitHub Actions Workflow Run URL
-            <input id="artifact-run-url" class="text-input" type="url" placeholder="https://github.com/&lt;owner&gt;/&lt;repo&gt;/actions/runs/&lt;run-id&gt;" value="${saved ? escapeHtml(saved.workflowRunUrl || saved.url || '') : ''}" />
+            <input id="artifact-run-url" class="text-input" type="url" placeholder="github.com/.../actions/runs/123" value="${saved ? escapeHtml(saved.workflowRunUrl || saved.url || '') : ''}" />
           </label>
           <label>Claimed GitHub username
-            <input id="artifact-github-username" class="text-input" type="text" maxlength="39" placeholder="optional unless the repo owner must match" value="${saved ? escapeHtml(saved.owner || '') : ''}" />
+            <input id="artifact-github-username" class="text-input" type="text" maxlength="39" placeholder="github-username" value="${saved ? escapeHtml(saved.owner || '') : ''}" required />
           </label>
           <button type="button" class="btn btn-cyan btn-sm" id="verify-artifact-btn">Verify CI Artifact</button>
         </div>
@@ -1010,11 +1015,24 @@ window.AgentBox.App = (function () {
   }
 
   let receiptHydration = Promise.resolve();
-  function hydrateLocalReceipts() {
+  let receiptHydrationSettled = false;
+  let receiptHydrationInFlight = false;
+  function hydrateLocalReceipts(force = false) {
     const Store = window.AgentBox.Store;
+    if (!Store) return receiptHydration;
+    if (receiptHydrationInFlight) return receiptHydration;
+    if (receiptHydrationSettled && !force) return receiptHydration;
+    if (typeof Store.distrustClientReceiptFlags === 'function') {
+      Store.distrustClientReceiptFlags();
+    }
     const st = Store.getState();
-    const pending = Object.entries(st.verifiedArtifacts || {}).filter(([, item]) => item && item.receipt && item.receiptVerified == null);
-    if (!pending.length) return receiptHydration;
+    const pending = Object.entries(st.verifiedArtifacts || {}).filter(([, item]) => item && item.receipt);
+    receiptHydrationSettled = false;
+    if (!pending.length) {
+      receiptHydrationSettled = true;
+      return receiptHydration;
+    }
+    receiptHydrationInFlight = true;
     receiptHydration = Promise.all(pending.map(async ([roomId, item]) => {
       try {
         const res = await fetch('/api/verify-receipt', {
@@ -1023,11 +1041,15 @@ window.AgentBox.App = (function () {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ receipt: item.receipt })
         });
-        Store.setVerifiedArtifact(roomId, { ...item, receiptVerified: res.ok });
+        const data = await res.json().catch(() => ({}));
+        const ok = Boolean(res.ok && data && data.ok && data.payload);
+        Store.setVerifiedArtifact(roomId, { ...item, receiptVerified: ok, status: ok ? 'verified' : 'unverified' });
       } catch (_) {
-        Store.setVerifiedArtifact(roomId, { ...item, receiptVerified: false });
+        Store.setVerifiedArtifact(roomId, { ...item, receiptVerified: false, status: 'unverified' });
       }
     })).then(() => {
+      receiptHydrationInFlight = false;
+      receiptHydrationSettled = true;
       if (currentView === 'operator' && operatorHandle === 'me') render();
     });
     return receiptHydration;
@@ -1054,7 +1076,7 @@ window.AgentBox.App = (function () {
     const faqs = [
       {
         q: 'Do I need coding or cybersecurity experience to start?',
-        a: 'No. Start with Room 00. Each room explains the idea in plain language, then gives you a task, an optional hint, and an interactive lab. You can learn as you go.'
+        a: 'Yes—you need working fluency in Python, Git, and CLI debugging to pass the CI gates.'
       },
       {
         q: 'Is Space Eggz free?',
@@ -1089,11 +1111,12 @@ window.AgentBox.App = (function () {
     return `
       <section class="page-header">
         <div>
-          <div class="eyebrow">BEGINNER GUIDE // ZERO EXPERIENCE NEEDED</div>
+          <div class="eyebrow">OPERATOR ORIENTATION // ENGINEERING PREREQUISITES REQUIRED</div>
           <h1>Start Here</h1>
           <p class="muted" style="margin:8px 0 0;max-width:720px;">
-            New to SpaceEggz? Follow these four steps. You do not need coding, cybersecurity, or your own AI bot to begin.
+            Follow these four steps after you can work in Python 3.12+, Git &amp; GitHub Actions, JSON Schema / Pydantic, and CLI debugging. Study Bot is optional help, not a substitute for those skills.
           </p>
+          ${renderEngineeringPrereqs()}
         </div>
         <button type="button" class="btn btn-cyan" data-nav="faq">Jump to FAQ</button>
       </section>
@@ -1446,10 +1469,19 @@ window.AgentBox.App = (function () {
         const userInput = root.querySelector('#artifact-github-username');
         const status = root.querySelector('#artifact-status');
         const githubRunUrl = runInput ? runInput.value.trim() : '';
+        const claimedUsername = userInput ? userInput.value.trim() : '';
         if (!/^https:\/\/github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)\/actions\/runs\/(\d+)\/?$/.test(githubRunUrl)) {
           if (status) {
             status.dataset.state = 'error';
             status.textContent = 'Invalid URL format. Use https://github.com/<owner>/<repo>/actions/runs/<run_id>.';
+          }
+          Sound.play('error');
+          return;
+        }
+        if (!claimedUsername) {
+          if (status) {
+            status.dataset.state = 'error';
+            status.textContent = 'claimed_github_username is required unless a GitHub OAuth session provides the username.';
           }
           Sound.play('error');
           return;
@@ -1466,7 +1498,7 @@ window.AgentBox.App = (function () {
             body: JSON.stringify({
               room_id: room.code,
               github_run_url: githubRunUrl,
-              claimed_github_username: userInput ? userInput.value.trim() : ''
+              claimed_github_username: claimedUsername
             })
           });
           const data = await res.json().catch(() => ({}));
@@ -1585,6 +1617,7 @@ window.AgentBox.App = (function () {
         reader.onload = () => {
           try {
             Store.importJson(String(reader.result));
+            hydrateLocalReceipts(true);
             toast('Save Imported', 'Operator progress restored successfully.');
             render();
           } catch (_) {
@@ -1658,6 +1691,10 @@ window.AgentBox.App = (function () {
     closeMobileNav();
     render();
     applyingHash = false;
+    const canonical = hashForState();
+    if (window.location.hash !== canonical) {
+      history.replaceState(null, '', canonical);
+    }
     if (parsed.view === 'operator' && operatorHandle && operatorHandle !== 'me' && operatorHandle !== 'reference') {
       loadRemoteOperator(operatorHandle);
     }
@@ -1713,6 +1750,8 @@ window.AgentBox.App = (function () {
     window.addEventListener('hashchange', applyHash);
     window.AgentBox.AttackBox.init();
 
+    hydrateLocalReceipts();
+
     if (!window.location.hash) {
       history.replaceState(null, '', '#/command-hq');
       render();
@@ -1723,5 +1762,5 @@ window.AgentBox.App = (function () {
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { navigate, openRoom, openOperator, refreshHud, toast, render, getStudyContext, parseHash, hashForState, formatDueTag };
+  return { navigate, openRoom, openOperator, refreshHud, toast, render, getStudyContext, parseHash, hashForState, formatDueTag, hydrateLocalReceipts };
 })();
