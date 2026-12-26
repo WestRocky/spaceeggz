@@ -4590,10 +4590,17 @@ button.phase-jump-link:focus-visible {
    SCIB-75: Surgical Remediation (Live Card, Unified Run Banner, Footer, Local Save)
    ========================================================================== */
 
-.showcase-value-wrap {
-  white-space: normal !important;
-  text-align: right;
-  font-size: 13px;
+.showcase-metric[data-telemetry="hardened_cases"] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.showcase-metric .showcase-value.showcase-value-wrap {
+  white-space: normal;
+  flex-shrink: 1;
+  text-align: left;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 
