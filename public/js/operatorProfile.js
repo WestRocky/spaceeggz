@@ -384,6 +384,166 @@ window.AgentBox.OperatorProfile = (function () {
     return 'UNVERIFIED / SELF-REPORTED';
   }
 
+  function complianceMappings() {
+    return window.AgentBox.COMPLIANCE_MAPPINGS || null;
+  }
+
+  function listHtml(items) {
+    return `<ul class="compliance-list">${(items || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
+  }
+
+  function subcategoryHtml(subcategories) {
+    return `<ul class="compliance-list">${(subcategories || []).map((row) => (
+      `<li><span class="mono">${escapeHtml(row.id)}</span> — ${escapeHtml(row.name)}</li>`
+    )).join('')}</ul>`;
+  }
+
+  function renderComplianceTable(headers, rowsHtml) {
+    return `
+      <p class="table-scroll-hint">Scroll horizontally →</p>
+      <div class="table-scroll compliance-table-scroll">
+        <table class="data-table compliance-table">
+          <thead>
+            <tr>${headers.map((header) => `<th>${escapeHtml(header)}</th>`).join('')}</tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderNistPanel(nist) {
+    const rows = (nist.modules || []).map((mod) => `
+      <tr data-nist-module="${escapeHtml(mod.moduleId)}">
+        <td>
+          <div class="mono">${escapeHtml(mod.moduleCode)}</div>
+          <div>${escapeHtml(mod.moduleTitle)}</div>
+          <div class="mono muted">${escapeHtml((mod.nistFunctions || []).join(' · '))}</div>
+        </td>
+        <td>${subcategoryHtml(mod.subcategories)}</td>
+        <td>${listHtml(mod.engineeringArtifacts)}</td>
+        <td>${listHtml(mod.evidenceSources)}</td>
+      </tr>
+    `).join('');
+    return renderComplianceTable(
+      ['Space Eggz Module', 'NIST AI RMF 1.0 Subcategories', 'Engineering Artifacts', 'Verifiable Evidence Sources'],
+      rows
+    );
+  }
+
+  function renderOwaspPanel(owasp) {
+    const rows = (owasp.risks || []).map((risk) => `
+      <tr data-owasp-risk="${escapeHtml(risk.riskId)}">
+        <td>
+          <div class="mono">${escapeHtml(risk.riskId)}</div>
+          <div>${escapeHtml(risk.title)}</div>
+        </td>
+        <td class="mono">${escapeHtml((risk.rooms || []).join(', '))}</td>
+        <td>${listHtml(risk.deterministicDefenses)}</td>
+        <td>${listHtml(risk.ciEvidence)}</td>
+      </tr>
+    `).join('');
+    return renderComplianceTable(
+      ['OWASP LLM Risk', 'Space Eggz Rooms', 'Deterministic Defenses', 'CI-Verified Test and Artifact Evidence'],
+      rows
+    );
+  }
+
+  function renderFedrampPanel(pack) {
+    const rows = (pack.items || []).map((item) => `
+      <tr data-fedramp-item="${escapeHtml(item.evidenceId)}">
+        <td>${escapeHtml(item.title)}</td>
+        <td>${listHtml(item.controlFamilies)}</td>
+        <td>${listHtml(item.repositoryEvidence)}</td>
+        <td>${escapeHtml(item.provenanceStatus)}</td>
+      </tr>
+    `).join('');
+    return renderComplianceTable(
+      ['Evidence Item', 'NIST SP 800-53 / CMMC L2–L3 / FedRAMP High Control Families', 'Repository and CI Evidence', 'Provenance Status'],
+      rows
+    );
+  }
+
+  function renderComplianceSection() {
+    const mappings = complianceMappings();
+    if (!mappings) return '';
+    const nist = mappings.nistAiRmf || {};
+    const owasp = mappings.owaspLlmTop10 || {};
+    const pack = mappings.fedrampCmmcPack || {};
+    const honesty = mappings.honestyLabel || 'TIER 1 · SELF-VERIFIED / UNATTESTED';
+    return `
+      <section class="panel compliance-alignment" data-compliance-alignment>
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">REGULATORY CROSSWALK</div>
+            <h2>Regulatory &amp; Risk Alignment</h2>
+          </div>
+          <span class="tag tag-amber" data-compliance-honesty>${escapeHtml(honesty)}</span>
+        </div>
+        <p class="compliance-provenance" data-compliance-provenance>${escapeHtml(mappings.provenanceNote || '')}</p>
+        <div class="compliance-tablist" role="tablist" aria-label="Regulatory and risk alignment frameworks">
+          <button type="button" class="compliance-tab is-active" role="tab" id="compliance-tab-nist" aria-controls="compliance-panel-nist" aria-selected="true" tabindex="0" data-compliance-tab="nist">NIST AI RMF 1.0</button>
+          <button type="button" class="compliance-tab" role="tab" id="compliance-tab-owasp" aria-controls="compliance-panel-owasp" aria-selected="false" tabindex="-1" data-compliance-tab="owasp">OWASP LLM Top 10</button>
+          <button type="button" class="compliance-tab" role="tab" id="compliance-tab-fedramp" aria-controls="compliance-panel-fedramp" aria-selected="false" tabindex="-1" data-compliance-tab="fedramp">FedRAMP / CMMC Pack</button>
+        </div>
+        <div class="compliance-panel" role="tabpanel" id="compliance-panel-nist" aria-labelledby="compliance-tab-nist" data-compliance-panel="nist">
+          <p class="muted">${escapeHtml(nist.framework || 'NIST AI Risk Management Framework 1.0')} maps all 11 Space Eggz modules — Rooms 00 through 09 and the Capstone — to GOVERN, MAP, MEASURE, and MANAGE subcategories.</p>
+          ${renderNistPanel(nist)}
+        </div>
+        <div class="compliance-panel" role="tabpanel" id="compliance-panel-owasp" aria-labelledby="compliance-tab-owasp" data-compliance-panel="owasp" hidden>
+          <p class="muted">${escapeHtml(owasp.framework || 'OWASP Top 10 for LLM Applications (2025)')} maps LLM01 Prompt Injection through LLM10 Unbounded Consumption to Space Eggz rooms, deterministic defenses, and CI-verified evidence.</p>
+          ${renderOwaspPanel(owasp)}
+        </div>
+        <div class="compliance-panel" role="tabpanel" id="compliance-panel-fedramp" aria-labelledby="compliance-tab-fedramp" data-compliance-panel="fedramp" hidden>
+          <p class="muted">${escapeHtml(pack.framework || 'FedRAMP / CMMC / DoD High-Assurance Evidence Pack')} maps seven evidence items to NIST SP 800-53, CMMC Level 2 and Level 3, and FedRAMP High control families. This pack is a crosswalk, not an authorization.</p>
+          ${renderFedrampPanel(pack)}
+        </div>
+      </section>
+    `;
+  }
+
+  function activateComplianceTab(root, tabId) {
+    const scope = root || document;
+    const tabs = Array.from(scope.querySelectorAll('[data-compliance-tab]'));
+    const panels = Array.from(scope.querySelectorAll('[data-compliance-panel]'));
+    tabs.forEach((tab) => {
+      const selected = tab.getAttribute('data-compliance-tab') === tabId;
+      tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+      tab.tabIndex = selected ? 0 : -1;
+      tab.classList.toggle('is-active', selected);
+    });
+    panels.forEach((panel) => {
+      const selected = panel.getAttribute('data-compliance-panel') === tabId;
+      panel.hidden = !selected;
+    });
+  }
+
+  function bind(root) {
+    const scope = root || document;
+    const tabs = Array.from(scope.querySelectorAll('[data-compliance-tab]'));
+    if (!tabs.length) return;
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => {
+        activateComplianceTab(scope, tab.getAttribute('data-compliance-tab'));
+      });
+      tab.addEventListener('keydown', (event) => {
+        const key = event.key;
+        if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(key)) return;
+        event.preventDefault();
+        let next = index;
+        if (key === 'ArrowRight') next = (index + 1) % tabs.length;
+        if (key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+        if (key === 'Home') next = 0;
+        if (key === 'End') next = tabs.length - 1;
+        const target = tabs[next];
+        activateComplianceTab(scope, target.getAttribute('data-compliance-tab'));
+        if (typeof target.focus === 'function') target.focus();
+      });
+    });
+  }
+
   function render(profile, { loading = false, error = '' } = {}) {
     if (loading) {
       return `
@@ -495,6 +655,8 @@ window.AgentBox.OperatorProfile = (function () {
           </div>
         </section>
 
+        ${renderComplianceSection()}
+
         <section class="panel">
           <div class="panel-header">
             <h2>Architecture Diagram / Spec</h2>
@@ -599,5 +761,5 @@ window.AgentBox.OperatorProfile = (function () {
     `;
   }
 
-  return { render, localDossier, referenceDossier, SHOWCASE };
+  return { render, bind, localDossier, referenceDossier, SHOWCASE };
 })();
