@@ -96,7 +96,7 @@ test('Tone & De-Gamification: Study Bot placeholder, Capstone heading/pill, Room
   const pbJs = readFileSync('public/js/data/playbookData.js', 'utf8');
   const AB = loadBrowserBundle();
 
-  assert.match(indexHtml, /placeholder="Ask about evals, sandboxing, or CI gates\.\.\."/);
+  assert.match(indexHtml, /placeholder="Ask about evals or CI gates\.\.\."/);
   assert.doesNotMatch(indexHtml, /Ask a beginner question/);
 
   assert.match(capstoneJs, /<h2>Reference Architecture Tracks<\/h2>/);

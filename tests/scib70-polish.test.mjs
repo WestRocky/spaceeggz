@@ -143,7 +143,7 @@ test('Residual personal lore is scrubbed from shipped sources', () => {
 
 test('Study Bot placeholder is shortened and desktop drawer reserves content width from 1280px', () => {
   const html = readFileSync('public/index.html', 'utf8');
-  assert.match(html, /placeholder="Ask about evals, sandboxing, or CI gates\.\.\."/);
+  assert.match(html, /placeholder="Ask about evals or CI gates\.\.\."/);
   const css = readFileSync('public/styles/main.css', 'utf8');
   assert.match(css, /@media \(min-width: 1280px\) \{\s*body\.study-bot-open \.main-content \{\s*padding-right: calc\(min\(400px, 100vw\) \+ 24px\);/);
   assert.doesNotMatch(css, /body\.study-bot-open \.app-shell/);

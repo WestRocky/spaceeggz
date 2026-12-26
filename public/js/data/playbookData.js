@@ -201,7 +201,7 @@ window.AgentBox.DATA = {
       icon: '🛡️',
       badgeId: 'inbox-shield',
       labId: 'inbox-shield',
-      labTitle: 'LAB 01 // Grok Bot Harness & Injection Range',
+      labTitle: 'LAB 01 // Ingress Verifier & Injection Range',
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
@@ -1015,7 +1015,7 @@ window.AgentBox.DATA = {
           xp: 100,
           intel: `
             <p>A tool-using agent is an untrusted client of your infrastructure. Host-level shells, open egress, and ambient admin keys turn one injection into RCE, SSRF, or an irreversible write.</p>
-            <p>Execute tools in an ephemeral container or microVM with strict seccomp/AppArmor profiles, <code>--cap-drop=ALL</code>, and a read-only root filesystem (writable scratch mounted <code>noexec</code>). Pin outbound egress with post-resolution IP validation at connect time to defeat DNS-rebinding TOCTOU attacks, and mint short-lived, audience-scoped capability tokens with human approval gates on destructive writes.</p>
+            <p>Untrusted tool execution must stay behind a hard kernel and privilege isolation boundary, and each run must begin from non-persistent state so a compromised command cannot keep host privileges or leave durable changes. Outbound requests must close any gap between the address check and the moment the connection is opened, so a destination that looked safe cannot later resolve to an internal address. Destructive writes still require short-lived, audience-scoped authority and a human approval gate.</p>
           `,
           questions: [
             {
@@ -1030,7 +1030,8 @@ window.AgentBox.DATA = {
               ],
               answerIndex: 1,
               xp: 70,
-              hint: 'Model-generated commands are untrusted. Isolate them from the host.'
+              hint: 'Model-generated commands are untrusted. Isolate them from the host.',
+              rationale: 'Run the command in an ephemeral container or microVM with strict seccomp/AppArmor profiles, <code>--cap-drop=ALL</code>, a read-only root filesystem, and strict egress policy. A snapshot pool shared across tenants, namespace isolation on the shared host kernel, or a mounted host Docker socket leaves a weaker boundary than the isolation invariant requires.'
             },
             {
               id: 'r8-q2',
@@ -1044,7 +1045,8 @@ window.AgentBox.DATA = {
               ],
               answerIndex: 1,
               xp: 70,
-              hint: 'SSRF defense pins the connection to the exact IP that passed the address-class check. A separate check-then-resolve step, a hostname-only proxy, or token scoping leaves a DNS-rebinding TOCTOU window.'
+              hint: 'SSRF defense pins the connection to the exact IP that passed the address-class check. A separate check-then-resolve step, a hostname-only proxy, or token scoping leaves a DNS-rebinding TOCTOU window.',
+              rationale: 'Contain SSRF with a domain allowlist and post-resolution IP validation at connect time to defeat DNS-rebinding TOCTOU, blocking RFC1918, loopback, and 169.254.169.254 on the address the client actually connects to. Resolving once and letting the client resolve again, enforcing only the CONNECT hostname, or relying on capability-token expiry leaves that check-to-connect gap open.'
             }
           ]
         },
