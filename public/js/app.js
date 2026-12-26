@@ -126,6 +126,15 @@ window.AgentBox.App = (function () {
     const st = Store.getState();
     const rank = Store.getRankInfo();
 
+    applyViewMode();
+    if (currentViewMode() === 'dossier') {
+      document.getElementById('sound-icon').textContent = st.soundEnabled ? '🔊' : '🔇';
+      document.body?.classList.toggle('dossier-view', currentView === 'operator' || currentView === 'pow');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === 'operator');
+      });
+      return;
+    }
     document.getElementById('hud-streak').textContent = `${st.streakDays}d`;
     const verifiedLocal = Object.values(st.verifiedArtifacts || {}).some((item) => item && item.receipt && item.receiptVerified === true);
     const hideCommander = currentView === 'operator' && operatorHandle === 'me' && !verifiedLocal;
@@ -136,7 +145,6 @@ window.AgentBox.App = (function () {
     document.getElementById('hud-xp-fill').style.width = `${rank.pctToNext}%`;
     document.getElementById('sound-icon').textContent = st.soundEnabled ? '🔊' : '🔇';
     document.body?.classList.toggle('dossier-view', currentView === 'operator' || currentView === 'pow');
-    applyViewMode();
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
       const view = btn.dataset.view;
@@ -180,8 +188,25 @@ window.AgentBox.App = (function () {
     // Top-nav streak / rank / PRACTICE XP pills render only in private practice mode.
     document.querySelectorAll('.topbar-right .streak-pill, .topbar-right .rank-pill').forEach((pill) => {
       pill.hidden = dossier;
-      if (dossier) pill.setAttribute('aria-hidden', 'true');
-      else pill.removeAttribute('aria-hidden');
+      if (dossier) {
+        pill.setAttribute('aria-hidden', 'true');
+        // Drop the pill markup entirely in dossier mode so no streak / rank / XP text remains in the DOM.
+        if (!pill.hasAttribute('data-practice-pill-html')) {
+          pill.setAttribute('data-practice-pill-html', pill.innerHTML);
+          pill.setAttribute('data-practice-pill-title', pill.getAttribute('title') || '');
+        }
+        pill.innerHTML = '';
+        pill.removeAttribute('title');
+      } else {
+        pill.removeAttribute('aria-hidden');
+        if (pill.hasAttribute('data-practice-pill-html')) {
+          pill.innerHTML = pill.getAttribute('data-practice-pill-html');
+          const title = pill.getAttribute('data-practice-pill-title');
+          if (title) pill.setAttribute('title', title);
+          pill.removeAttribute('data-practice-pill-html');
+          pill.removeAttribute('data-practice-pill-title');
+        }
+      }
     });
     return mode;
   }
@@ -1758,8 +1783,8 @@ window.AgentBox.App = (function () {
       });
     }
 
-    // Codex Save / Import / Reset Events
-    if (currentView === 'codex') {
+    // Codex Save / Import / Reset Events (also bound on the local practice dossier #/operator/me)
+    if (currentView === 'codex' || (currentView === 'operator' && operatorHandle === 'me')) {
       root.querySelector('#preview-operator-btn')?.addEventListener('click', () => {
         Sound.play('click');
         openOperator(publicDossierHandle());
