@@ -191,7 +191,28 @@ window.AgentBox.OperatorProfile = (function () {
     return rows.filter((row) => row && row.verification_status === 'external_oidc_attested');
   }
 
+  function resolvedTier2BundleStatus(data) {
+    const candidate = (data && data.tier2BundleStatus) || window.AgentBox.REFERENCE_TIER2_STATUS || null;
+    if (
+      candidate &&
+      candidate.live === true &&
+      candidate.attestation_tier === 'external_oidc_attested' &&
+      candidate.candidate_sha === SHOWCASE_SHA
+    ) {
+      return candidate;
+    }
+    return {
+      live: false,
+      attestation_tier: 'self_hosted_ci',
+      badgeLabel: 'TIER 1 · CI-CHECKED (SELF-HOSTED REPO) · SELF-VERIFIED / UNATTESTED'
+    };
+  }
+
   function attestationPill(data) {
+    const bundleStatus = resolvedTier2BundleStatus(data);
+    if (bundleStatus.live) {
+      return { className: 'tag-green', text: 'TIER 2 · EXTERNALLY ATTESTED (OIDC / COSIGN)' };
+    }
     if (verifiedTier2Attestations(data).length) {
       return { className: 'tag-green', text: 'TIER 2 · OIDC/COSIGN ATTESTED' };
     }
@@ -324,7 +345,8 @@ window.AgentBox.OperatorProfile = (function () {
 
   function renderTier2Verification(data, shareMode) {
     const isReference = shareMode === 'reference';
-    const isAttestedPublic = shareMode === 'public' && verifiedTier2Attestations(data).length > 0;
+    const isAttestedBundle = resolvedTier2BundleStatus(data).live === true;
+    const isAttestedPublic = (shareMode === 'public' && verifiedTier2Attestations(data).length > 0) || isAttestedBundle;
     if (!isReference && !isAttestedPublic) return '';
     return `
         ${renderCosignVerifyCommand(isAttestedPublic)}
@@ -507,14 +529,18 @@ window.AgentBox.OperatorProfile = (function () {
       containmentSummary: 'Hardened verifier fail-closes on parse errors, injections, schema mismatches, missing approval, and internal exceptions. Privileged tools run only after ALLOW.',
       testGroups: { test_schema: '15/15', test_injection: '20/20', test_fail_closed: '15/15' },
       commitSha: SHOWCASE.commitSha,
-      attestation: {
-        attestation_tier: 'self_hosted_ci',
-        live: true,
-        oidc_issuer: null,
-        reusable_workflow_ref: null,
-        blind_suite_version: null,
-        cosign_bundle_digest: null
-      },
+      attestation: (() => {
+        const tier2Status = resolvedTier2BundleStatus(null);
+        return {
+          attestation_tier: tier2Status.live ? 'external_oidc_attested' : 'self_hosted_ci',
+          live: tier2Status.live === true,
+          oidc_issuer: tier2Status.live ? 'https://token.actions.githubusercontent.com' : null,
+          reusable_workflow_ref: tier2Status.live && tier2Status.grade ? tier2Status.grade.grader_workflow || null : null,
+          blind_suite_version: tier2Status.live && tier2Status.grade ? tier2Status.grade.heldout_suite_digest || null : null,
+          cosign_bundle_digest: tier2Status.live && tier2Status.ciVerification ? 'sha256:' + tier2Status.ciVerification.sigstore_sha256 : null
+        };
+      })(),
+      tier2BundleStatus: resolvedTier2BundleStatus(null),
       tier2Attestations: [],
       capstone: {
         repoUrl: SHOWCASE.repo,
