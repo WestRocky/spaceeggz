@@ -84,8 +84,8 @@ test('CI-Verified Artifacts rows carry inline field labels and the run id for st
     const count = (html.match(new RegExp(`<span class="artifact-field-label">${label}</span>`, 'g')) || []).length;
     assert.equal(count, 11, label);
   }
-  assert.match(html, /Job #160811704295/);
-  assert.match(html, /0ddde8d/);
+  assert.match(html, /Job #160846135697/);
+  assert.match(html, /01a0f3c/);
   const css = readFileSync('public/styles/main.css', 'utf8');
   assert.match(css, /\.operator-artifacts \.artifact-field-label \{\s*display: none;\s*\}/);
   assert.match(css, /\.operator-artifacts \.workflow-run-id \{\s*display: none;\s*\}/);

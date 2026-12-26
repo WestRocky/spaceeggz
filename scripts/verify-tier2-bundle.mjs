@@ -16,7 +16,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const PINNED_CANDIDATE_SHA = '0ddde8d1f18426d89ffbaa06ed6677685851d347';
+const PINNED_CANDIDATE_SHA = '01a0f3c4c353b1052e535ab9426ba8a86e9aaabd';
 const IDENTITY_REGEXP = '^https://github.com/WestRocky/spaceeggz-grader/';
 const OIDC_ISSUER = 'https://token.actions.githubusercontent.com';
 

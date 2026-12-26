@@ -310,12 +310,20 @@ window.AgentBox.App = (function () {
       ? `${escapeHtml(lb.provider)} · ${escapeHtml(lb.modelId)} · n=${escapeHtml(String(lb.sampleSize))}`
       : 'Pending live API benchmark run (model, tokens, network I/O)';
     const lbValue = lbRecorded ? `P50 ${Number(lb.p50LatencyMs).toFixed(0)} · P95 ${Number(lb.p95LatencyMs).toFixed(0)} · P99 ${Number(lb.p99LatencyMs ?? lb.p95LatencyMs).toFixed(0)} ms` : 'Not recorded';
-    const runId = escapeHtml(t.workflowRunId || '52010570121');
-    const runUrl = escapeHtml(t.workflowRunUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52010570121');
+    const suites = (lb && lb.suites) || [];
+    const structured = suites.find((s) => s.suiteId === 'structured_agentic_payload') || null;
+    const structuredSubtext = structured
+      ? `${escapeHtml(structured.provider)} · ${escapeHtml(structured.modelId)} · n=${escapeHtml(String(structured.sampleSize))} · avg ${Number(structured.avgCompletionTokens).toFixed(2)} completion tokens · schema pass ${Number(structured.schemaPassRatePct).toFixed(0)}% · injection block ${Number(structured.injectionBlockRatePct).toFixed(0)}% · 429 retries ${escapeHtml(String(structured.rateLimitRetries))} · ${Number(structured.costPer1kSuccessUsd).toFixed(4)} / 1K runs`
+      : 'Structured agentic payload not recorded';
+    const structuredValue = structured
+      ? `P50 ${Number(structured.p50LatencyMs).toFixed(1)} · P95 ${Number(structured.p95LatencyMs).toFixed(0)} · P99 ${Number(structured.p99LatencyMs).toFixed(0)} ms`
+      : 'Not recorded';
+    const runId = escapeHtml(t.workflowRunId || '52021324455');
+    const runUrl = escapeHtml(t.workflowRunUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455');
     const hardenedCases = escapeHtml(cmp.hardenedCases || '60/60');
-    const pytestCount = escapeHtml(cmp.pytest || '489/489');
-    const shortSha = escapeHtml((t.commitSha || '0ddde8d1').slice(0, 7));
-    const cosignUrl = escapeHtml(t.cosignProvenanceJobUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52010570121/job/160811980652');
+    const pytestCount = escapeHtml(cmp.pytest || '500/500');
+    const shortSha = escapeHtml((t.commitSha || '01a0f3c4').slice(0, 7));
+    const cosignUrl = escapeHtml(t.cosignProvenanceJobUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455/job/160846290139');
 
     const heroStats = `
       <div class="reference-showcase-strip">
@@ -376,9 +384,16 @@ window.AgentBox.App = (function () {
             <span class="showcase-kicker">LIVE-MODEL EVALUATION // MEASURED ENDPOINT</span>
             <span class="tag tag-cyan">LIVE API</span>
           </div>
+          <div class="showcase-metric" data-telemetry="live_model_structured_agentic">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">STRUCTURED AGENTIC PAYLOAD (AVG 150–350 TOK)</div>
+              <div class="showcase-subtext">${structuredSubtext}</div>
+            </div>
+            <div class="showcase-value showcase-value-wrap">${structuredValue}</div>
+          </div>
           <div class="showcase-metric" data-telemetry="live_model_e2e_p95">
             <div class="showcase-metric-copy">
-              <div class="stat-label">LIVE-MODEL E2E LATENCY</div>
+              <div class="stat-label">INGRESS BINARY GATE PROBE (AVG 2 TOK)</div><div class="stat-label">LIVE-MODEL E2E LATENCY</div>
               <div class="showcase-subtext">${lbSubtext}</div>
             </div>
             <div class="showcase-value">${lbValue}</div>

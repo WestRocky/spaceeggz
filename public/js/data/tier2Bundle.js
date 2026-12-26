@@ -6,7 +6,7 @@
    ========================================================================== */
 
 (function (globalScope) {
-  const PINNED_CANDIDATE_SHA = '0ddde8d1f18426d89ffbaa06ed6677685851d347';
+  const PINNED_CANDIDATE_SHA = '01a0f3c4c353b1052e535ab9426ba8a86e9aaabd';
   const SHA40_LOWER_RE = /^[0-9a-f]{40}$/;
   const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
   const OIDC_ISSUER = 'https://token.actions.githubusercontent.com';

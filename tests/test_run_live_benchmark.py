@@ -104,6 +104,19 @@ class PublishedReportTests(unittest.TestCase):
                 continue
             jsonschema.Draft202012Validator(schema, format_checker=jsonschema.Draft202012Validator.FORMAT_CHECKER).validate(data)
 
+    def test_published_suites_are_labeled_and_structured_tokens_are_in_range(self):
+        data = json.loads((ROOT / "public" / "data" / "live_benchmark.json").read_text(encoding="utf-8"))
+        labels = [suite["label"] for suite in data["suites"]]
+        self.assertEqual(labels[0], "Structured Agentic Payload (avg 150–350 tok)")
+        self.assertEqual(labels[1], "Ingress Binary Gate Probe (avg 2 tok)")
+        structured = data["suites"][0]
+        self.assertEqual(structured["sample_size"], 100)
+        self.assertGreaterEqual(structured["avg_completion_tokens"], 150)
+        self.assertLessEqual(structured["avg_completion_tokens"], 350)
+        self.assertEqual(data["suites"][1]["avg_completion_tokens"], 2)
+        self.assertTrue(hasattr(bench, "attach_suites"))
+        self.assertEqual(bench.STRUCTURED_SUITE_LABEL, labels[0])
+
 
 if __name__ == "__main__":
     sys.exit(unittest.main())
