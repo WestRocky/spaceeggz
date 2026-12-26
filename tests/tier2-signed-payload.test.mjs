@@ -274,3 +274,15 @@ test('raw payload ingest through the external endpoint persists and keeps the si
   assert.equal(d1.sqlite.prepare('SELECT COUNT(*) AS n FROM tier2_attestations').get().n, 1);
   assert.equal(body.attestation.rekor_log_index, 4594276782);
 });
+
+test('GET /api/attestation/external schema documents the pinned full grader_workflow_ref and rekor_log_index', async () => {
+  const get = await externalApi.onRequestGet({
+    request: new Request('https://spaceeggz.com/api/attestation/external?handle=WestRocky'),
+    env: {}
+  });
+  const body = await get.json();
+  assert.equal(get.status, 200);
+  assert.equal(body.schema.grader_workflow_ref, FULL_REF);
+  assert.equal(body.schema.grader_workflow_ref, GRADER_WORKFLOW_REF_FULL);
+  assert.equal(typeof body.schema.rekor_log_index, 'string');
+});
