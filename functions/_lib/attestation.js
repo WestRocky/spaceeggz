@@ -154,6 +154,34 @@ export function isAcceptedGraderWorkflowRef(value) {
  *
  * The signed object is returned by reference and is never rebuilt, extended, or trimmed.
  */
+/**
+ * Raw signed attestation text, when the caller sends it as a JSON string.
+ * Prefer `payload`, then `attestation`. The returned text is the exact string
+ * and is never trimmed, parsed, or re-serialized before it is forwarded.
+ */
+export function rawSignedAttestationText(body = {}) {
+  const payload = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
+  if (typeof payload.payload === 'string' && payload.payload.trim() !== '') return payload.payload;
+  if (typeof payload.attestation === 'string' && payload.attestation.trim() !== '') return payload.attestation;
+  return null;
+}
+
+export function parseRawSignedAttestationText(raw) {
+  if (typeof raw !== 'string' || raw.trim() === '') {
+    return fail(422, 'payload must be the signed attestation JSON text.');
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return fail(422, 'payload must be the signed attestation JSON text.');
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return fail(422, 'payload must be a signed attestation JSON object.');
+  }
+  return { ok: true, attestation: parsed };
+}
+
 export function splitTier2IngestBody(body = {}) {
   const payload = asObject(body) || {};
   const nested = asObject(payload.attestation);
@@ -506,6 +534,9 @@ export function enforceTier2MetricGates(attestation) {
   return { ok: true };
 }
 
+const COSIGN_VERIFIER_IDENTITY_REGEXP =
+  '^https://github\\.com/WestRocky/spaceeggz-grader/\\.github/workflows/.*$';
+
 export async function verifyCosignBundle(attestation, env = {}, fetchImpl = globalThis.fetch, signedPayload = null) {
   const verifyUrl = trim(env.TIER2_COSIGN_VERIFY_URL);
   if (!verifyUrl) {
@@ -519,24 +550,35 @@ export async function verifyCosignBundle(attestation, env = {}, fetchImpl = glob
   const verifierKey = trim(env.COSIGN_VERIFIER_API_KEY);
   if (verifierKey) headers.Authorization = `Bearer ${verifierKey}`;
 
-  // Forward the exact signed attestation object when the caller supplies it; never rebuild it.
+  // Raw signed text is forwarded as the JSON string `payload`, byte-for-byte.
+  // Do not JSON.parse/JSON.stringify that text: 0.0 and 1.0 would become 0 and 1.
+  const rawSignedText = typeof signedPayload === 'string' && signedPayload.length ? signedPayload : null;
+  // Object callers keep the previous unmutated-object forwarding for existing tests.
   let attestationPayload = signedPayload && typeof signedPayload === 'object' ? signedPayload : null;
-  if (!attestationPayload) {
+  if (!rawSignedText && !attestationPayload) {
     attestationPayload = { ...attestation };
     delete attestationPayload.cosign_bundle;
   }
+  const verifierBody = rawSignedText
+    ? {
+      payload: rawSignedText,
+      bundle: attestation.cosign_bundle,
+      certificate_identity_regexp: COSIGN_VERIFIER_IDENTITY_REGEXP,
+      certificate_oidc_issuer: OIDC_ISSUER
+    }
+    : {
+      bundle: attestation.cosign_bundle,
+      bundle_sha256: attestation.bundle_sha256,
+      certificate_identity: GRADER_WORKFLOW_IDENTITY,
+      certificate_oidc_issuer: OIDC_ISSUER,
+      attestation: attestationPayload
+    };
   let response;
   try {
     response = await fetchImpl(verifyUrl, {
       method: 'POST',
       headers,
-      body: JSON.stringify({
-        bundle: attestation.cosign_bundle,
-        bundle_sha256: attestation.bundle_sha256,
-        certificate_identity: GRADER_WORKFLOW_IDENTITY,
-        certificate_oidc_issuer: OIDC_ISSUER,
-        attestation: attestationPayload
-      })
+      body: JSON.stringify(verifierBody)
     });
   } catch {
     return fail(503, 'Cosign verifier request failed. Tier 2 attestation is fail-closed.');
@@ -559,7 +601,15 @@ export async function verifyCosignBundle(attestation, env = {}, fetchImpl = glob
 }
 
 export async function verifyTier2Attestation(body, env = {}, fetchImpl = globalThis.fetch) {
-  const split = splitTier2IngestBody(body);
+  const rawSignedText = rawSignedAttestationText(body);
+  let workingBody = body;
+  if (rawSignedText != null) {
+    const parsedRaw = parseRawSignedAttestationText(rawSignedText);
+    if (!parsedRaw.ok) return parsedRaw;
+    const source = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
+    workingBody = { ...source, attestation: parsedRaw.attestation };
+  }
+  const split = splitTier2IngestBody(workingBody);
   const fields = { ...split.fields };
   // bundle_sha256 is optional when the Cosign bundle is supplied separately; derive it from the bundle.
   if (!trim(fields.bundle_sha256) && serializeCosignBundle(fields.cosign_bundle)) {
@@ -576,7 +626,12 @@ export async function verifyTier2Attestation(body, env = {}, fetchImpl = globalT
   const gates = enforceTier2MetricGates(shaped.attestation);
   if (!gates.ok) return gates;
 
-  const cosign = await verifyCosignBundle(shaped.attestation, env, fetchImpl, split.signed);
+  const cosign = await verifyCosignBundle(
+    shaped.attestation,
+    env,
+    fetchImpl,
+    rawSignedText != null ? rawSignedText : split.signed
+  );
   if (!cosign.ok) return cosign;
 
   return {

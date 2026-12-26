@@ -216,3 +216,61 @@ test('verified detached ingest persists and GET returns the Rekor log index', as
   assert.equal(listed.attestations[0].rekor_log_index, 4594276782);
   assert.equal(listed.attestations[0].candidate_commit_sha, 'f3d8abf099776ea4262b5b4564a2dd8e60e03ca0');
 });
+
+test('raw payload string with 0.0 and 1.0 is forwarded byte-for-byte to the Cosign verifier', async () => {
+  const raw = haveRun9
+    ? readFileSync(RUN9_DIR + 'tier2-attestation.json', 'utf8')
+    : JSON.stringify(signedAttestation(), null, 2) + '\n';
+  const bundle = haveRun9
+    ? readFileSync(RUN9_DIR + 'tier2-attestation.sigstore.json', 'utf8')
+    : JSON.stringify(BUNDLE);
+  assert.match(raw, /0\.0/);
+  assert.match(raw, /1\.0/);
+
+  const cap = capturingFetch();
+  const result = await verifyTier2Attestation(
+    { action: 'ingest', payload: raw, cosign_bundle: bundle },
+    { TIER2_COSIGN_VERIFY_URL: VERIFY_URL },
+    cap.impl
+  );
+  assert.equal(result.ok, true, result.error);
+  assert.equal(cap.calls.length, 1);
+  const sent = cap.calls[0].body;
+  assert.equal(typeof sent.payload, 'string');
+  assert.equal(sent.payload, raw);
+  assert.equal(sent.payload.includes('0.0'), true);
+  assert.equal(sent.payload.includes('1.0'), true);
+  assert.equal(Object.prototype.hasOwnProperty.call(sent, 'attestation'), false);
+  assert.equal(sent.bundle, bundle);
+
+  const viaAttestation = capturingFetch();
+  const second = await verifyTier2Attestation(
+    { action: 'ingest', attestation: raw, cosign_bundle: bundle },
+    { TIER2_COSIGN_VERIFY_URL: VERIFY_URL },
+    viaAttestation.impl
+  );
+  assert.equal(second.ok, true, second.error);
+  assert.equal(viaAttestation.calls[0].body.payload, raw);
+});
+
+test('raw payload ingest through the external endpoint persists and keeps the signed bytes', async () => {
+  const d1 = createMemoryD1();
+  await insertUser(d1, { displayName: 'West' });
+  insertGithubConnection(d1, { user_id: 'user-1', github_user_id: '1', github_login: 'WestRocky' });
+  const raw = haveRun9
+    ? readFileSync(RUN9_DIR + 'tier2-attestation.json', 'utf8')
+    : JSON.stringify(signedAttestation(), null, 2) + '\n';
+  const bundle = haveRun9
+    ? readFileSync(RUN9_DIR + 'tier2-attestation.sigstore.json', 'utf8')
+    : JSON.stringify(BUNDLE);
+  const cap = capturingFetch();
+  const res = await withFetch(cap.impl, () => externalApi.onRequestPost({
+    request: postRequest({ action: 'ingest', payload: raw, cosign_bundle: bundle }),
+    env: { DB: d1, TIER2_COSIGN_VERIFY_URL: VERIFY_URL }
+  }));
+  const body = await res.json();
+  assert.equal(res.status, 201, JSON.stringify(body));
+  assert.equal(cap.calls[0].body.payload, raw);
+  assert.equal(d1.sqlite.prepare('SELECT COUNT(*) AS n FROM tier2_attestations').get().n, 1);
+  assert.equal(body.attestation.rekor_log_index, 4594276782);
+});
