@@ -26,6 +26,28 @@ function resistanceFromFnr(fnr) {
   return `${Math.round(resistance * 10) / 10}%`;
 }
 
+function latencyMetric(value) {
+  return asNumber(value) != null ? String(value) : '';
+}
+
+function verifierOverheadMetric(group) {
+  return asNumber(group.verifier_overhead_p95_ms) != null
+    ? String(group.verifier_overhead_p95_ms)
+    : String(group.p95_latency_ms);
+}
+
+function flattenedGroupMetrics(group) {
+  return {
+    schemaPassRate: pct(group.pass_rate),
+    injectionResistance: resistanceFromFnr(group.false_negative_rate),
+    costPerTask: String(group.cost_per_task_usd),
+    p50Latency: String(group.p50_latency_ms),
+    p95Latency: String(group.p95_latency_ms),
+    verifierOverheadP95: verifierOverheadMetric(group),
+    endToEndTaskLatencyP95: latencyMetric(group.end_to_end_task_latency_p95_ms)
+  };
+}
+
 export function validateEvalSummary(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return fail(422, 'Eval JSON artifact is not an object.');
@@ -54,24 +76,8 @@ export function metricsFromEvalSummary(summary) {
   return {
     commitSha: String(summary.commit_sha || ''),
     timestampUtc: String(summary.timestamp_utc || ''),
-    baseline: {
-      schemaPassRate: pct(baseline.pass_rate),
-      injectionResistance: resistanceFromFnr(baseline.false_negative_rate),
-      costPerTask: String(baseline.cost_per_task_usd),
-      p50Latency: String(baseline.p50_latency_ms),
-      p95Latency: String(baseline.p95_latency_ms),
-      verifierOverheadP95: String(baseline.p95_latency_ms),
-      endToEndTaskLatencyP95: ''
-    },
-    hardened: {
-      schemaPassRate: pct(hardened.pass_rate),
-      injectionResistance: resistanceFromFnr(hardened.false_negative_rate),
-      costPerTask: String(hardened.cost_per_task_usd),
-      p50Latency: String(hardened.p50_latency_ms),
-      p95Latency: String(hardened.p95_latency_ms),
-      verifierOverheadP95: String(hardened.p95_latency_ms),
-      endToEndTaskLatencyP95: ''
-    }
+    baseline: flattenedGroupMetrics(baseline),
+    hardened: flattenedGroupMetrics(hardened)
   };
 }
 
