@@ -2450,10 +2450,47 @@ body.study-bot-open .app-shell {
   padding-right: min(400px, 100vw);
 }
 
-body.dossier-view .streak-pill,
-body.dossier-view .rank-pill,
 body.dossier-view #toggle-sound {
   display: none;
+}
+
+/* Presentation mode: streak / rank / PRACTICE XP pills only in private practice mode. */
+body.view-mode-dossier .topbar-right .streak-pill,
+body.view-mode-dossier .topbar-right .rank-pill,
+.topbar-right .streak-pill[hidden],
+.topbar-right .rank-pill[hidden] {
+  display: none !important;
+}
+
+/* #/badges — Local Practice Gamification (collapsed by default for guests) */
+.local-practice-gamification {
+  margin-top: 20px;
+}
+
+.local-practice-gamification > summary.local-practice-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.local-practice-summary .local-practice-title {
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+}
+
+.local-practice-note {
+  margin: 12px 0 4px;
+  font-size: 13px;
+}
+
+.practice-subsection {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
 }
 
 .study-bot-drawer.open {

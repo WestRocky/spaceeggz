@@ -136,6 +136,7 @@ window.AgentBox.App = (function () {
     document.getElementById('hud-xp-fill').style.width = `${rank.pctToNext}%`;
     document.getElementById('sound-icon').textContent = st.soundEnabled ? '🔊' : '🔇';
     document.body?.classList.toggle('dossier-view', currentView === 'operator' || currentView === 'pow');
+    applyViewMode();
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
       const view = btn.dataset.view;
@@ -153,6 +154,36 @@ window.AgentBox.App = (function () {
 
   function isSignedIn() {
     return !!(window.AgentBox.Auth && window.AgentBox.Auth.getUser && window.AgentBox.Auth.getUser());
+  }
+
+  function currentViewMode() {
+    const getViewMode = window.AgentBox.getViewMode;
+    const hash = window.location.hash || hashForState();
+    if (typeof getViewMode === 'function') return getViewMode(hash);
+    const normalized = String(hash || '').toLowerCase();
+    if (
+      normalized.startsWith('#/operator/reference') ||
+      (normalized.startsWith('#/operator/') && !normalized.startsWith('#/operator/me'))
+    ) {
+      return 'dossier';
+    }
+    return 'practice';
+  }
+
+  function applyViewMode() {
+    const mode = currentViewMode();
+    const dossier = mode === 'dossier';
+    if (document.body) {
+      document.body.dataset.viewMode = mode;
+      document.body.classList.toggle('view-mode-dossier', dossier);
+    }
+    // Top-nav streak / rank / PRACTICE XP pills render only in private practice mode.
+    document.querySelectorAll('.topbar-right .streak-pill, .topbar-right .rank-pill').forEach((pill) => {
+      pill.hidden = dossier;
+      if (dossier) pill.setAttribute('aria-hidden', 'true');
+      else pill.removeAttribute('aria-hidden');
+    });
+    return mode;
   }
 
   function publicDossierHandle() {
@@ -936,33 +967,109 @@ window.AgentBox.App = (function () {
     };
   }
 
-  function renderCodexFallback() {
+  function guestCatalogState() {
     const DATA = window.AgentBox.DATA || { badges: [], ranks: [] };
+    return {
+      xp: 0,
+      unlockedBadges: {},
+      ranks: DATA.ranks || []
+    };
+  }
+
+  // Remembers whether the visitor expanded the Local Practice Gamification section
+  // across re-renders (e.g., Codex category filters). null = default by auth state.
+  let practiceGamificationOpen = null;
+
+  function renderPracticeGamification(st, rankInfo, signedIn) {
+    const DATA = window.AgentBox.DATA || { badges: [], ranks: [] };
+    const ranks = DATA.ranks || [];
+    const badges = DATA.badges || [];
+    const open = practiceGamificationOpen === null ? signedIn : practiceGamificationOpen;
+    return `
+      <details class="panel local-practice-gamification" data-local-practice-gamification${open ? ' open' : ''}>
+        <summary class="local-practice-summary">
+          <span class="local-practice-title">Local Practice Gamification</span>
+          <span class="tag tag-muted">PRACTICE MODE · LOCAL</span>
+        </summary>
+        <p class="muted local-practice-note">Optional pacing tools for self-paced practice in this browser. Practice ranks, XP, and badges are not hiring evidence and never appear on the Public Dossier.</p>
+
+        <div class="practice-subsection" data-practice-ranks>
+          <div class="panel-header">
+            <h2>Operator Rank Progression</h2>
+            <span class="tag tag-green">${st.xp} PRACTICE XP · LOCAL</span>
+          </div>
+          <div class="rank-grid">
+            ${ranks.map(r => {
+              const reached = st.xp >= r.minXp;
+              const current = r.name === rankInfo.current.name;
+              return `
+                <div class="graph-node ${current ? 'node-active' : (reached ? 'node-ok' : '')}">
+                  <div style="font-size:22px;margin-bottom:4px;">${r.badge}</div>
+                  ${r.title ? `<div class="node-label">${r.title}</div>` : ''}
+                  <div class="${r.title ? 'node-sub' : 'node-label'}">${r.subtitle || r.name}</div>
+                  <div class="node-sub">${r.minXp} XP</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="practice-subsection" data-practice-badges>
+          <div class="panel-header">
+            <h2>Achievement Badges (${Object.keys(st.unlockedBadges || {}).length}/${badges.length})</h2>
+            <span class="tag tag-muted">PRACTICE MILESTONES · LOCAL</span>
+          </div>
+          <div class="badges-grid">
+            ${badges.map(b => {
+              const unlocked = !!(st.unlockedBadges || {})[b.id];
+              const room = (DATA.rooms || []).find((item) => item.badgeId === b.id);
+              const verified = room && window.AgentBox.Store && window.AgentBox.Store.roomHasVerifiedReceipt
+                ? window.AgentBox.Store.roomHasVerifiedReceipt(room.id)
+                : (!room && unlocked);
+              const status = room
+                ? (verified ? `VERIFIED · CI ARTIFACT · +${b.xp} XP` : `LOCKED · CI ARTIFACT REQUIRED · +${b.xp} XP`)
+                : (unlocked ? `UNLOCKED · +${b.xp} XP` : `LOCKED · +${b.xp} XP`);
+              return `
+                <div class="badge-card ${verified || (!room && unlocked) ? 'unlocked' : ''}" data-badge-id="${escapeHtml(b.id)}" data-badge-category="${escapeHtml(b.category || 'practice')}">
+                  <div class="badge-icon">${b.icon}</div>
+                  <div style="font-weight:800;font-size:15px;">${b.name}</div>
+                  <div class="mono" style="font-size:11px;color:${(verified || (!room && unlocked)) ? 'var(--amber-bright)' : 'var(--text-muted)'};margin:4px 0;">
+                    ${status}
+                  </div>
+                  <div style="font-size:12.5px;color:var(--text-secondary);">${b.desc}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </details>
+    `;
+  }
+
+  function renderCodexHeader(actions = '') {
     return `
       <div class="page-header">
         <div>
-          <div class="eyebrow">OPERATOR CREDENTIALS // PUBLIC CATALOG</div>
+          <div class="eyebrow">Engineering Reference // Operator Codex &amp; Practice Milestones</div>
           <h1>Badges &amp; Operator Codex</h1>
         </div>
+        ${actions}
       </div>
+    `;
+  }
+
+  function renderCodexFallback() {
+    const st = guestCatalogState();
+    const rankInfo = { current: (st.ranks && st.ranks[0]) || { badge: '', name: '' } };
+    return `
+      ${renderCodexHeader()}
       <div class="guest-preview-banner" data-badges-guest-banner>
         <strong>Guest preview.</strong>
         Badges &amp; Operator Codex stay readable without an account. Browser drill checkpoints remain local to this device.
         GitHub sign-in attaches Tier 1 / Tier 2 credentials to the Public Dossier.
       </div>
-      <div class="panel">
-        <div class="badges-grid">
-          ${(DATA.badges || []).map((b) => `
-            <div class="badge-card">
-              <div class="badge-icon">${b.icon}</div>
-              <div style="font-weight:800;font-size:15px;">${b.name}</div>
-              <div class="mono" style="font-size:11px;color:var(--text-muted);margin:4px 0;">LOCKED · +${b.xp} XP</div>
-              <div style="font-size:12.5px;color:var(--text-secondary);">${b.desc}</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
       ${renderOperatorCodex()}
+      ${renderPracticeGamification(st, rankInfo, false)}
     `;
   }
 
@@ -986,12 +1093,7 @@ window.AgentBox.App = (function () {
       </div>
     `;
 
-    return `
-      <div class="page-header">
-        <div>
-          <div class="eyebrow">OPERATOR CREDENTIALS // RANKS, ACHIEVEMENTS &amp; DATA</div>
-          <h1>Badges &amp; Operator Codex</h1>
-        </div>
+    const actions = `
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm btn-cyan" id="preview-operator-btn">Preview Public Profile</button>
           <button type="button" class="btn btn-sm" id="export-save-btn">⬇ Export Save JSON · LOCAL</button>
@@ -1000,61 +1102,15 @@ window.AgentBox.App = (function () {
             <input type="file" id="import-save-input" accept="application/json" style="display:none;" />
           </label>
           <button type="button" class="btn btn-danger btn-sm" id="reset-save-btn">Reset Progress</button>
-        </div>
-      </div>
+        </div>`;
+
+    return `
+      ${renderCodexHeader(actions)}
       ${guestBanner}
 
-      <div class="panel" style="margin-bottom:20px;">
-        <div class="panel-header">
-          <h2>Operator Rank Progression</h2>
-          <span class="tag tag-green">${st.xp} PRACTICE XP · LOCAL</span>
-        </div>
-        <div class="rank-grid">
-          ${DATA.ranks.map(r => {
-            const reached = st.xp >= r.minXp;
-            const current = r.name === rankInfo.current.name;
-            return `
-              <div class="graph-node ${current ? 'node-active' : (reached ? 'node-ok' : '')}">
-                <div style="font-size:22px;margin-bottom:4px;">${r.badge}</div>
-                ${r.title ? `<div class="node-label">${r.title}</div>` : ''}
-                <div class="${r.title ? 'node-sub' : 'node-label'}">${r.subtitle || r.name}</div>
-                <div class="node-sub">${r.minXp} XP</div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-header">
-          <h2>Achievement Badges (${Object.keys(st.unlockedBadges).length}/${DATA.badges.length})</h2>
-          <span class="tag tag-amber">PRO TIP: CHECK THE QUICKNAV COMMAND PALETTE FOR A HIDDEN BADGE</span>
-        </div>
-        <div class="badges-grid">
-          ${DATA.badges.map(b => {
-            const unlocked = !!st.unlockedBadges[b.id];
-            const room = DATA.rooms.find((item) => item.badgeId === b.id);
-            const verified = room && window.AgentBox.Store && window.AgentBox.Store.roomHasVerifiedReceipt
-              ? window.AgentBox.Store.roomHasVerifiedReceipt(room.id)
-              : (!room && unlocked);
-            const status = room
-              ? (verified ? `VERIFIED · CI ARTIFACT · +${b.xp} XP` : `LOCKED · CI ARTIFACT REQUIRED · +${b.xp} XP`)
-              : (unlocked ? `UNLOCKED · +${b.xp} XP` : `LOCKED · +${b.xp} XP`);
-            return `
-              <div class="badge-card ${verified || (!room && unlocked) ? 'unlocked' : ''}">
-                <div class="badge-icon">${b.icon}</div>
-                <div style="font-weight:800;font-size:15px;">${b.name}</div>
-                <div class="mono" style="font-size:11px;color:${(verified || (!room && unlocked)) ? 'var(--amber-bright)' : 'var(--text-muted)'};margin:4px 0;">
-                  ${status}
-                </div>
-                <div style="font-size:12.5px;color:var(--text-secondary);">${b.desc}</div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
-
       ${renderOperatorCodex()}
+
+      ${renderPracticeGamification(st, rankInfo, signedIn)}
     `;
   }
 
@@ -1063,7 +1119,7 @@ window.AgentBox.App = (function () {
     const categories = ['All', 'Architecture', 'Threat Vector', 'RAG & Retrieval', 'Sandboxing', 'Observability', 'CI/CD & Evals', 'Reliability'];
     const visible = codexFilter === 'All' ? entries : entries.filter((entry) => entry.category === codexFilter);
     return `
-      <div class="panel" style="margin-top:20px;" id="operator-codex">
+      <div class="panel" id="operator-codex" data-operator-codex>
         <div class="panel-header">
           <div>
             <div class="eyebrow">FIELD MANUAL // PRODUCTION PATTERNS</div>
@@ -1709,6 +1765,10 @@ window.AgentBox.App = (function () {
         openOperator(publicDossierHandle());
       });
 
+      root.querySelector('[data-local-practice-gamification]')?.addEventListener('toggle', (event) => {
+        practiceGamificationOpen = !!event.currentTarget.open;
+      });
+
       root.querySelectorAll('[data-codex-filter]').forEach((btn) => {
         btn.addEventListener('click', () => {
           codexFilter = btn.dataset.codexFilter;
@@ -1902,5 +1962,5 @@ window.AgentBox.App = (function () {
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { navigate, openRoom, openPow, openOperator, refreshHud, toast, render, getStudyContext, parseHash, hashForState, formatDueTag, hydrateLocalReceipts };
+  return { navigate, openRoom, openPow, openOperator, refreshHud, toast, render, getStudyContext, parseHash, hashForState, formatDueTag, hydrateLocalReceipts, getViewMode: (hash) => (window.AgentBox.getViewMode ? window.AgentBox.getViewMode(hash) : currentViewMode()), currentViewMode };
 })();

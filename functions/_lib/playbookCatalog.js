@@ -11,19 +11,19 @@ export const RANKS = [
 ];
 
 export const BADGES = [
-  { id: 'first-blood', name: 'First Blood', desc: 'Solved your first task or confirmed your first readiness gate.' },
-  { id: 'one-percent-doctrine', name: '1% Doctrine', desc: 'Completed Room 00: The 1% Protocol & Gap Simulator.' },
-  { id: 'inbox-shield', name: 'Fail-Closed Zealot', desc: 'Hardened Drill 1 (Weekday Inbox Scan) against silent-skip & prompt injection.' },
-  { id: 'clean-skill', name: 'Zero-Secret Committer', desc: 'Extracted a portable Markdown skill and passed the Git secret scanner (Drill 1.5).' },
-  { id: 'zero-trust-flow', name: 'n8n Gatekeeper', desc: 'Survived all 6 chaos tests in the n8n Fail-Closed Approval Lab (Drill 2).' },
-  { id: 'swarm-commander', name: 'Swarm Commander', desc: 'Caught both a factual mistake and an injection inside budget in LangGraph (Drill 3).' },
-  { id: 'eval-scientist', name: 'Eval Scientist', desc: 'Audited the Home Lab and completed the 5x5 multi-model scorecard (Drill 4).' },
-  { id: 'production-ops', name: 'Production Ops Lead', desc: 'Shipped Drill 5: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.' },
-  { id: 'retrieval-scientist', name: 'Retrieval Scientist', desc: 'Measured Recall@K, MRR, and groundedness, and blocked indirect context poisoning in Room 07.' },
-  { id: 'sandbox-warden', name: 'Sandbox Warden', desc: 'Contained tool-use blast radius with isolation, egress allowlists, and capability tokens in Room 08.' },
-  { id: 'reliability-lead', name: 'Reliability Lead', desc: 'Shipped idempotency, jittered backoff, circuit breakers, and dead-letter queues in Room 09.' },
-  { id: 'terminal-hacker', name: 'QuickNav Operator', desc: 'Discovered the hidden flag inside the QuickNav Command Palette.' },
-  { id: 'playbook-master', name: '1% Certified', desc: 'Achieved 100% completion across all 10 Rooms.' }
+  { id: 'first-blood', name: 'First Blood', desc: 'Solved your first task or confirmed your first readiness gate.', category: 'practice', requiresCiArtifact: false, publicVisible: false, excludeFromPublicDossier: true },
+  { id: 'one-percent-doctrine', name: '1% Doctrine', desc: 'Completed Room 00: The 1% Protocol & Gap Simulator.', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
+  { id: 'inbox-shield', name: 'Fail-Closed Zealot', desc: 'Hardened Drill 1 (Weekday Inbox Scan) against silent-skip & prompt injection.', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
+  { id: 'clean-skill', name: 'Zero-Secret Committer', desc: 'Extracted a portable Markdown skill and passed the Git secret scanner (Drill 1.5).', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
+  { id: 'zero-trust-flow', name: 'n8n Gatekeeper', desc: 'Survived all 6 chaos tests in the n8n Fail-Closed Approval Lab (Drill 2).', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
+  { id: 'swarm-commander', name: 'Swarm Commander', desc: 'Caught both a factual mistake and an injection inside budget in LangGraph (Drill 3).', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
+  { id: 'eval-scientist', name: 'Eval Scientist', desc: 'Audited the Home Lab and completed the 5x5 multi-model scorecard (Drill 4).', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
+  { id: 'production-ops', name: 'Production Ops Lead', desc: 'Shipped Drill 5: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
+  { id: 'retrieval-scientist', name: 'Retrieval Scientist', desc: 'Measured Recall@K, MRR, and groundedness, and blocked indirect context poisoning in Room 07.', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
+  { id: 'sandbox-warden', name: 'Sandbox Warden', desc: 'Contained tool-use blast radius with isolation, egress allowlists, and capability tokens in Room 08.', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
+  { id: 'reliability-lead', name: 'Reliability Lead', desc: 'Shipped idempotency, jittered backoff, circuit breakers, and dead-letter queues in Room 09.', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
+  { id: 'terminal-hacker', name: 'QuickNav Operator', desc: 'Discovered the hidden flag inside the QuickNav Command Palette.', category: 'easter_egg', requiresCiArtifact: false, publicVisible: false, excludeFromPublicDossier: true },
+  { id: 'playbook-master', name: '1% Certified', desc: 'Achieved 100% completion across all 10 Rooms.', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false }
 ];
 
 export const ROOMS = [
@@ -196,4 +196,13 @@ export function rankForXp(xp) {
     if (value >= rank.minXp) current = rank;
   }
   return current;
+}
+
+// Public dossier exports list only CI-backed engineering badges.
+// Practice milestones (first-blood) and the QuickNav Operator Easter egg never appear.
+export function getPublicDossierBadges(earnedIds, allBadges = BADGES) {
+  const earned = Array.isArray(earnedIds) ? earnedIds : Object.keys(earnedIds || {});
+  return allBadges.filter(
+    (b) => earned.includes(b.id) && b.publicVisible && b.category === 'engineering' && b.requiresCiArtifact && !b.excludeFromPublicDossier
+  );
 }

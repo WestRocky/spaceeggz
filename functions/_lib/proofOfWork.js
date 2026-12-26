@@ -1,4 +1,4 @@
-import { BADGES, ROOMS, rankForXp } from './playbookCatalog.js';
+import { BADGES, ROOMS, rankForXp, getPublicDossierBadges } from './playbookCatalog.js';
 import { capstoneHasContent, milestoneStatus, normalizeCapstone } from './capstone.js';
 
 const FLAG_RE = /FLAG\{[^}]+\}/g;
@@ -53,7 +53,7 @@ export function summarizeProgress(state, extras = {}) {
     githubLogin: extras.githubLogin || null,
     rank: rank.name,
     xp,
-    badges: BADGES.filter((badge) => badges[badge.id]).map((badge) => ({
+    badges: getPublicDossierBadges(Object.keys(badges), BADGES).map((badge) => ({
       id: badge.id,
       name: badge.name,
       unlockedAt: badges[badge.id]
