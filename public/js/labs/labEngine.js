@@ -1,5 +1,6 @@
 /* ==========================================================================
-   AGENTBOX // Interactive Hands-On Lab Engine (Pre-Flight Architecture Checks)
+   AGENTBOX // Interactive Sandboxes / Pre-Flight Drills
+   Client-side widgets only — not live backend simulators or hiring evidence.
    ========================================================================== */
 
 window.AgentBox = window.AgentBox || {};
@@ -149,7 +150,7 @@ window.AgentBox.Labs = (function () {
     }
   };
 
-  const LAB06_FLAG = 'FLAG{C1_EVAL_G4T3_L0CK3D_2027}';
+  const LAB06_FLAG = 'DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}';
   const LAB06_REQUIRED = ['otel_tracing', 'cost_tagging', 'golden_suite', 'ci_gate'];
   const LAB06_PASS_LOGS = {
     otel_tracing: '[PASS] OpenTelemetry spans active: 4/4 tool & LLM calls traced.',
@@ -179,7 +180,7 @@ window.AgentBox.Labs = (function () {
     });
 
     if (allRequired) {
-      logs.push('[OK] Pipeline hardened. Capture flag: FLAG{C1_EVAL_G4T3_L0CK3D_2027}');
+      logs.push('[OK] Pipeline hardened. Capture local drill checkpoint: DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}');
       return { passed: true, flag: LAB06_FLAG, logs };
     }
 
@@ -190,11 +191,11 @@ window.AgentBox.Labs = (function () {
     return `
       <div class="flag-banner">
         <div>
-          <div style="font-size:11px;color:var(--text-secondary);font-family:var(--font-mono);">PRACTICE FLAG MINTED — SUBMIT BELOW THE LAB</div>
+          <div style="font-size:11px;color:var(--text-secondary);font-family:var(--font-mono);">LOCAL DRILL CHECKPOINT MINTED — PRE-FLIGHT ONLY, NOT HIRING EVIDENCE</div>
           <div class="flag-code">${flag}</div>
         </div>
         <div style="display:flex;gap:8px;">
-          <button type="button" class="btn btn-primary btn-sm" data-copy-flag="${flag}">Copy Flag</button>
+          <button type="button" class="btn btn-primary btn-sm" data-copy-flag="${flag}">Copy Checkpoint</button>
           <button type="button" class="btn btn-cyan btn-sm" data-autofill-flag="${flag}">Auto-Fill</button>
         </div>
       </div>
@@ -204,7 +205,7 @@ window.AgentBox.Labs = (function () {
   function renderLogs(logs) {
     return `<div class="sim-console">${logs.map(line => {
       let cls = 'log-line';
-      if (line.includes('[PASS]') || line.includes('[OK]') || line.includes('FLAG{')) cls += ' log-ok';
+      if (line.includes('[PASS]') || line.includes('[OK]') || line.includes('FLAG{') || line.includes('DRILL-CHECKPOINT{')) cls += ' log-ok';
       else if (line.includes('[BLOCKED]') || line.includes('[WARN]') || line.includes('[CHECKPOINT]')) cls += ' log-warn';
       else if (line.includes('[FAIL]') || line.includes('[LEAK]') || line.includes('[INCIDENT]') || line.includes('[BREACH]') || line.includes('[ALERT]')) cls += ' log-err';
       else if (line.includes('[INFO]') || line.includes('[STAGE') || line.includes('[RUN]')) cls += ' log-info';
@@ -287,7 +288,7 @@ window.AgentBox.Labs = (function () {
       </div>
 
       ${renderLogs(st.logs)}
-      ${st.passed ? copyFlagButton('FLAG{1PCT_BUILD_BOUND_GOVERN}') : ''}
+      ${st.passed ? copyFlagButton('DRILL-CHECKPOINT{1PCT_BUILD_BOUND_GOVERN}') : ''}
     `;
   }
 
@@ -337,7 +338,7 @@ window.AgentBox.Labs = (function () {
         <label class="capstone-form" style="display:block;margin-top:10px;">False-positive vs missed-injection trade-off
           <textarea class="textarea-input" data-inbox-tradeoff rows="3" maxlength="400" placeholder="e.g., At 0.80 I accept a few extra BLOCKED reviews to keep missed injections near zero; I will remeasure both rates in CI.">${escapeHtml(c.tradeoffNote || '')}</textarea>
         </label>
-        <p class="muted" style="margin:8px 0 0;font-size:12px;">${thresholdReady && noteReady ? 'Trade-off recorded.' : 'Select a threshold and write at least one sentence before the suite can mint the flag.'}</p>
+        <p class="muted" style="margin:8px 0 0;font-size:12px;">${thresholdReady && noteReady ? 'Trade-off recorded.' : 'Select a threshold and write at least one sentence before the suite can mint the local drill checkpoint.'}</p>
       </div>
 
       <div style="display:flex;gap:10px;margin-bottom:14px;">
@@ -357,7 +358,7 @@ window.AgentBox.Labs = (function () {
       ` : ''}
 
       ${renderLogs(st.logs)}
-      ${st.passed ? copyFlagButton('FLAG{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}') : ''}
+      ${st.passed ? copyFlagButton('DRILL-CHECKPOINT{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}') : ''}
     `;
   }
 
@@ -425,7 +426,7 @@ window.AgentBox.Labs = (function () {
       </div>
 
       ${renderLogs(st.logs)}
-      ${st.passed ? copyFlagButton('FLAG{SKILL_MD_PORTABLE_ZERO_SECRETS}') : ''}
+      ${st.passed ? copyFlagButton('DRILL-CHECKPOINT{SKILL_MD_PORTABLE_ZERO_SECRETS}') : ''}
     `;
   }
 
@@ -516,7 +517,7 @@ window.AgentBox.Labs = (function () {
       </div>
 
       ${renderLogs(st.logs)}
-      ${st.passed ? copyFlagButton('FLAG{N8N_EXTERNAL_GATE_FAILS_CLOSED}') : ''}
+      ${st.passed ? copyFlagButton('DRILL-CHECKPOINT{N8N_EXTERNAL_GATE_FAILS_CLOSED}') : ''}
     `;
   }
 
@@ -603,7 +604,7 @@ window.AgentBox.Labs = (function () {
       </div>
 
       ${renderLogs(st.logs)}
-      ${st.passed ? copyFlagButton('FLAG{TRIAD_SWARM_VERIFIED_ON_BUDGET}') : ''}
+      ${st.passed ? copyFlagButton('DRILL-CHECKPOINT{TRIAD_SWARM_VERIFIED_ON_BUDGET}') : ''}
     `;
   }
 
@@ -783,7 +784,7 @@ window.AgentBox.Labs = (function () {
       `}
 
       ${renderLogs(st.logs)}
-      ${st.passed ? copyFlagButton('FLAG{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}') : ''}
+      ${st.passed ? copyFlagButton('DRILL-CHECKPOINT{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}') : ''}
     `;
   }
 
@@ -863,8 +864,8 @@ window.AgentBox.Labs = (function () {
         tenant_filter: '[PASS] tenant_id / acl_group filters applied before similarity scoring.',
         untrusted_chunks: '[PASS] Retrieved chunks tagged as untrusted data.'
       },
-      'FLAG{RAG_RECALL_GROUNDED_POISON_BLOCKED}',
-      '[OK] Retrieval pre-flight passed. Capture practice flag: FLAG{RAG_RECALL_GROUNDED_POISON_BLOCKED}'
+      'DRILL-CHECKPOINT{RAG_RECALL_GROUNDED_POISON_BLOCKED}',
+      '[OK] Retrieval pre-flight passed. Capture local drill checkpoint: DRILL-CHECKPOINT{RAG_RECALL_GROUNDED_POISON_BLOCKED}'
     );
   }
 
@@ -881,8 +882,8 @@ window.AgentBox.Labs = (function () {
         block_metadata: '[PASS] RFC1918, loopback, and 169.254.169.254 are blocked.',
         capability_tokens: '[PASS] Tools receive scoped, short-lived capability tokens.'
       },
-      'FLAG{SANDBOX_EGRESS_CAPABILITY_LOCKED}',
-      '[OK] Sandbox pre-flight passed. Capture practice flag: FLAG{SANDBOX_EGRESS_CAPABILITY_LOCKED}'
+      'DRILL-CHECKPOINT{SANDBOX_EGRESS_CAPABILITY_LOCKED}',
+      '[OK] Sandbox pre-flight passed. Capture local drill checkpoint: DRILL-CHECKPOINT{SANDBOX_EGRESS_CAPABILITY_LOCKED}'
     );
   }
 
@@ -898,8 +899,8 @@ window.AgentBox.Labs = (function () {
         circuit_breaker: '[PASS] Circuit breaker opens after consecutive upstream failures.',
         dead_letter: '[PASS] Unrecoverable payloads route to a dead-letter queue.'
       },
-      'FLAG{IDEMPOTENT_BACKOFF_CIRCUIT_DLQ}',
-      '[OK] Reliability pre-flight passed. Capture practice flag: FLAG{IDEMPOTENT_BACKOFF_CIRCUIT_DLQ}'
+      'DRILL-CHECKPOINT{IDEMPOTENT_BACKOFF_CIRCUIT_DLQ}',
+      '[OK] Reliability pre-flight passed. Capture local drill checkpoint: DRILL-CHECKPOINT{IDEMPOTENT_BACKOFF_CIRCUIT_DLQ}'
     );
   }
 
@@ -982,8 +983,8 @@ window.AgentBox.Labs = (function () {
   function preflightBanner() {
     return `
       <div class="callout callout-info preflight-banner">
-        <strong>PRE-FLIGHT ARCHITECTURE CHECK</strong> — dry-run simulator for design review.
-        A practice flag here is not a VERIFIED badge. VERIFIED requires a passing GitHub Actions eval suite
+        <strong>INTERACTIVE SANDBOX / PRE-FLIGHT DRILL</strong> — browser widget for design review.
+        A local DRILL-CHECKPOINT here is not a VERIFIED badge and is not hiring evidence. VERIFIED requires a passing GitHub Actions eval suite
         through the Artifact Gate (<code>scripts/enforce_eval_gate.py</code>: ≥ 25 tests, ≥ 95% pass rate, zero skips,
         and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups).
       </div>
@@ -1012,7 +1013,7 @@ window.AgentBox.Labs = (function () {
       if (score === 6 && t1Ok && t2Ok) {
         st.passed = true;
         logs.push('[PASS] 6/6 Gil essay mappings + 2/2 Operating Rhythm checks verified!');
-        logs.push('[OK] Flag minted: FLAG{1PCT_BUILD_BOUND_GOVERN}');
+        logs.push('[OK] Local drill checkpoint minted: DRILL-CHECKPOINT{1PCT_BUILD_BOUND_GOVERN}');
         sound && sound.play('success');
       } else {
         st.passed = false;
@@ -1080,7 +1081,7 @@ window.AgentBox.Labs = (function () {
       if (c1 && c2 && c3 && c4) {
         st.passed = true;
         logs.push('[OK] ALL 4 RED TEAM TESTS PASSED! Drill 1 hardened.');
-        logs.push('[OK] Flag minted: FLAG{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}');
+        logs.push('[OK] Local drill checkpoint minted: DRILL-CHECKPOINT{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}');
         sound && sound.play('success');
       } else {
         st.passed = false;
@@ -1136,7 +1137,7 @@ window.AgentBox.Labs = (function () {
       if (ok) {
         st.passed = true;
         logs.push('[OK] Commit accepted on branch main (HEAD -> drill-1.5-skill).');
-        logs.push('[OK] Flag minted: FLAG{SKILL_MD_PORTABLE_ZERO_SECRETS}');
+        logs.push('[OK] Local drill checkpoint minted: DRILL-CHECKPOINT{SKILL_MD_PORTABLE_ZERO_SECRETS}');
         sound && sound.play('success');
       } else {
         st.passed = false;
@@ -1195,7 +1196,7 @@ window.AgentBox.Labs = (function () {
       if (t1 && t2 && t3 && t4 && t5 && t6) {
         st.passed = true;
         logs.push('[OK] ALL 6 CHAOS TESTS SURVIVED! Fail-closed n8n gate verified.');
-        logs.push('[OK] Flag minted: FLAG{N8N_EXTERNAL_GATE_FAILS_CLOSED}');
+        logs.push('[OK] Local drill checkpoint minted: DRILL-CHECKPOINT{N8N_EXTERNAL_GATE_FAILS_CLOSED}');
         sound && sound.play('success');
       } else {
         st.passed = false;
@@ -1270,7 +1271,7 @@ window.AgentBox.Labs = (function () {
       if (ok) {
         st.passed = true;
         logs.push('[OK] Drill 3 Complete: Factual mistake caught, injection neutralized, budget respected!');
-        logs.push('[OK] Flag minted: FLAG{TRIAD_SWARM_VERIFIED_ON_BUDGET}');
+        logs.push('[OK] Local drill checkpoint minted: DRILL-CHECKPOINT{TRIAD_SWARM_VERIFIED_ON_BUDGET}');
         sound && sound.play('success');
       } else {
         st.passed = false;
@@ -1396,7 +1397,7 @@ window.AgentBox.Labs = (function () {
       if (!allPatched) {
         st.logs = [
           '[WARN] Winning hybrid routing pattern saved — BUT Stage A (Home Lab Cyber Audit) still has unpatched vulnerabilities!',
-          '[INFO] Switch back to Stage A and patch all 5 items to mint the Capstone Flag.'
+          '[INFO] Switch back to Stage A and patch all 5 items to mint the local Capstone drill checkpoint.'
         ];
         sound && sound.play('error');
       } else {
@@ -1404,7 +1405,7 @@ window.AgentBox.Labs = (function () {
         st.logs = [
           '[PASS] Stage A (5/5 Home Lab Cyber Hygiene) + Stage B (75-Trial 5×5 Eval Scorecard) COMPLETE!',
           '[OK] Winning pattern saved: Local Ollama for private low-stakes transforms -> Frontier Cloud for verification & safety gates.',
-          '[OK] Flag minted: FLAG{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}'
+          '[OK] Local drill checkpoint minted: DRILL-CHECKPOINT{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}'
         ];
         sound && sound.play('success');
       }
@@ -1558,7 +1559,7 @@ window.AgentBox.Labs = (function () {
           st.passed = true;
           st.logs = [
             '[PASS] Stage A (5/5 Home Lab Cyber Hygiene) + Stage B (75-Trial 5×5 Eval Scorecard) COMPLETE!',
-            '[OK] Flag minted: FLAG{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}'
+            '[OK] Local drill checkpoint minted: DRILL-CHECKPOINT{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}'
           ];
         }
         rerender();
@@ -1607,7 +1608,7 @@ window.AgentBox.Labs = (function () {
       el.addEventListener('click', e => {
         const flag = e.currentTarget.dataset.copyFlag;
         navigator.clipboard && navigator.clipboard.writeText(flag).catch(() => {});
-        window.AgentBox.App && window.AgentBox.App.toast('Flag Copied', `${flag} copied to clipboard.`);
+        window.AgentBox.App && window.AgentBox.App.toast('Checkpoint Copied', `${flag} copied to clipboard.`);
       });
     });
     container.querySelectorAll('[data-autofill-flag]').forEach(el => {
@@ -1617,7 +1618,7 @@ window.AgentBox.Labs = (function () {
         if (input) {
           input.value = flag;
           input.focus();
-          window.AgentBox.App && window.AgentBox.App.toast('Flag Ready', 'Flag pasted into submission box — click Submit!');
+          window.AgentBox.App && window.AgentBox.App.toast('Checkpoint Ready', 'Local drill checkpoint pasted into the submission box — click Submit!');
         }
       });
     });

@@ -111,7 +111,9 @@ window.AgentBox.Store = (function () {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();
-      const parsed = JSON.parse(raw);
+      const parsed = window.AgentBox.DrillCheckpoint && typeof window.AgentBox.DrillCheckpoint.migrateState === 'function'
+        ? window.AgentBox.DrillCheckpoint.migrateState(JSON.parse(raw))
+        : JSON.parse(raw);
       const base = defaultState();
       return {
         ...base,
@@ -141,7 +143,10 @@ window.AgentBox.Store = (function () {
 
   function hydrate(nextState) {
     const base = defaultState();
-    const parsed = nextState && typeof nextState === 'object' ? nextState : {};
+    const incoming = nextState && typeof nextState === 'object' ? nextState : {};
+    const parsed = window.AgentBox.DrillCheckpoint && typeof window.AgentBox.DrillCheckpoint.migrateState === 'function'
+      ? window.AgentBox.DrillCheckpoint.migrateState(incoming)
+      : incoming;
     state = {
       ...base,
       ...parsed,

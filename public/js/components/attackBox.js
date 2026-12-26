@@ -15,7 +15,7 @@ window.AgentBox.AttackBox = (function () {
     'README.md': 'AGENTBOX 2027 PLAYBOOK SANDBOX\nStart Today: Drill 1 — harden Weekday Inbox Scan in Grok Bot.\nTip: Try `ls -a` to inspect hidden operator files.',
     'playbook.spec.yaml': 'target_date: 2027-06-30\nroutines_weekly: 3\nfail_closed: true\napprover: Operator\nseven_day_dead_rule: enabled',
     'n8n-warning.txt': 'WARNING: n8n Agent Guardrails/Approvals are in Preview.\nA tool call continues if its review request cannot reach a reviewer!\nAlways isolate consequential actions in a separate post-agent workflow step.',
-    '.1pct_secret': 'ACCESS GRANTED // QUICKNAV OPERATOR VERIFIED\nBonus Flag Discovered: FLAG{CLI_HYGIENE_LOCAL_FIRST}\nBadge unlocked automatically!'
+    '.1pct_secret': 'ACCESS GRANTED // QUICKNAV OPERATOR VERIFIED\nBonus Flag Discovered: DRILL-CHECKPOINT{CLI_HYGIENE_LOCAL_FIRST}\nBadge unlocked automatically!'
   };
 
   let history = [];
@@ -171,16 +171,52 @@ window.AgentBox.AttackBox = (function () {
     }
   }
 
-  function toggle(force) {
+  function backdropEl() {
+    return document.getElementById('attackbox-backdrop');
+  }
+
+  function isOpen() {
+    const drawer = drawerEl();
+    return !!(drawer && !drawer.classList.contains('hidden'));
+  }
+
+  function isNarrowViewport() {
+    return window.matchMedia('(max-width: 960px)').matches;
+  }
+
+  function syncAria(openNow) {
+    const drawer = drawerEl();
+    const btn = toggleBtn();
+    const backdrop = backdropEl();
+    drawer?.setAttribute('aria-hidden', openNow ? 'false' : 'true');
+    btn?.setAttribute('aria-expanded', openNow ? 'true' : 'false');
+    if (backdrop) {
+      backdrop.classList.toggle('hidden', !openNow);
+      backdrop.hidden = !openNow;
+    }
+  }
+
+  function close(options = {}) {
+    if (!isOpen() && !options.force) {
+      syncAria(false);
+      return;
+    }
+    toggle(false, options);
+  }
+
+  function toggle(force, options = {}) {
     const drawer = drawerEl();
     const btn = toggleBtn();
     if (!drawer) return;
     const shouldOpen = typeof force === 'boolean' ? force : drawer.classList.contains('hidden');
     drawer.classList.toggle('hidden', !shouldOpen);
     btn && btn.classList.toggle('open', shouldOpen);
+    syncAria(shouldOpen);
     if (shouldOpen) {
       boot();
       setTimeout(() => inputEl() && inputEl().focus(), 40);
+    } else if (options.restoreFocus) {
+      btn && btn.focus();
     }
   }
 
@@ -189,6 +225,10 @@ window.AgentBox.AttackBox = (function () {
     document.getElementById('attackbox-close-btn')?.addEventListener('click', () => toggle(false));
     document.getElementById('attackbox-clear-btn')?.addEventListener('click', () => runCommand('clear'));
     document.getElementById('attackbox-help-btn')?.addEventListener('click', () => runCommand('help'));
+    backdropEl()?.addEventListener('click', () => close());
+    document.querySelectorAll('[data-quicknav-route]').forEach((link) => {
+      link.addEventListener('click', () => close());
+    });
 
     document.getElementById('attackbox-form')?.addEventListener('submit', e => {
       e.preventDefault();
@@ -220,12 +260,23 @@ window.AgentBox.AttackBox = (function () {
 
     // Global backtick shortcut when not typing in an input
     document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && isOpen()) {
+        e.preventDefault();
+        close({ restoreFocus: true });
+        return;
+      }
       if (e.key === '`' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
         e.preventDefault();
         toggle();
       }
     });
+
+    window.addEventListener('hashchange', () => close());
+    window.addEventListener('resize', () => {
+      if (isNarrowViewport() && isOpen()) close();
+    });
+    syncAria(false);
   }
 
-  return { init, toggle, runCommand };
+  return { init, toggle, close, runCommand };
 })();

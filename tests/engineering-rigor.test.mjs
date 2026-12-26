@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { validateVerificationSpec } from '../functions/_lib/artifacts.js';
 
 const ROOM_IDS = ['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-06', 'room-07', 'room-08', 'room-09'];
-const DIFFICULTY_RANK = { Easy: 0, Medium: 1, Hard: 2, Insane: 3 };
+const DIFFICULTY_RANK = { Easy: 0, Medium: 1, Hard: 2, Principal: 3 };
 const JOKE_DISTRACTORS = [
   'date, prompt, temperature, vibes, notes',
   'CSS theme and viewport width',
@@ -38,8 +38,8 @@ test('curriculum has 10 rooms, monotonic difficulty, and realistic lab durations
     previous = rank;
   }
   assert.equal(DATA.rooms.find((room) => room.id === 'room-07').difficulty, 'Hard');
-  assert.equal(DATA.rooms.find((room) => room.id === 'room-08').difficulty, 'Insane');
-  assert.equal(DATA.rooms.find((room) => room.id === 'room-09').difficulty, 'Insane');
+  assert.equal(DATA.rooms.find((room) => room.id === 'room-08').difficulty, 'Principal');
+  assert.equal(DATA.rooms.find((room) => room.id === 'room-09').difficulty, 'Principal');
 });
 
 test('MCQs drop joke distractors and Task 1 prose does not bold the correct option verbatim', () => {
@@ -64,10 +64,10 @@ test('sandbox traps have no warning emojis or scare-quoted cartoon options', () 
   assert.doesNotMatch(engine, /⚠️/);
   assert.doesNotMatch(engine, /Bypass Evals on 'Minor' Prompt Tweaks/);
   assert.match(engine, /Skip full eval suite on system-prompt wording edits under 15 tokens to preserve CI velocity/);
-  assert.match(engine, /PRE-FLIGHT ARCHITECTURE CHECK/);
+  assert.match(engine, /INTERACTIVE SANDBOX \/ PRE-FLIGHT DRILL/);
   for (const labId of ['gap-matcher', 'inbox-shield', 'skill-extractor', 'n8n-gate', 'langgraph-swarm', 'eval-lab', 'eval-gate', 'rag-eval', 'tool-sandbox', 'reliability-lab']) {
     const html = AgentBox.Labs.render(labId);
-    assert.match(html, /PRE-FLIGHT ARCHITECTURE CHECK/);
+    assert.match(html, /INTERACTIVE SANDBOX \/ PRE-FLIGHT DRILL/);
     assert.doesNotMatch(html, /⚠️/);
   }
 });

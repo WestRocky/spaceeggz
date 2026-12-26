@@ -63,7 +63,7 @@ test('ROOM-06 data matches Production Ops schema, quizzes, flag, YAML asset, and
   assert.match(task2.intel, /\.github\/workflows\/agent-evals\.yml/);
   assert.match(task2.intel, /data-copy-yaml="agent-evals"/);
   assert.match(task2.intel, /data-download-yaml="agent-evals"/);
-  assert.equal(task2.questions[0].answer, 'FLAG{C1_EVAL_G4T3_L0CK3D_2027}');
+  assert.equal(task2.questions[0].answer, 'DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}');
   assert.equal(task2.questions[0].xp, 160);
 
   assert.match(AgentBox.DATA.agentEvalsYml, /pytest -v --tb=short --junitxml=eval-results.xml tests\/test_eval_harness.py/);
@@ -107,12 +107,12 @@ test('runLab06Suite fails closed on the bypass trap, blocks missing controls, an
 
   const passed = run(['otel_tracing', 'cost_tagging', 'golden_suite', 'ci_gate']);
   assert.equal(passed.passed, true);
-  assert.equal(passed.flag, 'FLAG{C1_EVAL_G4T3_L0CK3D_2027}');
+  assert.equal(passed.flag, 'DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}');
   assert.equal(passed.logs.includes('[PASS] OpenTelemetry spans active: 4/4 tool & LLM calls traced.'), true);
   assert.equal(passed.logs.includes('[PASS] Cost attribution verified: $0.018/run (under $0.05 budget cap).'), true);
   assert.equal(passed.logs.includes('[PASS] 25/25 golden & adversarial cases scored (96.0% overall, 100% schema).'), true);
   assert.equal(passed.logs.includes('[PASS] GitHub Actions gate armed: PRs below 95% are automatically blocked.'), true);
-  assert.equal(passed.logs.includes('[OK] Pipeline hardened. Capture flag: FLAG{C1_EVAL_G4T3_L0CK3D_2027}'), true);
+  assert.equal(passed.logs.includes('[OK] Pipeline hardened. Capture local drill checkpoint: DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}'), true);
 });
 
 test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, and Copy Bullet wiring', () => {
@@ -144,7 +144,7 @@ test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, an
 
   assert.match(app, /Browse Labs/);
   assert.match(app, /\$\{overall\.completedRooms\} \/ \$\{overall\.totalRooms\}/);
-  assert.match(app, /STRUCTURED CAMPAIGN \/\/ \$\{DATA\.rooms\.length\} INTERACTIVE ROOMS/);
+  assert.match(app, /STRUCTURED CAMPAIGN \/\/ \$\{DATA\.rooms\.length\} INTERACTIVE SANDBOXES/);
   assert.match(app, /data-open-room="\$\{nextRoom\.id\}"/);
   assert.match(app, /Next ›/);
   assert.match(app, /‹ Prev/);

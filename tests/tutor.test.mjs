@@ -173,6 +173,7 @@ test('tutor helpers read both response shapes and scrub flag strings', () => {
   assert.equal(extractTutorReply({ response: 'Hello' }), 'Hello');
   assert.equal(extractTutorReply({ choices: [{ message: { content: 'Hi' } }] }), 'Hi');
   assert.equal(scrubTutorReply('The answer is FLAG{SECRET_VALUE}.'), 'The answer is [flag withheld].');
+  assert.equal(scrubTutorReply('The answer is DRILL-CHECKPOINT{SECRET_VALUE}.'), 'The answer is [flag withheld].');
 });
 
 test('tutor system prompt explains GitHub Proof of Work and the Capstone template', () => {

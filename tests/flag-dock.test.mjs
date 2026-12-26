@@ -66,6 +66,8 @@ function loadRoomApp() {
   vm.createContext(sandbox);
 
   for (const file of [
+    'public/js/drillCheckpoint.js',
+    'public/js/copyGuard.js',
     'public/js/data/playbookData.js',
     'public/js/data/labArtifacts.js',
     'public/js/data/roomVideos.js',
@@ -116,7 +118,7 @@ test('all ten rooms render flag forms under the lab and keep MCQs in the tasks c
     const flagDockAt = labHtml.indexOf('class="flag-dock"');
     assert.ok(labShellAt >= 0, `${roomId} renders the lab shell`);
     assert.ok(flagDockAt > labShellAt, `${roomId} docks flag submission below the lab shell`);
-    assert.match(labHtml, /Flag Submission/);
+    assert.match(labHtml, /Drill Checkpoint Submission/);
     assert.doesNotMatch(tasksHtml, /data-flag-qid=/);
     assert.doesNotMatch(tasksHtml, /class="flag-form"/);
 
@@ -193,11 +195,11 @@ test('room, start-here, and FAQ copy no longer points learners at a right-hand f
   assert.doesNotMatch(app, /lab pane on the right/);
   assert.doesNotMatch(app, /lab workspace<\/strong> on the right/);
   assert.doesNotMatch(app, /interactive lab on the right/);
-  assert.match(app, /Flag checks<\/strong> sit directly under the lab/);
+  assert.match(app, /Drill checkpoint checks<\/strong> sit directly under the Interactive Sandbox \/ Pre-Flight Drill/);
   assert.match(css, /\.flag-dock\s*\{/);
   assert.match(css, /\.lab-column\s*\{[^}]*flex-direction:\s*column;/s);
 
   const engine = readFileSync('public/js/labs/labEngine.js', 'utf8');
-  assert.match(engine, /FLAG MINTED — SUBMIT BELOW THE LAB/);
+  assert.match(engine, /LOCAL DRILL CHECKPOINT MINTED — PRE-FLIGHT ONLY, NOT HIRING EVIDENCE/);
   assert.doesNotMatch(engine, /SUBMIT IN LEFT PANE/);
 });

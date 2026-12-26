@@ -109,13 +109,14 @@ test('QuickNav, Study Bot, lab rigor, resume template, and artifact gate copy ar
   assert.match(attack, /not a live container shell/);
 
   assert.match(bot, /roomSpecific && !roomRoute/);
-  assert.match(bot, /setComposerEnabled\(false\)/);
+  assert.match(bot, /setComposerEnabled\(true\)/);
+  assert.match(bot, /Live custom Workers AI prompts need GitHub sign-in/);
   assert.match(bot, /send\.disabled = !enabled/);
 
   assert.doesNotMatch(engine, /Allow Verifier to Auto-Approve Urgent Replies/);
   assert.match(engine, /Choose a verifier confidence threshold/);
   assert.match(engine, /false-positive vs missed-injection/);
-  assert.match(engine, /FLAG\{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF\}/);
+  assert.match(engine, /DRILL-CHECKPOINT\{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF\}/);
 
   assert.match(app, /Resume bullet template/);
   assert.match(app, /artifact-run-url/);

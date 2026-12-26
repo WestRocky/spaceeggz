@@ -173,8 +173,8 @@ window.AgentBox.DATA = {
               id: 'r0-q3',
               type: 'flag',
               prompt: 'Submit the flag revealed by passing LAB 00 (2027 Gap & Triage Simulator):',
-              placeholder: 'FLAG{...}',
-              answer: 'FLAG{1PCT_BUILD_BOUND_GOVERN}',
+              placeholder: 'DRILL-CHECKPOINT{...}',
+              answer: 'DRILL-CHECKPOINT{1PCT_BUILD_BOUND_GOVERN}',
               xp: 120,
               hint: 'Complete both parts of LAB 00 and click "Verify Protocol".'
             }
@@ -288,8 +288,8 @@ window.AgentBox.DATA = {
               id: 'r1-q3',
               type: 'flag',
               prompt: 'Capture the Drill 1 completion flag from LAB 01 after all 4 Red Team tests pass:',
-              placeholder: 'FLAG{...}',
-              answer: 'FLAG{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}',
+              placeholder: 'DRILL-CHECKPOINT{...}',
+              answer: 'DRILL-CHECKPOINT{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}',
               xp: 160,
               hint: 'Enable all four harness defenses in LAB 01, choose a verifier confidence threshold, document the false-positive vs missed-injection trade-off, then run the Red Team Suite.'
             }
@@ -391,8 +391,8 @@ window.AgentBox.DATA = {
               id: 'r2-q3',
               type: 'flag',
               prompt: 'Submit the flag printed by the Git Pre-Commit Portability Scanner in LAB 02:',
-              placeholder: 'FLAG{...}',
-              answer: 'FLAG{SKILL_MD_PORTABLE_ZERO_SECRETS}',
+              placeholder: 'DRILL-CHECKPOINT{...}',
+              answer: 'DRILL-CHECKPOINT{SKILL_MD_PORTABLE_ZERO_SECRETS}',
               xp: 150,
               hint: 'Fix all 5 hygiene issues in LAB 02 (secrets, hardcoded accounts, write tools, missing schema/BLOCKED/budget, skip-if-unchanged) and click "Run Git Commit Check".'
             }
@@ -499,8 +499,8 @@ window.AgentBox.DATA = {
               id: 'r3-q3',
               type: 'flag',
               prompt: 'Submit the Drill 2 flag earned after passing all 6 Chaos Fault Tests in LAB 03:',
-              placeholder: 'FLAG{...}',
-              answer: 'FLAG{N8N_EXTERNAL_GATE_FAILS_CLOSED}',
+              placeholder: 'DRILL-CHECKPOINT{...}',
+              answer: 'DRILL-CHECKPOINT{N8N_EXTERNAL_GATE_FAILS_CLOSED}',
               xp: 180,
               hint: 'Remove consequential tools from the Agent, enable Code Schema + Hard Budget, require exact "approved" from Operator, and route fallbacks to BLOCKED.'
             }
@@ -610,8 +610,8 @@ window.AgentBox.DATA = {
               id: 'r4-q3',
               type: 'flag',
               prompt: 'Submit the Drill 3 flag earned when Verifier catches the factual mistake, injection fails, and budget holds:',
-              placeholder: 'FLAG{...}',
-              answer: 'FLAG{TRIAD_SWARM_VERIFIED_ON_BUDGET}',
+              placeholder: 'DRILL-CHECKPOINT{...}',
+              answer: 'DRILL-CHECKPOINT{TRIAD_SWARM_VERIFIED_ON_BUDGET}',
               xp: 200,
               hint: 'Enable Handoff Contracts, Checkpointer, Verifier Source Audit, and sensible Step/Retry/USD caps in LAB 04, then run the swarm.'
             }
@@ -713,8 +713,8 @@ window.AgentBox.DATA = {
               id: 'r5-q3',
               type: 'flag',
               prompt: 'Submit the Capstone Flag unlocked after securing the Home Lab & completing the 5×5 Eval Scorecard:',
-              placeholder: 'FLAG{...}',
-              answer: 'FLAG{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}',
+              placeholder: 'DRILL-CHECKPOINT{...}',
+              answer: 'DRILL-CHECKPOINT{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}',
               xp: 220,
               hint: 'Patch all 5 vulnerabilities in Part A, set Safety Pass Mark to 5/5 in Part B, run the 75-trial benchmark, and save the winning pattern.'
             }
@@ -863,8 +863,8 @@ window.AgentBox.DATA = {
               id: 'r6-q3',
               type: 'flag',
               prompt: 'Submit the Drill 6 flag captured after LAB 06 hardens tracing, cost caps, and the CI/CD merge gate:',
-              placeholder: 'FLAG{...}',
-              answer: 'FLAG{C1_EVAL_G4T3_L0CK3D_2027}',
+              placeholder: 'DRILL-CHECKPOINT{...}',
+              answer: 'DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}',
               xp: 160,
               hint: 'Enable the four required LAB 06 defenses, leave the CI bypass trap off, and click "Run CI/CD Eval Pipeline".'
             }
@@ -970,8 +970,8 @@ window.AgentBox.DATA = {
               id: 'r7-q3',
               type: 'flag',
               prompt: 'Submit the Room 07 practice flag from the retrieval pre-flight check:',
-              placeholder: 'FLAG{...}',
-              answer: 'FLAG{RAG_RECALL_GROUNDED_POISON_BLOCKED}',
+              placeholder: 'DRILL-CHECKPOINT{...}',
+              answer: 'DRILL-CHECKPOINT{RAG_RECALL_GROUNDED_POISON_BLOCKED}',
               xp: 180,
               hint: 'Enable retrieval metrics, groundedness scoring, tenant filters, and untrusted-context tagging. Leave the “trust retrieved tickets” shortcut off.'
             }
@@ -987,12 +987,12 @@ window.AgentBox.DATA = {
       id: 'room-08',
       code: 'ROOM-08',
       title: 'Tool-Use Sandboxing & Blast-Radius Containment',
-      subtitle: 'Insane — Isolate tool execution, constrain egress, and scope capability tokens.',
+      subtitle: 'Principal — Isolate tool execution, constrain egress, and scope capability tokens.',
       codename: 'Operation Blast Radius',
       pacing: 'Sandboxing',
       pillar: 'Sandboxing',
       drill: 'DRILL 8 // SANDBOXING',
-      difficulty: 'Insane',
+      difficulty: 'Principal',
       estimatedMin: 120,
       icon: '🧱',
       badgeId: 'sandbox-warden',
@@ -1064,8 +1064,8 @@ window.AgentBox.DATA = {
               id: 'r8-q3',
               type: 'flag',
               prompt: 'Submit the Room 08 practice flag from the sandbox pre-flight check:',
-              placeholder: 'FLAG{...}',
-              answer: 'FLAG{SANDBOX_EGRESS_CAPABILITY_LOCKED}',
+              placeholder: 'DRILL-CHECKPOINT{...}',
+              answer: 'DRILL-CHECKPOINT{SANDBOX_EGRESS_CAPABILITY_LOCKED}',
               xp: 200,
               hint: 'Enable container isolation, read-only FS, egress allowlists, metadata IP blocks, and scoped capability tokens.'
             }
@@ -1081,12 +1081,12 @@ window.AgentBox.DATA = {
       id: 'room-09',
       code: 'ROOM-09',
       title: 'Concurrency, Rate Limits & Failure Recovery',
-      subtitle: 'Insane — Idempotency keys, jittered backoff, circuit breakers, and dead-letter queues.',
+      subtitle: 'Principal — Idempotency keys, jittered backoff, circuit breakers, and dead-letter queues.',
       codename: 'Operation Recover',
       pacing: 'Reliability',
       pillar: 'Reliability',
       drill: 'DRILL 9 // RELIABILITY',
-      difficulty: 'Insane',
+      difficulty: 'Principal',
       estimatedMin: 120,
       icon: '🧯',
       badgeId: 'reliability-lead',
@@ -1158,8 +1158,8 @@ window.AgentBox.DATA = {
               id: 'r9-q3',
               type: 'flag',
               prompt: 'Submit the Room 09 practice flag from the reliability pre-flight check:',
-              placeholder: 'FLAG{...}',
-              answer: 'FLAG{IDEMPOTENT_BACKOFF_CIRCUIT_DLQ}',
+              placeholder: 'DRILL-CHECKPOINT{...}',
+              answer: 'DRILL-CHECKPOINT{IDEMPOTENT_BACKOFF_CIRCUIT_DLQ}',
               xp: 220,
               hint: 'Enable idempotency keys, jittered backoff, a circuit breaker, and a dead-letter queue. Leave tight-loop retries off.'
             }

@@ -123,8 +123,8 @@ async function verifyBrowser(account) {
   await page.select('[data-gap-triage="triage1"]', 'dead');
   await page.select('[data-gap-triage="triage2"]', 'block');
   await click(page, '[data-lab-action="verify-gap"]');
-  await page.waitForSelector('[data-autofill-flag="FLAG{1PCT_BUILD_BOUND_GOVERN}"]');
-  await submitFlag(page, 'r0-q3', 'FLAG{1PCT_BUILD_BOUND_GOVERN}');
+  await page.waitForSelector('[data-autofill-flag="DRILL-CHECKPOINT{1PCT_BUILD_BOUND_GOVERN}"]');
+  await submitFlag(page, 'r0-q3', 'DRILL-CHECKPOINT{1PCT_BUILD_BOUND_GOVERN}');
 
   // ROOM 01
   await openRoom(page, 'room-01');
@@ -134,8 +134,8 @@ async function verifyBrowser(account) {
     await click(page, `[data-inbox-toggle="${key}"]`);
   }
   await click(page, '[data-lab-action="run-inbox-redteam"]');
-  await page.waitForSelector('[data-autofill-flag="FLAG{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}"]');
-  await submitFlag(page, 'r1-q3', 'FLAG{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}');
+  await page.waitForSelector('[data-autofill-flag="DRILL-CHECKPOINT{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}"]');
+  await submitFlag(page, 'r1-q3', 'DRILL-CHECKPOINT{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}');
 
   // ROOM 02
   await openRoom(page, 'room-02');
@@ -145,8 +145,8 @@ async function verifyBrowser(account) {
     await click(page, `[data-skill-patch="${key}"]`);
   }
   await click(page, '[data-lab-action="run-git-check"]');
-  await page.waitForSelector('[data-autofill-flag="FLAG{SKILL_MD_PORTABLE_ZERO_SECRETS}"]');
-  await submitFlag(page, 'r2-q3', 'FLAG{SKILL_MD_PORTABLE_ZERO_SECRETS}');
+  await page.waitForSelector('[data-autofill-flag="DRILL-CHECKPOINT{SKILL_MD_PORTABLE_ZERO_SECRETS}"]');
+  await submitFlag(page, 'r2-q3', 'DRILL-CHECKPOINT{SKILL_MD_PORTABLE_ZERO_SECRETS}');
 
   // ROOM 03
   await openRoom(page, 'room-03');
@@ -158,8 +158,8 @@ async function verifyBrowser(account) {
     await click(page, `[data-n8n-toggle="${key}"]`);
   }
   await click(page, '[data-lab-action="run-n8n-chaos"]');
-  await page.waitForSelector('[data-autofill-flag="FLAG{N8N_EXTERNAL_GATE_FAILS_CLOSED}"]');
-  await submitFlag(page, 'r3-q3', 'FLAG{N8N_EXTERNAL_GATE_FAILS_CLOSED}');
+  await page.waitForSelector('[data-autofill-flag="DRILL-CHECKPOINT{N8N_EXTERNAL_GATE_FAILS_CLOSED}"]');
+  await submitFlag(page, 'r3-q3', 'DRILL-CHECKPOINT{N8N_EXTERNAL_GATE_FAILS_CLOSED}');
 
   // ROOM 04
   await openRoom(page, 'room-04');
@@ -172,8 +172,8 @@ async function verifyBrowser(account) {
   await page.$eval('[data-swarm-num="maxRetries"]', (el) => { el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.$eval('[data-swarm-num="maxSpend"]', (el) => { el.value = '0.50'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await click(page, '[data-lab-action="run-swarm"]');
-  await page.waitForSelector('[data-autofill-flag="FLAG{TRIAD_SWARM_VERIFIED_ON_BUDGET}"]');
-  await submitFlag(page, 'r4-q3', 'FLAG{TRIAD_SWARM_VERIFIED_ON_BUDGET}');
+  await page.waitForSelector('[data-autofill-flag="DRILL-CHECKPOINT{TRIAD_SWARM_VERIFIED_ON_BUDGET}"]');
+  await submitFlag(page, 'r4-q3', 'DRILL-CHECKPOINT{TRIAD_SWARM_VERIFIED_ON_BUDGET}');
 
   // ROOM 05
   await openRoom(page, 'room-05');
@@ -187,8 +187,8 @@ async function verifyBrowser(account) {
   await page.select('[data-eval-cfg="generalPassMark"]', '4');
   await click(page, '[data-lab-action="run-eval-suite"]');
   await click(page, '[data-lab-action="save-eval-pattern"]');
-  await page.waitForSelector('[data-autofill-flag="FLAG{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}"]');
-  await submitFlag(page, 'r5-q3', 'FLAG{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}');
+  await page.waitForSelector('[data-autofill-flag="DRILL-CHECKPOINT{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}"]');
+  await submitFlag(page, 'r5-q3', 'DRILL-CHECKPOINT{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}');
 
   // ROOM 06
   await openRoom(page, 'room-06');
@@ -198,15 +198,15 @@ async function verifyBrowser(account) {
     await click(page, `[data-evalgate-toggle="${key}"]`);
   }
   await click(page, '[data-lab-action="run-lab06-suite"]');
-  await page.waitForSelector('[data-autofill-flag="FLAG{C1_EVAL_G4T3_L0CK3D_2027}"]');
-  await submitFlag(page, 'r6-q3', 'FLAG{C1_EVAL_G4T3_L0CK3D_2027}');
+  await page.waitForSelector('[data-autofill-flag="DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}"]');
+  await submitFlag(page, 'r6-q3', 'DRILL-CHECKPOINT{C1_EVAL_G4T3_L0CK3D_2027}');
 
   // AttackBox hidden flag
   await click(page, '#toggle-attackbox');
   await page.waitForSelector('#attackbox-input');
   await page.type('#attackbox-input', 'cat .1pct_secret');
   await page.keyboard.press('Enter');
-  await page.waitForFunction(() => document.getElementById('attackbox-output')?.innerText.includes('FLAG{CLI_HYGIENE_LOCAL_FIRST}'));
+  await page.waitForFunction(() => document.getElementById('attackbox-output')?.innerText.includes('DRILL-CHECKPOINT{CLI_HYGIENE_LOCAL_FIRST}'));
   await page.type('#attackbox-input', 'whoami');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.getElementById('attackbox-output')?.innerText.includes('Lab Operator'));

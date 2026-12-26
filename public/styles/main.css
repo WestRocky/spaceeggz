@@ -1654,6 +1654,45 @@ h3 { font-size: 16px; font-weight: 700; }
 /* ==========================================================================
    QuickNav Command Palette
    ========================================================================== */
+.attackbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(2, 8, 10, 0.55);
+}
+
+.attackbox-backdrop.hidden,
+.attackbox-backdrop[hidden] {
+  display: none;
+}
+
+.attackbox-routes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 14px 0;
+}
+
+.attackbox-routes a {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--cyan);
+  text-decoration: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.guest-preview-banner {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: rgba(20, 241, 201, 0.06);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
 .attackbox-drawer {
   position: fixed;
   left: 16px;
