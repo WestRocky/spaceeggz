@@ -1,0 +1,205 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const ROOM_IDS = ['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-06', 'room-07', 'room-08', 'room-09'];
+const PREFLIGHT = 'Phase 1 · Pre-Flight Design Review (Browser · Unattested)';
+
+function createStorage() {
+  const data = new Map();
+  return {
+    getItem(key) { return data.has(key) ? data.get(key) : null; },
+    setItem(key, value) { data.set(String(key), String(value)); },
+    removeItem(key) { data.delete(key); }
+  };
+}
+
+function createElement(id) {
+  return {
+    id,
+    innerHTML: '',
+    textContent: '',
+    style: {},
+    dataset: {},
+    hidden: false,
+    classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } },
+    addEventListener() {},
+    querySelectorAll() { return []; },
+    querySelector() { return null; },
+    setAttribute() {},
+    getAttribute() { return null; },
+    appendChild() {},
+    remove() {}
+  };
+}
+
+function loadRoomApp() {
+  const elements = new Map();
+  const getEl = (id) => {
+    if (!elements.has(id)) elements.set(id, createElement(id));
+    return elements.get(id);
+  };
+  const localStorage = createStorage();
+  const sandbox = {
+    window: { AgentBox: {}, location: { hash: '' }, history: { replaceState() {} }, addEventListener() {}, scrollTo() {}, localStorage },
+    document: {
+      addEventListener() {},
+      getElementById: getEl,
+      querySelectorAll() { return []; },
+      querySelector() { return null; },
+      createElement() { return createElement('created'); }
+    },
+    history: { replaceState() {} },
+    localStorage,
+    setTimeout,
+    clearTimeout
+  };
+  sandbox.window.window = sandbox.window;
+  sandbox.window.document = sandbox.document;
+  vm.createContext(sandbox);
+  for (const file of [
+    'public/js/drillCheckpoint.js',
+    'public/js/copyGuard.js',
+    'public/js/data/playbookData.js',
+    'public/js/data/labArtifacts.js',
+    'public/js/data/roomVideos.js',
+    'public/js/data/roomPrimers.js',
+    'public/js/data/powBlueprints.js',
+    'public/js/opsTracker.js',
+    'public/js/state/store.js',
+    'public/js/labs/labEngine.js',
+    'public/js/powBlueprint.js',
+    'public/js/roomPhase.js',
+    'public/js/app.js'
+  ]) {
+    vm.runInContext(readFileSync(file, 'utf8'), sandbox);
+  }
+  return {
+    App: sandbox.window.AgentBox.App,
+    Labs: sandbox.window.AgentBox.Labs,
+    RoomPhase: sandbox.window.AgentBox.RoomPhase,
+    DATA: sandbox.window.AgentBox.DATA,
+    PowBlueprint: sandbox.window.AgentBox.PowBlueprint,
+    html() { return getEl('main-content').innerHTML; }
+  };
+}
+
+test('Fix 1: getRoomPhaseConfig returns the Orientation Check framing for ROOM-00', () => {
+  const { RoomPhase } = loadRoomApp();
+  for (const [roomId, tier] of [['00', 'ORIENTATION'], ['room-00', 'CORE'], ['ROOM-00', undefined], ['05', 'ORIENTATION']]) {
+    const cfg = RoomPhase.getRoomPhaseConfig(roomId, tier);
+    assert.equal(cfg.browserPhaseLabel, 'Orientation Check (Browser · Local)');
+    assert.equal(cfg.browserDisclaimer, 'This warm-up verifies foundational vocabulary and threat-model framing before you enter the engineering labs.');
+    assert.equal(cfg.engineeringPhaseLabel, 'Lab Setup & First Blueprint (GitHub Repo)');
+    assert.equal(cfg.requiredGate, 'scripts/enforce_eval_gate.py');
+  }
+});
+
+test('Fix 1: getRoomPhaseConfig returns tier-specific Pre-Flight framing for ROOM-01..ROOM-09', () => {
+  const { RoomPhase, DATA } = loadRoomApp();
+  for (const tier of ['CORE', 'SENIOR', 'PRINCIPAL']) {
+    const cfg = RoomPhase.getRoomPhaseConfig('room-03', tier);
+    const name = tier.charAt(0) + tier.slice(1).toLowerCase();
+    assert.equal(cfg.browserPhaseLabel, PREFLIGHT);
+    assert.equal(cfg.browserDisclaimer, `Passing these sanity checks does NOT validate ${name}-level mastery. Real Proof of Work requires implementing the controls in your repository and passing the CI eval gate below.`);
+    assert.equal(cfg.engineeringPhaseLabel, 'Phase 2 · Engineering Crucible (GitHub Repo · CI-Gated)');
+    assert.equal(cfg.requiredGate, 'scripts/enforce_eval_gate.py');
+  }
+  const tiers = Object.fromEntries(DATA.rooms.map((room) => [room.id, RoomPhase.roomTier(room)]));
+  assert.deepEqual(tiers, {
+    'room-00': 'ORIENTATION', 'room-01': 'CORE', 'room-02': 'CORE', 'room-03': 'CORE',
+    'room-04': 'SENIOR', 'room-05': 'SENIOR', 'room-06': 'SENIOR', 'room-07': 'SENIOR',
+    'room-08': 'PRINCIPAL', 'room-09': 'PRINCIPAL'
+  });
+  assert.match(RoomPhase.phaseConfigForRoom(DATA.rooms.find((r) => r.id === 'room-08')).browserDisclaimer, /NOT validate Principal-level mastery/);
+});
+
+test('Fix 2: ROOM-01 through ROOM-09 render the Pre-Flight banner above MCQs with a Phase 2 jump target', () => {
+  const app = loadRoomApp();
+  for (const roomId of ROOM_IDS.slice(1)) {
+    app.App.openRoom(roomId);
+    const html = app.html();
+    const bannerAt = html.indexOf('class="room-phase-banner"');
+    const workspaceAt = html.indexOf('class="room-workspace"');
+    const tasksAt = html.indexOf('class="tasks-column"');
+    const labAt = html.indexOf('id="active-lab-body"');
+    assert.ok(bannerAt > -1, `${roomId} has banner`);
+    assert.ok(bannerAt < workspaceAt && workspaceAt < tasksAt && bannerAt < labAt, `${roomId} banner sits above MCQs and checklist`);
+    assert.match(html, /<section class="room-phase-banner" aria-label="Pre-flight design review notice"/);
+    assert.ok(html.includes(`<span class="phase-pill phase-pill--preflight">${PREFLIGHT}</span>`), `${roomId} preflight label`);
+    assert.match(html, /Passing these sanity checks does NOT validate (Core|Senior|Principal)-level mastery\. Real Proof of Work requires implementing the controls in your repository and passing the CI eval gate below\./);
+    assert.match(html, /<a href="#phase-2-engineering-crucible" class="phase-jump-link" data-phase-jump="phase-2-engineering-crucible">Skip to Phase 2: Engineering Crucible &rarr;<\/a>/);
+    const targetAt = html.indexOf('id="phase-2-engineering-crucible"');
+    assert.ok(targetAt > labAt, `${roomId} Phase 2 section exists below the lab`);
+    assert.equal((html.match(/id="phase-2-engineering-crucible"/g) || []).length, 1);
+  }
+});
+
+test('Fix 2: ROOM-00 is framed as an Orientation Check without mastery disclaimers', () => {
+  const app = loadRoomApp();
+  app.App.openRoom('room-00');
+  const html = app.html();
+  assert.match(html, /<span class="phase-pill phase-pill--preflight">Orientation Check \(Browser · Local\)<\/span>/);
+  assert.match(html, /This warm-up verifies foundational vocabulary and threat-model framing before you enter the engineering labs\./);
+  assert.doesNotMatch(html, /does NOT validate/);
+  assert.doesNotMatch(html, /Principal-level/);
+  assert.doesNotMatch(html, new RegExp(PREFLIGHT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(html, /data-engineering-phase-heading>Lab Setup &amp; First Blueprint \(GitHub Repo\)</);
+});
+
+test('Fix 2: jump link intercepts clicks so the SPA hash route is preserved', () => {
+  const app = readFileSync('public/js/app.js', 'utf8');
+  assert.match(app, /root\.querySelectorAll\('\[data-phase-jump\]'\)\.forEach\(link => \{\s*link\.addEventListener\('click', \(event\) => \{\s*event\.preventDefault\(\);\s*const target = document\.getElementById\(link\.dataset\.phaseJump\);\s*if \(target\) target\.scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\);/);
+  const index = readFileSync('public/index.html', 'utf8');
+  assert.ok(index.indexOf('/js/roomPhase.js') < index.indexOf('/js/app.js'), 'roomPhase.js loads before app.js');
+  const css = readFileSync('public/styles/main.css', 'utf8');
+  for (const rule of ['.room-phase-banner {', '.room-phase-header {', '.phase-pill--preflight {', '.phase-jump-link {', '.phase-jump-link:hover {', '.room-phase-disclaimer {']) {
+    assert.ok(css.includes(rule), `${rule} present`);
+  }
+  assert.match(css, /\.room-phase-banner \{[^}]*border-left: 3px solid #38bdf8;/);
+});
+
+test('Fix 3: ROOM-08 uses tightened Pre-Flight copy, realistic distractor, and Phase 2 heading', () => {
+  const app = loadRoomApp();
+  app.App.openRoom('room-08');
+  const html = app.html();
+  assert.match(html, /<span>Phase 1 · Pre-Flight Design Review \(Unattested\)<\/span>/);
+  assert.doesNotMatch(html, /LAB 08 \/\/ Tool Sandbox/);
+  assert.match(html, /<h3 class="lab-checklist-heading" data-checklist-heading>Sanity-Check Controls Before Writing Code<\/h3>/);
+  assert.match(html, /Allow egress to 169\.254\.169\.254 for instance metadata discovery/);
+  assert.doesNotMatch(html, /Run generated shell commands on the app server/);
+  assert.match(html, /data-engineering-phase-heading>Phase 2 · Engineering Crucible \(CI-Gated Proof of Work\)</);
+  assert.match(html, /Passing these sanity checks does NOT validate Principal-level mastery/);
+
+  // Other rooms keep their lab titles and generic checklist rendering.
+  app.App.openRoom('room-07');
+  const other = app.html();
+  assert.match(other, /LAB 07 \/\/ Retrieval Eval/);
+  assert.doesNotMatch(other, /Sanity-Check Controls Before Writing Code/);
+});
+
+test('Fix 3: ROOM-08 grading still fails closed on the distractor and clears only with required controls', () => {
+  const { Labs } = loadRoomApp();
+  const required = ['ephemeral_vm', 'readonly_fs', 'egress_allowlist', 'block_metadata', 'capability_tokens'];
+  const trapped = Labs.runLab08Suite([...required, 'host_shell']);
+  assert.equal(trapped.passed, false);
+  assert.ok(trapped.logs.some((line) => line.includes('169.254.169.254')));
+  assert.equal(Labs.runLab08Suite(required.slice(1)).passed, false);
+  assert.equal(Labs.runLab08Suite(required).passed, true);
+});
+
+test('Fix 3: completing the ROOM-08 checklist renders Pre-Flight Cleared and keeps checkpoint + gate instructions', () => {
+  const app = loadRoomApp();
+  const engine = readFileSync('public/js/labs/labEngine.js', 'utf8');
+  assert.match(engine, /data-preflight-cleared>Pre-Flight Cleared · Proceed to Repo Implementation</);
+  app.App.openRoom('room-08');
+  const html = app.html();
+  assert.match(html, /DRILL-CHECKPOINT\{\.\.\.\}|Architecture readiness|conceptual readiness/i);
+  assert.match(html, /scripts\/enforce_eval_gate\.py/);
+  assert.match(html, /Verified Artifact Gate/);
+  assert.doesNotMatch(html, /Lab Completed/);
+  const blueprint = app.PowBlueprint.render('room-08');
+  assert.match(blueprint, /PROOF OF WORK BLUEPRINT/);
+  assert.match(blueprint, /scripts\/enforce_eval_gate\.py/);
+});

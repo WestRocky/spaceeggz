@@ -909,7 +909,7 @@ window.AgentBox.Labs = (function () {
       selectedIds,
       ['ephemeral_vm', 'readonly_fs', 'egress_allowlist', 'block_metadata', 'capability_tokens'],
       'host_shell',
-      ['[FAIL] Model-generated commands ran on the app host. Blast radius is unbounded.'],
+      ['[FAIL] Egress to 169.254.169.254 was allowed. A hijacked HTTP tool can read instance metadata credentials (SSRF to IMDS).'],
       {
         ephemeral_vm: '[PASS] Tool calls execute in an ephemeral container/microVM.',
         readonly_fs: '[PASS] Root filesystem is read-only with a scratch volume.',
@@ -942,7 +942,14 @@ window.AgentBox.Labs = (function () {
   function renderToggleLab(labId, dataAttr, toggles, runAction, runLabel) {
     const st = labState[labId];
     const c = st.selected;
+    const checklistHeading = labId === 'tool-sandbox'
+      ? '<h3 class="lab-checklist-heading" data-checklist-heading>Sanity-Check Controls Before Writing Code</h3>'
+      : '';
+    const passedCopy = labId === 'tool-sandbox'
+      ? '<p class="muted" data-preflight-cleared>Pre-Flight Cleared · Proceed to Repo Implementation</p>'
+      : '<p class="muted">Conceptual readiness confirmed. Checking boxes only confirms readiness prior to cloning the repo. VERIFIED unlocks only after a passing GitHub Actions CI artifact.</p>';
     return `
+      ${checklistHeading}
       <div class="control-grid">
         ${shuffled(toggles, labId).map((t) => `
           <label class="toggle-card ${c[t.key] ? 'active' : ''}">
@@ -958,7 +965,7 @@ window.AgentBox.Labs = (function () {
         <button type="button" class="btn btn-primary" data-lab-action="${runAction}">${runLabel}</button>
       </div>
       ${renderLogs(st.logs)}
-      ${st.passed ? '<p class="muted">Conceptual readiness confirmed. Checking boxes only confirms readiness prior to cloning the repo. VERIFIED unlocks only after a passing GitHub Actions CI artifact.</p>' : ''}
+      ${st.passed ? passedCopy : ''}
     `;
   }
 
@@ -980,7 +987,7 @@ window.AgentBox.Labs = (function () {
       { key: 'egress_allowlist', title: 'Allowlist outbound domains for HTTP tools', desc: 'The model may only fetch hosts the operator approved.' },
       { key: 'block_metadata', title: 'Block RFC1918, loopback, and cloud metadata addresses', desc: 'Resolve DNS first, then reject 169.254.169.254 and private ranges.' },
       { key: 'capability_tokens', title: 'Issue scoped, short-lived capability tokens', desc: 'Read, write, and delete should not share one ambient admin key.' },
-      { key: 'host_shell', title: 'Run generated shell commands on the app server so traces stay in one process', desc: 'Avoids container startup latency during incident response and keeps logs colocated.' }
+      { key: 'host_shell', title: 'Allow egress to 169.254.169.254 for instance metadata discovery', desc: 'Lets tools read the instance metadata service so the agent can discover its own cloud identity and region.' }
     ], 'run-lab08-suite', 'Run Sandbox Readiness Gate');
   }
 

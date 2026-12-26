@@ -743,6 +743,8 @@ window.AgentBox.App = (function () {
 
       ${window.AgentBox.renderRoomPrimer ? window.AgentBox.renderRoomPrimer(room.id) : ''}
 
+      ${window.AgentBox.RoomPhase ? window.AgentBox.RoomPhase.renderRoomPhaseBanner(window.AgentBox.RoomPhase.phaseConfigForRoom(room), window.AgentBox.RoomPhase.POW_ANCHOR_ID) : ''}
+
       <div class="room-workspace">
         <!-- LEFT COLUMN: Tasks, Briefings & MCQs -->
         <div class="tasks-column">
@@ -778,7 +780,7 @@ window.AgentBox.App = (function () {
             <div class="lab-chrome">
               <div class="lab-chrome-title">
                 <span class="terminal-dot"></span>
-                <span>${room.labTitle}</span>
+                <span>${room.id === 'room-08' ? 'Phase 1 · Pre-Flight Design Review (Unattested)' : room.labTitle}</span>
               </div>
               <span class="tag tag-cyan">INTERACTIVE SANDBOX / PRE-FLIGHT DRILL</span>
             </div>
@@ -789,6 +791,8 @@ window.AgentBox.App = (function () {
           ${renderFlagDock(room, st)}
         </div>
       </div>
+
+      ${window.AgentBox.RoomPhase ? window.AgentBox.RoomPhase.renderEngineeringPhaseSection(room) : ''}
 
       ${room.starterArtifact && window.AgentBox.renderLabArtifact ? `
         <section class="panel lab-artifact-panel">
@@ -1432,6 +1436,15 @@ window.AgentBox.App = (function () {
 
   function bindViewEvents(root) {
     const Store = window.AgentBox.Store;
+
+    // Phase jump links scroll in place; never let href="#anchor" overwrite the SPA hash route.
+    root.querySelectorAll('[data-phase-jump]').forEach(link => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        const target = document.getElementById(link.dataset.phaseJump);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
     const DATA = window.AgentBox.DATA;
     const Sound = window.AgentBox.Sound;
 
