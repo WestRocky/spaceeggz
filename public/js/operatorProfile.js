@@ -707,6 +707,20 @@ window.AgentBox.OperatorProfile = (function () {
     return `
       <div class="operator-profile">
         ${dossierModeBanner(shareMode)}
+        ${shareMode === 'local' ? `
+        <section class="panel local-practice-save" data-local-practice-save>
+          <div class="panel-header">
+            <h2>Local Practice Save</h2>
+            <span class="tag tag-muted">PRACTICE MODE · LOCAL</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="export-save-btn">⬇ Export Save JSON · LOCAL</button>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              ⬆ Import Save JSON · PRACTICE
+              <input type="file" id="import-save-input" accept="application/json" style="display:none;" />
+            </label>
+          </div>
+        </section>` : ''}
         ${recruiterSummary(data)}
         ${renderTier2Evidence(data)}
 

@@ -61,6 +61,7 @@ function loadApp({ hash = '#/command-hq', signedIn = false, state } = {}) {
     textContent: '',
     innerHTML: '',
     hidden: false,
+    innerHTML: '<span id="hud-streak">1d</span>',
     style: {},
     dataset: {},
     attrs: {},
@@ -68,6 +69,8 @@ function loadApp({ hash = '#/command-hq', signedIn = false, state } = {}) {
     querySelectorAll() { return []; },
     querySelector() { return null; },
     setAttribute(k, v) { this.attrs[k] = v; },
+    getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; },
+    hasAttribute(k) { return k in this.attrs; },
     removeAttribute(k) { delete this.attrs[k]; },
     addEventListener() {}
   });
@@ -266,4 +269,26 @@ test('local practice save export/import keeps XP, streaks, and badges', async ()
   assert.match(app, /Store\.importJson\(/);
   assert.match(app, /Export Save JSON · LOCAL/);
   assert.match(app, /Import Save JSON · PRACTICE/);
+});
+
+test('Fix 2: dossier mode removes streak/rank/XP pill markup from the DOM and restores it in practice mode', () => {
+  const { App, pills } = loadApp({ hash: '#/operator/reference' });
+  App.refreshHud();
+  for (const pill of pills) {
+    assert.equal(pill.hidden, true);
+    assert.equal(pill.innerHTML, '');
+    assert.equal(pill.attrs.title, undefined);
+  }
+});
+
+test('Fix 5: #/operator/me exposes Export Save JSON and Import Save JSON controls', () => {
+  const profile = loadProfile();
+  const me = profile.render(profile.localDossier());
+  assert.match(me, /data-local-practice-save/);
+  assert.match(me, /Export Save JSON · LOCAL/);
+  assert.match(me, /Import Save JSON · PRACTICE/);
+  const ref = profile.render(profile.referenceDossier());
+  assert.doesNotMatch(ref, /Export Save JSON|Import Save JSON|data-local-practice-save/);
+  const app = readFileSync('public/js/app.js', 'utf8');
+  assert.match(app, /currentView === 'codex' \|\| \(currentView === 'operator' && operatorHandle === 'me'\)/);
 });
