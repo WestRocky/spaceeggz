@@ -104,7 +104,7 @@ test('SCIB-66 Fix 1: Tab 2 groups all 17 Project Charter fields into 4 collapsib
   const html = Capstone.render();
   const accordions = [...html.matchAll(/<details class="charter-accordion" data-charter-accordion="([a-z-]+)"[^>]*>([\s\S]*?)<\/details>/g)];
   assert.deepEqual(accordions.map((m) => m[1]), ['problem-scope', 'architecture-failure', 'eval-gates', 'deployment-rollback']);
-  const titles = ['Problem &amp; Scope', 'Architecture &amp; Failure Modes', 'Eval Suite &amp; Gates', 'Deployment &amp; Rollback'];
+  const titles = ['Problem &amp; Scope', 'Threat Model &amp; Safety Rules', 'Eval &amp; Telemetry Targets', 'Architecture &amp; Rollout'];
   let total = 0;
   accordions.forEach((m, i) => {
     assert.match(m[2], /<summary>/);

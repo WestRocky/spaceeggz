@@ -404,14 +404,21 @@ window.AgentBox.App = (function () {
             <button type="button" class="btn btn-cyan" data-nav="rooms">Browse Labs</button>
           </div>
           <a class="hero-start-link" href="#/start-here">New to SpaceEggz? Start the 4-step orientation →</a>
+          <section class="panel hq-prereq-strip" data-hq-prereq-strip>
+            <span class="mono">PREREQUISITES:</span> Python 3.12+ · Git &amp; GitHub Actions · JSON Schema / Pydantic · CLI debugging
+            <a class="dossier-link" href="#/start-here">Full checklist on Start Here →</a>
+          </section>
+          <section class="hq-arch-summary" data-hq-arch-summary>
+            <div class="eyebrow">ARCHITECTURAL SUMMARY</div>
+            <ul>
+              <li><strong>Fail-closed verification.</strong> Eval gates reject skipped, malformed, or unapproved agent actions instead of letting them pass.</li>
+              <li><strong>Harnessed tool use.</strong> Approvals, secret hygiene, and sandbox boundaries sit outside the model so a prompt cannot bypass them.</li>
+              <li><strong>Auditable telemetry.</strong> Pass rate, latency, and cost are recorded from CI artifacts so a reviewer can reproduce the result.</li>
+            </ul>
+          </section>
         </div>
 
         ${heroStats}
-      </section>
-
-      <section class="panel hq-prereq-strip" data-hq-prereq-strip>
-        <span class="mono">PREREQUISITES:</span> Python 3.12+ · Git &amp; GitHub Actions · JSON Schema / Pydantic · CLI debugging
-        <a class="dossier-link" href="#/start-here" style="margin-left:auto;">Full checklist on Start Here →</a>
       </section>
 
       ${window.AgentBox.Capstone ? window.AgentBox.Capstone.renderCallout() : ''}
@@ -821,6 +828,17 @@ window.AgentBox.App = (function () {
   /* ========================================================================
      VIEW 4: 2027 OPS TRACKER & WEEKLY ENGINEERING REVIEW
      ======================================================================== */
+  function derivedRoomStatus(roomId) {
+    const Store = window.AgentBox.Store;
+    const rooms = (window.AgentBox.DATA && window.AgentBox.DATA.rooms) || [];
+    const room = rooms.find((r) => r.id === roomId);
+    if (!room || !Store || typeof Store.getRoomProgress !== 'function') return 'Not started';
+    const progress = Store.getRoomProgress(room);
+    if (progress.complete) return 'Done';
+    if (progress.solved > 0) return 'In progress';
+    return 'Not started';
+  }
+
   function renderOpsTracker() {
     const Store = window.AgentBox.Store;
     const DATA = window.AgentBox.DATA;
@@ -871,17 +889,13 @@ window.AgentBox.App = (function () {
                 </thead>
                 <tbody>
                   ${DATA.milestones.map(m => {
-                    const status = st.milestones[m.id] || 'Not started';
+                    const status = derivedRoomStatus(m.roomId);
                     return `
                       <tr>
                         <td class="tracker-milestone" style="font-weight:600;">${m.title}</td>
                         ${m.due ? `<td class="mono" style="white-space:nowrap;color:var(--text-secondary);">${m.due}</td>` : ''}
                         <td>
-                          <select class="select-input tracker-status-select" data-milestone-id="${m.id}">
-                            <option value="Not started" ${status === 'Not started' ? 'selected' : ''}>Not started</option>
-                            <option value="In progress" ${status === 'In progress' ? 'selected' : ''}>In progress</option>
-                            <option value="Done" ${status === 'Done' ? 'selected' : ''}>Done</option>
-                          </select>
+<span class="tracker-status-derived" data-room-status="${m.roomId}" data-status="${status}">${status}</span>
                         </td>
                         <td class="tracker-lab-col">
                           <button type="button" class="btn btn-sm tracker-train-btn" data-open-room="${m.roomId}">Train →</button>
@@ -938,19 +952,19 @@ window.AgentBox.App = (function () {
           <form id="sunday-review-form" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
             <div>
               <label class="mono" style="font-size:11px;color:var(--text-secondary);">WHAT WAS BUILT / TESTED THIS WEEK?</label>
-              <input type="text" name="built" class="text-input" placeholder="e.g., Hardened Room 01 inbox scan with BLOCKED stop" required />
+              <input type="text" name="built" class="text-input" placeholder="e.g., Hardened inbox scan" required />
             </div>
             <div>
               <label class="mono" style="font-size:11px;color:var(--text-secondary);">WHAT BROKE?</label>
-              <input type="text" name="broke" class="text-input" placeholder="e.g., OAuth token expired silently" required />
+              <input type="text" name="broke" class="text-input" placeholder="e.g., OAuth token expired" required />
             </div>
             <div>
               <label class="mono" style="font-size:11px;color:var(--text-secondary);">COST &amp; RETRIES TELEMETRY</label>
-              <input type="text" name="costRetries" class="text-input" placeholder="e.g., $0.08/run, 0.4 avg retries" required />
+              <input type="text" name="costRetries" class="text-input" placeholder="e.g., $0.08/run, 0.4 retries" required />
             </div>
             <div>
               <label class="mono" style="font-size:11px;color:var(--text-secondary);">NEXT WEEK’S TARGET</label>
-              <input type="text" name="nextTarget" class="text-input" placeholder="e.g., Extract Room 02 SKILL.md and commit to Git" required />
+              <input type="text" name="nextTarget" class="text-input" placeholder="e.g., Commit Room 02 skill" required />
             </div>
             <button type="submit" class="btn btn-primary">Log Weekly Review</button>
           </form>
@@ -1068,7 +1082,7 @@ window.AgentBox.App = (function () {
       <div class="page-header">
         <div>
           <div class="eyebrow">Engineering Reference // Operator Codex &amp; Practice Milestones</div>
-          <h1>Badges &amp; Operator Codex</h1>
+          <h1>Engineering Codex</h1>
         </div>
         ${actions}
       </div>
@@ -1115,12 +1129,7 @@ window.AgentBox.App = (function () {
           <button type="button" class="btn btn-sm btn-cyan" id="preview-operator-btn">Preview Public Profile</button>
           <span class="tag tag-muted" data-codex-local-notice>LOCAL / PRACTICE</span>
           <span class="local-practice-inline-note">Browser <code>localStorage</code> only — not CI Proof of Work</span>
-          <button type="button" class="btn btn-sm" id="export-save-btn">⬇ Export Save JSON · LOCAL</button>
-          <label class="btn btn-sm" style="cursor:pointer;">
-            ⬆ Import Save JSON · PRACTICE
-            <input type="file" id="import-save-input" accept="application/json" style="display:none;" />
-          </label>
-          <button type="button" class="btn btn-danger btn-sm" id="reset-save-btn">Reset Progress</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="reset-save-btn">Reset Progress</button>
         </div>`;
 
     return `
@@ -1405,7 +1414,7 @@ window.AgentBox.App = (function () {
           </div>
           <p>SpaceEggz stores guest lab progress, milestone toggles, and weekly reviews locally in your browser via <code>localStorage</code>. No third-party ad trackers or behavioral analytics scripts are loaded.</p>
           <p>If you choose to create an account or sign in with GitHub, your handle, public Proof of Work receipt metadata, and Study Bot rate-limit counters are stored in Cloudflare D1 solely to operate the workspace. Custom Study Bot prompts are processed via Cloudflare Workers AI (<code>@cf/meta/llama-3.1-8b-instruct-fast</code>).</p>
-          <p class="muted">You can export or clear local browser state at any time from Ops Tracker or Badges &amp; Codex, or request account deletion via GitHub Issues.</p>
+          <p class="muted">You can export or clear local browser state at any time from Ops Tracker, or request account deletion via GitHub Issues.</p>
           <div class="hero-actions">
             <a class="btn btn-sm btn-cyan" href="#/command-hq">← Back to Command HQ</a>
             <a class="btn btn-sm" href="#/terms">Terms of Service</a>

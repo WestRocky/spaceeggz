@@ -82,7 +82,7 @@ test('lab engine still mints the same flags and uses scrubbed n8n identifiers', 
   assert.match(engine, /signer === 'Operator'/);
   assert.match(engine, /operator@lab.invalid/);
   assert.match(engine, /operator-mail-sync-tuesday/);
-  assert.match(engine, /Local GPU Node/);
+  assert.match(engine, /Self-Hosted Inference Node/);
   assert.match(engine, /Primary Workstation/);
   assert.match(engine, /Secondary Linux Node/);
 });
@@ -144,7 +144,7 @@ test('Capstone track exposes beginner charter, starters, and milestones', () => 
   const data = readFileSync('public/js/data/capstoneData.js', 'utf8');
   assert.match(app, /currentView === 'capstone'/);
   assert.match(app, /Capstone\.renderCallout/);
-  assert.match(capstone, /Senior Engineer Review/);
+  assert.match(capstone, /Principal-Level Self-Audit Rubric/);
   assert.match(capstone, /Use as Inspiration \/ Prefill Example/);
   assert.match(capstone, /Sign in to cloud-save/);
   assert.match(capstone, /Open Capstone Template on GitHub/);

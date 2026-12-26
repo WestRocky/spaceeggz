@@ -262,8 +262,9 @@ test('Fix 3: #/badges leads with Operator Codex above collapsed Local Practice G
   const practice = html.slice(practiceAt);
   assert.match(practice, /Operator Rank Progression/);
   assert.match(practice, /Achievement Badges/);
-  assert.match(html, /Export Save JSON · LOCAL/);
-  assert.match(html, /Import Save JSON · PRACTICE/);
+  assert.doesNotMatch(html, /Export Save JSON · LOCAL/);
+  assert.doesNotMatch(html, /Import Save JSON · PRACTICE/);
+  assert.match(html, /<h1>Engineering Codex<\/h1>/);
 
   const signed = loadApp({ hash: '#/badges', signedIn: true });
   signed.App.navigate('codex');

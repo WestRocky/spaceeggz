@@ -106,11 +106,11 @@ test('Phase 1: drill numbering has no gap and FAQ matches Command HQ prerequisit
   assert.equal(DATA.rooms.find((room) => room.id === 'room-08').drill, 'DRILL 7 // SANDBOXING');
   assert.equal(DATA.rooms.find((room) => room.id === 'room-09').drill, 'DRILL 8 // RELIABILITY');
   assert.equal(drills.some((drill) => /Drill 9|DRILL 9/.test(drill)), false);
-  assert.match(DATA.rooms.find((room) => room.id === 'room-01').subtitle, /Drill 1/);
-  assert.match(DATA.rooms.find((room) => room.id === 'room-02').subtitle, /Drill 1\.5/);
-  assert.match(DATA.rooms.find((room) => room.id === 'room-03').subtitle, /Drill 2/);
-  assert.match(DATA.rooms.find((room) => room.id === 'room-04').subtitle, /Drill 3/);
-  assert.match(DATA.rooms.find((room) => room.id === 'room-05').subtitle, /Drill 4/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-01').subtitle, /Harness Engineering/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-02').subtitle, /Skill Extraction/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-03').subtitle, /Approval-Gate Engineering/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-04').subtitle, /Multi-Agent Orchestration/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-05').subtitle, /Eval Telemetry/);
   assert.match(DATA.rooms.find((room) => room.id === 'room-06').subtitle, /Drill 5/);
   assert.match(DATA.rooms.find((room) => room.id === 'room-07').subtitle, /Drill 6/);
   assert.match(DATA.rooms.find((room) => room.id === 'room-08').subtitle, /Drill 7/);
