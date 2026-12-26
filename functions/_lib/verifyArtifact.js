@@ -113,13 +113,19 @@ export async function verifySignedReceipt(receipt, secret) {
   return { ok: true, payload };
 }
 
+function readOnlyGithubToken(env) {
+  // Least privilege: this path is read-only GitHub verification.
+  return String(env && env.GITHUB_TOKEN ? env.GITHUB_TOKEN : '').trim();
+}
+
 function githubHeaders(env, accept = 'application/vnd.github+json') {
   const headers = {
     Accept: accept,
     'User-Agent': 'SpaceEggz-AgentBox',
     'X-GitHub-Api-Version': '2022-11-28'
   };
-  if (env && env.GITHUB_TOKEN) headers.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
+  const token = readOnlyGithubToken(env);
+  if (token) headers.Authorization = `Bearer ${token}`;
   return headers;
 }
 
@@ -149,6 +155,9 @@ async function githubFetch(url, env, { fetchImpl = fetch, accept, timeoutMs = GI
     if (response.status === 404) return fail(404, 'GitHub could not find that public Actions run or file.');
     if (await isGithubRateLimited(response)) {
       return fail(429, 'GitHub API rate limit hit; wait and retry');
+    }
+    if (response.status === 401 || response.status === 403) {
+      return fail(503, 'GitHub rejected GITHUB_TOKEN. Artifact verification is fail-closed.');
     }
     if (!response.ok) return fail(502, `GitHub returned HTTP ${response.status} while verifying the artifact.`);
     return { ok: true, response };
