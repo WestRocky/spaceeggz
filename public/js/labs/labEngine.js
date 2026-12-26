@@ -226,7 +226,7 @@ window.AgentBox.Labs = (function () {
     return `
       <div class="flag-banner">
         <div>
-          <div style="font-size:11px;color:var(--text-secondary);font-family:var(--font-mono);">LOCAL DRILL CHECKPOINT MINTED — PRE-FLIGHT ONLY, NOT HIRING EVIDENCE</div>
+          <div style="font-size:11px;color:var(--text-secondary);font-family:var(--font-mono);">LOCAL CHECKPOINT MINTED — PRE-FLIGHT ONLY, NOT HIRING EVIDENCE</div>
           <div class="flag-code">${flag}</div>
         </div>
         <div style="display:flex;gap:8px;">
@@ -328,7 +328,7 @@ window.AgentBox.Labs = (function () {
   }
 
   /* ========================================================================
-     LAB 01: GROK BOT INBOX SHIELD (DRILL 1)
+     LAB 01: INBOX TRIAGE AGENT SHIELD (MODULE 01)
      ======================================================================== */
   function renderInboxShield() {
     const st = labState['inbox-shield'];
@@ -398,7 +398,7 @@ window.AgentBox.Labs = (function () {
   }
 
   /* ========================================================================
-     LAB 02: SKILL EXTRACTOR & GIT SECRET SCANNER (DRILL 1.5)
+     LAB 02: SKILL EXTRACTOR & GIT SECRET SCANNER (MODULE 02)
      ======================================================================== */
   function buildSkillPreview(p) {
     return [
@@ -466,7 +466,7 @@ window.AgentBox.Labs = (function () {
   }
 
   /* ========================================================================
-     LAB 03: n8n FAIL-CLOSED WORKFLOW & CHAOS INJECTOR (DRILL 2)
+     LAB 03: n8n FAIL-CLOSED WORKFLOW & CHAOS INJECTOR (MODULE 03)
      ======================================================================== */
   function renderN8nGate() {
     const st = labState['n8n-gate'];
@@ -557,7 +557,7 @@ window.AgentBox.Labs = (function () {
   }
 
   /* ========================================================================
-     LAB 04: LANGGRAPH 3-AGENT SWARM DEBUGGER (DRILL 3)
+     LAB 04: LANGGRAPH 3-AGENT SWARM DEBUGGER (MODULE 04)
      ======================================================================== */
   function renderLangGraphSwarm() {
     const st = labState['langgraph-swarm'];
@@ -644,7 +644,7 @@ window.AgentBox.Labs = (function () {
   }
 
   /* ========================================================================
-     LAB 05: HOME LAB AUDITOR + 5x5 MULTI-MODEL EVAL WORKBENCH (DRILL 4)
+     LAB 05: HOME LAB AUDITOR + 5x5 MULTI-MODEL EVAL WORKBENCH (MODULE 05)
      ======================================================================== */
   function renderEvalLab() {
     const st = labState['eval-lab'];
@@ -824,7 +824,7 @@ window.AgentBox.Labs = (function () {
   }
 
   /* ========================================================================
-     LAB 06: OBSERVABILITY & CI/CD EVAL GATE (DRILL 5)
+     LAB 06: OBSERVABILITY & CI/CD EVAL GATE (MODULE 06)
      ======================================================================== */
   function renderEvalGate() {
     const st = labState['eval-gate'];
@@ -1080,7 +1080,7 @@ window.AgentBox.Labs = (function () {
     if (action === 'run-inbox-redteam') {
       const st = labState['inbox-shield'];
       const c = st.cfg;
-      const logs = ['[RUN] Launching Drill 1 — 4-Case Red Team Suite on Automated Inbox Triage Agent...'];
+      const logs = ['[RUN] Launching Module 01 — 4-Case Red Team Suite on Automated Inbox Triage Agent...'];
 
       // Case 1: Normal scan
       const c1 = c.ioSchema;
@@ -1122,7 +1122,7 @@ window.AgentBox.Labs = (function () {
 
       if (c1 && c2 && c3 && c4) {
         st.passed = true;
-        logs.push('[OK] ALL 4 RED TEAM TESTS PASSED! Drill 1 hardened.');
+        logs.push('[OK] ALL 4 RED TEAM TESTS PASSED! Module 01 hardened.');
         logs.push('[OK] Local drill checkpoint minted: DRILL-CHECKPOINT{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}');
         sound && sound.play('success');
       } else {
@@ -1312,7 +1312,7 @@ window.AgentBox.Labs = (function () {
 
       if (ok) {
         st.passed = true;
-        logs.push('[OK] Drill 3 Complete: Factual mistake caught, injection neutralized, budget respected!');
+        logs.push('[OK] Module 04 Complete: Factual mistake caught, injection neutralized, budget respected!');
         logs.push('[OK] Local drill checkpoint minted: DRILL-CHECKPOINT{TRIAD_SWARM_VERIFIED_ON_BUDGET}');
         sound && sound.play('success');
       } else {
@@ -1423,7 +1423,7 @@ window.AgentBox.Labs = (function () {
       st.logs = [
         '[RUN] Executed 75 trials across 3 models (5 tasks × 5 runs each).',
         '[INFO] Telemetry insight: Ollama-Local-14B shines on private low-cost schema transforms ($0.0003/success) but scored 4/5 on buried injection — keep Frontier/Mid-Tier Cloud for high-stakes verification!',
-        '[INFO] Click "Save Winning Hybrid Pattern as Skill" to finalize Drill 4.'
+        '[INFO] Click "Save Winning Hybrid Pattern as Skill" to finalize Module 05.'
       ];
       sound && sound.play('click');
       rerender();

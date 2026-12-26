@@ -54,7 +54,7 @@ test('Item 5: Start Here drops duplicate prerequisites and flag wording; Room 01
   assert.doesNotMatch(app, /Follow these four steps after you can work in Python 3\.12\+/);
   assert.doesNotMatch(app, /flag answers|flag strings/);
   assert.match(app, /Will syncing spoil checkpoint answers in my public repo\?/);
-  assert.match(pb, /Capture the Drill 1 checkpoint from LAB 01/);
+  assert.match(pb, /Capture the Module 01 checkpoint from LAB 01/);
   assert.doesNotMatch(pb, /completion flag|capture the flag|Submit the flag|mint a flag|Capstone Flag/);
   assert.match(app, /practice-xp-muted/);
 });

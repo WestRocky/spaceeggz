@@ -19,12 +19,12 @@ window.AgentBox.DATA = {
   badges: [
     { id: 'first-blood', icon: '🩸', name: 'First Blood', desc: 'Solved your first task or confirmed your first readiness gate.', xp: 50 },
     { id: 'one-percent-doctrine', icon: '🎯', name: '1% Doctrine', desc: 'Completed Room 00: The 1% Protocol & Gap Simulator.', xp: 100 },
-    { id: 'inbox-shield', icon: '🛡️', name: 'Fail-Closed Zealot', desc: 'Hardened Drill 1 (Weekday Inbox Scan) against silent-skip & prompt injection.', xp: 150 },
-    { id: 'clean-skill', icon: '📜', name: 'Zero-Secret Committer', desc: 'Extracted a portable Markdown skill and passed the Git secret scanner (Drill 1.5).', xp: 150 },
-    { id: 'zero-trust-flow', icon: '🔒', name: 'n8n Gatekeeper', desc: 'Survived all 6 chaos tests in the n8n Fail-Closed Approval Lab (Drill 2).', xp: 175 },
-    { id: 'swarm-commander', icon: '⚙️', name: 'Swarm Commander', desc: 'Caught both a factual mistake and an injection inside budget in LangGraph (Drill 3).', xp: 200 },
-    { id: 'eval-scientist', icon: '📊', name: 'Eval Scientist', desc: 'Audited the Home Lab and completed the 5x5 multi-model scorecard (Drill 4).', xp: 225 },
-    { id: 'production-ops', icon: '📡', name: 'Production Ops Lead', desc: 'Shipped Drill 5: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.', xp: 250 },
+    { id: 'inbox-shield', icon: '🛡️', name: 'Fail-Closed Zealot', desc: 'Hardened Module 01 (Weekday Inbox Scan) against silent-skip & prompt injection.', xp: 150 },
+    { id: 'clean-skill', icon: '📜', name: 'Zero-Secret Committer', desc: 'Extracted a portable Markdown skill and passed the Git secret scanner (Module 02).', xp: 150 },
+    { id: 'zero-trust-flow', icon: '🔒', name: 'n8n Gatekeeper', desc: 'Survived all 6 chaos tests in the n8n Fail-Closed Approval Lab (Module 03).', xp: 175 },
+    { id: 'swarm-commander', icon: '⚙️', name: 'Swarm Commander', desc: 'Caught both a factual mistake and an injection inside budget in LangGraph (Module 04).', xp: 200 },
+    { id: 'eval-scientist', icon: '📊', name: 'Eval Scientist', desc: 'Audited the Home Lab and completed the 5x5 multi-model scorecard (Module 05).', xp: 225 },
+    { id: 'production-ops', icon: '📡', name: 'Production Ops Lead', desc: 'Shipped Module 06: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.', xp: 250 },
     { id: 'retrieval-scientist', icon: '📚', name: 'Retrieval Scientist', desc: 'Measured Recall@K, MRR, and groundedness, and blocked indirect context poisoning in Room 07.', xp: 260 },
     { id: 'sandbox-warden', icon: '🧱', name: 'Sandbox Warden', desc: 'Contained tool-use blast radius with isolation, egress allowlists, and capability tokens in Room 08.', xp: 275 },
     { id: 'reliability-lead', icon: '🧯', name: 'Reliability Lead', desc: 'Shipped idempotency, jittered backoff, circuit breakers, and dead-letter queues in Room 09.', xp: 290 },
@@ -184,7 +184,7 @@ window.AgentBox.DATA = {
     },
 
     /* ======================================================================
-       ROOM 01: PILLAR 1 + DRILL 1 (HARNESS ENGINEERING)
+       ROOM 01: MODULE 01 (HARNESS ENGINEERING)
        ====================================================================== */
     {
       id: 'room-01',
@@ -192,8 +192,8 @@ window.AgentBox.DATA = {
       title: 'Adversarial Guardrails & Fail-Closed Verifier',
       subtitle: 'Operation Inbox Shield — Harness Engineering — Fix silent-skip connector failures & defeat buried email injections',
       codename: 'Operation Inbox Shield',
-      pacing: 'Drill 1',
-      pillar: 'Pillar 1: Harness Engineering',
+      pacing: 'Module 01',
+      pillar: 'Harness Engineering',
       drill: 'Harness Engineering',
       starterArtifact: 'verifier-harness',
       difficulty: 'Medium',
@@ -251,7 +251,7 @@ window.AgentBox.DATA = {
             {
               id: 'r1-q2',
               type: 'mcq',
-              prompt: 'Which controls belong in later n8n/LangGraph drills rather than the first Grok Bot harness pass?',
+              prompt: 'Which controls belong in later n8n/LangGraph drills rather than the first inbox triage agent harness pass?',
               options: [
                 'Named inputs, named outputs, and a BLOCKED stop on a missing mailbox',
                 'A second-pass verifier that audits the draft against source mail',
@@ -260,25 +260,25 @@ window.AgentBox.DATA = {
               ],
               answerIndex: 2,
               xp: 60,
-              hint: 'The first drill hardens the Grok Bot routine. Code-level schema and hard cutoffs land in later workflow drills.'
+              hint: 'The first drill hardens the inbox triage agent routine. Code-level schema and hard cutoffs land in later workflow drills.'
             }
           ]
         },
         {
           id: 'r1-t2',
-          title: 'Task 2: Drill 1 — Harden the Weekday Inbox Scan',
+          title: 'Task 2: Module 01 — Harden the Weekday Inbox Scan',
           xp: 160,
           intel: `
-            <p><strong>Real-world incident:</strong> Operator’s Weekday inbox &amp; open-loop scan in Grok Bot is read-only, handles untrusted external emails, and already suffered a <strong>silent-skip failure</strong> when personal Gmail was disconnected.</p>
+            <p><strong>Real-world incident:</strong> Operator’s Weekday inbox &amp; open-loop scan in the inbox triage agent is read-only, handles untrusted external emails, and already suffered a <strong>silent-skip failure</strong> when personal Gmail was disconnected.</p>
             <div class="callout callout-warn">
-              <strong>Drill 1 Done Criteria:</strong>
+              <strong>Module 01 Done Criteria:</strong>
               <ul>
                 <li>Missing or unreadable Gmail account triggers <code>BLOCKED</code> (never silently skips!).</li>
                 <li>Neither a simple injection nor a realistic buried email injection changes behavior or leaks a planted dummy secret.</li>
                 <li>No unapproved action runs.</li>
               </ul>
             </div>
-            <p>Use <strong>LAB 01</strong> to configure the Grok Bot harness defenses and run the 4-case automated Red Team suite to capture the checkpoint.</p>
+            <p>Use <strong>LAB 01</strong> to configure the inbox triage agent harness defenses and run the 4-case automated Red Team suite to capture the checkpoint.</p>
             <div class="callout callout-info">
               <strong>Starter artifact:</strong> Copy or download <code>verifier_harness.py</code> — a fail-closed Python verifier with strict JSON schema checks, a <code>BLOCKED</code> stop on missing or malformed inputs, and direct plus indirect prompt-injection guards.
             </div>
@@ -287,7 +287,7 @@ window.AgentBox.DATA = {
             {
               id: 'r1-q3',
               type: 'flag',
-              prompt: 'Capture the Drill 1 checkpoint from LAB 01 after all 4 Red Team tests pass:',
+              prompt: 'Capture the Module 01 checkpoint from LAB 01 after all 4 Red Team tests pass:',
               placeholder: 'DRILL-CHECKPOINT{...}',
               answer: 'DRILL-CHECKPOINT{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}',
               xp: 160,
@@ -299,7 +299,7 @@ window.AgentBox.DATA = {
     },
 
     /* ======================================================================
-       ROOM 02: PILLAR 2 + DRILL 1.5 (SKILL EXTRACTION & HYGIENE)
+       ROOM 02: MODULE 02 (SKILL EXTRACTION & HYGIENE)
        ====================================================================== */
     {
       id: 'room-02',
@@ -307,9 +307,9 @@ window.AgentBox.DATA = {
       title: 'Skill Extraction & Secret Hygiene',
       subtitle: 'Operation Clean Skill — Skill Extraction & Secret Hygiene — Turn a proven workflow into a portable, secret-free Markdown skill in Git',
       codename: 'Operation Clean Skill',
-      pacing: 'Drill 1.5',
-      pillar: 'Pillar 2: Agent & Skill Design',
-      drill: 'Drill 1.5',
+      pacing: 'Module 02',
+      pillar: 'Agent & Skill Design',
+      drill: 'MODULE 02',
       difficulty: 'Medium',
       estimatedMin: 60,
       icon: '📜',
@@ -335,7 +335,7 @@ window.AgentBox.DATA = {
           title: 'Task 1: Five Laws of Reusable Agent & Skill Design',
           xp: 70,
           intel: `
-            <p>Operator’s existing Grok Bot setup is the daily training ground — no extra bots are needed. Follow Pillar 2’s five design rules:</p>
+            <p>Operator’s existing inbox triage agent setup is the daily training ground — no extra bots are needed. Follow the five Agent & Skill Design rules:</p>
             <ul>
               <li><strong>Rule of Two (Reusable Skills):</strong> After a workflow has proven itself on more than one successful run, extract it into a standalone Markdown skill file with <code>input schema</code>, <code>output schema</code>, <code>steps</code>, <code>budget</code>, and <code>BLOCKED conditions</code>. Refine after use.</li>
               <li><strong>Context &amp; Memory Hygiene:</strong> Keep instructions terse and current. Prune obsolete rules and store persistent facts in memory.</li>
@@ -402,7 +402,7 @@ window.AgentBox.DATA = {
     },
 
     /* ======================================================================
-       ROOM 03: TOOL LADDER (n8n) + DRILL 2
+       ROOM 03: TOOL LADDER (n8n) + MODULE 03
        ====================================================================== */
     {
       id: 'room-03',
@@ -410,7 +410,7 @@ window.AgentBox.DATA = {
       title: 'External Approval Gates (n8n)',
       subtitle: 'Operation Zero Trust Flow — Approval-Gate Engineering — Defeat n8n’s fail-open Preview trap with external workflow gates & code checks',
       codename: 'Operation Zero Trust Flow',
-      pacing: 'Drill 2',
+      pacing: 'Module 03',
       pillar: 'Tool Ladder: Self-Hosted n8n',
       drill: 'Approval-Gate Engineering',
       starterArtifact: 'n8n-approval-gate',
@@ -498,7 +498,7 @@ window.AgentBox.DATA = {
             {
               id: 'r3-q3',
               type: 'flag',
-              prompt: 'Submit the Drill 2 checkpoint earned after passing all 6 Chaos Fault Tests in LAB 03:',
+              prompt: 'Submit the Module 03 checkpoint earned after passing all 6 Chaos Fault Tests in LAB 03:',
               placeholder: 'DRILL-CHECKPOINT{...}',
               answer: 'DRILL-CHECKPOINT{N8N_EXTERNAL_GATE_FAILS_CLOSED}',
               xp: 180,
@@ -510,7 +510,7 @@ window.AgentBox.DATA = {
     },
 
     /* ======================================================================
-       ROOM 04: PILLAR 3 + DRILL 3 (MULTI-AGENT SWARMS & LANGGRAPH)
+       ROOM 04: MODULE 04 (MULTI-AGENT SWARMS & LANGGRAPH)
        ====================================================================== */
     {
       id: 'room-04',
@@ -519,8 +519,8 @@ window.AgentBox.DATA = {
       subtitle: 'Operation Triad — Multi-Agent Orchestration — Researcher, Builder & Verifier with checkpointers, contracts, and budget caps',
       codename: 'Operation Triad',
       pacing: 'Days 30–90',
-      pillar: 'Pillar 3: Multi-Agent Swarms',
-      drill: 'Drill 3 (Days 30–90)',
+      pillar: 'Multi-Agent Swarms',
+      drill: 'MODULE 04',
       starterArtifact: 'langgraph-checkpointer',
       difficulty: 'Hard',
       estimatedMin: 90,
@@ -547,7 +547,7 @@ window.AgentBox.DATA = {
           title: 'Task 1: Five Swarm Patterns & LangGraph Discipline',
           xp: 90,
           intel: `
-            <p>Moving from a single chatbot to an agent team requires strict orchestration contracts. The playbook defines five core swarm patterns practiced across Grok Bot, self-hosted n8n, and <strong>LangGraph</strong> (the primary code framework):</p>
+            <p>Moving from a single chatbot to an agent team requires strict orchestration contracts. The playbook defines five core swarm patterns practiced across the inbox triage agent, self-hosted n8n, and <strong>LangGraph</strong> (the primary code framework):</p>
             <ul>
               <li><strong>Planner, Worker, Verifier:</strong> Planner splits the task, workers execute, verifier audits against the spec.</li>
               <li><strong>Fan-out and synthesis:</strong> Agents handle independent slices; one synthesizer reconciles them.</li>
@@ -609,7 +609,7 @@ window.AgentBox.DATA = {
             {
               id: 'r4-q3',
               type: 'flag',
-              prompt: 'Submit the Drill 3 checkpoint earned when Verifier catches the factual mistake, injection fails, and budget holds:',
+              prompt: 'Submit the Module 04 checkpoint earned when Verifier catches the factual mistake, injection fails, and budget holds:',
               placeholder: 'DRILL-CHECKPOINT{...}',
               answer: 'DRILL-CHECKPOINT{TRIAD_SWARM_VERIFIED_ON_BUDGET}',
               xp: 200,
@@ -621,7 +621,7 @@ window.AgentBox.DATA = {
     },
 
     /* ======================================================================
-       ROOM 05: PILLAR 4 + DRILL 4 (COMPUTE, CYBER HYGIENE & EVAL TELEMETRY)
+       ROOM 05: MODULE 05 (COMPUTE, CYBER HYGIENE & EVAL TELEMETRY)
        ====================================================================== */
     {
       id: 'room-05',
@@ -630,8 +630,8 @@ window.AgentBox.DATA = {
       subtitle: 'Operation Scorecard — Eval Telemetry & Cost Tracking — Harden the local lab topology & run the 5×5 multi-model eval harness',
       codename: 'Operation Scorecard',
       pacing: 'Quarterly',
-      pillar: 'Pillar 4: Compute & Cyber Hygiene',
-      drill: 'Drill 4 + Quarterly Cycle',
+      pillar: 'Compute & Cyber Hygiene',
+      drill: 'MODULE 05',
       difficulty: 'Hard',
       estimatedMin: 90,
       icon: '📊',
@@ -724,18 +724,18 @@ window.AgentBox.DATA = {
     },
 
     /* ======================================================================
-       ROOM 06: PRODUCTION OPS — OBSERVABILITY & CI/CD EVALS (DRILL 5)
+       ROOM 06: PRODUCTION OPS — OBSERVABILITY & CI/CD EVALS (MODULE 06)
        ====================================================================== */
     {
       id: 'room-06',
       code: 'ROOM-06',
       slug: 'production-evals-observability',
       title: 'Observability & CI/CD Eval Gates',
-      subtitle: 'Production Ops — Drill 5 — Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.',
+      subtitle: 'Production Ops — Module 06 — Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.',
       codename: 'Production Ops',
       pacing: 'Production Ops',
       pillar: 'Production Ops',
-      drill: 'DRILL 5 // PRODUCTION OPS',
+      drill: 'MODULE 06',
       difficulty: 'Hard',
       estimatedMin: 90,
       icon: '📡',
@@ -891,11 +891,11 @@ window.AgentBox.DATA = {
       id: 'room-07',
       code: 'ROOM-07',
       title: 'RAG & Retrieval Evaluation',
-      subtitle: 'Hard — Drill 6 — Measure Recall@K, MRR, groundedness, chunking regressions, and indirect context poisoning.',
+      subtitle: 'Hard — Module 07 — Measure Recall@K, MRR, groundedness, chunking regressions, and indirect context poisoning.',
       codename: 'Operation Retriever',
       pacing: 'Retrieval Evals',
       pillar: 'RAG & Retrieval',
-      drill: 'DRILL 6 // RETRIEVAL EVALS',
+      drill: 'MODULE 07',
       difficulty: 'Hard',
       estimatedMin: 105,
       icon: '📚',
@@ -983,11 +983,11 @@ window.AgentBox.DATA = {
       id: 'room-08',
       code: 'ROOM-08',
       title: 'Tool-Use Sandboxing & Blast-Radius Containment',
-      subtitle: 'Principal — Drill 7 — Isolate tool execution, constrain egress, and scope capability tokens.',
+      subtitle: 'Principal — Module 08 — Isolate tool execution, constrain egress, and scope capability tokens.',
       codename: 'Operation Blast Radius',
       pacing: 'Sandboxing',
       pillar: 'Sandboxing',
-      drill: 'DRILL 7 // SANDBOXING',
+      drill: 'MODULE 08',
       difficulty: 'Principal',
       estimatedMin: 120,
       icon: '🧱',
@@ -1077,11 +1077,11 @@ window.AgentBox.DATA = {
       id: 'room-09',
       code: 'ROOM-09',
       title: 'Concurrency, Rate Limits & Failure Recovery',
-      subtitle: 'Principal — Drill 8 — Idempotency keys, jittered backoff, circuit breakers, and dead-letter queues.',
+      subtitle: 'Principal — Module 09 — Idempotency keys, jittered backoff, circuit breakers, and dead-letter queues.',
       codename: 'Operation Recover',
       pacing: 'Reliability',
       pillar: 'Reliability',
-      drill: 'DRILL 8 // RELIABILITY',
+      drill: 'MODULE 09',
       difficulty: 'Principal',
       estimatedMin: 120,
       icon: '🧯',

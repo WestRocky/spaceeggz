@@ -160,7 +160,7 @@ test('browser widgets are framed as Interactive Sandboxes / Pre-Flight Drills wi
   assert.match(app, /INTERACTIVE SANDBOX \/ PRE-FLIGHT DRILL/);
   assert.match(app, /Drill Checkpoint Submission/);
   assert.match(engine, /INTERACTIVE SANDBOX \/ PRE-FLIGHT DRILL/);
-  assert.match(engine, /LOCAL DRILL CHECKPOINT MINTED/);
+  assert.match(engine, /LOCAL CHECKPOINT MINTED/);
   assert.doesNotMatch(app, /Live Interactive Lab Simulator/);
   assert.doesNotMatch(data, /difficulty: 'Insane'/);
   assert.match(data, /difficulty: 'Principal'/);
