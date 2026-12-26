@@ -91,36 +91,101 @@ async function inflateRaw(bytes) {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
+function findEndOfCentralDirectory(bytes, view) {
+  if (bytes.length < 22) return -1;
+  const minOffset = Math.max(0, bytes.length - (65535 + 22));
+  for (let offset = bytes.length - 22; offset >= minOffset; offset -= 1) {
+    if (readU32(view, offset) !== 0x06054b50) continue;
+    const commentLen = readU16(view, offset + 20);
+    if (offset + 22 + commentLen === bytes.length) return offset;
+  }
+  return -1;
+}
+
 export async function extractNamedFileFromZip(zipBytes, names) {
   const bytes = zipBytes instanceof Uint8Array ? zipBytes : new Uint8Array(zipBytes);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  let offset = 0;
   const wanted = new Set(names);
-  while (offset + 30 <= bytes.length) {
-    const signature = readU32(view, offset);
-    if (signature !== 0x04034b50) break;
-    const method = readU16(view, offset + 8);
-    const compressedSize = readU32(view, offset + 18);
-    const nameLen = readU16(view, offset + 26);
-    const extraLen = readU16(view, offset + 28);
-    const nameStart = offset + 30;
-    const name = new TextDecoder().decode(bytes.subarray(nameStart, nameStart + nameLen));
-    const dataStart = nameStart + nameLen + extraLen;
-    const dataEnd = dataStart + compressedSize;
-    if (dataEnd > bytes.length) return fail(422, 'Eval artifact zip is truncated.');
+
+  const eocd = findEndOfCentralDirectory(bytes, view);
+  if (eocd < 0 || eocd + 22 > bytes.length) {
+    return fail(422, 'Eval artifact zip is truncated.');
+  }
+
+  const cdEntryCount = readU16(view, eocd + 10);
+  const cdSize = readU32(view, eocd + 12);
+  const cdOffset = readU32(view, eocd + 16);
+  if (cdOffset > bytes.length || cdSize > bytes.length || cdOffset + cdSize > bytes.length) {
+    return fail(422, 'Eval artifact zip is truncated.');
+  }
+  if (cdOffset + cdSize > eocd) {
+    return fail(422, 'Eval artifact zip is truncated.');
+  }
+
+  let offset = cdOffset;
+  const cdEnd = cdOffset + cdSize;
+  for (let index = 0; index < cdEntryCount; index += 1) {
+    if (offset + 46 > cdEnd || offset + 46 > bytes.length) {
+      return fail(422, 'Eval artifact zip is truncated.');
+    }
+    if (readU32(view, offset) !== 0x02014b50) {
+      return fail(422, 'Eval artifact zip is truncated.');
+    }
+
+    const method = readU16(view, offset + 10);
+    const compressedSize = readU32(view, offset + 20);
+    const uncompressedSize = readU32(view, offset + 24);
+    const nameLen = readU16(view, offset + 28);
+    const extraLen = readU16(view, offset + 30);
+    const commentLen = readU16(view, offset + 32);
+    const localHeaderOffset = readU32(view, offset + 42);
+    const nameStart = offset + 46;
+    const nameEnd = nameStart + nameLen;
+    const nextOffset = nameEnd + extraLen + commentLen;
+    if (nameEnd > bytes.length || nextOffset > cdEnd || nextOffset > bytes.length) {
+      return fail(422, 'Eval artifact zip is truncated.');
+    }
+    if (uncompressedSize === 0xffffffff || compressedSize === 0xffffffff) {
+      return fail(422, 'Eval artifact zip is truncated.');
+    }
+
+    const name = new TextDecoder().decode(bytes.subarray(nameStart, nameEnd));
     if (wanted.has(name)) {
+      if (localHeaderOffset + 30 > bytes.length) {
+        return fail(422, 'Eval artifact zip is truncated.');
+      }
+      if (readU32(view, localHeaderOffset) !== 0x04034b50) {
+        return fail(422, 'Eval artifact zip is truncated.');
+      }
+      const localNameLen = readU16(view, localHeaderOffset + 26);
+      const localExtraLen = readU16(view, localHeaderOffset + 28);
+      const dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen;
+      const dataEnd = dataStart + compressedSize;
+      if (dataStart > bytes.length || dataEnd > bytes.length || dataEnd < dataStart) {
+        return fail(422, 'Eval artifact zip is truncated.');
+      }
+
       const payload = bytes.subarray(dataStart, dataEnd);
       let raw = payload;
-      if (method === 8) raw = await inflateRaw(payload);
-      else if (method !== 0) return fail(422, 'Eval artifact zip uses an unsupported compression method.');
+      if (method === 8) {
+        try {
+          raw = await inflateRaw(payload);
+        } catch {
+          return fail(422, 'Eval artifact zip is truncated.');
+        }
+      } else if (method !== 0) {
+        return fail(422, 'Eval artifact zip uses an unsupported compression method.');
+      }
       try {
         return { ok: true, name, json: JSON.parse(new TextDecoder().decode(raw)) };
       } catch {
         return fail(422, 'Eval JSON artifact is not valid JSON.');
       }
     }
-    offset = dataEnd;
+
+    offset = nextOffset;
   }
+
   return fail(422, 'Eval JSON artifact was not found in the workflow zip.');
 }
 

@@ -460,6 +460,7 @@ window.AgentBox.App = (function () {
                 <div class="room-title">${r.title}</div>
                 <div class="room-codename">${r.codename || ''}</div>
                 <p class="room-desc">${r.subtitle}</p>
+                <span class="tag tag-muted">${r.drill}</span>
               </div>
 
               <div class="room-progress-wrap">

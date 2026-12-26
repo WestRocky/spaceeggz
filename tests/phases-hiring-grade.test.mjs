@@ -37,7 +37,28 @@ function storedZip(name, content) {
   local.writeUInt32LE(data.length, 22);
   local.writeUInt16LE(nameBuf.length, 26);
   local.writeUInt16LE(0, 28);
-  return Buffer.concat([local, nameBuf, data]);
+  const localPart = Buffer.concat([local, nameBuf, data]);
+  const central = Buffer.alloc(46);
+  central.writeUInt32LE(0x02014b50, 0);
+  central.writeUInt16LE(20, 4);
+  central.writeUInt16LE(20, 6);
+  central.writeUInt16LE(0, 8);
+  central.writeUInt16LE(0, 10);
+  central.writeUInt32LE(crc, 16);
+  central.writeUInt32LE(data.length, 20);
+  central.writeUInt32LE(data.length, 24);
+  central.writeUInt16LE(nameBuf.length, 28);
+  central.writeUInt16LE(0, 30);
+  central.writeUInt16LE(0, 32);
+  central.writeUInt32LE(0, 42);
+  const cd = Buffer.concat([central, nameBuf]);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(1, 8);
+  eocd.writeUInt16LE(1, 10);
+  eocd.writeUInt32LE(cd.length, 12);
+  eocd.writeUInt32LE(localPart.length, 16);
+  return Buffer.concat([localPart, cd, eocd]);
 }
 
 const SAMPLE_SUMMARY = {
@@ -85,10 +106,20 @@ test('Phase 1: drill numbering has no gap and FAQ matches Command HQ prerequisit
   assert.equal(DATA.rooms.find((room) => room.id === 'room-08').drill, 'DRILL 7 // SANDBOXING');
   assert.equal(DATA.rooms.find((room) => room.id === 'room-09').drill, 'DRILL 8 // RELIABILITY');
   assert.equal(drills.some((drill) => /Drill 9|DRILL 9/.test(drill)), false);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-01').subtitle, /Drill 1/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-02').subtitle, /Drill 1\.5/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-03').subtitle, /Drill 2/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-04').subtitle, /Drill 3/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-05').subtitle, /Drill 4/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-06').subtitle, /Drill 5/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-07').subtitle, /Drill 6/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-08').subtitle, /Drill 7/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-09').subtitle, /Drill 8/);
   const app = readFileSync('public/js/app.js', 'utf8');
   assert.match(app, /Who should NOT start here\?/);
   assert.match(app, /NOT A WEEKEND CHECKLIST/);
   assert.match(app, /Python 3\.12\+/);
+  assert.match(app, /<p class="room-desc">\$\{r\.subtitle\}<\/p>/);
 });
 
 test('Phase 1: curated talks are unique across rooms', () => {
