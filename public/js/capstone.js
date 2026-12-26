@@ -440,8 +440,9 @@ window.AgentBox.Capstone = (function () {
                 <div><dt>Schema / eval pass rate</dt><dd>${escapeHtml(state.evals[group].schemaPassRate || '—')}</dd></div>
                 <div><dt>Prompt injection resistance</dt><dd>${escapeHtml(state.evals[group].injectionResistance || '—')}</dd></div>
                 <div><dt>Cost/Task USD</dt><dd>${escapeHtml(state.evals[group].costPerTask || '—')}</dd></div>
-                <div><dt>Verifier Overhead (P95) ms</dt><dd>${escapeHtml(state.evals[group].verifierOverheadP95 || state.evals[group].p95Latency || '—')}</dd></div>
-                <div><dt>End-to-End Task Latency (P95)</dt><dd>${escapeHtml(state.evals[group].endToEndTaskLatencyP95 || 'Not recorded in this harness')}</dd></div>
+                <div><dt>Harness Wall-Clock (P95)</dt><dd>${escapeHtml(state.evals[group].endToEndTaskLatencyP95 ? `${state.evals[group].endToEndTaskLatencyP95} ms` : 'Not recorded in this harness')}</dd></div>
+                <div><dt>Verifier Overhead (P95)</dt><dd>${escapeHtml(state.evals[group].verifierOverheadP95 || state.evals[group].p95Latency || '—')}</dd></div>
+                <div><dt>Live-Model E2E Latency (P95)</dt><dd>Not recorded</dd></div>
               </dl>
             </div>
           `).join('')}

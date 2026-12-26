@@ -218,9 +218,10 @@ window.AgentBox.App = (function () {
           </div>
         </div>
     ` : `
+        <div class="reference-showcase-strip">
         <div class="hero-stats reference-showcase" data-reference-showcase>
           <div class="showcase-kicker">REFERENCE SHOWCASE // BASELINE VS. HARDENED</div>
-          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run 51904074759 at commit 39f456e6. Verifier Overhead (P95) is the local schema/guardrail check duration. End-to-End Task Latency (P95) is harness wall-clock for the same case. Self-Verified / Unattested. Not a visitor score.</p>
+          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run 51904074759 at commit 39f456e6. Verifier Overhead (P95) is the local schema/guardrail check duration. Harness Wall-Clock (P95) is the deterministic in-memory fixture runtime for the same case. Self-Verified / Unattested. Not a visitor score.</p>
           <div class="showcase-metric">
             <div class="stat-label">Hardened Cases</div>
             <div class="showcase-value">60/60</div>
@@ -229,18 +230,33 @@ window.AgentBox.App = (function () {
             <div class="stat-label">Pytest</div>
             <div class="showcase-value">102/102</div>
           </div>
-          <div class="showcase-metric">
-            <div class="stat-label">Verifier Overhead (P95)</div>
-            <div class="showcase-value">0.060ms</div>
+          <div class="showcase-metric" data-telemetry="harness_wall_clock_p95">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">HARNESS WALL-CLOCK (P95)</div>
+              <div class="showcase-subtext">Deterministic in-memory fixture runtime (no live LLM or network I/O)</div>
+            </div>
+            <div class="showcase-value">0.141 ms</div>
           </div>
-          <div class="showcase-metric">
-            <div class="stat-label">End-to-End Task Latency (P95)</div>
-            <div class="showcase-value">0.141ms</div>
+          <div class="showcase-metric" data-telemetry="verifier_overhead_p95">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">VERIFIER OVERHEAD (P95)</div>
+              <div class="showcase-subtext">Schema + policy assertion cost per mocked case</div>
+            </div>
+            <div class="showcase-value">0.060 ms</div>
+          </div>
+          <div class="showcase-metric" data-telemetry="live_model_e2e_p95">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">LIVE-MODEL E2E LATENCY (P95)</div>
+              <div class="showcase-subtext">Pending live API benchmark run (model, tokens, network I/O)</div>
+            </div>
+            <div class="showcase-value">Not recorded</div>
           </div>
           <div class="hero-actions showcase-links">
             <a class="btn btn-sm btn-cyan" href="https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51904074759" target="_blank" rel="noopener noreferrer">Open Workflow Run</a>
             <button type="button" class="btn btn-sm" data-nav="capstone">Open Capstone</button>
           </div>
+        </div>
+        <p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run 51904074759 executes deterministic, mocked pytest fixtures (60/60 hardened cases) to verify fail-closed logic and schema enforcement without live LLM API variance. Network round-trips and token latency are excluded from this harness.</p>
         </div>
     `;
 
@@ -1750,7 +1766,7 @@ window.AgentBox.App = (function () {
 
   function navigate(view) {
     currentView = view;
-    if (view === 'operator') operatorHandle = 'me';
+    if (view === 'operator') operatorHandle = publicDossierHandle();
     closeMobileNav();
     writeHash();
     render();

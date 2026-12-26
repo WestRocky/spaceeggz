@@ -3807,3 +3807,119 @@ body.dossier-view #toggle-sound {
   }
 }
 
+
+/* SCIB-62: telemetry subtext + disclaimer, dossier mode banner, PoW status badges */
+.reference-showcase-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.showcase-metric-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.showcase-subtext {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.showcase-metric .showcase-value {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.telemetry-disclaimer {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 2px solid rgba(20, 241, 201, 0.35);
+  border-radius: var(--radius-sm);
+  background: rgba(5, 13, 16, 0.55);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.dossier-mode-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin: 0 0 14px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: rgba(20, 241, 201, 0.05);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
+}
+
+.dossier-mode-link {
+  color: var(--neon-cyan);
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dossier-mode-link:hover,
+.dossier-mode-link:focus-visible {
+  text-decoration: underline;
+}
+
+.pow-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pow-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.pow-table td {
+  overflow-wrap: anywhere;
+}
+
+.pow-table th.col-status,
+.pow-table td.col-status {
+  width: 165px;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.pow-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--amber);
+  background: var(--amber-dim);
+  border: 1px solid rgba(255, 176, 32, 0.35);
+}
+
+.pow-status-badge-tier2 {
+  color: var(--lime);
+  background: var(--lime-dim);
+  border-color: rgba(82, 250, 124, 0.35);
+}
+
+.pow-status-badge-unverified {
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--border-subtle);
+}

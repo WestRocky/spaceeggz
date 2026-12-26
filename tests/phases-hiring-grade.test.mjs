@@ -167,7 +167,7 @@ test('Phase 2: Verified room badges unlock only from CI receipts', () => {
 test('Phase 3.2: Command HQ splits verifier overhead from end-to-end latency', () => {
   const app = readFileSync('public/js/app.js', 'utf8');
   assert.match(app, /Verifier Overhead \(P95\)/);
-  assert.match(app, /End-to-End Task Latency \(P95\)/);
+  assert.match(app, /HARNESS WALL-CLOCK \(P95\)/);
   assert.doesNotMatch(app, /P95 Latency/);
   assert.doesNotMatch(app, /0\.005ms → 0\.039ms/);
 });
