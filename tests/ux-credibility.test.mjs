@@ -69,9 +69,12 @@ test('guest dossier uses a populated Reference Showcase instead of empty me fiel
   assert.match(profile, /function referenceDossier/);
   assert.match(profile, /REFERENCE SHOWCASE \/\/ SAMPLE DOSSIER/);
   assert.match(profile, /Reference Showcase Operator/);
-  assert.match(profile, /actions\/runs\/18442219001/);
+  assert.match(profile, /actions\/runs\/51867578737/);
+  assert.match(profile, /WestRocky\/agentbox-capstone-template/);
   assert.match(profile, /CI-Verified Artifacts/);
   assert.match(profile, /Self-Reported/);
+  assert.doesNotMatch(profile, /example\.com/);
+  assert.doesNotMatch(profile, /github\.com\/example/);
 });
 
 test('Ops Tracker uses Room-00 through Room-09 labels and unclipped Train buttons', () => {
@@ -91,7 +94,7 @@ test('Ops Tracker uses Room-00 through Room-09 labels and unclipped Train button
   assert.match(css, /\.tracker-table[\s\S]*min-width:\s*0;/);
 });
 
-test('AttackBox, Study Bot, lab rigor, resume template, and artifact gate copy are updated', () => {
+test('QuickNav, Study Bot, lab rigor, resume template, and artifact gate copy are updated', () => {
   const html = readFileSync('public/index.html', 'utf8');
   const attack = readFileSync('public/js/components/attackBox.js', 'utf8');
   const bot = readFileSync('public/js/studyBot.js', 'utf8');
@@ -100,6 +103,8 @@ test('AttackBox, Study Bot, lab rigor, resume template, and artifact gate copy a
   const capstone = readFileSync('public/js/capstone.js', 'utf8');
 
   assert.match(html, /QUICKNAV/);
+  assert.match(html, />QuickNav</);
+  assert.doesNotMatch(html, /AttackBox/);
   assert.doesNotMatch(html, /SANDBOXED/);
   assert.match(attack, /not a live container shell/);
 

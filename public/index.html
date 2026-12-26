@@ -79,9 +79,9 @@
           <span id="sound-icon">🔊</span>
         </button>
 
-        <button id="toggle-attackbox" class="attackbox-btn" type="button" title="Toggle Interactive AttackBox Terminal (`)">
+        <button id="toggle-attackbox" class="attackbox-btn" type="button" title="Toggle QuickNav Command Palette (`)">
           <span class="terminal-dot"></span>
-          <span>AttackBox</span>
+          <span>QuickNav</span>
           <kbd>`</kbd>
         </button>
 
@@ -101,7 +101,17 @@
 
     <!-- Main Dynamic Workspace -->
     <main id="main-content" class="main-content">
-      <!-- Views rendered dynamically by app.js -->
+      <section class="hero-banner" data-command-hq-fallback>
+        <div class="hero-copy">
+          <div class="eyebrow">PRODUCTION EVAL HARNESS</div>
+          <h1>Fail-Closed AI Agent Engineering &amp; Production Eval Harness</h1>
+          <p>Hands-on labs for fail-closed verifiers, secret hygiene, n8n approval gates, LangGraph routing, and CI/CD eval telemetry.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#/operator/reference" role="button">View Public Dossier</a>
+            <a class="btn btn-cyan" href="#/learning-path" role="button">Browse Labs</a>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="site-footer" role="contentinfo">
@@ -113,13 +123,13 @@
       </nav>
     </footer>
 
-    <!-- Collapsible AttackBox Terminal Drawer -->
-    <aside id="attackbox-drawer" class="attackbox-drawer hidden" aria-label="AttackBox Terminal">
+    <!-- Collapsible QuickNav Command Palette -->
+    <aside id="attackbox-drawer" class="attackbox-drawer hidden" aria-label="QuickNav Command Palette">
       <div class="attackbox-header">
         <div class="attackbox-title">
           <span class="terminal-dot online"></span>
-          <span>ATTACKBOX // operator@agentbox:~/2027-playbook</span>
-          <span class="tag tag-cyan">QUICKNAV</span>
+          <span>QUICKNAV // operator@agentbox:~/2027-playbook</span>
+          <span class="tag tag-cyan">COMMAND PALETTE</span>
         </div>
         <div class="attackbox-controls">
           <button id="attackbox-help-btn" class="mini-btn" type="button">help</button>
@@ -156,6 +166,11 @@
           <p id="study-bot-context" class="study-bot-context">General Study Help</p>
         </div>
         <button id="study-bot-close" class="mini-btn study-bot-close" type="button" aria-label="Close Study Bot">✕</button>
+      </div>
+      <div id="study-bot-previews" class="study-bot-previews">
+        <div class="eyebrow">READ-ONLY PREVIEWS</div>
+        <button type="button" class="study-bot-starter" data-study-preview="room-01-fail-closed">Walk me through Room 01's fail-closed verifier</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-06-ci-gate">How does the Room 06 CI anti-tamper gate work?</button>
       </div>
       <div id="study-bot-starters" class="study-bot-starters">
         <button type="button" class="study-bot-starter" data-study-starter="Explain this room simply">Explain this room simply</button>
@@ -222,6 +237,7 @@
   <script defer src="/js/data/roomPrimers.js"></script>
   <script defer src="/js/data/capstoneData.js"></script>
   <script defer src="/js/data/codexEntries.js"></script>
+  <script defer src="/js/data/powBlueprints.js"></script>
   <script defer src="/js/opsTracker.js"></script>
   <script defer src="/js/artifacts.js"></script>
   <script defer src="/js/capstoneHelpers.js"></script>
@@ -231,6 +247,7 @@
   <script defer src="/js/state/cloudSync.js"></script>
   <script defer src="/js/capstone.js"></script>
   <script defer src="/js/operatorProfile.js"></script>
+  <script defer src="/js/powBlueprint.js"></script>
   <script defer src="/js/app.js"></script>
   <script defer src="/js/auth.js"></script>
   <script defer src="/js/githubPow.js"></script>

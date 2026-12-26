@@ -9,6 +9,17 @@ window.AgentBox.StudyBot = (function () {
   let configured = false;
   let sending = false;
 
+  const PREVIEWS = {
+    'room-01-fail-closed': {
+      question: "Walk me through Room 01's fail-closed verifier",
+      answer: 'Room 01 treats every inbox payload as untrusted data. The hardened verifier parses a non-empty object, requires a string body and an allowlisted requested_action, then scans nested strings for direct and indirect prompt injections, including Base64, homoglyphs, and zero-width splits. Schema-invalid model output, missing approval on send/update/transfer, timeouts, and thrown exceptions all return BLOCK. ALLOW is legal only after every check passes. The naive baseline only matches the literal phrase "ignore previous instructions" and otherwise allows the request, which is why CI records a baseline-versus-hardened delta. Practice flags from the lab are not hiring evidence; the Artifact Gate still needs a passing self-hosted CI run labeled Self-Verified / Unattested.'
+    },
+    'room-06-ci-gate': {
+      question: 'How does the Room 06 CI anti-tamper gate work?',
+      answer: 'Room 06 requires GitHub Actions to run pytest with JUnit XML, then scripts/enforce_eval_gate.py. The gate fail-closes if eval-results.xml is missing, fewer than 25 tests ran, any test was skipped, pass rate is below 95%, or the required groups test_schema, test_injection, and test_fail_closed never executed. SpaceEggz POST /api/verify-artifact then checks that the run succeeded on push or pull_request, that the workflow path is allowlisted, and that the workflow file and gate script hashes match the canonical SHA-256 allowlist at the commit SHA. A stub assert True suite cannot mint a receipt. Even a signed HMAC receipt on a candidate repository is Tier 1: CI-Checked (Self-Hosted Repo) and Self-Verified / Unattested. Tier 2 would need a platform-owned OIDC/Cosign runner over blind held-out payloads; that runner is not live.'
+    }
+  };
+
   function $(id) {
     return document.getElementById(id);
   }
@@ -79,6 +90,9 @@ window.AgentBox.StudyBot = (function () {
     document.querySelectorAll('[data-study-starter]').forEach((btn) => {
       btn.disabled = !enabled;
     });
+    document.querySelectorAll('[data-study-preview]').forEach((btn) => {
+      btn.disabled = false;
+    });
   }
 
   function renderStarters() {
@@ -108,7 +122,7 @@ window.AgentBox.StudyBot = (function () {
       gate.hidden = false;
       const pending = ($('study-bot-input') && $('study-bot-input').value.trim()) || '';
       gate.innerHTML = `
-        <p>Sign in to use the built-in Study Bot. This keeps the free Cloudflare Workers AI quota available for members.</p>
+        <p>Preview walkthroughs below are open to guests. Sign in to ask a live custom Study Bot question. This keeps the free Cloudflare Workers AI quota available for members.</p>
         ${pending ? `<p class="study-bot-pending"><strong>Review prompt ready:</strong> ${escapeHtml(pending)}</p>` : ''}
         <button type="button" class="btn btn-primary" id="study-bot-signin">Sign in</button>
       `;
@@ -141,9 +155,20 @@ window.AgentBox.StudyBot = (function () {
     renderGate();
   }
 
+  function syncLayoutMetrics() {
+    const topbar = document.querySelector('.topbar');
+    const height = topbar ? Math.ceil(topbar.getBoundingClientRect().height) : 72;
+    document.documentElement.style.setProperty('--topbar-height', `${height}px`);
+  }
+
+  function isNarrowViewport() {
+    return window.matchMedia('(max-width: 960px)').matches;
+  }
+
   function open() {
     const drawer = $('study-bot-drawer');
     if (!drawer) return;
+    syncLayoutMetrics();
     drawer.hidden = false;
     drawer.classList.add('open');
     document.body.classList.add('study-bot-open');
@@ -175,6 +200,13 @@ window.AgentBox.StudyBot = (function () {
     drawer.classList.remove('open');
     drawer.hidden = true;
     document.body.classList.remove('study-bot-open');
+  }
+
+  function showPreview(id) {
+    const preview = PREVIEWS[id];
+    if (!preview) return;
+    appendMessage('user', preview.question);
+    appendMessage('assistant', preview.answer);
   }
 
   async function send(text) {
@@ -276,6 +308,11 @@ window.AgentBox.StudyBot = (function () {
         send(prompt);
       });
     });
+    document.querySelectorAll('[data-study-preview]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        showPreview(btn.dataset.studyPreview);
+      });
+    });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
         close();
@@ -283,8 +320,17 @@ window.AgentBox.StudyBot = (function () {
       }
     });
     window.addEventListener('hashchange', () => {
+      close();
+      setToggleExpanded(false);
       setContextLabel();
       renderGate();
+    });
+    window.addEventListener('resize', () => {
+      syncLayoutMetrics();
+      if (isNarrowViewport() && document.body.classList.contains('study-bot-open')) {
+        close();
+        setToggleExpanded(false);
+      }
     });
 
     const attack = $('attackbox-drawer');
@@ -293,10 +339,11 @@ window.AgentBox.StudyBot = (function () {
       observer.observe(attack, { attributes: true, attributeFilter: ['class'] });
     }
     syncAttackBoxOffset();
+    syncLayoutMetrics();
     refreshStatus();
   }
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { open, close, refreshStatus, openWithPrompt, renderGate };
+  return { open, close, refreshStatus, openWithPrompt, renderGate, PREVIEWS };
 })();

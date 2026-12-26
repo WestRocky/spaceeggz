@@ -383,7 +383,7 @@ window.AgentBox.Labs = (function () {
       `## Spec & Controls`,
       p.addStructuredSpec
         ? `- input_schema: { accounts: AccountRef[], since_cursor: ISO8601 }\n- output_schema: { status: "OK"|"BLOCKED"|"SKIPPED", scams: [], open_loops: [] }\n- budget: { max_steps: 4, max_usd: 0.10 }\n- blocked_conditions: [missing_account, auth_error, malformed_output]`
-        : `- just check operator@example.com and summarize anything weird`,
+        : `- just check operator@lab.invalid and summarize anything weird`,
       ``,
       `## Trigger Efficiency`,
       p.skipIfUnchanged
@@ -1107,7 +1107,7 @@ window.AgentBox.Labs = (function () {
 
       if (!p.stripPersonalIds) {
         ok = false;
-        logs.push('[FAIL] portability: Hardcoded personal email "operator@example.com" breaks reuse in n8n / other agents.');
+        logs.push('[FAIL] portability: Hardcoded personal email "operator@lab.invalid" breaks reuse in n8n / other agents.');
       } else {
         logs.push('[PASS] portability: Task-specific details stripped; skill is domain-agnostic.');
       }

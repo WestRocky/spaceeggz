@@ -51,6 +51,12 @@ test('hash routing maps every tab and room 00-09', () => {
   expectRoute('#/capstone', 'capstone', null);
   for (const num of ['00', '01', '02', '03', '04', '05', '06', '07', '08', '09']) {
     expectRoute(`#/room/${num}`, 'room', `room-${num}`);
+    const pow = App.parseHash(`#/room/${num}/pow`);
+    assert.equal(pow.view, 'pow');
+    assert.equal(pow.roomId, `room-${num}`);
+    const alias = App.parseHash(`#/room/room-${num}/pow`);
+    assert.equal(alias.view, 'pow');
+    assert.equal(alias.roomId, `room-${num}`);
   }
 
   const app = readFileSync('public/js/app.js', 'utf8');
@@ -104,12 +110,12 @@ test('Study Bot drawer always exposes composer, Send, and a square close button'
   assert.doesNotMatch(bot, /composer\.hidden = true/);
 });
 
-test('AttackBox ASCII banner rows share one monospace column width', () => {
+test('QuickNav ASCII banner rows share one monospace column width', () => {
   const attack = readFileSync('public/js/components/attackBox.js', 'utf8');
   const css = readFileSync('public/styles/main.css', 'utf8');
   const rows = [
     '╔════════════════════════════════════════════╗',
-    '║        AGENTBOX ATTACKBOX v2027.1          ║',
+    '║        AGENTBOX QUICKNAV v2027.1           ║',
     '╚════════════════════════════════════════════╝'
   ];
   for (const row of rows) {

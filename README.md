@@ -152,8 +152,9 @@ Learners then:
 | `GET` | `/api/tutor/status` | Whether the Workers AI Study Bot binding is present |
 | `POST` | `/api/tutor/chat` | Signed-in Study Bot chat with hourly rate limits |
 | `POST` | `/api/artifacts/verify` | Verify a GitHub repo URL, Actions run URL, and commit SHA against a passing eval workflow |
-| `POST` | `/api/verify-artifact` | Fail-closed GitHub Artifact Verification Service: ownership, success, event, canonical file hashes, HMAC receipt |
+| `POST` | `/api/verify-artifact` | Fail-closed GitHub Artifact Verification Service: ownership, success, event, canonical file hashes, HMAC receipt. Response includes `attestation_tier: self_hosted_ci` (Self-Verified / Unattested). |
 | `POST` | `/api/verify-receipt` | Verify an HMAC-SHA256 artifact receipt before rendering `VERIFIED (CI + SHA)` |
+| `GET`/`POST` | `/api/attestation/external` | Tier 2 OIDC/Cosign attestation contract stub. Fail-closed until the platform runner is live. |
 | `GET` | `/api/operator/:handle` | Read-only public operator profile by GitHub login, display name, or `me` |
 
 Passwords are hashed with Web Crypto PBKDF2-SHA-256, a per-user random salt, and 100,000 iterations. Hosted Cloudflare Workers reject PBKDF2 above 100,000 iterations, even though `wrangler pages dev` does not enforce that cap. Sessions use `HttpOnly`, `SameSite=Lax` cookies (`Secure` on HTTPS) backed by hashed tokens in D1.
@@ -170,3 +171,12 @@ node scripts/compute-canonical-hashes.mjs --github owner/repo@main
 ```
 
 Set `EXPECTED_WORKFLOW_SHA256`, `EXPECTED_GATE_SCRIPT_SHA256`, and `VERIFICATION_SIGNING_SECRET` on the Pages project. Optional `GITHUB_TOKEN` stays server-side.
+
+## Attestation tiers
+
+Hiring evidence uses two explicit tiers:
+
+1. **Tier 1 — `self_hosted_ci`**: candidate-owned GitHub Actions on a mutable repository. SpaceEggz may check the run and mint an HMAC receipt. The public label is **CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested**.
+2. **Tier 2 — `external_oidc_attested`**: platform-owned runner or reusable workflow with `oidc_issuer`, SHA-pinned `reusable_workflow_ref`, `blind_suite_version`, and `cosign_bundle_digest`. The live runner is not deployed. `/api/attestation/external` exposes the contract and fail-closes.
+
+The reference showcase on `#/operator/reference` links the public [agentbox-capstone-template](https://github.com/WestRocky/agentbox-capstone-template) repository, [workflow run 51867578737](https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51867578737), and commit [`ba6533ea01f1f4d092744b94d99c6c5b864ee25f`](https://github.com/WestRocky/agentbox-capstone-template/commit/ba6533ea01f1f4d092744b94d99c6c5b864ee25f).

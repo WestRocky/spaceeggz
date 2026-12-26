@@ -1652,7 +1652,7 @@ h3 { font-size: 16px; font-weight: 700; }
 }
 
 /* ==========================================================================
-   AttackBox Terminal Drawer
+   QuickNav Command Palette
    ========================================================================== */
 .attackbox-drawer {
   position: fixed;
@@ -2347,7 +2347,8 @@ h3 { font-size: 16px; font-weight: 700; }
   box-shadow: 0 0 10px var(--magenta);
 }
 
-body.attackbox-open .study-bot-fab {
+body.attackbox-open .study-bot-fab,
+body.study-bot-open .study-bot-fab {
   opacity: 0;
   pointer-events: none;
 }
@@ -2358,16 +2359,26 @@ body.study-bot-open .toast-container {
 
 .study-bot-drawer {
   position: fixed;
-  top: 0;
+  top: var(--topbar-height, 72px);
   right: 0;
-  z-index: 90;
+  z-index: 35;
   width: min(400px, 100%);
-  height: 100vh;
+  height: calc(100vh - var(--topbar-height, 72px));
   display: none;
   flex-direction: column;
   background: linear-gradient(180deg, #102229, #081418);
   border-left: 1px solid rgba(224, 64, 251, 0.32);
   box-shadow: -18px 0 40px rgba(0, 0, 0, 0.45), var(--shadow-glow-magenta);
+}
+
+body.study-bot-open .app-shell {
+  padding-right: min(400px, 100vw);
+}
+
+body.dossier-view .streak-pill,
+body.dossier-view .rank-pill,
+body.dossier-view #toggle-sound {
+  display: none;
 }
 
 .study-bot-drawer.open {
@@ -2669,9 +2680,12 @@ body.study-bot-open .toast-container {
   }
 }
 
-@media (max-width: 780px) {
+@media (max-width: 960px) {
   .study-bot-drawer {
     width: 100%;
+  }
+  body.study-bot-open .app-shell {
+    padding-right: 0;
   }
 }
 
@@ -3488,6 +3502,115 @@ body.study-bot-open .toast-container {
   gap: 8px 16px;
   margin: 0 0 10px;
   padding-left: 18px;
+}
+
+.prereq-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0;
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.prereq-sep {
+  color: var(--cyan);
+  padding: 0 0.15rem;
+}
+
+.dossier-link,
+.workflow-run-link,
+.operator-artifacts a,
+.operator-eval a,
+.operator-brief a,
+.data-table a,
+.recruiter-fold a {
+  color: #7dd3fc;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.dossier-link:hover,
+.workflow-run-link:hover,
+.operator-artifacts a:hover,
+.operator-eval a:hover,
+.operator-brief a:hover,
+.data-table a:hover,
+.recruiter-fold a:hover {
+  color: #e0f2fe;
+}
+
+.recruiter-fold {
+  border-color: rgba(125, 211, 252, 0.35);
+}
+
+.recruiter-grid,
+.attestation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.recruiter-grid h3,
+.attestation-card h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.recruiter-tests {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+
+.attestation-card {
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.practice-standing summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.pow-tree,
+.pow-receipt-sample {
+  overflow: auto;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.verification-badge-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.study-bot-previews {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px 0;
+}
+
+@media (max-width: 768px) {
+  .recruiter-grid,
+  .attestation-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .poW-gate-fields {

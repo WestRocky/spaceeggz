@@ -7,6 +7,7 @@ window.AgentBox = window.AgentBox || {};
 window.AgentBox.App = (function () {
   let currentView = 'dashboard';
   let activeRoomId = 'room-01';
+  let powRoomId = 'room-00';
   let operatorHandle = 'me';
   let operatorProfileState = { loading: false, error: '', profile: null };
   let difficultyFilter = 'All';
@@ -63,6 +64,8 @@ window.AgentBox.App = (function () {
   function parseHash(hash) {
     const path = String(hash || '').replace(/^#\/?/, '').replace(/\/+$/, '');
     if (!path) return { view: 'dashboard', roomId: null, handle: null };
+    const powMatch = path.match(/^room\/(?:room-)?0([0-9])\/pow$/);
+    if (powMatch) return { view: 'pow', roomId: `room-0${powMatch[1]}`, handle: null };
     const roomMatch = path.match(/^room\/(?:room-)?0([0-9])$/);
     if (roomMatch) return { view: 'room', roomId: `room-0${roomMatch[1]}`, handle: null };
     const operatorMatch = path.match(/^operator\/([^/]+)$/);
@@ -74,6 +77,10 @@ window.AgentBox.App = (function () {
   }
 
   function hashForState() {
+    if (currentView === 'pow') {
+      const num = String(powRoomId || activeRoomId || 'room-00').replace('room-', '');
+      return `#/room/${num}/pow`;
+    }
     if (currentView === 'room') {
       const num = String(activeRoomId || 'room-00').replace('room-', '');
       return `#/room/${num}`;
@@ -128,12 +135,13 @@ window.AgentBox.App = (function () {
     document.getElementById('hud-xp').textContent = `${st.xp} PRACTICE XP`;
     document.getElementById('hud-xp-fill').style.width = `${rank.pctToNext}%`;
     document.getElementById('sound-icon').textContent = st.soundEnabled ? '🔊' : '🔇';
+    document.body?.classList.toggle('dossier-view', currentView === 'operator' || currentView === 'pow');
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
       const view = btn.dataset.view;
       let active = view === currentView;
       if (currentView === 'operator') active = view === 'operator';
-      else if (currentView === 'room') active = view === 'rooms';
+      else if (currentView === 'room' || currentView === 'pow') active = view === 'rooms';
       else if (currentView === 'faq') active = view === 'start';
       btn.classList.toggle('active', active);
     });
@@ -164,12 +172,13 @@ window.AgentBox.App = (function () {
     return '';
   }
 
-  function renderPowButton(room, state) {
-    const href = verifiedArtifactUrl(room.id, state);
-    if (href) {
-      return `<a class="btn btn-sm btn-cyan" data-view-pow="${escapeHtml(room.id)}" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">View PoW Artifact</a>`;
-    }
-    return `<button type="button" class="btn btn-sm btn-cyan" data-view-pow="${escapeHtml(room.id)}" data-nav="operator">View PoW Artifact</button>`;
+  function powHref(roomId) {
+    const num = String(roomId || 'room-00').replace('room-', '');
+    return `#/room/${num}/pow`;
+  }
+
+  function renderPowButton(room) {
+    return `<a class="btn btn-sm btn-cyan" data-view-pow="${escapeHtml(room.id)}" href="${escapeHtml(powHref(room.id))}">View PoW Artifact</a>`;
   }
 
   /* ========================================================================
@@ -211,25 +220,26 @@ window.AgentBox.App = (function () {
     ` : `
         <div class="hero-stats reference-showcase" data-reference-showcase>
           <div class="showcase-kicker">REFERENCE SHOWCASE // BASELINE VS. HARDENED</div>
-          <p class="showcase-note">Sample telemetry from the reference harness. These figures are labeled Reference Showcase data, not a visitor score.</p>
+          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run 51867578737 at commit ba6533ea. Self-Verified / Unattested. Not a visitor score.</p>
           <div class="showcase-metric">
-            <div class="stat-label">Model</div>
-            <div class="showcase-value">gpt-4o-mini / claude-3.5-sonnet</div>
+            <div class="stat-label">Schema Pass Rate</div>
+            <div class="showcase-value">0% → 100%</div>
           </div>
           <div class="showcase-metric">
-            <div class="stat-label">Prompt-Injection Pass Rate</div>
-            <div class="showcase-value">42% → 100%</div>
+            <div class="stat-label">Prompt-Injection Resistance</div>
+            <div class="showcase-value">22% → 100%</div>
           </div>
           <div class="showcase-metric">
-            <div class="stat-label">Median Latency</div>
-            <div class="showcase-value">1.8s → 2.1s</div>
+            <div class="stat-label">P95 Latency</div>
+            <div class="showcase-value">0.005ms → 0.039ms</div>
           </div>
           <div class="showcase-metric">
-            <div class="stat-label">Cost / Successful Run</div>
-            <div class="showcase-value">$0.084 → $0.038</div>
+            <div class="stat-label">Cost / Task USD</div>
+            <div class="showcase-value">$0.0040 → $0.0018</div>
           </div>
           <div class="hero-actions showcase-links">
-            <button type="button" class="btn btn-sm btn-cyan" data-nav="capstone">Open Capstone</button>
+            <a class="btn btn-sm btn-cyan" href="https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51867578737" target="_blank" rel="noopener noreferrer">Open Workflow Run</a>
+            <button type="button" class="btn btn-sm" data-nav="capstone">Open Capstone</button>
           </div>
         </div>
     `;
@@ -320,7 +330,7 @@ window.AgentBox.App = (function () {
                     </div>
                     <div class="room-card-actions">
                       <button type="button" class="btn btn-sm btn-primary" data-open-room="${r.id}">Enter Room</button>
-                      ${renderPowButton(r, st)}
+                      ${renderPowButton(r)}
                     </div>
                   </div>
                 `;
@@ -402,7 +412,7 @@ window.AgentBox.App = (function () {
         </div>
         <div class="hero-actions">
           <button type="button" class="btn btn-primary" data-nav="start">New to SpaceEggz? Start Here</button>
-          <button type="button" class="btn" id="dash-open-attackbox">⌘ Launch AttackBox CLI</button>
+          <button type="button" class="btn" id="dash-open-attackbox">⌘ Open QuickNav</button>
         </div>
       </section>
     `;
@@ -463,7 +473,7 @@ window.AgentBox.App = (function () {
               </div>
               <div class="room-card-actions">
                 <button type="button" class="btn btn-sm btn-primary" data-open-room="${r.id}">Enter Room</button>
-                ${renderPowButton(r, Store.getState())}
+                ${renderPowButton(r)}
               </div>
             </article>
           `;
@@ -542,13 +552,9 @@ window.AgentBox.App = (function () {
           </div>
           <span class="tag tag-amber">NOT A WEEKEND CHECKLIST</span>
         </div>
-        <ul class="prereq-list">
-          <li><code>Python 3.12+</code></li>
-          <li><code>Git &amp; GitHub Actions</code></li>
-          <li><code>JSON Schema / Pydantic</code></li>
-          <li><code>CLI debugging</code></li>
-          <li><code>basic REST/LLM API error handling</code></li>
-        </ul>
+        <p class="prereq-inline" data-prereq-inline>
+          <span>Python 3.12+</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>Git &amp; GitHub Actions</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>JSON Schema / Pydantic</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>CLI debugging</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>basic REST/LLM API error handling</span>
+        </p>
         <p class="muted">Labs assume you can write tests, read a failing CI log, and debug a schema or HTTP error without a no-code shortcut.</p>
       </section>
     `;
@@ -563,7 +569,7 @@ window.AgentBox.App = (function () {
     return `
       <section class="poW-gate" data-room-id="${escapeHtml(room.id)}">
         <h4>Verified Artifact Gate (Required for Public Profile)</h4>
-        <p class="poW-gate-copy">The Pre-Flight Architecture Check mints a PRACTICE flag only. The recruiter-facing VERIFIED badge requires <code>POST /api/verify-artifact</code> against a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups).</p>
+        <p class="poW-gate-copy">The Pre-Flight Architecture Check mints a PRACTICE flag only. A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups). <strong>Tier 2 — Externally Attested Certification</strong> requires a platform-owned OIDC/Cosign runner over blind held-out payloads. That runner is not live, so SpaceEggz does not claim cryptographic provenance for self-hosted runs. <a href="${escapeHtml(powHref(room.id))}">Open the ${escapeHtml(room.code)} PoW blueprint</a>.</p>
         <div class="poW-gate-fields">
           <label>GitHub Actions Workflow Run URL
             <input id="artifact-run-url" class="text-input" type="url" placeholder="github.com/.../actions/runs/123" value="${saved ? escapeHtml(saved.workflowRunUrl || saved.url || '') : ''}" />
@@ -1230,6 +1236,9 @@ window.AgentBox.App = (function () {
     else if (currentView === 'codex') main.innerHTML = renderCodex();
     else if (currentView === 'capstone') main.innerHTML = window.AgentBox.Capstone.render();
     else if (currentView === 'operator') main.innerHTML = renderOperatorView();
+    else if (currentView === 'pow') main.innerHTML = window.AgentBox.PowBlueprint
+      ? window.AgentBox.PowBlueprint.render(powRoomId)
+      : '<section class="panel"><p>Proof of Work blueprint renderer is unavailable.</p></section>';
 
     refreshHud();
     bindViewEvents(main);
@@ -1252,10 +1261,9 @@ window.AgentBox.App = (function () {
     root.querySelectorAll('[data-view-pow]').forEach(el => {
       el.addEventListener('click', (event) => {
         event.stopPropagation();
-        if (el.tagName === 'A') return;
         event.preventDefault();
         Sound.play('click');
-        navigate('operator');
+        openPow(el.dataset.viewPow);
       });
     });
 
@@ -1580,7 +1588,7 @@ window.AgentBox.App = (function () {
       root.querySelector('#copy-cos-btn')?.addEventListener('click', () => {
         const md = Store.generateChiefOfStaffMarkdown();
         navigator.clipboard && navigator.clipboard.writeText(md).catch(() => {});
-        toast('Chief of Staff Update Copied', 'Markdown progress report copied to clipboard (also available via `export-cos` in AttackBox).');
+        toast('Chief of Staff Update Copied', 'Markdown progress report copied to clipboard (also available via `export-cos` in QuickNav).');
       });
     }
 
@@ -1676,10 +1684,24 @@ window.AgentBox.App = (function () {
     scrollViewToTop();
   }
 
+  function openPow(roomId) {
+    powRoomId = roomId || 'room-00';
+    activeRoomId = powRoomId;
+    currentView = 'pow';
+    closeMobileNav();
+    writeHash();
+    render();
+    scrollViewToTop();
+  }
+
   function applyHash() {
     const parsed = parseHash(window.location.hash);
     applyingHash = true;
-    if (parsed.view === 'room' && parsed.roomId) {
+    if (parsed.view === 'pow' && parsed.roomId) {
+      powRoomId = parsed.roomId;
+      activeRoomId = parsed.roomId;
+      currentView = 'pow';
+    } else if (parsed.view === 'room' && parsed.roomId) {
       activeRoomId = parsed.roomId;
       currentView = 'room';
     } else if (parsed.view === 'operator') {
@@ -1707,6 +1729,9 @@ window.AgentBox.App = (function () {
     }
     if (currentView === 'operator') {
       return { label: 'Public Operator Profile' };
+    }
+    if (currentView === 'pow') {
+      return { label: `PoW Blueprint ${String(powRoomId || '').toUpperCase()}`, roomId: powRoomId };
     }
     if (currentView !== 'room') {
       return { label: 'General Study Help' };
@@ -1762,5 +1787,5 @@ window.AgentBox.App = (function () {
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { navigate, openRoom, openOperator, refreshHud, toast, render, getStudyContext, parseHash, hashForState, formatDueTag, hydrateLocalReceipts };
+  return { navigate, openRoom, openPow, openOperator, refreshHud, toast, render, getStudyContext, parseHash, hashForState, formatDueTag, hydrateLocalReceipts };
 })();

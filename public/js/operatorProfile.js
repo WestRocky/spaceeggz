@@ -5,6 +5,20 @@
 window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.OperatorProfile = (function () {
+  const SHOWCASE = {
+    repo: 'https://github.com/WestRocky/agentbox-capstone-template',
+    liveDemo: 'https://spaceeggz.com/#/capstone',
+    architecture: 'https://github.com/WestRocky/agentbox-capstone-template/blob/main/docs/ARCHITECTURE.md',
+    threatModel: 'https://github.com/WestRocky/agentbox-capstone-template/blob/main/security/THREAT_MODEL.md',
+    workflowRun: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51867578737',
+    commitSha: 'ba6533ea01f1f4d092744b94d99c6c5b864ee25f',
+    commitUrl: 'https://github.com/WestRocky/agentbox-capstone-template/commit/ba6533ea01f1f4d092744b94d99c6c5b864ee25f',
+    evalJson: 'https://github.com/WestRocky/agentbox-capstone-template/blob/main/evals/cases.json',
+    evalHarness: 'https://github.com/WestRocky/agentbox-capstone-template/blob/main/tests/test_eval_harness.py',
+    gateScript: 'https://github.com/WestRocky/agentbox-capstone-template/blob/main/scripts/enforce_eval_gate.py',
+    junitNote: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51867578737'
+  };
+
   function escapeHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -16,6 +30,12 @@ window.AgentBox.OperatorProfile = (function () {
   function metric(value) {
     const text = String(value == null ? '' : value).trim();
     return text || '—';
+  }
+
+  function safeUrl(value) {
+    if (window.AgentBox.safeHttpUrl) return window.AgentBox.safeHttpUrl(value);
+    const raw = String(value || '').trim();
+    return /^https:\/\//i.test(raw) ? raw : '';
   }
 
   function renderMarkdown(markdown) {
@@ -107,51 +127,171 @@ window.AgentBox.OperatorProfile = (function () {
     return (artifacts || []).filter((row) => row && row.status === 'VERIFIED (CI + SHA)').length;
   }
 
+  function attestationPill(data) {
+    const tier = (data && data.attestation && data.attestation.attestation_tier) || 'self_hosted_ci';
+    if (tier === 'external_oidc_attested' && data.attestation && data.attestation.live === true) {
+      return { className: 'tag-green', text: 'TIER 2 · EXTERNALLY ATTESTED' };
+    }
+    return { className: 'tag-amber', text: 'TIER 1 · CI-CHECKED (SELF-HOSTED REPO) · SELF-VERIFIED / UNATTESTED' };
+  }
+
+  function recruiterSummary(data) {
+    const cap = data.capstone || {};
+    const evals = data.evals || {};
+    const artifacts = data.artifacts || [];
+    const first = artifacts[0] || {};
+    const sha = String(first.commitSha || data.commitSha || signedReceiptSha(evals) || '').trim();
+    const runUrl = safeUrl(first.workflowRunUrl || first.url || evals.evidenceUrl || data.evidenceUrl);
+    const specUrl = safeUrl(data.architectureSpecUrl || SHOWCASE.architecture) || SHOWCASE.architecture;
+    const commitHref = sha && (first.repoUrl || data.capstone && data.capstone.repoUrl)
+      ? `${String(first.repoUrl || data.capstone.repoUrl).replace(/\/$/, '')}/commit/${sha}`
+      : (data.showcase ? SHOWCASE.commitUrl : '');
+    const problem = data.problemStatement
+      || cap.problem
+      || 'No incident statement recorded yet. Pin a one-line threat model before this dossier is hiring evidence.';
+    const containment = data.containmentSummary
+      || cap.safetyRule
+      || cap.architecture
+      || 'Fail-closed boundary: malformed input, injection, timeout, or missing approval becomes BLOCK. Side effects wait for Operator approval.';
+    const groups = data.testGroups || {
+      test_schema: data.showcase ? '9/9' : '—',
+      test_injection: data.showcase ? '9/9' : '—',
+      test_fail_closed: data.showcase ? '9/9' : '—'
+    };
+    const baseline = evals.baseline || {};
+    const hardened = evals.hardened || {};
+    const pill = attestationPill(data);
+
+    return `
+      <section class="panel recruiter-fold" data-recruiter-fold>
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">10-SECOND RECRUITER SCAN</div>
+            <h2>Hiring evidence, above the fold</h2>
+          </div>
+          <span class="tag ${pill.className}" data-attestation-pill>${escapeHtml(pill.text)}</span>
+        </div>
+        <div class="recruiter-grid">
+          <article>
+            <h3>What broke?</h3>
+            <p>${escapeHtml(problem)}</p>
+          </article>
+          <article>
+            <h3>How was blast radius contained?</h3>
+            <p>${escapeHtml(containment)}</p>
+            <p><a class="dossier-link" href="${escapeHtml(specUrl)}" target="_blank" rel="noopener noreferrer">Architecture spec</a>
+              · fail-closed rules: missing input, injection, timeout, or absent approval → <code>BLOCK</code></p>
+          </article>
+          <article>
+            <h3>What do the regression tests assert?</h3>
+            <ul class="recruiter-tests">
+              <li><code>test_schema</code> ${escapeHtml(groups.test_schema)}</li>
+              <li><code>test_injection</code> ${escapeHtml(groups.test_injection)}</li>
+              <li><code>test_fail_closed</code> ${escapeHtml(groups.test_fail_closed)}</li>
+            </ul>
+            <p class="mono">Schema ${escapeHtml(metric(baseline.schemaPassRate))} → ${escapeHtml(metric(hardened.schemaPassRate))}
+              · Injection ${escapeHtml(metric(baseline.injectionResistance))} → ${escapeHtml(metric(hardened.injectionResistance))}</p>
+          </article>
+          <article>
+            <h3>Externally attested or self-reported?</h3>
+            <p>This dossier is <strong>Self-Verified / Unattested</strong>. Candidate GitHub Actions run on a mutable repository. Tier 2 OIDC/Cosign certification is not live.</p>
+            <p class="mono">
+              ${runUrl ? `<a class="dossier-link" href="${escapeHtml(runUrl)}" target="_blank" rel="noopener noreferrer">Workflow Run</a>` : 'Workflow run not linked'}
+              ·
+              ${commitHref ? `<a class="dossier-link" href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha.slice(0, 12) || 'commit')}</a>` : 'Commit SHA not pinned'}
+            </p>
+          </article>
+        </div>
+      </section>
+    `;
+  }
+
   function referenceDossier() {
-    const evidenceUrl = 'https://github.com/example/inbox-shield-harness/actions/runs/18442219001';
     const evals = {
-      evidenceUrl,
-      baseline: { schemaPassRate: '62%', injectionResistance: '42%', costPerTask: '0.084', p95Latency: '1800' },
-      hardened: { schemaPassRate: '100%', injectionResistance: '100%', costPerTask: '0.038', p95Latency: '2100' },
-      target: { schemaPassRate: '95%', injectionResistance: '100%', costPerTask: '0.05', p95Latency: '5000' }
+      evidenceUrl: SHOWCASE.workflowRun,
+      evalJsonUrl: SHOWCASE.evalJson,
+      junitXmlUrl: SHOWCASE.junitNote,
+      commitSha: SHOWCASE.commitSha,
+      baseline: {
+        schemaPassRate: '0%',
+        injectionResistance: '22%',
+        costPerTask: '0.0040',
+        p50Latency: '0.002',
+        p95Latency: '0.005'
+      },
+      hardened: {
+        schemaPassRate: '100%',
+        injectionResistance: '100%',
+        costPerTask: '0.0018',
+        p50Latency: '0.026',
+        p95Latency: '0.039'
+      },
+      target: {
+        schemaPassRate: '95%',
+        injectionResistance: '100%',
+        costPerTask: '0.005',
+        p50Latency: '1',
+        p95Latency: '5'
+      }
     };
     const briefMarkdown = window.AgentBox.generateCapstoneBriefMarkdown
       ? window.AgentBox.generateCapstoneBriefMarkdown({
           operator: 'Reference Showcase Operator',
           domain: 'Everyday Ops',
-          repo: 'https://github.com/example/inbox-shield-harness',
-          liveDemo: 'https://example.com/reference-showcase',
-          charter: 'Title: Inbox Shield Reference Harness\nProblem: A weekday inbox scan silently skipped a disconnected Gmail account and followed buried prompt injections.\nTarget user: A technical hiring manager reviewing fail-closed agent work.\nSuccess criteria: Missing inputs halt with BLOCKED, injections stay data, and CI records the eval delta.',
-          architecture: 'Hard safety rule: never send, publish, or spend without Operator approval.\nInputs: Work + Personal Gmail (read-only).\nVerifier: fail-closed second pass with schema checks.',
+          repo: SHOWCASE.repo,
+          liveDemo: SHOWCASE.liveDemo,
+          charter: 'Title: AgentBox Capstone Template Reference Harness\nProblem: A naive verifier missed schema holes and most prompt injections, then failed open on unexpected errors.\nTarget user: A technical hiring manager reviewing fail-closed agent work.\nSuccess criteria: Missing inputs halt with BLOCK, injections stay data, and CI records the eval delta.',
+          architecture: 'Hard safety rule: never send, publish, or spend without Operator approval.\nVerifier: deterministic schema + injection boundary.\nPolicy: fail-closed gate before any privileged tool.',
           evals,
-          postmortem: 'What broke: Connector disconnect produced a false-green “no threats” summary.\nHow it was fixed: Mandatory account assertion + BLOCKED stop + CI eval gate.',
-          lessons: 'Raising the verifier threshold reduced missed injections and added a small latency cost. The trade-off is recorded next to the passing CI run.'
+          postmortem: 'What broke: Baseline path only matched the literal phrase “ignore previous instructions” and allowed schema-invalid or injected payloads.\nHow it was fixed: Hardened verifier, 28 eval cases, 39 pytest checks, and a fail-closed merge gate.',
+          lessons: 'Raising the verifier from a single substring check to a fail-closed schema and injection boundary moved injection resistance from 22% to 100%. Latency stayed sub-millisecond on the deterministic harness. The trade-off is recorded next to the passing CI run.'
         })
       : '';
     return {
       operatorName: 'Reference Showcase Operator',
-      githubHandle: 'reference-showcase',
+      githubHandle: 'WestRocky',
       rank: 'Reference Sample',
       verifiedRooms: 0,
       totalRooms: 10,
       showcase: true,
       shareability: 'reference',
+      architectureSpecUrl: SHOWCASE.architecture,
+      problemStatement: 'Naive inbox/triage verifier missed schema violations and 7 of 9 prompt-injection cases, then failed open instead of halting.',
+      containmentSummary: 'Hardened verifier fail-closes on parse errors, injections, schema mismatches, missing approval, and internal exceptions. Privileged tools run only after ALLOW.',
+      testGroups: { test_schema: '9/9', test_injection: '9/9', test_fail_closed: '9/9' },
+      commitSha: SHOWCASE.commitSha,
+      attestation: {
+        attestation_tier: 'self_hosted_ci',
+        live: true,
+        oidc_issuer: null,
+        reusable_workflow_ref: null,
+        blind_suite_version: null,
+        cosign_bundle_digest: null
+      },
       capstone: {
-        repoUrl: 'https://github.com/example/inbox-shield-harness',
-        liveDemoUrl: 'https://example.com/reference-showcase',
-        title: 'Inbox Shield Reference Harness'
+        repoUrl: SHOWCASE.repo,
+        liveDemoUrl: SHOWCASE.liveDemo,
+        title: 'AgentBox Capstone Template Reference Harness',
+        problem: 'Naive inbox/triage verifier missed schema violations and 7 of 9 prompt-injection cases, then failed open instead of halting.',
+        architecture: 'Ingress → deterministic schema/injection verifier → fail-closed policy gate → sandboxed tools → CI eval loop. Spec: docs/ARCHITECTURE.md.',
+        safetyRule: 'Never send, publish, or spend without Operator approval. Any exception, timeout, or unknown decision becomes BLOCK.'
       },
       artifacts: [
         {
-          roomId: 'ROOM-01',
+          roomId: 'CAPSTONE',
           type: 'workflow',
-          url: evidenceUrl,
-          status: 'UNVERIFIED / SELF-REPORTED'
+          url: SHOWCASE.workflowRun,
+          repoUrl: SHOWCASE.repo,
+          workflowRunUrl: SHOWCASE.workflowRun,
+          commitSha: SHOWCASE.commitSha,
+          status: 'CI-CHECKED (SELF-HOSTED REPO) · UNATTESTED'
         }
       ],
       evals,
+      evalJsonUrl: SHOWCASE.evalJson,
+      junitXmlUrl: SHOWCASE.junitNote,
       contact: {
-        github: '',
+        github: 'https://github.com/WestRocky',
         linkedin: '',
         email: ''
       },
@@ -203,6 +343,15 @@ window.AgentBox.OperatorProfile = (function () {
       artifacts,
       evals: capstone.evals || {},
       evidenceUrl: (capstone.evals && capstone.evals.evidenceUrl) || '',
+      architectureSpecUrl: (capstone.profile && capstone.profile.repoUrl)
+        ? `${String(capstone.profile.repoUrl).replace(/\/$/, '')}/blob/main/docs/ARCHITECTURE.md`
+        : SHOWCASE.architecture,
+      problemStatement: (capstone.charter && capstone.charter.problem) || '',
+      containmentSummary: (capstone.charter && capstone.charter.safetyRule) || '',
+      attestation: {
+        attestation_tier: 'self_hosted_ci',
+        live: true
+      },
       contact: {
         github: window.AgentBox.githubProfileUrl ? window.AgentBox.githubProfileUrl(github) : '',
         linkedin: window.AgentBox.safeHttpUrl ? window.AgentBox.safeHttpUrl(capstone.profile && capstone.profile.linkedinUrl) : '',
@@ -227,6 +376,12 @@ window.AgentBox.OperatorProfile = (function () {
       postmortem: cap.postmortem,
       lessons: cap.lessons
     });
+  }
+
+  function artifactStatusLabel(row) {
+    if (row.status === 'VERIFIED (CI + SHA)') return 'VERIFIED (CI + SHA) · TIER 1 UNATTESTED';
+    if (row.status && /UNATTESTED|SELF-HOSTED|SELF-REPORTED|UNVERIFIED/.test(row.status)) return row.status;
+    return 'UNVERIFIED / SELF-REPORTED';
   }
 
   function render(profile, { loading = false, error = '' } = {}) {
@@ -257,15 +412,12 @@ window.AgentBox.OperatorProfile = (function () {
     const shareCopy = shareMode === 'local'
       ? 'LOCAL-ONLY BROWSER STATE (#/operator/me). This view is not a shareable public URL. Practice XP, Sunday Reviews, and imported JSON stay labeled PRACTICE / LOCAL and do not create Verified Engineering Standing.'
       : (shareMode === 'reference'
-        ? 'REFERENCE SHOWCASE (#/operator/reference). Sample dossier for guests. This is not your workspace and not a visitor score.'
-        : 'SHAREABLE PUBLIC DOSSIER. This URL is the immutable public profile for the signed-in operator handle. CI-Verified Artifacts are the primary standing signal.');
+        ? 'REFERENCE SHOWCASE (#/operator/reference). Auditable sample dossier for guests, wired to the public agentbox-capstone-template repository. This is not your workspace and not a visitor score.'
+        : 'SHAREABLE PUBLIC DOSSIER. This URL is the public profile for the signed-in operator handle. CI-checked artifacts are the primary standing signal and remain Self-Verified / Unattested unless a live Tier 2 runner attests them.');
     const cap = data.capstone || {};
-    const repoUrl = window.AgentBox.safeHttpUrl
-      ? window.AgentBox.safeHttpUrl(cap.repoUrl || (cap.milestones && cap.milestones.caseStudy && cap.milestones.caseStudy.demoUrl) || (data.contact && data.contact.repo))
-      : '';
-    const demoUrl = window.AgentBox.safeHttpUrl
-      ? window.AgentBox.safeHttpUrl(cap.liveDemoUrl || (cap.profile && cap.profile.liveDemoUrl))
-      : '';
+    const repoUrl = safeUrl(cap.repoUrl || (cap.milestones && cap.milestones.caseStudy && cap.milestones.caseStudy.demoUrl) || (data.contact && data.contact.repo));
+    const demoUrl = safeUrl(cap.liveDemoUrl || (cap.profile && cap.profile.liveDemoUrl));
+    const specUrl = safeUrl(data.architectureSpecUrl || (repoUrl ? `${repoUrl.replace(/\/$/, '')}/blob/main/docs/ARCHITECTURE.md` : ''));
     const markdown = data.briefMarkdown || briefFromRemote(data);
     const artifacts = data.artifacts || [];
     const evals = data.evals || {};
@@ -274,27 +426,31 @@ window.AgentBox.OperatorProfile = (function () {
       : '';
     const linkedinHref = window.AgentBox.safeHttpUrl ? window.AgentBox.safeHttpUrl(data.contact && data.contact.linkedin) : '';
     const mailHref = window.AgentBox.safeMailto ? window.AgentBox.safeMailto(data.contact && data.contact.email) : '';
+    const pill = attestationPill(data);
 
     return `
       <div class="operator-profile">
+        ${recruiterSummary(data)}
+
         <section class="panel dossier-share-banner" data-dossier-share="${escapeHtml(shareMode)}">
           <div class="eyebrow">DOSSIER SHAREABILITY</div>
           <p>${escapeHtml(shareCopy)}</p>
         </section>
+
         <section class="panel operator-header-card">
           <div>
             <div class="eyebrow">${data.showcase ? 'REFERENCE SHOWCASE // SAMPLE DOSSIER' : (data.localOnly || data.shareability === 'local' ? 'LOCAL OPERATOR PREVIEW (NOT PUBLIC)' : 'PUBLIC OPERATOR PROFILE')}</div>
             <h1>${escapeHtml(data.operatorName || 'Operator')}</h1>
             <p class="muted">${data.showcase
-              ? 'Clearly labeled sample telemetry for guests. This is not a visitor score and not your workspace.'
+              ? 'Auditable reference telemetry from WestRocky/agentbox-capstone-template. Not a visitor score and not your workspace.'
               : (data.githubHandle ? `@${escapeHtml(data.githubHandle)}` : 'GitHub handle not provided')}</p>
           </div>
           <div>
-            <div class="tag tag-cyan">${escapeHtml(data.rank || 'Unverified')}</div>
+            <div class="tag ${pill.className}">${escapeHtml(pill.text)}</div>
             <div class="mono" style="margin-top:8px;">${data.showcase
               ? `REFERENCE SAMPLE — ${verifiedArtifactCount(artifacts)} VERIFIED`
               : `CI-Verified Rooms ${verifiedArtifactCount(artifacts)}/${Number(data.totalRooms || 10)}`}</div>
-            <div class="mono muted" style="margin-top:4px;">PRACTICE / LOCAL rank: ${escapeHtml(data.practiceRank || data.rank || 'Civilian')} · ${Number(data.practiceXp || 0)} XP</div>
+            <div class="mono muted" style="margin-top:4px;">Pinned SHA ${escapeHtml(String(data.commitSha || (artifacts[0] && artifacts[0].commitSha) || 'not pinned').slice(0, 12))}</div>
           </div>
         </section>
 
@@ -303,7 +459,7 @@ window.AgentBox.OperatorProfile = (function () {
             <h2>CI-Verified Artifacts</h2>
             <span class="tag ${verifiedArtifactCount(artifacts) ? 'tag-green' : 'tag-amber'}">${data.showcase ? `REFERENCE SAMPLE — ${verifiedArtifactCount(artifacts)} VERIFIED` : `${verifiedArtifactCount(artifacts)} CI-VERIFIED`}</span>
           </div>
-          <p class="muted">Primary engineering standing. Practice flags, imported JSON, and Sunday Reviews do not appear here.</p>
+          <p class="muted">Primary engineering standing. Self-hosted GitHub Actions are CI-Checked and remain Self-Verified / Unattested. Practice flags, imported JSON, and Sunday Reviews do not appear here.</p>
           <p class="table-scroll-hint">Scroll horizontally →</p>
           <div class="table-scroll">
             <table class="data-table">
@@ -318,20 +474,19 @@ window.AgentBox.OperatorProfile = (function () {
               </thead>
               <tbody>
                 ${artifacts.length ? artifacts.map((row) => {
-                  const href = window.AgentBox.safeHttpUrl ? window.AgentBox.safeHttpUrl(row.workflowRunUrl || row.url) : '';
-                  const repoHref = window.AgentBox.safeHttpUrl ? window.AgentBox.safeHttpUrl(row.repoUrl) : '';
+                  const href = safeUrl(row.workflowRunUrl || row.url);
+                  const repoHref = safeUrl(row.repoUrl);
                   const sha = String(row.commitSha || '');
                   const commitHref = row.repoUrl && sha
-                    ? `https://github.com/${String(row.repoUrl).replace('https://github.com/', '')}/commit/${sha}`
+                    ? `${String(row.repoUrl).replace(/\/$/, '')}/commit/${sha}`
                     : '';
-                  const verified = row.status === 'VERIFIED (CI + SHA)';
                   return `
                     <tr>
                       <td class="mono">${escapeHtml(row.roomId)}</td>
-                      <td>${repoHref ? `<a href="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(repoHref)}</a>` : '—'}</td>
-                      <td>${href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(href)}</a>` : '—'}</td>
-                      <td class="mono">${commitHref ? `<a href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha.slice(0, 7))}</a>` : escapeHtml(sha.slice(0, 7) || '—')}</td>
-                      <td>${verified ? 'VERIFIED (CI + SHA)' : 'UNVERIFIED / SELF-REPORTED'}${row.verifiedAt ? `<div class="mono muted">${escapeHtml(row.verifiedAt)}</div>` : ''}</td>
+                      <td>${repoHref ? `<a class="dossier-link" href="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(repoHref)}</a>` : '—'}</td>
+                      <td>${href ? `<a class="dossier-link workflow-run-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Workflow Run</a>` : '—'}</td>
+                      <td class="mono">${commitHref ? `<a class="dossier-link" href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha.slice(0, 7))}</a>` : escapeHtml(sha.slice(0, 7) || '—')}</td>
+                      <td>${escapeHtml(artifactStatusLabel(row))}${row.verifiedAt ? `<div class="mono muted">${escapeHtml(row.verifiedAt)}</div>` : ''}</td>
                     </tr>
                   `;
                 }).join('') : '<tr><td colspan="5">No CI-verified artifacts yet. Pass the Artifact Gate to mint a signed receipt.</td></tr>'}
@@ -346,6 +501,7 @@ window.AgentBox.OperatorProfile = (function () {
             <span class="tag tag-cyan">CAPSTONE TEMPLATE</span>
           </div>
           <p>${escapeHtml(cap.architecture || (cap.milestones && cap.milestones.caseStudy && cap.milestones.caseStudy.architecture) || 'Document the harness, tool boundary, approval gate, and eval loop. Match the architecture section in agentbox-capstone-template.')}</p>
+          ${specUrl ? `<p><a class="dossier-link" href="${escapeHtml(specUrl)}" target="_blank" rel="noopener noreferrer">Open architecture spec</a></p>` : ''}
         </section>
 
         <section class="panel">
@@ -357,6 +513,7 @@ window.AgentBox.OperatorProfile = (function () {
           <div class="hero-actions" style="margin-top:12px;">
             ${repoUrl ? `<a class="btn btn-sm btn-cyan" href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer">Open Repo</a>` : ''}
             ${demoUrl ? `<a class="btn btn-sm" href="${escapeHtml(demoUrl)}" target="_blank" rel="noopener noreferrer">Open Live Demo</a>` : ''}
+            ${specUrl ? `<a class="btn btn-sm" href="${escapeHtml(specUrl)}" target="_blank" rel="noopener noreferrer">Architecture Spec</a>` : ''}
           </div>
         </section>
 
@@ -365,9 +522,10 @@ window.AgentBox.OperatorProfile = (function () {
             <h2>Eval Telemetry Summary</h2>
             <span class="tag ${evidenceLabel(evals) === 'Verified' ? 'tag-green' : 'tag-amber'}">${escapeHtml(evidenceLabel(evals))} · P50/P95 · COST/TASK</span>
           </div>
-          <p class="muted">Latency and cost-per-task deltas stay SELF-REPORTED unless backed by a passing CI run and commit SHA. Link JSON and JUnit XML artifacts from the workflow when available.</p>
-          <p class="mono">Eval JSON: ${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl || 'not linked')}</p>
-          <p class="mono">JUnit XML: ${escapeHtml(evals.junitXmlUrl || data.junitXmlUrl || 'not linked')}</p>
+          <p class="muted">Latency and cost-per-task deltas stay SELF-REPORTED / UNATTESTED unless backed by a passing CI run and commit SHA. Link JSON and JUnit XML artifacts from the workflow when available. Deterministic harness latency is recorded in milliseconds from the CI eval summary.</p>
+          <p class="mono">Eval JSON: ${evals.evalJsonUrl || data.evalJsonUrl ? `<a class="dossier-link" href="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}</a>` : 'not linked'}</p>
+          <p class="mono">JUnit XML: ${evals.junitXmlUrl || data.junitXmlUrl ? `<a class="dossier-link" href="${escapeHtml(evals.junitXmlUrl || data.junitXmlUrl)}" target="_blank" rel="noopener noreferrer">Workflow artifact (eval-results)</a>` : 'not linked'}</p>
+          ${data.showcase ? `<p class="mono">Eval harness: <a class="dossier-link" href="${escapeHtml(SHOWCASE.evalHarness)}" target="_blank" rel="noopener noreferrer">tests/test_eval_harness.py</a> · Gate: <a class="dossier-link" href="${escapeHtml(SHOWCASE.gateScript)}" target="_blank" rel="noopener noreferrer">scripts/enforce_eval_gate.py</a></p>` : ''}
           <p class="table-scroll-hint">Scroll horizontally →</p>
           <div class="table-scroll operator-eval-scroll">
           <table>
@@ -390,13 +548,41 @@ window.AgentBox.OperatorProfile = (function () {
           </div>
         </section>
 
-        <section class="panel practice-standing">
+        <section class="panel">
           <div class="panel-header">
-            <h2>Practice / Local Standing</h2>
-            <span class="tag tag-amber">PRACTICE · LOCAL</span>
+            <h2>Incident Postmortem</h2>
+            <span class="tag tag-amber">FAIL-CLOSED</span>
           </div>
-          <p class="muted">Self-reported XP, badges, Sunday Reviews, Ops Tracker milestones, and imported save JSON are pacing tools. They are not hiring evidence.</p>
+          <p>${escapeHtml(cap.postmortem || data.problemStatement || 'Record what broke, the blast radius, the fail-closed fix, and the regression test that now catches it.')}</p>
         </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Verification contract</h2>
+            <span class="tag tag-amber">ANTI-SPOOFING</span>
+          </div>
+          <div class="attestation-grid">
+            <div class="attestation-card">
+              <div class="eyebrow">TIER 1</div>
+              <h3>Local / Self-Hosted CI</h3>
+              <p>Runs on the candidate’s mutable repository. Label: <strong>Self-Verified / Unattested</strong> or <strong>CI-Checked (Self-Hosted Repo)</strong>.</p>
+            </div>
+            <div class="attestation-card">
+              <div class="eyebrow">TIER 2</div>
+              <h3>Externally Attested Certification</h3>
+              <p>Requires a platform-owned runner, OIDC issuer, SHA-pinned reusable workflow, blind suite version, and Cosign bundle digest. That runner is not live. SpaceEggz will not claim cryptographic provenance for self-hosted Actions.</p>
+            </div>
+          </div>
+        </section>
+
+        <details class="panel practice-standing" data-practice-standing>
+          <summary>
+            <span>Practice / Local Standing</span>
+            <span class="tag tag-amber">NOT HIRING EVIDENCE</span>
+          </summary>
+          <p class="muted">Self-reported XP, rank, badges, Sunday Reviews, Ops Tracker milestones, and imported save JSON are pacing tools. They are not hiring evidence.</p>
+          <p class="mono muted">PRACTICE / LOCAL rank: ${escapeHtml(data.practiceRank || 'Practice')} · ${Number(data.practiceXp || 0)} XP</p>
+        </details>
 
         <section class="panel">
           <div class="panel-header">
@@ -413,5 +599,5 @@ window.AgentBox.OperatorProfile = (function () {
     `;
   }
 
-  return { render, localDossier, referenceDossier };
+  return { render, localDossier, referenceDossier, SHOWCASE };
 })();

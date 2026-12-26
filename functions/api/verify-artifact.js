@@ -2,6 +2,7 @@ import { checkRateLimit } from '../_lib/rateLimit.js';
 import { assertSameOrigin, error, json, readJson } from '../_lib/http.js';
 import { getUserFromRequest } from '../_lib/session.js';
 import { boundGithubLogin, verifyArtifactRequest } from '../_lib/verifyArtifact.js';
+import { attestationForVerifiedReceipt } from '../_lib/attestation.js';
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -18,7 +19,8 @@ export async function onRequestPost(context) {
 
     return json({
       ok: true,
-      receipt: result.receipt
+      receipt: result.receipt,
+      attestation: attestationForVerifiedReceipt(result.receipt && result.receipt.payload)
     });
   } catch (err) {
     const status = err.status || 500;
