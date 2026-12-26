@@ -2,12 +2,12 @@
 // Flag answers are intentionally omitted so portfolio files cannot spoil labs.
 
 export const RANKS = [
-  { name: 'Civilian', minXp: 0 },
-  { name: 'Cadet', minXp: 250 },
-  { name: 'Astronaut', minXp: 650 },
-  { name: 'Mission Specialist', minXp: 1150 },
-  { name: 'Payload Commander', minXp: 1700 },
-  { name: 'Mission Commander', minXp: 2300 }
+  { name: 'Observer', minXp: 0 },
+  { name: 'Operator I', minXp: 250 },
+  { name: 'Systems Builder', minXp: 650 },
+  { name: 'Systems Architect', minXp: 1150 },
+  { name: 'Reliability Engineer', minXp: 1700 },
+  { name: 'Principal Agent Engineer', minXp: 2300 }
 ];
 
 export const BADGES = [

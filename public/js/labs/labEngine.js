@@ -304,7 +304,7 @@ window.AgentBox.Labs = (function () {
           <select class="select-input" data-gap-triage="triage1">
             <option value="">-- Choose action --</option>
             <option value="keep" ${st.triage1 === 'keep' ? 'selected' : ''}>Keep it open indefinitely in the backlog</option>
-            <option value="dead" ${st.triage1 === 'dead' ? 'selected' : ''}>Apply 7-Day Dead Rule: mark Dead or deliberately restart</option>
+            <option value="dead" ${st.triage1 === 'dead' ? 'selected' : ''}>Apply Stale-Experiment Stop Rule (7-Day Sunset): archive or deliberately restart</option>
             <option value="spend" ${st.triage1 === 'spend' ? 'selected' : ''}>Give it an uncapped cloud budget to finish</option>
           </select>
         </div>
@@ -982,11 +982,11 @@ window.AgentBox.Labs = (function () {
 
   function renderToolSandbox() {
     return renderToggleLab('tool-sandbox', 'data-sandbox-toggle', [
-      { key: 'ephemeral_vm', title: 'Run tool calls in an ephemeral container or microVM', desc: 'Keep model-generated commands off the application host.' },
-      { key: 'readonly_fs', title: 'Mount a read-only root filesystem with a scratch volume', desc: 'Drop write access except for an isolated working directory.' },
-      { key: 'egress_allowlist', title: 'Allowlist outbound domains for HTTP tools', desc: 'The model may only fetch hosts the operator approved.' },
-      { key: 'block_metadata', title: 'Block RFC1918, loopback, and cloud metadata addresses', desc: 'Resolve DNS first, then reject 169.254.169.254 and private ranges.' },
-      { key: 'capability_tokens', title: 'Issue scoped, short-lived capability tokens', desc: 'Read, write, and delete should not share one ambient admin key.' },
+      { key: 'ephemeral_vm', title: 'Run tool calls in an ephemeral container/microVM with seccomp/AppArmor & --cap-drop=ALL', desc: 'Eliminate host kernel syscall surface and prevent container escape from model-generated commands.' },
+      { key: 'readonly_fs', title: 'Mount a read-only root filesystem with a noexec tmpfs scratch volume', desc: 'Drop persistent write access and block executing dropped binaries in /tmp.' },
+      { key: 'egress_allowlist', title: 'Enforce a strict outbound domain allowlist at the egress proxy', desc: 'Restrict HTTP tool calls to operator-approved destinations and TLS SNI.' },
+      { key: 'block_metadata', title: 'Re-validate resolved IPs at connect time (block RFC1918, loopback, 169.254.169.254)', desc: 'Close the DNS-rebinding TOCTOU window by pinning and checking the socket destination IP.' },
+      { key: 'capability_tokens', title: 'Mint short-lived, audience-scoped capability tokens with HITL gates on writes', desc: 'Bind each token to one tool scope and TTL so a hijacked read call cannot escalate to delete.' },
       { key: 'host_shell', title: 'Validate the URL hostname against the allowlist string before DNS resolution, without re-checking the resolved IP at connect time', desc: 'Checks the hostname text up front, leaving a TOCTOU window where DNS rebinding resolves to an internal or cloud metadata IP at connect time.' }
     ], 'run-lab08-suite', 'Run Sandbox Readiness Gate');
   }
@@ -1049,7 +1049,7 @@ window.AgentBox.Labs = (function () {
       });
       const t1Ok = st.triage1 === 'dead';
       const t2Ok = st.triage2 === 'block';
-      if (!t1Ok) logs.push('[FAIL] Scenario A: Apply the 7-Day Dead Rule (mark Dead or deliberately restart).');
+      if (!t1Ok) logs.push('[FAIL] Scenario A: Apply the Stale-Experiment Stop Rule (archive or deliberately restart after 7 days).');
       if (!t2Ok) logs.push('[FAIL] Scenario B: Nothing is sent/published/spent/altered without Operator’s explicit approval.');
 
       if (score === 6 && t1Ok && t2Ok) {

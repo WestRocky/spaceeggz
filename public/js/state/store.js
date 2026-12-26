@@ -383,7 +383,7 @@ window.AgentBox.Store = (function () {
       const latest = state.weeklyReviews[0];
       lines.push(
         ``,
-        `## Latest Sunday 10-Minute Review (${latest.date})`,
+        `## Latest Weekly Engineering Review (${latest.date})`,
         `- **Built:** ${latest.built}`,
         `- **What Broke:** ${latest.broke}`,
         `- **Cost & Retries:** ${latest.costRetries}`,

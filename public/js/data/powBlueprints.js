@@ -50,7 +50,7 @@ window.AgentBox = window.AgentBox || {};
       problem: 'Operators treat casual chatbot use as production readiness and skip a written operating rhythm.',
       blastRadius: 'Untracked routines, silent side effects, and no Sunday review trail for a hiring manager to audit.',
       files: [
-        'rooms/room-00.md — governance charter, 7-Day Dead Rule, and weekly ship log',
+        'rooms/room-00.md — governance charter, Stale-Experiment Stop Rule (7-Day Sunset), and weekly ship log',
         'progress.json — local practice state only; not hiring evidence',
         'README.md — Proof of Work index linking CI runs, not XP'
       ],

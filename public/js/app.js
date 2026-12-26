@@ -377,7 +377,7 @@ window.AgentBox.App = (function () {
       <section class="panel postmortem-card" data-postmortem-card>
         <div class="panel-header">
           <div>
-            <div class="eyebrow">FAILURE POST-MORTEM // GROK BOT SILENT-SKIP</div>
+            <div class="eyebrow">FAILURE POST-MORTEM // SILENT-SKIP CONNECTOR BUG</div>
             <h3>Architectural post-mortem</h3>
           </div>
           <span class="tag tag-amber">FAIL-CLOSED</span>
@@ -484,8 +484,8 @@ window.AgentBox.App = (function () {
             <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text-secondary);">
               <li style="margin-bottom:6px;"><strong style="color:var(--text-primary);">One hands-on build/week</strong> tied to the active drill.</li>
               <li style="margin-bottom:6px;"><strong style="color:var(--text-primary);">Ship every session:</strong> end with something built or tested.</li>
-              <li style="margin-bottom:6px;"><strong style="color:var(--amber);">7-Day Dead Rule:</strong> no progress in 7 days → mark Dead or deliberately restart.</li>
-              <li style="margin-bottom:6px;"><strong style="color:var(--text-primary);">Sunday 10-min review:</strong> built, broke, cost/retries, next target.</li>
+              <li style="margin-bottom:6px;"><strong style="color:var(--amber);">Stale-Experiment Stop Rule (7-Day Sunset):</strong> no progress in 7 days → archive or deliberately restart.</li>
+              <li style="margin-bottom:6px;"><strong style="color:var(--text-primary);">Weekly engineering review:</strong> built, broke, cost/retries, next target.</li>
               <li><strong style="color:var(--crimson);">Fail-closed rule:</strong> nothing sent, published, spent, or altered without Operator’s explicit approval.</li>
             </ul>
           </div>
@@ -493,7 +493,7 @@ window.AgentBox.App = (function () {
           <div class="panel">
             <div class="panel-header">
               <h3>Intel Sources</h3>
-              <span class="tag tag-muted">PAGE 7</span>
+              <span class="tag tag-muted">PRIMARY REFERENCES</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:8px;">
               ${DATA.references.map(ref => `
@@ -571,8 +571,8 @@ window.AgentBox.App = (function () {
 
               <div class="room-progress-wrap">
                 <div class="room-progress-meta">
-                  <span>${r.labTitle}</span>
-                  <span>${p.solved}/${p.total} (${p.pct}%)</span>
+                  <span class="room-progress-label">${r.labTitle}</span>
+                  <span class="room-progress-count">${p.solved}/${p.total} (${p.pct}%)</span>
                 </div>
                 <div class="progress-track">
                   <div class="progress-fill" style="width:${p.pct}%"></div>
@@ -881,7 +881,7 @@ window.AgentBox.App = (function () {
   }
 
   /* ========================================================================
-     VIEW 4: 2027 OPS TRACKER & SUNDAY 10-MINUTE REVIEW
+     VIEW 4: 2027 OPS TRACKER & WEEKLY ENGINEERING REVIEW
      ======================================================================== */
   function renderOpsTracker() {
     const Store = window.AgentBox.Store;
@@ -896,8 +896,13 @@ window.AgentBox.App = (function () {
           <h1>Ops Tracker</h1>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary btn-sm" id="copy-cos-btn">📋 Copy Chief of Staff Update</button>
+          <button type="button" class="btn btn-primary btn-sm" id="copy-cos-btn">📋 Copy Weekly Status Report</button>
         </div>
+      </div>
+
+      <div class="personal-pacing-banner" data-personal-pacing-notice>
+        <strong>Personal Study Pacing (Browser Local Storage):</strong>
+        Milestone status toggles, experiment logs, and weekly reviews are stored locally in <code>localStorage</code> for personal study pacing only. They are visually and cryptographically separate from CI-backed Proof of Work on your Public Dossier.
       </div>
 
       <div class="dash-grid">
@@ -944,7 +949,7 @@ window.AgentBox.App = (function () {
 
           <div class="panel">
             <div class="panel-header">
-              <h2>7-Day Dead Rule Watchdog</h2>
+              <h2>Stale-Experiment Watchdog (7-Day Sunset)</h2>
               <span class="tag tag-amber">NO PROGRESS 7D → DEAD OR RESTART</span>
             </div>
             <form id="add-exp-form" style="display:flex;gap:8px;margin-bottom:14px;">
@@ -980,7 +985,7 @@ window.AgentBox.App = (function () {
 
         <div class="panel">
           <div class="panel-header">
-            <h2>Sunday 10-Minute Review</h2>
+            <h2>Weekly Engineering Review</h2>
             <span class="tag tag-green">+40 PRACTICE XP / LOG · LOCAL</span>
           </div>
           <form id="sunday-review-form" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
@@ -1000,7 +1005,7 @@ window.AgentBox.App = (function () {
               <label class="mono" style="font-size:11px;color:var(--text-secondary);">NEXT WEEK’S TARGET</label>
               <input type="text" name="nextTarget" class="text-input" placeholder="e.g., Extract Room-02 SKILL.md and commit to Git" required />
             </div>
-            <button type="submit" class="btn btn-primary">Log Sunday Review</button>
+            <button type="submit" class="btn btn-primary">Log Weekly Review</button>
           </form>
 
           <h3 style="margin-bottom:10px;">Review Logbook (${st.weeklyReviews.length})</h3>
@@ -1056,7 +1061,7 @@ window.AgentBox.App = (function () {
           <span class="local-practice-title">Local Practice Gamification</span>
           <span class="tag tag-muted">PRACTICE MODE · LOCAL</span>
         </summary>
-        <p class="muted local-practice-note">Optional pacing tools for self-paced practice in this browser. Practice ranks, XP, and badges are not hiring evidence and never appear on the Public Dossier.</p>
+        <p class="muted local-practice-note" data-codex-pacing-notice><strong>Personal Study Pacing Only:</strong> Local <code>localStorage</code> status toggles, practice tiers, and Export / Import Save JSON are strictly for personal study pacing and are separate from CI-backed Proof of Work on the Public Dossier.</p>
 
         <div class="practice-subsection" data-practice-ranks>
           <div class="panel-header">
@@ -1141,7 +1146,7 @@ window.AgentBox.App = (function () {
   function renderCodex() {
     const DATA = window.AgentBox.DATA || { badges: [], ranks: [] };
     let st = guestCatalogState();
-    let rankInfo = { current: (DATA.ranks && DATA.ranks[0]) || { badge: '', name: 'Civilian' } };
+    let rankInfo = { current: (DATA.ranks && DATA.ranks[0]) || { badge: '', name: 'Observer' } };
     try {
       const Store = window.AgentBox.Store;
       if (Store && typeof Store.getState === 'function') st = Store.getState() || st;
@@ -1828,7 +1833,7 @@ window.AgentBox.App = (function () {
       root.querySelector('#copy-cos-btn')?.addEventListener('click', () => {
         const md = Store.generateChiefOfStaffMarkdown();
         navigator.clipboard && navigator.clipboard.writeText(md).catch(() => {});
-        toast('Chief of Staff Update Copied', 'Markdown progress report copied to clipboard (also available via `export-cos` in QuickNav).');
+        toast('Weekly Status Report Copied', 'Markdown progress report copied to clipboard (also available via `export-cos` in QuickNav).');
       });
     }
 
@@ -1882,7 +1887,7 @@ window.AgentBox.App = (function () {
       root.querySelector('#reset-save-btn')?.addEventListener('click', () => {
         if (confirm('Reset all XP, badges, flags, and tracker logs?')) {
           Store.resetAll();
-          toast('Progress Reset', 'Returned to Civilian baseline.', 'warn');
+          toast('Progress Reset', 'Returned to Observer baseline.', 'warn');
           render();
         }
       });

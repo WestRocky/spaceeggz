@@ -23,7 +23,7 @@ window.AgentBox.ROOM_PRIMERS = {
       <li><strong>Telemetry:</strong> Automated logs tracking speed, errors, and token cost.</li>
       <li><strong>Fail-Closed Approval Gate:</strong> A lock that defaults to STOP if anything is unclear or unapproved.</li>
       <li><strong>Zero Silent Side Effects:</strong> An agent never sends emails, spends money, or edits live systems behind your back.</li>
-      <li><strong>7-Day Dead Rule:</strong> Any experiment untouched for 7 days is declared dead or deliberately restarted.</li>
+      <li><strong>Stale-Experiment Stop Rule (7-Day Sunset):</strong> Any experiment untouched for 7 days is archived or deliberately restarted.</li>
     </ul>
   </div>
 </details>

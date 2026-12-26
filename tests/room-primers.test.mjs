@@ -19,7 +19,7 @@ const EXPECTED = {
       ['Telemetry:', 'Automated logs tracking speed, errors, and token cost.'],
       ['Fail-Closed Approval Gate:', 'A lock that defaults to STOP if anything is unclear or unapproved.'],
       ['Zero Silent Side Effects:', 'An agent never sends emails, spends money, or edits live systems behind your back.'],
-      ['7-Day Dead Rule:', 'Any experiment untouched for 7 days is declared dead or deliberately restarted.']
+      ['Stale-Experiment Stop Rule (7-Day Sunset):', 'Any experiment untouched for 7 days is archived or deliberately restarted.']
     ]
   },
   'room-01': {
