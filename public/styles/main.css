@@ -4946,3 +4946,30 @@ button.phase-jump-link:focus-visible {
   font-size: 10.5px;
   font-weight: 600;
 }
+
+/* SCIB-79: keep header controls from colliding with nav links on desktop */
+@media (min-width: 961px) {
+  .topbar { flex-wrap: wrap; }
+  .topbar-left { flex: 0 0 auto; min-width: max-content; }
+  .topbar-right { flex: 0 0 auto; flex-shrink: 0; }
+  .topbar-right > * { flex-shrink: 0; }
+}
+
+/* SCIB-79: wrap long artifact filenames inside the ROOM ID column */
+@media (min-width: 769px) {
+  .operator-artifacts .pow-table td.pow-path-cell,
+  .operator-artifacts .pow-table td.pow-path-cell a,
+  .operator-artifacts .pow-table td.pow-path-cell div {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: normal;
+    min-width: 0;
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+}
+
+/* SCIB-79: tighten code chip before sentence punctuation in Start Here step lists */
+.start-step .start-plain-list code {
+  padding-right: 2px;
+}

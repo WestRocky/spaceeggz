@@ -378,7 +378,7 @@ window.AgentBox.App = (function () {
           </div>
           <div class="showcase-metric" data-telemetry="live_model_e2e_p95">
             <div class="showcase-metric-copy">
-              <div class="stat-label">LIVE-MODEL E2E LATENCY (P50 / P95 / P99)</div>
+              <div class="stat-label">LIVE-MODEL E2E LATENCY</div>
               <div class="showcase-subtext">${lbSubtext}</div>
             </div>
             <div class="showcase-value">${lbValue}</div>
@@ -455,7 +455,7 @@ window.AgentBox.App = (function () {
           <button type="button" class="btn btn-primary" data-open-dossier="${publicDossierHandle()}">Open Public Dossier →</button>
           <button type="button" class="btn btn-cyan" data-nav="rooms">Learning Path (10 Rooms) →</button>
           <button type="button" class="btn" data-nav="start">Start Here</button>
-          <button type="button" class="btn" id="dash-open-attackbox">⌘ Open QuickNav</button>
+          <button type="button" class="btn" id="dash-open-attackbox"><kbd>\`</kbd> Open QuickNav</button>
         </div>
       </section>
     `;
@@ -933,7 +933,7 @@ window.AgentBox.App = (function () {
         <div class="panel">
           <div class="panel-header">
             <h2>Weekly Engineering Review</h2>
-            <span class="tag tag-green">+40 PRACTICE XP / LOG · LOCAL</span>
+            <span class="tag tag-muted practice-xp-muted">+40 PRACTICE XP / LOG · LOCAL</span>
           </div>
           <form id="sunday-review-form" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
             <div>
