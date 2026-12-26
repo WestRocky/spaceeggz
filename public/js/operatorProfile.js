@@ -46,6 +46,11 @@ window.AgentBox.OperatorProfile = (function () {
     };
   }
 
+  function workflowRunIdFromUrl(url) {
+    const match = String(url || '').match(/\/actions\/runs\/(\d+)/);
+    return match ? match[1] : '';
+  }
+
   function escapeHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -977,12 +982,12 @@ window.AgentBox.OperatorProfile = (function () {
                     : '';
                   return `
                     <tr>
-                      <td class="mono pow-path-cell">${escapeHtml(row.roomId)}${row.evidenceUrl ? `<div class="mono muted"><a class="dossier-link" href="${escapeHtml(row.evidenceUrl)}" title="${escapeHtml(row.evidencePath || 'Inspect artifact')}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.evidencePath || 'Inspect artifact')}</a></div>` : ''}</td>
-                      <td class="pow-url-cell">${repoHref ? `<a class="dossier-link" href="${escapeHtml(repoHref)}" title="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(repoHref))}</a>` : '—'}</td>
-                      <td>${artifactHref ? `<a class="dossier-link artifact-json-link" href="${escapeHtml(artifactHref)}" target="_blank" rel="noopener noreferrer">JSON artifact</a>` : '—'}</td>
-                      <td>${href ? `<a class="dossier-link workflow-run-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Workflow Run</a>` : '—'}</td>
-                      <td class="mono">${commitHref ? `<a class="dossier-link" href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha.slice(0, 7))}</a>` : escapeHtml(sha.slice(0, 7) || '—')}</td>
-                      <td class="col-status">${artifactStatusBadge(row)}${row.verifiedAt ? `<div class="mono muted">${escapeHtml(row.verifiedAt)}</div>` : ''}</td>
+                      <td class="mono pow-path-cell"><span class="artifact-field-label">Room ID:</span>${escapeHtml(row.roomId)}${row.evidenceUrl ? `<div class="mono muted"><a class="dossier-link" href="${escapeHtml(row.evidenceUrl)}" title="${escapeHtml(row.evidencePath || 'Inspect artifact')}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.evidencePath || 'Inspect artifact')}</a></div>` : ''}</td>
+                      <td class="pow-url-cell"><span class="artifact-field-label">Repo:</span>${repoHref ? `<a class="dossier-link" href="${escapeHtml(repoHref)}" title="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(repoHref))}</a>` : '—'}</td>
+                      <td><span class="artifact-field-label">Artifact:</span>${artifactHref ? `<a class="dossier-link artifact-json-link" href="${escapeHtml(artifactHref)}" target="_blank" rel="noopener noreferrer">JSON artifact</a>` : '—'}</td>
+                      <td><span class="artifact-field-label">Workflow Run:</span>${href ? `<a class="dossier-link workflow-run-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"><span class="workflow-run-text">Workflow Run</span>${workflowRunIdFromUrl(href) ? `<span class="workflow-run-id">#${escapeHtml(workflowRunIdFromUrl(href))}</span>` : ''}</a>` : '—'}</td>
+                      <td class="mono"><span class="artifact-field-label">Commit:</span>${commitHref ? `<a class="dossier-link" href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha.slice(0, 7))}</a>` : escapeHtml(sha.slice(0, 7) || '—')}</td>
+                      <td class="col-status"><span class="artifact-field-label">Status:</span>${artifactStatusBadge(row)}${row.verifiedAt ? `<div class="mono muted">${escapeHtml(row.verifiedAt)}</div>` : ''}</td>
                     </tr>
                   `;
                 }).join('') : '<tr><td colspan="6">No CI-verified artifacts yet. Pass the Artifact Gate to mint a signed receipt.</td></tr>'}

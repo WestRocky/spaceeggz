@@ -138,7 +138,7 @@ test('Residual personal lore is scrubbed from shipped sources', () => {
     for (const phrase of banned) assert.ok(!text.includes(phrase), file + ' still contains ' + phrase);
   }
   const pb = readFileSync('public/js/data/playbookData.js', 'utf8');
-  assert.match(pb, /Room 01: harden ingress triage verifier/);
+  assert.match(pb, /Room 01: Harden ingress triage verifier/);
 });
 
 test('Study Bot placeholder is shortened and desktop drawer reserves content width from 1280px', () => {
