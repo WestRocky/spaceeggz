@@ -79,10 +79,10 @@ test('guest dossier uses a populated Reference Showcase instead of empty me fiel
   assert.doesNotMatch(profile, /github\.com\/example/);
 });
 
-test('Ops Tracker uses Room-00 through Room-09 labels and unclipped Train buttons', () => {
+test('Ops Tracker uses Room 00: through Room 09: labels and unclipped Train buttons', () => {
   const data = loadPlaybook();
   const titles = data.milestones.map((item) => item.title);
-  for (const code of ['Room-00', 'Room 01', 'Room-02', 'Room-03', 'Room-04', 'Room-05', 'Room-06', 'Room-07', 'Room-08', 'Room-09']) {
+  for (const code of ['Room 00:', 'Room 01:', 'Room 02:', 'Room 03:', 'Room 04:', 'Room 05:', 'Room 06:', 'Room 07:', 'Room 08:', 'Room 09:']) {
     assert.equal(titles.some((title) => title.startsWith(code)), true, code);
   }
   assert.equal(titles.includes('Room 01: harden ingress triage verifier'), true);
