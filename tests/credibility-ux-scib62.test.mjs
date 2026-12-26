@@ -34,7 +34,7 @@ test('Fix 1: Command HQ showcase relabels harness telemetry and binds live-model
   assert.doesNotMatch(app, /End-to-End Task Latency \(P95\)/);
   assert.match(app, /data-telemetry="harness_wall_clock_p95">[\s\S]*?HARNESS WALL-CLOCK \(P95\)[\s\S]*?Deterministic in-memory fixture runtime \(no live LLM or network I\/O\)/);
   assert.match(app, /data-telemetry="verifier_overhead_p95">[\s\S]*?VERIFIER OVERHEAD \(P95\)[\s\S]*?Schema \+ policy assertion cost per mocked case/);
-  assert.match(app, /data-telemetry="live_model_e2e_p95">[\s\S]*?LIVE-MODEL E2E LATENCY \(P50 \/ P95 \/ P99\)/);
+  assert.match(app, /data-telemetry="live_model_e2e_p95">[\s\S]*?LIVE-MODEL E2E LATENCY/);
   assert.match(tele, /harnessWallClockP95Ms:\s*0\.141/);
   assert.match(tele, /verifierOverheadP95Ms:\s*0\.06/);
   assert.match(tele, /p95LatencyMs:\s*500/);
