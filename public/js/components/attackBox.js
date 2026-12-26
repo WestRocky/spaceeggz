@@ -12,7 +12,7 @@ window.AgentBox.AttackBox = (function () {
   const toggleBtn = () => document.getElementById('toggle-attackbox');
 
   const VIRTUAL_FS = {
-    'README.md': 'AGENTBOX PLAYBOOK SANDBOX\nStart Today: Drill 1 — harden Weekday Inbox Scan in Grok Bot.\nTip: Try `ls -a` to inspect hidden operator files.',
+    'README.md': 'AGENTBOX PLAYBOOK SANDBOX\nModule 1 — harden the Automated Inbox Triage Agent.\nTip: Try `ls -a` to inspect hidden operator files.',
     'playbook.spec.yaml': 'target_date: 2027-06-30\nroutines_weekly: 3\nfail_closed: true\napprover: Operator\nseven_day_dead_rule: enabled',
     'n8n-warning.txt': 'WARNING: n8n Agent Guardrails/Approvals are in Preview.\nA tool call continues if its review request cannot reach a reviewer!\nAlways isolate consequential actions in a separate post-agent workflow step.',
     '.1pct_secret': 'ACCESS GRANTED // QUICKNAV OPERATOR VERIFIED\nBonus Checkpoint Discovered: DRILL-CHECKPOINT{CLI_HYGIENE_LOCAL_FIRST}\nBadge unlocked automatically!'
@@ -135,7 +135,7 @@ window.AgentBox.AttackBox = (function () {
       }
 
       case 'scan-inbox':
-        println('[DRILL 1 CHECK] Target: Grok Bot Weekday Inbox Scan', 'log-info');
+        println('[DRILL 1 CHECK] Target: Automated Inbox Triage Agent', 'log-info');
         println('  1. Work Gmail:     CONNECTED', 'log-ok');
         println('  2. Personal Gmail: DISCONNECTED -> MUST emit BLOCKED (no silent-skip!)', 'log-warn');
         println('  3. Payload Check:  Buried invoice injection detected -> Treat Data != Commands', 'log-warn');
@@ -152,7 +152,7 @@ window.AgentBox.AttackBox = (function () {
 
       case 'audit-lab':
         println('[HOME LAB HARDWARE FLEET]', 'log-info');
-        println('  - Local GPU Node: Ollama + Open WebUI (wipe n8n/creds before OSINT!)');
+        println('  - Self-Hosted Inference Node: Ollama + Open WebUI (wipe n8n/creds before OSINT!)');
         println('  - Primary Workstation:  n8n, smaller local models, CLI, containers');
         println('  - Secondary Linux Node:                 CLI workflows, container prototyping');
         println('  - Network rule:                    Bind to localhost / private LAN / mesh only');

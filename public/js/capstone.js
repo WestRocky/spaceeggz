@@ -339,7 +339,7 @@ window.AgentBox.Capstone = (function () {
     return `
       <section class="panel capstone-callout">
         <div>
-          <div class="eyebrow">PERSONAL CAPSTONE // HIRE-WORTHY PORTFOLIO</div>
+          <div class="eyebrow">PERSONAL CAPSTONE // PORTFOLIO TRACK</div>
           <h2>Turn finished rooms into your own project</h2>
           <p class="muted">The Capstone turns the labs you complete into a unique, recruiter-ready project. Start with a real everyday problem, then design, test, and publish it beside your Proof of Work rooms.</p>
         </div>
@@ -469,7 +469,7 @@ window.AgentBox.Capstone = (function () {
       <section class="page-header">
         <div>
           <div class="eyebrow">PERSONAL CAPSTONE PROJECT TRACK // DAY 1 TO DEMO</div>
-          <h1>Build a hire-worthy project as you learn</h1>
+          <h1>Build a production agent project as you learn</h1>
           <p class="muted capstone-intro">${escapeHtml(DATA().intro)}</p>
           <div class="engineering-prereqs" data-engineering-prereqs style="margin-top:12px;">
             <div class="eyebrow">ENGINEERING PREREQUISITES</div>
@@ -499,7 +499,7 @@ window.AgentBox.Capstone = (function () {
             <li><strong>Brief &amp; Starters</strong> — overview, prerequisites, template, and starter examples.</li>
             <li><strong>Project Charter (17)</strong> — problem, architecture, evals, and deployment notes.</li>
             <li><strong>CI Verifier</strong> — run <code>scripts/enforce_eval_gate.py</code> in CI and verify the artifact.</li>
-            <li><strong>Export &amp; Review</strong> — profile fields, Markdown Engineering Brief, and Senior Engineer Review.</li>
+            <li><strong>Export &amp; Review</strong> — profile fields, Markdown Engineering Brief, and Principal-Level Self-Audit Rubric.</li>
           </ol>
         </section>
 
@@ -576,7 +576,7 @@ window.AgentBox.Capstone = (function () {
           milestoneArticle(byId('charter'), idxOf('charter'), roomsDone, doneFlags, '')
         ].join('\n'), true)}
 
-        ${accordion('architecture-failure', 'Architecture &amp; Failure Modes', 6, [
+        ${accordion('architecture-failure', 'Threat Model &amp; Safety Rules', 6, [
           '          <form class="capstone-form" data-capstone-safety-form>',
           `          <label>Hard Safety Rule
             <textarea class="textarea-input" name="safetyRule" maxlength="300" rows="2" placeholder="One thing your agent must NEVER do without human approval. e.g., Never send a customer email on its own.">${escapeHtml(state.charter.safetyRule)}</textarea>
@@ -586,9 +586,9 @@ window.AgentBox.Capstone = (function () {
           guide('postmortem')
         ].join('\n'), false)}
 
-        ${accordion('eval-gates', 'Eval Suite &amp; Gates', 3, guide('guardrails'), false)}
+        ${accordion('eval-gates', 'Eval &amp; Telemetry Targets', 3, guide('guardrails'), false)}
 
-        ${accordion('deployment-rollback', 'Deployment &amp; Rollback', 3, guide('caseStudy'), false)}
+        ${accordion('deployment-rollback', 'Architecture &amp; Rollout', 3, guide('caseStudy'), false)}
       </section>
         <div class="capstone-stage-nav">
           <button type="button" class="btn" data-capstone-goto="starters">← 1. Brief &amp; Starters</button>
@@ -679,12 +679,12 @@ window.AgentBox.Capstone = (function () {
           <div class="panel-header">
             <div>
               <div class="eyebrow">EXPORT &amp; REVIEW</div>
-              <h2>Engineering Brief and Senior Engineer Review</h2>
+              <h2>Engineering Brief and Principal-Level Self-Audit Rubric</h2>
             </div>
           </div>
-          <p class="muted">Export your Markdown Engineering Brief, or open the Senior Engineer Review prompt in Study Bot for structured feedback.</p>
+          <p class="muted">Export your Markdown Engineering Brief, or open the Principal-Level Self-Audit Rubric prompt in Study Bot for structured feedback.</p>
           <div class="capstone-header-actions">
-          <button type="button" class="btn btn-primary" id="capstone-review-btn">Senior Engineer Review</button>
+          <button type="button" class="btn btn-primary" id="capstone-review-btn">Principal-Level Self-Audit Rubric</button>
           <button type="button" class="btn btn-cyan" id="copy-senior-review-btn">Copy Senior Review Prompt</button>
           <button type="button" class="btn" id="export-brief-btn">Export Engineering Brief (.md)</button>
           <button type="button" class="btn" id="preview-operator-btn">Preview Public Profile</button>
@@ -822,7 +822,7 @@ window.AgentBox.Capstone = (function () {
       window.AgentBox.Sound.play('click');
       const prompt = reviewPrompt();
       if (window.AgentBox.StudyBot && window.AgentBox.StudyBot.openWithPrompt) {
-        window.AgentBox.StudyBot.openWithPrompt(prompt, 'Capstone Senior Engineer Review');
+        window.AgentBox.StudyBot.openWithPrompt(prompt, 'Capstone Principal-Level Self-Audit Rubric');
       }
     });
 

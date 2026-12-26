@@ -4947,13 +4947,77 @@ button.phase-jump-link:focus-visible {
   font-weight: 600;
 }
 
-/* SCIB-79: keep header controls from colliding with nav links on desktop */
+/* SCIB-80: keep the desktop header on one immutable row across every route */
 @media (min-width: 961px) {
-  .topbar { flex-wrap: wrap; }
-  .topbar-left { flex: 0 0 auto; min-width: max-content; }
-  .topbar-right { flex: 0 0 auto; flex-shrink: 0; }
+  .topbar {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .topbar-left {
+    flex: 0 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+  }
+  .topbar-right {
+    flex: 0 0 auto;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
   .topbar-right > * { flex-shrink: 0; }
+  .account-cluster { flex-wrap: nowrap; }
+  .main-nav, .top-nav { flex-wrap: nowrap; white-space: nowrap; }
 }
+
+@media (max-width: 1360px) and (min-width: 961px) {
+  .topbar { padding: 9px 14px; gap: 8px; }
+  .topbar-left, .topbar-right { gap: 6px; }
+  .main-nav, .top-nav { gap: 2px; margin-left: 4px; }
+  .nav-btn { padding: 6px 8px; font-size: 12.5px; gap: 4px; }
+  .nav-icon { display: none; }
+}
+
+@media (max-width: 1160px) and (min-width: 961px) {
+  .topbar { padding: 8px 10px; gap: 6px; }
+  .nav-btn { padding: 5px 6px; font-size: 12px; }
+  .attackbox-btn { padding: 5px 7px; font-size: 11.5px; }
+  .attackbox-btn kbd { display: none; }
+}
+
+/* Command HQ: fill the left hero column so it balances the telemetry panel */
+.hero-copy .hq-prereq-strip {
+  margin-top: 18px;
+  padding: 12px 14px;
+  align-items: flex-start;
+}
+.hq-arch-summary {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(20, 241, 201, 0.22);
+  background: rgba(7, 18, 22, 0.55);
+}
+.hq-arch-summary .eyebrow { margin-bottom: 8px; }
+.hq-arch-summary ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.hq-arch-summary li + li { margin-top: 6px; }
+.tracker-status-derived {
+  display: inline-flex;
+  align-items: center;
+  min-width: 110px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.tracker-status-derived[data-status="Done"] { color: var(--chartreuse, #9dff38); }
+.tracker-status-derived[data-status="In progress"] { color: var(--amber-bright, #ffb020); }
+.tracker-status-derived[data-status="Not started"] { color: var(--text-muted); }
 
 /* SCIB-79: wrap long artifact filenames inside the ROOM ID column */
 @media (min-width: 769px) {
@@ -4972,4 +5036,28 @@ button.phase-jump-link:focus-visible {
 /* SCIB-79: tighten code chip before sentence punctuation in Start Here step lists */
 .start-step .start-plain-list code {
   padding-right: 2px;
+}
+
+/* SCIB-80: Command HQ telemetry becomes a full-width band under the hero copy */
+@media (min-width: 961px) {
+  .hero-banner {
+    grid-template-columns: 1fr;
+  }
+  .hero-banner .reference-showcase {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 16px;
+    align-items: start;
+  }
+  .hero-banner .reference-showcase > .showcase-kicker,
+  .hero-banner .reference-showcase > .showcase-note,
+  .hero-banner .reference-showcase > .hero-actions {
+    grid-column: 1 / -1;
+  }
+  .hero-banner .showcase-metric {
+    align-items: flex-start;
+    border-bottom: 0;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 8px;
+  }
 }

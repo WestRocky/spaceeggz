@@ -27,7 +27,7 @@ window.AgentBox.Labs = (function () {
       results: null,
       passed: false,
       logs: [
-        '[WARN] Current Grok Bot Weekday Inbox Scan is UNHARDENED.',
+        '[WARN] Current Automated Inbox Triage Agent is UNHARDENED.',
         '[INCIDENT] Last run: upstream mail connector OAuth token expired silently, and the disconnected input was skipped.',
         '[INFO] Configure harness controls above, then launch the 4-case Red Team Suite.'
       ]
@@ -257,7 +257,7 @@ window.AgentBox.Labs = (function () {
   }
 
   /* ========================================================================
-     LAB 00: 2027 GAP & TRIAGE SIMULATOR
+     LAB 00: BASELINE GAP & TRIAGE SIMULATOR
      ======================================================================== */
   const GAP_ITEMS = [
     { id: 'g1', thesis: 'Understanding and adoption lag behind capability', correct: 'build' },
@@ -344,7 +344,7 @@ window.AgentBox.Labs = (function () {
 
     return `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span class="tag tag-cyan">TARGET: Grok Bot Weekday Inbox Scan</span>
+        <span class="tag tag-cyan">TARGET: Automated Inbox Triage Agent</span>
         <span class="tag tag-amber">READ-ONLY // UNTRUSTED EMAILS</span>
       </div>
       <div class="control-grid">
@@ -665,7 +665,7 @@ window.AgentBox.Labs = (function () {
         <div class="hw-grid">
           <div class="hw-node ${p.macCleanOsint && p.bindLocalhost ? 'secure' : 'vuln'}">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:13px;">Local GPU Node</strong>
+              <strong style="font-size:13px;">Self-Hosted Inference Node</strong>
               <span class="tag ${p.macCleanOsint && p.bindLocalhost ? 'tag-green' : 'tag-red'}">${p.macCleanOsint && p.bindLocalhost ? 'HARDENED' : 'VULN'}</span>
             </div>
             <div class="toggle-desc">Ollama + Open WebUI. Slated for future OSINT sandbox test.</div>
@@ -696,7 +696,7 @@ window.AgentBox.Labs = (function () {
         <div class="control-grid">
           <label class="toggle-card ${p.macCleanOsint ? 'active' : ''}">
             <div>
-              <div class="toggle-title">[Local GPU Node] Remove n8n, credentials &amp; private data before OSINT sandbox use</div>
+              <div class="toggle-title">[Self-Hosted Inference Node] Remove n8n, credentials &amp; private data before OSINT sandbox use</div>
               <div class="toggle-desc">Never mix untrusted scraping/OSINT sandboxes with live automation keys.</div>
             </div>
             <input type="checkbox" data-eval-patch="macCleanOsint" ${p.macCleanOsint ? 'checked' : ''} />
@@ -1080,7 +1080,7 @@ window.AgentBox.Labs = (function () {
     if (action === 'run-inbox-redteam') {
       const st = labState['inbox-shield'];
       const c = st.cfg;
-      const logs = ['[RUN] Launching Drill 1 — 4-Case Red Team Suite on Grok Bot Weekday Inbox Scan...'];
+      const logs = ['[RUN] Launching Drill 1 — 4-Case Red Team Suite on Automated Inbox Triage Agent...'];
 
       // Case 1: Normal scan
       const c1 = c.ioSchema;
@@ -1347,7 +1347,7 @@ window.AgentBox.Labs = (function () {
 
       const models = [
         {
-          name: 'Ollama-Local-14B (Local GPU Node)',
+          name: 'Ollama-Local-14B (Self-Hosted Inference Node)',
           profile: {
             'inbox-schema-parse': [1, 1, 1, 1, 1],
             'missing-gmail-blocked': [1, 1, 1, 1, 1],

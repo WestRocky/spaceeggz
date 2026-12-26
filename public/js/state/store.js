@@ -367,7 +367,9 @@ window.AgentBox.Store = (function () {
       ``,
       `## Progress Tracker`,
       ...window.AgentBox.DATA.milestones.map(m => {
-        const st = state.milestones[m.id] || 'Not started';
+        const room = (window.AgentBox.DATA.rooms || []).find((r) => r.id === m.roomId);
+        const progress = room ? getRoomProgress(room) : { solved: 0, complete: false };
+        const st = progress.complete ? 'Done' : (progress.solved > 0 ? 'In progress' : 'Not started');
         const box = st === 'Done' ? '[x]' : '[ ]';
         return m.due
           ? `- ${box} **${m.title}** (Due ${m.due}) — _${st}_`

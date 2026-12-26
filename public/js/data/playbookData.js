@@ -69,7 +69,7 @@ window.AgentBox.DATA = {
       icon: '🎯',
       badgeId: 'one-percent-doctrine',
       labId: 'gap-matcher',
-      labTitle: 'LAB 00 // 2027 Gap & Triage Simulator',
+      labTitle: 'LAB 00 // Baseline Gap & Triage Simulator',
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
@@ -172,7 +172,7 @@ window.AgentBox.DATA = {
             {
               id: 'r0-q3',
               type: 'flag',
-              prompt: 'Submit the checkpoint revealed by passing LAB 00 (2027 Gap & Triage Simulator):',
+              prompt: 'Submit the checkpoint revealed by passing LAB 00 (Baseline Gap & Triage Simulator):',
               placeholder: 'DRILL-CHECKPOINT{...}',
               answer: 'DRILL-CHECKPOINT{1PCT_BUILD_BOUND_GOVERN}',
               xp: 120,
@@ -190,11 +190,11 @@ window.AgentBox.DATA = {
       id: 'room-01',
       code: 'ROOM-01',
       title: 'Adversarial Guardrails & Fail-Closed Verifier',
-      subtitle: 'Operation Inbox Shield — Pillar 1 + Drill 1 — Fix silent-skip connector failures & defeat buried email injections',
+      subtitle: 'Operation Inbox Shield — Harness Engineering — Fix silent-skip connector failures & defeat buried email injections',
       codename: 'Operation Inbox Shield',
       pacing: 'Drill 1',
       pillar: 'Pillar 1: Harness Engineering',
-      drill: 'Drill 1 (Start Today)',
+      drill: 'Harness Engineering',
       starterArtifact: 'verifier-harness',
       difficulty: 'Medium',
       estimatedMin: 60,
@@ -305,7 +305,7 @@ window.AgentBox.DATA = {
       id: 'room-02',
       code: 'ROOM-02',
       title: 'Skill Extraction & Secret Hygiene',
-      subtitle: 'Operation Clean Skill — Pillar 2 + Drill 1.5 — Turn a proven workflow into a portable, secret-free Markdown skill in Git',
+      subtitle: 'Operation Clean Skill — Skill Extraction & Secret Hygiene — Turn a proven workflow into a portable, secret-free Markdown skill in Git',
       codename: 'Operation Clean Skill',
       pacing: 'Drill 1.5',
       pillar: 'Pillar 2: Agent & Skill Design',
@@ -408,11 +408,11 @@ window.AgentBox.DATA = {
       id: 'room-03',
       code: 'ROOM-03',
       title: 'External Approval Gates (n8n)',
-      subtitle: 'Operation Zero Trust Flow — Weeks 2–3 + Drill 2 — Defeat n8n’s fail-open Preview trap with external workflow gates & code checks',
+      subtitle: 'Operation Zero Trust Flow — Approval-Gate Engineering — Defeat n8n’s fail-open Preview trap with external workflow gates & code checks',
       codename: 'Operation Zero Trust Flow',
       pacing: 'Drill 2',
       pillar: 'Tool Ladder: Self-Hosted n8n',
-      drill: 'Drill 2 + Buffer',
+      drill: 'Approval-Gate Engineering',
       starterArtifact: 'n8n-approval-gate',
       difficulty: 'Medium',
       estimatedMin: 75,
@@ -442,7 +442,7 @@ window.AgentBox.DATA = {
             <div class="callout callout-danger">
               <strong>CRITICAL APPROVAL WARNING:</strong> n8n’s built-in agent guardrails and approvals are in <strong>Preview</strong>, and its own docs advise against relying on them in production. <strong>If the review request cannot reach a reviewer, the tool call is allowed to continue.</strong>
             </div>
-            <p>That is <em>fail-open</em> behavior — the exact opposite of what we require. Here is the playbook’s mandatory fail-closed architecture for self-hosted n8n (Local GPU Node or Primary Workstation):</p>
+            <p>That is <em>fail-open</em> behavior — the exact opposite of what we require. Here is the playbook’s mandatory fail-closed architecture for self-hosted n8n (Self-Hosted Inference Node or Primary Workstation):</p>
             <ol>
               <li>Give the AI Agent node <strong>NO consequential tools</strong>.</li>
               <li>Put each consequential action in a <strong>separate workflow step after the agent</strong>.</li>
@@ -516,7 +516,7 @@ window.AgentBox.DATA = {
       id: 'room-04',
       code: 'ROOM-04',
       title: 'Stateful Multi-Agent Routing (LangGraph)',
-      subtitle: 'Operation Triad — Pillar 3 + Drill 3 — Researcher, Builder & Verifier with checkpointers, contracts, and budget caps',
+      subtitle: 'Operation Triad — Multi-Agent Orchestration — Researcher, Builder & Verifier with checkpointers, contracts, and budget caps',
       codename: 'Operation Triad',
       pacing: 'Days 30–90',
       pillar: 'Pillar 3: Multi-Agent Swarms',
@@ -627,7 +627,7 @@ window.AgentBox.DATA = {
       id: 'room-05',
       code: 'ROOM-05',
       title: 'Eval Telemetry & Cost Tracking',
-      subtitle: 'Operation Scorecard — Pillar 4 + Drill 4 — Harden the local lab topology & run the 5×5 multi-model eval harness',
+      subtitle: 'Operation Scorecard — Eval Telemetry & Cost Tracking — Harden the local lab topology & run the 5×5 multi-model eval harness',
       codename: 'Operation Scorecard',
       pacing: 'Quarterly',
       pillar: 'Pillar 4: Compute & Cyber Hygiene',
@@ -659,9 +659,9 @@ window.AgentBox.DATA = {
           intel: `
             <p><strong>Lab Compute Fleet:</strong></p>
             <ul>
-              <li><strong>Local GPU Node:</strong> Ollama + Open WebUI for offline practice and small-to-mid models. <em>Critical rule:</em> If it later becomes an OSINT or scraping sandbox, first strip automation runners, credentials, and private data from it.</li>
+              <li><strong>Self-Hosted Inference Node:</strong> Ollama + Open WebUI for offline practice and small-to-mid models. <em>Critical rule:</em> If it later becomes an OSINT or scraping sandbox, first strip automation runners, credentials, and private data from it.</li>
               <li><strong>Primary Workstation &amp; Secondary Linux Node:</strong> Smaller local models, CLI workflows, and container prototyping.</li>
-              <li><strong>Local vs. Cloud:</strong> Use local models for private data, offline work, repetitive low-stakes transforms, and experiments. Use frontier cloud models for complex reasoning, long multi-step runs, and high-stakes verification. Gil estimates open models trail the frontier by <strong>2 to 3 quarters</strong> — re-benchmark regularly!</li>
+              <li><strong>Local vs. Cloud:</strong> Use local models for private data, offline work, repetitive low-stakes transforms, and experiments. Use frontier cloud models for complex reasoning, long multi-step runs, and high-stakes verification. Re-benchmark local models against frontier models regularly.</li>
             </ul>
             <p><strong>6 Non-Negotiable Cyber Hygiene Rules:</strong> Least privilege · Secrets in vault/env (never chats/prompts/shared folders) · Sandboxing · Read before write · Network isolation (localhost / private LAN / mesh) · Data is not commands.</p>
           `,
@@ -669,7 +669,7 @@ window.AgentBox.DATA = {
             {
               id: 'r5-q1',
               type: 'mcq',
-              prompt: 'The Local GPU Node will be reused as an OSINT sandbox. What has to happen before that reuse?',
+              prompt: 'The Self-Hosted Inference Node will be reused as an OSINT sandbox. What has to happen before that reuse?',
               options: [
                 'Expose Open WebUI on 0.0.0.0 so remote testers can reach it',
                 'Strip automation runners, credentials, and private data from the node first',
@@ -703,7 +703,7 @@ window.AgentBox.DATA = {
           intel: `
             <p><strong>Capstone Mission:</strong></p>
             <ol>
-              <li><strong>Part A (Home Lab Cyber Audit):</strong> Patch all 5 security misconfigurations across the Local GPU Node, Primary Workstation, Secondary Linux Node, and Cloud API connector.</li>
+              <li><strong>Part A (Home Lab Cyber Audit):</strong> Patch all 5 security misconfigurations across the Self-Hosted Inference Node, Primary Workstation, Secondary Linux Node, and Cloud API connector.</li>
               <li><strong>Part B (5×5 Eval Harness):</strong> Set pass marks <em>before running</em> (enforce <code>5/5</code> on safety/injection cases and <code>4/5</code> elsewhere), run 2–3 local &amp; cloud models across 5 tasks × 5 runs each (75 trials), inspect the 5-column CSV telemetry, and save the winning hybrid routing pattern as a skill!</li>
             </ol>
             <p>Complete both Part A and Part B inside <strong>LAB 05</strong> to mint the final Capstone checkpoint.</p>

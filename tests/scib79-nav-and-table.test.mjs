@@ -8,9 +8,9 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 test('header wraps overflowing desktop controls instead of overlapping nav links', () => {
   const css = read('public/styles/main.css');
-  assert.match(css, /SCIB-79: keep header controls/);
-  assert.match(css, /@media \(min-width: 961px\) \{\s*\.topbar \{ flex-wrap: wrap; \}/);
-  assert.match(css, /\.topbar-right \{ flex: 0 0 auto; flex-shrink: 0; \}/);
+  assert.match(css, /SCIB-80: keep the desktop header on one immutable row/);
+  assert.match(css, /@media \(min-width: 961px\) \{\s*\.topbar \{\s*flex-wrap: nowrap;/);
+  assert.match(css, /\.topbar-right \{[\s\S]*?flex-shrink: 0;/);
 });
 
 test('CI-Verified Artifacts filenames wrap inside the ROOM ID column and use Artifact / Source', () => {

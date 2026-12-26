@@ -71,5 +71,6 @@ test('9. Footer includes Privacy, Terms, Contact, Version/License, and header au
 
 test('10. Ops Tracker and Badges & Codex pair LOCAL / PRACTICE notices directly with Save JSON buttons', () => {
   assert.match(app, /local-practice-save-bar[\s\S]*?LOCAL \/ PRACTICE[\s\S]*?id="export-save-btn"[\s\S]*?id="import-save-input"/);
-  assert.match(app, /data-codex-local-notice>LOCAL \/ PRACTICE<[\s\S]*?id="export-save-btn"[\s\S]*?id="import-save-input"/);
+  assert.match(app, /data-codex-local-notice>LOCAL \/ PRACTICE</);
+  assert.doesNotMatch(app.slice(app.indexOf('function renderCodex('), app.indexOf('function renderOperatorCodex(')), /id="export-save-btn"|id="import-save-input"/);
 });
