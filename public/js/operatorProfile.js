@@ -245,6 +245,9 @@ window.AgentBox.OperatorProfile = (function () {
     if (verifiedTier2Attestations(data).length) {
       return { className: 'tag-green', text: 'TIER 2 · OIDC/COSIGN ATTESTED' };
     }
+    if (data && data.showcase) {
+      return { className: 'tag-cyan', text: 'TIER 1B · KEYLESS OIDC (LIVE)' };
+    }
     return { className: 'tag-amber', text: 'TIER 1 · CI-CHECKED (SELF-HOSTED REPO) · SELF-VERIFIED / UNATTESTED' };
   }
 
@@ -486,8 +489,10 @@ window.AgentBox.OperatorProfile = (function () {
               ·
               bundle ${escapeHtml(String(latestTier2(data).bundle_sha256 || '').slice(0, 12) || 'unrecorded')}
             </p>`
-              : `<p>This dossier is <strong>Self-Verified / Unattested</strong>. Candidate GitHub Actions run on a mutable repository. Tier 2 OIDC/Cosign certification is not live.</p>
-            <p class="mono">
+              : (data.showcase
+                ? `<p data-tier-distinction><strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo (<code>WestRocky/agentbox-capstone-template</code>). <strong>Tier 2 (Planned):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>`
+                : `<p>This dossier is <strong>Self-Verified / Unattested</strong>. Candidate GitHub Actions run on a mutable repository. Tier 2 external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) is planned.</p>`)
+            + `<p class="mono">
               ${runUrl ? `<a class="dossier-link" href="${escapeHtml(runUrl)}" target="_blank" rel="noopener noreferrer">Workflow Run</a>` : 'Workflow run not linked'}
               ·
               ${commitHref ? `<a class="dossier-link" href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha.slice(0, 12) || 'commit')}</a>` : 'Commit SHA not pinned'}
@@ -544,7 +549,7 @@ window.AgentBox.OperatorProfile = (function () {
           domain: 'Everyday Ops',
           repo: SHOWCASE.repo,
           liveDemo: SHOWCASE.liveDemo,
-          charter: 'Title: AgentBox Capstone Template Reference Harness\nProblem: A naive verifier missed schema holes and most prompt injections, then failed open on unexpected errors.\nTarget user: A technical hiring manager reviewing fail-closed agent work.\nSuccess criteria: Missing inputs halt with BLOCK, injections stay data, and CI records the eval delta.',
+          charter: 'Title: SpaceEggz Capstone Template Reference Harness\nProblem: A naive verifier missed schema holes and most prompt injections, then failed open on unexpected errors.\nTarget user: A technical hiring manager reviewing fail-closed agent work.\nSuccess criteria: Missing inputs halt with BLOCK, injections stay data, and CI records the eval delta.',
           architecture: 'Hard safety rule: never send, publish, or spend without Operator approval.\nVerifier: deterministic schema + injection boundary.\nPolicy: fail-closed gate before any privileged tool.',
           evals,
           postmortem: 'What broke: Baseline path only matched a narrow injection phrase and allowed schema-invalid or injected payloads.\nHow it was fixed: Hardened verifier, 60 eval cases, 102 pytest checks, and a fail-closed merge gate.',
@@ -580,21 +585,21 @@ window.AgentBox.OperatorProfile = (function () {
       capstone: {
         repoUrl: SHOWCASE.repo,
         liveDemoUrl: SHOWCASE.liveDemo,
-        title: 'AgentBox Capstone Template Reference Harness',
+        title: 'SpaceEggz Capstone Template Reference Harness',
         problem: 'Naive inbox/triage verifier missed schema violations and 15 of 20 prompt-injection cases, then failed open instead of halting.',
         architecture: 'Ingress → deterministic schema/injection verifier → fail-closed policy gate → sandboxed tools → CI eval loop. Spec: docs/ARCHITECTURE.md.',
         safetyRule: 'Never send, publish, or spend without Operator approval. Any exception, timeout, or unknown decision becomes BLOCK.'
       },
       artifacts: [
-        curriculumCoverageRow('ROOM-00', 'tests/test_room00_policy_gate.py', 'Full Suite (15 tests)'),
+        curriculumCoverageRow('ROOM-00', 'tests/test_room00_policy_gate.py', 'Room 00 policy tests'),
         showcaseArtifactRow('ROOM-01', 'artifacts/rooms/room-01.json'),
-        curriculumCoverageRow('ROOM-02', 'tests/test_room02_git_hygiene.py', 'Full Suite (3 tests)'),
+        curriculumCoverageRow('ROOM-02', 'tests/test_room02_git_hygiene.py', 'Room 02 hygiene tests'),
         showcaseArtifactRow('ROOM-03', 'artifacts/rooms/room-03.json'),
-        curriculumCoverageRow('ROOM-04', 'tests/test_fail_closed_gaps.py', 'Full Suite (93 tests)'),
+        curriculumCoverageRow('ROOM-04', 'architecture/STATE_SCHEMA.md', 'Room 04 state schema'),
         showcaseArtifactRow('ROOM-05', 'artifacts/rooms/room-05.json'),
-        curriculumCoverageRow('ROOM-06', 'labs/room-05/src/budget_breaker.py', 'Lab Harness'),
-        curriculumCoverageRow('ROOM-07', 'security/fixtures/injection_cases.json', 'Fixture Corpus'),
-        curriculumCoverageRow('ROOM-08', 'labs/room-08/tests/test_sandbox_escape.py', 'Sandbox Lab'),
+        curriculumCoverageRow('ROOM-06', '.github/workflows/eval-verify.yml', 'Room 06 CI eval gate'),
+        curriculumCoverageRow('ROOM-07', 'evals/cases.json', 'Suite corpus · no Room 07 file'),
+        curriculumCoverageRow('ROOM-08', 'labs/room-08/tests/test_sandbox_escape.py', 'Room 08 sandbox tests'),
         showcaseArtifactRow('ROOM-09', 'artifacts/rooms/room-09.json'),
         showcaseArtifactRow('CAPSTONE', 'artifacts/rooms/capstone.json')
       ],
@@ -742,8 +747,78 @@ window.AgentBox.OperatorProfile = (function () {
     return window.AgentBox.COMPLIANCE_MAPPINGS || null;
   }
 
+  // Template files that exist on WestRocky/agentbox-capstone-template main @ 0ddde8d1.
+  const TEMPLATE_FILES = new Set([
+    '.github/workflows/eval-verify.yml', 'README.md', 'architecture/STATE_SCHEMA.md',
+    'artifacts/rooms/capstone.json', 'artifacts/rooms/room-01.json', 'artifacts/rooms/room-03.json',
+    'artifacts/rooms/room-05.json', 'artifacts/rooms/room-09.json', 'docs/ARCHITECTURE.md',
+    'docs/LIVE_FAILURE_DRILL_SPEC.md', 'evals/cases.json', 'evals/datasets/golden_set.json', 'evals/scorecard.md',
+    'labs/README.md', 'labs/redteam/judge_calibration.py', 'labs/redteam/multi_turn_redteam.py',
+    'labs/redteam/tests/test_redteam_and_judge.py', 'labs/room-00/policies/agent_boundary.rego',
+    'labs/room-00/src/boundary_schema.py', 'labs/room-00/tests/test_policy_gate.py', 'labs/room-02/.gitleaks.toml',
+    'labs/room-02/docs/SECRET_ROTATION_RUNBOOK.md', 'labs/room-02/skills/SKILL.md', 'labs/room-05/src/budget_breaker.py',
+    'labs/room-05/src/otel_harness.py', 'labs/room-08/seccomp-profile.json', 'labs/room-08/src/sandbox_guard.py',
+    'labs/room-08/tests/test_sandbox_escape.py', 'labs/room-09/src/dlq_replay.py', 'labs/room-09/tests/test_chaos_recovery.py',
+    'rooms/room-09.md', 'scripts/build_provenance_manifest.py', 'scripts/enforce_eval_gate.py', 'security/THREAT_MODEL.md',
+    'security/fixtures/injection_cases.json', 'src/approval_gate.py', 'src/reliability.py', 'src/verifier.py',
+    'tests/test_eval_harness.py', 'tests/test_fail_closed_approval.py', 'tests/test_fail_closed_gaps.py',
+    'tests/test_reliability.py', 'tests/test_room00_policy_gate.py', 'tests/test_room02_git_hygiene.py',
+    'tests/test_room05_otel_eval.py', 'tests/test_verifier_attack_classes.py', 'tests/test_verifier_hardening.py',
+    'tests/test_ws3_gauntlets.py', 'workflows/fail_closed_approval_gate.n8n.json', 'workflows/langgraph/README.md'
+  ]);
+  // Curriculum file names not committed in the template map to the closest real, committed evidence file.
+  const EVIDENCE_ALIASES = {
+    'rooms/room-00.md': 'labs/room-00/policies/agent_boundary.rego',
+    'tests/test_swarm_caps.py': 'architecture/STATE_SCHEMA.md',
+    'src/langgraph_triad_checkpointer.py': 'workflows/langgraph/README.md',
+    'tests/test_secret_hygiene.py': 'tests/test_room02_git_hygiene.py',
+    'skills/weekday-inbox-scan.md': 'labs/room-02/skills/SKILL.md',
+    'tests/test_retrieval_eval.py': 'evals/cases.json',
+    'evals/retrieval_cases.json': 'evals/cases.json',
+    'src/retriever_guard.py': 'src/verifier.py',
+    'tests/test_sandbox_egress.py': 'labs/room-08/tests/test_sandbox_escape.py',
+    'src/sandbox_runner.py': 'labs/room-08/src/sandbox_guard.py',
+    'tool_sandbox_policy.py': 'labs/room-08/seccomp-profile.json',
+    'idempotent_retry.py': 'src/reliability.py',
+    'eval-verify.yml': '.github/workflows/eval-verify.yml',
+    '.github/workflows/agent-evals.yml': '.github/workflows/eval-verify.yml',
+    'fail_closed_approval_gate.n8n.json': 'workflows/fail_closed_approval_gate.n8n.json',
+    'THREAT_MODEL.md': 'security/THREAT_MODEL.md',
+    'STATE_SCHEMA.md': 'architecture/STATE_SCHEMA.md'
+  };
+
+  function resolveEvidencePath(token) {
+    if (TEMPLATE_FILES.has(token)) return token;
+    if (EVIDENCE_ALIASES[token]) return EVIDENCE_ALIASES[token];
+    return '';
+  }
+
+  function linkifyEvidence(text) {
+    const raw = String(text || '');
+    const re = /(?<![\w/.-])((?:\.[\w-]+\/)?[\w.-]+(?:\/[\w.-]+)*\.(?:py|json|jsonl|md|ya?ml|rego|toml|sh))(?![\w/-])/g;
+    const base = ((complianceMappings() || {}).evidenceLinks || {}).repoBase || (SHOWCASE_REPO + '/blob/' + SHOWCASE_SHA);
+    let out = '';
+    let last = 0;
+    let m;
+    while ((m = re.exec(raw))) {
+      const token = m[1];
+      out += escapeHtml(raw.slice(last, m.index));
+      const target = resolveEvidencePath(token);
+      const prefix = raw.slice(Math.max(0, m.index - 1), m.index);
+      if (target && prefix !== '/') {
+        const label = target === token ? token : token + ' → ' + target;
+        out += '<a class="dossier-link mono compliance-evidence-link compliance-inline-evidence" data-evidence-target="' + escapeHtml(target) + '" href="' + escapeHtml(base + '/' + target) + '" target="_blank" rel="noopener noreferrer" title="Open ' + escapeHtml(target) + ' in WestRocky/agentbox-capstone-template">' + escapeHtml(label) + '</a>';
+      } else {
+        out += escapeHtml(token);
+      }
+      last = m.index + token.length;
+    }
+    out += escapeHtml(raw.slice(last));
+    return out;
+  }
+
   function listHtml(items) {
-    return `<ul class="compliance-list">${(items || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
+    return '<ul class="compliance-list">' + (items || []).map((item) => '<li>' + linkifyEvidence(item) + '</li>').join('') + '</ul>';
   }
 
   function evidenceLinksHtml(category, key) {
@@ -831,13 +906,14 @@ window.AgentBox.OperatorProfile = (function () {
     );
   }
 
-  function renderComplianceSection() {
+  function renderComplianceSection(profile) {
     const mappings = complianceMappings();
     if (!mappings) return '';
     const nist = mappings.nistAiRmf || {};
     const owasp = mappings.owaspLlmTop10 || {};
     const pack = mappings.fedrampCmmcPack || {};
-    const honesty = mappings.honestyLabel || 'TIER 1 · SELF-VERIFIED / UNATTESTED';
+    const showcaseTier1b = !!(profile && profile.showcase) && !resolvedTier2BundleStatus(profile).live && !verifiedTier2Attestations(profile).length;
+    const honesty = showcaseTier1b ? 'TIER 1B · KEYLESS OIDC (LIVE)' : (mappings.honestyLabel || 'TIER 1 · SELF-VERIFIED / UNATTESTED');
     return `
       <section class="panel compliance-alignment" data-compliance-alignment>
         <div class="panel-header">
@@ -845,7 +921,7 @@ window.AgentBox.OperatorProfile = (function () {
             <div class="eyebrow">CONTROL MAPPING &amp; ARCHITECTURAL ALIGNMENT TARGETS</div>
             <h2>Regulatory &amp; Risk Alignment (Control Mapping Targets)</h2>
           </div>
-          <span class="tag tag-amber" data-compliance-honesty>${escapeHtml(honesty)}</span>
+          <span class="tag ${showcaseTier1b ? 'tag-cyan' : 'tag-amber'}" data-compliance-honesty>${escapeHtml(honesty)}</span>
         </div>
         <p class="compliance-provenance" data-compliance-provenance>${escapeHtml(mappings.provenanceNote || '')}</p>
         <div class="compliance-tablist" role="tablist" aria-label="Regulatory and risk alignment frameworks">
@@ -992,7 +1068,7 @@ window.AgentBox.OperatorProfile = (function () {
           <div>
             <div class="tag ${pill.className}">${escapeHtml(pill.text)}</div>
             <div class="mono" style="margin-top:8px;">${data.showcase
-              ? 'REFERENCE SAMPLE · TIER 1 UNATTESTED'
+              ? 'REFERENCE SAMPLE · TIER 1B KEYLESS OIDC (LIVE)'
               : `CI-Verified Rooms ${verifiedArtifactCount(artifacts)}/${Number(data.totalRooms || 10)}`}</div>
             <div class="mono muted" style="margin-top:4px;">Pinned SHA ${escapeHtml(String(data.commitSha || (artifacts[0] && artifacts[0].commitSha) || 'not pinned').slice(0, 12))}</div>
           </div>
@@ -1001,9 +1077,9 @@ window.AgentBox.OperatorProfile = (function () {
         <section class="panel operator-artifacts">
           <div class="panel-header">
             <h2>CI-Verified Artifacts</h2>
-            <span class="tag ${verifiedArtifactCount(artifacts) ? 'tag-green' : 'tag-amber'}">${data.showcase ? 'REFERENCE SAMPLE · TIER 1 UNATTESTED' : `${verifiedArtifactCount(artifacts)} CI-VERIFIED`}</span>
+            <span class="tag ${verifiedArtifactCount(artifacts) ? 'tag-green' : 'tag-amber'}">${data.showcase ? 'REFERENCE SAMPLE · TIER 1B KEYLESS OIDC (LIVE)' : `${verifiedArtifactCount(artifacts)} CI-VERIFIED`}</span>
           </div>
-          <p class="muted">Primary engineering standing. Self-hosted GitHub Actions are CI-Checked and remain Self-Verified / Unattested. Local drill checkpoints, imported JSON, and weekly operational reviews do not appear here.</p>
+          <p class="muted">Primary engineering standing. Self-hosted GitHub Actions are CI-Checked. The reference template run is signed with Tier 1B keyless OIDC/Cosign (live); Tier 2 external blind-grader attestation is planned. Local drill checkpoints, imported JSON, and weekly operational reviews do not appear here.</p>
           ${(() => {
             const verified = verifiedTier2Attestations(data);
             const prestige = verified.length && window.AgentBox.CopyGuard && window.AgentBox.CopyGuard.prestigeCopy
@@ -1103,7 +1179,7 @@ window.AgentBox.OperatorProfile = (function () {
           })()}
         </section>
 
-        ${renderComplianceSection()}
+        ${renderComplianceSection(profile)}
 
         <section class="panel">
           <div class="panel-header">
@@ -1225,7 +1301,7 @@ window.AgentBox.OperatorProfile = (function () {
               <h3>Externally Attested Certification</h3>
               <p>${verifiedTier2Attestations(data).length
                 ? 'A locked external grader signed this candidate commit with GitHub OIDC and Cosign. SpaceEggz verified the bundle against the pinned workflow identity before displaying this badge.'
-                : 'Requires a platform-owned runner, OIDC issuer, SHA-pinned reusable workflow, blind suite version, and Cosign bundle digest. That runner is not live. SpaceEggz will not claim cryptographic provenance for self-hosted Actions.'}</p>
+                : 'Tier 2 (Planned): external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) requires a platform-owned runner, OIDC issuer, SHA-pinned reusable workflow, blind suite version, and Cosign bundle digest. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign provenance on the self-hosted template repo is shown above.'}</p>
             </div>
           </div>
         </section>

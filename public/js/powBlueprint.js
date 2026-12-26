@@ -77,7 +77,7 @@ window.AgentBox.PowBlueprint = (function () {
             <h2>Artifact Gate test groups</h2>
             <span class="tag tag-green">PASSING SUITE</span>
           </div>
-          <p class="muted">A recruiter-facing receipt requires these groups in the JUnit XML, plus the room-specific assertions below. Practice flags do not substitute for this gate.</p>
+          <p class="muted">A recruiter-facing receipt requires these groups in the JUnit XML, plus the room-specific assertions below. Practice checkpoints do not substitute for this gate.</p>
           <ul class="pow-group-list">
             ${spec.groups.map((group) => `<li><code>${escapeHtml(group)}</code></li>`).join('')}
           </ul>
@@ -101,7 +101,7 @@ window.AgentBox.PowBlueprint = (function () {
             <div class="attestation-card">
               <div class="eyebrow">TIER 2</div>
               <h3>Externally Attested Certification Runs</h3>
-              <p>Platform-owned runner or reusable workflow with OIDC, Cosign, and a SHA-pinned attestation over blind held-out payloads. The live runner is <strong>not deployed</strong>. The contract fields are reserved and stay empty until that runner exists.</p>
+              <p>Platform-owned runner or reusable workflow with OIDC, Cosign, and a SHA-pinned attestation over blind held-out payloads. <strong>Tier 2 (Planned):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>). <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. The contract fields stay empty until a blind-grader bundle is published for this commit.</p>
               <p class="mono">attestation_tier: external_oidc_attested · live: false</p>
             </div>
           </div>

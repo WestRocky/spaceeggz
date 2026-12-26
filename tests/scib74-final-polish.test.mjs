@@ -22,9 +22,9 @@ function loadBundle(files) {
   return sandbox.window.AgentBox;
 }
 
-test('Badges & Codex guest banner says Tier 1 is live and Tier 2 is planned, not live', () => {
+test('Badges & Codex guest banner distinguishes Tier 1B live keyless OIDC from Tier 2 planned external blind-grader attestation', () => {
   const app = readFileSync('public/js/app.js', 'utf8');
-  const copy = 'GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to the Public Dossier. Tier 2 external OIDC/Cosign attestation is planned and not yet live.';
+  const copy = 'GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to the Public Dossier. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 (Planned): external blind-grader attestation (WestRocky/spaceeggz-grader).';
   assert.equal(app.split(copy).length - 1, 2, 'both guest banner render paths carry the honest copy');
   assert.doesNotMatch(app, /attaches Tier 1 \/ Tier 2 credentials/);
 });

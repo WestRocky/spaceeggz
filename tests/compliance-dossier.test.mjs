@@ -270,18 +270,20 @@ test('compliance tabs switch panels and keep ARIA state in sync', () => {
   assert.equal(root.panels[0].hidden, false);
 });
 
-test('dossier badge stays TIER 1 SELF-VERIFIED and never claims live OIDC/Cosign attestation', () => {
+test('dossier badge shows Tier 1B keyless OIDC live and never claims external Tier 2 attestation', () => {
   const Profile = loadProfile();
   const reference = Profile.referenceDossier();
   const html = Profile.render(reference);
   assert.equal(reference.attestation.attestation_tier, 'self_hosted_ci');
-  assert.match(html, /TIER 1 · CI-CHECKED \(SELF-HOSTED REPO\) · SELF-VERIFIED \/ UNATTESTED/);
+  assert.match(html, /TIER 1B · KEYLESS OIDC \(LIVE\)/);
   assert.match(html, /TIER 1 · SELF-VERIFIED \/ UNATTESTED/);
   assert.match(html, /data-compliance-honesty/);
   assert.doesNotMatch(html, /TIER 2 · OIDC\/COSIGN ATTESTED/);
   assert.doesNotMatch(html, /TIER 2 · EXTERNALLY ATTESTED/);
-  assert.match(html, /Tier 2 OIDC\/Cosign certification is not live/);
-  assert.match(html, /That runner is not live/);
+  assert.match(html, /Tier 1B \(Live\):<\/strong> keyless GitHub OIDC/);
+  assert.match(html, /Tier 2 \(Planned\):<\/strong> external blind-grader attestation/);
+  assert.doesNotMatch(html, /Tier 2 OIDC\/Cosign certification is not live/);
+  assert.doesNotMatch(html, /That runner is not live/);
 
   const LocalProfile = loadLocalDossier();
   const localHtml = LocalProfile.render(LocalProfile.localDossier());
@@ -292,7 +294,7 @@ test('dossier badge stays TIER 1 SELF-VERIFIED and never claims live OIDC/Cosign
   const mappings = readFileSync('public/js/data/complianceMappings.js', 'utf8');
   assert.doesNotMatch(mappings, /TIER 2 · OIDC\/COSIGN ATTESTED/);
   const profileSrc = readFileSync('public/js/operatorProfile.js', 'utf8');
-  assert.match(profileSrc, /TIER 1 · CI-CHECKED \(SELF-HOSTED REPO\) · SELF-VERIFIED \/ UNATTESTED/);
+  assert.match(profileSrc, /TIER 1B · KEYLESS OIDC \(LIVE\)/);
 });
 
 test('compliance tables use WCAG AA link and tab colors on dossier panels', () => {

@@ -536,7 +536,7 @@ window.AgentBox.App = (function () {
       <div class="question-box ${solved ? 'correct' : ''}" data-qbox="${q.id}">
         <div class="question-prompt">
           <span>${q.prompt}</span>
-          <span class="tag ${solved ? 'tag-green' : 'tag-muted'}" style="flex-shrink:0;">
+          <span class="tag practice-xp-muted ${solved ? 'tag-green' : 'tag-muted'}" style="flex-shrink:0;">
             ${solved ? '✓ SOLVED' : `+${q.xp} XP`}
           </span>
         </div>
@@ -616,7 +616,7 @@ window.AgentBox.App = (function () {
         <h4>Verified Artifact Gate (Required for Public Profile)</h4>
         <p class="poW-gate-copy">${room.tasks.some((t) => t.questions.some((q) => q.type === 'readiness'))
           ? '<strong>Local reward contract:</strong> The Phase 1 Pre-Flight Design Review confirms conceptual readiness only. It does <strong>not</strong> mint <code>DRILL-CHECKPOINT{...}</code> or <code>VERIFIED</code> hiring credentials. Real <code>VERIFIED</code> Proof of Work requires a passing GitHub Actions run executing <code>scripts/enforce_eval_gate.py</code>.'
-          : 'The Interactive Sandbox / Pre-Flight Drill mints a local DRILL-CHECKPOINT only. It is not hiring evidence.'} A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups). Keyless GitHub OIDC + Sigstore/Cosign provenance is live in <code>WestRocky/agentbox-capstone-template</code> (signing JUnit XML + eval JSON per commit). External blind-grader <strong>Tier 2</strong> attestation (<code>WestRocky/spaceeggz-grader</code>) remains distinct from self-hosted repository runs. <a class="dossier-link" href="${escapeHtml(powHref(room.id))}">Open the ${escapeHtml(room.code)} PoW blueprint</a>.</p>
+          : 'The Interactive Sandbox / Pre-Flight Drill mints a local DRILL-CHECKPOINT only. It is not hiring evidence.'} A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups). Keyless GitHub OIDC + Sigstore/Cosign provenance is live in <code>WestRocky/agentbox-capstone-template</code> (signing JUnit XML + eval JSON per commit). <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. <strong>Tier 2 (Planned):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>). <a class="dossier-link" href="${escapeHtml(powHref(room.id))}">Open the ${escapeHtml(room.code)} PoW blueprint</a>.</p>
         <div class="poW-gate-fields">
           <label>GitHub Actions Workflow Run URL
             <input id="artifact-run-url" class="text-input" type="url" placeholder="github.com/.../actions/runs/123" value="${saved ? escapeHtml(saved.workflowRunUrl || saved.url || '') : ''}" />
@@ -730,7 +730,7 @@ window.AgentBox.App = (function () {
                     <span class="task-status-dot">${taskSolved ? '✓' : idx + 1}</span>
                     <span>${task.title}</span>
                   </span>
-                  <span class="tag ${taskSolved ? 'tag-green' : 'tag-muted'}">${taskSolved ? 'COMPLETED' : `+${task.xp} XP`}</span>
+                  <span class="tag practice-xp-muted ${taskSolved ? 'tag-green' : 'tag-muted'}">${taskSolved ? 'COMPLETED' : `+${task.xp} XP`}</span>
                 </button>
                 <div class="task-body ${isCollapsed ? 'collapsed' : ''}">
                   <div class="intel-prose">${task.intel}</div>
@@ -1083,7 +1083,7 @@ window.AgentBox.App = (function () {
       <div class="guest-preview-banner" data-badges-guest-banner>
         <strong>Guest preview.</strong>
         Badges &amp; Operator Codex stay readable without an account. Browser drill checkpoints remain local to this device.
-        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to the Public Dossier. Tier 2 external OIDC/Cosign attestation is planned and not yet live.
+        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to the Public Dossier. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 (Planned): external blind-grader attestation (WestRocky/spaceeggz-grader).
       </div>
       ${renderOperatorCodex()}
       ${renderPracticeGamification(st, rankInfo, false)}
@@ -1106,7 +1106,7 @@ window.AgentBox.App = (function () {
       <div class="guest-preview-banner" data-badges-guest-banner>
         <strong>Guest preview.</strong>
         Badges &amp; Operator Codex stay readable without an account. Browser drill checkpoints remain local to this device.
-        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to the Public Dossier. Tier 2 external OIDC/Cosign attestation is planned and not yet live.
+        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to the Public Dossier. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 (Planned): external blind-grader attestation (WestRocky/spaceeggz-grader).
       </div>
     `;
 
@@ -1265,11 +1265,11 @@ window.AgentBox.App = (function () {
       },
       {
         q: 'Is connecting the SpaceEggz GitHub App safe?',
-        a: 'Yes, when you install it on only one repository. Create a dedicated portfolio repo such as agentbox-labs, then install the SpaceEggz GitHub App on that single repo. SpaceEggz does not get access to your other repositories.'
+        a: 'Yes, when you install it on only one repository. Create a dedicated SpaceEggz portfolio repo such as agentbox-labs, then install the SpaceEggz GitHub App on that single repo. SpaceEggz does not get access to your other repositories.'
       },
       {
-        q: 'Will syncing spoil flag answers in my public repo?',
-        a: 'No. Sync marks completed tasks as verified and never publishes the secret flag strings. Your public repo shows progress, not the answers.'
+        q: 'Will syncing spoil checkpoint answers in my public repo?',
+        a: 'No. Sync marks completed tasks as verified and never publishes the secret DRILL-CHECKPOINT strings. Your public repo shows progress, not the answers.'
       },
       {
         q: 'Do I need my own AI bot to do the labs?',
@@ -1291,7 +1291,7 @@ window.AgentBox.App = (function () {
           <div class="eyebrow">OPERATOR ORIENTATION // ENGINEERING PREREQUISITES REQUIRED</div>
           <h1>Start Here</h1>
           <p class="muted" style="margin:8px 0 0;max-width:720px;">
-            Follow these four steps after you can work in Python 3.12+, Git &amp; GitHub Actions, JSON Schema / Pydantic, and CLI debugging. Study Bot is optional help, not a substitute for those skills.
+            Follow these four steps to get oriented. Study Bot is optional help, not a substitute for the engineering prerequisites listed below.
           </p>
           ${renderEngineeringPrereqs()}
         </div>
@@ -1342,11 +1342,11 @@ window.AgentBox.App = (function () {
             <p>When you want a public record of finished rooms:</p>
             <ol class="start-plain-list">
               <li>Sign in with GitHub.</li>
-              <li>Create one portfolio repository, for example <code>agentbox-labs</code>.</li>
+              <li>Create one SpaceEggz portfolio repository on GitHub, for example <code>agentbox-labs</code>.</li>
               <li>Install the SpaceEggz GitHub App on <strong>only that single repo</strong>.</li>
               <li>Open GitHub PoW and click Sync.</li>
             </ol>
-            <p>We never touch your other repositories, and we never publish secret flag answers. Synced files mark tasks as verified without leaking the flag strings.</p>
+            <p>We never touch your other repositories, and we never publish secret checkpoint answers. Synced files mark tasks as verified without leaking the DRILL-CHECKPOINT strings.</p>
             <div class="hero-actions">
               <button type="button" class="btn btn-primary" data-open-pow>Open GitHub Proof of Work</button>
             </div>
@@ -1425,7 +1425,7 @@ window.AgentBox.App = (function () {
             <span class="tag tag-cyan">MIT LICENSE</span>
           </div>
           <p>SpaceEggz labs, reference harnesses, and public documentation are provided "as is" under the MIT License for educational and engineering evaluation purposes.</p>
-          <p>Self-hosted GitHub Actions receipts remain <strong>Tier 1 · Self-Verified / Unattested</strong> until externally verified by a pinned OIDC/Cosign grader. Regulatory tables are <strong>Control Mapping Targets only — not a certification</strong> or formal audit opinion.</p>
+          <p>Self-hosted GitHub Actions receipts remain <strong>Tier 1 · Self-Verified / Unattested</strong> unless a Tier 2 external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) verifies them. <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. <strong>Tier 2 (Planned):</strong> external blind-grader attestation. Regulatory tables are <strong>Control Mapping Targets only — not a certification</strong> or formal audit opinion.</p>
           <div class="hero-actions">
             <a class="btn btn-sm btn-cyan" href="#/command-hq">← Back to Command HQ</a>
             <a class="btn btn-sm" href="#/privacy">Privacy Policy</a>
@@ -1903,7 +1903,7 @@ window.AgentBox.App = (function () {
       });
 
       root.querySelector('#reset-save-btn')?.addEventListener('click', () => {
-        if (confirm('Reset all XP, badges, flags, and tracker logs?')) {
+        if (confirm('Reset all XP, badges, checkpoints, and tracker logs?')) {
           Store.resetAll();
           toast('Progress Reset', 'Returned to Observer baseline.', 'warn');
           render();

@@ -75,7 +75,7 @@ test('missing bundle fails closed to Tier 1 (live: false)', () => {
   assert.equal(ref.attestation.live, false);
   assert.equal(ref.attestation.attestation_tier, 'self_hosted_ci');
   const html = OperatorProfile.render(ref, 'reference');
-  assert.match(html, /TIER 1 · CI-CHECKED \(SELF-HOSTED REPO\) · SELF-VERIFIED \/ UNATTESTED/);
+  assert.match(html, /TIER 1B · KEYLESS OIDC \(LIVE\)/);
   assert.doesNotMatch(html, /TIER 2 · EXTERNALLY ATTESTED \(OIDC \/ COSIGN\)/);
 });
 

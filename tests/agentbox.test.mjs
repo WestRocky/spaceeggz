@@ -132,7 +132,7 @@ test('Start Here guide and FAQ cover beginner onboarding', () => {
   assert.match(app, /Is SpaceEggz free\?/);
   assert.match(app, /What is Proof of Work and why connect GitHub\?/);
   assert.match(app, /Is connecting the SpaceEggz GitHub App safe\?/);
-  assert.match(app, /Will syncing spoil flag answers in my public repo\?/);
+  assert.match(app, /Will syncing spoil checkpoint answers in my public repo\?/);
   assert.match(app, /Do I need my own AI bot to do the labs\?/);
   assert.match(app, /Where is my progress saved\?/);
   assert.match(app, /What is the Capstone project\?/);

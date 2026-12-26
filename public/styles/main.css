@@ -4866,3 +4866,83 @@ button.phase-jump-link:focus-visible {
   border-color: var(--neon-cyan, #38e8ff);
   background: rgba(56, 232, 255, 0.14);
 }
+
+/* ==========================================================================
+   SCIB-77 final polish
+   ========================================================================== */
+
+/* Item 2: keep the CI-Verified Artifacts STATUS column fully visible on desktop */
+@media (min-width: 769px) {
+  .operator-artifacts .pow-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .operator-artifacts .pow-table th,
+  .operator-artifacts .pow-table td {
+    padding: 8px 8px;
+    overflow-wrap: anywhere;
+  }
+  .operator-artifacts .pow-table th:nth-child(1),
+  .operator-artifacts .pow-table td:nth-child(1) { width: 22%; }
+  .operator-artifacts .pow-table th:nth-child(2),
+  .operator-artifacts .pow-table td:nth-child(2) { width: 15%; }
+  .operator-artifacts .pow-table th:nth-child(3),
+  .operator-artifacts .pow-table td:nth-child(3) { width: 17%; }
+  .operator-artifacts .pow-table th:nth-child(4),
+  .operator-artifacts .pow-table td:nth-child(4) { width: 18%; }
+  .operator-artifacts .pow-table th:nth-child(5),
+  .operator-artifacts .pow-table td:nth-child(5) { width: 10%; }
+  .operator-artifacts .pow-table th.col-status,
+  .operator-artifacts .pow-table td.col-status {
+    width: 18%;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: visible;
+  }
+  .operator-artifacts .pow-table .workflow-run-link {
+    white-space: normal;
+  }
+  .operator-artifacts .pow-status-badge {
+    max-width: 100%;
+    white-space: nowrap;
+  }
+}
+
+/* Item 4: all 8 Codex filter pills on one row on desktop, even with Study Bot open */
+@media (min-width: 769px) {
+  .codex-filters {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .codex-filters .btn,
+  .codex-filters button {
+    padding: 4px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+}
+
+/* Item 5: mute local practice XP inside drill question boxes */
+.question-box .practice-xp-muted {
+  opacity: 0.62;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.question-box .hint-btn {
+  opacity: 0.72;
+}
+
+/* Item 3: inline evidence pills inside compliance lists */
+.compliance-list .compliance-inline-evidence {
+  display: inline-block;
+  margin: 0 1px;
+  line-height: 1.5;
+}
+
+.task-header .practice-xp-muted {
+  opacity: 0.62;
+  font-size: 10.5px;
+  font-weight: 600;
+}

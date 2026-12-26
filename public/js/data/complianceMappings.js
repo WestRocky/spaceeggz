@@ -13,7 +13,7 @@ window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.COMPLIANCE_MAPPINGS = {
   provenanceNote:
-    'Each mapped control links to a named SpaceEggz room, a concrete engineering artifact, and a CI or repository evidence source a reviewer can open. Practice flags, browser Pre-Flight Drills, and imported save JSON are not evidence. A passing self-hosted GitHub Actions run can support a Tier 1 receipt after SpaceEggz checks the workflow path, commit SHA, and canonical SHA-256 hashes of the workflow file and scripts/enforce_eval_gate.py. That receipt stays TIER 1 · SELF-VERIFIED / UNATTESTED. These mappings are Control Mapping & Architectural Alignment Targets only — not a certification, FedRAMP authorization, CMMC certification, or NIST compliance claim. Tier 2 · OIDC/Cosign attested remains reserved until the platform grader returns live OIDC and Cosign attestations.',
+    'Each mapped control links to a named SpaceEggz room, a concrete engineering artifact, and a CI or repository evidence source a reviewer can open. Practice checkpoints, browser Pre-Flight Drills, and imported save JSON are not evidence. A passing self-hosted GitHub Actions run can support a Tier 1 receipt after SpaceEggz checks the workflow path, commit SHA, and canonical SHA-256 hashes of the workflow file and scripts/enforce_eval_gate.py. That receipt stays TIER 1 · SELF-VERIFIED / UNATTESTED. These mappings are Control Mapping & Architectural Alignment Targets only — not a certification, FedRAMP authorization, CMMC certification, or NIST compliance claim. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 (Planned): external blind-grader attestation (WestRocky/spaceeggz-grader).',
   honestyLabel: 'TIER 1 · SELF-VERIFIED / UNATTESTED',
   nistAiRmf: {
     id: 'nist',
@@ -246,7 +246,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         evidenceSources: [
           'Successful GitHub Actions run URL, head SHA, eval-results.xml, and gate exit code.',
           'Receipt payload fields workflow_hash and gate_script_hash minted only after the hash allowlist matches.',
-          'Trace and cost-attribution exports from the same run, labeled Self-Verified / Unattested. Tier 2 OIDC/Cosign attestation is not live.'
+          'Trace and cost-attribution exports from the same run, labeled Self-Verified / Unattested. Tier 2 (Planned): external blind-grader attestation.'
         ]
       },
       {
@@ -377,7 +377,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         evidenceSources: [
           'Capstone repository URL, workflow run URL, and 40-character commit SHA on the Public Dossier.',
           'evals/cases.json, tests/test_eval_harness.py, and scripts/enforce_eval_gate.py in the pinned tree.',
-          'Reference showcase links for architecture, threat model, eval JSON, room artifacts, and workflow run 51904074759. Current standing remains TIER 1 · SELF-VERIFIED / UNATTESTED until a live Tier 2 grader returns OIDC and Cosign attestations.'
+          'Reference showcase links for architecture, threat model, eval JSON, room artifacts, and workflow run 51904074759. Current standing remains TIER 1 · SELF-VERIFIED / UNATTESTED until a Tier 2 external blind-grader bundle is published for this commit.'
         ]
       }
     ]
