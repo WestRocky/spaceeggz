@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crc32, deflateRawSync } from 'node:zlib';
-import { extractNamedFileFromZip } from '../functions/_lib/evalArtifact.js';
+import { extractNamedFileFromZip, metricsFromEvalSummary, validateEvalSummary } from '../functions/_lib/evalArtifact.js';
 
 const SAMPLE_SUMMARY = {
   commit_sha: 'ba6533ea01f1f4d092744b94d99c6c5b864ee25f',
@@ -177,4 +177,29 @@ test('streaming ZIP with invalid JSON returns 422', async () => {
   assert.equal(extracted.ok, false);
   assert.equal(extracted.status, 422);
   assert.match(extracted.error, /not valid JSON/);
+});
+
+test('flattened metrics populate end-to-end task latency P95 from the eval summary', () => {
+  const summary = {
+    ...SAMPLE_SUMMARY,
+    baseline: {
+      ...SAMPLE_SUMMARY.baseline,
+      end_to_end_task_latency_p95_ms: 0.084
+    },
+    hardened: {
+      ...SAMPLE_SUMMARY.hardened,
+      end_to_end_task_latency_p95_ms: 0.169
+    }
+  };
+  assert.equal(validateEvalSummary(summary).ok, true);
+  const metrics = metricsFromEvalSummary(summary);
+  assert.equal(metrics.baseline.endToEndTaskLatencyP95, '0.084');
+  assert.equal(metrics.hardened.endToEndTaskLatencyP95, '0.169');
+});
+
+test('older eval summaries without end-to-end latency still validate and emit empty strings', () => {
+  assert.equal(validateEvalSummary(SAMPLE_SUMMARY).ok, true);
+  const metrics = metricsFromEvalSummary(SAMPLE_SUMMARY);
+  assert.equal(metrics.baseline.endToEndTaskLatencyP95, '');
+  assert.equal(metrics.hardened.endToEndTaskLatencyP95, '');
 });
