@@ -91,7 +91,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         evidenceSources: [
           'CI JUnit XML and artifacts/eval_summary.json from the pinned commit SHA.',
           'Named pytest groups test_schema, test_injection, and test_fail_closed executed by scripts/enforce_eval_gate.py.',
-          'Reference showcase workflow run https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51904074759 at commit 39f456e6c614fb4a2287f0a61c864392b0a4064c, labeled Self-Verified / Unattested.'
+          'Reference showcase workflow run https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52010570121 at commit 0ddde8d1f18426d89ffbaa06ed6677685851d347, signed with keyless GitHub OIDC + Sigstore/Cosign provenance (Tier 1B live; 60/60 deterministic eval cases, 489/489 pytest).'
         ]
       },
       {
@@ -377,7 +377,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         evidenceSources: [
           'Capstone repository URL, workflow run URL, and 40-character commit SHA on the Public Dossier.',
           'evals/cases.json, tests/test_eval_harness.py, and scripts/enforce_eval_gate.py in the pinned tree.',
-          'Reference showcase links for architecture, threat model, eval JSON, room artifacts, and workflow run 51904074759. Current standing remains TIER 1 · SELF-VERIFIED / UNATTESTED until a Tier 2 external blind-grader bundle is published for this commit.'
+          'Reference showcase links for architecture, threat model, eval JSON, room artifacts, and workflow run 52010570121 at commit 0ddde8d1. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign provenance on this run (60/60 deterministic eval cases, 489/489 pytest). Tier 2 (Planned): external blind-grader attestation remains unpublished for this commit.'
         ]
       }
     ]

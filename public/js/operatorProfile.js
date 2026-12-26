@@ -1102,7 +1102,7 @@ window.AgentBox.OperatorProfile = (function () {
               <div class="unified-run-banner" data-unified-reference-run>
                 <div class="unified-run-title">
                   <span class="tag tag-cyan">SINGLE UNIFIED REFERENCE RUN</span>
-                  <span class="mono">Run #${escapeHtml(unifiedRunId || '51904074759')} @ ${escapeHtml(unifiedSha.slice(0, 7))}</span>
+                  <span class="mono">Run #${escapeHtml(unifiedRunId || '52010570121')} @ ${escapeHtml(unifiedSha.slice(0, 7))}</span>
                 </div>
                 <p class="muted">All ${artifacts.length} room artifacts below were produced by one unified GitHub Actions workflow run (${unifiedRepoHref ? `<a class="dossier-link" href="${escapeHtml(unifiedRepoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(unifiedRepoHref))}</a>` : 'reference repo'}) rather than separate per-room runs: <a class="dossier-link workflow-run-link" href="${escapeHtml(unifiedRunHref)}" target="_blank" rel="noopener noreferrer">Open Workflow Run #${escapeHtml(unifiedRunId)}</a> · <a class="dossier-link mono" href="${escapeHtml(unifiedCommitHref)}" target="_blank" rel="noopener noreferrer">Commit ${escapeHtml(unifiedSha.slice(0, 7))}</a>.</p>
               </div>
