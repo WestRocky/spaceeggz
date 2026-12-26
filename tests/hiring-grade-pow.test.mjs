@@ -93,6 +93,9 @@ test('AttackBox is renamed to QuickNav in user-facing views', () => {
   assert.doesNotMatch(html, /AttackBox/);
   assert.match(app, /Open QuickNav/);
   assert.doesNotMatch(app, /AttackBox CLI/);
+  assert.match(app, /PRO TIP: CHECK THE QUICKNAV COMMAND PALETTE FOR A HIDDEN BADGE/);
+  assert.doesNotMatch(app, /ATTACKBOX/);
+  assert.doesNotMatch(app, /AttackBox CLI/i);
   assert.match(attack, /not a live container shell/);
   assert.match(attack, /QUICKNAV/);
 });
