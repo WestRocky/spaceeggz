@@ -143,8 +143,6 @@ export function renderReadme(summary, capstone = null) {
     '',
     `Operator **${summary.operator}**${summary.githubLogin ? ` (@${summary.githubLogin})` : ''}`,
     '',
-    `- **Rank:** ${summary.rank}`,
-    `- **XP:** ${summary.xp}`,
     `- **Rooms complete:** ${summary.completedRooms}/${summary.totalRooms}`,
     `- **Generated:** ${summary.generatedAt}`,
     '',
