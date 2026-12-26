@@ -55,7 +55,13 @@ test('generated portfolio files omit raw flag answers and include verification f
   }
 
   assert.match(files['README.md'], /Lab Operator/);
-  assert.match(files['README.md'], /Astronaut/);
+  assert.doesNotMatch(files['README.md'], /- \*\*Rank:\*\*/);
+  assert.doesNotMatch(files['README.md'], /- \*\*XP:\*\*/);
+  assert.doesNotMatch(files['README.md'], /Astronaut/);
+  assert.match(files['README.md'], /Operator \*\*Lab Operator\*\* \(@octocat\)/);
+  assert.match(files['README.md'], /- \*\*Rooms complete:\*\* 2\//);
+  assert.match(files['README.md'], /## Badges/);
+  assert.match(files['README.md'], /## Room completion/);
   assert.match(files['README.md'], /spaceeggz\.com/);
   assert.match(files['rooms/room-01.md'], /self-reported/);
   assert.match(files['rooms/room-01.md'], /About this record/);
