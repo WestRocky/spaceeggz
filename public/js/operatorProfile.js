@@ -456,6 +456,42 @@ window.AgentBox.OperatorProfile = (function () {
     });
   }
 
+  function isSignedIn() {
+    return !!(window.AgentBox.Auth && window.AgentBox.Auth.getUser && window.AgentBox.Auth.getUser());
+  }
+
+  function dossierModeBanner(shareMode) {
+    if (shareMode === 'reference') {
+      if (isSignedIn()) return '';
+      return `
+        <div class="dossier-mode-banner" data-dossier-mode="reference">
+          <span>Viewing Reference Showcase</span>
+          <a href="#/operator/me" class="dossier-mode-link">Open My Local Draft &rarr;</a>
+        </div>
+      `;
+    }
+    if (shareMode === 'local') {
+      return `
+        <div class="dossier-mode-banner" data-dossier-mode="local">
+          <span>Local browser draft (not shareable)</span>
+          <a href="#/operator/reference" class="dossier-mode-link">View Reference Dossier &rarr;</a>
+        </div>
+      `;
+    }
+    return '';
+  }
+
+  function artifactStatusBadge(row) {
+    const status = String((row && row.status) || '');
+    if ((row && row.verification_status === 'external_oidc_attested') || /TIER 2/i.test(status)) {
+      return '<span class="pow-status-badge pow-status-badge-tier2" title="Externally attested by the pinned OIDC/Cosign grader">Tier 2 · Attested</span>';
+    }
+    if (status === 'UNVERIFIED / SELF-REPORTED') {
+      return `<span class="pow-status-badge pow-status-badge-unverified" title="${escapeHtml(status)}">Unverified · Self-Reported</span>`;
+    }
+    return '<span class="pow-status-badge" title="CI-checked in self-hosted repo · Self-verified / unattested">Tier 1 · Unattested</span>';
+  }
+
   function artifactStatusLabel(row) {
     if (row.status === 'VERIFIED (CI + SHA)') return 'VERIFIED (CI + SHA) · TIER 1 UNATTESTED';
     if (row.status && /UNATTESTED|SELF-HOSTED|SELF-REPORTED|UNVERIFIED/.test(row.status)) return row.status;
@@ -670,6 +706,7 @@ window.AgentBox.OperatorProfile = (function () {
 
     return `
       <div class="operator-profile">
+        ${dossierModeBanner(shareMode)}
         ${recruiterSummary(data)}
         ${renderTier2Evidence(data)}
 
@@ -709,8 +746,8 @@ window.AgentBox.OperatorProfile = (function () {
             return prestige ? `<p class="mono" data-prestige-copy>${escapeHtml(prestige)}</p>` : '';
           })()}
           <p class="table-scroll-hint">Scroll horizontally →</p>
-          <div class="table-scroll">
-            <table class="data-table">
+          <div class="table-scroll pow-table-wrapper">
+            <table class="data-table pow-table">
               <thead>
                 <tr>
                   <th>Room ID</th>
@@ -718,7 +755,7 @@ window.AgentBox.OperatorProfile = (function () {
                   <th>Artifact</th>
                   <th>Workflow Run</th>
                   <th>Commit SHA</th>
-                  <th>Status</th>
+                  <th class="col-status">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -737,7 +774,7 @@ window.AgentBox.OperatorProfile = (function () {
                       <td>${artifactHref ? `<a class="dossier-link artifact-json-link" href="${escapeHtml(artifactHref)}" target="_blank" rel="noopener noreferrer">JSON artifact</a>` : '—'}</td>
                       <td>${href ? `<a class="dossier-link workflow-run-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Workflow Run</a>` : '—'}</td>
                       <td class="mono">${commitHref ? `<a class="dossier-link" href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha.slice(0, 7))}</a>` : escapeHtml(sha.slice(0, 7) || '—')}</td>
-                      <td>${escapeHtml(artifactStatusLabel(row))}${row.verifiedAt ? `<div class="mono muted">${escapeHtml(row.verifiedAt)}</div>` : ''}</td>
+                      <td class="col-status">${artifactStatusBadge(row)}${row.verifiedAt ? `<div class="mono muted">${escapeHtml(row.verifiedAt)}</div>` : ''}</td>
                     </tr>
                   `;
                 }).join('') : '<tr><td colspan="6">No CI-verified artifacts yet. Pass the Artifact Gate to mint a signed receipt.</td></tr>'}

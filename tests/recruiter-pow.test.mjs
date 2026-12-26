@@ -172,9 +172,9 @@ test('Command HQ hero, dossier nav, showcase, post-mortem, and PoW buttons are w
   assert.match(app, /60\/60/);
   assert.match(app, /102\/102/);
   assert.match(app, /Verifier Overhead \(P95\)/);
-  assert.match(app, /End-to-End Task Latency \(P95\)/);
-  assert.match(app, /0\.060ms/);
-  assert.match(app, /0\.141ms/);
+  assert.match(app, /HARNESS WALL-CLOCK \(P95\)/);
+  assert.match(app, /0\.060 ms/);
+  assert.match(app, /0\.141 ms/);
   assert.match(app, /51904074759/);
   assert.match(app, /39f456e6/);
   assert.doesNotMatch(app, /P95 Latency/);
