@@ -178,6 +178,10 @@ window.AgentBox.App = (function () {
     return 'practice';
   }
 
+  // Saved practice pill markup lives in memory only, never in DOM attributes,
+  // so dossier routes carry no streak / rank / XP strings anywhere in the DOM.
+  const practicePillMarkup = new WeakMap();
+
   function applyViewMode() {
     const mode = currentViewMode();
     const dossier = mode === 'dossier';
@@ -188,23 +192,22 @@ window.AgentBox.App = (function () {
     // Top-nav streak / rank / PRACTICE XP pills render only in private practice mode.
     document.querySelectorAll('.topbar-right .streak-pill, .topbar-right .rank-pill').forEach((pill) => {
       pill.hidden = dossier;
+      pill.removeAttribute('data-practice-pill-html');
+      pill.removeAttribute('data-practice-pill-title');
       if (dossier) {
         pill.setAttribute('aria-hidden', 'true');
-        // Drop the pill markup entirely in dossier mode so no streak / rank / XP text remains in the DOM.
-        if (!pill.hasAttribute('data-practice-pill-html')) {
-          pill.setAttribute('data-practice-pill-html', pill.innerHTML);
-          pill.setAttribute('data-practice-pill-title', pill.getAttribute('title') || '');
+        if (!practicePillMarkup.has(pill)) {
+          practicePillMarkup.set(pill, { html: pill.innerHTML, title: pill.getAttribute('title') || '' });
         }
         pill.innerHTML = '';
         pill.removeAttribute('title');
       } else {
         pill.removeAttribute('aria-hidden');
-        if (pill.hasAttribute('data-practice-pill-html')) {
-          pill.innerHTML = pill.getAttribute('data-practice-pill-html');
-          const title = pill.getAttribute('data-practice-pill-title');
-          if (title) pill.setAttribute('title', title);
-          pill.removeAttribute('data-practice-pill-html');
-          pill.removeAttribute('data-practice-pill-title');
+        const saved = practicePillMarkup.get(pill);
+        if (saved) {
+          pill.innerHTML = saved.html;
+          if (saved.title) pill.setAttribute('title', saved.title);
+          practicePillMarkup.delete(pill);
         }
       }
     });
