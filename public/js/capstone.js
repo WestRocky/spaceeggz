@@ -496,10 +496,10 @@ window.AgentBox.Capstone = (function () {
           <h2>Read the brief, then pick a starter</h2>
           <p class="muted">Review the overview and prerequisites above, open the official template, then choose one of the five starter examples. A starter prefills the 17-field Project Charter and takes you to <strong>2. Project Charter (17)</strong>. Your entries stay saved as you move between stages.</p>
           <ol class="capstone-stage-steps">
-            <li><strong>1. Brief &amp; Starters</strong> — overview, prerequisites, template, and starter examples.</li>
-            <li><strong>2. Project Charter (17)</strong> — problem, architecture, evals, and deployment notes.</li>
-            <li><strong>3. CI Verifier</strong> — run <code>scripts/enforce_eval_gate.py</code> in CI and verify the artifact.</li>
-            <li><strong>4. Export &amp; Review</strong> — profile fields, Markdown Engineering Brief, and Senior Engineer Review.</li>
+            <li><strong>Brief &amp; Starters</strong> — overview, prerequisites, template, and starter examples.</li>
+            <li><strong>Project Charter (17)</strong> — problem, architecture, evals, and deployment notes.</li>
+            <li><strong>CI Verifier</strong> — run <code>scripts/enforce_eval_gate.py</code> in CI and verify the artifact.</li>
+            <li><strong>Export &amp; Review</strong> — profile fields, Markdown Engineering Brief, and Senior Engineer Review.</li>
           </ol>
         </section>
 

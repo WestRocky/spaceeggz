@@ -61,11 +61,13 @@ test('reference dossier and Command HQ pin the attested main run and inspectable
   }
 
   assert.match(app, /data-reference-showcase/);
-  assert.match(app, /run 51904074759 at commit 39f456e6/);
+  const tele = readFileSync('public/js/data/referenceTelemetry.js', 'utf8');
+  assert.match(tele, /workflowRunId:\s*'51904074759'/);
+  assert.match(tele, /verifierOverheadP95Ms:\s*0\.06/);
+  assert.match(tele, /harnessWallClockP95Ms:\s*0\.141/);
+  assert.match(app, /at commit 39f456e6/);
   assert.match(app, /60\/60/);
   assert.match(app, /102\/102/);
-  assert.match(app, /0\.060 ms/);
-  assert.match(app, /0\.141 ms/);
   assert.match(app, /Self-Verified \/ Unattested/);
   assert.doesNotMatch(app, /51867578737/);
   assert.doesNotMatch(app, /ba6533ea/);

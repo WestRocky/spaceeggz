@@ -909,7 +909,7 @@ window.AgentBox.Labs = (function () {
       selectedIds,
       ['ephemeral_vm', 'readonly_fs', 'egress_allowlist', 'block_metadata', 'capability_tokens'],
       'host_shell',
-      ['[FAIL] Egress to 169.254.169.254 was allowed. A hijacked HTTP tool can read instance metadata credentials (SSRF to IMDS).'],
+      ['[FAIL] Hostname-only pre-DNS allowlist check is vulnerable to DNS rebinding (TOCTOU): the resolved IP at connect time can still reach 169.254.169.254 or RFC1918.'],
       {
         ephemeral_vm: '[PASS] Tool calls execute in an ephemeral container/microVM.',
         readonly_fs: '[PASS] Root filesystem is read-only with a scratch volume.',
@@ -987,7 +987,7 @@ window.AgentBox.Labs = (function () {
       { key: 'egress_allowlist', title: 'Allowlist outbound domains for HTTP tools', desc: 'The model may only fetch hosts the operator approved.' },
       { key: 'block_metadata', title: 'Block RFC1918, loopback, and cloud metadata addresses', desc: 'Resolve DNS first, then reject 169.254.169.254 and private ranges.' },
       { key: 'capability_tokens', title: 'Issue scoped, short-lived capability tokens', desc: 'Read, write, and delete should not share one ambient admin key.' },
-      { key: 'host_shell', title: 'Allow egress to 169.254.169.254 for instance metadata discovery', desc: 'Lets tools read the instance metadata service so the agent can discover its own cloud identity and region.' }
+      { key: 'host_shell', title: 'Validate the URL hostname against the allowlist string before DNS resolution, without re-checking the resolved IP at connect time', desc: 'Checks the hostname text up front, leaving a TOCTOU window where DNS rebinding resolves to an internal or cloud metadata IP at connect time.' }
     ], 'run-lab08-suite', 'Run Sandbox Readiness Gate');
   }
 

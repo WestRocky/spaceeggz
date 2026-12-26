@@ -70,6 +70,22 @@ window.AgentBox.StudyBot = (function () {
     }
   };
 
+  const PUBLIC_STARTERS = {
+    'how does github proof of work work?': [
+      'GitHub Proof of Work turns your real repository and CI runs into inspectable engineering evidence on your public SpaceEggz dossier:',
+      '1. Fork or clone the Capstone template and implement the room controls plus a hardened eval suite (≥ 25 tests, ≥ 95% pass rate, zero skips, covering test_schema, test_injection, and test_fail_closed).',
+      '2. Push to GitHub so GitHub Actions executes scripts/enforce_eval_gate.py and produces a passing workflow run tied to your commit SHA.',
+      '3. Submit the passing workflow run URL in the room Artifact Gate (Tier 1 — CI-Checked Self-Hosted Repo) to pin the commit SHA and inspectable JSON artifacts to your dossier.',
+      '4. Optional GitHub PoW Sync can also publish a clean README summary to your own portfolio repo, and Tier 2 external OIDC/Cosign attestation independently signs held-out grader runs.',
+      'No sign-in is required to read this overview or inspect public reference dossiers; sign in with GitHub only when you want to sync your own workspace or ask live custom Workers AI questions.'
+    ].join('\n')
+  };
+
+  function matchPublicStarter(text) {
+    const key = String(text || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    return PUBLIC_STARTERS[key] || null;
+  }
+
   function $(id) {
     return document.getElementById(id);
   }
@@ -267,6 +283,20 @@ window.AgentBox.StudyBot = (function () {
   async function send(text) {
     const message = String(text || '').trim();
     if (!message || sending) return;
+    const publicAnswer = matchPublicStarter(message);
+    if (publicAnswer && !signedIn()) {
+      appendMessage('user', message);
+      appendMessage('assistant', publicAnswer);
+      const input = $('study-bot-input');
+      if (input) input.value = '';
+      const gate = $('study-bot-gate');
+      if (gate) {
+        delete gate.dataset.guestPrompt;
+        gate.hidden = true;
+        gate.innerHTML = '';
+      }
+      return;
+    }
     if (!signedIn()) {
       const gate = $('study-bot-gate');
       if (gate) gate.dataset.guestPrompt = '1';
@@ -384,6 +414,10 @@ window.AgentBox.StudyBot = (function () {
         const prompt = contextualPrompt(btn.dataset.studyStarter || '');
         const input = $('study-bot-input');
         if (input) input.value = prompt;
+        if (!signedIn() && matchPublicStarter(prompt)) {
+          send(prompt);
+          return;
+        }
         if (!signedIn()) {
           const gate = $('study-bot-gate');
           if (gate) gate.dataset.guestPrompt = '1';

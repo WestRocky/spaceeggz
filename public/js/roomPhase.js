@@ -5,7 +5,7 @@
 window.AgentBox = window.AgentBox || {};
 
 (function () {
-  const POW_ANCHOR_ID = 'phase-2-engineering-crucible';
+  const POW_ANCHOR_ID = 'phase-2-crucible';
 
   function normalizeRoomId(roomId) {
     return String(roomId || '').trim().toUpperCase().replace(/^ROOM-/, '');

@@ -15,13 +15,13 @@ window.AgentBox.OperatorProfile = (function () {
     liveDemo: 'https://spaceeggz.com/#/capstone',
     architecture: showcaseBlob('docs/ARCHITECTURE.md'),
     threatModel: showcaseBlob('security/THREAT_MODEL.md'),
-    workflowRun: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51904074759',
+    workflowRun: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51904074759',
     commitSha: SHOWCASE_SHA,
     commitUrl: `${SHOWCASE_REPO}/commit/${SHOWCASE_SHA}`,
     evalJson: showcaseBlob('evals/cases.json'),
     evalHarness: showcaseBlob('tests/test_eval_harness.py'),
     gateScript: showcaseBlob('scripts/enforce_eval_gate.py'),
-    junitNote: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51904074759',
+    junitNote: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51904074759',
     roomArtifacts: {
       'ROOM-01': showcaseBlob('artifacts/rooms/room-01.json'),
       'ROOM-03': showcaseBlob('artifacts/rooms/room-03.json'),
@@ -173,20 +173,38 @@ window.AgentBox.OperatorProfile = (function () {
     return verifiedTier2Attestations(data)[0] || null;
   }
 
-  // Published live-model benchmark (artifacts/live_benchmark.json, mirrored at
-  // /data/live_benchmark.json). Embedded so the dossier renders it synchronously
-  // and reliably without a network round trip.
-  const LIVE_BENCHMARK = Object.freeze({
-    "model_id": "@cf/meta/llama-3.1-8b-instruct-fast",
-    "provider": "Cloudflare Workers AI",
-    "run_timestamp_utc": "2026-12-26T18:19:06.044Z",
-    "sample_size": 25,
-    "p50_latency_ms": 382,
-    "p95_latency_ms": 518,
-    "rate_limit_retries": 0,
-    "success_rate_pct": 100,
-    "cost_per_1k_success_usd": 0.0133
-  });
+  // Single shared live-model benchmark sourced from window.AgentBox.REFERENCE_TELEMETRY
+  // (backed by artifacts/live_benchmark.json / public/data/live_benchmark.json) so
+  // #/command-hq and #/operator/reference always report identical figures.
+  function sharedLiveBenchmark() {
+    const lb = window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.liveBenchmark;
+    if (lb) {
+      return {
+        recorded: lb.recorded !== false,
+        model_id: lb.modelId,
+        provider: lb.provider,
+        run_timestamp_utc: lb.runTimestampUtc || '2026-12-26T18:19:06.044Z',
+        sample_size: lb.sampleSize,
+        p50_latency_ms: lb.p50LatencyMs,
+        p95_latency_ms: lb.p95LatencyMs,
+        rate_limit_retries: lb.rateLimitRetries,
+        success_rate_pct: lb.successRatePct,
+        cost_per_1k_success_usd: lb.costPer1kSuccessUsd
+      };
+    }
+    return {
+      recorded: true,
+      model_id: '@cf/meta/llama-3.1-8b-instruct-fast',
+      provider: 'Cloudflare Workers AI',
+      run_timestamp_utc: '2026-12-26T18:19:06.044Z',
+      sample_size: 25,
+      p50_latency_ms: 382.0,
+      p95_latency_ms: 518.0,
+      rate_limit_retries: 0,
+      success_rate_pct: 100.0,
+      cost_per_1k_success_usd: 0.0133
+    };
+  }
 
   const COSIGN_VERIFY_COMMAND = [
     'cosign verify-blob \\',
@@ -201,9 +219,24 @@ window.AgentBox.OperatorProfile = (function () {
     return Number.isFinite(n) ? n.toFixed(digits) : '—';
   }
 
-  function renderCosignVerifyCommand() {
+  function renderCosignVerifyCommand(isAttested) {
+    if (!isAttested) {
+      return `
+      <section class="panel cosign-verify-block" data-cosign-verify data-cosign-state="planned">
+        <details class="planned-tier2-spec">
+          <summary>Planned Tier 2 Verification Specification (Not Yet Live)</summary>
+          <p class="muted-note">
+            This command is reserved for future platform-signed runs from
+            <code>WestRocky/spaceeggz-grader</code>. No live Tier 2 signed bundle is
+            published for this reference dossier yet.
+          </p>
+          <pre class="cosign-verify-command" data-cosign-verify-command><code>${escapeHtml(COSIGN_VERIFY_COMMAND)}</code></pre>
+        </details>
+      </section>
+    `;
+    }
     return `
-      <section class="panel cosign-verify-block" data-cosign-verify>
+      <section class="panel cosign-verify-block" data-cosign-verify data-cosign-state="live">
         <div class="panel-header">
           <h2>Independently verify a Tier 2 artifact</h2>
           <span class="tag tag-muted">KEYLESS OIDC · SIGSTORE</span>
@@ -215,7 +248,18 @@ window.AgentBox.OperatorProfile = (function () {
   }
 
   function renderLiveBenchmarkCard(data) {
-    const b = data || LIVE_BENCHMARK;
+    const b = data || sharedLiveBenchmark();
+    if (b.recorded === false) {
+      return `
+      <section class="panel live-benchmark-card" data-live-benchmark>
+        <header class="panel-header live-benchmark-header">
+          <h3>Live-Model Cost &amp; Latency Benchmark</h3>
+          <span class="muted mono" data-live-benchmark-subtitle>Pending live API benchmark run</span>
+        </header>
+        <p class="muted live-benchmark-note">Not recorded.</p>
+      </section>
+    `;
+    }
     return `
       <section class="panel live-benchmark-card" data-live-benchmark>
         <header class="panel-header live-benchmark-header">
@@ -254,8 +298,8 @@ window.AgentBox.OperatorProfile = (function () {
     const isAttestedPublic = shareMode === 'public' && verifiedTier2Attestations(data).length > 0;
     if (!isReference && !isAttestedPublic) return '';
     return `
-        ${renderCosignVerifyCommand()}
-        ${renderLiveBenchmarkCard(LIVE_BENCHMARK)}
+        ${renderCosignVerifyCommand(isAttestedPublic)}
+        ${renderLiveBenchmarkCard(sharedLiveBenchmark())}
     `;
   }
 
@@ -827,7 +871,7 @@ window.AgentBox.OperatorProfile = (function () {
           <div>
             <div class="tag ${pill.className}">${escapeHtml(pill.text)}</div>
             <div class="mono" style="margin-top:8px;">${data.showcase
-              ? `REFERENCE SAMPLE — ${verifiedArtifactCount(artifacts)} VERIFIED`
+              ? 'REFERENCE SAMPLE · TIER 1 UNATTESTED'
               : `CI-Verified Rooms ${verifiedArtifactCount(artifacts)}/${Number(data.totalRooms || 10)}`}</div>
             <div class="mono muted" style="margin-top:4px;">Pinned SHA ${escapeHtml(String(data.commitSha || (artifacts[0] && artifacts[0].commitSha) || 'not pinned').slice(0, 12))}</div>
           </div>
@@ -836,7 +880,7 @@ window.AgentBox.OperatorProfile = (function () {
         <section class="panel operator-artifacts">
           <div class="panel-header">
             <h2>CI-Verified Artifacts</h2>
-            <span class="tag ${verifiedArtifactCount(artifacts) ? 'tag-green' : 'tag-amber'}">${data.showcase ? `REFERENCE SAMPLE — ${verifiedArtifactCount(artifacts)} VERIFIED` : `${verifiedArtifactCount(artifacts)} CI-VERIFIED`}</span>
+            <span class="tag ${verifiedArtifactCount(artifacts) ? 'tag-green' : 'tag-amber'}">${data.showcase ? 'REFERENCE SAMPLE · TIER 1 UNATTESTED' : `${verifiedArtifactCount(artifacts)} CI-VERIFIED`}</span>
           </div>
           <p class="muted">Primary engineering standing. Self-hosted GitHub Actions are CI-Checked and remain Self-Verified / Unattested. Local drill checkpoints, imported JSON, and Sunday Reviews do not appear here.</p>
           ${(() => {
@@ -870,8 +914,8 @@ window.AgentBox.OperatorProfile = (function () {
                     : '';
                   return `
                     <tr>
-                      <td class="mono">${escapeHtml(row.roomId)}${row.evidenceUrl ? `<div class="mono muted"><a class="dossier-link" href="${escapeHtml(row.evidenceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.evidencePath || 'Inspect artifact')}</a></div>` : ''}</td>
-                      <td>${repoHref ? `<a class="dossier-link" href="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(repoHref)}</a>` : '—'}</td>
+                      <td class="mono pow-path-cell">${escapeHtml(row.roomId)}${row.evidenceUrl ? `<div class="mono muted"><a class="dossier-link" href="${escapeHtml(row.evidenceUrl)}" title="${escapeHtml(row.evidencePath || 'Inspect artifact')}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.evidencePath || 'Inspect artifact')}</a></div>` : ''}</td>
+                      <td class="pow-url-cell">${repoHref ? `<a class="dossier-link" href="${escapeHtml(repoHref)}" title="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(repoHref)}</a>` : '—'}</td>
                       <td>${artifactHref ? `<a class="dossier-link artifact-json-link" href="${escapeHtml(artifactHref)}" target="_blank" rel="noopener noreferrer">JSON artifact</a>` : '—'}</td>
                       <td>${href ? `<a class="dossier-link workflow-run-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Workflow Run</a>` : '—'}</td>
                       <td class="mono">${commitHref ? `<a class="dossier-link" href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha.slice(0, 7))}</a>` : escapeHtml(sha.slice(0, 7) || '—')}</td>

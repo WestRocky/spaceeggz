@@ -181,7 +181,7 @@ test('B3 reference dossier and evidence labels require signed receipts', () => {
   const reference = Profile.referenceDossier();
   const html = Profile.render(reference);
   assert.equal(reference.verifiedRooms, 0);
-  assert.match(html, /REFERENCE SAMPLE — 0 VERIFIED/);
+  assert.match(html, /REFERENCE SAMPLE · TIER 1 UNATTESTED/);
   assert.doesNotMatch(html, /CI-Verified Rooms 10\/10/);
   assert.match(html, /Self-Reported METRICS/);
   assert.doesNotMatch(html, /Verified METRICS/);
