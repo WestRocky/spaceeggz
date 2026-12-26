@@ -429,7 +429,7 @@ window.AgentBox.App = (function () {
               <h2>Mastery Learning Path</h2>
               <span class="tag tag-green">${overall.completedRooms}/${overall.totalRooms} CLEARED</span>
             </div>
-            <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="hq-room-list">
               ${DATA.rooms.map(r => {
                 const p = Store.getRoomProgress(r);
                 return `
@@ -666,6 +666,7 @@ window.AgentBox.App = (function () {
           ${solved ? '<span class="mono" style="color:var(--neon-cyan);font-size:11px;">PRACTICE</span>' : ''}
         </div>
         ${hintShown ? `<div class="hint-box">💡 ${q.hint}</div>` : ''}
+        ${solved && q.rationale ? `<div class="answer-rationale" data-answer-rationale="${q.id}"><strong>Rationale:</strong> ${q.rationale}</div>` : ''}
       </div>
     `;
   }
