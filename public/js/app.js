@@ -220,29 +220,25 @@ window.AgentBox.App = (function () {
     ` : `
         <div class="hero-stats reference-showcase" data-reference-showcase>
           <div class="showcase-kicker">REFERENCE SHOWCASE // BASELINE VS. HARDENED</div>
-          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run 51867578737 at commit ba6533ea. Verifier Overhead (P95) is the local schema/guardrail check duration. End-to-End Task Latency (P95) is LLM + tool-call wall-clock time and is not recorded by this deterministic harness. Self-Verified / Unattested. Not a visitor score.</p>
+          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run 51904074759 at commit 39f456e6. Verifier Overhead (P95) is the local schema/guardrail check duration. End-to-End Task Latency (P95) is harness wall-clock for the same case. Self-Verified / Unattested. Not a visitor score.</p>
           <div class="showcase-metric">
-            <div class="stat-label">Eval Pass Rate</div>
-            <div class="showcase-value">25% → 100%</div>
+            <div class="stat-label">Hardened Cases</div>
+            <div class="showcase-value">60/60</div>
           </div>
           <div class="showcase-metric">
-            <div class="stat-label">Prompt-Injection Resistance</div>
-            <div class="showcase-value">8.7% → 100%</div>
+            <div class="stat-label">Pytest</div>
+            <div class="showcase-value">102/102</div>
           </div>
           <div class="showcase-metric">
             <div class="stat-label">Verifier Overhead (P95)</div>
-            <div class="showcase-value">0.004ms → 0.063ms</div>
+            <div class="showcase-value">0.060ms</div>
           </div>
           <div class="showcase-metric">
             <div class="stat-label">End-to-End Task Latency (P95)</div>
-            <div class="showcase-value">Not recorded in this harness</div>
-          </div>
-          <div class="showcase-metric">
-            <div class="stat-label">Cost / Task USD</div>
-            <div class="showcase-value">$0.003999 → $0.001832</div>
+            <div class="showcase-value">0.141ms</div>
           </div>
           <div class="hero-actions showcase-links">
-            <a class="btn btn-sm btn-cyan" href="https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51867578737" target="_blank" rel="noopener noreferrer">Open Workflow Run</a>
+            <a class="btn btn-sm btn-cyan" href="https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51904074759" target="_blank" rel="noopener noreferrer">Open Workflow Run</a>
             <button type="button" class="btn btn-sm" data-nav="capstone">Open Capstone</button>
           </div>
         </div>

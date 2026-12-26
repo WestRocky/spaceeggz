@@ -130,6 +130,8 @@ test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, an
   assert.match(html, /Run 25-Case Golden \+ Adversarial Eval Suite/);
   assert.match(html, /Enforce GitHub Actions Merge Gate/);
   assert.doesNotMatch(html, /1\. Enable OpenTelemetry/);
+  assert.doesNotMatch(html, /[1-5]\. Enable OpenTelemetry/);
+  assert.doesNotMatch(html, /toggle-title">[1-5]\. /);
   assert.match(html, /Skip full eval suite on system-prompt wording edits under 15 tokens to preserve CI velocity/);
   assert.match(engine, /function runLab06Suite\(selectedIds\)/);
   assert.match(engine, /case 'eval-gate': html = renderEvalGate\(\)/);

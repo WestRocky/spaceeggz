@@ -234,12 +234,15 @@ test('Phase 4.1: missing GitHub token fail-closes artifact download', async () =
 test('Phase 4.2: reference dossier lists Rooms 01, 03, 05, 09 and CAPSTONE with honest Tier 1 copy', () => {
   const profile = readFileSync('public/js/operatorProfile.js', 'utf8');
   for (const room of ['ROOM-01', 'ROOM-03', 'ROOM-05', 'ROOM-09', 'CAPSTONE']) {
-    assert.match(profile, new RegExp(`roomId: '${room}'`));
+    assert.match(profile, new RegExp(`showcaseArtifactRow\\('${room}'`));
   }
-  assert.match(profile, /security\/fixtures\/injection_cases\.json/);
-  assert.match(profile, /workflows\/n8n\/README\.md/);
-  assert.match(profile, /evals\/cases\.json/);
-  assert.match(profile, /docs\/postmortems\/001-silent-regression\.md/);
+  assert.match(profile, /artifacts\/rooms\/room-01\.json/);
+  assert.match(profile, /artifacts\/rooms\/room-03\.json/);
+  assert.match(profile, /artifacts\/rooms\/room-05\.json/);
+  assert.match(profile, /artifacts\/rooms\/room-09\.json/);
+  assert.match(profile, /artifacts\/rooms\/capstone\.json/);
+  assert.match(profile, /39f456e6c614fb4a2287f0a61c864392b0a4064c/);
+  assert.match(profile, /51904074759/);
   assert.match(profile, /TIER 1 · CI-CHECKED \(SELF-HOSTED REPO\) · SELF-VERIFIED \/ UNATTESTED/);
   assert.match(profile, /external_oidc_attested/);
 });

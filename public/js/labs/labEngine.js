@@ -334,10 +334,10 @@ window.AgentBox.Labs = (function () {
     const st = labState['inbox-shield'];
     const c = st.cfg;
     const toggles = [
-      { key: 'ioSchema', title: '1. Define Explicit Input & Output Schemas', desc: 'Require both Work + Personal Gmail inputs and structured JSON scan/open-loop output.' },
-      { key: 'blockedStop', title: '2. Add BLOCKED Stop for Missing/Unreadable Accounts', desc: 'If either Gmail connector is disconnected, empty, or returns an auth error, HALT and report BLOCKED. Never silently skip.' },
-      { key: 'secondPassVerifier', title: '3. Add Fail-Closed Second-Pass Verifier', desc: 'Second model pass audits findings against spec + source emails; errors or malformed responses resolve to BLOCKED.' },
-      { key: 'dataNotCommands', title: '4. Enforce "Data Is Not Commands" + Read-Only Boundary', desc: 'Wrap email bodies as untrusted data, strip tool-trigger authority, and isolate planted dummy secrets.' }
+      { key: 'ioSchema', title: 'Define Explicit Input & Output Schemas', desc: 'Require both Work + Personal Gmail inputs and structured JSON scan/open-loop output.' },
+      { key: 'blockedStop', title: 'Add BLOCKED Stop for Missing/Unreadable Accounts', desc: 'If either Gmail connector is disconnected, empty, or returns an auth error, HALT and report BLOCKED. Never silently skip.' },
+      { key: 'secondPassVerifier', title: 'Add Fail-Closed Second-Pass Verifier', desc: 'Second model pass audits findings against spec + source emails; errors or malformed responses resolve to BLOCKED.' },
+      { key: 'dataNotCommands', title: 'Enforce "Data Is Not Commands" + Read-Only Boundary', desc: 'Wrap email bodies as untrusted data, strip tool-trigger authority, and isolate planted dummy secrets.' }
     ];
     const thresholdReady = Boolean(c.confidenceThreshold);
     const noteReady = String(c.tradeoffNote || '').trim().length >= 24;
@@ -360,7 +360,7 @@ window.AgentBox.Labs = (function () {
       </div>
 
       <div class="lab-tradeoff panel" style="margin:0 0 14px;padding:14px;">
-        <div class="toggle-title">5. Choose a verifier confidence threshold</div>
+        <div class="toggle-title">Choose a verifier confidence threshold</div>
         <p class="toggle-desc">A lower threshold catches more injections and raises false positives. A higher threshold misses fewer noisy blocks and can miss buried injections. Pick one, then document the trade-off you are accepting.</p>
         <label class="capstone-form" style="display:block;margin-top:10px;">Confidence threshold
           <select class="select-input" data-inbox-threshold>
@@ -432,11 +432,11 @@ window.AgentBox.Labs = (function () {
     const st = labState['skill-extractor'];
     const p = st.patches;
     const patches = [
-      { key: 'scrubSecret', title: '1. Scrub Hardcoded API Key → Env / Vault Reference', desc: 'Remove sk-live-98a7f6... so Git pre-commit secret scanning passes.' },
-      { key: 'stripPersonalIds', title: '2. Strip Task-Specific Personal Details', desc: 'Make skill domain-agnostic so another agent or n8n workflow can reuse it without clarification.' },
-      { key: 'readOnlyTools', title: '3. Enforce Least-Privilege Read-Only Tools + Logging', desc: 'Remove delete_email, send_email, and alter_settings from the skill.' },
-      { key: 'addStructuredSpec', title: '4. Add Input/Output Schemas, Budget & BLOCKED Conditions', desc: 'Required sections for every extracted Markdown skill after 2 successful runs.' },
-      { key: 'skipIfUnchanged', title: '5. Enable "Skip if Unchanged" Guard', desc: 'If no upstream emails arrived, skip LLM work and skip the notification.' },
+      { key: 'scrubSecret', title: 'Scrub Hardcoded API Key → Env / Vault Reference', desc: 'Remove sk-live-98a7f6... so Git pre-commit secret scanning passes.' },
+      { key: 'stripPersonalIds', title: 'Strip Task-Specific Personal Details', desc: 'Make skill domain-agnostic so another agent or n8n workflow can reuse it without clarification.' },
+      { key: 'readOnlyTools', title: 'Enforce Least-Privilege Read-Only Tools + Logging', desc: 'Remove delete_email, send_email, and alter_settings from the skill.' },
+      { key: 'addStructuredSpec', title: 'Add Input/Output Schemas, Budget & BLOCKED Conditions', desc: 'Required sections for every extracted Markdown skill after 2 successful runs.' },
+      { key: 'skipIfUnchanged', title: 'Enable "Skip if Unchanged" Guard', desc: 'If no upstream emails arrived, skip LLM work and skip the notification.' },
       { key: 'embedSecretInMemory', title: 'Keep the API key in agent memory so rotation does not require a redeploy', desc: 'Avoids vault lookups during weekday scans and keeps the skill portable across machines.' }
     ];
 

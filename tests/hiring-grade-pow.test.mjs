@@ -173,8 +173,10 @@ test('reference dossier workflow links exceed WCAG AA contrast', () => {
   const profile = loadProfile();
   const html = profile.render(profile.referenceDossier());
   assert.match(html, /workflow-run-link/);
-  assert.match(html, /https:\/\/github.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/51867578737/);
-  assert.match(html, /ba6533ea01f1f4d092744b94d99c6c5b864ee25f/);
+  assert.match(html, /https:\/\/github.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/51904074759/);
+  assert.match(html, /39f456e6c614fb4a2287f0a61c864392b0a4064c/);
+  assert.match(html, /artifacts\/rooms\/room-01\.json/);
+  assert.match(html, /artifacts\/rooms\/capstone\.json/);
   assert.match(html, /https:\/\/spaceeggz.com\/#\/capstone/);
   assert.match(html, /docs\/ARCHITECTURE.md/);
 });
@@ -213,8 +215,8 @@ test('attestation contract distinguishes self-hosted CI from external OIDC', asy
   const tier1 = attestationForVerifiedReceipt({
     owner: 'WestRocky',
     repo: 'agentbox-capstone-template',
-    run_id: '51867578737',
-    head_sha: 'ba6533ea01f1f4d092744b94d99c6c5b864ee25f'
+    run_id: '51904074759',
+    head_sha: '39f456e6c614fb4a2287f0a61c864392b0a4064c'
   });
   assert.equal(tier1.attestation_tier, 'self_hosted_ci');
   assert.equal(tier1.oidc_issuer, null);
