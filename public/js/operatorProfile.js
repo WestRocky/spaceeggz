@@ -127,12 +127,52 @@ window.AgentBox.OperatorProfile = (function () {
     return (artifacts || []).filter((row) => row && row.status === 'VERIFIED (CI + SHA)').length;
   }
 
+  function verifiedTier2Attestations(data) {
+    if (window.AgentBox.CopyGuard && window.AgentBox.CopyGuard.verifiedTier2Records) {
+      return window.AgentBox.CopyGuard.verifiedTier2Records(data);
+    }
+    const rows = data && Array.isArray(data.tier2Attestations) ? data.tier2Attestations : [];
+    return rows.filter((row) => row && row.verification_status === 'external_oidc_attested');
+  }
+
   function attestationPill(data) {
-    const tier = (data && data.attestation && data.attestation.attestation_tier) || 'self_hosted_ci';
-    if (tier === 'external_oidc_attested' && data.attestation && data.attestation.live === true) {
-      return { className: 'tag-green', text: 'TIER 2 · EXTERNALLY ATTESTED' };
+    if (verifiedTier2Attestations(data).length) {
+      return { className: 'tag-green', text: 'TIER 2 · OIDC/COSIGN ATTESTED' };
     }
     return { className: 'tag-amber', text: 'TIER 1 · CI-CHECKED (SELF-HOSTED REPO) · SELF-VERIFIED / UNATTESTED' };
+  }
+
+  function latestTier2(data) {
+    return verifiedTier2Attestations(data)[0] || null;
+  }
+
+  function renderTier2Evidence(data) {
+    const record = latestTier2(data);
+    if (!record) return '';
+    const runUrl = safeUrl(record.grader_run_url);
+    const sha = String(record.candidate_commit_sha || '').trim();
+    const repo = String(record.candidate_repo || '').trim();
+    const commitHref = repo && sha ? `https://github.com/${repo}/commit/${sha}` : '';
+    const bundle = String(record.bundle_sha256 || '').trim();
+    const identity = String(record.oidc_subject || 'https://github.com/WestRocky/spaceeggz-grader/.github/workflows/tier2-attest.yml@refs/heads/main').trim();
+    const issuer = String(record.oidc_issuer || 'https://token.actions.githubusercontent.com').trim();
+    return `
+      <section class="panel" data-tier2-attestation>
+        <div class="panel-header">
+          <h2>Tier 2 OIDC/Cosign attestation</h2>
+          <span class="tag tag-green">TIER 2 · OIDC/COSIGN ATTESTED</span>
+        </div>
+        <p>This dossier includes a server-verified external grader attestation. The signed bundle was checked against the pinned GitHub OIDC workflow identity before the badge flipped.</p>
+        <p class="mono">
+          ${runUrl ? `<a class="dossier-link" href="${escapeHtml(runUrl)}" target="_blank" rel="noopener noreferrer">Grader run</a>` : 'Grader run not linked'}
+          ·
+          ${commitHref ? `<a class="dossier-link" href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha)}</a>` : escapeHtml(sha || 'Commit SHA not pinned')}
+        </p>
+        <p class="mono">Bundle SHA-256 ${escapeHtml(bundle || 'not recorded')}</p>
+        <p class="mono">OIDC issuer ${escapeHtml(issuer)}</p>
+        <p class="mono">OIDC workflow identity ${escapeHtml(identity)}</p>
+      </section>
+    `;
   }
 
   function recruiterSummary(data) {
@@ -194,12 +234,21 @@ window.AgentBox.OperatorProfile = (function () {
           </article>
           <article>
             <h3>Externally attested or self-reported?</h3>
-            <p>This dossier is <strong>Self-Verified / Unattested</strong>. Candidate GitHub Actions run on a mutable repository. Tier 2 OIDC/Cosign certification is not live.</p>
+            ${latestTier2(data)
+              ? `<p>This dossier is <strong>TIER 2 · OIDC/COSIGN ATTESTED</strong>. The locked external grader signed a Cosign bundle for the pinned candidate commit.</p>
+            <p class="mono">
+              ${safeUrl(latestTier2(data).grader_run_url) ? `<a class="dossier-link" href="${escapeHtml(safeUrl(latestTier2(data).grader_run_url))}" target="_blank" rel="noopener noreferrer">Grader run</a>` : 'Grader run not linked'}
+              ·
+              ${escapeHtml(String(latestTier2(data).candidate_commit_sha || '').slice(0, 12) || 'commit')}
+              ·
+              bundle ${escapeHtml(String(latestTier2(data).bundle_sha256 || '').slice(0, 12) || 'unrecorded')}
+            </p>`
+              : `<p>This dossier is <strong>Self-Verified / Unattested</strong>. Candidate GitHub Actions run on a mutable repository. Tier 2 OIDC/Cosign certification is not live.</p>
             <p class="mono">
               ${runUrl ? `<a class="dossier-link" href="${escapeHtml(runUrl)}" target="_blank" rel="noopener noreferrer">Workflow Run</a>` : 'Workflow run not linked'}
               ·
               ${commitHref ? `<a class="dossier-link" href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha.slice(0, 12) || 'commit')}</a>` : 'Commit SHA not pinned'}
-            </p>
+            </p>`}
           </article>
         </div>
       </section>
@@ -272,6 +321,7 @@ window.AgentBox.OperatorProfile = (function () {
         blind_suite_version: null,
         cosign_bundle_digest: null
       },
+      tier2Attestations: [],
       capstone: {
         repoUrl: SHOWCASE.repo,
         liveDemoUrl: SHOWCASE.liveDemo,
@@ -402,6 +452,7 @@ window.AgentBox.OperatorProfile = (function () {
         attestation_tier: 'self_hosted_ci',
         live: true
       },
+      tier2Attestations: [],
       contact: {
         github: window.AgentBox.githubProfileUrl ? window.AgentBox.githubProfileUrl(github) : '',
         linkedin: window.AgentBox.safeHttpUrl ? window.AgentBox.safeHttpUrl(capstone.profile && capstone.profile.linkedinUrl) : '',
@@ -623,7 +674,9 @@ window.AgentBox.OperatorProfile = (function () {
       ? 'LOCAL-ONLY BROWSER STATE (#/operator/me). This view is not a shareable public URL. Practice XP, Sunday Reviews, and imported JSON stay labeled PRACTICE / LOCAL and do not create Verified Engineering Standing.'
       : (shareMode === 'reference'
         ? 'REFERENCE SHOWCASE (#/operator/reference). Auditable sample dossier for guests, wired to the public agentbox-capstone-template repository. This is not your workspace and not a visitor score.'
-        : 'SHAREABLE PUBLIC DOSSIER. This URL is the public profile for the signed-in operator handle. CI-checked artifacts are the primary standing signal and remain Self-Verified / Unattested unless a live Tier 2 runner attests them.');
+        : (verifiedTier2Attestations(data).length
+          ? 'SHAREABLE PUBLIC DOSSIER. This URL is the public profile for the signed-in operator handle. A server-verified Tier 2 OIDC/Cosign attestation is attached from the locked external grader.'
+          : 'SHAREABLE PUBLIC DOSSIER. This URL is the public profile for the signed-in operator handle. CI-checked artifacts are the primary standing signal and remain Self-Verified / Unattested unless a live Tier 2 runner attests them.'));
     const cap = data.capstone || {};
     const repoUrl = safeUrl(cap.repoUrl || (cap.milestones && cap.milestones.caseStudy && cap.milestones.caseStudy.demoUrl) || (data.contact && data.contact.repo));
     const demoUrl = safeUrl(cap.liveDemoUrl || (cap.profile && cap.profile.liveDemoUrl));
@@ -641,6 +694,7 @@ window.AgentBox.OperatorProfile = (function () {
     return `
       <div class="operator-profile">
         ${recruiterSummary(data)}
+        ${renderTier2Evidence(data)}
 
         <section class="panel dossier-share-banner" data-dossier-share="${escapeHtml(shareMode)}">
           <div class="eyebrow">DOSSIER SHAREABILITY</div>
@@ -671,8 +725,9 @@ window.AgentBox.OperatorProfile = (function () {
           </div>
           <p class="muted">Primary engineering standing. Self-hosted GitHub Actions are CI-Checked and remain Self-Verified / Unattested. Local drill checkpoints, imported JSON, and Sunday Reviews do not appear here.</p>
           ${(() => {
-            const prestige = window.AgentBox.CopyGuard && window.AgentBox.CopyGuard.prestigeCopy
-              ? window.AgentBox.CopyGuard.prestigeCopy(data)
+            const verified = verifiedTier2Attestations(data);
+            const prestige = verified.length && window.AgentBox.CopyGuard && window.AgentBox.CopyGuard.prestigeCopy
+              ? window.AgentBox.CopyGuard.prestigeCopy({ ...data, tier2Attestations: verified })
               : '';
             return prestige ? `<p class="mono" data-prestige-copy>${escapeHtml(prestige)}</p>` : '';
           })()}
@@ -788,7 +843,9 @@ window.AgentBox.OperatorProfile = (function () {
             <div class="attestation-card">
               <div class="eyebrow">TIER 2</div>
               <h3>Externally Attested Certification</h3>
-              <p>Requires a platform-owned runner, OIDC issuer, SHA-pinned reusable workflow, blind suite version, and Cosign bundle digest. That runner is not live. SpaceEggz will not claim cryptographic provenance for self-hosted Actions.</p>
+              <p>${verifiedTier2Attestations(data).length
+                ? 'A locked external grader signed this candidate commit with GitHub OIDC and Cosign. SpaceEggz verified the bundle against the pinned workflow identity before displaying this badge.'
+                : 'Requires a platform-owned runner, OIDC issuer, SHA-pinned reusable workflow, blind suite version, and Cosign bundle digest. That runner is not live. SpaceEggz will not claim cryptographic provenance for self-hosted Actions.'}</p>
             </div>
           </div>
         </section>

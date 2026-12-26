@@ -1,6 +1,11 @@
 import { loadCapstone } from './capstone.js';
 import { rankForXp, ROOMS } from './playbookCatalog.js';
 import { verifySignedReceipt } from './verifyArtifact.js';
+import {
+  credentialStanding,
+  loadTier2Attestations,
+  tier2DossierAttestation
+} from './attestation.js';
 
 function asObject(value) {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -140,6 +145,14 @@ export async function loadPublicOperatorProfile(db, userRow, env = {}) {
   const verifiedCount = artifacts.filter((row) => row.status === 'VERIFIED (CI + SHA)').length;
   const github = githubHandle(profile.githubHandle || userRow.github_login);
   const rank = rankForXp(progress.xp);
+  const tier2Attestations = await loadTier2Attestations(db, {
+    userId: userRow.id,
+    githubLogin: github || userRow.github_login || ''
+  });
+  const standing = credentialStanding({
+    tier2Attestations,
+    tier1Verified: verifiedCount > 0
+  });
 
   return {
     handle: github || slugify(userRow.display_name) || userRow.display_name,
@@ -167,6 +180,9 @@ export async function loadPublicOperatorProfile(db, userRow, env = {}) {
       liveDemoUrl: safeHttpUrl(profile.liveDemoUrl)
     },
     artifacts,
+    tier2Attestations,
+    credentialStanding: standing.label,
+    attestation: tier2DossierAttestation(tier2Attestations),
     evals: {
       evidenceUrl: String(evals.evidenceUrl || ''),
       evalJsonUrl: String(evals.evalJsonUrl || ''),

@@ -20,6 +20,8 @@ migrations/0001_init.sql
 migrations/0002_github_pow.sql
 migrations/0003_tutor_usage.sql
 migrations/0004_capstone.sql
+migrations/0005_rate_limit.sql
+migrations/0006_tier2_attestations.sql
 wrangler.toml           Pages + D1 binding `DB` + Workers AI binding `AI`
 ```
 
@@ -59,6 +61,10 @@ npx wrangler d1 migrations apply spaceeggz-agentbox-db --remote
 `0003_tutor_usage.sql` is also additive. It creates `tutor_usage` for Study Bot hourly rate limits.
 
 `0004_capstone.sql` is additive. It creates `capstones` for each learner's Personal Capstone Project Track draft.
+
+`0005_rate_limit.sql` is additive. It creates `auth_attempts` for login and register rate limits.
+
+`0006_tier2_attestations.sql` is additive. It creates `tier2_attestations` for verified external OIDC/Cosign grader records. Existing operator profiles keep working when the table is empty.
 
 ## Study Bot (Cloudflare Workers AI)
 
@@ -154,7 +160,7 @@ Learners then:
 | `POST` | `/api/artifacts/verify` | Verify a GitHub repo URL, Actions run URL, and commit SHA against a passing eval workflow |
 | `POST` | `/api/verify-artifact` | Fail-closed GitHub Artifact Verification Service: ownership, success, event, canonical file hashes, HMAC receipt. Response includes `attestation_tier: self_hosted_ci` (Self-Verified / Unattested). |
 | `POST` | `/api/verify-receipt` | Verify an HMAC-SHA256 artifact receipt before rendering `VERIFIED (CI + SHA)` |
-| `GET`/`POST` | `/api/attestation/external` | Tier 2 OIDC/Cosign attestation contract stub. Fail-closed until the platform runner is live. |
+| `GET`/`POST` | `/api/attestation/external` | Tier 2 external grader contract. `POST` `action=dispatch` starts `WestRocky/spaceeggz-grader` `.github/workflows/tier2-attest.yml` with `GRADER_DISPATCH_TOKEN`. `POST` `action=ingest` fail-closes unless `TIER2_COSIGN_VERIFY_URL` returns `{ verified: true }`, then persists the attestation. `GET` reads verified records for a handle. |
 | `GET` | `/api/operator/:handle` | Read-only public operator profile by GitHub login, display name, or `me` |
 
 Passwords are hashed with Web Crypto PBKDF2-SHA-256, a per-user random salt, and 100,000 iterations. Hosted Cloudflare Workers reject PBKDF2 above 100,000 iterations, even though `wrangler pages dev` does not enforce that cap. Sessions use `HttpOnly`, `SameSite=Lax` cookies (`Secure` on HTTPS) backed by hashed tokens in D1.
@@ -172,11 +178,13 @@ node scripts/compute-canonical-hashes.mjs --github owner/repo@main
 
 Set `EXPECTED_WORKFLOW_SHA256`, `EXPECTED_GATE_SCRIPT_SHA256`, and `VERIFICATION_SIGNING_SECRET` on the Pages project. `GITHUB_TOKEN` stays server-side and is required to download the immutable `eval-results` JSON artifact when verifying a Capstone run.
 
+Tier 2 ingest also needs `TIER2_COSIGN_VERIFY_URL` (HTTPS Cosign verifier) and `GRADER_DISPATCH_TOKEN` (GitHub token that can `workflow_dispatch` the locked grader). If either secret is missing, dispatch and ingest fail closed and dossiers stay Tier 1.
+
 ## Attestation tiers
 
 Hiring evidence uses two explicit tiers:
 
 1. **Tier 1 — `self_hosted_ci`**: candidate-owned GitHub Actions on a mutable repository. SpaceEggz may check the run and mint an HMAC receipt. The public label is **CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested**.
-2. **Tier 2 — `external_oidc_attested`**: platform-owned runner or reusable workflow with `oidc_issuer`, SHA-pinned `reusable_workflow_ref`, `blind_suite_version`, and `cosign_bundle_digest`. The live runner is not deployed. `/api/attestation/external` exposes the contract and fail-closes.
+2. **Tier 2 — `tier2_oidc_cosign` / `external_oidc_attested`**: locked external grader `WestRocky/spaceeggz-grader` signs a JSON attestation with GitHub OIDC + Cosign. SpaceEggz verifies the bundle through `TIER2_COSIGN_VERIFY_URL` and only then stores `verification_status: external_oidc_attested`. Missing or failing verification never upgrades a dossier. The public badge is **TIER 2 · OIDC/COSIGN ATTESTED**.
 
 The reference showcase on `#/operator/reference` links the public [agentbox-capstone-template](https://github.com/WestRocky/agentbox-capstone-template) repository, [workflow run 51867578737](https://github.com/WestRocky/agentbox-capstone-template/actions/runs/51867578737), commit [`ba6533ea01f1f4d092744b94d99c6c5b864ee25f`](https://github.com/WestRocky/agentbox-capstone-template/commit/ba6533ea01f1f4d092744b94d99c6c5b864ee25f), and inspectable Room 01 / 03 / 05 / 09 evidence paths at that SHA. Standing remains **TIER 1 · CI-CHECKED (SELF-HOSTED REPO) · SELF-VERIFIED / UNATTESTED** until attested OIDC/Cosign runs are live.
