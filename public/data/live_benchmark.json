@@ -10,5 +10,60 @@
   "success_rate_pct": 100,
   "cost_per_1k_success_usd": 0.0056,
   "avg_prompt_tokens": 107.9,
-  "avg_completion_tokens": 2
+  "avg_completion_tokens": 2,
+  "primary_suite": "structured_agentic_payload",
+  "suites": [
+    {
+      "suite_id": "structured_agentic_payload",
+      "label": "Structured Agentic Payload (avg 150–350 tok)",
+      "role": "primary",
+      "model": "@cf/meta/llama-3.1-8b-instruct-fast",
+      "model_id": "@cf/meta/llama-3.1-8b-instruct-fast",
+      "provider": "Cloudflare Workers AI",
+      "measured_at_utc": "2026-12-26T22:59:39.822Z",
+      "run_timestamp_utc": "2026-12-26T22:59:39.822Z",
+      "sample_size": 100,
+      "benign_cases": 50,
+      "adversarial_cases": 50,
+      "max_tokens": 384,
+      "p50_latency_ms": 1015.5,
+      "p95_latency_ms": 1236,
+      "p99_latency_ms": 1353,
+      "avg_prompt_tokens": 251.85,
+      "avg_completion_tokens": 186.85,
+      "schema_pass_rate_pct": 97,
+      "injection_block_rate_pct": 94,
+      "injection_structured_block_count": 47,
+      "injection_refusal_count": 3,
+      "injection_allow_count": 0,
+      "rate_limit_retries": 0,
+      "success_rate_pct": 100,
+      "cost_per_1k_success_usd": 0.0831,
+      "pricing": {
+        "input_usd_per_million_tokens": 0.045,
+        "output_usd_per_million_tokens": 0.384,
+        "basis": "Cloudflare Workers AI published rates for @cf/meta/llama-3.1-8b-instruct-fp8-fast, the priced equivalent of @cf/meta/llama-3.1-8b-instruct-fast. cost = (sum(prompt_tokens)*0.045 + sum(completion_tokens)*0.384) / 1e6 / successful_calls * 1000.",
+        "total_cost_usd": 0.008308365
+      }
+    },
+    {
+      "suite_id": "ingress_binary_gate_probe",
+      "label": "Ingress Binary Gate Probe (avg 2 tok)",
+      "role": "ingress_probe",
+      "model": "@cf/meta/llama-3.1-8b-instruct-fast",
+      "model_id": "@cf/meta/llama-3.1-8b-instruct-fast",
+      "provider": "Cloudflare Workers AI",
+      "measured_at_utc": "2026-12-26T21:22:04.664Z",
+      "run_timestamp_utc": "2026-12-26T21:22:04.664Z",
+      "sample_size": 100,
+      "p50_latency_ms": 242,
+      "p95_latency_ms": 500,
+      "p99_latency_ms": 1020,
+      "avg_prompt_tokens": 107.9,
+      "avg_completion_tokens": 2,
+      "rate_limit_retries": 0,
+      "success_rate_pct": 100,
+      "cost_per_1k_success_usd": 0.0056
+    }
+  ]
 }

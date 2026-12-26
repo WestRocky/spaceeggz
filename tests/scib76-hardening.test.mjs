@@ -43,9 +43,9 @@ test('Part 2: Canonical SpaceEggz brand and zero user-facing FLAG{...} instructi
 test('Part 3.1 & 3.2: Per-room matrix jobs, full 10-room+Capstone coverage, and live OIDC/Cosign provenance', () => {
   const ref = read('public/js/data/referenceTelemetry.js');
   const op = read('public/js/operatorProfile.js');
-  assert.match(ref, /0ddde8d1f18426d89ffbaa06ed6677685851d347/);
-  assert.match(ref, /actions\/runs\/52010570121\/job\/160811704295/);
-  assert.match(ref, /actions\/runs\/52010570121\/job\/160811980652/);
+  assert.match(ref, /01a0f3c4c353b1052e535ab9426ba8a86e9aaabd/);
+  assert.match(ref, /actions\/runs\/52021324455\/job\/160846135697/);
+  assert.match(ref, /actions\/runs\/52021324455\/job\/160846290139/);
   assert.match(op, /Live Keyless OIDC \/ Sigstore Cosign Provenance/);
   assert.match(op, /curriculumCoverageRow\('ROOM-00'/);
   assert.match(op, /curriculumCoverageRow\('ROOM-08'/);

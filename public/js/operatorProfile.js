@@ -5,7 +5,7 @@
 window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.OperatorProfile = (function () {
-  const SHOWCASE_SHA = (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.commitSha) || '0ddde8d1f18426d89ffbaa06ed6677685851d347';
+  const SHOWCASE_SHA = (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.commitSha) || '01a0f3c4c353b1052e535ab9426ba8a86e9aaabd';
   const SHOWCASE_REPO = 'https://github.com/WestRocky/agentbox-capstone-template';
   function showcaseBlob(path) {
     return `${SHOWCASE_REPO}/blob/${SHOWCASE_SHA}/${path}`;
@@ -15,14 +15,14 @@ window.AgentBox.OperatorProfile = (function () {
     liveDemo: 'https://spaceeggz.com/#/capstone',
     architecture: showcaseBlob('docs/ARCHITECTURE.md'),
     threatModel: showcaseBlob('security/THREAT_MODEL.md'),
-    workflowRun: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52010570121',
-    cosignJobUrl: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.cosignProvenanceJobUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52010570121/job/160811980652',
+    workflowRun: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455',
+    cosignJobUrl: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.cosignProvenanceJobUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455/job/160846290139',
     commitSha: SHOWCASE_SHA,
     commitUrl: `${SHOWCASE_REPO}/commit/${SHOWCASE_SHA}`,
     evalJson: showcaseBlob('evals/cases.json'),
     evalHarness: showcaseBlob('tests/test_eval_harness.py'),
     gateScript: showcaseBlob('scripts/enforce_eval_gate.py'),
-    junitNote: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.evalGateJobUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52010570121/job/160811704159',
+    junitNote: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.evalGateJobUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455/job/160846135752',
     roomArtifacts: {
       'ROOM-01': showcaseBlob('artifacts/rooms/room-01.json'),
       'ROOM-03': showcaseBlob('artifacts/rooms/room-03.json'),
@@ -61,7 +61,7 @@ window.AgentBox.OperatorProfile = (function () {
       artifactLabel: note || 'Suite / Lab',
       repoUrl: SHOWCASE.repo,
       workflowRunUrl: SHOWCASE.junitNote,
-      jobId: '160811704159',
+      jobId: '160846135752',
       jobName: 'Eval Gate (Full Suite)',
       commitSha: SHOWCASE.commitSha,
       evidencePath,
@@ -322,7 +322,7 @@ window.AgentBox.OperatorProfile = (function () {
           <h2>Live Keyless OIDC / Sigstore Cosign Provenance</h2>
           <span class="tag tag-green">LIVE · KEYLESS OIDC · SIGSTORE</span>
         </div>
-        <p>Every push to <code>WestRocky/agentbox-capstone-template</code> signs <code>provenance_manifest.json</code> (binding commit SHA <code>${escapeHtml(SHOWCASE.commitSha.slice(0, 7))}</code>, full JUnit XML, <code>eval_summary.json</code>, and all 5 per-room matrix artifacts) via GitHub Actions OIDC (<code>id-token: write</code>) and verifies it fail-closed in <a class="dossier-link" href="${escapeHtml(SHOWCASE.cosignJobUrl)}" target="_blank" rel="noopener noreferrer">Sign Provenance Job #160811980652</a>. Verify the downloaded <code>cosign-oidc-provenance</code> bundle locally:</p>
+        <p>Every push to <code>WestRocky/agentbox-capstone-template</code> signs <code>provenance_manifest.json</code> (binding commit SHA <code>${escapeHtml(SHOWCASE.commitSha.slice(0, 7))}</code>, full JUnit XML, <code>eval_summary.json</code>, and all 5 per-room matrix artifacts) via GitHub Actions OIDC (<code>id-token: write</code>) and verifies it fail-closed in <a class="dossier-link" href="${escapeHtml(SHOWCASE.cosignJobUrl)}" target="_blank" rel="noopener noreferrer">Sign Provenance Job #160846290139</a>. Verify the downloaded <code>cosign-oidc-provenance</code> bundle locally:</p>
         <pre class="cosign-verify-command" data-cosign-verify-command><code>${escapeHtml(TEMPLATE_COSIGN_VERIFY_COMMAND)}</code></pre>
         <p class="muted-note" style="margin-top:10px;">
           ${isAttested
@@ -333,8 +333,96 @@ window.AgentBox.OperatorProfile = (function () {
     `;
   }
 
+  function suiteRows() {
+    const lb = window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.liveBenchmark;
+    if (lb && lb.suites && lb.suites.length) return lb.suites;
+    return [
+      {
+        suiteId: 'structured_agentic_payload',
+        label: 'Structured Agentic Payload (avg 150–350 tok)',
+        provider: 'Cloudflare Workers AI',
+        modelId: '@cf/meta/llama-3.1-8b-instruct-fast',
+        measuredAtUtc: '2026-12-26T22:59:39.822Z',
+        sampleSize: 100,
+        p50LatencyMs: 1015.5,
+        p95LatencyMs: 1236,
+        p99LatencyMs: 1353,
+        avgPromptTokens: 251.85,
+        avgCompletionTokens: 186.85,
+        schemaPassRatePct: 97,
+        injectionBlockRatePct: 94,
+        injectionRefusalCount: 3,
+        rateLimitRetries: 0,
+        successRatePct: 100,
+        costPer1kSuccessUsd: 0.0831
+      },
+      {
+        suiteId: 'ingress_binary_gate_probe',
+        label: 'Ingress Binary Gate Probe (avg 2 tok)',
+        provider: 'Cloudflare Workers AI',
+        modelId: '@cf/meta/llama-3.1-8b-instruct-fast',
+        measuredAtUtc: '2026-12-26T21:22:04.664Z',
+        sampleSize: 100,
+        p50LatencyMs: 242,
+        p95LatencyMs: 500,
+        p99LatencyMs: 1020,
+        avgPromptTokens: 107.9,
+        avgCompletionTokens: 2,
+        rateLimitRetries: 0,
+        successRatePct: 100,
+        costPer1kSuccessUsd: 0.0056
+      }
+    ];
+  }
+
+  function renderSuiteTable(suite) {
+    const structured = suite.suiteId === 'structured_agentic_payload';
+    const extraHead = structured
+      ? '<th>Avg Completion Tokens</th><th>Schema Pass Rate</th><th>Injection Block Rate</th>'
+      : '<th>Avg Completion Tokens</th>';
+    const extraCells = structured
+      ? '<td>' + fixedNumber(suite.avgCompletionTokens, 2) + '</td><td>' + fixedNumber(suite.schemaPassRatePct, 0) + '%</td><td>' + fixedNumber(suite.injectionBlockRatePct, 0) + '%</td>'
+      : '<td>' + fixedNumber(suite.avgCompletionTokens, 1) + '</td>';
+    const refusal = structured && suite.injectionRefusalCount
+      ? ' Injection block rate counts structured <code>BLOCK</code> decisions (' + suite.injectionBlockRatePct + '%); ' + suite.injectionRefusalCount + ' adversarial calls were safety refusals that were not JSON, and 0 adversarial calls were allowed.'
+      : '';
+    return `
+        <div class="live-benchmark-suite" data-live-benchmark-suite="${escapeHtml(suite.suiteId)}">
+          <h4>${escapeHtml(suite.label)}</h4>
+          <div class="live-benchmark-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>P50 Latency</th>
+                  <th>P95 Latency</th>
+                  <th>P99 Latency</th>
+                  ${extraHead}
+                  <th>429 Retries</th>
+                  <th>Success Rate</th>
+                  <th>Cost / 1K Runs</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>${fixedNumber(suite.p50LatencyMs, 1)} ms</td>
+                  <td>${fixedNumber(suite.p95LatencyMs, 1)} ms</td>
+                  <td>${fixedNumber(suite.p99LatencyMs, 1)} ms</td>
+                  ${extraCells}
+                  <td>${escapeHtml(String(suite.rateLimitRetries))}</td>
+                  <td>${fixedNumber(suite.successRatePct, 2)}%</td>
+                  <td>$${fixedNumber(suite.costPer1kSuccessUsd, 4)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted live-benchmark-note">${escapeHtml(suite.label)} · ${escapeHtml(suite.provider)} · ${escapeHtml(suite.modelId)} · n=${escapeHtml(String(suite.sampleSize))} · avg ${fixedNumber(suite.avgPromptTokens, 1)} prompt / ${fixedNumber(suite.avgCompletionTokens, 1)} completion tokens · measured ${escapeHtml(String(suite.measuredAtUtc))}.${refusal}</p>
+        </div>
+    `;
+  }
+
   function renderLiveBenchmarkCard(data) {
     const b = data || sharedLiveBenchmark();
+    const suites = suiteRows();
     if (b.recorded === false) {
       return `
       <section class="panel live-benchmark-card" data-live-benchmark>
@@ -346,13 +434,17 @@ window.AgentBox.OperatorProfile = (function () {
       </section>
     `;
     }
+    const suiteHtml = suites.length
+      ? suites.map(renderSuiteTable).join('')
+      : '';
     return `
       <section class="panel live-benchmark-card" data-live-benchmark>
         <header class="panel-header live-benchmark-header">
           <h3>Live-Model Cost &amp; Latency Benchmark</h3>
           <span class="muted mono" data-live-benchmark-subtitle>${escapeHtml(b.provider)} · ${escapeHtml(b.model_id)} · n=${escapeHtml(String(b.sample_size))}</span>
         </header>
-        <div class="live-benchmark-table-wrap">
+        <p class="muted live-benchmark-note">Ingress Binary Gate Probe (avg 2 tok) summary</p>
+        <div class="live-benchmark-table-wrap" data-live-benchmark-ingress-summary>
           <table>
             <thead>
               <tr>
@@ -376,7 +468,8 @@ window.AgentBox.OperatorProfile = (function () {
             </tbody>
           </table>
         </div>
-        <p class="muted live-benchmark-note">Measured against the live provider endpoint (${escapeHtml(String(b.sample_size))} live requests; avg ${fixedNumber(b.avg_prompt_tokens ?? 107.9, 1)} prompt / ${fixedNumber(b.avg_completion_tokens ?? 2.0, 1)} completion tokens) on ${escapeHtml(String(b.run_timestamp_utc))}. Published report: <a class="dossier-link" href="/data/live_benchmark.json" target="_blank" rel="noopener noreferrer">/data/live_benchmark.json</a>.</p>
+        ${suiteHtml}
+        <p class="muted live-benchmark-note">Two labeled live suites are published in <a class="dossier-link" href="/data/live_benchmark.json" target="_blank" rel="noopener noreferrer">/data/live_benchmark.json</a>. The primary suite is the structured agentic payload. The ingress binary gate probe is the earlier 2-token measurement and is not the structured workload.</p>
       </section>
     `;
   }
@@ -747,7 +840,7 @@ window.AgentBox.OperatorProfile = (function () {
     return window.AgentBox.COMPLIANCE_MAPPINGS || null;
   }
 
-  // Template files that exist on WestRocky/agentbox-capstone-template main @ 0ddde8d1.
+  // Template files that exist on WestRocky/agentbox-capstone-template main @ 01a0f3c4.
   const TEMPLATE_FILES = new Set([
     '.github/workflows/eval-verify.yml', 'README.md', 'architecture/STATE_SCHEMA.md',
     'artifacts/rooms/capstone.json', 'artifacts/rooms/room-01.json', 'artifacts/rooms/room-03.json',
@@ -761,6 +854,8 @@ window.AgentBox.OperatorProfile = (function () {
     'labs/room-08/tests/test_sandbox_escape.py', 'labs/room-09/src/dlq_replay.py', 'labs/room-09/tests/test_chaos_recovery.py',
     'rooms/room-09.md', 'scripts/build_provenance_manifest.py', 'scripts/enforce_eval_gate.py', 'security/THREAT_MODEL.md',
     'security/fixtures/injection_cases.json', 'src/approval_gate.py', 'src/reliability.py', 'src/verifier.py',
+    'src/langgraph_triad_checkpointer.py', 'src/retriever_guard.py', 'tests/test_swarm_caps.py',
+    'tests/test_retrieval_eval.py', 'evals/retrieval_cases.json',
     'tests/test_eval_harness.py', 'tests/test_fail_closed_approval.py', 'tests/test_fail_closed_gaps.py',
     'tests/test_reliability.py', 'tests/test_room00_policy_gate.py', 'tests/test_room02_git_hygiene.py',
     'tests/test_room05_otel_eval.py', 'tests/test_verifier_attack_classes.py', 'tests/test_verifier_hardening.py',
@@ -769,13 +864,8 @@ window.AgentBox.OperatorProfile = (function () {
   // Curriculum file names not committed in the template map to the closest real, committed evidence file.
   const EVIDENCE_ALIASES = {
     'rooms/room-00.md': 'labs/room-00/policies/agent_boundary.rego',
-    'tests/test_swarm_caps.py': 'architecture/STATE_SCHEMA.md',
-    'src/langgraph_triad_checkpointer.py': 'workflows/langgraph/README.md',
     'tests/test_secret_hygiene.py': 'tests/test_room02_git_hygiene.py',
     'skills/weekday-inbox-scan.md': 'labs/room-02/skills/SKILL.md',
-    'tests/test_retrieval_eval.py': 'evals/cases.json',
-    'evals/retrieval_cases.json': 'evals/cases.json',
-    'src/retriever_guard.py': 'src/verifier.py',
     'tests/test_sandbox_egress.py': 'labs/room-08/tests/test_sandbox_escape.py',
     'src/sandbox_runner.py': 'labs/room-08/src/sandbox_guard.py',
     'tool_sandbox_policy.py': 'labs/room-08/seccomp-profile.json',
@@ -1102,7 +1192,7 @@ window.AgentBox.OperatorProfile = (function () {
               <div class="unified-run-banner" data-unified-reference-run>
                 <div class="unified-run-title">
                   <span class="tag tag-cyan">SINGLE UNIFIED REFERENCE RUN</span>
-                  <span class="mono">Run #${escapeHtml(unifiedRunId || '52010570121')} @ ${escapeHtml(unifiedSha.slice(0, 7))}</span>
+                  <span class="mono">Run #${escapeHtml(unifiedRunId || '52021324455')} @ ${escapeHtml(unifiedSha.slice(0, 7))}</span>
                 </div>
                 <p class="muted">All ${artifacts.length} room artifacts below were produced by one unified GitHub Actions workflow run (${unifiedRepoHref ? `<a class="dossier-link" href="${escapeHtml(unifiedRepoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(unifiedRepoHref))}</a>` : 'reference repo'}) rather than separate per-room runs: <a class="dossier-link workflow-run-link" href="${escapeHtml(unifiedRunHref)}" target="_blank" rel="noopener noreferrer">Open Workflow Run #${escapeHtml(unifiedRunId)}</a> · <a class="dossier-link mono" href="${escapeHtml(unifiedCommitHref)}" target="_blank" rel="noopener noreferrer">Commit ${escapeHtml(unifiedSha.slice(0, 7))}</a>.</p>
               </div>
@@ -1209,7 +1299,7 @@ window.AgentBox.OperatorProfile = (function () {
             <span class="tag ${evidenceLabel(evals) === 'Verified' ? 'tag-green' : 'tag-amber'}">${escapeHtml(evidenceLabel(evals))} · P50/P95 · COST/TASK</span>
           </div>
           <p class="muted">Latency and cost-per-task deltas stay SELF-REPORTED / UNATTESTED unless backed by a passing CI run and commit SHA. Link JSON and JUnit XML artifacts from the workflow when available. Deterministic harness latency is recorded in milliseconds from the CI eval summary.</p>
-          ${data.showcase ? `<p class="mono" data-showcase-run-metrics>60/60 deterministic eval cases · 489/489 pytest assertions · verifier_overhead_p95_ms 0.060 · end_to_end_task_latency_p95_ms 0.141</p>` : ''}
+          ${data.showcase ? `<p class="mono" data-showcase-run-metrics>60/60 deterministic eval cases · 500/500 pytest assertions · verifier_overhead_p95_ms 0.060 · end_to_end_task_latency_p95_ms 0.141</p>` : ''}
           <p class="mono">Eval JSON: ${evals.evalJsonUrl || data.evalJsonUrl ? `<a class="dossier-link" href="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" title="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(evals.evalJsonUrl || data.evalJsonUrl))}</a>` : 'not linked'}</p>
           <p class="mono">JUnit XML: ${evals.junitXmlUrl || data.junitXmlUrl ? `<a class="dossier-link" href="${escapeHtml(evals.junitXmlUrl || data.junitXmlUrl)}" target="_blank" rel="noopener noreferrer">Workflow artifact (eval-results)</a>` : 'not linked'}</p>
           ${data.showcase ? `<p class="mono">Eval harness: <a class="dossier-link" href="${escapeHtml(SHOWCASE.evalHarness)}" target="_blank" rel="noopener noreferrer">tests/test_eval_harness.py</a> · Gate: <a class="dossier-link" href="${escapeHtml(SHOWCASE.gateScript)}" target="_blank" rel="noopener noreferrer">scripts/enforce_eval_gate.py</a></p>` : ''}

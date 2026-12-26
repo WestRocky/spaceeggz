@@ -272,8 +272,8 @@ test('Phase 4.2: reference dossier lists Rooms 01, 03, 05, 09 and CAPSTONE with 
   assert.match(profile, /artifacts\/rooms\/room-05\.json/);
   assert.match(profile, /artifacts\/rooms\/room-09\.json/);
   assert.match(profile, /artifacts\/rooms\/capstone\.json/);
-  assert.match(profile, /0ddde8d1f18426d89ffbaa06ed6677685851d347/);
-  assert.match(profile, /52010570121/);
+  assert.match(profile, /01a0f3c4c353b1052e535ab9426ba8a86e9aaabd/);
+  assert.match(profile, /52021324455/);
   assert.match(profile, /TIER 1 · CI-CHECKED \(SELF-HOSTED REPO\) · SELF-VERIFIED \/ UNATTESTED/);
   assert.match(profile, /external_oidc_attested/);
 });

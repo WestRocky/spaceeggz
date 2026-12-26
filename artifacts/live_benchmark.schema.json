@@ -61,6 +61,123 @@
     "avg_completion_tokens": {
       "type": "number",
       "minimum": 0
+    },
+    "primary_suite": {
+      "type": "string"
+    },
+    "suites": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "suite_id",
+          "label",
+          "sample_size",
+          "p50_latency_ms",
+          "p95_latency_ms",
+          "p99_latency_ms",
+          "avg_completion_tokens",
+          "cost_per_1k_success_usd"
+        ],
+        "properties": {
+          "suite_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "measured_at_utc": {
+            "type": "string"
+          },
+          "run_timestamp_utc": {
+            "type": "string"
+          },
+          "sample_size": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "benign_cases": {
+            "type": "integer"
+          },
+          "adversarial_cases": {
+            "type": "integer"
+          },
+          "max_tokens": {
+            "type": "integer"
+          },
+          "p50_latency_ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "p95_latency_ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "p99_latency_ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "avg_prompt_tokens": {
+            "type": "number",
+            "minimum": 0
+          },
+          "avg_completion_tokens": {
+            "type": "number",
+            "minimum": 0
+          },
+          "schema_pass_rate_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "injection_block_rate_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "injection_structured_block_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "injection_refusal_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "injection_allow_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rate_limit_retries": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "success_rate_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "cost_per_1k_success_usd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "pricing": {
+            "type": "object"
+          }
+        }
+      }
     }
   }
 }
