@@ -174,8 +174,8 @@ test('reference dossier workflow links exceed WCAG AA contrast', () => {
   const profile = loadProfile();
   const html = profile.render(profile.referenceDossier());
   assert.match(html, /workflow-run-link/);
-  assert.match(html, /https:\/\/github.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/51904074759/);
-  assert.match(html, /39f456e6c614fb4a2287f0a61c864392b0a4064c/);
+  assert.match(html, /https:\/\/github.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/52010570121/);
+  assert.match(html, /0ddde8d1f18426d89ffbaa06ed6677685851d347/);
   assert.match(html, /artifacts\/rooms\/room-01\.json/);
   assert.match(html, /artifacts\/rooms\/capstone\.json/);
   assert.match(html, /https:\/\/spaceeggz.com\/#\/capstone/);
