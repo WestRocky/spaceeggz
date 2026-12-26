@@ -206,6 +206,6 @@ test('room, start-here, and FAQ copy no longer points learners at a right-hand f
   assert.match(css, /\.lab-column\s*\{[^}]*flex-direction:\s*column;/s);
 
   const engine = readFileSync('public/js/labs/labEngine.js', 'utf8');
-  assert.match(engine, /LOCAL DRILL CHECKPOINT MINTED — PRE-FLIGHT ONLY, NOT HIRING EVIDENCE/);
+  assert.match(engine, /LOCAL CHECKPOINT MINTED — PRE-FLIGHT ONLY, NOT HIRING EVIDENCE/);
   assert.doesNotMatch(engine, /SUBMIT IN LEFT PANE/);
 });

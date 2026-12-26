@@ -74,7 +74,7 @@ test('ROOM-01 copy uses scan wording and responsive LAB 01 directions', () => {
   const data = loadPlaybook();
   const room = data.rooms.find((item) => item.id === 'room-01');
   const intel = room.tasks.find((task) => task.id === 'r1-t2').intel;
-  assert.match(intel, /Operator’s Weekday inbox &amp; open-loop scan in Grok Bot/);
+  assert.match(intel, /Operator’s Weekday inbox &amp; open-loop scan in the inbox triage agent/);
   assert.doesNotMatch(intel, /inbox scam/);
   assert.match(intel, /Use <strong>LAB 01<\/strong> to configure/);
   assert.doesNotMatch(intel, /LAB 01<\/strong> on the right/);

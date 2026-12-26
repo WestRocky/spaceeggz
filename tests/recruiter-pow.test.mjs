@@ -8,9 +8,9 @@ import vm from 'node:vm';
 
 const PACING = {
   'room-00': 'Orientation',
-  'room-01': 'Drill 1',
-  'room-02': 'Drill 1.5',
-  'room-03': 'Drill 2',
+  'room-01': 'Module 01',
+  'room-02': 'Module 02',
+  'room-03': 'Module 03',
   'room-04': 'Days 30–90',
   'room-05': 'Quarterly',
   'room-06': 'Production Ops',
@@ -70,9 +70,9 @@ test('QuickNav rooms command prints pacing and never prints undefined', () => {
   const output = roomsCliOutput(AgentBox.DATA.rooms);
   assert.equal(output.includes('undefined'), false);
   assert.match(output, /Pacing: Orientation/);
-  assert.match(output, /Pacing: Drill 1/);
-  assert.match(output, /Pacing: Drill 1\.5/);
-  assert.match(output, /Pacing: Drill 2/);
+  assert.match(output, /Pacing: Module 01/);
+  assert.match(output, /Pacing: Module 02/);
+  assert.match(output, /Pacing: Module 03/);
   assert.match(output, /Pacing: Days 30–90/);
   assert.match(output, /Pacing: Quarterly/);
   assert.match(output, /Pacing: Production Ops/);

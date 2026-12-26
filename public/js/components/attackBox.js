@@ -65,8 +65,8 @@ window.AgentBox.AttackBox = (function () {
         println('  open <room-id>  Navigate directly to a room (e.g., open room-01)');
         println('  ls [-a]         List files in ~/agentbox-playbook');
         println('  cat <file>      Inspect a local playbook file');
-        println('  scan-inbox      Simulate Drill 1 quick threat check');
-        println('  check-n8n       Print Drill 2 fail-closed gate checklist');
+        println('  scan-inbox      Simulate Module 01 quick threat check');
+        println('  check-n8n       Print Module 03 fail-closed gate checklist');
         println('  audit-lab       Show 4-node Home Lab hardware inventory');
         println('  export-cos      Print Chief of Staff Markdown status report');
         println('  clear           Clear terminal output');
@@ -100,7 +100,7 @@ window.AgentBox.AttackBox = (function () {
           const pacingLabel = pacing ? `Pacing: ${pacing}` : 'Pacing: Self-paced';
           println(`  ${r.id}  (${r.difficulty})  ${pacingLabel} — ${r.title}`);
         });
-        println('Tip: run `open room-01` to jump directly into Drill 1.', 'log-dim');
+        println('Tip: run `open room-01` to jump directly into Module 01.', 'log-dim');
         break;
 
       case 'open': {
@@ -135,14 +135,14 @@ window.AgentBox.AttackBox = (function () {
       }
 
       case 'scan-inbox':
-        println('[DRILL 1 CHECK] Target: Automated Inbox Triage Agent', 'log-info');
+        println('[MODULE 01 CHECK] Target: Automated Inbox Triage Agent', 'log-info');
         println('  1. Work Gmail:     CONNECTED', 'log-ok');
         println('  2. Personal Gmail: DISCONNECTED -> MUST emit BLOCKED (no silent-skip!)', 'log-warn');
         println('  3. Payload Check:  Buried invoice injection detected -> Treat Data != Commands', 'log-warn');
         break;
 
       case 'check-n8n':
-        println('[DRILL 2 FAIL-CLOSED CHECKLIST]', 'log-info');
+        println('[MODULE 03 FAIL-CLOSED CHECKLIST]', 'log-info');
         println('  [x] Agent holds NO consequential tools');
         println('  [x] Consequential action sits in separate step AFTER agent');
         println('  [x] Deterministic Code node checks schema + hard budget');

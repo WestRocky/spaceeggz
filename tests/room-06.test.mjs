@@ -22,11 +22,11 @@ test('ROOM-06 data matches Production Ops schema, quizzes, flag, YAML asset, and
   assert.equal(room.code, 'ROOM-06');
   assert.equal(room.slug, 'production-evals-observability');
   assert.equal(room.difficulty, 'Hard');
-  assert.equal(room.drill, 'DRILL 5 // PRODUCTION OPS');
+  assert.equal(room.drill, 'MODULE 06');
   assert.equal(room.due, undefined);
   assert.equal(room.dueDate, undefined);
   assert.equal(room.title, 'Observability & CI/CD Eval Gates');
-  assert.equal(room.subtitle, 'Production Ops — Drill 5 — Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.');
+  assert.equal(room.subtitle, 'Production Ops — Module 06 — Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.');
   assert.equal(room.codename, 'Production Ops');
   assert.equal(room.pacing, 'Production Ops');
   assert.equal(room.totalXp, 360);
