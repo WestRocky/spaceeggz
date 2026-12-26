@@ -2958,7 +2958,8 @@ body.dossier-view #toggle-sound {
 
   .operator-eval table,
   .operator-artifacts table,
-  .operator-brief table {
+  .operator-brief table,
+  .compliance-alignment table {
     min-width: 504px;
   }
 
@@ -2967,7 +2968,9 @@ body.dossier-view #toggle-sound {
   .operator-artifacts th,
   .operator-artifacts td,
   .operator-brief th,
-  .operator-brief td {
+  .operator-brief td,
+  .compliance-alignment th,
+  .compliance-alignment td {
     padding: 6px 6px;
     font-size: 12px;
   }
@@ -3438,7 +3441,8 @@ body.dossier-view #toggle-sound {
 
 .operator-brief table,
 .operator-artifacts table,
-.operator-eval table {
+.operator-eval table,
+.compliance-alignment table {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
@@ -3468,7 +3472,9 @@ body.dossier-view #toggle-sound {
 .operator-artifacts th,
 .operator-artifacts td,
 .operator-eval th,
-.operator-eval td {
+.operator-eval td,
+.compliance-alignment th,
+.compliance-alignment td {
   border-bottom: 1px solid var(--border-subtle);
   padding: 8px 10px;
   text-align: left;
@@ -3526,7 +3532,8 @@ body.dossier-view #toggle-sound {
 .operator-eval a,
 .operator-brief a,
 .data-table a,
-.recruiter-fold a {
+.recruiter-fold a,
+.compliance-alignment a {
   color: #7dd3fc;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -3644,5 +3651,84 @@ body.dossier-view #toggle-sound {
 .practice-standing,
 .site-footer {
   scroll-margin-bottom: 8rem;
+}
+
+.compliance-alignment {
+  border-color: rgba(125, 211, 252, 0.35);
+}
+
+.compliance-provenance {
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.compliance-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 12px;
+}
+
+.compliance-tab {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel-elevated);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.compliance-tab:hover,
+.compliance-tab:focus-visible {
+  border-color: #7dd3fc;
+  color: #7dd3fc;
+  outline: 2px solid #7dd3fc;
+  outline-offset: 2px;
+}
+
+.compliance-tab.is-active,
+.compliance-tab[aria-selected="true"] {
+  border-color: #7dd3fc;
+  color: #7dd3fc;
+  background: rgba(125, 211, 252, 0.12);
+}
+
+.compliance-table-scroll {
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+.compliance-table {
+  min-width: 720px;
+}
+
+.compliance-list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-secondary);
+}
+
+.compliance-list li + li {
+  margin-top: 6px;
+}
+
+.compliance-alignment .mono {
+  color: #7dd3fc;
+}
+
+@media (max-width: 768px) {
+  .compliance-tablist {
+    flex-direction: column;
+  }
+
+  .compliance-tab {
+    width: 100%;
+    text-align: left;
+  }
 }
 

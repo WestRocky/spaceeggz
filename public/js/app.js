@@ -1324,6 +1324,10 @@ window.AgentBox.App = (function () {
       window.AgentBox.Capstone.bind(root);
     }
 
+    if (currentView === 'operator' && window.AgentBox.OperatorProfile && window.AgentBox.OperatorProfile.bind) {
+      window.AgentBox.OperatorProfile.bind(root);
+    }
+
     // Dashboard 1% target checkboxes
     root.querySelectorAll('[data-target-check]').forEach(el => {
       el.addEventListener('change', e => {
