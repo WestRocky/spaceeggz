@@ -561,7 +561,7 @@ window.AgentBox.Capstone = (function () {
             <input class="text-input" name="title" maxlength="80" placeholder="e.g., Inbox & Support Triage Helper" value="${escapeHtml(state.charter.title)}" />
           </label>
           <label>Domain / Industry
-            <input class="text-input" name="domain" maxlength="80" placeholder="e.g., Everyday Ops, Beginner Security, Personal Finance" value="${escapeHtml(state.charter.domain)}" />
+            <input class="text-input" name="domain" maxlength="80" placeholder="e.g., Everyday Ops, Network Security, Personal Finance" value="${escapeHtml(state.charter.domain)}" />
           </label>
           <label>The Real Problem
             <textarea class="textarea-input" name="problem" maxlength="500" rows="3" placeholder="1–2 sentences: what's annoying or slow today? e.g., Urgent maintenance emails wait behind routine questions.">${escapeHtml(state.charter.problem)}</textarea>

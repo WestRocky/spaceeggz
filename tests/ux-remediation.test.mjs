@@ -133,7 +133,7 @@ test('Playbook Intel citations are outbound https links', () => {
   const expected = {
     'x.com': 'https://x.com/eladgil/status/2133665154470683001',
     'docs.n8n.io': 'https://docs.n8n.io/build/build-and-manage-agents/guardrails-and-approvals',
-    'docs.langchain.com': 'https://docs.langchain.com/oss/javascript/langgraph/checkpointers'
+    'docs.langchain.com': 'https://docs.langchain.com/oss/python/langgraph/checkpointers'
   };
   for (const ref of data.references) {
     assert.equal(ref.href, expected[ref.host]);

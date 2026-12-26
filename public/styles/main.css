@@ -4413,3 +4413,66 @@ body:not(.is-authenticated) .brand-sub {
     padding: 4px 0;
   }
 }
+
+/* ==========================================================================
+   SCIB-70: Round-2 polish — Study Bot clearance, grid alignment, Capstone grid
+   ========================================================================== */
+
+/* Desktop >= 1280px: reserve the drawer width on the content column only, so the
+   open Study Bot never covers dossier cards and the topbar keeps its full width. */
+@media (min-width: 1280px) {
+  body.study-bot-open .main-content {
+    padding-right: calc(min(400px, 100vw) + 24px);
+  }
+}
+
+/* Learning Path and Ops Tracker: align the content column with the topbar edges. */
+@media (min-width: 961px) {
+  body.route-learning-path .main-content,
+  body.route-ops-tracker .main-content {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  body.study-bot-open.route-learning-path .main-content,
+  body.study-bot-open.route-ops-tracker .main-content {
+    padding-right: 18px;
+  }
+}
+@media (min-width: 1280px) {
+  body.study-bot-open.route-learning-path .main-content,
+  body.study-bot-open.route-ops-tracker .main-content {
+    padding-right: calc(min(400px, 100vw) + 24px);
+  }
+}
+
+/* Capstone Reference Architecture Tracks: 2 + 3 balanced rows on desktop. */
+@media (min-width: 1024px) {
+  .capstone-starters {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .capstone-starters > .capstone-starter-card {
+    grid-column: span 2;
+  }
+  .capstone-starters > .capstone-starter-card:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
+@media (min-width: 781px) and (max-width: 1023px) {
+  .capstone-starters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .capstone-starters > .capstone-starter-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+.showcase-arrow {
+  color: var(--neon-cyan);
+  padding: 0 2px;
+}
+
+.intel-source-kind {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}

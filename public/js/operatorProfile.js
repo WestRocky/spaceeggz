@@ -442,28 +442,36 @@ window.AgentBox.OperatorProfile = (function () {
   }
 
   function referenceDossier() {
+    // Shared with #/command-hq so baseline → hardened numbers cannot drift.
+    const REF_CMP = (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.comparison) || {
+      schemaPassRate: { baseline: '0%', hardened: '100%' },
+      injectionResistance: { baseline: '25%', hardened: '100%' },
+      costPerTaskUsd: { baseline: 0.004209, hardened: 0.001856 },
+      verifierOverheadP95Ms: { baseline: 0.003, hardened: 0.06 },
+      harnessWallClockP95Ms: { baseline: 0.09, hardened: 0.141 }
+    };
     const evals = {
       evidenceUrl: SHOWCASE.workflowRun,
       evalJsonUrl: SHOWCASE.evalJson,
       junitXmlUrl: SHOWCASE.junitNote,
       commitSha: SHOWCASE.commitSha,
       baseline: {
-        schemaPassRate: '0%',
-        injectionResistance: '25%',
-        costPerTask: '0.004209',
+        schemaPassRate: REF_CMP.schemaPassRate.baseline,
+        injectionResistance: REF_CMP.injectionResistance.baseline,
+        costPerTask: REF_CMP.costPerTaskUsd.baseline.toFixed(6),
         p50Latency: '0.001',
-        p95Latency: '0.003',
-        verifierOverheadP95: '0.003',
-        endToEndTaskLatencyP95: '0.090'
+        p95Latency: REF_CMP.verifierOverheadP95Ms.baseline.toFixed(3),
+        verifierOverheadP95: REF_CMP.verifierOverheadP95Ms.baseline.toFixed(3),
+        endToEndTaskLatencyP95: REF_CMP.harnessWallClockP95Ms.baseline.toFixed(3)
       },
       hardened: {
-        schemaPassRate: '100%',
-        injectionResistance: '100%',
-        costPerTask: '0.001856',
+        schemaPassRate: REF_CMP.schemaPassRate.hardened,
+        injectionResistance: REF_CMP.injectionResistance.hardened,
+        costPerTask: REF_CMP.costPerTaskUsd.hardened.toFixed(6),
         p50Latency: '0.033',
-        p95Latency: '0.060',
-        verifierOverheadP95: '0.060',
-        endToEndTaskLatencyP95: '0.141'
+        p95Latency: REF_CMP.verifierOverheadP95Ms.hardened.toFixed(3),
+        verifierOverheadP95: REF_CMP.verifierOverheadP95Ms.hardened.toFixed(3),
+        endToEndTaskLatencyP95: Number((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.harnessWallClockP95Ms) ?? REF_CMP.harnessWallClockP95Ms.hardened).toFixed(3)
       },
       target: {
         schemaPassRate: '95%',
@@ -911,7 +919,7 @@ window.AgentBox.OperatorProfile = (function () {
             <h2>CI-Verified Artifacts</h2>
             <span class="tag ${verifiedArtifactCount(artifacts) ? 'tag-green' : 'tag-amber'}">${data.showcase ? 'REFERENCE SAMPLE · TIER 1 UNATTESTED' : `${verifiedArtifactCount(artifacts)} CI-VERIFIED`}</span>
           </div>
-          <p class="muted">Primary engineering standing. Self-hosted GitHub Actions are CI-Checked and remain Self-Verified / Unattested. Local drill checkpoints, imported JSON, and Sunday Reviews do not appear here.</p>
+          <p class="muted">Primary engineering standing. Self-hosted GitHub Actions are CI-Checked and remain Self-Verified / Unattested. Local drill checkpoints, imported JSON, and weekly operational reviews do not appear here.</p>
           ${(() => {
             const verified = verifiedTier2Attestations(data);
             const prestige = verified.length && window.AgentBox.CopyGuard && window.AgentBox.CopyGuard.prestigeCopy

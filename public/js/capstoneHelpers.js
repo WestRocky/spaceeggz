@@ -15,6 +15,40 @@ window.AgentBox = window.AgentBox || {};
     return filled.length ? filled.join('\n') : '';
   }
 
+  // Turn a bare URL into a semantic markdown link so rendered briefs never show raw URLs.
+  function semanticUrlLabel(url) {
+    try {
+      const parsed = new URL(url);
+      const host = parsed.hostname.replace(/^www\./, '');
+      const parts = parsed.pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+      if (host === 'github.com') {
+        if (parts.length >= 5 && (parts[2] === 'blob' || parts[2] === 'tree')) {
+          const ref = parts[3];
+          const filePath = parts.slice(4).join('/');
+          return /^[0-9a-f]{12,40}$/i.test(ref) ? `${filePath} @ ${ref.slice(0, 7)}` : filePath;
+        }
+        if (parts.length >= 5 && parts[2] === 'actions' && parts[3] === 'runs') {
+          return `Workflow run #${parts[4]}`;
+        }
+        if (parts.length >= 4 && parts[2] === 'commit') {
+          return `${parts[0]}/${parts[1]} @ ${parts[3].slice(0, 7)}`;
+        }
+        if (parts.length >= 2) return `${parts[0]}/${parts[1]}`;
+      }
+      const tail = `${parsed.pathname === '/' ? '' : parsed.pathname}${parsed.hash || ''}`;
+      return `${host}${tail}`;
+    } catch (_) {
+      return url;
+    }
+  }
+
+  function semanticLink(value) {
+    const text = provided(value);
+    if (/^\[[^\]]+\]\(https?:[^)\s]+\)$/.test(text)) return text;
+    if (!/^https?:\/\/[^\s]+$/i.test(text)) return text;
+    return `[${semanticUrlLabel(text)}](${text})`;
+  }
+
   function metric(value) {
     const text = String(value == null ? '' : value).trim();
     return text || '[not provided]';
@@ -96,8 +130,8 @@ window.AgentBox = window.AgentBox || {};
       '',
       `- **Operator:** ${provided(data.operator || data.operatorName)}`,
       `- **Domain:** ${provided(data.domain)}`,
-      `- **Repo:** ${provided(data.repo || data.repoUrl)}`,
-      `- **Live Demo:** ${provided(data.liveDemo || data.liveDemoUrl)}`,
+      `- **Repo:** ${semanticLink(data.repo || data.repoUrl)}`,
+      `- **Live Demo:** ${semanticLink(data.liveDemo || data.liveDemoUrl)}`,
       '',
       '## Problem Statement & Charter',
       '',
@@ -110,7 +144,7 @@ window.AgentBox = window.AgentBox || {};
       '## Quantitative Eval Results',
       '',
       `- **Metric source:** ${metricSource}`,
-      `- **CI / commit evidence:** ${provided(evidenceUrl)}`,
+      `- **CI / commit evidence:** ${semanticLink(evidenceUrl)}`,
       '',
       '| Metric | Baseline | Hardened | Target |',
       '| --- | --- | --- | --- |',
@@ -119,8 +153,8 @@ window.AgentBox = window.AgentBox || {};
       `| ${metricSource} Cost/Task USD | ${metric(baseline.costPerTask)} | ${metric(hardened.costPerTask)} | ${metric(target.costPerTask)} |`,
       `| ${metricSource} P50 Latency ms | ${metric(baseline.p50Latency)} | ${metric(hardened.p50Latency)} | ${metric(target.p50Latency)} |`,
       `| ${metricSource} P95 Latency ms | ${metric(baseline.p95Latency)} | ${metric(hardened.p95Latency)} | ${metric(target.p95Latency)} |`,
-      `- **Eval JSON artifact:** ${provided(evals.evalJsonUrl)}`,
-      `- **JUnit XML artifact:** ${provided(evals.junitXmlUrl)}`,
+      `- **Eval JSON artifact:** ${semanticLink(evals.evalJsonUrl)}`,
+      `- **JUnit XML artifact:** ${semanticLink(evals.junitXmlUrl)}`,
       '',
       '## Incident Postmortem',
       '',
@@ -130,7 +164,7 @@ window.AgentBox = window.AgentBox || {};
       '',
       provided(lessons),
       '',
-      `*Generated via Space Eggz 1% OPS — ${verified ? 'Verified Artifact Dossier' : 'Self-Reported Engineering Brief'}*`
+      `*Generated via Space Eggz Reference Harness — ${verified ? 'Verified Artifact Dossier' : 'Self-Reported Engineering Brief'}*`
     ].join('\n');
   }
 
