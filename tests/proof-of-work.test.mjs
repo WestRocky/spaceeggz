@@ -26,7 +26,7 @@ test('proof-of-work summary includes rank, badges, and room completion without f
     githubLogin: 'octocat',
     generatedAt: '2026-12-23T04:00:00.000Z'
   });
-  assert.equal(summary.rank, 'Astronaut');
+  assert.equal(summary.rank, 'Systems Builder');
   assert.equal(summary.completedRooms, 2);
   assert.equal(summary.rooms[0].complete, true);
   assert.equal(summary.rooms[0].flag, 'verified');
@@ -57,7 +57,7 @@ test('generated portfolio files omit raw flag answers and include verification f
   assert.match(files['README.md'], /Lab Operator/);
   assert.doesNotMatch(files['README.md'], /- \*\*Rank:\*\*/);
   assert.doesNotMatch(files['README.md'], /- \*\*XP:\*\*/);
-  assert.doesNotMatch(files['README.md'], /Astronaut/);
+  assert.doesNotMatch(files['README.md'], /Systems Builder/);
   assert.match(files['README.md'], /Operator \*\*Lab Operator\*\* \(@octocat\)/);
   assert.match(files['README.md'], /- \*\*Rooms complete:\*\* 2\//);
   assert.match(files['README.md'], /## Badges/);

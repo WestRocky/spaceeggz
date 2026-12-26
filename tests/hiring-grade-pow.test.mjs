@@ -144,9 +144,10 @@ test('Study Bot closes on navigation and offers five guest demo walkthroughs', (
   assert.match(html, /data-study-preview="room-06-sha-mismatch"/);
   assert.match(html, /data-study-preview="room-08-seccomp-ssrf"/);
   assert.match(html, /data-study-preview="room-09-webhook-dlq"/);
-  assert.match(css, /body\.study-bot-open \.app-shell[\s\S]*padding-right:\s*min\(400px, 100vw\)/);
+  assert.match(css, /@media \(min-width: 1440px\)[\s\S]*body\.study-bot-open \.main-content[\s\S]*padding-right:\s*min\(400px, 100vw\)/);
+  assert.doesNotMatch(css, /body\.study-bot-open \.app-shell/);
   assert.match(css, /\.study-bot-drawer[\s\S]*top:\s*var\(--topbar-height/);
-  assert.match(css, /\.study-bot-drawer[\s\S]*z-index:\s*35/);
+  assert.match(css, /\.study-bot-drawer[\s\S]*z-index:\s*45/);
   assert.match(css, /body\.study-bot-open \.study-bot-fab[\s\S]*opacity:\s*0/);
 });
 

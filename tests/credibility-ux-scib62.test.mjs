@@ -81,8 +81,8 @@ test('Fix 3: reference PoW table uses compact Tier 1 status badges in a scroll w
   assert.doesNotMatch(html, /<td>CI-CHECKED \(SELF-HOSTED REPO\) · UNATTESTED/);
 
   assert.match(css, /\.pow-table-wrapper \{\s*width: 100%;\s*overflow-x: auto;\s*-webkit-overflow-scrolling: touch;/);
-  assert.match(css, /\.pow-table \{\s*width: 100%;\s*min-width: 640px;\s*border-collapse: collapse;\s*table-layout: auto;/);
-  assert.match(css, /\.pow-table th\.col-status,\s*\.pow-table td\.col-status \{\s*width: 165px;\s*white-space: nowrap;/);
+  assert.match(css, /\.pow-table \{\s*width: 100%;\s*min-width: 0;\s*border-collapse: collapse;\s*table-layout: auto;/);
+  assert.match(css, /\.pow-table th\.col-status,\s*\.pow-table td\.col-status \{\s*width: auto;\s*white-space: nowrap;/);
   assert.match(css, /\.pow-status-badge \{[\s\S]*?white-space: nowrap;/);
 });
 

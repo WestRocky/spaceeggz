@@ -39,11 +39,11 @@ window.AgentBox.CAPSTONE = {
     {
       id: 'invoice-checker',
       title: 'Receipt & Invoice Sanity Checker',
-      domain: 'Small Business / Personal Finance',
+      domain: 'SMB / Finance',
       blurb: 'Reads monthly vendor bills, flags duplicates or surprise price jumps, and exports a clean summary.',
       charter: {
         title: 'Receipt & Invoice Sanity Checker',
-        domain: 'Small Business / Personal Finance',
+        domain: 'SMB / Finance',
         problem: 'Monthly vendor bills and receipts are easy to skim, so duplicate charges or surprise price jumps slip through.',
         targetUser: 'A freelancer or small-business owner reviewing monthly expenses.',
         successCriteria: 'The summary lists each bill, flags duplicates or price jumps, and a person can confirm the export before anything is filed.',

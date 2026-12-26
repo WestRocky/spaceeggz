@@ -13,7 +13,7 @@ window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.COMPLIANCE_MAPPINGS = {
   provenanceNote:
-    'Each mapped control links to a named Space Eggz room, a concrete engineering artifact, and a CI or repository evidence source a reviewer can open. Practice flags, browser Pre-Flight Drills, and imported save JSON are not evidence. A passing self-hosted GitHub Actions run can support a Tier 1 receipt after Space Eggz checks the workflow path, commit SHA, and canonical SHA-256 hashes of the workflow file and scripts/enforce_eval_gate.py. That receipt stays TIER 1 · SELF-VERIFIED / UNATTESTED. This crosswalk is not a FedRAMP authorization, CMMC certification, or NIST attestation. Tier 2 · OIDC/Cosign attested remains reserved until the platform grader returns live OIDC and Cosign attestations.',
+    'Each mapped control links to a named Space Eggz room, a concrete engineering artifact, and a CI or repository evidence source a reviewer can open. Practice flags, browser Pre-Flight Drills, and imported save JSON are not evidence. A passing self-hosted GitHub Actions run can support a Tier 1 receipt after Space Eggz checks the workflow path, commit SHA, and canonical SHA-256 hashes of the workflow file and scripts/enforce_eval_gate.py. That receipt stays TIER 1 · SELF-VERIFIED / UNATTESTED. These mappings are Control Mapping & Architectural Alignment Targets only — not a certification, FedRAMP authorization, CMMC certification, or NIST compliance claim. Tier 2 · OIDC/Cosign attested remains reserved until the platform grader returns live OIDC and Cosign attestations.',
   honestyLabel: 'TIER 1 · SELF-VERIFIED / UNATTESTED',
   nistAiRmf: {
     id: 'nist',
@@ -48,7 +48,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           }
         ],
         engineeringArtifacts: [
-          'rooms/room-00.md records the written operating rhythm, 7-Day Dead Rule, and weekly ship log.',
+          'rooms/room-00.md records the written operating rhythm, Stale-Experiment Stop Rule (7-Day Sunset), and weekly ship log.',
           'The Room 00 governance charter states the fail-closed rule: nothing is sent, published, spent, or altered without Operator approval.',
           'README.md Proof of Work index points reviewers at CI runs rather than self-reported practice scores.',
           'Room 00 orientation defines operator proficiency against fail-closed harness standards before later rooms treat CI receipts as hiring evidence.'

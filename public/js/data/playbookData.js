@@ -8,12 +8,12 @@ window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.DATA = {
   ranks: [
-    { name: 'Civilian', title: '', subtitle: 'Civilian', minXp: 0, badge: '🌱', desc: 'Casual chatbot user — still on the linear adoption curve.' },
-    { name: 'Cadet', title: 'Cadet', subtitle: 'Prompt Apprentice', minXp: 250, badge: '🔧', desc: 'Learning specs, boundaries, and why models need guardrails.' },
-    { name: 'Astronaut', title: 'Astronaut', subtitle: 'Harness Engineer', minXp: 650, badge: '🛡️', desc: 'Builds fail-closed harnesses, BLOCKED stops, and injection defenses.' },
-    { name: 'Mission Specialist', title: 'Mission Specialist', subtitle: 'Skill Forger', minXp: 1150, badge: '📜', desc: 'Extracts portable Markdown skills and enforces Git & secret hygiene.' },
-    { name: 'Payload Commander', title: 'Payload Commander', subtitle: 'Swarm Architect', minXp: 1700, badge: '🕸️', desc: 'Orchestrates multi-agent LangGraph swarms with checkpointers & caps.' },
-    { name: 'Mission Commander', title: 'Mission Commander', subtitle: '1% AI-Native', minXp: 2300, badge: '⚡', desc: 'Operates 3+ harnessed weekly routines with evals, telemetry, and cyber hygiene.' }
+    { name: 'Observer', title: '', subtitle: 'Observer', minXp: 0, badge: '○', desc: 'Reviewing baseline specs, harnesses, and failure modes.' },
+    { name: 'Operator I', title: 'Operator I', subtitle: 'Spec & Policy Foundations', minXp: 250, badge: '🔧', desc: 'Enforces schemas, tool boundaries, and explicit stop conditions.' },
+    { name: 'Systems Builder', title: 'Systems Builder', subtitle: 'Harness & Verification', minXp: 650, badge: '🛡️', desc: 'Builds fail-closed harnesses, BLOCKED stops, and injection defenses.' },
+    { name: 'Systems Architect', title: 'Systems Architect', subtitle: 'Portable Skills & Secret Hygiene', minXp: 1150, badge: '📜', desc: 'Extracts portable Markdown skills and enforces Git & secret hygiene.' },
+    { name: 'Reliability Engineer', title: 'Reliability Engineer', subtitle: 'Multi-Agent & Containment', minXp: 1700, badge: '⚙️', desc: 'Orchestrates multi-agent graphs with checkpointers, budgets, and isolation.' },
+    { name: 'Principal Agent Engineer', title: 'Principal Agent Engineer', subtitle: 'Production Evals & Telemetry', minXp: 2300, badge: '⚡', desc: 'Operates harnessed production workflows with CI evals, telemetry, and containment.' }
   ],
 
   badges: [
@@ -22,7 +22,7 @@ window.AgentBox.DATA = {
     { id: 'inbox-shield', icon: '🛡️', name: 'Fail-Closed Zealot', desc: 'Hardened Drill 1 (Weekday Inbox Scan) against silent-skip & prompt injection.', xp: 150 },
     { id: 'clean-skill', icon: '📜', name: 'Zero-Secret Committer', desc: 'Extracted a portable Markdown skill and passed the Git secret scanner (Drill 1.5).', xp: 150 },
     { id: 'zero-trust-flow', icon: '🔒', name: 'n8n Gatekeeper', desc: 'Survived all 6 chaos tests in the n8n Fail-Closed Approval Lab (Drill 2).', xp: 175 },
-    { id: 'swarm-commander', icon: '🕸️', name: 'Swarm Commander', desc: 'Caught both a factual mistake and an injection inside budget in LangGraph (Drill 3).', xp: 200 },
+    { id: 'swarm-commander', icon: '⚙️', name: 'Swarm Commander', desc: 'Caught both a factual mistake and an injection inside budget in LangGraph (Drill 3).', xp: 200 },
     { id: 'eval-scientist', icon: '📊', name: 'Eval Scientist', desc: 'Audited the Home Lab and completed the 5x5 multi-model scorecard (Drill 4).', xp: 225 },
     { id: 'production-ops', icon: '📡', name: 'Production Ops Lead', desc: 'Shipped Drill 5: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.', xp: 250 },
     { id: 'retrieval-scientist', icon: '📚', name: 'Retrieval Scientist', desc: 'Measured Recall@K, MRR, and groundedness, and blocked indirect context poisoning in Room 07.', xp: 260 },
@@ -59,7 +59,7 @@ window.AgentBox.DATA = {
       id: 'room-00',
       code: 'ROOM-00',
       title: 'Agent Governance & Operating Rhythm',
-      subtitle: 'Orientation — Why 2027 matters, Elad Gil’s gaps, June 30 target & the 7-Day Dead Rule',
+      subtitle: 'Orientation — Operating rhythm, capability gaps, and 7-day stale-experiment sunset policy',
       codename: 'Orientation',
       pacing: 'Orientation',
       pillar: 'Foundation',
@@ -80,7 +80,7 @@ window.AgentBox.DATA = {
           'Ship one hands-on build every week tied to a real routine, and end every session with something built or tested.',
           'Require three weekly routines, each with a harness, eval set, and known cost per successful run.',
           'Rebuild a routine when evals or telemetry show a failure, and log what changed.',
-          'Enforce a 7-day dead rule, a Sunday 10-minute review, and zero silent side effects without Operator approval.'
+          'Enforce a 7-day stale-experiment sunset policy, a weekly engineering review, and zero silent side effects without Operator approval.'
         ]
       },
       tasks: [
@@ -162,8 +162,8 @@ window.AgentBox.DATA = {
             <ul>
               <li><strong>One hands-on build per week</strong>, tied to the active drill or cycle.</li>
               <li><strong>Every learning session ends with something built or tested.</strong></li>
-              <li><strong>7-day dead rule:</strong> an experiment with no progress for 7 days is marked <code>Dead</code> or deliberately restarted.</li>
-              <li><strong>Sunday 10-minute review:</strong> what was built, what broke, cost and retries, and next week’s target.</li>
+              <li><strong>Stale-Experiment Stop Rule (7-Day Sunset):</strong> an experiment with no progress for 7 days is archived or deliberately restarted.</li>
+              <li><strong>Weekly engineering review:</strong> what was built, what broke, cost and retries, and next week’s target.</li>
               <li><strong>Zero silent side effects:</strong> nothing is sent, published, spent, or altered on Operator’s systems without their explicit approval.</li>
             </ul>
             <p>Complete <strong>LAB 00</strong> to map Gil’s theses to skills and triage live operating-rhythm scenarios to capture the flag.</p>
@@ -190,7 +190,7 @@ window.AgentBox.DATA = {
       id: 'room-01',
       code: 'ROOM-01',
       title: 'Adversarial Guardrails & Fail-Closed Verifier',
-      subtitle: 'Operation Inbox Shield — Pillar 1 + Drill 1 — Fix the Grok Bot silent-skip bug & defeat buried email injections',
+      subtitle: 'Operation Inbox Shield — Pillar 1 + Drill 1 — Fix silent-skip connector failures & defeat buried email injections',
       codename: 'Operation Inbox Shield',
       pacing: 'Drill 1',
       pillar: 'Pillar 1: Harness Engineering',
@@ -524,7 +524,7 @@ window.AgentBox.DATA = {
       starterArtifact: 'langgraph-checkpointer',
       difficulty: 'Hard',
       estimatedMin: 90,
-      icon: '🕸️',
+      icon: '⚙️',
       badgeId: 'swarm-commander',
       labId: 'langgraph-swarm',
       labTitle: 'LAB 04 // LangGraph 3-Agent Swarm Debugger',
@@ -1015,7 +1015,7 @@ window.AgentBox.DATA = {
           xp: 100,
           intel: `
             <p>A tool-using agent is an untrusted client of your infrastructure. Host-level shells, open egress, and ambient admin keys turn one injection into RCE, SSRF, or an irreversible write.</p>
-            <p>Execute tools in an ephemeral container or microVM. Keep the filesystem read-only except for a scratch volume. Allowlist outbound hosts. Block link-local metadata addresses. Mint scoped, short-lived capability tokens and keep destructive writes behind a human gate.</p>
+            <p>Execute tools in an ephemeral container or microVM with strict seccomp/AppArmor profiles, <code>--cap-drop=ALL</code>, and a read-only root filesystem (writable scratch mounted <code>noexec</code>). Pin outbound egress with post-resolution IP validation at connect time to defeat DNS-rebinding TOCTOU attacks, and mint short-lived, audience-scoped capability tokens with human approval gates on destructive writes.</p>
           `,
           questions: [
             {
@@ -1024,7 +1024,7 @@ window.AgentBox.DATA = {
               prompt: 'The model emits a shell command. Where should that command run?',
               options: [
                 'On the application server with shell=True so debugging stays simple',
-                'Inside an ephemeral container or microVM with network policy, a read-only root filesystem, and dropped capabilities',
+                'Inside an ephemeral container or microVM with seccomp/AppArmor, --cap-drop=ALL, a read-only rootfs, and strict egress policy',
                 'In the same process as the API so latency stays under 50ms',
                 'Inside a shared long-lived container pool with the host Docker socket mounted for faster cold starts'
               ],
@@ -1038,7 +1038,7 @@ window.AgentBox.DATA = {
               prompt: 'An HTTP tool can fetch any URL the model supplies. Which control actually contains SSRF?',
               options: [
                 'Reject URLs that contain the substring “169.254” and allow everything else',
-                'Resolve the host, enforce a domain allowlist, and block RFC1918, loopback, and cloud metadata addresses',
+                'Enforce a domain allowlist AND re-validate the resolved IP at connect time (blocking RFC1918, loopback, and 169.254.169.254) to prevent DNS-rebinding TOCTOU',
                 'Set temperature=0 so the model never asks for internal URLs',
                 'Log the URL after the request completes and alert if it looks internal'
               ],

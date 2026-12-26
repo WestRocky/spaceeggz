@@ -59,6 +59,35 @@ window.AgentBox.OperatorProfile = (function () {
     return text || '—';
   }
 
+  function formatSemanticGitHubLink(value) {
+    const raw = String(value || '').trim();
+    if (!raw) return '';
+    try {
+      const parsed = new URL(raw);
+      if (parsed.hostname !== 'github.com' && parsed.hostname !== 'www.github.com') {
+        return raw;
+      }
+      const parts = parsed.pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+      if (parts.length === 2) {
+        return `${parts[0]}/${parts[1]}`;
+      }
+      if (parts.length >= 5 && (parts[2] === 'blob' || parts[2] === 'tree')) {
+        const ref = parts[3];
+        const filePath = parts.slice(4).join('/');
+        const shortRef = /^[0-9a-f]{12,40}$/i.test(ref) ? ref.slice(0, 7) : ref;
+        return shortRef && shortRef !== 'main' && shortRef !== 'master'
+          ? `${filePath} @ ${shortRef}`
+          : filePath;
+      }
+      if (parts.length >= 5 && parts[2] === 'actions' && parts[3] === 'runs') {
+        return `Run #${parts[4]}`;
+      }
+      return parts.join('/');
+    } catch (_) {
+      return raw;
+    }
+  }
+
   function safeUrl(value) {
     if (window.AgentBox.safeHttpUrl) return window.AgentBox.safeHttpUrl(value);
     const raw = String(value || '').trim();
@@ -721,8 +750,8 @@ window.AgentBox.OperatorProfile = (function () {
       <section class="panel compliance-alignment" data-compliance-alignment>
         <div class="panel-header">
           <div>
-            <div class="eyebrow">REGULATORY CROSSWALK</div>
-            <h2>Regulatory &amp; Risk Alignment</h2>
+            <div class="eyebrow">CONTROL MAPPING &amp; ARCHITECTURAL ALIGNMENT TARGETS</div>
+            <h2>Regulatory &amp; Risk Alignment (Control Mapping Targets)</h2>
           </div>
           <span class="tag tag-amber" data-compliance-honesty>${escapeHtml(honesty)}</span>
         </div>
@@ -915,7 +944,7 @@ window.AgentBox.OperatorProfile = (function () {
                   return `
                     <tr>
                       <td class="mono pow-path-cell">${escapeHtml(row.roomId)}${row.evidenceUrl ? `<div class="mono muted"><a class="dossier-link" href="${escapeHtml(row.evidenceUrl)}" title="${escapeHtml(row.evidencePath || 'Inspect artifact')}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.evidencePath || 'Inspect artifact')}</a></div>` : ''}</td>
-                      <td class="pow-url-cell">${repoHref ? `<a class="dossier-link" href="${escapeHtml(repoHref)}" title="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(repoHref)}</a>` : '—'}</td>
+                      <td class="pow-url-cell">${repoHref ? `<a class="dossier-link" href="${escapeHtml(repoHref)}" title="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(repoHref))}</a>` : '—'}</td>
                       <td>${artifactHref ? `<a class="dossier-link artifact-json-link" href="${escapeHtml(artifactHref)}" target="_blank" rel="noopener noreferrer">JSON artifact</a>` : '—'}</td>
                       <td>${href ? `<a class="dossier-link workflow-run-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Workflow Run</a>` : '—'}</td>
                       <td class="mono">${commitHref ? `<a class="dossier-link" href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha.slice(0, 7))}</a>` : escapeHtml(sha.slice(0, 7) || '—')}</td>
@@ -947,7 +976,7 @@ window.AgentBox.OperatorProfile = (function () {
           <div class="operator-brief">${renderMarkdown(markdown)}</div>
           <div class="hero-actions" style="margin-top:12px;">
             ${repoUrl ? `<a class="btn btn-sm btn-cyan" href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer">Open Repo</a>` : ''}
-            ${demoUrl ? `<a class="btn btn-sm" href="${escapeHtml(demoUrl)}" target="_blank" rel="noopener noreferrer">Open Live Demo</a>` : ''}
+            ${demoUrl ? `<a class="btn btn-sm" href="${escapeHtml(demoUrl)}" target="_blank" rel="noopener noreferrer">View Capstone Spec</a>` : ''}
             ${specUrl ? `<a class="btn btn-sm" href="${escapeHtml(specUrl)}" target="_blank" rel="noopener noreferrer">Architecture Spec</a>` : ''}
           </div>
         </section>
@@ -959,7 +988,7 @@ window.AgentBox.OperatorProfile = (function () {
           </div>
           <p class="muted">Latency and cost-per-task deltas stay SELF-REPORTED / UNATTESTED unless backed by a passing CI run and commit SHA. Link JSON and JUnit XML artifacts from the workflow when available. Deterministic harness latency is recorded in milliseconds from the CI eval summary.</p>
           ${data.showcase ? `<p class="mono" data-showcase-run-metrics>Hardened cases 60/60 · pytest 102/102 · verifier_overhead_p95_ms 0.060 · end_to_end_task_latency_p95_ms 0.141</p>` : ''}
-          <p class="mono">Eval JSON: ${evals.evalJsonUrl || data.evalJsonUrl ? `<a class="dossier-link" href="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}</a>` : 'not linked'}</p>
+          <p class="mono">Eval JSON: ${evals.evalJsonUrl || data.evalJsonUrl ? `<a class="dossier-link" href="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" title="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(evals.evalJsonUrl || data.evalJsonUrl))}</a>` : 'not linked'}</p>
           <p class="mono">JUnit XML: ${evals.junitXmlUrl || data.junitXmlUrl ? `<a class="dossier-link" href="${escapeHtml(evals.junitXmlUrl || data.junitXmlUrl)}" target="_blank" rel="noopener noreferrer">Workflow artifact (eval-results)</a>` : 'not linked'}</p>
           ${data.showcase ? `<p class="mono">Eval harness: <a class="dossier-link" href="${escapeHtml(SHOWCASE.evalHarness)}" target="_blank" rel="noopener noreferrer">tests/test_eval_harness.py</a> · Gate: <a class="dossier-link" href="${escapeHtml(SHOWCASE.gateScript)}" target="_blank" rel="noopener noreferrer">scripts/enforce_eval_gate.py</a></p>` : ''}
           <p class="table-scroll-hint">Scroll horizontally →</p>

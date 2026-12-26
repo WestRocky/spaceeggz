@@ -515,7 +515,7 @@ window.AgentBox.Capstone = (function () {
         <div class="panel-header">
           <div>
             <div class="eyebrow">ZERO BLANK PAGE</div>
-            <h2>Beginner starter examples</h2>
+            <h2>Reference Architecture Tracks</h2>
           </div>
           <span class="tag tag-amber">CLICK TO PREFILL</span>
         </div>
