@@ -3,60 +3,17 @@
   const STORAGE_KEY = 'spaceeggz_foundations_v1';
   const CHECKS = ['p1', 'p2', 'p3', 'p4', 'p5', 'gate'];
 
-  const MODULES = [
-    {
-      id: 'p1',
-      code: 'P1',
-      title: 'Python 3.12+ & pytest Discipline',
-      objective: 'Get fluent with a typed Python 3.12+ project and a pytest suite before ROOM-00.',
-      deliverable: 'Initialize a project with uv, write typed functions, and build a 10-test pytest suite using pytest.raises and fixtures.',
-      drill: 'Deliberately trigger TypeError, ImportError, and assertion mismatches; read multi-frame stack traces bottom-up without an AI shortcut.',
-      command: 'uv run pytest -q'
-    },
-    {
-      id: 'p2',
-      code: 'P2',
-      title: 'Strict Data Contracts (JSON Schema & Pydantic v2)',
-      objective: 'Treat JSON payloads as contracts that reject malformed input instead of coercing it.',
-      deliverable: 'Define strict Pydantic v2 models (extra="forbid") to parse nested JSON payloads and reject malformed types.',
-      drill: 'Feed truncated JSON, wrong primitive types, and unexpected extra keys to dissect ValidationError output and fail closed.',
-      command: 'uv run python -c "from pydantic import BaseModel, ConfigDict, ValidationError"'
-    },
-    {
-      id: 'p3',
-      code: 'P3',
-      title: 'Resilient HTTP & LLM APIs',
-      objective: 'Call an HTTP or LLM endpoint with explicit timeouts and bounded retries, and stop when the call cannot succeed.',
-      deliverable: 'Write a raw httpx client targeting /v1/chat/completions (or a zero-cost local Python mock server—no paid API key or GPU required) with explicit timeouts and bounded retries.',
-      drill: 'Inject 401 Unauthorized, 429 Too Many Requests, 503 Service Unavailable, and socket timeouts; verify the client fails closed without hanging or infinite-looping.',
-      command: 'uv run python -c "import httpx; print(httpx.Timeout(5.0))"'
-    },
-    {
-      id: 'p4',
-      code: 'P4',
-      title: 'CLI Debugging & Forensics',
-      objective: 'Debug a command-line tool from its streams, exit code, and debugger rather than from a guess.',
-      deliverable: 'Build a minimal CLI script that reads stdin/flags, emits structured JSON logs to stderr, and returns semantic exit codes (0, 1, 2).',
-      drill: 'Pipe output through jq, inspect raw headers with curl -v, and step through a broken state transition using python -m pdb.',
-      command: 'python -m pdb -c continue validator.py; echo exit:$?'
-    },
-    {
-      id: 'p5',
-      code: 'P5',
-      title: 'Git & CI Forensics',
-      objective: 'Use a branch, a pull request, and a GitHub Actions log to prove a test failure and its fix.',
-      deliverable: 'Create a feature branch, open a PR, and wire .github/workflows/ci.yml to run pytest on every push.',
-      drill: 'Push a deliberately failing test, diagnose it solely from the raw GitHub Actions log, fix it in a second commit, and verify the check turns green.',
-      command: 'git switch -c foundations-ci && git status --short && git log -1 --oneline'
-    }
-  ];
+  const MODULES = globalScope.AgentBox && globalScope.AgentBox.FoundationsData
+    ? globalScope.AgentBox.FoundationsData.MODULES
+    : [];
 
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function readState() {
@@ -88,6 +45,46 @@
     return '<label class="foundations-check"><input type="checkbox" data-foundations-check="' + id + '"' + (state[id] ? ' checked' : '') + '> ' + escapeHtml(label) + '</label>';
   }
 
+  function inlineText(str) {
+    return String(str).split(/(`[^`]+`)/g).map((part) => {
+      if (part.length > 1 && part.startsWith('`') && part.endsWith('`')) {
+        return '<code>' + escapeHtml(part.slice(1, -1)) + '</code>';
+      }
+      return escapeHtml(part);
+    }).join('');
+  }
+
+  function codeBlock(id, label, code) {
+    return '<div class="foundations-code">' +
+      '<div class="foundations-code-header"><span class="mono">' + escapeHtml(label) + '</span>' +
+      '<button type="button" class="btn btn-sm foundations-copy" data-foundations-copy="' + escapeHtml(id) + '" aria-label="' + escapeHtml('Copy ' + label) + '">Copy</button></div>' +
+      '<pre class="foundations-command" id="' + escapeHtml(id) + '" tabindex="0"><code>' + escapeHtml(code) + '</code></pre>' +
+      '<span class="foundations-copy-status" role="status" aria-live="polite"></span>' +
+      '</div>';
+  }
+
+  const SECTIONS = [
+    ['mental', 'Mental Model'],
+    ['commands', 'Exact Commands'],
+    ['reference', 'Annotated Reference Code'],
+    ['fault', 'Guided Fault-Injection']
+  ];
+
+  function lessonSection(mod, key, title) {
+    const blocks = mod.lesson && mod.lesson[key] ? mod.lesson[key] : [];
+    const body = blocks.map((block, index) => {
+      if (typeof block.code === 'string') {
+        return codeBlock('foundations-' + mod.id + '-' + key + '-' + index, block.label, block.code);
+      }
+      if (block.ul || block.ol) {
+        const tag = block.ol ? 'ol' : 'ul';
+        return '<' + tag + '>' + (block.ol || block.ul).map((item) => '<li>' + inlineText(item) + '</li>').join('') + '</' + tag + '>';
+      }
+      return '<p>' + inlineText(block.p || '') + '</p>';
+    }).join('');
+    return '<section class="foundations-lesson" data-foundations-section="' + key + '"><h3>' + escapeHtml(title) + '</h3>' + body + '</section>';
+  }
+
   function moduleCard(mod, state) {
     return [
       '<details class="panel foundations-module" data-foundations-module="' + mod.id + '"' + (mod.id === 'p1' ? ' open' : '') + '>',
@@ -96,7 +93,8 @@
       '<h3>Objective</h3><p>' + escapeHtml(mod.objective) + '</p>',
       '<h3>Hands-On Deliverable</h3><p>' + escapeHtml(mod.deliverable) + '</p>',
       '<h3>Deliberate Fault-Injection Drill</h3><p>' + escapeHtml(mod.drill) + '</p>',
-      '<h3>Self-Check Command</h3><pre class="foundations-command"><code>' + escapeHtml(mod.command) + '</code></pre>',
+      SECTIONS.map(([key, title]) => lessonSection(mod, key, title)).join(''),
+      '<h3>Self-Check Command</h3>' + codeBlock('foundations-' + mod.id + '-self-check', mod.code + ' self-check command', mod.command),
       checkbox(mod.id, 'Mark ' + mod.code + ' complete locally', state),
       '</div></details>'
     ].join('');
@@ -132,6 +130,36 @@
     ].join('');
   }
 
+  async function copyText(text) {
+    const nav = globalScope.navigator;
+    if (nav && nav.clipboard && nav.clipboard.writeText) {
+      try {
+        await nav.clipboard.writeText(text);
+        return true;
+      } catch (_) {}
+    }
+    const doc = globalScope.document;
+    if (!doc || !doc.body) return false;
+    const area = doc.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.left = '-9999px';
+    doc.body.appendChild(area);
+    let ok = false;
+    try {
+      area.select();
+      ok = doc.execCommand('copy');
+    } catch (_) {
+      ok = false;
+    } finally {
+      area.remove();
+    }
+    return ok;
+  }
+
+  const copyTimers = new WeakMap();
+
   function bind(root) {
     if (!root) return;
     const counter = root.querySelector('[data-foundations-counter]');
@@ -141,6 +169,30 @@
         state[input.getAttribute('data-foundations-check')] = !!input.checked;
         const saved = writeState(state);
         if (counter) counter.textContent = checkedCount(saved) + ' / 6 local checks';
+      });
+    });
+    root.querySelectorAll('[data-foundations-copy]').forEach((btn) => {
+      if (btn.getAttribute('data-foundations-copy-bound') === 'true') return;
+      btn.setAttribute('data-foundations-copy-bound', 'true');
+      btn.addEventListener('click', async () => {
+        const wrapper = btn.closest('.foundations-code');
+        const code = wrapper && wrapper.querySelector('pre code');
+        if (!code) return;
+        const copied = await copyText(code.textContent);
+        const label = copied ? 'Copied' : 'Copy failed';
+        btn.textContent = label;
+        btn.setAttribute('aria-label', label);
+        const status = wrapper.querySelector('.foundations-copy-status');
+        if (status) status.textContent = copied ? 'Copied to clipboard.' : 'Copy failed. Select and copy the code manually.';
+        if (copyTimers.has(btn)) globalScope.clearTimeout(copyTimers.get(btn));
+        copyTimers.set(btn, globalScope.setTimeout(() => {
+          btn.textContent = 'Copy';
+          const header = wrapper.querySelector('.foundations-code-header span');
+          btn.setAttribute('aria-label', 'Copy ' + (header ? header.textContent : 'code'));
+          if (status) status.textContent = '';
+          copyTimers.delete(btn);
+        }, 1800));
+        if (!copied && btn.focus) btn.focus();
       });
     });
   }
