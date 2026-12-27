@@ -54,13 +54,32 @@
     }).join('');
   }
 
-  function codeBlock(id, label, code) {
-    return '<div class="foundations-code">' +
-      '<div class="foundations-code-header"><span class="mono">' + escapeHtml(label) + '</span>' +
+  function codeBlock(id, label, code, kind, file) {
+    let header = '<span class="mono">' + escapeHtml(label) + '</span>';
+    let attrs = '';
+    if (kind) {
+      const rest = label.startsWith(kind) ? label.slice(kind.length) : ' — ' + label;
+      const slug = kind.toLowerCase().replace(/ /g, '-');
+      header = '<span class="mono"><strong class="foundations-badge foundations-badge-' + escapeHtml(slug) + '">' + escapeHtml(kind) + '</strong>' + escapeHtml(rest) + '</span>';
+      attrs = ' data-foundations-kind="' + escapeHtml(kind) + '"';
+    }
+    if (kind === 'FILE' && file) attrs += ' data-foundations-file="' + escapeHtml(file) + '"';
+    let html = '<div class="foundations-code"' + attrs + '>' +
+      '<div class="foundations-code-header">' + header +
       '<button type="button" class="btn btn-sm foundations-copy" data-foundations-copy="' + escapeHtml(id) + '" aria-label="' + escapeHtml('Copy ' + label) + '">Copy</button></div>' +
       '<pre class="foundations-command" id="' + escapeHtml(id) + '" tabindex="0"><code>' + escapeHtml(code) + '</code></pre>' +
       '<span class="foundations-copy-status" role="status" aria-live="polite"></span>' +
       '</div>';
+    if (kind === 'FILE' && file) {
+      const prefix = file.includes('/') ? 'mkdir -p ' + file.slice(0, file.lastIndexOf('/')) + ' && ' : '';
+      const script = prefix + "cat << 'EOF' > " + file + '\n' + code.replace(/\n$/, '') + '\nEOF';
+      html += '<details class="foundations-heredoc" data-foundations-heredoc="' + escapeHtml(file) + '">' +
+        '<summary>SHELL (create via heredoc)</summary>' +
+        '<p>' + inlineText('Optional alternative: paste this entire block into Bash or Zsh from the project root. It overwrites `' + file + '`.') + '</p>' +
+        codeBlock(id + '-heredoc', 'SHELL (create via heredoc) — ' + file, script, 'SHELL') +
+        '</details>';
+    }
+    return html;
   }
 
   const SECTIONS = [
@@ -74,13 +93,13 @@
     const blocks = mod.lesson && mod.lesson[key] ? mod.lesson[key] : [];
     const body = blocks.map((block, index) => {
       if (typeof block.code === 'string') {
-        return codeBlock('foundations-' + mod.id + '-' + key + '-' + index, block.label, block.code);
+        return codeBlock('foundations-' + mod.id + '-' + key + '-' + index, block.label, block.code, block.kind, block.file);
       }
       if (block.ul || block.ol) {
         const tag = block.ol ? 'ol' : 'ul';
         return '<' + tag + '>' + (block.ol || block.ul).map((item) => '<li>' + inlineText(item) + '</li>').join('') + '</' + tag + '>';
       }
-      return '<p>' + inlineText(block.p || '') + '</p>';
+      return '<p' + (block.warning ? ' class="foundations-warning"' : '') + '>' + inlineText(block.p || '') + '</p>';
     }).join('');
     return '<section class="foundations-lesson" data-foundations-section="' + key + '"><h3>' + escapeHtml(title) + '</h3>' + body + '</section>';
   }
@@ -93,8 +112,9 @@
       '<h3>Objective</h3><p>' + escapeHtml(mod.objective) + '</p>',
       '<h3>Hands-On Deliverable</h3><p>' + escapeHtml(mod.deliverable) + '</p>',
       '<h3>Deliberate Fault-Injection Drill</h3><p>' + escapeHtml(mod.drill) + '</p>',
-      SECTIONS.map(([key, title]) => lessonSection(mod, key, title)).join(''),
-      '<h3>Self-Check Command</h3>' + codeBlock('foundations-' + mod.id + '-self-check', mod.code + ' self-check command', mod.command),
+      (mod.sectionOrder ? mod.sectionOrder.map((key) => SECTIONS.find((section) => section[0] === key)) : SECTIONS).map(([key, title]) => lessonSection(mod, key, title)).join(''),
+      '<h3>Self-Check Command</h3>' + (mod.commandNote ? '<p>' + inlineText(mod.commandNote) + '</p>' : '') +
+        codeBlock('foundations-' + mod.id + '-self-check', 'SHELL — ' + mod.code + ' self-check command', mod.command, 'SHELL'),
       checkbox(mod.id, 'Mark ' + mod.code + ' complete locally', state),
       '</div></details>'
     ].join('');

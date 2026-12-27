@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
+import { createHash } from 'node:crypto';
 
 function loadApp() {
   const sandbox = {
@@ -146,9 +147,13 @@ function decodeHtml(value) {
 }
 
 function moduleHtml(html, id) {
-  const match = html.match(new RegExp('<details class="panel foundations-module" data-foundations-module="' + id + '"[\\s\\S]*?</details>'));
-  assert.ok(match, id + ' accordion card must render');
-  return match[0];
+  const start = html.indexOf('<details class="panel foundations-module" data-foundations-module="' + id + '"');
+  assert.notEqual(start, -1, id + ' accordion card must render');
+  const nextModule = html.indexOf('<details class="panel foundations-module"', start + 1);
+  const gate = html.indexOf('<section class="panel foundations-gate"', start + 1);
+  const ends = [nextModule, gate].filter(index => index !== -1);
+  assert.ok(ends.length, id + ' accordion card must end');
+  return html.slice(start, Math.min(...ends));
 }
 
 function sectionHtml(card, key) {
@@ -174,7 +179,7 @@ test('P1–P5 each render four teaching sections with escaped code and a Copy bu
       assert.ok(decodeHtml(section.replace(/<[^>]+>/g, '')).length > 40);
       if (key !== 'mental') assert.match(section, /<pre[^>]*><code>[\s\S]+?<\/code><\/pre>/);
     }
-    const blocks = [...card.matchAll(/<div class="foundations-code">([\s\S]*?<\/pre>)/g)];
+    const blocks = [...card.matchAll(/<div class="foundations-code"(?: [^>]*)?>([\s\S]*?<\/pre>)/g)];
     const pres = [...card.matchAll(/<pre[^>]*id="([^"]+)"[^>]*><code>([\s\S]*?)<\/code><\/pre>/g)];
     assert.ok(pres.length >= 4, id + ' must contain code blocks');
     assert.equal(blocks.length, pres.length);
@@ -197,26 +202,26 @@ test('Foundations lessons teach the required commands, contracts, and fault dril
   const expected = {
     p1: {
       mental: ['virtual environment', 'Type annotations', 'bottom up', 'first frame in your own code'],
-      commands: ['uv init preflight-p1 && cd preflight-p1', 'uv add --dev pytest', 'uv run pytest -v'],
+      commands: ['uv init preflight-p1 && cd preflight-p1', 'uv add --dev pytest'],
       reference: ['math_ops.py', 'test_math_ops.py', '@pytest.fixture', 'assert divide(*pair) == 4.0', 'with pytest.raises(ValueError):'],
       fault: ['assert divide("8", 2) == 4.0', "TypeError: unsupported operand type(s) for /: 'str' and 'int'"]
     },
     p2: {
       mental: ['ignores undeclared keys by default', 'fail closed', 'ConfigDict(extra="forbid")', 'model_validate_json()'],
-      commands: ['uv add pydantic', 'uv run python contract_demo.py'],
+      commands: ['uv add pydantic'],
       reference: ['class Triage(BaseModel)', 'ConfigDict(extra="forbid"', 'Field(ge=0.0, le=1.0)', 'try:', 'except ValidationError as exc:'],
       fault: ['json_invalid', '"confidence": "high"', 'float_type', '"override": true', 'extra_forbidden', 'Extra inputs are not permitted']
     },
     p3: {
       mental: ['cascading hang', '429 Too Many Requests', '503 Service Unavailable', '401 Unauthorized', '400 Bad Request'],
-      commands: ['uv add httpx', 'uv run python http_client_demo.py'],
+      commands: ['uv add httpx'],
       reference: ['httpx.Client(timeout=3.0', 'max_retries = 2', 'r.status_code == 429', 'except httpx.TimeoutException:', 'return None'],
       fault: ['httpx.MockTransport', '429', '503', 'httpx.ReadTimeout', 'no API key']
     },
     p4: {
       mental: ['stdout', 'stderr', 'structured JSON', '0 means success', '1 means a data or contract failure', '2 means a transport failure'],
       commands: [
-        'uv run python cli.py --url ... 2>err.log; echo "exit=$?"',
+        'uv run python cli.py --url http://127.0.0.1:8787/v1/triage 2>err.log; echo "exit=$?"',
         'cat err.log | jq .',
         'curl -v http://127.0.0.1:8787/v1/triage',
         'uv run python -m pdb cli.py',
@@ -227,14 +232,14 @@ test('Foundations lessons teach the required commands, contracts, and fault dril
     },
     p5: {
       mental: ['fresh, temporary machine', 'works on my machine', 'first failed step'],
-      commands: ['git checkout -b feat/preflight', 'git add -A && git commit -m "test: add failing case"', 'git push -u origin feat/preflight'],
+      commands: ['git checkout -b feat/preflight'],
       reference: [
         '.github/workflows/ci.yml', 'permissions:', 'contents: read',
         'actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0',
         'astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2',
         'uv run pytest -v'
       ],
-      fault: ['assert divide(*pair) == 5.0', 'FAILED tests/test_math_ops.py::test_divide', 'second commit', 'green']
+      fault: ['git add -A && git commit -m "test: add failing case"', 'git push -u origin feat/preflight', 'assert divide(*pair) == 5.0', 'FAILED tests/test_math_ops.py::test_divide', 'second commit', 'green']
     }
   };
   for (const [id, sections] of Object.entries(expected)) {
@@ -362,4 +367,225 @@ test('Foundations lesson data loads before its renderer and stays out of telemet
   assert.match(css, /\.foundations-code pre\.foundations-command \{[^}]*overflow-x: auto;[^}]*\}/);
   assert.match(css, /\.foundations-code pre\.foundations-command \{[^}]*max-width: 100%;/);
   assert.match(css, /\.foundations-module-body \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+});
+
+function codeBlocks(card) {
+  return [...card.matchAll(/<div class="foundations-code"([^>]*)>([\s\S]*?)<\/pre>/g)].map((match) => {
+    const attrs = match[1];
+    const body = match[2];
+    const kind = (attrs.match(/data-foundations-kind="([^"]+)"/) || [])[1];
+    const file = (attrs.match(/data-foundations-file="([^"]+)"/) || [])[1];
+    const header = body.match(/<div class="foundations-code-header"><span class="mono">([\s\S]*?)<\/span>/);
+    const badge = body.match(/<strong class="foundations-badge[^"]*">([^<]+)<\/strong>/);
+    const code = body.match(/<pre[^>]*><code>([\s\S]*?)<\/code>/);
+    assert.ok(header && code);
+    return {
+      kind,
+      file: file && decodeHtml(file),
+      label: decodeHtml(header[1].replace(/<[^>]+>/g, '')),
+      badge: badge && decodeHtml(badge[1]),
+      code: decodeHtml(code[1]),
+      index: match.index
+    };
+  });
+}
+
+function findBlock(blocks, predicate, message = 'expected code block') {
+  const index = blocks.findIndex(predicate);
+  assert.notEqual(index, -1, message);
+  return index;
+}
+
+function assertOrder(indices, message) {
+  for (let i = 0; i < indices.length; i++) {
+    assert.ok(indices[i] >= 0, message);
+    if (i > 0) assert.ok(indices[i - 1] < indices[i], message + ': ' + indices.join(', '));
+  }
+}
+
+test('Foundations code blocks have clear badges and collapsible heredoc alternatives', () => {
+  const { Foundations } = loadFoundations();
+  const html = Foundations.render();
+  const files = [];
+  for (const id of ['p1', 'p2', 'p3', 'p4', 'p5']) {
+    const card = moduleHtml(html, id);
+    const blocks = codeBlocks(card);
+    assert.equal(blocks.length, (card.match(/<pre\b/g) || []).length);
+    const details = [...card.matchAll(/<details class="foundations-heredoc" data-foundations-heredoc="([^"]+)">([\s\S]*?)<\/details>/g)];
+    for (const [i, block] of blocks.entries()) {
+      assert.ok(['SHELL', 'FILE', 'FILE EDIT', 'OUTPUT'].includes(block.kind), id + ': ' + block.label);
+      assert.equal(block.badge, block.kind);
+      assert.ok(block.label.startsWith(block.kind));
+      if (block.kind === 'FILE') {
+        files.push(block.file);
+        const expected = block.file === '.github/workflows/ci.yml'
+          ? 'FILE — save at .github/workflows/ci.yml, do NOT paste into terminal'
+          : 'FILE — ' + block.file + ' — save in project root, do NOT paste into terminal';
+        assert.equal(block.label, expected);
+        const next = blocks[i + 1];
+        assert.equal(next.kind, 'SHELL');
+        assert.equal(next.label, 'SHELL (create via heredoc) — ' + block.file);
+        const start = block.file === '.github/workflows/ci.yml'
+          ? "mkdir -p .github/workflows && cat << 'EOF' > .github/workflows/ci.yml"
+          : "cat << 'EOF' > " + block.file;
+        assert.equal(next.code, start + '\n' + block.code + '\nEOF');
+        const detail = details.find(d => decodeHtml(d[1]) === block.file);
+        assert.ok(detail, block.file + ' heredoc must start collapsed');
+        assert.ok(detail[2].includes('<summary>SHELL (create via heredoc)</summary>'));
+        assert.equal(codeBlocks(detail[2])[0].code, next.code);
+      } else if (block.kind === 'FILE EDIT' || block.kind === 'OUTPUT') {
+        assert.match(block.label, /do NOT paste into terminal/);
+      }
+      if (block.kind === 'SHELL') {
+        assert.doesNotMatch(block.code, /\[[^\]]+\]\(https?:\/\/[^)]+\)/);
+        assert.doesNotMatch(block.code, /--url \.\.\./);
+        if (!block.label.startsWith('SHELL (create via heredoc)')) {
+          if (/^(?:uv init|uv add)\b/m.test(block.code)) {
+            assert.doesNotMatch(block.code, /\buv run\b/, 'setup must be separate from execution');
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual(files, [
+    'math_ops.py', 'test_math_ops.py', 'contract_demo.py', 'http_client_demo.py',
+    'test_http_client_demo.py', 'cli.py', 'mock_triage.py', '.github/workflows/ci.yml'
+  ]);
+});
+
+test('P1–P3 follow setup, file creation, and execution order', () => {
+  const { Foundations } = loadFoundations();
+  const html = Foundations.render();
+  const cases = [
+    ['p1', 'SHELL — Step 1: Initialize project & install pytest', 'uv init preflight-p1 && cd preflight-p1\nuv add --dev pytest',
+      ['math_ops.py', 'test_math_ops.py'], 'SHELL — Step 2: Run tests', 'uv run pytest -v'],
+    ['p2', 'SHELL — Step 1: Install Pydantic', 'uv add pydantic',
+      ['contract_demo.py'], 'SHELL — Step 2: Run contract check', 'uv run python contract_demo.py'],
+    ['p3', 'SHELL — Step 1: Install httpx', 'uv add httpx',
+      ['http_client_demo.py'], 'SHELL — Step 2: Run offline mock demo', 'uv run python http_client_demo.py']
+  ];
+  for (const [id, setupLabel, setup, files, runLabel, run] of cases) {
+    const blocks = codeBlocks(moduleHtml(html, id));
+    const setupAt = findBlock(blocks, b => b.kind === 'SHELL' && b.label === setupLabel && b.code === setup, setupLabel);
+    const fileAts = files.map(name => findBlock(blocks, b => b.kind === 'FILE' && b.file === name, name));
+    const runAt = findBlock(blocks, b => b.kind === 'SHELL' && b.label === runLabel && b.code === run, runLabel);
+    assertOrder([setupAt, ...fileAts, runAt], id);
+  }
+
+  const p1 = codeBlocks(moduleHtml(html, 'p1'));
+  assert.equal(p1.find(b => b.file === 'math_ops.py').code.split('\n')[3], '    return a / b');
+  assert.equal(p1.find(b => b.file === 'test_math_ops.py').code.split('\n')[6], '    assert divide(*pair) == 4.0  # happy path');
+  const p1Edit = p1.find(b => b.kind === 'FILE EDIT');
+  assert.equal(p1Edit.label, 'FILE EDIT — replace line 7 in test_math_ops.py (do NOT paste into terminal)');
+  assert.equal(p1Edit.code, '    assert divide("8", 2) == 4.0');
+
+  const p2 = codeBlocks(moduleHtml(html, 'p2'));
+  const edits = p2.filter(b => b.kind === 'FILE EDIT' && b.label === 'FILE EDIT — replace raw in contract_demo.py (do NOT paste into terminal)');
+  assert.equal(edits.length, 3);
+  for (const edit of edits) assert.match(edit.code, /^raw = '.*'$/);
+
+  const p3 = codeBlocks(moduleHtml(html, 'p3'));
+  const client = p3.filter(b => b.kind === 'FILE' && b.file === 'http_client_demo.py');
+  assert.equal(client.length, 1);
+  assert.match(client[0].code, /def fetch\(/);
+  assert.match(client[0].code, /if __name__ == "__main__":\n    demo = httpx\.MockTransport/);
+  assertOrder([
+    findBlock(p3, b => b.kind === 'FILE' && b.file === 'test_http_client_demo.py'),
+    findBlock(p3, b => b.kind === 'SHELL' && b.code === 'uv run pytest -v test_http_client_demo.py')
+  ], 'P3 fault tests');
+});
+
+test('P4 creates files before separate terminal sessions and fault checks', () => {
+  const { Foundations } = loadFoundations();
+  const card = moduleHtml(Foundations.render(), 'p4');
+  const blocks = codeBlocks(card);
+  const base = 'http://127.0.0.1:8787';
+  const success = 'uv run python cli.py --url ' + base + '/v1/triage 2>err.log; echo "exit=$?"';
+  const expected = [
+    ['SHELL — Terminal 1: Start local mock server (leave running)', 'uv run python mock_triage.py'],
+    ['SHELL — Terminal 2: Inspect streams, exit code, and headers', success + '\ncat err.log | jq .\ncurl -v ' + base + '/v1/triage'],
+    ['SHELL — Optional interactive debugger session (standalone)', 'uv run python -m pdb cli.py --url ' + base + '/v1/triage']
+  ];
+  assertOrder([
+    findBlock(blocks, b => b.kind === 'FILE' && b.file === 'cli.py'),
+    findBlock(blocks, b => b.kind === 'FILE' && b.file === 'mock_triage.py'),
+    ...expected.map(([label, code]) => findBlock(blocks, b => b.kind === 'SHELL' && b.label === label && b.code === code, label))
+  ], 'P4 files and terminals');
+
+  const faults = codeBlocks(sectionHtml(card, 'fault')).filter(b => b.kind === 'SHELL');
+  assert.equal(faults.length, 3);
+  ['/v1/triage', '/bad', '/unavailable'].forEach((path, i) => {
+    assert.equal(faults[i].code, 'uv run python cli.py --url ' + base + path + ' 2>err.log; echo "exit=$?"\ncat err.log | jq .');
+  });
+  assert.equal(blocks.at(-1).kind, 'SHELL');
+  assert.equal(blocks.at(-1).code, success);
+  assert.doesNotMatch(card, /validator\.py/);
+  assert.ok(decodeHtml(card.replace(/<[^>]+>/g, '')).includes(
+    'Run with mock_triage.py active in another terminal (expect exit=0); if stopped, expect exit=2.'
+  ));
+});
+
+test('P5 separates repository setup, warnings, and fault-injection commits', () => {
+  const { Foundations } = loadFoundations();
+  const card = moduleHtml(Foundations.render(), 'p5');
+  const blocks = codeBlocks(card);
+  const byLabel = label => findBlock(blocks, b => b.label === label, label);
+  const workflow = findBlock(blocks, b => b.kind === 'FILE' && b.file === '.github/workflows/ci.yml');
+  assert.match(blocks[workflow].code, /permissions:\n  contents: read/);
+  assert.match(blocks[workflow].code, /actions\/checkout@11d5960a326750d5838078e36cf38b85af677262/);
+  assert.match(blocks[workflow].code, /astral-sh\/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86/);
+
+  const initial = byLabel('SHELL — Step 1: Local initial commit');
+  const remote = byLabel('SHELL — Step 2: Connect GitHub remote (edit YOUR-USERNAME before running)');
+  const branch = byLabel('SHELL — Step 3: Create feature branch');
+  assert.equal(blocks[initial].code, 'git status --short\ngit add -A\ngit commit -m "chore: save preflight project"\ngit branch -M main');
+  assert.equal(blocks[remote].code, 'git remote add origin https://github.com/YOUR-USERNAME/preflight-p1.git && git push -u origin main');
+  assert.equal(blocks[branch].code, 'git checkout -b feat/preflight');
+
+  const warnings = [...card.matchAll(/<p class="foundations-warning">([\s\S]*?)<\/p>/g)]
+    .map(match => ({ index: match.index, text: decodeHtml(match[1].replace(/<[^>]+>/g, '')) }));
+  const ignore = warnings.find(w => w.text.includes('.gitignore'));
+  assert.ok(ignore);
+  assert.match(ignore.text, /\.venv/);
+  assert.match(ignore.text, /err\.log/);
+  assert.match(ignore.text, /git add -A/);
+  const username = warnings.find(w => w.text.includes('Replace YOUR-USERNAME'));
+  assert.ok(username);
+  assert.equal(username.text, 'Replace YOUR-USERNAME with your GitHub username before executing. If you accidentally ran it unedited, fix it with git remote set-url origin https://github.com/<YOUR-USERNAME>/preflight-p1.git.');
+  assertOrder([blocks[workflow].index, ignore.index, blocks[initial].index, username.index, blocks[remote].index, blocks[branch].index], 'P5 setup');
+
+  const fault = codeBlocks(sectionHtml(card, 'fault'));
+  assert.deepEqual(fault.map(b => b.kind), ['FILE EDIT', 'SHELL', 'OUTPUT', 'FILE EDIT', 'SHELL', 'SHELL']);
+  assert.equal(fault[0].code, '    assert divide(*pair) == 5.0');
+  assert.match(fault[1].code, /git commit -m "test: add failing case"/);
+  assert.match(fault[1].code, /git push -u origin feat\/preflight/);
+  assert.equal(fault[3].code, '    assert divide(*pair) == 4.0  # happy path');
+  assert.equal(fault[4].code, 'uv run pytest -v');
+  assert.match(fault[5].code, /git commit -m "fix: restore division assertion"/);
+  assert.ok(blocks[branch].index < card.indexOf('data-foundations-section="fault"'));
+  assert.equal(blocks.at(-1).code, 'git status --short && git log -1 --oneline');
+});
+
+test('Foundations preserves lesson content and self-check commands', () => {
+  const { Foundations, sandbox } = loadFoundations();
+  const modules = sandbox.window.AgentBox.FoundationsData.MODULES;
+  const html = Foundations.render();
+  const preserved = {
+    objectives: modules.map(m => [m.id, m.title, m.objective, m.deliverable, m.drill]),
+    mental: modules.map(m => m.lesson.mental),
+    gate: html.match(/<section class="panel foundations-gate"[\s\S]*?<\/section>/)[0]
+  };
+  const digest = createHash('sha256').update(JSON.stringify(preserved)).digest('hex');
+  assert.equal(digest, 'e1a2794dbea43405e7cd233496b502dc3c4f25d2edd0fc8be555f727a4a69220');
+  const checks = [
+    'uv run pytest -q',
+    'uv run python -c "from pydantic import BaseModel, ConfigDict, ValidationError"',
+    'uv run python -c "import httpx; print(httpx.Timeout(5.0))"',
+    'uv run python cli.py --url http://127.0.0.1:8787/v1/triage 2>err.log; echo "exit=$?"'
+  ];
+  checks.forEach((code, i) => {
+    const last = codeBlocks(moduleHtml(html, 'p' + (i + 1))).at(-1);
+    assert.equal(last.kind, 'SHELL');
+    assert.equal(last.code, code);
+  });
 });
