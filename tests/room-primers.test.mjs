@@ -210,6 +210,7 @@ function loadRoomApp() {
     App: sandbox.window.AgentBox.App,
     DATA: sandbox.window.AgentBox.DATA,
     AgentBox: sandbox.window.AgentBox,
+    Store: sandbox.window.AgentBox.Store,
     html() { return getEl('main-content').innerHTML; }
   };
 }
@@ -232,6 +233,7 @@ test('index.html loads roomPrimers.js alongside roomVideos.js', () => {
 
 test('all 10 rooms render the Room Primer beneath the room header and before .room-workspace', () => {
   const app = loadRoomApp();
+  const solvedAll = {}; for (const r of app.DATA.rooms) for (const t of r.tasks) for (const q of t.questions) solvedAll[q.id] = true; app.Store.hydrate({ solvedQuestions: solvedAll });
   assert.equal(app.DATA.rooms.length, 10);
   assert.deepEqual(Array.from(app.DATA.rooms.map((room) => room.id)), ROOM_IDS);
   assert.match(readFileSync('public/js/app.js', 'utf8'), /renderRoomPrimer\(room\.id\)/);

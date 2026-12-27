@@ -104,6 +104,7 @@ function columnHtml(html, className) {
 
 test('all ten rooms render flag forms under the lab and keep MCQs in the tasks column', () => {
   const app = loadRoomApp();
+  const solvedAll = {}; for (const r of app.DATA.rooms) for (const t of r.tasks) for (const q of t.questions) solvedAll[q.id] = true; app.Store.hydrate({ solvedQuestions: solvedAll });
   assert.equal(app.DATA.rooms.length, 10);
 
   for (const roomId of ROOM_IDS) {

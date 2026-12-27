@@ -174,6 +174,7 @@ test('Fix 4: unauthenticated visitors do not see streak/rank/XP pills or 1% OPS 
 
 test('Fix 5: Skip to Phase 2 targets #phase-2-crucible with 88px scroll-margin-top', () => {
   const { AgentBox, viewRoot } = loadAppContext({ hash: '#/room/08' });
+  const solvedAll = {}; for (const r of AgentBox.DATA.rooms) for (const t of r.tasks) for (const q of t.questions) solvedAll[q.id] = true; AgentBox.Store.hydrate({ solvedQuestions: solvedAll });
   AgentBox.App.openRoom('room-08');
   const html = viewRoot.innerHTML;
   assert.match(html, /<button type="button" class="phase-jump-link" data-phase-jump="phase-2-crucible"/);
@@ -184,6 +185,7 @@ test('Fix 5: Skip to Phase 2 targets #phase-2-crucible with 88px scroll-margin-t
 
 test('Fix 6 & 7: Room 08 reward contract is unified and distractors use realistic failure modes', () => {
   const { AgentBox, viewRoot } = loadAppContext({ hash: '#/room/08' });
+  const solvedAll = {}; for (const r of AgentBox.DATA.rooms) for (const t of r.tasks) for (const q of t.questions) solvedAll[q.id] = true; AgentBox.Store.hydrate({ solvedQuestions: solvedAll });
   AgentBox.App.openRoom('room-08');
   const html = viewRoot.innerHTML;
   const contract = 'Local reward contract:</strong> The Phase 1 Pre-Flight Design Review confirms conceptual readiness only. It does <strong>not</strong> mint <code>DRILL-CHECKPOINT{...}</code> or <code>VERIFIED</code> hiring credentials. Real <code>VERIFIED</code> Proof of Work requires a passing GitHub Actions run executing <code>scripts/enforce_eval_gate.py</code>.';

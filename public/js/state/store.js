@@ -178,16 +178,103 @@ window.AgentBox.Store = (function () {
     }
   }
 
-  function getRoomProgress(room) {
+  function normalizeRoomId(roomId) {
+    const raw = String(roomId || '').trim().toLowerCase();
+    const match = raw.match(/^(?:room-)?0([0-9])$/);
+    return match ? `room-0${match[1]}` : null;
+  }
+
+  function reloadFromStorage() {
+    if (typeof localStorage === 'undefined') return state;
+    state = load();
+    return state;
+  }
+
+  function getRoomProgressForState(room, progress) {
+    if (!room) return { solved: 0, total: 3, pct: 0, complete: false };
+    if (progress && typeof progress === 'object' && !progress.solvedQuestions) {
+      const shortKey = String(room.id || '').replace(/^room-/, '');
+      const entry = progress[room.id] || progress[shortKey];
+      if (entry && typeof entry === 'object') {
+        const total = Number.isFinite(Number(entry.total)) ? Number(entry.total) : 3;
+        const solvedRaw = Number.isFinite(Number(entry.solved))
+          ? Number(entry.solved)
+          : (Number.isFinite(Number(entry.completed)) ? Number(entry.completed) : 0);
+        const solved = Math.max(0, Math.min(total, solvedRaw));
+        return {
+          solved,
+          total,
+          pct: total ? Math.round((solved / total) * 100) : 0,
+          complete: total > 0 && solved >= total
+        };
+      }
+    }
+    const solvedMap = (progress && typeof progress === 'object' && progress.solvedQuestions)
+      ? progress.solvedQuestions
+      : (state.solvedQuestions || {});
     let total = 0;
     let solved = 0;
-    room.tasks.forEach(t => {
-      t.questions.forEach(q => {
+    (room.tasks || []).forEach(t => {
+      (t.questions || []).forEach(q => {
         total++;
-        if (state.solvedQuestions[q.id]) solved++;
+        if (solvedMap[q.id]) solved++;
       });
     });
     return { solved, total, pct: total ? Math.round((solved / total) * 100) : 0, complete: total > 0 && solved === total };
+  }
+
+  function getRoomProgress(room) {
+    return getRoomProgressForState(room, state);
+  }
+
+  function getRoomGateState(roomId, progress) {
+    const normalized = normalizeRoomId(roomId);
+    const rooms = (window.AgentBox && window.AgentBox.DATA && Array.isArray(window.AgentBox.DATA.rooms))
+      ? window.AgentBox.DATA.rooms
+      : [];
+    const room = normalized ? rooms.find(r => r.id === normalized) : null;
+    if (!normalized || !room) {
+      return { status: 'LOCKED', blockedByRoomId: null, completed: 0, total: 3, remaining: 3 };
+    }
+    const own = getRoomProgressForState(room, progress);
+    if (normalized === 'room-00') {
+      const completed = own.solved;
+      const total = own.total;
+      const remaining = Math.max(0, total - completed);
+      return {
+        status: (total > 0 && completed >= total) ? 'COMPLETE' : 'UNLOCKED',
+        blockedByRoomId: null,
+        completed,
+        total,
+        remaining
+      };
+    }
+    const num = parseInt(normalized.slice(-2), 10);
+    const prevId = `room-0${num - 1}`;
+    const prevRoom = rooms.find(r => r.id === prevId);
+    const prev = getRoomProgressForState(prevRoom, progress);
+    if (!(prev.total > 0 && prev.solved >= prev.total)) {
+      const completed = prev.solved;
+      const total = prev.total;
+      const remaining = Math.max(0, total - completed);
+      return {
+        status: 'LOCKED',
+        blockedByRoomId: prevId,
+        completed,
+        total,
+        remaining
+      };
+    }
+    const completed = own.solved;
+    const total = own.total;
+    const remaining = Math.max(0, total - completed);
+    return {
+      status: (total > 0 && completed >= total) ? 'COMPLETE' : 'UNLOCKED',
+      blockedByRoomId: null,
+      completed,
+      total,
+      remaining
+    };
   }
 
   function getOverallProgress() {
@@ -440,7 +527,10 @@ window.AgentBox.Store = (function () {
     distrustClientReceiptFlags,
     hasMeaningfulProgress,
     save,
+    normalizeRoomId,
+    reloadFromStorage,
     getRoomProgress,
+    getRoomGateState,
     getOverallProgress,
     getRankInfo,
     awardBadge,
@@ -468,3 +558,5 @@ window.AgentBox.Store = (function () {
     }
   };
 })();
+
+window.AgentBox.getRoomGateState = window.AgentBox.Store.getRoomGateState;

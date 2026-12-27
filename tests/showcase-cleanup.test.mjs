@@ -49,7 +49,7 @@ test('reference dossier and Command HQ pin the attested main run and inspectable
   assert.match(html, new RegExp(`actions/runs/${SHOWCASE_RUN}`));
   assert.match(html, new RegExp(SHOWCASE_SHA));
   assert.match(html, /TIER 1B · KEYLESS OIDC \(LIVE\)|Tier 2 · Blind-Grader Attested \(Live\)/);
-  assert.match(html, /60\/60 deterministic eval cases \(test_schema 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · 500\/500 pytest assertions · verifier_overhead_p95_ms 0\.060 · end_to_end_task_latency_p95_ms 0\.141/);
+  assert.match(html, /60\/60 deterministic eval cases \(schema_structured_output 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · 500\/500 pytest assertions · verifier_overhead_p95_ms 0\.060 · end_to_end_task_latency_p95_ms 0\.141/);
   assert.doesNotMatch(html, /51867578737/);
   assert.doesNotMatch(html, /ba6533ea01f1f4d092744b94d99c6c5b864ee25f/);
   assert.doesNotMatch(profileSrc, /51867578737/);

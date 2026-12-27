@@ -99,7 +99,7 @@ window.AgentBox.DATA = {
             <p>Elad Gil’s essay, <strong>"AI 10X acceleration in 2027"</strong> (Dec 17, 2026), argues that AI capability grows <strong>exponentially</strong> while understanding and adoption grow roughly <strong>linearly</strong>, leaving both an <em>understanding gap</em> and a <em>deployment gap</em>.</p>
             <div class="callout callout-info">
               <strong>Required Reading</strong><br/>
-              Read <a href="https://x.com/eladgil/status/2133665154470683001" target="_blank" rel="noopener noreferrer">"AI 10X acceleration in 2027" by Elad Gil (Dec 17, 2026)</a>. The briefing notes below cover every thesis Room 00 quizzes and LAB 00 test, so you can continue even without an X account.
+              Read <a href="https://x.com/eladgil/status/2133665154470683001" target="_blank" rel="noopener noreferrer">"AI 10X acceleration in 2027" by Elad Gil (Dec 17, 2026)</a>. The briefing notes below cover every thesis that Room 00 quizzes and LAB 00 tests, so you can continue even without an X account.
             </div>
             <p><strong>Key Theses from the Essay (Briefing Notes)</strong></p>
             <ol>
@@ -280,7 +280,7 @@ window.AgentBox.DATA = {
             </div>
             <p>Use <strong>ROOM-01</strong> to configure the inbox triage agent harness defenses and run the 4-case automated Red Team suite to capture the checkpoint.</p>
             <div class="callout callout-info">
-              <strong>Starter artifact:</strong> Copy or download <code>verifier_harness.py</code> — a fail-closed Python verifier with strict JSON schema checks, a <code>BLOCKED</code> stop on missing or malformed inputs, and direct plus indirect prompt-injection guards.
+              <strong>Starter artifact:</strong> Copy or download <code>verifier_harness.py</code> — a fail-closed Python verifier with strict JSON schema checks, a <code>BLOCKED</code> stop on missing or malformed inputs, and direct plus indirect prompt-injection guards. In the expected PoW repository layout (<code>src/verifier.py</code>, <code>evals/cases.json</code>, <code>tests/test_eval_harness.py</code>, <code>artifacts/eval_summary.json</code>), this starter maps to <code>src/verifier.py</code>.
             </div>
           `,
           questions: [
@@ -663,7 +663,7 @@ window.AgentBox.DATA = {
               <li><strong>Primary Workstation &amp; Secondary Linux Node:</strong> Smaller local models, CLI workflows, and container prototyping.</li>
               <li><strong>Local vs. Cloud:</strong> Use local models for private data, offline work, repetitive low-stakes transforms, and experiments. Use frontier cloud models for complex reasoning, long multi-step runs, and high-stakes verification. Re-benchmark local models against frontier models regularly.</li>
             </ul>
-            <p><strong>6 Non-Negotiable Cyber Hygiene Rules:</strong> Least privilege · Secrets in vault/env (never chats/prompts/shared folders) · Sandboxing · Read before write · Network isolation (localhost / private LAN / mesh) · Data is not commands.</p>
+            <p><strong>6 Non-Negotiable Cyber Hygiene Rules:</strong> Least privilege · Secrets in vault/env (never chats/prompts/shared folders) · Sandboxing · Read before write · Network isolation (localhost / private LAN / mesh) · Data is not commands. <em>(Stage A’s 5-item Home Lab Audit covers the 5 host, network, and secret controls; Rule 6, Data is not commands, is enforced in Stage B’s 5×5 Eval Harness injection trials.)</em></p>
           `,
           questions: [
             {
