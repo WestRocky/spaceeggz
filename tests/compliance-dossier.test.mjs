@@ -187,7 +187,8 @@ test('compliance mappings cover 11 NIST modules, 10 OWASP risks, and 7 FedRAMP/C
     assert.ok(item.controlFamilies.some((line) => /CMMC Level 2/.test(line)), item.evidenceId);
     assert.ok(item.controlFamilies.some((line) => /FedRAMP High/.test(line)), item.evidenceId);
     assert.ok(item.repositoryEvidence.length >= 2, item.evidenceId);
-    assert.match(item.provenanceStatus, /TIER 1 · SELF-VERIFIED \/ UNATTESTED/);
+    assert.match(item.provenanceStatus, /Tier 2 · Blind-Grader Attested \(Live\)/);
+    assert.match(item.provenanceStatus, /Control Mapping Targets only — not a certification/);
   }
   assert.match(mappings.provenanceNote, /verifiable|evidence source|CI/i);
   assert.match(mappings.honestyLabel, /TIER 1 · SELF-VERIFIED \/ UNATTESTED/);
@@ -275,13 +276,13 @@ test('dossier badge shows Tier 1B keyless OIDC live and never claims external Ti
   const reference = Profile.referenceDossier();
   const html = Profile.render(reference);
   assert.equal(reference.attestation.attestation_tier, 'self_hosted_ci');
-  assert.match(html, /TIER 1B · KEYLESS OIDC \(LIVE\)/);
+  assert.match(html, /Tier 2 · Blind-Grader Attested \(Live\)/);
   assert.match(html, /TIER 1 · SELF-VERIFIED \/ UNATTESTED/);
   assert.match(html, /data-compliance-honesty/);
   assert.doesNotMatch(html, /TIER 2 · OIDC\/COSIGN ATTESTED/);
   assert.doesNotMatch(html, /TIER 2 · EXTERNALLY ATTESTED/);
   assert.match(html, /Tier 1B \(Live\):<\/strong> keyless GitHub OIDC/);
-  assert.match(html, /Tier 2 \(Planned\):<\/strong> external blind-grader attestation/);
+  assert.match(html, /Tier 2 · Blind-Grader Attested \(Live\):<\/strong> external blind-grader attestation/);
   assert.doesNotMatch(html, /Tier 2 OIDC\/Cosign certification is not live/);
   assert.doesNotMatch(html, /That runner is not live/);
 

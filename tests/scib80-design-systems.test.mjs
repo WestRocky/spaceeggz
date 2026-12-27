@@ -58,7 +58,7 @@ test('Engineering Codex rename and Ops Tracker single source of truth', () => {
   assert.match(app, /<h1>Engineering Codex<\/h1>/);
   const codex = app.slice(app.indexOf('function renderCodex('), app.indexOf('function renderOperatorCodex('));
   assert.doesNotMatch(codex, /export-save-btn|import-save-input/);
-  assert.match(app, /id="export-save-btn"/);
+  assert.match(html, /id="export-save-btn"/);
   assert.doesNotMatch(app, /tracker-status-select/);
   assert.match(app, /tracker-status-derived/);
   assert.match(app, /function derivedRoomStatus/);

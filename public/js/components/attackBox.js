@@ -59,13 +59,13 @@ window.AgentBox.AttackBox = (function () {
       case 'help':
         println('Available commands:', 'log-info');
         println('  help            Show this command list');
-        println('  whoami          Display operator rank, XP, and 1% mission status');
+        println('  whoami          Display local workspace status');
         println(`  status          Show completion progress across all ${DATA.rooms.length} rooms`);
         println('  rooms           List all rooms and jump with `open room-01`');
         println('  open <room-id>  Navigate directly to a room (e.g., open room-01)');
         println('  ls [-a]         List files in ~/agentbox-playbook');
         println('  cat <file>      Inspect a local playbook file');
-        println('  scan-inbox      Simulate Module 01 quick threat check');
+        println('  scan-inbox      Simulate ROOM-01 quick threat check');
         println('  check-n8n       Print Module 03 fail-closed gate checklist');
         println('  audit-lab       Show 4-node Home Lab hardware inventory');
         println('  export-cos      Print Chief of Staff Markdown status report');
@@ -77,8 +77,8 @@ window.AgentBox.AttackBox = (function () {
         const st = Store.getState();
         const signedIn = window.AgentBox.Auth && window.AgentBox.Auth.getUser && window.AgentBox.Auth.getUser();
         println(`Operator: ${signedIn ? signedIn.displayName : 'Lab Operator'}`, 'log-ok');
-        println(`Rank:     ${rank.current.badge} ${rank.current.name} (${st.xp} XP)`);
-        println(`Streak:   ${st.streakDays} day(s)`);
+        println('Workspace: local browser state');
+        
         println(`Mission:  Ship fail-closed, CI-verified AI agent systems`);
         break;
       }
@@ -100,7 +100,7 @@ window.AgentBox.AttackBox = (function () {
           const pacingLabel = pacing ? `Pacing: ${pacing}` : 'Pacing: Self-paced';
           println(`  ${r.id}  (${r.difficulty})  ${pacingLabel} — ${r.title}`);
         });
-        println('Tip: run `open room-01` to jump directly into Module 01.', 'log-dim');
+        println('Tip: run `open room-01` to jump directly into ROOM-01.', 'log-dim');
         break;
 
       case 'open': {

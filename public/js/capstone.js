@@ -507,7 +507,7 @@ window.AgentBox.Capstone = (function () {
         <div>
           <div class="eyebrow">OFFICIAL CAPSTONE TEMPLATE // GITHUB</div>
           <h2>Start from a hiring-manager-ready repo</h2>
-          <p class="muted">Click <strong>Use this template</strong> on GitHub to spin up your own hiring-manager-ready repo (with architecture, threat model, eval scorecard, postmortem, and resume-entry templates), then connect that repo in <strong>GitHub Proof of Work</strong>. CI must run <code>scripts/enforce_eval_gate.py</code> with ≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups. Stub <code>assert True</code> suites cannot earn a receipt. A passing run on your repository is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo (<code>WestRocky/agentbox-capstone-template</code>). <strong>Tier 2 (Planned):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>
+          <p class="muted">Click <strong>Use this template</strong> on GitHub to spin up your own hiring-manager-ready repo (with architecture, threat model, eval scorecard, postmortem, and resume-entry templates), then connect that repo in <strong>GitHub Proof of Work</strong>. CI must run <code>scripts/enforce_eval_gate.py</code> with ≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups. Stub <code>assert True</code> suites cannot earn a receipt. A passing run on your repository is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo (<code>WestRocky/agentbox-capstone-template</code>). <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>
         </div>
         <a class="btn btn-primary" href="https://github.com/WestRocky/agentbox-capstone-template" target="_blank" rel="noopener noreferrer">Open Capstone Template on GitHub</a>
       </section>
@@ -611,7 +611,7 @@ window.AgentBox.Capstone = (function () {
           </div>
           <span class="tag tag-cyan">CI + SHA</span>
         </div>
-        <p class="muted">Metrics are read-only and come only from the immutable eval JSON artifact on the submitted GitHub Actions run. Self-typed baseline/hardened numbers are not accepted. A passing self-hosted run remains <strong>Tier 1 Self-Verified / Unattested</strong> unless a Tier 2 external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) verifies it. <strong>Tier 2 (Planned):</strong> external blind-grader attestation. <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo.</p>
+        <p class="muted">Metrics are read-only and come only from the immutable eval JSON artifact on the submitted GitHub Actions run. Self-typed baseline/hardened numbers are not accepted. A passing self-hosted run remains <strong>Tier 1 Self-Verified / Unattested</strong> unless a Tier 2 external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) verifies it. <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation. <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo.</p>
         <label class="capstone-form" style="display:block;margin-bottom:12px;">GitHub Actions run URL
           <input class="text-input" data-capstone-evidence maxlength="300" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;/actions/runs/..." value="${escapeHtml(state.evals.evidenceUrl || '')}" />
         </label>
@@ -685,6 +685,8 @@ window.AgentBox.Capstone = (function () {
           <p class="muted">Export your Markdown Engineering Brief, or open the Principal-Level Self-Audit Rubric prompt in Study Bot for structured feedback.</p>
           <div class="capstone-header-actions">
           <button type="button" class="btn btn-primary" id="capstone-review-btn">Principal-Level Self-Audit Rubric</button>
+          <button type="button" class="btn" id="capstone-ai-critique-btn">Run AI Critique — Requires Sign-In</button>
+          <div id="capstone-inline-rubric" class="capstone-inline-rubric" hidden></div>
           <button type="button" class="btn btn-cyan" id="copy-senior-review-btn">Copy Senior Review Prompt</button>
           <button type="button" class="btn" id="export-brief-btn">Export Engineering Brief (.md)</button>
           <button type="button" class="btn" id="preview-operator-btn">Preview Public Profile</button>
@@ -819,6 +821,21 @@ window.AgentBox.Capstone = (function () {
     });
 
     root.querySelector('#capstone-review-btn')?.addEventListener('click', () => {
+      window.AgentBox.Sound.play('click');
+      const panel = root.querySelector('#capstone-inline-rubric');
+      if (!panel) return;
+      panel.hidden = false;
+      panel.innerHTML = [
+        '<h3>Principal-Level Self-Audit Rubric</h3>',
+        '<section data-rubric-section="threat-model"><h4>Threat Model</h4><p>Name the assets, trust boundaries, and attacker goals. Show which inputs are untrusted, which tools can cause side effects, and which failures must become BLOCK rather than a silent allow.</p></section>',
+        '<section data-rubric-section="fail-closed"><h4>Fail-Closed Invariants</h4><p>Missing input, schema errors, injection, timeout, absent approval, and internal exceptions must halt with BLOCK. Privileged tools run only after an explicit ALLOW. A parser or policy error must not fall open.</p></section>',
+        '<section data-rubric-section="eval-rigor"><h4>Eval Rigor</h4><p>The canonical deterministic suite is 60 cases: test_schema 15, prompt_injection_boundary 20, fail_closed_connector 15, and idempotency_concurrency 10. Report baseline versus hardened results from the immutable eval JSON, with zero skipped gate checks.</p></section>',
+        '<section data-rubric-section="latency"><h4>Latency/Unit Economics</h4><p>Separate verifier overhead from end-to-end task latency. Record P50, P95, and P99, sample size, retries, and cost per 1K successful runs from the published benchmark artifact. Do not mix mocked harness timings with live-model latency.</p></section>',
+        '<section data-rubric-section="supply-chain"><h4>Supply-Chain Provenance</h4><p>Bind evidence to an immutable commit SHA. Tier 1 is a self-hosted CI receipt. Tier 1B is keyless GitHub OIDC + Sigstore Cosign on WestRocky/agentbox-capstone-template. Tier 2 · Blind-Grader Attested (Live) is the external WestRocky/spaceeggz-grader bundle for commit 01a0f3c4c353b1052e535ab9426ba8a86e9aaabd, verified with the pinned workflow identity.</p></section>'
+      ].join('');
+    });
+
+    root.querySelector('#capstone-ai-critique-btn')?.addEventListener('click', () => {
       window.AgentBox.Sound.play('click');
       const prompt = reviewPrompt();
       if (window.AgentBox.StudyBot && window.AgentBox.StudyBot.openWithPrompt) {

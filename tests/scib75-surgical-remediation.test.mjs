@@ -26,9 +26,9 @@ test('3. Learning Path and Ops Tracker reserve desktop right & bottom Study Bot 
 test('4. Telemetry relabels mocked fixture metrics explicitly and separates live-model card', () => {
   assert.match(app, /FIXTURE SCHEMA ASSERTION RATE \(MOCKED CORPUS\)/);
   assert.match(app, /FIXTURE INJECTION CATCH RATE \(MOCKED CORPUS\)/);
-  assert.match(app, /deterministic eval cases · \$\{pytestCount\} pytest assertions/);
+  assert.match(app, /deterministic eval cases \(test_schema 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · \$\{pytestCount\} pytest assertions/);
   assert.match(app, /data-live-model-card/);
-  assert.match(op, /60\/60 deterministic eval cases · 500\/500 pytest assertions/);
+  assert.match(op, /60\/60 deterministic eval cases \(test_schema 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · 500\/500 pytest assertions/);
   assert.match(op, /Fixture Schema Assertion Rate \(Mocked Corpus\)/);
   assert.match(op, /Fixture Injection Catch Rate \(Mocked Corpus\)/);
 });
@@ -64,13 +64,13 @@ test('9. Footer includes Privacy, Terms, Contact, Version/License, and header au
   assert.match(html, /href="#\/terms">Terms of Service<\/a>/);
   assert.match(html, /href="#\/contact">Contact &amp; Support<\/a>/);
   assert.match(html, /spaceeggz v1\.0\.0<\/a> · MIT License/);
-  assert.match(html, /id="toggle-sound"[^>]*aria-label="Mute audio effects"[^>]*aria-pressed="true"/);
+  assert.doesNotMatch(html, /id="toggle-sound"/);
   assert.doesNotMatch(css, /body\.dossier-view #toggle-sound \{\s*display: none;/);
   assert.match(app, /function renderGovernancePage\(kind\)/);
 });
 
 test('10. Ops Tracker and Badges & Codex pair LOCAL / PRACTICE notices directly with Save JSON buttons', () => {
-  assert.match(app, /local-practice-save-bar[\s\S]*?LOCAL \/ PRACTICE[\s\S]*?id="export-save-btn"[\s\S]*?id="import-save-input"/);
+  assert.match(fs.readFileSync("public/index.html", "utf8"), /id="local-state-modal"[\s\S]*?id="export-save-btn"[\s\S]*?id="import-save-input"[\s\S]*?id="reset-save-btn"/);
   assert.match(app, /data-codex-local-notice>LOCAL \/ PRACTICE</);
   assert.doesNotMatch(app.slice(app.indexOf('function renderCodex('), app.indexOf('function renderOperatorCodex(')), /id="export-save-btn"|id="import-save-input"/);
 });

@@ -198,7 +198,7 @@ test('public dossiers lead with recruiter scan and demote practice XP', () => {
   assert.doesNotMatch(html, /Civilian/);
   const me = readFileSync('public/js/operatorProfile.js', 'utf8');
   assert.match(me, /function recruiterSummary/);
-  assert.match(me, /data-practice-standing/);
+  assert.doesNotMatch(me, /data-practice-standing/);
 });
 
 test('command HQ hydrates interactive fallback markup immediately', () => {

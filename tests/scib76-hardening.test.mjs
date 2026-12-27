@@ -9,7 +9,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 test('Part 1.1: Room PoW blueprint link uses high-contrast dark-mode styling', () => {
   const app = read('public/js/app.js');
   const css = read('public/styles/main.css');
-  assert.match(app, /<a class="dossier-link" href="\$\{escapeHtml\(powHref\(room\.id\)\)\}">Open the \$\{escapeHtml\(room\.code\)\} PoW blueprint<\/a>/);
+  assert.match(read("public/js/roomPhase.js"), /Open the \$\{escapeHtml\(room\.code\)\} PoW blueprint/);
   assert.match(css, /\.panel a:not\(\.btn\),[\s\S]*?color: var\(--neon-cyan/);
 });
 

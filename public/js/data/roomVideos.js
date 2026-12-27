@@ -27,7 +27,7 @@ window.AgentBox.ROOM_VIDEOS = {
   },
 
   room01: {
-    label: 'Room 01 // Operation Inbox Shield (Harness & Defense)',
+    label: 'Room 01 // Harness & Defense',
     videos: [
       {
         title: 'How We Build Effective Agents',
@@ -54,7 +54,7 @@ window.AgentBox.ROOM_VIDEOS = {
   },
 
   room02: {
-    label: 'Room 02 // Operation Clean Skill (Modular Skills)',
+    label: 'Room 02 // Modular Skills',
     videos: [
       {
         title: "Don't Build Agents, Build Skills Instead",
@@ -74,7 +74,7 @@ window.AgentBox.ROOM_VIDEOS = {
   },
 
   room03: {
-    label: 'Room 03 // Operation Zero Trust Flow (HITL Gates)',
+    label: 'Room 03 // HITL Gates',
     videos: [
       {
         title: 'Human in the Loop (HITL) using LangGraph',
@@ -94,7 +94,7 @@ window.AgentBox.ROOM_VIDEOS = {
   },
 
   room04: {
-    label: 'Room 04 // Operation Triad (Multi-Agent & LangGraph)',
+    label: 'Room 04 // Multi-Agent & LangGraph',
     videos: [
       {
         title: 'Agentic AI With LangGraph & MCP Crash Course',
@@ -107,7 +107,7 @@ window.AgentBox.ROOM_VIDEOS = {
   },
 
   room05: {
-    label: 'Room 05 // Operation Scorecard (Security & Evals)',
+    label: 'Room 05 // Security & Evals',
     videos: [
       {
         title: 'Attacking AI',

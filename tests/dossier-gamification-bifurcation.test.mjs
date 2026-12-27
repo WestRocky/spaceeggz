@@ -193,9 +193,9 @@ test('Fix 2/local: #/operator/me keeps local practice standing with XP and rank'
   profile.__noop;
   const me = profile.render(profile.localDossier());
   assert.match(me, /data-dossier-share="local"/);
-  assert.match(me, /data-practice-standing/);
-  assert.match(me, /PRACTICE \/ LOCAL rank: Practice · 320 XP/);
-  assert.match(me, /Practice XP, Sunday Reviews, and imported JSON/);
+  assert.doesNotMatch(me, /data-practice-standing/);
+  assert.doesNotMatch(me, /PRACTICE \/ LOCAL rank/);
+  assert.doesNotMatch(me, /Practice XP/);
 });
 
 test('Fix 3: badge metadata and getPublicDossierBadges exclude practice and Easter-egg badges', async () => {
@@ -244,31 +244,22 @@ test('Fix 3: badge metadata and getPublicDossierBadges exclude practice and East
   const exported = Object.values(files).join('\n');
   assert.doesNotMatch(exported, /QuickNav Operator/);
   assert.doesNotMatch(exported, /First Blood/);
-  assert.match(exported, /Fail-Closed Zealot/);
+  assert.match(exported, /Fail-closed ingress/);
 });
 
-test('Fix 3: #/badges leads with Operator Codex above collapsed Local Practice Gamification for guests', () => {
+test('Fix 3: #/badges leads with Engineering Codex and omits practice gamification', () => {
   const { App, elements } = loadApp({ hash: '#/badges', signedIn: false });
   App.navigate('codex');
   const html = elements['main-content'].innerHTML;
-  assert.match(html, /Engineering Reference \/\/ Operator Codex &amp; Practice Milestones/);
+  assert.match(html, /Engineering Reference \/\/ Production Patterns/);
   assert.doesNotMatch(html, /Operator Credentials \/\//);
   assert.doesNotMatch(html, /PRO TIP: CHECK THE QUICKNAV COMMAND PALETTE FOR A HIDDEN BADGE/);
-  const codexAt = html.indexOf('id="operator-codex"');
-  const practiceAt = html.indexOf('data-local-practice-gamification');
-  assert.ok(codexAt > -1 && practiceAt > -1 && codexAt < practiceAt, 'Operator Codex leads');
-  assert.match(html, /<details class="panel local-practice-gamification" data-local-practice-gamification>/);
-  assert.match(html, /Local Practice Gamification/);
-  const practice = html.slice(practiceAt);
-  assert.match(practice, /Operator Rank Progression/);
-  assert.match(practice, /Achievement Badges/);
-  assert.doesNotMatch(html, /Export Save JSON · LOCAL/);
-  assert.doesNotMatch(html, /Import Save JSON · PRACTICE/);
+  assert.ok(html.indexOf('id="operator-codex"') > -1, 'Engineering Codex leads');
+  assert.doesNotMatch(html, /data-local-practice-gamification/);
+  assert.doesNotMatch(html, /Operator Rank Progression/);
+  assert.doesNotMatch(html, /Achievement Badges/);
   assert.match(html, /<h1>Engineering Codex<\/h1>/);
-
-  const signed = loadApp({ hash: '#/badges', signedIn: true });
-  signed.App.navigate('codex');
-  assert.match(signed.elements['main-content'].innerHTML, /data-local-practice-gamification open/);
+  assert.match(html, /<h2>Engineering Codex<\/h2>/);
 });
 
 test('local practice save export/import keeps XP, streaks, and badges', async () => {

@@ -136,5 +136,5 @@ test('Tone & De-Gamification: Study Bot placeholder, Capstone heading/pill, Room
 
   // Personal study pacing notices present in Ops Tracker and Badges & Codex
   assert.match(appJs, /data-personal-pacing-notice/);
-  assert.match(appJs, /data-codex-pacing-notice/);
+  assert.match(appJs, /data-codex-local-notice/);
 });

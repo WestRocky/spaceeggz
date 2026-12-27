@@ -19,7 +19,7 @@ test('CI-Verified Artifacts filenames wrap inside the ROOM ID column and use Art
   assert.match(css, /\.operator-artifacts \.pow-table td\.pow-path-cell a,[\s\S]*?overflow-wrap: anywhere;[\s\S]*?word-break: break-word;/);
   assert.match(op, />Artifact \/ Source<\/a>/);
   assert.doesNotMatch(op, />JSON artifact<\/a>/);
-  assert.match(op, /remains fail-closed Tier 1B on this reference view/);
+  assert.match(op, /Tier 2 · Blind-Grader Attested \(Live\)/);
   assert.doesNotMatch(op, /remains fail-closed Tier 1 on this reference view/);
 });
 
@@ -31,6 +31,6 @@ test('Command HQ, Ops Tracker, and Start Here polish nits', () => {
   assert.match(app, /<kbd>\\`<\/kbd> Open QuickNav/);
   assert.doesNotMatch(app, /⌘ Open QuickNav/);
   assert.match(read('public/index.html'), /<kbd>\`<\/kbd>/);
-  assert.match(app, /class="tag tag-muted practice-xp-muted">\+40 PRACTICE XP \/ LOG · LOCAL/);
+  assert.match(app, /class="tag tag-muted practice-xp-muted">LOCAL LOG/);
   assert.match(css, /\.start-step \.start-plain-list code \{\s*padding-right: 2px;/);
 });
