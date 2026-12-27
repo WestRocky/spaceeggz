@@ -7,8 +7,10 @@ window.AgentBox = window.AgentBox || {};
 (function () {
   const GATE_GROUPS = ['test_schema', 'test_injection', 'test_fail_closed'];
   const TEMPLATE_REPO = 'https://github.com/WestRocky/agentbox-capstone-template';
-  const TEMPLATE_SHA = '6df5a8032b35aa64e48859c7fef9dc090dceb569';
-  const TEMPLATE_RUN = 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061';
+  const PROVENANCE = window.AgentBox.provenance_manifest || {};
+  const TEMPLATE_SHA = PROVENANCE.commitSha || '';
+  const TEMPLATE_RUN = PROVENANCE.workflowRunUrl || '';
+  const TEMPLATE_RUN_ID = PROVENANCE.workflowRunId || '';
 
   function sampleReceipt(roomCode, extraGroups) {
     return {
@@ -30,7 +32,7 @@ window.AgentBox = window.AgentBox || {};
         room_id: roomCode,
         owner: 'WestRocky',
         repo: 'agentbox-capstone-template',
-        run_id: '52163383061',
+        run_id: TEMPLATE_RUN_ID,
         head_sha: TEMPLATE_SHA,
         workflow_hash: roomCode === 'ROOM-00' ? '<sha256 of .github/workflows/room00-gate.yml at head_sha>' : '<sha256 of .github/workflows/eval-verify.yml at head_sha>',
         gate_script_hash: '<sha256 of scripts/enforce_eval_gate.py at head_sha>',

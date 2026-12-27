@@ -50,8 +50,8 @@ test('canonical proof-of-work paths are not redirected', () => {
     assert.ok(op.includes("'" + name + "'"), name + ' missing from template file set');
   }
   const tele = read('public/js/data/referenceTelemetry.js');
-  assert.ok(tele.includes(SHA));
-  assert.ok(tele.includes('52163383061'));
+  assert.ok(tele.includes('PROVENANCE.commitSha'));
+  assert.ok(tele.includes('PROVENANCE.workflowRunId'));
   assert.ok(tele.includes('window.AgentBox.Provenance.totals().pytest'));
   const provenance = read('public/js/data/provenanceManifest.js');
   assert.ok(provenance.includes(SHA));

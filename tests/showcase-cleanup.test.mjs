@@ -62,7 +62,8 @@ test('reference dossier and Command HQ pin the attested main run and inspectable
 
   assert.match(app, /data-reference-showcase/);
   const tele = readFileSync('public/js/data/referenceTelemetry.js', 'utf8');
-  assert.match(tele, /workflowRunId:\s*'52163383061'/);
+  assert.match(tele, /workflowRunId: PROVENANCE\.workflowRunId/);
+  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /"workflowRunId": "52163383061"/);
   assert.match(tele, /verifierOverheadP95Ms:\s*16\.961/);
   assert.match(tele, /harnessWallClockP95Ms:\s*17\.105/);
   assert.match(app, /at commit \$\{shortSha\}/);

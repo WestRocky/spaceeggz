@@ -443,13 +443,19 @@
   function totals() {
     const verified = data.artifacts.filter((r) => r.status === 'CI Matrix · OIDC' && r.jobUrl);
     const capstone = verified.find((r) => r.artifactId === 'CAPSTONE');
+    const rooms = verified.filter((r) => r.artifactId !== 'CAPSTONE');
+    const sum = (rows, key) => rows.reduce((acc, row) => acc + Number(row[key] || 0), 0);
     return {
       verifiedArtifacts: verified.length,
       totalArtifacts: data.artifacts.length,
       tests: capstone ? capstone.tests : null,
       passed: capstone ? capstone.passed : null,
       assertions: capstone ? capstone.assertions : null,
-      pytest: capstone ? capstone.passed + '/' + capstone.tests : 'Pending CI Run'
+      pytest: capstone ? capstone.passed + '/' + capstone.tests : 'Pending CI Run',
+      perRoomArtifacts: rooms.length,
+      perRoomTests: rooms.length ? sum(rooms, 'tests') : null,
+      perRoomPassed: rooms.length ? sum(rooms, 'passed') : null,
+      perRoomAssertions: rooms.length ? sum(rooms, 'assertions') : null
     };
   }
 
@@ -459,7 +465,7 @@
       '<strong>' + t.verifiedArtifacts + '/' + t.totalArtifacts + ' standalone artifacts verified on main</strong>' +
       '<span>' + esc(t.pytest) + ' pytest tests passed</span>' +
       '<span>' + (t.assertions == null ? 'Pending CI Run' : esc(formatCount(t.assertions)) + ' static assertions') + '</span>' +
-      '<small>Totals use the capstone full suite without double-counting overlapping room suites. Assertion counts are derived from the test source at the signed commit.</small>' +
+      '<small data-provenance-totals-note>' + (t.perRoomTests == null || t.tests == null ? 'Pending CI Run' : esc(formatCount(t.perRoomTests)) + ' per-room tests across ROOM-00–ROOM-09 (' + esc(formatCount(t.perRoomAssertions)) + ' assertions) vs. ' + esc(formatCount(t.tests)) + ' Capstone full-suite tests (' + esc(formatCount(t.assertions)) + ' static assertions). The per-room figure is the sum of the ROOM-00–ROOM-09 rows; the Capstone figure is the signed full suite and is not that sum.') + ' Assertion counts are derived from the test source at the signed commit.</small>' +
       '</div>';
   }
 
