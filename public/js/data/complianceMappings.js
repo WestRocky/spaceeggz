@@ -127,7 +127,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
       {
         moduleId: 'room-03',
         moduleCode: 'ROOM-03',
-        moduleTitle: 'External Approval Gates (n8n)',
+        moduleTitle: 'Durable Cryptographic HITL Approval Gates',
         nistFunctions: ['GOVERN', 'MAP', 'MANAGE'],
         subcategories: [
           {
@@ -187,7 +187,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
       {
         moduleId: 'room-05',
         moduleCode: 'ROOM-05',
-        moduleTitle: 'Eval Telemetry & Cost Tracking',
+        moduleTitle: 'Metered Model Routing & Cost Governance',
         nistFunctions: ['MAP', 'MEASURE'],
         subcategories: [
           {

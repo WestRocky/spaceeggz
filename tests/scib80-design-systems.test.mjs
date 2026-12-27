@@ -47,7 +47,7 @@ test('personal study-plan jargon is replaced with institutional module copy', ()
   assert.doesNotMatch(files, /Senior Engineer Review/);
   assert.match(read('public/js/labs/labEngine.js'), /TARGET: Automated Inbox Triage Agent/);
   assert.match(read('public/js/capstone.js'), /Principal-Level Self-Audit Rubric/);
-  assert.match(read('public/js/data/playbookData.js'), /Self-Hosted Inference Node/);
+  assert.match(read('public/js/foundations.js'), /Optional Appendix: Local Dev &amp; Workstation Hygiene/);
 });
 
 test('Engineering Codex rename and Ops Tracker single source of truth', () => {

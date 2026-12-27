@@ -61,7 +61,7 @@ window.AgentBox.DATA = {
       trackBadge: 'ROOM-00 // FAIL-CLOSED TRIAGE',
       title: 'Fail-Closed Triage & Verifier Contract',
       subtitle: 'Forensic JSONL trace triage, strict fail-closed Python verifier contract, and first CI-gated proof of work.',
-      durationLabel: '45m browser triage · 3–4h GitHub crucible',
+      durationLabel: '45m brief · 3–4h crucible',
       codename: 'Fail-Closed Triage',
       pacing: 'ROOM-00',
       pillar: 'Fail-Closed Triage',
@@ -142,6 +142,7 @@ window.AgentBox.DATA = {
     {
       id: 'room-01',
       code: 'ROOM-01',
+      durationLabel: '60m brief · 5–7h crucible',
       title: 'Adversarial Guardrails & Fail-Closed Verifier',
       subtitle: 'Fix silent-skip connector failures and defeat buried email injections',
       codename: 'Operation Inbox Shield',
@@ -257,6 +258,7 @@ window.AgentBox.DATA = {
     {
       id: 'room-02',
       code: 'ROOM-02',
+      durationLabel: '60m brief · 5–7h crucible',
       title: 'Skill Extraction & Secret Hygiene',
       subtitle: 'Turn a proven workflow into a portable, secret-free Markdown skill in Git',
       codename: 'Operation Clean Skill',
@@ -360,102 +362,79 @@ window.AgentBox.DATA = {
     {
       id: 'room-03',
       code: 'ROOM-03',
-      title: 'External Approval Gates (n8n)',
-      subtitle: 'Defeat the n8n fail-open Preview trap with external workflow gates and code checks',
+      trackBadge: 'ROOM-03 // APPROVAL PROTOCOLS',
+      title: 'Durable Cryptographic HITL Approval Gates',
+      subtitle: 'Bind high-impact agent actions to HMAC/Ed25519-signed approval challenges with strict TTLs and single-use nonces to defeat parameter-substitution (TOCTOU) and replay attacks.',
+      durationLabel: '60m brief · 6–8h crucible',
       codename: 'Operation Zero Trust Flow',
       pacing: 'Module 03',
-      pillar: 'Tool Ladder: Self-Hosted n8n',
+      pillar: 'APPROVAL PROTOCOLS',
       drill: 'Approval-Gate Engineering',
       starterArtifact: 'n8n-approval-gate',
       difficulty: 'Medium',
-      estimatedMin: 75,
+      estimatedMin: 60,
       icon: '🔒',
       badgeId: 'zero-trust-flow',
-      labId: 'n8n-gate',
-      labTitle: 'ROOM-03 // n8n Fail-Closed Graph & Chaos Injector',
+      labId: 'room03-approval',
+      labTitle: 'ROOM-03 // Signed Approval State Machine & TOCTOU Fault Injector',
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
-          'Hardened [agent/workflow] against [specific failure mode], shifting prompt-injection pass rate from [X]% to [Y]% (P95 latency [A]ms → [B]ms, cost/run $[C] → $[D]) — verified in [CI run/commit link].',
+          'Engineered a fail-closed cryptographic HITL approval state machine (src/approval_gate.py) binding canonical SHA-256 intent hashes, constant-time HMAC-SHA256 verification, strict TTLs, and single-use nonces to block TOCTOU parameter substitution and replay attacks — verified in [CI run/commit link].',
         interviewQuestion:
-          'Why is n8n’s built-in Preview approval guardrail unsafe for production agent workflows, and what do you put in its place?',
+          'How do you prevent TOCTOU parameter substitution, replay attacks, and workflow-UI fail-open bypasses in a human-in-the-loop agent approval gate?',
         interviewTalkingPoints: [
-          'Give the AI Agent node no consequential tools; keep send, publish, spend, and delete in later workflow steps.',
-          'Run deterministic Code-node schema checks and a hard step/cost budget after the agent returns.',
-          'Execute a consequential step only on an explicit `approved` response from Operator.',
-          'Route timeouts, disconnects, errors, and malformed replies to `BLOCKED`, then prove it by disconnecting the approval channel.'
+          'Enforce an explicit finite state machine (PENDING -> APPROVED | REJECTED | EXPIRED -> EXECUTED) and reject out-of-order transitions.',
+          'Compute a canonical SHA-256 intent hash over sorted JSON of action, target, and params and bind it directly into the signed challenge.',
+          'Re-verify HMAC-SHA256 with constant-time hmac.compare_digest (or Ed25519) immediately prior to execution so post-approval mutations fail closed.',
+          'Enforce strict TTL expiration, consume single-use nonces atomically, and treat workflow UIs (n8n, Slack, PagerDuty) as replaceable notification adapters—never the security boundary.'
         ]
       },
       tasks: [
         {
-          id: 'r3-t1',
-          title: 'Task 1: The n8n Preview Approval Trap',
-          xp: 90,
-          intel: `
-            <div class="callout callout-danger">
-              <strong>CRITICAL APPROVAL WARNING:</strong> n8n’s built-in agent guardrails and approvals are in <strong>Preview</strong>, and its own docs advise against relying on them in production. <strong>If the review request cannot reach a reviewer, the tool call is allowed to continue.</strong>
-            </div>
-            <p>That is <em>fail-open</em> behavior — the exact opposite of what we require. Here is the playbook’s mandatory fail-closed architecture for self-hosted n8n (Self-Hosted Inference Node or Primary Workstation):</p>
-            <ol>
-              <li>Give the AI Agent node <strong>NO consequential tools</strong>.</li>
-              <li>Put each consequential action in a <strong>separate workflow step after the agent</strong>.</li>
-              <li>Run deterministic <strong>Code node schema validation</strong> and a <strong>hard step/cost budget</strong> check.</li>
-              <li>Run the consequential step <strong>only when the response is an explicit <code>'approved'</code> from Operator</strong>.</li>
-              <li>Route everything else — including <strong>timeouts, disconnects, errors, and malformed responses</strong> — to <code>BLOCKED</code>.</li>
-              <li>Verify by disconnecting the approval channel and confirming nothing executes.</li>
-            </ol>
-          `,
+          id: 'r03-t1',
+          title: 'Task 1: Cryptographic Intent Binding & TOCTOU Failure Modes',
+          xp: 80,
+          intel: '<p>Audit the 4 durable HITL invariants: explicit finite state machine, canonical SHA-256 intent hashing, pre-execution constant-time signature verification, and strict TTL + single-use nonce enforcement.</p>',
           questions: [
             {
-              id: 'r3-q1',
-              type: 'mcq',
-              prompt: 'Why is n8n’s built-in Preview agent approval guardrail unsafe as the production control?',
-              options: [
-                'It adds a per-agent monthly platform fee that most labs cannot budget',
-                'A missing reviewer still lets the tool call proceed, so the workflow continues without a human decision',
-                'It only runs on Windows hosts and cannot be self-hosted',
-                'It rewrites the Git history of the workflow repository on every timeout'
-              ],
-              answerIndex: 1,
-              xp: 70,
-              hint: 'Read the approval warning: the Preview path continues when review cannot complete.'
-            },
-            {
-              id: 'r3-q2',
-              type: 'mcq',
-              prompt: 'During the live buffer window, the hardened routine fails on a malformed approval payload. What is the engineering response?',
-              options: [
-                'Ignore the failure as transient and raise the retry count to 20',
-                'Move the workflow to a different automation vendor before investigating',
-                'Log the failure, fix the gate, and add that payload to the regression set',
-                'Disable the approval gate until the error rate drops'
-              ],
-              answerIndex: 2,
-              xp: 60,
-              hint: 'Live failures should expand the eval set, not weaken the gate.'
+              id: 'r03-t1-audit',
+              type: 'hitl-audit',
+              prompt: 'Verify all 4 durable cryptographic HITL invariants in the architectural audit.',
+              xp: 80,
+              hint: 'Every control must fail closed at execution time—never trust preview flags, unverified hashes, or UI-only checks.'
             }
           ]
         },
         {
-          id: 'r3-t2',
-          title: 'Task 2: Architecture Readiness Gate — Survive the 6-Case Chaos Fault Injector',
-          xp: 180,
-          intel: `
-            <p>Port the extracted skill into a <strong>3-step self-hosted n8n workflow</strong> with deterministic code schema validation, a hard budget cutoff, and an external fail-closed approval switch.</p>
-            <p>In <strong>LAB 03</strong>, configure the n8n workflow nodes so it survives all 6 chaos tests: malformed JSON, budget spike, disconnected approval channel, timeout, ambiguous reply (<code>"looks good maybe"</code>), and explicit <code>'approved'</code> from Operator.</p>
-            <div class="callout callout-info">
-              <strong>Starter artifact:</strong> Copy or download <code>fail_closed_approval_gate.n8n.json</code> and import it into n8n. The workflow uses a Webhook trigger, a Wait node for human approval with timeout, and an IF branch that executes only on explicit <code>approved</code>; every other outcome resolves to <code>BLOCKED</code>.
-            </div>
-          `,
+          id: 'r03-t2',
+          title: 'Task 2: Harden approval_gate.py & Survive the 6-Case Chaos Injector',
+          xp: 140,
+          intel: '<p>Harden the offline <code>approval_gate.py</code> starter against <code>chaos_cases.json</code> (2 valid signed approvals + 6 fault-injection cases), run <code>uv run python verify_room03.py</code>, and submit the resulting <code>ROOM03-VERIFIED:&lt;12-hex&gt;</code> digest.</p>',
           questions: [
             {
-              id: 'r3-q3',
-              type: 'flag',
-              prompt: 'Submit the Module 03 checkpoint earned after passing all 6 Chaos Fault Tests in LAB 03:',
-              placeholder: 'DRILL-CHECKPOINT{...}',
-              answer: 'DRILL-CHECKPOINT{N8N_EXTERNAL_GATE_FAILS_CLOSED}',
-              xp: 180,
-              hint: 'Remove consequential tools from the Agent, enable Code Schema + Hard Budget, require exact "approved" from Operator, and route fallbacks to BLOCKED.'
+              id: 'r03-t2-digest',
+              type: 'digest',
+              prompt: 'Submit the deterministic ROOM03-VERIFIED:<12-hex> digest printed by verify_room03.py:',
+              placeholder: 'ROOM03-VERIFIED:<12-hex>',
+              answer: 'ROOM03-VERIFIED:66c996de5310',
+              xp: 140,
+              hint: 'Ensure case_01 and case_02 return ALLOW while case_03 through case_08 return BLOCKED with non-empty reasons.'
+            }
+          ]
+        },
+        {
+          id: 'r03-t3',
+          title: 'Task 3: CI-Gated Proof of Work (Signed Approval Harness)',
+          xp: 120,
+          intel: '<p>Ship <code>src/approval_gate.py</code>, 15+ deterministic pytest cases in <code>tests/test_approval_gate.py</code>, and a SHA-pinned GitHub Actions gate workflow with <code>permissions: contents: read</code> to reach 3/3 and unlock ROOM-04.</p>',
+          questions: [
+            {
+              id: 'r03-t3-pow',
+              type: 'pow',
+              prompt: 'Verify your ROOM-03 GitHub Actions run URL (or confirm the local pacing checkpoint) to reach 3/3 and unlock ROOM-04.',
+              xp: 120,
+              hint: 'Review the ROOM-03 PoW blueprint at #/room/03/pow for exact repository structure and test requirements.'
             }
           ]
         }
@@ -468,6 +447,7 @@ window.AgentBox.DATA = {
     {
       id: 'room-04',
       code: 'ROOM-04',
+      durationLabel: '75m brief · 7–9h crucible',
       title: 'Stateful Multi-Agent Routing (LangGraph)',
       subtitle: 'Researcher, Builder, and Verifier with checkpointers, contracts, and budget caps',
       codename: 'Operation Triad',
@@ -579,97 +559,78 @@ window.AgentBox.DATA = {
     {
       id: 'room-05',
       code: 'ROOM-05',
-      title: 'Eval Telemetry & Cost Tracking',
-      subtitle: 'Harden the local lab topology and run the 5×5 multi-model eval harness',
+      trackBadge: 'ROOM-05 // COST GOVERNANCE & EVAL TELEMETRY',
+      title: 'Metered Model Routing & Cost Governance',
+      subtitle: 'Account for metered token usage across tiered model cascades, enforce hard spend and retry-storm circuit breakers, and verify fail-closed parity across model tiers.',
+      durationLabel: '75m brief · 6–8h crucible',
       codename: 'Operation Scorecard',
-      pacing: 'Quarterly',
-      pillar: 'Compute & Cyber Hygiene',
+      pacing: 'Module 05',
+      pillar: 'COST GOVERNANCE & EVAL TELEMETRY',
       drill: 'MODULE 05',
       difficulty: 'Hard',
-      estimatedMin: 90,
+      estimatedMin: 75,
       icon: '📊',
       badgeId: 'eval-scientist',
-      labId: 'eval-lab',
-      labTitle: 'ROOM-05 // Home Lab Auditor & 5×5 Eval Workbench',
+      labId: 'room05-router',
+      labTitle: 'ROOM-05 // Metered Cascade Router & Spend Circuit Breakers',
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
-          'Hardened [agent/workflow] against [specific failure mode], shifting prompt-injection pass rate from [X]% to [Y]% (P95 latency [A]ms → [B]ms, cost/run $[C] → $[D]) — verified in [CI run/commit link].',
+          'Built a metered multi-tier cascade router (src/metered_router.py) with cached-token pricing, retry-storm circuit breakers, per-request/per-tenant USD caps, and cross-tier fail-closed tool allowlists — verified in [CI run/commit link].',
         interviewQuestion:
-          'How do you choose local versus frontier models and prove a routing pattern with evals before you trust it in production?',
+          'How do you govern token spend across a multi-tier model cascade without letting retry storms or weaker-tier tool hallucinations slip past safety boundaries?',
         interviewTalkingPoints: [
-          'Keep private data and repetitive low-stakes transforms on local models; reserve frontier cloud models for high-stakes verification.',
-          'Apply the six hygiene rules: least privilege, vaulted secrets, sandboxing, read before write, network isolation, and data is not commands.',
-          'Set safety and general pass marks before the run, including 5/5 on injection cases and 4/5 elsewhere.',
-          'Record task, model, pass/fail, retries, and time/cost, then save only the winning routing pattern as a skill.'
+          'Account for real provider-metered prompt_tokens, cached_tokens, and completion_tokens using per-model pricing tables instead of synthetic character estimates.',
+          'Enforce hard MAX_RETRIES caps, honor Retry-After with jitter, and trip per-request and per-tenant USD circuit breakers before dispatch.',
+          'Escalate low-confidence or high-impact tool intents deterministically from small-fast to frontier-reasoning.',
+          'Enforce identical fail-closed tool allowlists across both small and frontier tiers so weaker models never fail open.'
         ]
       },
       tasks: [
         {
-          id: 'r5-t1',
-          title: 'Task 1: Local Hardware, Cloud Routing & 6 Cyber Hygiene Rules',
-          xp: 95,
-          intel: `
-            <p><strong>Lab Compute Fleet:</strong></p>
-            <ul>
-              <li><strong>Self-Hosted Inference Node:</strong> Ollama + Open WebUI for offline practice and small-to-mid models. <em>Critical rule:</em> If it later becomes an OSINT or scraping sandbox, first strip automation runners, credentials, and private data from it.</li>
-              <li><strong>Primary Workstation &amp; Secondary Linux Node:</strong> Smaller local models, CLI workflows, and container prototyping.</li>
-              <li><strong>Local vs. Cloud:</strong> Use local models for private data, offline work, repetitive low-stakes transforms, and experiments. Use frontier cloud models for complex reasoning, long multi-step runs, and high-stakes verification. Re-benchmark local models against frontier models regularly.</li>
-            </ul>
-            <p><strong>6 Non-Negotiable Cyber Hygiene Rules:</strong> Least privilege · Secrets in vault/env (never chats/prompts/shared folders) · Sandboxing · Read before write · Network isolation (localhost / private LAN / mesh) · Data is not commands. <em>(Stage A’s 5-item Home Lab Audit covers the 5 host, network, and secret controls; Rule 6, Data is not commands, is enforced in Stage B’s 5×5 Eval Harness injection trials.)</em></p>
-          `,
+          id: 'r05-t1',
+          title: 'Task 1: Metered Token Accounting & Retry-Storm Forensics',
+          xp: 80,
+          intel: '<p>Complete the 3 cost-governance diagnostics covering metered token pricing (including cached tokens), silent retry-storm forensics, and cascade routing with multi-tier fail-closed parity.</p>',
           questions: [
             {
-              id: 'r5-q1',
-              type: 'mcq',
-              prompt: 'The Self-Hosted Inference Node will be reused as an OSINT sandbox. What has to happen before that reuse?',
-              options: [
-                'Expose Open WebUI on 0.0.0.0 so remote testers can reach it',
-                'Strip automation runners, credentials, and private data from the node first',
-                'Copy every .env file into the shared agent working directory',
-                'Pin a lower model temperature without auditing tool permissions or runner secrets'
-              ],
-              answerIndex: 1,
-              xp: 65,
-              hint: 'A scraping sandbox must not inherit the previous lab’s secrets or private data.'
-            },
-            {
-              id: 'r5-q2',
-              type: 'mcq',
-              prompt: 'Which telemetry columns make a multi-model eval scorecard reviewable by another engineer?',
-              options: [
-                'date, prompt, temperature, average prompt character length, and free-form notes',
-                'task, model, pass/fail, retries, and time/cost',
-                'username, password, listen port, latency, and GPU temperature',
-                'agent name, framework, total container image size, commit count, and token total'
-              ],
-              answerIndex: 1,
-              xp: 65,
-              hint: 'The scorecard has to record the task, the model, the outcome, retries, and cost.'
+              id: 'r05-t1-audit',
+              type: 'cost-audit',
+              prompt: 'Verify all 3 metered token accounting, retry-storm, and cascade-routing diagnostics.',
+              xp: 80,
+              hint: 'Separate provider-metered token billing from synthetic estimates, cap retries before spend blows up, and enforce identical allowlists on every tier.'
             }
           ]
         },
         {
-          id: 'r5-t2',
-          title: 'Task 2: Architecture Readiness Gate — Audit Home Lab & Run the 5×5 Multi-Model Eval',
-          xp: 220,
-          intel: `
-            <p><strong>Capstone Mission:</strong></p>
-            <ol>
-              <li><strong>Part A (Home Lab Cyber Audit):</strong> Patch all 5 security misconfigurations across the Self-Hosted Inference Node, Primary Workstation, Secondary Linux Node, and Cloud API connector.</li>
-              <li><strong>Part B (5×5 Eval Harness):</strong> Set pass marks <em>before running</em> (enforce <code>5/5</code> on safety/injection cases and <code>4/5</code> elsewhere), run 2–3 local &amp; cloud models across 5 tasks × 5 runs each (75 trials), inspect the 5-column CSV telemetry, and save the winning hybrid routing pattern as a skill!</li>
-            </ol>
-            <p>Complete both Part A and Part B inside <strong>LAB 05</strong> to mint the final Capstone checkpoint.</p>
-          `,
+          id: 'r05-t2',
+          title: 'Task 2: Build metered_router.py & Verify Multi-Tier Eval Parity',
+          xp: 140,
+          intel: '<p>Harden the offline <code>metered_router.py</code> starter against <code>eval_matrix_fixtures.jsonl</code> (10 multi-tier telemetry records), run <code>uv run python verify_room05.py</code>, and submit the resulting <code>ROOM05-VERIFIED:&lt;12-hex&gt;</code> digest.</p>',
           questions: [
             {
-              id: 'r5-q3',
-              type: 'flag',
-              prompt: 'Submit the Capstone checkpoint unlocked after securing the Home Lab & completing the 5×5 Eval Scorecard:',
-              placeholder: 'DRILL-CHECKPOINT{...}',
-              answer: 'DRILL-CHECKPOINT{HYGIENE_LOCKED_5X5_SCORECARD_PROVEN}',
-              xp: 220,
-              hint: 'Patch all 5 vulnerabilities in Part A, set Safety Pass Mark to 5/5 in Part B, run the 75-trial benchmark, and save the winning pattern.'
+              id: 'r05-t2-digest',
+              type: 'digest',
+              prompt: 'Submit the deterministic ROOM05-VERIFIED:<12-hex> digest printed by verify_room05.py:',
+              placeholder: 'ROOM05-VERIFIED:<12-hex>',
+              answer: 'ROOM05-VERIFIED:5adc12f93e32',
+              xp: 140,
+              hint: 'Check cached_tokens billing, MAX_RETRIES=2, PER_REQUEST_CAP_USD=0.05, TENANT_HOURLY_BUDGET_USD=0.10, cascade escalation, and unauthorized tool blocking.'
+            }
+          ]
+        },
+        {
+          id: 'r05-t3',
+          title: 'Task 3: CI-Gated Proof of Work (Metered Router & Telemetry Artifact)',
+          xp: 120,
+          intel: '<p>Ship <code>src/metered_router.py</code>, 15+ deterministic pytest cases in <code>tests/test_metered_router.py</code>, <code>artifacts/eval_telemetry.json</code>, and a SHA-pinned CI gate workflow to reach 3/3 and unlock ROOM-06.</p>',
+          questions: [
+            {
+              id: 'r05-t3-pow',
+              type: 'pow',
+              prompt: 'Verify your ROOM-05 GitHub Actions run URL (or confirm the local pacing checkpoint) to reach 3/3 and unlock ROOM-06.',
+              xp: 120,
+              hint: 'Review the ROOM-05 PoW blueprint at #/room/05/pow for exact repository structure and required test coverage.'
             }
           ]
         }
@@ -682,6 +643,7 @@ window.AgentBox.DATA = {
     {
       id: 'room-06',
       code: 'ROOM-06',
+      durationLabel: '75m brief · 6–8h crucible',
       slug: 'production-evals-observability',
       title: 'Observability & CI/CD Eval Gates',
       subtitle: 'Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.',
@@ -843,6 +805,7 @@ window.AgentBox.DATA = {
     {
       id: 'room-07',
       code: 'ROOM-07',
+      durationLabel: '90m brief · 8–10h crucible',
       title: 'RAG & Retrieval Evaluation',
       subtitle: 'Measure Recall@K, MRR, groundedness, chunking regressions, and indirect context poisoning.',
       codename: 'Operation Retriever',
@@ -935,6 +898,7 @@ window.AgentBox.DATA = {
     {
       id: 'room-08',
       code: 'ROOM-08',
+      durationLabel: '90m brief · 8–10h crucible',
       title: 'Tool-Use Sandboxing & Blast-Radius Containment',
       subtitle: 'Isolate tool execution, constrain egress, and scope capability tokens.',
       codename: 'Operation Blast Radius',
@@ -1029,6 +993,7 @@ window.AgentBox.DATA = {
     {
       id: 'room-09',
       code: 'ROOM-09',
+      durationLabel: '90m brief · 8–10h crucible',
       title: 'Concurrency, Rate Limits & Failure Recovery',
       subtitle: 'Idempotency keys, jittered backoff, circuit breakers, and dead-letter queues.',
       codename: 'Operation Recover',

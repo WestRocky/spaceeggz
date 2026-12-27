@@ -17,7 +17,7 @@ test('Room 00 exposes Fail-Closed Triage & Verifier Contract with 3 tasks and de
   assert.ok(room, 'room-00 is present');
   assert.equal(room.title, 'Fail-Closed Triage & Verifier Contract');
   assert.equal(room.trackBadge, 'ROOM-00 // FAIL-CLOSED TRIAGE');
-  assert.equal(room.durationLabel, '45m browser triage · 3–4h GitHub crucible');
+  assert.equal(room.durationLabel, '45m brief · 3–4h crucible');
   assert.equal(room.tasks.length, 3);
   assert.deepEqual(Array.from(room.tasks.map((t) => t.title)), [
     'Task 1: Forensic Trace Audit (trace_inc_0419.jsonl)',

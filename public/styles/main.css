@@ -5063,9 +5063,12 @@ button.phase-jump-link:focus-visible {
   }
   .hero-banner .reference-showcase {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 16px;
     align-items: start;
+  }
+  .hero-banner .reference-showcase > [data-telemetry="hardened_cases"] {
+    grid-column: 1 / -1;
   }
   .hero-banner .reference-showcase > .showcase-kicker,
   .hero-banner .reference-showcase > .showcase-note,
@@ -5657,4 +5660,36 @@ button.phase-jump-link:focus-visible {
   .r00-pow-artifacts {
     grid-template-columns: 1fr;
   }
+}
+
+
+/* Sprint 1: Dual time-framing badge wrapping & Foundations optional appendix */
+.room-meta-row {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.room-meta-row .tag,
+.room-topbar .tag,
+.room-syllabus-body .tag {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+.foundations-appendix summary {
+  cursor: pointer;
+  list-style: none;
+  font-weight: 700;
+  padding: 2px 0;
+}
+.foundations-appendix summary::-webkit-details-marker {
+  display: none;
+}
+.foundations-appendix summary::before {
+  content: '▸ ';
+  color: var(--neon-cyan);
+}
+.foundations-appendix[open] summary::before {
+  content: '▾ ';
 }

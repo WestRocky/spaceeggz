@@ -12,7 +12,7 @@ const PACING = {
   'room-02': 'Module 02',
   'room-03': 'Module 03',
   'room-04': 'Days 30–90',
-  'room-05': 'Quarterly',
+  'room-05': 'Module 05',
   'room-06': 'Production Ops',
   'room-07': 'Retrieval Evals',
   'room-08': 'Sandboxing',
@@ -23,9 +23,9 @@ const TITLES = {
   'room-00': ['Fail-Closed Triage & Verifier Contract', 'Fail-Closed Triage'],
   'room-01': ['Adversarial Guardrails & Fail-Closed Verifier', 'Operation Inbox Shield'],
   'room-02': ['Skill Extraction & Secret Hygiene', 'Operation Clean Skill'],
-  'room-03': ['External Approval Gates (n8n)', 'Operation Zero Trust Flow'],
+  'room-03': ['Durable Cryptographic HITL Approval Gates', 'Operation Zero Trust Flow'],
   'room-04': ['Stateful Multi-Agent Routing (LangGraph)', 'Operation Triad'],
-  'room-05': ['Eval Telemetry & Cost Tracking', 'Operation Scorecard'],
+  'room-05': ['Metered Model Routing & Cost Governance', 'Operation Scorecard'],
   'room-06': ['Observability & CI/CD Eval Gates', 'Production Ops'],
   'room-07': ['RAG & Retrieval Evaluation', 'Operation Retriever'],
   'room-08': ['Tool-Use Sandboxing & Blast-Radius Containment', 'Operation Blast Radius'],
@@ -74,7 +74,7 @@ test('QuickNav rooms command prints pacing and never prints undefined', () => {
   assert.match(output, /Pacing: Module 02/);
   assert.match(output, /Pacing: Module 03/);
   assert.match(output, /Pacing: Days 30–90/);
-  assert.match(output, /Pacing: Quarterly/);
+  assert.match(output, /Pacing: Module 05/);
   assert.match(output, /Pacing: Production Ops/);
   assert.match(output, /Pacing: Retrieval Evals/);
   assert.match(output, /Pacing: Sandboxing/);
