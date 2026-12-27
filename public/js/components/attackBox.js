@@ -83,7 +83,20 @@ window.AgentBox.AttackBox = (function () {
           println(`Error: unknown room "${arg}". Run \`rooms\` to see valid IDs.`, 'log-err');
         } else {
           window.AgentBox.App.openRoom(room.id);
-          println(`Navigated to ${room.code}: ${room.title}`, 'log-ok');
+          const Store = window.AgentBox.Store;
+          const gate = Store && typeof Store.getRoomGateState === 'function' ? Store.getRoomGateState(room.id) : null;
+          if (gate && gate.status === 'LOCKED') {
+            const prerequisite = DATA.rooms.find(r => r.id === gate.blockedByRoomId);
+            const required = gate.blockedByRoomId
+              ? ' Requires ' + (prerequisite ? (prerequisite.code || prerequisite.id) : gate.blockedByRoomId) + ' (' + gate.completed + '/' + gate.total + ' completed).'
+              : '';
+            const destination = window.location.hash === '#/learning-path'
+              ? ' Redirected to #/learning-path.'
+              : '';
+            println('Locked: ' + room.code + '.' + required + destination, 'log-err');
+          } else {
+            println(`Navigated to ${room.code}: ${room.title}`, 'log-ok');
+          }
         }
         break;
       }

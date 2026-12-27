@@ -2049,8 +2049,8 @@ h3 { font-size: 16px; font-weight: 700; }
   align-items: center;
   justify-content: center;
   padding: 18px;
-  background: rgba(5, 13, 16, 0.82);
-  backdrop-filter: blur(10px);
+  background: transparent;
+  backdrop-filter: none;
 }
 
 .auth-modal.open {
@@ -6014,4 +6014,54 @@ body.modal-open {
     grid-column: 1 / -1;
     width: 100%;
   }
+}
+
+/* Learning Path: keep room titles readable beside prerequisite labels. */
+.room-card .room-progress-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+.room-card .room-progress-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 12px;
+  min-width: 0;
+}
+.room-card .room-progress-label {
+  flex: 1 1 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  line-height: 1.5;
+}
+.room-card .room-progress-count {
+  flex: 0 0 auto;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+/* Keep every account dialog's content above its shared backdrop. */
+.auth-modal > .auth-dialog {
+  z-index: 2;
+  flex-shrink: 0;
+  isolation: isolate;
+}
+.auth-modal > .auth-dialog > * {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+.auth-form input {
+  color: #eef8f4;
+  -webkit-text-fill-color: #eef8f4;
+  background-color: #081418;
+  border-color: rgba(20, 241, 201, 0.48);
+  opacity: 1;
+}
+.auth-form input:-webkit-autofill {
+  -webkit-text-fill-color: #eef8f4;
+  -webkit-box-shadow: 0 0 0 1000px #081418 inset;
+  caret-color: #eef8f4;
 }
