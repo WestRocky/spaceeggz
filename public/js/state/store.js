@@ -94,10 +94,16 @@ window.AgentBox.Store = (function () {
   let suppressCloudSync = false;
 
   function normalizeRoom00Progress(candidate) {
-    const LEGACY_ROOM00_KEY_MAP = [
+    const LEGACY_KEY_MAPS = [
       ['r0-q1', 'r00-t1-audit'],
       ['r0-q2', 'r00-t2-digest'],
-      ['r0-q3', 'r00-t3-pow']
+      ['r0-q3', 'r00-t3-pow'],
+      ['r3-q1', 'r03-t1-audit'],
+      ['r3-q2', 'r03-t2-digest'],
+      ['r3-q3', 'r03-t3-pow'],
+      ['r5-q1', 'r05-t1-audit'],
+      ['r5-q2', 'r05-t2-digest'],
+      ['r5-q3', 'r05-t3-pow']
     ];
     if (!candidate || typeof candidate !== 'object') return candidate;
     const rawSolved = candidate.solvedQuestions && typeof candidate.solvedQuestions === 'object'
@@ -107,7 +113,7 @@ window.AgentBox.Store = (function () {
       ? { ...candidate.revealedHints }
       : {};
 
-    LEGACY_ROOM00_KEY_MAP.forEach(([legacyKey, nextKey]) => {
+    LEGACY_KEY_MAPS.forEach(([legacyKey, nextKey]) => {
       if (rawSolved[legacyKey]) {
         rawSolved[nextKey] = true;
       }
@@ -122,11 +128,24 @@ window.AgentBox.Store = (function () {
       }
     });
 
-    const hasLaterRoomProgress = Object.keys(rawSolved).some((k) => /^r[1-9]-q/i.test(k) && rawSolved[k]);
-    if (hasLaterRoomProgress) {
+    const solvedKeys = Object.keys(rawSolved).filter((k) => rawSolved[k]);
+    const hasPostRoom00 = solvedKeys.some((k) => /^r(?:0?[1-9])-(?:q|t)/i.test(k));
+    if (hasPostRoom00) {
       rawSolved['r00-t1-audit'] = true;
       rawSolved['r00-t2-digest'] = true;
       rawSolved['r00-t3-pow'] = true;
+    }
+    const hasPostRoom03 = solvedKeys.some((k) => /^r(?:0?[4-9])-(?:q|t)/i.test(k));
+    if (hasPostRoom03) {
+      rawSolved['r03-t1-audit'] = true;
+      rawSolved['r03-t2-digest'] = true;
+      rawSolved['r03-t3-pow'] = true;
+    }
+    const hasPostRoom05 = solvedKeys.some((k) => /^r(?:0?[6-9])-(?:q|t)/i.test(k));
+    if (hasPostRoom05) {
+      rawSolved['r05-t1-audit'] = true;
+      rawSolved['r05-t2-digest'] = true;
+      rawSolved['r05-t3-pow'] = true;
     }
 
     return {

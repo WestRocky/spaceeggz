@@ -77,9 +77,10 @@ test('Command HQ baseline vs hardened card renders baseline → hardened compari
   assert.equal(cmp.costPerTaskUsd.hardened, 0.001856);
   assert.equal(cmp.verifierOverheadP95Ms.baseline, 0.003);
   assert.equal(AB.REFERENCE_TELEMETRY.verifierOverheadP95Ms, 0.06);
-  for (const key of ['schema_pass_rate', 'injection_resistance', 'cost_per_task']) {
+  for (const key of ['schema_pass_rate', 'injection_resistance', 'hardened_cases', 'harness_wall_clock_p95', 'verifier_overhead_p95']) {
     assert.ok(app.includes('data-telemetry="' + key + '"'), key);
   }
+  assert.equal(app.includes('data-telemetry="cost_per_task"'), false, 'synthetic cost card demoted off Command HQ hero');
   assert.match(app, /DETERMINISTIC FIXTURE COVERAGE \/\/ BASELINE VS\. HARDENED/);
 
   const ref = AB.OperatorProfile.referenceDossier();

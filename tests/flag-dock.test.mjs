@@ -107,7 +107,7 @@ test('all ten rooms render flag forms under the lab and keep MCQs in the tasks c
   const solvedAll = {}; for (const r of app.DATA.rooms) for (const t of r.tasks) for (const q of t.questions) solvedAll[q.id] = true; app.Store.hydrate({ solvedQuestions: solvedAll });
   assert.equal(app.DATA.rooms.length, 10);
 
-  for (const roomId of ROOM_IDS.filter((id) => id !== 'room-00')) {
+  for (const roomId of ROOM_IDS.filter((id) => !['room-00', 'room-03', 'room-05'].includes(id))) {
     const room = app.DATA.rooms.find((item) => item.id === roomId);
     assert.ok(room, `${roomId} exists`);
     app.App.openRoom(roomId);

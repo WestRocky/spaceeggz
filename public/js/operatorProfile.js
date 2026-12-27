@@ -553,7 +553,7 @@ window.AgentBox.OperatorProfile = (function () {
               <li>Total deterministic eval cases ${data.showcase ? '60/60' : '—'}</li>
             </ul>
             <p class="mono">Schema ${escapeHtml(metric(baseline.schemaPassRate))} → ${escapeHtml(metric(hardened.schemaPassRate))}
-              · Injection ${escapeHtml(metric(baseline.injectionResistance))} → ${escapeHtml(metric(hardened.injectionResistance))}</p>
+              · Injection ${escapeHtml(metric(baseline.injectionResistance))} → ${escapeHtml(metric(hardened.injectionResistance))}${data.showcase ? ' · Live metered cost $0.0831 / 1K runs' : ''}</p>
           </article>
           <article>
             <h3>Externally attested or self-reported?</h3>
@@ -1350,10 +1350,10 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
             return `
               <div class="cost-math-audit" data-cost-math-audit>
                 <div class="cost-math-header">
-                  <strong>Auditable Cost/Task Math ($0.004209 → $0.001856 · -55.9%)</strong>
+                  <strong>Synthetic Unit-Test Cost Model (Non-Metered Fixture Formula)</strong>
                   <a class="dossier-link mono" href="${escapeHtml(srcHref)}" target="_blank" rel="noopener noreferrer">src/verifier.py::estimate_cost_usd</a>
                 </div>
-                <p class="muted">Deterministic cost model over the 60-case corpus (avg <code>~200.7 chars</code> ≈ <code>~50.2 tokens</code>/payload at 4 chars/token). Not a live provider invoice (see Live-Model Benchmark above for measured Cloudflare Workers AI billing).</p>
+                <p class="muted">Tests deterministic budget-accounting logic over the 60-case mocked corpus (<code>$0.004209 → $0.001856</code> from hardcoded constants at avg <code>~200.7 chars</code>/payload) rather than live API billing. See the Live-Model Cost &amp; Latency Benchmark above for real metered Cloudflare Workers AI endpoint billing (<code>$0.0831 / 1K runs</code>).</p>
                 <div class="table-scroll">
                   <table class="data-table cost-math-table">
                     <thead>

@@ -154,21 +154,13 @@ test('B2 joke distractors and telegraphed answers are gone', () => {
   const r5 = rooms['room-05'].tasks[0];
   const r9 = rooms['room-09'].tasks[0];
   const r4q1 = r4.questions.find((q) => q.id === 'r4-q1');
-  const r5q1 = r5.questions.find((q) => q.id === 'r5-q1');
-  const r5q2 = r5.questions.find((q) => q.id === 'r5-q2');
   const r9q1 = r9.questions.find((q) => q.id === 'r9-q1');
 
   assert.equal(r4q1.options.includes('Unbounded shared message history across all sub-agents'), true);
   assert.equal(r4q1.options.some((opt) => /emoji set/i.test(opt)), false);
   assert.doesNotMatch(r4.intel, /payload contract, where the evidence came from, and when the swarm must halt/);
 
-  assert.equal(r5q1.options.includes('Pin a lower model temperature without auditing tool permissions or runner secrets'), true);
-  assert.equal(r5q1.options.some((opt) => /rolling-release/i.test(opt)), false);
-  assert.doesNotMatch(r5.intel, /<strong>first strip automation runners, credentials, and private data from it<\/strong>/);
-
-  assert.equal(r5q2.options.some((opt) => /average prompt character length/.test(opt)), true);
-  assert.equal(r5q2.options.some((opt) => /total container image size/.test(opt)), true);
-  assert.equal(r5q2.options.some((opt) => /operator mood|GitHub stars/.test(opt)), false);
+  assert.equal(r5.questions[0].id, 'r05-t1-audit');
 
   assert.equal(r9q1.options.includes('Re-enqueue the message indefinitely without an idempotency key'), true);
   assert.equal(r9q1.options.some((opt) => /hope the customer notices/.test(opt)), false);

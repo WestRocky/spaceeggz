@@ -74,7 +74,7 @@ window.AgentBox.ROOM_VIDEOS = {
   },
 
   room03: {
-    label: 'Room 03 // HITL Gates',
+    label: 'Room 03 // Approval Protocols & HITL Gates',
     videos: [
       {
         title: 'Human in the Loop (HITL) using LangGraph',
@@ -107,7 +107,7 @@ window.AgentBox.ROOM_VIDEOS = {
   },
 
   room05: {
-    label: 'Room 05 // Compute, Cyber Hygiene & Eval Telemetry',
+    label: 'Room 05 // Cost Governance & Eval Telemetry',
     videos: [
       {
         title: 'Attacking AI',

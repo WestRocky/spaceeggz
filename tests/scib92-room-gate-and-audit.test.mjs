@@ -214,7 +214,6 @@ test('Part B audit fixes: QuickNav, Badges/Dossier copy, telemetry, footer middo
 
   assert.ok(pb.includes('Fail-Closed Triage & Verifier Contract'));
   assert.ok(pb.includes('maps to <code>src/verifier.py</code>'));
-  assert.ok(pb.includes('Rule 6, Data is not commands, is enforced in Stage B'));
-  assert.ok(rv.includes('Room 05 // Compute, Cyber Hygiene & Eval Telemetry'));
+  assert.ok(rv.includes('Room 05 // Cost Governance & Eval Telemetry'));
   assert.ok(rp.includes("if (room && room.id === 'room-08') return 'Phase 2 · Engineering Crucible (GitHub Repo · CI-Gated)';"));
 });

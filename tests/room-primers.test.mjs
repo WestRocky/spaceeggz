@@ -47,15 +47,15 @@ const EXPECTED = {
     ]
   },
   'room-03': {
-    summary: '03 // Orientation &amp; Analogy — n8n Fail-Closed Gates',
-    mentalModel: 'Simple Mental Model (Building on Room 02: The Swing-Door Lock)',
-    analogy: 'Even with a clean recipe card, you don\'t want a cook issuing a $10,000 refund while you\'re asleep. If your walkie-talkie dies, a fail-open system assumes "the boss didn\'t say no" and sends it anyway. Room 03 installs a fail-closed lock: strip the AI of the checkbook, add a mechanical register lock (deterministic Code node), and unplug the phone line (chaos fault injector) to prove nothing leaves without an explicit "approved."',
+    summary: '03 // Orientation &amp; Analogy — Durable Cryptographic HITL Approval Gates',
+    mentalModel: 'Simple Mental Model (Building on Room 02: The Tamper-Evident Check)',
+    analogy: 'Approving an action by name alone is like signing a blank check. If the amount changes between approval and execution (TOCTOU) or someone photocopies an old approval (replay), the vault drains. Room 03 binds every high-impact action to a canonical SHA-256 intent hash, a constant-time HMAC/Ed25519 signature, a strict TTL, and a single-use nonce—treating workflow UIs like n8n or Slack as replaceable notification adapters, never the security boundary.',
     glossary: [
-      ['Fail-Open vs. Fail-Closed:', 'Broken fail-open gates allow actions to proceed; fail-closed gates lock shut until approved.'],
-      ['Self-Hosted n8n:', 'A visual automation builder running on your own hardware to connect apps, code, and AI.'],
-      ['Deterministic Code Node:', 'Predictable, non-AI logic validating schemas and enforcing hard budget cutoffs.'],
-      ['HITL (Human in the Loop):', 'Requiring explicit human sign-off before consequential actions execute.'],
-      ['Chaos Fault Injector:', 'Intentionally feeding timeouts, disconnects, and bad JSON to verify safety locks hold.']
+      ['Finite State Machine (FSM):', 'Explicit lifecycle (<code>PENDING -&gt; APPROVED | REJECTED | EXPIRED -&gt; EXECUTED</code>) that rejects out-of-order transitions.'],
+      ['Canonical Intent Hash:', 'Deterministic SHA-256 digest over sorted JSON of <code>action</code>, <code>target</code>, and <code>params</code> to defeat TOCTOU mutation.'],
+      ['Constant-Time Signature Check:', 'Re-verifying <code>HMAC-SHA256</code> via <code>hmac.compare_digest</code> (or Ed25519) immediately before execution.'],
+      ['TTL &amp; Single-Use Nonce:', 'Strict expiration timestamp plus consumed-nonce tracking to stop replay attacks.'],
+      ['Chaos Fault Injector:', '6 deterministic fault classes proving the gate fails closed on every attack vector.']
     ]
   },
   'room-04': {
@@ -72,15 +72,15 @@ const EXPECTED = {
     ]
   },
   'room-05': {
-    summary: '05 // Orientation &amp; Analogy — Compute, Hygiene &amp; Eval Telemetry',
-    mentalModel: 'Simple Mental Model (Building on Room 04: Appliances &amp; Locking the Back Door)',
-    analogy: 'Should you use a cheap countertop microwave or a commercial oven for every dish? Room 05 makes you a savvy head chef: prep private data locally on your own hardware (Ollama), and only pay for the celebrity consultant (frontier cloud API) on complex dishes. You also lock the back door (localhost isolation) and grade every model on a 5×5 scorecard.',
+    summary: '05 // Orientation &amp; Analogy — Metered Model Routing &amp; Cost Governance',
+    mentalModel: 'Simple Mental Model (Building on Room 04: Tiered Routing with Hard Circuit Breakers)',
+    analogy: 'Sending every routine classification to a frontier reasoning model burns budget; letting an unguarded retry loop hammer a 429 endpoint burns even more. Room 05 routes routine work to a fast small tier, escalates low-confidence or high-impact intents deterministically, meters exact prompt/cached/completion tokens, and enforces identical fail-closed tool allowlists across every model tier.',
     glossary: [
-      ['Ollama &amp; Open WebUI:', 'Tools to run open-weight LLMs privately on your own local hardware.'],
-      ['Local vs. Cloud Routing:', 'Local for private/repetitive tasks; frontier cloud for complex, high-stakes reasoning.'],
-      ['OSINT Sandbox:', 'An isolated, credential-free environment strictly for scraping messy public data.'],
-      ['Network Isolation:', 'Binding local services to <code>localhost</code> or private LAN instead of exposing <code>0.0.0.0</code>.'],
-      ['5×5 Eval Harness:', 'Testing models across 5 tasks × 5 runs, logging pass/fail, retries, and time/cost.']
+      ['Metered Token Accounting:', 'Computing exact USD from <code>prompt_tokens</code>, <code>cached_tokens</code>, and <code>completion_tokens</code> per model tier.'],
+      ['Retry-Storm Circuit Breaker:', 'Hard <code>MAX_RETRIES</code> cutoff halting runaway 429 loops before budgets blow out.'],
+      ['Spend Caps:', 'Per-request and per-tenant hourly USD limits enforced deterministically before dispatch.'],
+      ['Cascade Escalation:', 'Routing routine work to <code>small-fast</code> and escalating low-confidence or high-impact intents to <code>frontier-reasoning</code>.'],
+      ['Multi-Tier Fail-Closed Parity:', 'Blocking unauthorized or hallucinated tools identically on both small and frontier models.']
     ]
   },
   'room-06': {
@@ -240,7 +240,7 @@ test('all 10 rooms render the Room Primer beneath the room header and before .ro
     const html = app.html();
     const headerAt = html.indexOf('class="room-topbar"');
     const primerAt = html.indexOf('<details class="room-primer">');
-    const workspaceAt = roomId === 'room-00' ? Math.max(html.indexOf('class="room-workspace"'), html.indexOf('class="r00-workspace"')) : html.indexOf('class="room-workspace"');
+    const workspaceAt = ['room-00', 'room-03', 'room-05'].includes(roomId) ? Math.max(html.indexOf('class="room-workspace"'), html.indexOf('class="r00-workspace"')) : html.indexOf('class="room-workspace"');
     const primer = primerHtml(html);
 
     assert.ok(headerAt >= 0, `${roomId} renders the room header`);

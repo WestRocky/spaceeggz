@@ -120,23 +120,24 @@ window.AgentBox = window.AgentBox || {};
       ]
     },
     'room-03': {
-      problem: 'n8n Preview approvals fail open: a tool call continues when the reviewer cannot be reached.',
-      blastRadius: 'Send, publish, or spend actions execute without Operator approval after timeout or disconnect.',
+      problem: 'Fail-open approval gates allow TOCTOU parameter substitution, expired TTLs, nonce replays, forged signatures, and preview-mode bypasses to execute consequential actions.',
+      blastRadius: 'Mutated refunds, replayed approvals, or unauthenticated preview calls execute privileged side effects without valid cryptographic sign-off.',
       files: [
-        'workflows/fail_closed_approval_gate.n8n.json — webhook, wait, IF, BLOCKED branch',
-        'tests/test_fail_closed_approval.py — timeout, reject, and missing-review cases',
-        'docs/ARCHITECTURE.md — approval gate sits after the agent, not inside it'
+        'src/approval_gate.py — explicit FSM, canonical SHA-256 intent hash, constant-time HMAC/Ed25519 verification, TTL + single-use nonce store',
+        'tests/test_approval_gate.py — >= 15 deterministic pytest cases across all 6 chaos classes, state transitions, and constant-time checks (0 skips)',
+        '.github/workflows/room03-gate.yml — immutable 40-char pinned action SHAs, permissions: contents: read, pytest + eval gate'
       ],
       tree: [
         'repo/',
-        '  workflows/fail_closed_approval_gate.n8n.json',
-        '  tests/test_fail_closed_approval.py',
-        '  docs/ARCHITECTURE.md'
+        '  src/approval_gate.py',
+        '  tests/test_approval_gate.py',
+        '  .github/workflows/room03-gate.yml'
       ],
-      groups: GATE_GROUPS.concat(['test_fail_closed_approval']),
+      groups: GATE_GROUPS.concat(['test_approval_gate']),
       assertions: [
-        'Timeout, rejection, or unreachable reviewer resolves to BLOCKED.',
-        'Only an explicit approved decision for the same payload hash may continue.'
+        'All 6 chaos classes (TOCTOU mutation, expired TTL, nonce replay, forged HMAC, invalid state transition, preview_mode bypass) resolve to BLOCKED.',
+        'Constant-time signature verification runs immediately prior to execution against the recomputed canonical SHA-256 intent hash.',
+        'At least 15 deterministic pytest tests pass with 0 skips under a SHA-pinned workflow with permissions: contents: read.'
       ]
     },
     'room-04': {
@@ -160,24 +161,26 @@ window.AgentBox = window.AgentBox || {};
       ]
     },
     'room-05': {
-      problem: 'Eval claims were typed by hand, with no baseline, no cost per task, and no P50/P95 latency.',
-      blastRadius: 'A hiring manager cannot tell whether a “hardened” score is real or a slide.',
+      problem: 'Unbounded multi-tier model routing lacked metered token accounting, retry-storm circuit breakers, spend caps, and cross-tier fail-closed parity.',
+      blastRadius: 'Silent 429 retry storms blow tenant budgets, cached-token pricing drifts from real billing, and weaker tiers hallucinate unauthorized tool dispatches.',
       files: [
-        'evals/scorecard.md — baseline vs hardened table with dated CI links',
-        'artifacts/eval_summary.json — machine-readable pass rate, cost, latency',
-        'artifacts/baseline_eval_summary.json — naive path scorecard'
+        'src/metered_router.py — per-tier metered token pricing (prompt/cached/completion), retry-storm halt, per-request & per-tenant USD caps, cascade escalation, fail-closed allowlists',
+        'tests/test_metered_router.py — >= 15 deterministic pytest tests covering metered accounting, cached tokens, retry-storm halt, spend caps, escalation, and multi-tier parity (0 skips)',
+        'artifacts/eval_telemetry.json — machine-readable metered cost & routing telemetry artifact',
+        '.github/workflows/room05-gate.yml — immutable 40-char pinned action SHAs, permissions: contents: read, pytest + eval gate'
       ],
       tree: [
         'repo/',
-        '  evals/scorecard.md',
-        '  artifacts/eval_summary.json',
-        '  artifacts/baseline_eval_summary.json',
-        '  tests/test_eval_harness.py'
+        '  src/metered_router.py',
+        '  tests/test_metered_router.py',
+        '  artifacts/eval_telemetry.json',
+        '  .github/workflows/room05-gate.yml'
       ],
-      groups: GATE_GROUPS.concat(['test_eval_summary_artifact_written']),
+      groups: GATE_GROUPS.concat(['test_metered_router']),
       assertions: [
-        'Scorecard numbers match the CI artifact for the pinned commit SHA.',
-        'Baseline and hardened paths both emit cost and latency telemetry.'
+        'Metered USD calculations match provider-style prompt, cached, and completion rates within 1e-9 tolerance.',
+        'Retry storms, per-request/per-tenant USD cap breaches, and unauthorized tool calls fail closed (BLOCKED) identically across small-fast and frontier-reasoning tiers.',
+        'At least 15 deterministic pytest tests pass with 0 skips and emit artifacts/eval_telemetry.json in CI.'
       ]
     },
     'room-06': {

@@ -372,13 +372,6 @@ window.AgentBox.App = (function () {
             </div>
             <div class="showcase-value">${pct(cmp.injectionResistance, '25%', '100%')}</div>
           </div>
-          <div class="showcase-metric" data-telemetry="cost_per_task">
-            <div class="showcase-metric-copy">
-              <div class="stat-label">COST / TASK (USD)</div>
-              <div class="showcase-subtext">Baseline → hardened, from the CI eval JSON</div>
-            </div>
-            <div class="showcase-value">${usd(cost.baseline)} <span class="showcase-arrow" aria-hidden="true">→</span> ${usd(cost.hardened)}</div>
-          </div>
           <div class="showcase-metric" data-telemetry="hardened_cases">
             <div class="showcase-metric-copy">
               <div class="stat-label">DETERMINISTIC FIXTURE SUITE</div>
@@ -452,9 +445,10 @@ window.AgentBox.App = (function () {
           <div class="eyebrow">FREE HANDS-ON LABS</div>
           <h1>Learn to build AI agents that fail safely.</h1>
           <p>
-            Free, hands-on labs for fail-closed verifiers, secret hygiene, n8n approval gates,
-            LangGraph routing, and CI/CD eval telemetry. Beginners with basic Python and Git are welcome.
-            Complete the 10-room path and publish proof of work that hiring managers can review.
+            Free, hands-on labs for fail-closed verifiers, secret hygiene, cryptographic approval gates,
+            LangGraph routing, and metered eval telemetry. A pre-flight Python and Git primer is included
+            for motivated builders; the 10-room crucible enforces production security-engineering standards
+            with CI-verified proof of work.
           </p>
           <div class="hero-actions">
             <button type="button" class="btn btn-primary" data-nav="start">Start free</button>
@@ -552,6 +546,9 @@ window.AgentBox.App = (function () {
         <div>
           <div class="eyebrow">ENGINEERING LABS // ${DATA.rooms.length} ROOMS</div>
           <h1>Mastery Learning Path</h1>
+          <p class="mono lp-effort-summary" data-lp-effort-summary style="margin:6px 0 0;font-size:12.5px;color:var(--neon-cyan);">
+            <strong>10 Sequential Rooms · ~65–80h verifiable repo engineering + Capstone</strong>
+          </p>
           <p class="muted" style="margin:6px 0 0;font-size:13px;">
             Sequential pacing guardrails (browser <code>localStorage</code>) unlock each room after the previous room reaches 3/3 local completion. Tamper-evident verification runs separately via GitHub PoW CI receipts.
           </p>
@@ -600,6 +597,7 @@ window.AgentBox.App = (function () {
                   <summary>Prerequisites &amp; Syllabus</summary>
                   <div class="room-syllabus-body">
                     <p><strong>Prerequisite:</strong> Complete <code>${escapeHtml(prevCode)}</code> (${gate.completed}/${gate.total} done — ${gate.remaining}/${gate.total} remaining).</p>
+                    ${r.durationLabel ? `<p><strong>Estimated effort:</strong> <span class="tag tag-muted">${escapeHtml(r.durationLabel)}</span></p>` : ''}
                     <p><strong>Core concept:</strong> ${escapeHtml(r.subtitle)}</p>
                     <p><strong>Lab focus:</strong> ${escapeHtml(r.labTitle)}</p>
                     <div class="room-syllabus-list-label">Deliverables</div>
@@ -815,7 +813,11 @@ window.AgentBox.App = (function () {
 
       ${(room.id === 'room-00' && window.AgentBox.Room00Lab)
         ? window.AgentBox.Room00Lab.renderWorkspace(room, st, { renderArtifactGate })
-        : `
+        : (room.id === 'room-03' && window.AgentBox.Room03Lab)
+          ? window.AgentBox.Room03Lab.renderWorkspace(room, st, { renderArtifactGate })
+          : (room.id === 'room-05' && window.AgentBox.Room05Lab)
+            ? window.AgentBox.Room05Lab.renderWorkspace(room, st, { renderArtifactGate })
+            : `
       <div class="room-workspace">
         <!-- LEFT COLUMN: Tasks, Briefings & MCQs -->
         <div class="tasks-column">
@@ -1824,6 +1826,12 @@ window.AgentBox.App = (function () {
 
       if (room.id === 'room-00' && window.AgentBox.Room00Lab && typeof window.AgentBox.Room00Lab.bindWorkspace === 'function') {
         window.AgentBox.Room00Lab.bindWorkspace(root, { Store, Sound, room, render });
+      }
+      if (room.id === 'room-03' && window.AgentBox.Room03Lab && typeof window.AgentBox.Room03Lab.bindWorkspace === 'function') {
+        window.AgentBox.Room03Lab.bindWorkspace(root, { Store, Sound, room, render });
+      }
+      if (room.id === 'room-05' && window.AgentBox.Room05Lab && typeof window.AgentBox.Room05Lab.bindWorkspace === 'function') {
+        window.AgentBox.Room05Lab.bindWorkspace(root, { Store, Sound, room, render });
       }
 
       root.querySelector('#verify-artifact-btn')?.addEventListener('click', async () => {
