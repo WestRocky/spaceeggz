@@ -397,7 +397,7 @@ test('UI wiring includes study bot clearance, artifact gate, codex, and operator
   assert.match(app, /id="verify-artifact-btn"/);
   assert.match(app, /id="artifact-status"/);
   assert.match(app, /aria-live="polite"/);
-  assert.match(app, /Operator Codex/);
+  assert.match(app, /Engineering Codex/);
   assert.match(app, /#\/operator\//);
   assert.match(html, /codexEntries\.js/);
   assert.match(html, /operatorProfile\.js/);

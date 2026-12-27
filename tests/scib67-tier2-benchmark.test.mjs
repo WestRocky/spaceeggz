@@ -139,7 +139,7 @@ test('scripts/run_live_benchmark.py passes its deterministic Python unit tests',
 test('Reference Dossier shows the exact cosign verify-blob command and the LiveBenchmarkCard', () => {
   const profile = loadProfile();
   const html = profile.render(profile.referenceDossier());
-  assert.match(html, /data-dossier-share="reference"/);
+  assert.doesNotMatch(html, /data-dossier-share="reference"/);
   assert.equal(cosignCommandFrom(html), COSIGN_COMMAND);
   assert.match(html, /class="panel live-benchmark-card"/);
   assert.match(html, /<h3>Live-Model Cost &amp; Latency Benchmark<\/h3>/);

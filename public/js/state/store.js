@@ -236,7 +236,7 @@ window.AgentBox.Store = (function () {
     state.xp += badge.xp;
     save();
     window.AgentBox.Sound.play('badge');
-    window.AgentBox.App && window.AgentBox.App.toast(`🏆 Badge Unlocked: ${badge.name}`, `+${badge.xp} XP — ${badge.desc}`);
+    window.AgentBox.App && window.AgentBox.App.toast(`🏆 Badge Unlocked: ${badge.name}`, badge.desc);
     return badge;
   }
 
@@ -252,8 +252,8 @@ window.AgentBox.Store = (function () {
     window.AgentBox.App && window.AgentBox.App.toast(
       readiness ? '✓ Conceptual readiness confirmed' : '✓ Target Captured',
       readiness
-        ? `+${earned} practice XP. Checking boxes only confirms readiness prior to cloning the repo.`
-        : `+${earned} XP earned${hintPenalty ? ' (-10 XP hint used)' : ''}`
+        ? 'Checking boxes only confirms readiness prior to cloning the repo.'
+        : 'Checkpoint recorded locally.'
     );
 
     // First blood badge
@@ -354,7 +354,7 @@ window.AgentBox.Store = (function () {
     state.xp += 40;
     save();
     window.AgentBox.Sound.play('success');
-    window.AgentBox.App && window.AgentBox.App.toast('Sunday Review Logged', '+40 XP — Operating rhythm maintained.');
+    window.AgentBox.App && window.AgentBox.App.toast('Sunday Review Logged', 'Operating rhythm maintained.');
   }
 
   function generateChiefOfStaffMarkdown() {
@@ -363,7 +363,7 @@ window.AgentBox.Store = (function () {
     const lines = [
       `# Space Eggz Status Update (Operator)`,
       `- **Date:** ${new Date().toISOString().slice(0, 10)}`,
-      `- **Space Eggz Rank:** ${rank.current.name} (${state.xp} XP · ${overall.completedRooms}/${overall.totalRooms} Rooms Complete)`,
+      `- **Space Eggz progress:** ${rank.current.name} (${overall.completedRooms}/${overall.totalRooms} Rooms Complete)`,
       ``,
       `## Progress Tracker`,
       ...window.AgentBox.DATA.milestones.map(m => {

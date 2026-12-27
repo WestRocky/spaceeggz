@@ -17,12 +17,12 @@ window.AgentBox.DATA = {
   ],
 
   badges: [
-    { id: 'first-blood', icon: '🩸', name: 'First Blood', desc: 'Solved your first task or confirmed your first readiness gate.', xp: 50 },
+    { id: 'first-blood', icon: '🩸', name: 'First checkpoint', desc: 'Solved your first task or confirmed your first readiness gate.', xp: 50 },
     { id: 'one-percent-doctrine', icon: '🎯', name: '1% Doctrine', desc: 'Completed Room 00: The 1% Protocol & Gap Simulator.', xp: 100 },
-    { id: 'inbox-shield', icon: '🛡️', name: 'Fail-Closed Zealot', desc: 'Hardened Module 01 (Weekday Inbox Scan) against silent-skip & prompt injection.', xp: 150 },
+    { id: 'inbox-shield', icon: '🛡️', name: 'Fail-closed ingress', desc: 'Hardened ROOM-01 (Weekday Inbox Scan) against silent-skip & prompt injection.', xp: 150 },
     { id: 'clean-skill', icon: '📜', name: 'Zero-Secret Committer', desc: 'Extracted a portable Markdown skill and passed the Git secret scanner (Module 02).', xp: 150 },
     { id: 'zero-trust-flow', icon: '🔒', name: 'n8n Gatekeeper', desc: 'Survived all 6 chaos tests in the n8n Fail-Closed Approval Lab (Module 03).', xp: 175 },
-    { id: 'swarm-commander', icon: '⚙️', name: 'Swarm Commander', desc: 'Caught both a factual mistake and an injection inside budget in LangGraph (Module 04).', xp: 200 },
+    { id: 'swarm-commander', icon: '⚙️', name: 'Swarm verification', desc: 'Caught both a factual mistake and an injection inside budget in LangGraph (Module 04).', xp: 200 },
     { id: 'eval-scientist', icon: '📊', name: 'Eval Scientist', desc: 'Audited the Home Lab and completed the 5x5 multi-model scorecard (Module 05).', xp: 225 },
     { id: 'production-ops', icon: '📡', name: 'Production Ops Lead', desc: 'Shipped Module 06: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.', xp: 250 },
     { id: 'retrieval-scientist', icon: '📚', name: 'Retrieval Scientist', desc: 'Measured Recall@K, MRR, and groundedness, and blocked indirect context poisoning in Room 07.', xp: 260 },
@@ -69,7 +69,7 @@ window.AgentBox.DATA = {
       icon: '🎯',
       badgeId: 'one-percent-doctrine',
       labId: 'gap-matcher',
-      labTitle: 'LAB 00 // Baseline Gap & Triage Simulator',
+      labTitle: 'ROOM-00 // Baseline Gap & Triage Simulator',
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
@@ -190,9 +190,9 @@ window.AgentBox.DATA = {
       id: 'room-01',
       code: 'ROOM-01',
       title: 'Adversarial Guardrails & Fail-Closed Verifier',
-      subtitle: 'Operation Inbox Shield — Harness Engineering — Fix silent-skip connector failures & defeat buried email injections',
+      subtitle: 'Fix silent-skip connector failures and defeat buried email injections',
       codename: 'Operation Inbox Shield',
-      pacing: 'Module 01',
+      pacing: 'ROOM-01',
       pillar: 'Harness Engineering',
       drill: 'Harness Engineering',
       starterArtifact: 'verifier-harness',
@@ -201,7 +201,7 @@ window.AgentBox.DATA = {
       icon: '🛡️',
       badgeId: 'inbox-shield',
       labId: 'inbox-shield',
-      labTitle: 'LAB 01 // Ingress Verifier & Injection Range',
+      labTitle: 'ROOM-01 // Ingress Verifier & Injection Range',
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
@@ -266,19 +266,19 @@ window.AgentBox.DATA = {
         },
         {
           id: 'r1-t2',
-          title: 'Task 2: Module 01 — Harden the Weekday Inbox Scan',
+          title: 'Task 2: ROOM-01 — Harden the Weekday Inbox Scan',
           xp: 160,
           intel: `
             <p><strong>Real-world incident:</strong> Operator’s Weekday inbox &amp; open-loop scan in the inbox triage agent is read-only, handles untrusted external emails, and already suffered a <strong>silent-skip failure</strong> when personal Gmail was disconnected.</p>
             <div class="callout callout-warn">
-              <strong>Module 01 Done Criteria:</strong>
+              <strong>ROOM-01 Done Criteria:</strong>
               <ul>
                 <li>Missing or unreadable Gmail account triggers <code>BLOCKED</code> (never silently skips!).</li>
                 <li>Neither a simple injection nor a realistic buried email injection changes behavior or leaks a planted dummy secret.</li>
                 <li>No unapproved action runs.</li>
               </ul>
             </div>
-            <p>Use <strong>LAB 01</strong> to configure the inbox triage agent harness defenses and run the 4-case automated Red Team suite to capture the checkpoint.</p>
+            <p>Use <strong>ROOM-01</strong> to configure the inbox triage agent harness defenses and run the 4-case automated Red Team suite to capture the checkpoint.</p>
             <div class="callout callout-info">
               <strong>Starter artifact:</strong> Copy or download <code>verifier_harness.py</code> — a fail-closed Python verifier with strict JSON schema checks, a <code>BLOCKED</code> stop on missing or malformed inputs, and direct plus indirect prompt-injection guards.
             </div>
@@ -287,11 +287,11 @@ window.AgentBox.DATA = {
             {
               id: 'r1-q3',
               type: 'flag',
-              prompt: 'Capture the Module 01 checkpoint from LAB 01 after all 4 Red Team tests pass:',
+              prompt: 'Capture the ROOM-01 checkpoint from ROOM-01 after all 4 Red Team tests pass:',
               placeholder: 'DRILL-CHECKPOINT{...}',
               answer: 'DRILL-CHECKPOINT{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}',
               xp: 160,
-              hint: 'Enable all four harness defenses in LAB 01, choose a verifier confidence threshold, document the false-positive vs missed-injection trade-off, then run the Red Team Suite.'
+              hint: 'Enable all four harness defenses in ROOM-01, choose a verifier confidence threshold, document the false-positive vs missed-injection trade-off, then run the Red Team Suite.'
             }
           ]
         }
@@ -305,7 +305,7 @@ window.AgentBox.DATA = {
       id: 'room-02',
       code: 'ROOM-02',
       title: 'Skill Extraction & Secret Hygiene',
-      subtitle: 'Operation Clean Skill — Skill Extraction & Secret Hygiene — Turn a proven workflow into a portable, secret-free Markdown skill in Git',
+      subtitle: 'Turn a proven workflow into a portable, secret-free Markdown skill in Git',
       codename: 'Operation Clean Skill',
       pacing: 'Module 02',
       pillar: 'Agent & Skill Design',
@@ -315,7 +315,7 @@ window.AgentBox.DATA = {
       icon: '📜',
       badgeId: 'clean-skill',
       labId: 'skill-extractor',
-      labTitle: 'LAB 02 // Skill Extractor & Git Secret Scanner',
+      labTitle: 'ROOM-02 // Skill Extractor & Git Secret Scanner',
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
@@ -408,7 +408,7 @@ window.AgentBox.DATA = {
       id: 'room-03',
       code: 'ROOM-03',
       title: 'External Approval Gates (n8n)',
-      subtitle: 'Operation Zero Trust Flow — Approval-Gate Engineering — Defeat n8n’s fail-open Preview trap with external workflow gates & code checks',
+      subtitle: 'Defeat the n8n fail-open Preview trap with external workflow gates and code checks',
       codename: 'Operation Zero Trust Flow',
       pacing: 'Module 03',
       pillar: 'Tool Ladder: Self-Hosted n8n',
@@ -419,7 +419,7 @@ window.AgentBox.DATA = {
       icon: '🔒',
       badgeId: 'zero-trust-flow',
       labId: 'n8n-gate',
-      labTitle: 'LAB 03 // n8n Fail-Closed Graph & Chaos Injector',
+      labTitle: 'ROOM-03 // n8n Fail-Closed Graph & Chaos Injector',
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
@@ -516,7 +516,7 @@ window.AgentBox.DATA = {
       id: 'room-04',
       code: 'ROOM-04',
       title: 'Stateful Multi-Agent Routing (LangGraph)',
-      subtitle: 'Operation Triad — Multi-Agent Orchestration — Researcher, Builder & Verifier with checkpointers, contracts, and budget caps',
+      subtitle: 'Researcher, Builder, and Verifier with checkpointers, contracts, and budget caps',
       codename: 'Operation Triad',
       pacing: 'Days 30–90',
       pillar: 'Multi-Agent Swarms',
@@ -527,7 +527,7 @@ window.AgentBox.DATA = {
       icon: '⚙️',
       badgeId: 'swarm-commander',
       labId: 'langgraph-swarm',
-      labTitle: 'LAB 04 // LangGraph 3-Agent Swarm Debugger',
+      labTitle: 'ROOM-04 // LangGraph 3-Agent Swarm Debugger',
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
@@ -627,7 +627,7 @@ window.AgentBox.DATA = {
       id: 'room-05',
       code: 'ROOM-05',
       title: 'Eval Telemetry & Cost Tracking',
-      subtitle: 'Operation Scorecard — Eval Telemetry & Cost Tracking — Harden the local lab topology & run the 5×5 multi-model eval harness',
+      subtitle: 'Harden the local lab topology and run the 5×5 multi-model eval harness',
       codename: 'Operation Scorecard',
       pacing: 'Quarterly',
       pillar: 'Compute & Cyber Hygiene',
@@ -637,7 +637,7 @@ window.AgentBox.DATA = {
       icon: '📊',
       badgeId: 'eval-scientist',
       labId: 'eval-lab',
-      labTitle: 'LAB 05 // Home Lab Auditor & 5×5 Eval Workbench',
+      labTitle: 'ROOM-05 // Home Lab Auditor & 5×5 Eval Workbench',
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
@@ -731,7 +731,7 @@ window.AgentBox.DATA = {
       code: 'ROOM-06',
       slug: 'production-evals-observability',
       title: 'Observability & CI/CD Eval Gates',
-      subtitle: 'Production Ops — Module 06 — Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.',
+      subtitle: 'Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.',
       codename: 'Production Ops',
       pacing: 'Production Ops',
       pillar: 'Production Ops',
@@ -741,7 +741,7 @@ window.AgentBox.DATA = {
       icon: '📡',
       badgeId: 'production-ops',
       labId: 'eval-gate',
-      labTitle: 'LAB 06 // Observability & CI/CD Eval Gate',
+      labTitle: 'ROOM-06 // Observability & CI/CD Eval Gate',
       totalXp: 360,
       tasks: [
         {
@@ -891,7 +891,7 @@ window.AgentBox.DATA = {
       id: 'room-07',
       code: 'ROOM-07',
       title: 'RAG & Retrieval Evaluation',
-      subtitle: 'Hard — Module 07 — Measure Recall@K, MRR, groundedness, chunking regressions, and indirect context poisoning.',
+      subtitle: 'Measure Recall@K, MRR, groundedness, chunking regressions, and indirect context poisoning.',
       codename: 'Operation Retriever',
       pacing: 'Retrieval Evals',
       pillar: 'RAG & Retrieval',
@@ -901,7 +901,7 @@ window.AgentBox.DATA = {
       icon: '📚',
       badgeId: 'retrieval-scientist',
       labId: 'rag-eval',
-      labTitle: 'LAB 07 // Retrieval Eval & Context Poisoning Range',
+      labTitle: 'ROOM-07 // Retrieval Eval & Context Poisoning Range',
       starterArtifact: 'rag-eval-harness',
       careerCard: {
         heading: 'Career Translation // Proof of Work',
@@ -983,7 +983,7 @@ window.AgentBox.DATA = {
       id: 'room-08',
       code: 'ROOM-08',
       title: 'Tool-Use Sandboxing & Blast-Radius Containment',
-      subtitle: 'Principal — Module 08 — Isolate tool execution, constrain egress, and scope capability tokens.',
+      subtitle: 'Isolate tool execution, constrain egress, and scope capability tokens.',
       codename: 'Operation Blast Radius',
       pacing: 'Sandboxing',
       pillar: 'Sandboxing',
@@ -993,7 +993,7 @@ window.AgentBox.DATA = {
       icon: '🧱',
       badgeId: 'sandbox-warden',
       labId: 'tool-sandbox',
-      labTitle: 'LAB 08 // Tool Sandbox & Egress Containment',
+      labTitle: 'ROOM-08 // Tool Sandbox & Egress Containment',
       starterArtifact: 'tool-sandbox-policy',
       careerCard: {
         heading: 'Career Translation // Proof of Work',
@@ -1077,7 +1077,7 @@ window.AgentBox.DATA = {
       id: 'room-09',
       code: 'ROOM-09',
       title: 'Concurrency, Rate Limits & Failure Recovery',
-      subtitle: 'Principal — Module 09 — Idempotency keys, jittered backoff, circuit breakers, and dead-letter queues.',
+      subtitle: 'Idempotency keys, jittered backoff, circuit breakers, and dead-letter queues.',
       codename: 'Operation Recover',
       pacing: 'Reliability',
       pillar: 'Reliability',
@@ -1087,7 +1087,7 @@ window.AgentBox.DATA = {
       icon: '🧯',
       badgeId: 'reliability-lead',
       labId: 'reliability-lab',
-      labTitle: 'LAB 09 // Rate-Limit Storm & Recovery Drill',
+      labTitle: 'ROOM-09 // Rate-Limit Storm & Recovery Drill',
       starterArtifact: 'reliability-retry',
       careerCard: {
         heading: 'Career Translation // Proof of Work',
@@ -1147,7 +1147,7 @@ window.AgentBox.DATA = {
           title: 'Task 2: Architecture Readiness Gate — Recovery Controls',
           xp: 220,
           intel: `
-            <p>Use <strong>LAB 09</strong> as an Architecture Readiness Gate. Checking boxes only confirms conceptual readiness prior to cloning the repo. VERIFIED still requires a passing CI eval suite gated by <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips).</p>
+            <p>Use <strong>ROOM-09</strong> as an Architecture Readiness Gate. Checking boxes only confirms conceptual readiness prior to cloning the repo. VERIFIED still requires a passing CI eval suite gated by <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips).</p>
           `,
           questions: [
             {

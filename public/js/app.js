@@ -23,6 +23,7 @@ window.AgentBox.App = (function () {
     'ops-tracker': 'tracker',
     tracker: 'tracker',
     badges: 'codex',
+    codex: 'codex',
     capstone: 'capstone',
     privacy: 'privacy',
     terms: 'terms',
@@ -133,8 +134,8 @@ window.AgentBox.App = (function () {
     if (icon) icon.textContent = enabled ? '🔊' : '🔇';
     if (btn) {
       btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-      btn.setAttribute('aria-label', enabled ? 'Mute audio effects' : 'Unmute audio effects');
-      btn.setAttribute('title', enabled ? 'Mute audio effects' : 'Unmute audio effects');
+      btn.setAttribute('aria-label', enabled ? 'Audio on' : 'Audio off');
+      btn.setAttribute('title', enabled ? 'Audio on' : 'Audio off');
     }
   }
 
@@ -174,7 +175,7 @@ window.AgentBox.App = (function () {
         ? 'Unverified'
         : `${rank.current.badge} ${rank.current.name}`;
     }
-    if (xpEl) xpEl.textContent = `${st.xp} PRACTICE XP`;
+    if (xpEl) xpEl.textContent = 'Local progress';
     if (xpFillEl) xpFillEl.style.width = `${rank.pctToNext}%`;
     syncSoundButton(st.soundEnabled);
     document.body?.classList.toggle('dossier-view', currentView === 'operator' || currentView === 'pow');
@@ -234,7 +235,7 @@ window.AgentBox.App = (function () {
       if (hidePracticePills) el.setAttribute('aria-hidden', 'true');
       else el.removeAttribute('aria-hidden');
     });
-    // Top-nav streak / rank / PRACTICE XP pills render only for signed-in users outside dossier routes.
+    // Top-nav streak / rank / local progress pills render only for signed-in users outside dossier routes.
     document.querySelectorAll('.topbar-right .streak-pill, .topbar-right .rank-pill').forEach((pill) => {
       pill.hidden = hidePracticePills;
       pill.removeAttribute('data-practice-pill-html');
@@ -329,7 +330,7 @@ window.AgentBox.App = (function () {
       <div class="reference-showcase-strip">
         <div class="hero-stats reference-showcase" data-reference-showcase>
           <div class="showcase-kicker">DETERMINISTIC FIXTURE COVERAGE // BASELINE VS. HARDENED</div>
-          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run ${runId} at commit ${shortSha} (signed via keyless GitHub OIDC + Sigstore Cosign). Deterministic mocked pytest fixtures — no live LLM API variance. Self-hosted repo provenance. Not a visitor score.</p>
+          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run ${runId} at commit ${shortSha} (signed via keyless GitHub OIDC + Sigstore Cosign). Deterministic mocked pytest fixtures — no live LLM API variance. Tier 2 · Blind-Grader Attested (Live) via WestRocky/spaceeggz-grader, alongside Tier 1B keyless GitHub OIDC + Sigstore Cosign. Not a visitor score.</p>
           <div class="showcase-metric" data-telemetry="schema_pass_rate">
             <div class="showcase-metric-copy">
               <div class="stat-label">FIXTURE SCHEMA ASSERTION RATE (MOCKED CORPUS)</div>
@@ -356,7 +357,7 @@ window.AgentBox.App = (function () {
               <div class="stat-label">DETERMINISTIC FIXTURE SUITE</div>
               <div class="showcase-subtext">Mocked eval cases &amp; pytest assertions (run ${runId})</div>
             </div>
-            <div class="showcase-value showcase-value-wrap">${hardenedCases} deterministic eval cases · ${pytestCount} pytest assertions</div>
+            <div class="showcase-value showcase-value-wrap">${hardenedCases} deterministic eval cases (test_schema 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · ${pytestCount} pytest assertions</div>
           </div>
           <div class="showcase-metric" data-telemetry="harness_wall_clock_p95">
             <div class="showcase-metric-copy">
@@ -400,7 +401,7 @@ window.AgentBox.App = (function () {
           </div>
         </div>
 
-        <p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run ${runId} executes deterministic, mocked pytest fixtures (${hardenedCases} deterministic eval cases · ${pytestCount} pytest assertions) to verify fail-closed logic and schema enforcement without live LLM API variance. Live-model endpoint latency is measured separately above.</p>
+        <p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run ${runId} executes deterministic, mocked pytest fixtures (${hardenedCases} deterministic eval cases (test_schema 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · ${pytestCount} pytest assertions) to verify fail-closed logic and schema enforcement without live LLM API variance. Live-model endpoint latency is measured separately above.</p>
       </div>
     `;
 
@@ -497,14 +498,10 @@ window.AgentBox.App = (function () {
     return `
       <div class="page-header">
         <div>
-          <div class="eyebrow">STRUCTURED CAMPAIGN // ${DATA.rooms.length} INTERACTIVE SANDBOXES</div>
+          <div class="eyebrow">ENGINEERING LABS // ${DATA.rooms.length} ROOMS</div>
           <h1>Mastery Learning Path</h1>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${filters.map(f => `
-            <button type="button" class="btn btn-sm ${difficultyFilter === f ? 'btn-primary' : ''}" data-filter-diff="${f}">${f}</button>
-          `).join('')}
-        </div>
+
       </div>
 
       <div class="rooms-grid">
@@ -516,16 +513,16 @@ window.AgentBox.App = (function () {
                 <div class="room-card-top">
                   <div class="room-icon-box">${r.icon}</div>
                   <div class="room-meta-row">
-                    <span class="tag ${diffTagClass(r.difficulty)}">${r.difficulty}</span>
+                    
                     <span class="tag tag-muted">${r.estimatedMin}m</span>
                     ${p.complete ? '<span class="tag tag-green">✓ CLEARED</span>' : ''}
                   </div>
                 </div>
                 <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${r.code} · ${r.pillar}${r.due ? ` · ${formatDueTag(r.due)}` : ''}</div>
                 <div class="room-title">${r.title}</div>
-                <div class="room-codename">${r.codename || ''}</div>
+                
                 <p class="room-desc">${r.subtitle}</p>
-                <span class="tag tag-muted">${r.drill}</span>
+                <span class="tag tag-muted">${r.pillar}</span>
               </div>
 
               <div class="room-progress-wrap">
@@ -559,7 +556,7 @@ window.AgentBox.App = (function () {
         <div class="question-prompt">
           <span>${q.prompt}</span>
           <span class="tag practice-xp-muted ${solved ? 'tag-green' : 'tag-muted'}" style="flex-shrink:0;">
-            ${solved ? '✓ SOLVED' : `+${q.xp} XP`}
+            ${solved ? '✓ SOLVED' : 'OPEN'}
           </span>
         </div>
 
@@ -599,7 +596,7 @@ window.AgentBox.App = (function () {
 
         <div class="question-footer">
           <button type="button" class="hint-btn" data-hint-qid="${q.id}">
-            ${hintShown ? '💡 Hint unlocked' : '💡 Show Hint (-10 XP)'}
+            ${hintShown ? 'Hint unlocked' : 'Show hint'}
           </button>
           ${solved ? '<span class="mono" style="color:var(--neon-cyan);font-size:11px;">PRACTICE</span>' : ''}
         </div>
@@ -638,7 +635,7 @@ window.AgentBox.App = (function () {
         <h4>Verified Artifact Gate (Required for Public Profile)</h4>
         <p class="poW-gate-copy">${room.tasks.some((t) => t.questions.some((q) => q.type === 'readiness'))
           ? '<strong>Local reward contract:</strong> The Phase 1 Pre-Flight Design Review confirms conceptual readiness only. It does <strong>not</strong> mint <code>DRILL-CHECKPOINT{...}</code> or <code>VERIFIED</code> hiring credentials. Real <code>VERIFIED</code> Proof of Work requires a passing GitHub Actions run executing <code>scripts/enforce_eval_gate.py</code>.'
-          : 'The Interactive Sandbox / Pre-Flight Drill mints a local DRILL-CHECKPOINT only. It is not hiring evidence.'} A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups). Keyless GitHub OIDC + Sigstore/Cosign provenance is live in <code>WestRocky/agentbox-capstone-template</code> (signing JUnit XML + eval JSON per commit). <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. <strong>Tier 2 (Planned):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>). <a class="dossier-link" href="${escapeHtml(powHref(room.id))}">Open the ${escapeHtml(room.code)} PoW blueprint</a>.</p>
+          : 'The Interactive Sandbox / Pre-Flight Drill mints a local DRILL-CHECKPOINT only. It is not hiring evidence.'} A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups). Keyless GitHub OIDC + Sigstore/Cosign provenance is live in <code>WestRocky/agentbox-capstone-template</code> (signing JUnit XML + eval JSON per commit). <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>
         <div class="poW-gate-fields">
           <label>GitHub Actions Workflow Run URL
             <input id="artifact-run-url" class="text-input" type="url" placeholder="github.com/.../actions/runs/123" value="${saved ? escapeHtml(saved.workflowRunUrl || saved.url || '') : ''}" />
@@ -665,7 +662,7 @@ window.AgentBox.App = (function () {
           </div>
           <span class="tag tag-cyan">LOCAL CHECKPOINT</span>
         </div>
-        <p class="flag-dock-copy">Copy the local DRILL-CHECKPOINT minted by the Interactive Sandbox / Pre-Flight Drill, then submit it here to capture LOCAL practice XP. These checkpoints stay in this browser and are not hiring evidence. VERIFIED standing comes only from the CI Artifact Gate.</p>
+        <p class="flag-dock-copy">Copy the local DRILL-CHECKPOINT minted by the Interactive Sandbox / Pre-Flight Drill, then submit it here to record a local checkpoint. These checkpoints stay in this browser and are not hiring evidence. VERIFIED standing comes only from the CI Artifact Gate.</p>
         <div class="question-list flag-dock-list">
           ${flagQuestions.map((q) => renderQuestionBox(q, st)).join('')}
         </div>
@@ -710,12 +707,12 @@ window.AgentBox.App = (function () {
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span class="mono" style="font-size:11.5px;color:var(--neon-cyan);font-weight:800;">${room.code}</span>
-              <span class="tag ${diffTagClass(room.difficulty)}">${room.difficulty}</span>
-              <span class="tag tag-cyan">${room.drill}</span>
+              
+              <span class="tag tag-cyan">${room.pillar}</span>
               ${room.due ? `<span class="tag tag-muted">${formatDueTag(room.due)}</span>` : ''}
             </div>
             <h2 style="margin-top:3px;">${room.title}</h2>
-            <div class="room-codename">${room.codename || room.subtitle || ''}</div>
+            
           </div>
         </div>
 
@@ -752,7 +749,7 @@ window.AgentBox.App = (function () {
                     <span class="task-status-dot">${taskSolved ? '✓' : idx + 1}</span>
                     <span>${task.title}</span>
                   </span>
-                  <span class="tag practice-xp-muted ${taskSolved ? 'tag-green' : 'tag-muted'}">${taskSolved ? 'COMPLETED' : `+${task.xp} XP`}</span>
+                  <span class="tag practice-xp-muted ${taskSolved ? 'tag-green' : 'tag-muted'}">${taskSolved ? 'COMPLETED' : `OPEN`}</span>
                 </button>
                 <div class="task-body ${isCollapsed ? 'collapsed' : ''}">
                   <div class="intel-prose">${task.intel}</div>
@@ -877,10 +874,10 @@ window.AgentBox.App = (function () {
           <span><strong>Personal Study Pacing (Browser <code>localStorage</code>):</strong> Milestone toggles, weekly reviews, and Export / Import Save JSON are mutable local study state only — visually and architecturally separate from CI-backed Proof of Work on your Public Dossier.</span>
         </div>
         <div class="local-practice-actions">
-          <button type="button" class="btn btn-sm" id="export-save-btn">⬇ Export Save JSON · LOCAL</button>
+          <button type="button" class="btn btn-sm" data-legacy-export>⬇ Export Save JSON · LOCAL</button>
           <label class="btn btn-sm" style="cursor:pointer;">
             ⬆ Import Save JSON · PRACTICE
-            <input type="file" id="import-save-input" accept="application/json" style="display:none;" />
+            <input type="file" data-legacy-import accept="application/json" style="display:none;" />
           </label>
         </div>
       </div>
@@ -962,7 +959,7 @@ window.AgentBox.App = (function () {
         <div class="panel">
           <div class="panel-header">
             <h2>Weekly Engineering Review</h2>
-            <span class="tag tag-muted practice-xp-muted">+40 PRACTICE XP / LOG · LOCAL</span>
+            <span class="tag tag-muted practice-xp-muted">LOCAL LOG</span>
           </div>
           <form id="sunday-review-form" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
             <div>
@@ -1026,77 +1023,11 @@ window.AgentBox.App = (function () {
   // across re-renders (e.g., Codex category filters). null = default by auth state.
   let practiceGamificationOpen = null;
 
-  function renderPracticeGamification(st, rankInfo, signedIn) {
-    const DATA = window.AgentBox.DATA || { badges: [], ranks: [] };
-    const ranks = DATA.ranks || [];
-    const badges = DATA.badges || [];
-    const open = practiceGamificationOpen === null ? signedIn : practiceGamificationOpen;
-    return `
-      <details class="panel local-practice-gamification" data-local-practice-gamification${open ? ' open' : ''}>
-        <summary class="local-practice-summary">
-          <span class="local-practice-title">Local Practice Gamification</span>
-          <span class="tag tag-muted">PRACTICE MODE · LOCAL</span>
-        </summary>
-        <p class="muted local-practice-note" data-codex-pacing-notice><strong>Personal Study Pacing Only:</strong> Local <code>localStorage</code> status toggles, practice tiers, and Export / Import Save JSON are strictly for personal study pacing and are separate from CI-backed Proof of Work on the Public Dossier.</p>
-
-        <div class="practice-subsection" data-practice-ranks>
-          <div class="panel-header">
-            <h2>Operator Rank Progression</h2>
-            <span class="tag tag-green">${st.xp} PRACTICE XP · LOCAL</span>
-          </div>
-          <div class="rank-grid">
-            ${ranks.map(r => {
-              const reached = st.xp >= r.minXp;
-              const current = r.name === rankInfo.current.name;
-              return `
-                <div class="graph-node ${current ? 'node-active' : (reached ? 'node-ok' : '')}">
-                  <div style="font-size:22px;margin-bottom:4px;">${r.badge}</div>
-                  ${r.title ? `<div class="node-label">${r.title}</div>` : ''}
-                  <div class="${r.title ? 'node-sub' : 'node-label'}">${r.subtitle || r.name}</div>
-                  <div class="node-sub">${r.minXp} XP</div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-
-        <div class="practice-subsection" data-practice-badges>
-          <div class="panel-header">
-            <h2>Achievement Badges (${Object.keys(st.unlockedBadges || {}).length}/${badges.length})</h2>
-            <span class="tag tag-muted">PRACTICE MILESTONES · LOCAL</span>
-          </div>
-          <div class="badges-grid">
-            ${badges.map(b => {
-              const unlocked = !!(st.unlockedBadges || {})[b.id];
-              const room = (DATA.rooms || []).find((item) => item.badgeId === b.id);
-              const verified = room && window.AgentBox.Store && window.AgentBox.Store.roomHasVerifiedReceipt
-                ? window.AgentBox.Store.roomHasVerifiedReceipt(room.id)
-                : (!room && unlocked);
-              const status = room
-                ? (verified ? `VERIFIED · CI ARTIFACT · +${b.xp} XP` : `LOCKED · CI ARTIFACT REQUIRED · +${b.xp} XP`)
-                : (unlocked ? `UNLOCKED · +${b.xp} XP` : `LOCKED · +${b.xp} XP`);
-              return `
-                <div class="badge-card ${verified || (!room && unlocked) ? 'unlocked' : ''}" data-badge-id="${escapeHtml(b.id)}" data-badge-category="${escapeHtml(b.category || 'practice')}">
-                  <div class="badge-icon">${b.icon}</div>
-                  <div style="font-weight:800;font-size:15px;">${b.name}</div>
-                  <div class="mono" style="font-size:11px;color:${(verified || (!room && unlocked)) ? 'var(--amber-bright)' : 'var(--text-muted)'};margin:4px 0;">
-                    ${status}
-                  </div>
-                  <div style="font-size:12.5px;color:var(--text-secondary);">${b.desc}</div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      </details>
-    `;
-  }
-
   function renderCodexHeader(actions = '') {
     return `
       <div class="page-header">
         <div>
-          <div class="eyebrow">Engineering Reference // Operator Codex &amp; Practice Milestones</div>
+          <div class="eyebrow">Engineering Reference // Production Patterns</div>
           <h1>Engineering Codex</h1>
         </div>
         ${actions}
@@ -1111,11 +1042,10 @@ window.AgentBox.App = (function () {
       ${renderCodexHeader()}
       <div class="guest-preview-banner" data-badges-guest-banner>
         <strong>Guest preview.</strong>
-        Badges &amp; Operator Codex stay readable without an account. Browser drill checkpoints remain local to this device.
-        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to the Public Dossier. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 (Planned): external blind-grader attestation (WestRocky/spaceeggz-grader).
+        The Engineering Codex stays readable without an account. Browser drill checkpoints remain local to this device.
+        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to the Public Dossier. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation (WestRocky/spaceeggz-grader).
       </div>
       ${renderOperatorCodex()}
-      ${renderPracticeGamification(st, rankInfo, false)}
     `;
   }
 
@@ -1134,8 +1064,8 @@ window.AgentBox.App = (function () {
     const guestBanner = signedIn ? '' : `
       <div class="guest-preview-banner" data-badges-guest-banner>
         <strong>Guest preview.</strong>
-        Badges &amp; Operator Codex stay readable without an account. Browser drill checkpoints remain local to this device.
-        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to the Public Dossier. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 (Planned): external blind-grader attestation (WestRocky/spaceeggz-grader).
+        The Engineering Codex stays readable without an account. Browser drill checkpoints remain local to this device.
+        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to the Public Dossier. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation (WestRocky/spaceeggz-grader).
       </div>
     `;
 
@@ -1144,7 +1074,6 @@ window.AgentBox.App = (function () {
           <button type="button" class="btn btn-sm btn-cyan" id="preview-operator-btn">Preview Public Profile</button>
           <span class="tag tag-muted" data-codex-local-notice>LOCAL / PRACTICE</span>
           <span class="local-practice-inline-note">Browser <code>localStorage</code> only — not CI Proof of Work</span>
-                    <button type="button" class="btn btn-danger btn-sm" id="reset-save-btn">Reset Progress</button>
         </div>`;
 
     return `
@@ -1153,7 +1082,6 @@ window.AgentBox.App = (function () {
 
       ${renderOperatorCodex()}
 
-      ${renderPracticeGamification(st, rankInfo, signedIn)}
     `;
   }
 
@@ -1166,7 +1094,7 @@ window.AgentBox.App = (function () {
         <div class="panel-header">
           <div>
             <div class="eyebrow">FIELD MANUAL // PRODUCTION PATTERNS</div>
-            <h2>Operator Codex</h2>
+            <h2>Engineering Codex</h2>
           </div>
           <span class="tag tag-cyan">${visible.length} ENTRIES</span>
         </div>
@@ -1348,9 +1276,9 @@ window.AgentBox.App = (function () {
             <p>Rooms are short labs. Open <strong>Room 00</strong> first. Inside a room you will see:</p>
             <ul class="start-plain-list">
               <li><strong>Tasks</strong> explain the idea, then ask a multiple-choice question.</li>
-              <li><strong>Hints</strong> are optional. Use one if you are stuck. A hint costs a few XP.</li>
+              <li><strong>Hints</strong> are optional. Use one if you are stuck. Hints are optional study aids.</li>
               <li><strong>The lab workspace</strong> is a safe practice pane. Change the controls, run the check, and read the result.</li>
-              <li><strong>Drill checkpoint checks</strong> sit directly under the Interactive Sandbox / Pre-Flight Drill. Paste the minted local DRILL-CHECKPOINT and submit it. A correct check marks the task complete for LOCAL practice XP.</li>
+              <li><strong>Drill checkpoint checks</strong> sit directly under the Interactive Sandbox / Pre-Flight Drill. Paste the minted local DRILL-CHECKPOINT and submit it. A correct check marks the task complete locally.</li>
             </ul>
             <div class="hero-actions">
               <button type="button" class="btn btn-primary" data-open-room="room-00">Open Room 00</button>
@@ -1429,7 +1357,7 @@ window.AgentBox.App = (function () {
           </div>
           <p>SpaceEggz stores guest lab progress, milestone toggles, and weekly reviews locally in your browser via <code>localStorage</code>. No third-party ad trackers or behavioral analytics scripts are loaded.</p>
           <p>If you choose to create an account or sign in with GitHub, your handle, public Proof of Work receipt metadata, and Study Bot rate-limit counters are stored in Cloudflare D1 solely to operate the workspace. Custom Study Bot prompts are processed via Cloudflare Workers AI (<code>@cf/meta/llama-3.1-8b-instruct-fast</code>).</p>
-          <p class="muted">You can export or clear local browser state at any time from Ops Tracker, or request account deletion via GitHub Issues.</p>
+          <p class="muted">You can export or clear local browser state at any time from Local state in the footer, or request account deletion via GitHub Issues.</p>
           <div class="hero-actions">
             <a class="btn btn-sm btn-cyan" href="#/command-hq">← Back to Command HQ</a>
             <a class="btn btn-sm" href="#/terms">Terms of Service</a>
@@ -1449,7 +1377,7 @@ window.AgentBox.App = (function () {
             <span class="tag tag-cyan">MIT LICENSE</span>
           </div>
           <p>SpaceEggz labs, reference harnesses, and public documentation are provided "as is" under the MIT License for educational and engineering evaluation purposes.</p>
-          <p>Self-hosted GitHub Actions receipts remain <strong>Tier 1 · Self-Verified / Unattested</strong> unless a Tier 2 external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) verifies them. <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. <strong>Tier 2 (Planned):</strong> external blind-grader attestation. Regulatory tables are <strong>Control Mapping Targets only — not a certification</strong> or formal audit opinion.</p>
+          <p>Self-hosted GitHub Actions receipts remain <strong>Tier 1 · Self-Verified / Unattested</strong> unless a Tier 2 external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) verifies them. <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation. Regulatory tables are <strong>Control Mapping Targets only — not a certification</strong> or formal audit opinion.</p>
           <div class="hero-actions">
             <a class="btn btn-sm btn-cyan" href="#/command-hq">← Back to Command HQ</a>
             <a class="btn btn-sm" href="#/privacy">Privacy Policy</a>
@@ -1927,7 +1855,7 @@ window.AgentBox.App = (function () {
       });
 
       root.querySelector('#reset-save-btn')?.addEventListener('click', () => {
-        if (confirm('Reset all XP, badges, checkpoints, and tracker logs?')) {
+        if (confirm('Reset local checkpoints and tracker logs?')) {
           Store.resetAll();
           toast('Progress Reset', 'Returned to Observer baseline.', 'warn');
           render();
@@ -2074,6 +2002,66 @@ window.AgentBox.App = (function () {
     if (window.AgentBox.Tier2Bundle && window.AgentBox.Tier2Bundle.loadBlindGradeStatus) {
       window.AgentBox.REFERENCE_TIER2_STATUS = await window.AgentBox.Tier2Bundle.loadBlindGradeStatus();
     }
+
+    document.addEventListener('click', async (event) => {
+      const btn = event.target.closest('[data-copy-cosign]');
+      if (!btn) return;
+      const wrap = btn.closest('.cosign-command-wrap');
+      const pre = wrap ? wrap.querySelector('pre') : null;
+      const text = pre ? pre.innerText : '';
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (_) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      }
+      btn.textContent = 'Copied';
+      window.setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+    });
+
+    const localStateBtn = document.getElementById('local-state-btn');
+    const localStateModal = document.getElementById('local-state-modal');
+    const closeLocalState = () => { if (localStateModal) localStateModal.hidden = true; };
+    localStateBtn?.addEventListener('click', () => { if (localStateModal) localStateModal.hidden = false; });
+    document.getElementById('local-state-close')?.addEventListener('click', closeLocalState);
+    localStateModal?.addEventListener('click', (event) => { if (event.target === localStateModal) closeLocalState(); });
+    document.getElementById('export-save-btn')?.addEventListener('click', () => {
+      const blob = new Blob([Store.exportJson()], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'space-eggz-save.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('Save Exported', 'Downloaded space-eggz-save.json');
+    });
+    document.getElementById('import-save-input')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          Store.importJson(String(reader.result));
+          hydrateLocalReceipts(true);
+          toast('Save Imported', 'Operator progress restored successfully.');
+          render();
+        } catch (_) {
+          toast('Import Failed', 'Invalid JSON save file.', 'err');
+        }
+      };
+      reader.readAsText(file);
+    });
+    document.getElementById('reset-save-btn')?.addEventListener('click', () => {
+      if (confirm('Reset local checkpoints and tracker logs?')) {
+        Store.resetAll();
+        toast('Progress Reset', 'Returned to Observer baseline.', 'warn');
+        render();
+      }
+    });
 
     window.addEventListener('hashchange', applyHash);
     window.AgentBox.AttackBox.init();

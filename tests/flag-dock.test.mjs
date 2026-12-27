@@ -168,7 +168,7 @@ test('solving a docked flag still marks Task 2 completed', () => {
   const flag = task2.questions.find((q) => q.type === 'flag');
 
   app.App.openRoom('room-00');
-  assert.match(columnHtml(app.html(), 'tasks-column'), /\+120 XP/);
+  assert.match(columnHtml(app.html(), 'tasks-column'), /OPEN/);
   assert.doesNotMatch(columnHtml(app.html(), 'tasks-column'), /COMPLETED/);
 
   app.Store.markQuestionSolved(flag, room);

@@ -106,15 +106,15 @@ test('Phase 1: drill numbering has no gap and FAQ matches Command HQ prerequisit
   assert.equal(DATA.rooms.find((room) => room.id === 'room-08').drill, 'MODULE 08');
   assert.equal(DATA.rooms.find((room) => room.id === 'room-09').drill, 'MODULE 09');
   assert.equal(drills.some((drill) => /Drill 9|DRILL 9/.test(drill)), false);
-  assert.match(DATA.rooms.find((room) => room.id === 'room-01').subtitle, /Harness Engineering/);
-  assert.match(DATA.rooms.find((room) => room.id === 'room-02').subtitle, /Skill Extraction/);
-  assert.match(DATA.rooms.find((room) => room.id === 'room-03').subtitle, /Approval-Gate Engineering/);
-  assert.match(DATA.rooms.find((room) => room.id === 'room-04').subtitle, /Multi-Agent Orchestration/);
-  assert.match(DATA.rooms.find((room) => room.id === 'room-05').subtitle, /Eval Telemetry/);
-  assert.match(DATA.rooms.find((room) => room.id === 'room-06').subtitle, /Module 06/);
-  assert.match(DATA.rooms.find((room) => room.id === 'room-07').subtitle, /Module 07/);
-  assert.match(DATA.rooms.find((room) => room.id === 'room-08').subtitle, /Module 08/);
-  assert.match(DATA.rooms.find((room) => room.id === 'room-09').subtitle, /Module 09/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-01').subtitle, /silent-skip/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-02').subtitle, /portable, secret-free/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-03').subtitle, /fail-open Preview/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-04').subtitle, /checkpointers/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-05').subtitle, /5×5/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-06').subtitle, /Instrument agent traces/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-07').subtitle, /Recall@K/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-08').subtitle, /Isolate tool execution/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-09').subtitle, /Idempotency keys/);
   const app = readFileSync('public/js/app.js', 'utf8');
   assert.match(app, /Who should NOT start here\?/);
   assert.match(app, /NOT A WEEKEND CHECKLIST/);
@@ -160,7 +160,7 @@ test('Phase 2: Verified room badges unlock only from CI receipts', () => {
   assert.match(storeSrc, /roomHasVerifiedReceipt/);
   assert.doesNotMatch(storeSrc, /if \(room && getRoomProgress\(room\)\.complete && room\.badgeId\)/);
   const app = readFileSync('public/js/app.js', 'utf8');
-  assert.match(app, /CI ARTIFACT REQUIRED/);
+  assert.doesNotMatch(app, /CI ARTIFACT REQUIRED/);
   assert.match(app, /data-badges-guest-banner/);
 });
 

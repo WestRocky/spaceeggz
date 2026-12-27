@@ -2474,7 +2474,7 @@ body.study-bot-open .toast-container {
 }
 
 
-/* Presentation mode: streak / rank / PRACTICE XP pills only in private practice mode. */
+/* Presentation mode: streak / rank / local progress pills only in private practice mode. */
 body.view-mode-dossier .topbar-right .streak-pill,
 body.view-mode-dossier .topbar-right .rank-pill,
 .topbar-right .streak-pill[hidden],
@@ -5076,3 +5076,43 @@ button.phase-jump-link:focus-visible {
 .live-benchmark-card [data-live-benchmark-footnote] {
   white-space: normal;
 }
+
+
+/* SCIB-85 institutional layout */
+.cosign-verify-command,
+.cosign-verify-command code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  overflow-x: hidden;
+  max-width: 100%;
+}
+.cosign-command-wrap { position: relative; }
+.cosign-copy-btn { margin-top: 8px; }
+.live-benchmark-card .live-benchmark-six-col,
+.live-benchmark-card .live-benchmark-six-col th,
+.live-benchmark-card .live-benchmark-six-col td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.live-benchmark-card .live-benchmark-table-wrap,
+.compliance-table-scroll {
+  overflow-x: hidden;
+}
+.compliance-table,
+.compliance-evidence-link,
+.compliance-inline-evidence {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+}
+.site-footer-linkbtn {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+#local-state-modal[hidden] { display: none !important; }
+#study-bot-input { white-space: pre-wrap; min-height: 120px; resize: vertical; }

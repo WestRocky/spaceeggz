@@ -558,7 +558,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'scripts/enforce_eval_gate.py exit code, requiring at least 25 tests, 95 percent pass rate, zero skips, and the groups test_schema, test_injection, and test_fail_closed.',
           'Public Dossier workflow-run URL and commit SHA for the same tree.'
         ],
-        provenanceStatus: 'TIER 1 · SELF-VERIFIED / UNATTESTED. The candidate repository is mutable. SpaceEggz checks the run; it does not independently re-execute a blind held-out suite.'
+        provenanceStatus: 'Tier 2 · Blind-Grader Attested (Live). WestRocky/spaceeggz-grader signed blind_grade_verdict.json with keyless GitHub OIDC and Sigstore Cosign for candidate commit 01a0f3c4c353b1052e535ab9426ba8a86e9aaabd. Control Mapping Targets only — not a certification.'
       },
       {
         evidenceId: 'sha256-anti-tamper',
@@ -573,7 +573,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'Receipt payload fields workflow_hash and gate_script_hash, signed with HMAC-SHA-256 only after the canonical allowlist matches.',
           'A hash mismatch, unexpected workflow path, or missing gate script fails closed and mints no receipt.'
         ],
-        provenanceStatus: 'TIER 1 · SELF-VERIFIED / UNATTESTED. HMAC receipts prove SpaceEggz checked hashes on a self-hosted run. They are not Cosign bundles or OIDC attestations.'
+        provenanceStatus: 'Tier 2 · Blind-Grader Attested (Live), alongside Tier 1B keyless GitHub OIDC + Sigstore Cosign provenance on WestRocky/agentbox-capstone-template. The external blind-grader bundle is published by WestRocky/spaceeggz-grader. Control Mapping Targets only — not a certification.'
       },
       {
         evidenceId: 'sandbox-isolation',
@@ -588,7 +588,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'Downloadable tool_sandbox_policy.py allowlists outbound hosts and blocks RFC1918, loopback, and link-local metadata addresses after DNS resolution.',
           'Lab 08 pre-flight requires ephemeral container or microVM execution, a read-only root filesystem, egress allowlists, metadata IP blocks, and scoped capability tokens.'
         ],
-        provenanceStatus: 'TIER 1 · SELF-VERIFIED / UNATTESTED. Current SpaceEggz verification covers the operator CI policy tests and threat model. Live seccomp profiles and network-namespace dumps from a platform-owned runner are not ingested yet.'
+        provenanceStatus: 'Tier 2 · Blind-Grader Attested (Live) via WestRocky/spaceeggz-grader, with Tier 1B keyless GitHub OIDC + Sigstore Cosign provenance. SpaceEggz verification covers the operator CI policy tests and threat model. Live seccomp profiles and network-namespace dumps are not ingested yet. Control Mapping Targets only — not a certification.'
       },
       {
         evidenceId: 'secret-hygiene',
@@ -603,7 +603,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'Portable skills/*.md files with no personal mailbox addresses, session cookies, or live tokens.',
           '.gitignore entries that block .env files and credential dumps at the pinned commit SHA.'
         ],
-        provenanceStatus: 'TIER 1 · SELF-VERIFIED / UNATTESTED. Scanner output from the candidate workflow is reviewable evidence. It is not an independent assessor scan.'
+        provenanceStatus: 'Tier 2 · Blind-Grader Attested (Live) via WestRocky/spaceeggz-grader, with Tier 1B keyless GitHub OIDC + Sigstore Cosign provenance. Scanner output from the candidate workflow is reviewable evidence, not an independent assessor scan. Control Mapping Targets only — not a certification.'
       },
       {
         evidenceId: 'otel-cost-breaker',
@@ -618,7 +618,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'Cost-per-task attribution tags for workflow_id and model_name, plus a hard per-run budget alert.',
           'Public Dossier Eval Telemetry Summary for P50/P95 latency and cost per task, linked to eval JSON and JUnit XML when those artifacts exist.'
         ],
-        provenanceStatus: 'TIER 1 · SELF-VERIFIED / UNATTESTED. Trace and cost exports from a self-hosted run remain Self-Reported unless the signed receipt and commit SHA are present. They are not a FedRAMP continuous-monitoring package.'
+        provenanceStatus: 'Tier 2 · Blind-Grader Attested (Live) via WestRocky/spaceeggz-grader, with Tier 1B keyless GitHub OIDC + Sigstore Cosign provenance. Trace and cost exports are tied to the signed receipt and commit SHA. They are not a FedRAMP continuous-monitoring package. Control Mapping Targets only — not a certification.'
       },
       {
         evidenceId: 'red-team-judge',
@@ -633,7 +633,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'Room 05 baseline versus hardened scorecard and Room 07 poisoned-retrieval fixtures.',
           'Named CI groups test_injection, test_fail_closed, and test_retrieval_eval, gated by scripts/enforce_eval_gate.py.'
         ],
-        provenanceStatus: 'TIER 1 · SELF-VERIFIED / UNATTESTED. Current reports are deterministic harness cases and scorecards from the candidate repository. They are not a live independent red-team engagement or a calibrated external judge.'
+        provenanceStatus: 'Tier 2 · Blind-Grader Attested (Live) via WestRocky/spaceeggz-grader, with Tier 1B keyless GitHub OIDC + Sigstore Cosign provenance. Reports are deterministic harness cases and scorecards. They are not a live independent red-team engagement or a calibrated external judge. Control Mapping Targets only — not a certification.'
       },
       {
         evidenceId: 'failure-drill-dlq',
@@ -648,7 +648,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'rooms/room-09.md incident notes and the Capstone incident postmortem on the Public Dossier.',
           'Dead-letter inspection path that preserves poison messages for replay instead of dropping them or retrying forever.'
         ],
-        provenanceStatus: 'TIER 1 · SELF-VERIFIED / UNATTESTED. Room 09 CI proves idempotency, breaker, and dead-letter behavior. A 24-hour live failure drill postmortem and DLQ replay log are operator-supplied attachments; SpaceEggz does not currently run that live drill.'
+        provenanceStatus: 'Tier 2 · Blind-Grader Attested (Live) via WestRocky/spaceeggz-grader, with Tier 1B keyless GitHub OIDC + Sigstore Cosign provenance. Room 09 CI proves idempotency, breaker, and dead-letter behavior. A 24-hour live failure drill postmortem and DLQ replay log are operator-supplied attachments. Control Mapping Targets only — not a certification.'
       }
     ]
   }

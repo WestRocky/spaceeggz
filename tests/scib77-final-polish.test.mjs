@@ -12,7 +12,7 @@ test('Item 1: unified Tier 1B (Live) vs Tier 2 (Planned) wording with no contrad
   assert.match(op, /data-tier-distinction/);
   assert.match(op, /TIER 1B · KEYLESS OIDC \(LIVE\)/);
   assert.doesNotMatch(op, /Tier 2 OIDC\/Cosign certification is not live/);
-  assert.equal((app.match(/Tier 1B \(Live\): keyless GitHub OIDC \+ Sigstore\/Cosign attestation on the self-hosted template repo\. Tier 2 \(Planned\): external blind-grader attestation \(WestRocky\/spaceeggz-grader\)\./g) || []).length, 2);
+  assert.equal((app.match(/Tier 1B \(Live\): keyless GitHub OIDC \+ Sigstore\/Cosign attestation on the self-hosted template repo\. Tier 2 · Blind-Grader Attested \(Live\): external blind-grader attestation \(WestRocky\/spaceeggz-grader\)\./g) || []).length, 2);
   assert.doesNotMatch(app, /planned and not yet live/);
   for (const rel of ['public/js/capstone.js', 'public/js/powBlueprint.js', 'public/js/data/powBlueprints.js']) {
     assert.doesNotMatch(read(rel), /not live|not deployed/, rel);
@@ -54,7 +54,7 @@ test('Item 5: Start Here drops duplicate prerequisites and flag wording; Room 01
   assert.doesNotMatch(app, /Follow these four steps after you can work in Python 3\.12\+/);
   assert.doesNotMatch(app, /flag answers|flag strings/);
   assert.match(app, /Will syncing spoil checkpoint answers in my public repo\?/);
-  assert.match(pb, /Capture the Module 01 checkpoint from LAB 01/);
+  assert.match(pb, /Capture the ROOM-01 checkpoint from ROOM-01/);
   assert.doesNotMatch(pb, /completion flag|capture the flag|Submit the flag|mint a flag|Capstone Flag/);
   assert.match(app, /practice-xp-muted/);
 });

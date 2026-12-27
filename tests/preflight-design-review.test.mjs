@@ -175,7 +175,7 @@ test('Fix 3: ROOM-08 uses tightened Pre-Flight copy, realistic distractor, and P
   // Other rooms keep their lab titles and generic checklist rendering.
   app.App.openRoom('room-07');
   const other = app.html();
-  assert.match(other, /LAB 07 \/\/ Retrieval Eval/);
+  assert.match(other, /ROOM-07 \/\/ Retrieval Eval/);
   assert.doesNotMatch(other, /Sanity-Check Controls Before Writing Code/);
 });
 

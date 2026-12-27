@@ -26,12 +26,12 @@ test('ROOM-06 data matches Production Ops schema, quizzes, flag, YAML asset, and
   assert.equal(room.due, undefined);
   assert.equal(room.dueDate, undefined);
   assert.equal(room.title, 'Observability & CI/CD Eval Gates');
-  assert.equal(room.subtitle, 'Production Ops — Module 06 — Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.');
+  assert.equal(room.subtitle, 'Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.');
   assert.equal(room.codename, 'Production Ops');
   assert.equal(room.pacing, 'Production Ops');
   assert.equal(room.totalXp, 360);
   assert.equal(room.labId, 'eval-gate');
-  assert.equal(room.labTitle, 'LAB 06 // Observability & CI/CD Eval Gate');
+  assert.equal(room.labTitle, 'ROOM-06 // Observability & CI/CD Eval Gate');
 
   const task1 = room.tasks[0];
   assert.equal(task1.title, 'Task 1: Traces, Cost Attribution & Regression Gates');
@@ -148,7 +148,7 @@ test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, an
 
   assert.match(app, /Browse Labs/);
   assert.match(app, /Learning Path \(10 Rooms\)/);
-  assert.match(app, /STRUCTURED CAMPAIGN \/\/ \$\{DATA\.rooms\.length\} INTERACTIVE SANDBOXES/);
+  assert.match(app, /ENGINEERING LABS \/\/ \$\{DATA\.rooms\.length\} ROOMS/);
   assert.match(app, /data-open-room="\$\{nextRoom\.id\}"/);
   assert.match(app, /Next ›/);
   assert.match(app, /‹ Prev/);

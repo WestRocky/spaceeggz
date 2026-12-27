@@ -11,12 +11,12 @@ export const RANKS = [
 ];
 
 export const BADGES = [
-  { id: 'first-blood', name: 'First Blood', desc: 'Solved your first task or confirmed your first readiness gate.', category: 'practice', requiresCiArtifact: false, publicVisible: false, excludeFromPublicDossier: true },
+  { id: 'first-blood', name: 'First checkpoint', desc: 'Solved your first task or confirmed your first readiness gate.', category: 'practice', requiresCiArtifact: false, publicVisible: false, excludeFromPublicDossier: true },
   { id: 'one-percent-doctrine', name: '1% Doctrine', desc: 'Completed Room 00: The 1% Protocol & Gap Simulator.', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
-  { id: 'inbox-shield', name: 'Fail-Closed Zealot', desc: 'Hardened Module 01 (Weekday Inbox Scan) against silent-skip & prompt injection.', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
+  { id: 'inbox-shield', name: 'Fail-closed ingress', desc: 'Hardened Module 01 (Weekday Inbox Scan) against silent-skip & prompt injection.', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
   { id: 'clean-skill', name: 'Zero-Secret Committer', desc: 'Extracted a portable Markdown skill and passed the Git secret scanner (Module 02).', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
   { id: 'zero-trust-flow', name: 'n8n Gatekeeper', desc: 'Survived all 6 chaos tests in the n8n Fail-Closed Approval Lab (Module 03).', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
-  { id: 'swarm-commander', name: 'Swarm Commander', desc: 'Caught both a factual mistake and an injection inside budget in LangGraph (Module 04).', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
+  { id: 'swarm-commander', name: 'Swarm verification', desc: 'Caught both a factual mistake and an injection inside budget in LangGraph (Module 04).', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
   { id: 'eval-scientist', name: 'Eval Scientist', desc: 'Audited the Home Lab and completed the 5x5 multi-model scorecard (Module 05).', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
   { id: 'production-ops', name: 'Production Ops Lead', desc: 'Shipped Module 06: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
   { id: 'retrieval-scientist', name: 'Retrieval Scientist', desc: 'Measured Recall@K, MRR, and groundedness, and blocked indirect context poisoning in Room 07.', category: 'engineering', requiresCiArtifact: true, publicVisible: true, excludeFromPublicDossier: false },
