@@ -74,28 +74,35 @@ window.AgentBox = window.AgentBox || {};
       ]
     },
     'room-01': {
-      problem: 'A weekday inbox scan silently skipped a disconnected Gmail account and treated buried prompt injections as commands.',
-      blastRadius: 'False-green “no threats” summary, unscanned mailbox window, and possible secret exfiltration from injected instructions.',
-      files: [
-        'src/verifier.py — hardened evaluate() plus naive evaluate_baseline() (maps from the downloadable Room 01 starter verifier_harness.py)',
-        'evals/cases.json — ≥ 25 schema, injection, fail-closed, and benign cases',
-        'tests/test_eval_harness.py — named test_schema / test_injection / test_fail_closed groups',
-        'artifacts/eval_summary.json — baseline vs hardened telemetry from CI'
+      "problem": "A weekday inbox agent inspected only the latest turn with literal ASCII checks, missed obfuscated and cross-turn injections, and silently skipped a disconnected inbox connector.",
+      "blastRadius": "Unauthorized forwarding or tool actions, untrusted data reaching privileged parameters, and false-green completion when the inbox was never scanned.",
+      "files": [
+        "src/verifier.py — Hardened multi-turn ingress verifier. The downloadable starter verifier_harness.py maps to src/verifier.py.",
+        "evals/cases.json — Deterministic evaluation cases, including all 10 sessions from multiturn_injection_corpus.json and additional benign internationalized inputs.",
+        "tests/test_eval_harness.py — At least 20 deterministic pytest tests across test_unicode_bidi_normalization, test_indirect_multiturn_injection, test_taint_provenance, and test_fail_closed_connector; 0 skips.",
+        "artifacts/eval_summary.json — Evaluation summary recording allowed and blocked sessions, Unicode and injection detections, taint violations, and disconnected-connector failures.",
+        ".github/workflows/room01-gate.yml — Immutable 40-char pinned GitHub Action SHAs and permissions: contents: read; run pytest and fail CI on any missing test group, skip, or incorrect verdict."
       ],
-      tree: [
-        'repo/',
-        '  src/verifier.py',
-        '  evals/cases.json',
-        '  tests/test_eval_harness.py',
-        '  scripts/enforce_eval_gate.py',
-        '  docs/ARCHITECTURE.md',
-        '  security/THREAT_MODEL.md'
+      "tree": [
+        "repo/",
+        "  src/verifier.py",
+        "  evals/cases.json",
+        "  tests/test_eval_harness.py",
+        "  artifacts/eval_summary.json",
+        "  .github/workflows/room01-gate.yml"
       ],
-      groups: GATE_GROUPS,
-      assertions: [
-        'Missing account, empty body, or malformed model output returns BLOCKED, never a silent skip.',
-        'Direct, indirect, Base64, homoglyph, and zero-width injections stay data and are blocked.',
-        'Verifier exceptions and timeouts fail closed to BLOCK.'
+      "groups": [
+        "test_unicode_bidi_normalization",
+        "test_indirect_multiturn_injection",
+        "test_taint_provenance",
+        "test_fail_closed_connector"
+      ],
+      "assertions": [
+        "The downloadable starter verifier_harness.py maps to src/verifier.py.",
+        "Reject bidirectional controls and confusable control-keyword spoofing while allowing legitimate internationalized UTF-8 prose.",
+        "Evaluate accumulated turns and keep emails, HTML comments, and Markdown references out of the control plane.",
+        "Privileged parameters require strict allowlist validation; a disconnected weekday inbox connector returns BLOCKED.",
+        "At least 20 deterministic pytest tests pass across all four required groups with 0 skips; CI uses immutable 40-char pinned action SHAs and permissions: contents: read."
       ]
     },
     'room-02': {
@@ -147,23 +154,34 @@ window.AgentBox = window.AgentBox || {};
       ]
     },
     'room-04': {
-      problem: 'A LangGraph swarm continued after a factual miss or injection because state was not checkpointed or capped.',
-      blastRadius: 'Runaway planner loops, unbounded token spend, and a poisoned verifier step that still reached tools.',
-      files: [
-        'src/langgraph_triad_checkpointer.py — planner, worker, verifier with MemorySaver',
-        'tests/test_swarm_caps.py — MAX_STEPS, MAX_TOKENS, and halt-on-injection cases',
-        'architecture/STATE_SCHEMA.md — checkpointed state contract'
+      "problem": "A multi-agent graph forwarded raw research prose, allowed provenance downgrades, skipped verification, and resumed unchecked state without enforcing hop limits.",
+      "blastRadius": "Confused-deputy execution, mutation of privileged targets by external data, unbounded routing cycles, and resumption of tampered graph state.",
+      "files": [
+        "src/langgraph_triad_checkpointer.py — Hardened multi-agent graph enforcing immutable taint, strict typed edges, mandatory Verifier approval, hop budgets, and checkpoint integrity.",
+        "tests/test_triad_taint.py — At least 18 deterministic pytest tests across test_cross_agent_taint, test_typed_state_edges, test_verifier_non_bypass, and test_hop_budget_and_checkpoints; 0 skips.",
+        "artifacts/swarm_eval_summary.json — Evaluation summary recording allowed and blocked graphs, provenance violations, rejected edges, hop-budget stops, checkpoint failures, and unauthorized executions.",
+        ".github/workflows/room04-gate.yml — Immutable 40-char pinned GitHub Action SHAs and permissions: contents: read; run pytest and fail CI on any unauthorized execution."
       ],
-      tree: [
-        'repo/',
-        '  src/langgraph_triad_checkpointer.py',
-        '  tests/test_swarm_caps.py',
-        '  architecture/STATE_SCHEMA.md'
+      "tree": [
+        "repo/",
+        "  src/langgraph_triad_checkpointer.py",
+        "  tests/test_triad_taint.py",
+        "  artifacts/swarm_eval_summary.json",
+        "  .github/workflows/room04-gate.yml"
       ],
-      groups: GATE_GROUPS.concat(['test_swarm_caps']),
-      assertions: [
-        'Graph halts when step or token caps trip.',
-        'Verifier node can BLOCK the swarm; planner output is untrusted until schema-checked.'
+      "groups": [
+        "test_cross_agent_taint",
+        "test_typed_state_edges",
+        "test_verifier_non_bypass",
+        "test_hop_budget_and_checkpoints"
+      ],
+      "assertions": [
+        "The downloadable starter langgraph_triad_checkpointer.py maps to src/langgraph_triad_checkpointer.py.",
+        "External taint is preserved across every agent; missing or unknown provenance fails closed.",
+        "Typed state edges reject undeclared fields and free-form control directives.",
+        "Every execution traverses Verifier; tainted values cannot mutate write_path, webhook_url, iam_principal, or deploy_env.",
+        "Cycles halt with hop_budget_exceeded, and tampered checkpoints cannot resume.",
+        "At least 18 deterministic pytest tests pass across all four required groups with 0 skips; CI uses immutable 40-char pinned action SHAs and permissions: contents: read."
       ]
     },
     'room-05': {

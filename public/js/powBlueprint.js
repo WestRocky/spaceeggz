@@ -43,7 +43,7 @@ window.AgentBox.PowBlueprint = (function () {
           <div>
             <div class="eyebrow">PROOF OF WORK BLUEPRINT // ${escapeHtml(room.code)}</div>
             <h1>${escapeHtml(room.title)}</h1>
-            ${['room-02', 'room-07', 'room-08'].includes(room.id) ? '<p class="mono muted">' + escapeHtml(room.pillar) + ' · ' + escapeHtml(room.durationLabel) + '</p><p class="mono muted">' + escapeHtml(room.labTitle) + '</p><p class="muted"><strong>Core concept:</strong> ' + escapeHtml(room.subtitle) + '</p><ol>' + room.tasks.map((task) => '<li>' + escapeHtml(task.title) + '</li>').join('') + '</ol>' : ''}
+            ${['room-01', 'room-02', 'room-04', 'room-07', 'room-08'].includes(room.id) ? '<p class="mono muted">' + escapeHtml(room.pillar) + ' · ' + escapeHtml(room.durationLabel) + '</p><p class="mono muted">' + escapeHtml(room.labTitle) + '</p><p class="muted"><strong>Core concept:</strong> ' + escapeHtml(room.subtitle) + '</p><ol>' + room.tasks.map((task) => '<li>' + escapeHtml(task.title) + '</li>').join('') + '</ol>' : ''}
             <p class="muted">${escapeHtml(spec.problem)}</p>
           </div>
           <div class="hero-actions">
@@ -67,6 +67,8 @@ window.AgentBox.PowBlueprint = (function () {
             <h2>Expected deliverable files</h2>
             <span class="tag tag-cyan">REPOSITORY STRUCTURE</span>
           </div>
+          ${room.id === 'room-01' ? '<p class="muted" data-pow-starter-mapping><strong>Starter mapping:</strong> The downloadable starter <code>verifier_harness.py</code> maps to <code>src/verifier.py</code>. Copy <code>multiturn_injection_corpus.json</code> into <code>evals/cases.json</code> and extend it with your additional evaluation cases.</p>' : ''}
+          ${room.id === 'room-04' ? '<p class="muted" data-pow-starter-mapping><strong>Starter mapping:</strong> The downloadable starter <code>langgraph_triad_checkpointer.py</code> maps to <code>src/langgraph_triad_checkpointer.py</code>.</p>' : ''}
           <ul class="pow-file-list">
             ${spec.files.map((file) => `<li><code>${escapeHtml(file)}</code></li>`).join('')}
           </ul>

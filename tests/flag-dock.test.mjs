@@ -107,7 +107,7 @@ test('all ten rooms render flag forms under the lab and keep MCQs in the tasks c
   const solvedAll = {}; for (const r of app.DATA.rooms) for (const t of r.tasks) for (const q of t.questions) solvedAll[q.id] = true; app.Store.hydrate({ solvedQuestions: solvedAll });
   assert.equal(app.DATA.rooms.length, 10);
 
-  for (const roomId of ROOM_IDS.filter((id) => !['room-00', 'room-02', 'room-03', 'room-05', 'room-07', 'room-08'].includes(id))) {
+  for (const roomId of ROOM_IDS.filter((id) => !['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-07', 'room-08'].includes(id))) {
     const room = app.DATA.rooms.find((item) => item.id === roomId);
     assert.ok(room, `${roomId} exists`);
     app.App.openRoom(roomId);
@@ -164,26 +164,26 @@ test('all ten rooms render flag forms under the lab and keep MCQs in the tasks c
 
 test('solving a docked flag still marks Task 2 completed', () => {
   const app = loadRoomApp();
-  app.Store.hydrate({ solvedQuestions: { 'r00-t1-audit': true, 'r00-t2-digest': true, 'r00-t3-pow': true } });
-  const room = app.DATA.rooms.find((item) => item.id === 'room-01');
-  const task2 = room.tasks.find((task) => task.id === 'r1-t2');
-  const flag = task2.questions.find((q) => q.type === 'flag');
+  const solved = {};
+  for (const r of app.DATA.rooms.filter((item) => Number(item.id.slice(-2)) < 6)) {
+    for (const t of r.tasks) for (const q of t.questions) solved[q.id] = true;
+  }
+  app.Store.hydrate({ solvedQuestions: solved });
+  const room = app.DATA.rooms.find((item) => item.id === 'room-06');
+  const task2 = room.tasks.find((task) => task.id === 'r6-t2');
+  const checkpoint = task2.questions[0];
 
-  app.App.openRoom('room-01');
-  assert.match(columnHtml(app.html(), 'tasks-column'), /OPEN/);
-  assert.doesNotMatch(columnHtml(app.html(), 'tasks-column'), /COMPLETED/);
+  app.App.openRoom('room-06');
+  const before = columnHtml(app.html(), 'tasks-column');
+  assert.match(before.slice(before.indexOf('data-toggle-task="r6-t2"')), /OPEN/);
 
-  app.Store.markQuestionSolved(flag, room);
-  app.App.openRoom('room-01');
+  app.Store.markQuestionSolved(checkpoint, room);
+  app.App.openRoom('room-06');
   const tasksHtml = columnHtml(app.html(), 'tasks-column');
-  const labHtml = columnHtml(app.html(), 'lab-column');
-  const task2Start = tasksHtml.indexOf('data-toggle-task="r1-t2"');
-  const task2Html = tasksHtml.slice(task2Start);
+  const task2Html = tasksHtml.slice(tasksHtml.indexOf('data-toggle-task="r6-t2"'));
   assert.match(task2Html, /COMPLETED/);
   assert.match(task2Html, /✓/);
-  assert.match(labHtml, /VERIFIED/);
-  assert.match(labHtml, /Captured/);
-  assert.match(labHtml, /✓ SOLVED/);
+  assert.equal(app.Store.getState().solvedQuestions[checkpoint.id], true);
 });
 
 test('room, start-here, and FAQ copy no longer points learners at a right-hand flag pane', () => {

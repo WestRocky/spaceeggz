@@ -30,7 +30,7 @@ test('Study Bot placeholder is short enough to render without clipping', () => {
 test('Learning Path Room 01 card header uses the scrubbed ingress verifier label', () => {
   const AB = dataBundle();
   const room = AB.DATA.rooms.find((r) => r.id === 'room-01');
-  assert.equal(room.labTitle, 'ROOM-01 // Ingress Verifier & Injection Range');
+  assert.equal(room.labTitle, 'ROOM-01 // Multi-Turn Ingress Verifier, Unicode Normalizer & Taint Range');
   const pb = readFileSync('public/js/data/playbookData.js', 'utf8');
   assert.doesNotMatch(pb, /LAB 01 \/\/ Grok Bot Harness/);
   const app = readFileSync('public/js/app.js', 'utf8');

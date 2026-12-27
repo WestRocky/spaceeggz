@@ -125,6 +125,10 @@ test('View PoW Artifact routes to room-specific blueprints', () => {
       for (const group of ['test_permission_intersection', 'test_nhi_token_claims', 'test_mcp_response_mediation', 'test_egress_imds_seccomp']) {
         assert.ok(html.includes(group), group);
       }
+    } else if (roomId === 'room-01') {
+      for (const group of ['test_unicode_bidi_normalization', 'test_indirect_multiturn_injection', 'test_taint_provenance', 'test_fail_closed_connector']) {
+        assert.ok(html.includes(group), group);
+      }
     } else {
       assert.match(html, /test_schema/);
       assert.match(html, /test_injection/);

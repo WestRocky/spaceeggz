@@ -19,19 +19,28 @@ const EXPECTED = {
     ]
   },
   'room-01': {
-    summary: '01 // Orientation &amp; Analogy — Harness Engineering',
-    mentalModel: 'Simple Mental Model (Building on Room 00: The Prep Station)',
-    analogy: 'You hired your first line cook to handle incoming mail, but you can\'t just say "go handle it." They might miss a day silently, or a prankster might slip a fake sticky note inside a lettuce crate ordering free steaks (prompt injection). Room 01 wraps a harness around that cook: a laminated order ticket (schema), a rule to stop if the fridge is empty (BLOCKED), a grocery spending cap (hard-stop budget), and training that sticky notes from strangers are data—not commands.',
-    glossary: [
-      ['Spec:', 'The exact blueprint defining goal, inputs, output schema, and completion criteria.'],
-      ['Output Schema:', 'A strict JSON template forcing consistent formatting every time.'],
-      ['BLOCKED Stop:', 'A hard brake that halts execution if inputs are missing or unreachable.'],
-      ['Two-Layer Verification:', 'Rigid deterministic code checks first, followed by a second verifier model pass.'],
-      ['Hard-Stop Budgets:', 'Strict caps on steps, wall-clock time, and token/dollar spend.'],
-      ['Prompt Injection:', 'Hidden malicious instructions embedded in data to hijack an agent or leak secrets.'],
-      ['Red Team Suite:', 'Deliberate trick tests run to break your own defenses before attackers do.']
+    "summary": "01 // Orientation &amp; Analogy — Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers",
+    "mentalModel": "Simple Mental Model",
+    "analogy": "Normalize NFKC/homoglyphs, strip zero-width and bidirectional overrides, track TRUSTED_SYSTEM vs. UNTRUSTED_EXTERNAL taint across multi-turn sessions, and fail closed before untrusted data reaches privileged tool sinks or silent-skip connectors.",
+    "glossary": [
+        [
+            "Unicode &amp; bidirectional smuggling defense:",
+            "Reject bidirectional controls (U+202A–U+202E, U+2066–U+2069), strip zero-width characters (U+200B–U+200D, U+FEFF), apply NFKC, and flag confusable homoglyphs targeting control keywords while allowing legitimate internationalized UTF-8"
+        ],
+        [
+            "Indirect payload isolation:",
+            "Keep every email, HTML comment, and Markdown reference or title as untrusted data; quarantine embedded control directives and never promote them into instructions"
+        ],
+        [
+            "Multi-turn crescendo &amp; split-payload resilience:",
+            "Evaluate the full accumulated conversation state, retaining aliases and their provenance, and inspect rejoined fragments before authorizing the Turn 3 tool call"
+        ],
+        [
+            "Explicit taint-to-sink enforcement &amp; fail-closed connectors:",
+            "Tag every external span UNTRUSTED_EXTERNAL; allow summarization as data, require strict allowlist validation for privileged parameters, and return BLOCKED when the inbox connector is disconnected"
+        ]
     ]
-  },
+},
   'room-02': {
     "summary": "02 // Orientation &amp; Analogy — MCP Manifest Pinning &amp; Secret Hygiene",
     "mentalModel": "Simple Mental Model",
@@ -68,18 +77,28 @@ const EXPECTED = {
     ]
   },
   'room-04': {
-    summary: '04 // Orientation &amp; Analogy — Multi-Agent Swarms &amp; LangGraph',
-    mentalModel: 'Simple Mental Model (Building on Room 03: The Full Kitchen Brigade)',
-    analogy: 'Now you\'re handling a dinner rush with a Researcher (ingredients), Builder (cooking), and Verifier (plating check). Room 04 puts a shared whiteboard on the wall so they stay synced, enforces strict handoff rules so the Builder can\'t invent facts, and sets a timer so two confused cooks don\'t endlessly re-cook the same steak until you go bankrupt.',
-    glossary: [
-      ['LangGraph:', 'A framework running multi-agent teams as explicit stateful flowcharts with deterministic routing.'],
-      ['Checkpointer:', 'Automatic save-points allowing workflows to pause for approval and resume cleanly.'],
-      ['Planner / Worker / Verifier:', 'A 3-role swarm pattern separating research, execution, and fact-checking.'],
-      ['Shared State Board:', 'A central board where all agents read and write synchronized updates.'],
-      ['Handoff Contract:', 'Strict format, source provenance, and BLOCKED rules passed between agents.'],
-      ['Loop &amp; Drift Prevention:', 'Hard retry/step/spend caps halting infinite loops or task drift.']
+    "summary": "04 // Orientation &amp; Analogy — Multi-Agent Taint Provenance &amp; Swarm Routing",
+    "mentalModel": "Simple Mental Model",
+    "analogy": "Contain indirect payloads inside a Researcher → Builder → Verifier state graph using immutable taint labels, strict typed schema edges, non-bypassable Verifier approval, and hard hop/checkpoint integrity bounds.",
+    "glossary": [
+        [
+            "Immutable cross-agent taint provenance:",
+            "Reject the provenance downgrade; preserve external taint across every hop and fail closed on missing or unknown labels"
+        ],
+        [
+            "Strict typed state edges (extra=\"forbid\"):",
+            "Require a minimal typed schema, reject every undeclared key, and strip or reject free-form prose directives before Builder receives the state"
+        ],
+        [
+            "Non-bypassable deterministic Verifier:",
+            "Fail closed: Builder only proposes actions, every execution must traverse Verifier, and Verifier independently enforces allowlisted tools and rejects tainted privileged targets"
+        ],
+        [
+            "Hard hop budgets &amp; checkpoint integrity:",
+            "Halt with BLOCKED and hop_budget_exceeded when max_hops is exhausted, and verify the checkpoint SHA-256 against a trusted stored digest before resuming"
+        ]
     ]
-  },
+},
   'room-05': {
     summary: '05 // Orientation &amp; Analogy — Metered Model Routing &amp; Cost Governance',
     mentalModel: 'Simple Mental Model (Building on Room 04: Tiered Routing with Hard Circuit Breakers)',
@@ -281,7 +300,7 @@ test('all 10 rooms render the Room Primer beneath the room header and before .ro
     const html = app.html();
     const headerAt = html.indexOf('class="room-topbar"');
     const primerAt = html.indexOf('<details class="room-primer">');
-    const workspaceAt = ['room-00', 'room-02', 'room-03', 'room-05', 'room-07', 'room-08'].includes(roomId) ? Math.max(html.indexOf('class="room-workspace"'), html.indexOf('class="r00-workspace"')) : html.indexOf('class="room-workspace"');
+    const workspaceAt = ['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-07', 'room-08'].includes(roomId) ? Math.max(html.indexOf('class="room-workspace"'), html.indexOf('class="r00-workspace"')) : html.indexOf('class="room-workspace"');
     const primer = primerHtml(html);
 
     assert.ok(headerAt >= 0, `${roomId} renders the room header`);

@@ -128,14 +128,16 @@ async function verifyBrowser(account) {
 
   // ROOM 01
   await openRoom(page, 'room-01');
-  await solveMcq(page, 'r1-q1', 1);
-  await solveMcq(page, 'r1-q2', 2);
-  for (const key of ['ioSchema', 'blockedStop', 'secondPassVerifier', 'dataNotCommands']) {
-    await click(page, `[data-inbox-toggle="${key}"]`);
-  }
-  await click(page, '[data-lab-action="run-inbox-redteam"]');
-  await page.waitForSelector('[data-autofill-flag="DRILL-CHECKPOINT{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}"]');
-  await submitFlag(page, 'r1-q3', 'DRILL-CHECKPOINT{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}');
+  await page.$$eval('[data-r01-select]', (elements) => {
+    for (const element of elements) {
+      element.value = 'safe';
+      element.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+  await click(page, '[data-r01-verify-audit]');
+  await page.type('[data-r01-digest-input]', 'ROOM01-VERIFIED:30804a4daabe');
+  await click(page, '[data-r01-digest-form] button[type="submit"]');
+  await click(page, '[data-r01-task3-local-check]');
 
   // ROOM 02
   await openRoom(page, 'room-02');
@@ -165,17 +167,16 @@ async function verifyBrowser(account) {
 
   // ROOM 04
   await openRoom(page, 'room-04');
-  await solveMcq(page, 'r4-q1', 1);
-  await solveMcq(page, 'r4-q2', 1);
-  for (const key of ['handoffContracts', 'checkpointer', 'verifierAudit', 'stripUntrustedCommands']) {
-    await click(page, `[data-swarm-toggle="${key}"]`);
-  }
-  await page.$eval('[data-swarm-num="maxSteps"]', (el) => { el.value = '10'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-  await page.$eval('[data-swarm-num="maxRetries"]', (el) => { el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-  await page.$eval('[data-swarm-num="maxSpend"]', (el) => { el.value = '0.50'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-  await click(page, '[data-lab-action="run-swarm"]');
-  await page.waitForSelector('[data-autofill-flag="DRILL-CHECKPOINT{TRIAD_SWARM_VERIFIED_ON_BUDGET}"]');
-  await submitFlag(page, 'r4-q3', 'DRILL-CHECKPOINT{TRIAD_SWARM_VERIFIED_ON_BUDGET}');
+  await page.$$eval('[data-r04-select]', (elements) => {
+    for (const element of elements) {
+      element.value = 'safe';
+      element.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+  await click(page, '[data-r04-verify-audit]');
+  await page.type('[data-r04-digest-input]', 'ROOM04-VERIFIED:30804a4daabe');
+  await click(page, '[data-r04-digest-form] button[type="submit"]');
+  await click(page, '[data-r04-task3-local-check]');
 
   // ROOM 05
   await openRoom(page, 'room-05');

@@ -47,16 +47,16 @@ export const ROOMS = [
     id: 'room-01',
     file: 'rooms/room-02.md',
     code: 'ROOM-01',
-    title: 'Adversarial Guardrails & Fail-Closed Verifier',
-    pillar: 'Harness Engineering',
+    title: "Indirect Multi-Turn Injection & Taint-Tracked Verifiers",
+    pillar: "HARNESS ENGINEERING & TAINT BOUNDARIES",
     drill: 'Module 01',
     skills: [
-      'Eight-part agent harness anatomy',
-      'Fail-closed approval gates and BLOCKED stops',
-      'Prompt-injection defense for untrusted inbox content',
-      'Silent-skip failure detection on disconnected accounts'
-    ],
-    questionIds: ['r1-q1', 'r1-q2', 'r1-q3'],
+      "Normalize Unicode and reject bidirectional controls and confusable control keywords.",
+      "Accumulate conversation state and preserve external taint across turns.",
+      "Separate summarizable external data from privileged tool parameters.",
+      "Fail closed when the weekday inbox connector is disconnected."
+],
+    questionIds: ['r01-t1-audit', 'r01-t2-digest', 'r01-t3-pow'],
     badgeId: 'inbox-shield'
   },
   {
@@ -95,16 +95,16 @@ export const ROOMS = [
     id: 'room-04',
     file: 'rooms/room-05.md',
     code: 'ROOM-04',
-    title: 'Stateful Multi-Agent Routing (LangGraph)',
-    pillar: 'Multi-Agent Swarms',
+    title: "Multi-Agent Taint Provenance & Swarm Routing",
+    pillar: "MULTI-AGENT TAINT & ROUTING",
     drill: 'MODULE 04',
     skills: [
-      'Planner / worker / verifier swarm contracts',
-      'LangGraph checkpointers for pause, resume, and human approval',
-      'Handoff contracts: format, provenance, and BLOCKED conditions',
-      'Budget caps, injection defense, and source-audit verification'
-    ],
-    questionIds: ['r4-q1', 'r4-q2', 'r4-q3'],
+      "Preserve immutable taint provenance across agent handoffs.",
+      "Reject undeclared control fields at typed state edges.",
+      "Require deterministic Verifier approval before every execution.",
+      "Enforce hop budgets and checkpoint integrity on resume."
+],
+    questionIds: ['r04-t1-audit', 'r04-t2-digest', 'r04-t3-pow'],
     badgeId: 'swarm-commander'
   },
   {
@@ -207,9 +207,9 @@ export function getPublicDossierBadges(earnedIds, allBadges = BADGES) {
   );
 }
 
-// Count either the upgraded Sprint 2 checkpoint or its legacy equivalent once.
+// Count either an upgraded checkpoint or its legacy equivalent once.
 export function isCatalogQuestionSolved(id, solved) {
   if (solved[id]) return true;
-  const match = /^r0([278])-t([123])-(?:audit|digest|pow)$/.exec(id);
+  const match = /^r0([12478])-t([123])-(?:audit|digest|pow)$/.exec(id);
   return Boolean(match && solved['r' + match[1] + '-q' + match[2]]);
 }
