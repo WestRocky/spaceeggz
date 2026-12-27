@@ -542,7 +542,7 @@
   }
 ];
   const REPO = 'https://github.com/WestRocky/agentbox-capstone-template';
-  const TEST_COMMIT = '6c968f743aaea0c8d8837e9827fa3e4b4fc60a9d';
+  const TEST_COMMIT = '06e855e5383f556cdaf1ec5e9887f5c591d019d2';
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;')

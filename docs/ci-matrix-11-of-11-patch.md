@@ -1,22 +1,20 @@
 # Standalone 11/11 CI Matrix and Provenance Ingestion
 
 This document describes the drop-in workflow for `WestRocky/agentbox-capstone-template`.
-The implementation is proposed in https://github.com/WestRocky/agentbox-capstone-template/pull/14.
+The implementation was merged in https://github.com/WestRocky/agentbox-capstone-template/pull/14.
 
 ## Current evidence
 
-The frontend records five verified standalone artifacts from the successful `main`
-[run 52021324455](https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455)
-at commit `01a0f3c4c353b1052e535ab9426ba8a86e9aaabd`: ROOM-01, ROOM-03, ROOM-05,
-ROOM-09, and CAPSTONE. ROOM-00, ROOM-02, ROOM-04, ROOM-06, ROOM-07, and ROOM-08
-remain **Matrix Spec Ready · Awaiting Run**. Pull request runs are never promoted
-to verified `main` provenance.
+The frontend records all 11 verified standalone artifacts from the successful `main`
+[run 52158138738](https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738)
+at commit `06e855e5383f556cdaf1ec5e9887f5c591d019d2`: ROOM-00 through ROOM-09 and
+CAPSTONE. Pull request runs are never promoted to verified `main` provenance.
 
 `public/js/data/provenanceManifest.js` is the single source for `#/command-hq` and
 `#/operator/reference`. Shared totals use the capstone full suite because the room
-suites overlap. Existing rows display the signed SHA-256 of their JUnit XML.
-New standalone rows display the SHA-256 of the canonical mapping of both artifact
-files. Pending rows have null counts, job IDs, and digests.
+suites overlap. All 11 standalone rows display the SHA-256 of the canonical mapping of both artifact
+files. Legacy manifests display the signed SHA-256 of their JUnit XML.
+Pending rows have null counts, job IDs, and digests.
 
 ## Install the workflow
 

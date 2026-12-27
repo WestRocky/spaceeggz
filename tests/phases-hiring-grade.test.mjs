@@ -267,13 +267,13 @@ test('Phase 4.2: reference dossier lists Rooms 01, 03, 05, 09 and CAPSTONE with 
   for (const room of ['ROOM-01', 'ROOM-03', 'ROOM-05', 'ROOM-09', 'CAPSTONE']) {
     assert.ok(readFileSync('public/js/data/provenanceManifest.js', 'utf8').includes('"artifactId": "' + room + '"'));
   }
-  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /artifacts\/rooms\/room-01\.json/);
-  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /artifacts\/rooms\/room-03\.json/);
-  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /artifacts\/rooms\/room-05\.json/);
-  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /artifacts\/rooms\/room-09\.json/);
-  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /artifacts\/rooms\/capstone\.json/);
-  assert.match(profile, /01a0f3c4c353b1052e535ab9426ba8a86e9aaabd/);
-  assert.match(profile, /52021324455/);
+  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /"artifactName": "room-01-evidence"/);
+  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /"artifactName": "room-03-evidence"/);
+  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /"artifactName": "room-05-evidence"/);
+  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /"artifactName": "room-09-evidence"/);
+  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /"artifactName": "capstone-evidence"/);
+  assert.match(profile, /06e855e5383f556cdaf1ec5e9887f5c591d019d2/);
+  assert.match(profile, /52158138738/);
   assert.match(profile, /TIER 1 · CI-CHECKED \(SELF-HOSTED REPO\) · SELF-VERIFIED \/ UNATTESTED/);
   assert.match(profile, /external_oidc_attested/);
 });

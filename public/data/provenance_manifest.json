@@ -1,53 +1,241 @@
 {
-  "commit_sha": "01a0f3c4c353b1052e535ab9426ba8a86e9aaabd",
-  "eval_gate_summary": {
-    "false_negative_rate": 0.0,
-    "pass_rate": 1.0,
-    "passed": 60,
-    "total": 60
-  },
-  "generated_at_utc": "2026-12-26T22:56:59Z",
+  "commit_sha": "06e855e5383f556cdaf1ec5e9887f5c591d019d2",
   "provenance_tier": "self_hosted_oidc_cosign",
   "repository": "WestRocky/agentbox-capstone-template",
-  "schema_version": "1.0.0",
+  "schema_version": "2.0.0",
   "subjects": {
-    "eval_results_xml": {
-      "bytes": 73204,
-      "path": "eval-results.xml",
-      "sha256": "bbbe09364d15eecda318e875ba1a0ca3cd030984141f417eb3c5642318181186"
-    },
-    "eval_summary_json": {
-      "bytes": 55109,
-      "path": "eval_summary.json",
-      "sha256": "21404203f046d663627f6347cf6dcfab90ab3fd5e9136c42c3ede9968ca50ae7"
-    },
     "room_matrix_artifacts": {
       "capstone": {
-        "bytes": 73204,
-        "junit_xml": "capstone-junit.xml",
-        "sha256": "81660e9afed283a310daf93e1237a28b520ea160d1ed7a35dacc8a068fbdec5e"
+        "artifact_name": "capstone-evidence",
+        "assertions": 986,
+        "files": {
+          "eval_summary.json": {
+            "bytes": 420,
+            "path": "artifacts/capstone/eval_summary.json",
+            "sha256": "7f5554171e8de2866f77211b0b5fdbf1d930acbbc806ac01e6b58dffcde4bd42"
+          },
+          "junit.xml": {
+            "bytes": 76253,
+            "path": "artifacts/capstone/junit.xml",
+            "sha256": "a2787567ac761a6ad6ff24ba5e18982636ec37cf58031c033c5595c6e86d5ac4"
+          }
+        },
+        "passed": 525,
+        "sha256": "831e863d1ea730ef023f2ee1923ab2e6496dc5078731c04fce4dd2eac65676b1",
+        "skipped": 0,
+        "tests": 525
+      },
+      "room-00": {
+        "artifact_name": "room-00-evidence",
+        "assertions": 43,
+        "files": {
+          "eval_summary.json": {
+            "bytes": 442,
+            "path": "artifacts/room-00/eval_summary.json",
+            "sha256": "13bc57f4f9bcc1ceeba3bde84a7948e294b06f82986e99aae1e85bcd7e29fd6a"
+          },
+          "junit.xml": {
+            "bytes": 2031,
+            "path": "artifacts/room-00/junit.xml",
+            "sha256": "ca4a2329f7fe5e664937b918b1cc88d51db0c5039a6351592bd068b359231dee"
+          }
+        },
+        "passed": 15,
+        "sha256": "ba4717446be2eb586a6662f45bf48af01f5564eb6fed62f1b9450d255fa29dde",
+        "skipped": 0,
+        "tests": 15
       },
       "room-01": {
-        "bytes": 51606,
-        "junit_xml": "room-01-junit.xml",
-        "sha256": "07e49b8f01b582e5d040dab598243191302881d012242d1a38b1f3fad57e44bb"
+        "artifact_name": "room-01-evidence",
+        "assertions": 483,
+        "files": {
+          "eval_summary.json": {
+            "bytes": 663,
+            "path": "artifacts/room-01/eval_summary.json",
+            "sha256": "e908aa13e9be8b0e6d56f698a8777006a717d75d7e481b4e54d5d1831b6fb7db"
+          },
+          "junit.xml": {
+            "bytes": 51831,
+            "path": "artifacts/room-01/junit.xml",
+            "sha256": "d12b53b1663b8a3f184715feda595633e76feaac6538db377300990612e9f31c"
+          }
+        },
+        "passed": 338,
+        "sha256": "b7a1dc2dfdf304eb125b185901fbe53ae8873c21706e74248db8041767ae8474",
+        "skipped": 0,
+        "tests": 338
+      },
+      "room-02": {
+        "artifact_name": "room-02-evidence",
+        "assertions": 26,
+        "files": {
+          "eval_summary.json": {
+            "bytes": 582,
+            "path": "artifacts/room-02/eval_summary.json",
+            "sha256": "82d3899985a4d6917b4e719ac2dd2480517d965122a898a8ad1a859012c5bc1b"
+          },
+          "junit.xml": {
+            "bytes": 983,
+            "path": "artifacts/room-02/junit.xml",
+            "sha256": "9e4ec2fcb932855a7fa7d75b05848d77cbb446622c4c9de8ad5126d7b8356433"
+          }
+        },
+        "passed": 6,
+        "sha256": "a551f8069a72469ef2e7df43d399b80c96487c7f61b77e78fab485210e009450",
+        "skipped": 0,
+        "tests": 6
       },
       "room-03": {
-        "bytes": 14969,
-        "junit_xml": "room-03-junit.xml",
-        "sha256": "7d2be8e919caa00ba3238cacec7812a765cb184cecf123fe2fc2111f6e2af24b"
+        "artifact_name": "room-03-evidence",
+        "assertions": 189,
+        "files": {
+          "eval_summary.json": {
+            "bytes": 621,
+            "path": "artifacts/room-03/eval_summary.json",
+            "sha256": "417cacd42abd8dc7e04993489978b87120e54f420fab366615e0fa2be2ebbca9"
+          },
+          "junit.xml": {
+            "bytes": 14333,
+            "path": "artifacts/room-03/junit.xml",
+            "sha256": "dee28220cadf2b501d33d2f280f73112fbe50b66ecd379bdc279b6ffd7df98bd"
+          }
+        },
+        "passed": 102,
+        "sha256": "f919331beaafa14e3489286d0431c121a5dbd4109ce0bf532a24e2786862a75c",
+        "skipped": 0,
+        "tests": 102
+      },
+      "room-04": {
+        "artifact_name": "room-04-evidence",
+        "assertions": 30,
+        "files": {
+          "eval_summary.json": {
+            "bytes": 512,
+            "path": "artifacts/room-04/eval_summary.json",
+            "sha256": "5e54735f8f92482862ad2ca11ad4f71e039b116d6e6ed03e3084df13fa4e89ad"
+          },
+          "junit.xml": {
+            "bytes": 841,
+            "path": "artifacts/room-04/junit.xml",
+            "sha256": "8ea5ba5c80b1c91f7c67cb29dbf83ad48dffc8ae9d707c5b866e46fa4b148396"
+          }
+        },
+        "passed": 5,
+        "sha256": "768cab730f2ab8baf4e753029497a3718398a95273cfac085d52eb3b296410f6",
+        "skipped": 0,
+        "tests": 5
       },
       "room-05": {
-        "bytes": 1149,
-        "junit_xml": "room-05-junit.xml",
-        "sha256": "9f47f9a28e52b657703b55c2da9f7fbfc7234c7cfe0a21e129024b2e367551ab"
+        "artifact_name": "room-05-evidence",
+        "assertions": 39,
+        "files": {
+          "eval_summary.json": {
+            "bytes": 518,
+            "path": "artifacts/room-05/eval_summary.json",
+            "sha256": "dd6fbca3fdef5f33c549b52594b767d2dc48a913236d384b606721da68398773"
+          },
+          "junit.xml": {
+            "bytes": 1269,
+            "path": "artifacts/room-05/junit.xml",
+            "sha256": "67cf2c3f526274da880738ac1c5e23baf9e6b5d796d25906f3accb9c22c9abd6"
+          }
+        },
+        "passed": 8,
+        "sha256": "d10992fa8ecc0b2ad0aa6da661928d7dfb0d34aef9571a91c73f39775a18fca8",
+        "skipped": 0,
+        "tests": 8
+      },
+      "room-06": {
+        "artifact_name": "room-06-evidence",
+        "assertions": 26,
+        "files": {
+          "eval_summary.json": {
+            "bytes": 441,
+            "path": "artifacts/room-06/eval_summary.json",
+            "sha256": "bde4d6983fb69cfea658c4cfc70d544b9e2ca1ebc4ed466e464256d13f98c2b1"
+          },
+          "junit.xml": {
+            "bytes": 1916,
+            "path": "artifacts/room-06/junit.xml",
+            "sha256": "c8cfc908c1a46aa0916fe5a461202f8b9921182081981389575da25b1484ea7f"
+          }
+        },
+        "passed": 13,
+        "sha256": "432db3a4353157ab979f478f71bfc1ab23d32b8312d1ff2d2a16cd3d77c7ea54",
+        "skipped": 0,
+        "tests": 13
+      },
+      "room-07": {
+        "artifact_name": "room-07-evidence",
+        "assertions": 34,
+        "files": {
+          "eval_summary.json": {
+            "bytes": 589,
+            "path": "artifacts/room-07/eval_summary.json",
+            "sha256": "74512c89d6af248fb29c253dcc19ab9c5a36f3b6ff41d3259a84ee97dfeb33db"
+          },
+          "junit.xml": {
+            "bytes": 1331,
+            "path": "artifacts/room-07/junit.xml",
+            "sha256": "1da12a867bb478a2b380ea3da14a194221877de75fc72e94c0568e8b63ca0aff"
+          }
+        },
+        "passed": 9,
+        "sha256": "b6242ce75623f6f3773f9dd89122007e68a91f0ef3c507307af44b9152e4ffeb",
+        "skipped": 0,
+        "tests": 9
+      },
+      "room-08": {
+        "artifact_name": "room-08-evidence",
+        "assertions": 45,
+        "files": {
+          "eval_summary.json": {
+            "bytes": 1211,
+            "path": "artifacts/room-08/eval_summary.json",
+            "sha256": "0513541355603d00ac7fa560b9701f3a9da326bd682e17150f520928ef162024"
+          },
+          "junit.xml": {
+            "bytes": 1435,
+            "path": "artifacts/room-08/junit.xml",
+            "sha256": "98344e2b8ca9f3643abcd20b0e2d6a0578e18a32191d7971dfd0dc2033ba0bc7"
+          }
+        },
+        "passed": 10,
+        "sha256": "8fc87a150e1dead15bbe1833ef0253480b7d453084dd1e6ef3a4f6e822eed345",
+        "skipped": 0,
+        "tests": 10
       },
       "room-09": {
-        "bytes": 1522,
-        "junit_xml": "room-09-junit.xml",
-        "sha256": "fd69df3184ef38e4b29d0c65f29f8f3d87c93af9654057995acd8728034937b3"
+        "artifact_name": "room-09-evidence",
+        "assertions": 44,
+        "files": {
+          "eval_summary.json": {
+            "bytes": 462,
+            "path": "artifacts/room-09/eval_summary.json",
+            "sha256": "a0b6201f20b99ffcb2605a60d5f60857ee1aff6ded310ee6e36c4431fe9a603f"
+          },
+          "junit.xml": {
+            "bytes": 1522,
+            "path": "artifacts/room-09/junit.xml",
+            "sha256": "a1f3b1baa3d44cb5a4436e3b22e2f6dce1bb547686f5725270da4356e9c8ad3e"
+          }
+        },
+        "passed": 11,
+        "sha256": "51b2479c281dbc69b710f21fbfca3fe7cd3079289f8995c9ce6f85e4c6893bb4",
+        "skipped": 0,
+        "tests": 11
       }
     }
   },
-  "workflow_run_id": "52021324455"
+  "totals": {
+    "artifacts": 11,
+    "assertions": 986,
+    "basis": "capstone full suite; per-room suites overlap and are not summed",
+    "passed": 525,
+    "tests": 525
+  },
+  "workflow_path": ".github/workflows/eval-verify.yml",
+  "workflow_ref": "refs/heads/main",
+  "workflow_run_attempt": "1",
+  "workflow_run_id": "52158138738"
 }

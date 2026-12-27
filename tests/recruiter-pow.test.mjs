@@ -175,9 +175,9 @@ test('Command HQ hero, dossier nav, showcase, post-mortem, and PoW buttons are w
   assert.match(app, /VERIFIER OVERHEAD \(P95\)/);
   assert.match(app, /HARNESS WALL-CLOCK \(P95\)/);
   const tele = readFileSync('public/js/data/referenceTelemetry.js', 'utf8');
-  assert.match(tele, /verifierOverheadP95Ms:\s*0\.06/);
-  assert.match(tele, /harnessWallClockP95Ms:\s*0\.141/);
-  assert.match(app, /52021324455/);
+  assert.match(tele, /verifierOverheadP95Ms:\s*12\.373/);
+  assert.match(tele, /harnessWallClockP95Ms:\s*12\.633/);
+  assert.match(app, /52158138738/);
   assert.match(app, /at commit \$\{shortSha\}/);
   assert.doesNotMatch(app, /P95 Latency/);
   assert.match(app, /data-postmortem-card/);

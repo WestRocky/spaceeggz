@@ -42,11 +42,17 @@ function load() {
 }
 
 const EXPECTED_JOBS = {
-  'ROOM-01': ['160846135697', 336, 476],
-  'ROOM-03': ['160846135690', 107, 210],
-  'ROOM-05': ['160846135753', 7, 37],
-  'ROOM-09': ['160846135397', 11, 44],
-  'CAPSTONE': ['160846135626', 500, 925]
+  'ROOM-00': ['161284501811', 15, 43],
+  'ROOM-01': ['161284501775', 338, 483],
+  'ROOM-02': ['161284501807', 6, 26],
+  'ROOM-03': ['161284501814', 102, 189],
+  'ROOM-04': ['161284501730', 5, 30],
+  'ROOM-05': ['161284501822', 8, 39],
+  'ROOM-06': ['161284501888', 13, 26],
+  'ROOM-07': ['161284501792', 9, 34],
+  'ROOM-08': ['161284501823', 10, 45],
+  'ROOM-09': ['161284501760', 11, 44],
+  'CAPSTONE': ['161284501713', 525, 986],
 };
 
 test('canonical provenance contains exactly 11 artifacts and only recorded main evidence', () => {
@@ -55,31 +61,29 @@ test('canonical provenance contains exactly 11 artifacts and only recorded main 
   const ids = [...Array.from({ length: 10 }, (_, i) => 'ROOM-' + String(i).padStart(2, '0')), 'CAPSTONE'];
   assert.deepEqual(Array.from(m.artifacts, (r) => r.artifactId), ids);
   assert.ok(Object.isFrozen(m) && Object.isFrozen(m.artifacts[0]));
-  assert.equal(m.commitSha, '01a0f3c4c353b1052e535ab9426ba8a86e9aaabd');
-  assert.equal(m.workflowRunId, '52021324455');
+  assert.equal(m.commitSha, '06e855e5383f556cdaf1ec5e9887f5c591d019d2');
+  assert.equal(m.workflowRunId, '52158138738');
   const signed = JSON.parse(read('public/data/provenance_manifest.json'));
   assert.equal(hash('public/data/provenance_manifest.json'), m.signedManifestSha256);
   assert.equal(hash('public/data/provenance_manifest.sigstore.json'), m.signatureBundleSha256);
   assert.equal(signed.commit_sha, m.commitSha);
   assert.equal(signed.workflow_run_id, m.workflowRunId);
+  assert.equal(signed.schema_version, '2.0.0');
+  assert.equal(m.artifacts.filter((r) => r.status === 'CI Matrix · OIDC').length, 11);
+  assert.doesNotMatch(read('public/js/data/provenanceManifest.js'), /Matrix Spec Ready · Awaiting Run/);
 
   for (const [i, row] of m.artifacts.entries()) {
     if (i < 10) assert.equal(row.title, AB.DATA.rooms[i].title);
     const expected = EXPECTED_JOBS[row.artifactId];
-    if (expected) {
-      assert.equal(row.status, 'CI Matrix · OIDC');
-      assert.deepEqual([row.jobId, row.tests, row.assertions], expected);
-      assert.equal(row.passed, row.tests);
-      assert.equal(row.runId, '52021324455');
-      assert.equal(row.jobUrl, 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455/job/' + expected[0]);
-      assert.equal(row.sha256, signed.subjects.room_matrix_artifacts[row.roomKey].sha256);
-    } else {
-      assert.equal(row.status, 'Matrix Spec Ready · Awaiting Run');
-      for (const key of ['tests', 'passed', 'assertions', 'jobId', 'jobUrl', 'runId', 'commitSha', 'sha256']) {
-        assert.equal(row[key], null, row.artifactId + ' ' + key);
-      }
-      assert.match(row.workflowSpecUrl, /\/blob\/[0-9a-f]{40}\/\.github\/workflows\/eval-verify\.yml$/);
-    }
+    assert.ok(expected, row.artifactId);
+    assert.equal(row.status, 'CI Matrix · OIDC');
+    assert.deepEqual([row.jobId, row.tests, row.assertions], expected);
+    assert.equal(row.passed, row.tests);
+    assert.equal(row.runId, '52158138738');
+    assert.equal(row.commitSha, '06e855e5383f556cdaf1ec5e9887f5c591d019d2');
+    assert.equal(row.jobUrl, 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/' + expected[0]);
+    assert.equal(row.sha256, signed.subjects.room_matrix_artifacts[row.roomKey].sha256);
+    assert.equal(row.workflowSpecUrl, 'https://github.com/WestRocky/agentbox-capstone-template/blob/' + m.commitSha + '/.github/workflows/eval-verify.yml');
   }
 });
 
@@ -89,9 +93,9 @@ test('Command HQ and reference portfolio share canonical test and assertion tota
   const html = AB.OperatorProfile.render(AB.OperatorProfile.referenceDossier());
   assert.ok(html.includes(totals));
   assert.equal((html.match(/data-provenance-row="/g) || []).length, 11);
-  assert.equal(AB.REFERENCE_TELEMETRY.comparison.pytest, '500/500');
+  assert.equal(AB.REFERENCE_TELEMETRY.comparison.pytest, '525/525');
   assert.deepEqual(plain(AB.Provenance.totals()), {
-    verifiedArtifacts: 5, totalArtifacts: 11, tests: 500, passed: 500, assertions: 925, pytest: '500/500'
+    verifiedArtifacts: 11, totalArtifacts: 11, tests: 525, passed: 525, assertions: 986, pytest: '525/525'
   });
   for (const file of ['public/js/app.js', 'public/js/operatorProfile.js']) {
     assert.match(read(file), /window\.AgentBox\.Provenance\.renderTotals\(\)/);
@@ -120,9 +124,9 @@ test('reference portfolio separates self-maintained provenance from external lea
   const text = command[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&');
   assert.ok(text.includes('--certificate-identity "https://github.com/WestRocky/agentbox-capstone-template/.github/workflows/eval-verify.yml@refs/heads/main"'));
   assert.ok(text.includes('--certificate-oidc-issuer "https://token.actions.githubusercontent.com"'));
-  assert.ok(text.includes('git checkout 01a0f3c4c353b1052e535ab9426ba8a86e9aaabd && uv run'));
+  assert.ok(text.includes('git checkout 06e855e5383f556cdaf1ec5e9887f5c591d019d2 && uv run'));
   const recruiter = html.slice(html.indexOf('data-recruiter-fold'), html.indexOf('</section>', html.indexOf('data-recruiter-fold')));
-  assert.ok(recruiter.includes('https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455'));
+  assert.ok(recruiter.includes('https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738'));
   assert.doesNotMatch(recruiter, /-55\.9%|\$0\.004209|\$0\.001856/);
   assert.ok(html.indexOf('data-recruiter-fold') < html.indexOf('data-trace-replay'));
   assert.ok(html.indexOf('data-cosign-verify') < html.indexOf('data-trust-boundary'));
@@ -192,7 +196,7 @@ test('provenance ingestion rejects non-main runs and fails closed without writin
     manifestBytes, bundleBytes, current: parsed.data, artifactsDir: '/nonexistent',
     jobs: [],
     run: {
-      id: 52021324455, status: 'completed', conclusion: 'success',
+      id: 52158138738, status: 'completed', conclusion: 'success',
       head_branch: 'scib102-ci-matrix-11-of-11', event: 'pull_request',
       head_sha: parsed.data.commitSha, path: '.github/workflows/eval-verify.yml',
       repository: { full_name: 'WestRocky/agentbox-capstone-template' },

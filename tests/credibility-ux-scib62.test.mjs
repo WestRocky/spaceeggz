@@ -36,10 +36,10 @@ test('Fix 1: Command HQ showcase relabels harness telemetry and binds live-model
   assert.match(app, /data-telemetry="harness_wall_clock_p95">[\s\S]*?HARNESS WALL-CLOCK \(P95\)[\s\S]*?Deterministic in-memory fixture runtime \(no live LLM or network I\/O\)/);
   assert.match(app, /data-telemetry="verifier_overhead_p95">[\s\S]*?VERIFIER OVERHEAD \(P95\)[\s\S]*?Schema \+ policy assertion cost per mocked case/);
   assert.match(app, /data-telemetry="live_model_e2e_p95">[\s\S]*?LIVE-MODEL E2E LATENCY/);
-  assert.match(tele, /harnessWallClockP95Ms:\s*0\.141/);
-  assert.match(tele, /verifierOverheadP95Ms:\s*0\.06/);
+  assert.match(tele, /harnessWallClockP95Ms:\s*12\.633/);
+  assert.match(tele, /verifierOverheadP95Ms:\s*12\.373/);
   assert.match(tele, /p95LatencyMs:\s*500/);
-  assert.match(tele, /workflowRunId:\s*'52021324455'/);
+  assert.match(tele, /workflowRunId:\s*'52158138738'/);
   assert.match(app, /<p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run [\s\S]*?deterministic, mocked pytest fixtures[\s\S]*?deterministic eval cases[\s\S]*?pytest assertions[\s\S]*?<\/p>/);
   assert.match(css, /\.telemetry-disclaimer/);
 });
@@ -79,8 +79,8 @@ test('Fix 3: reference PoW table uses compact Tier 1 status badges in a scroll w
   assert.match(html, /<th scope="col">Verification Status<\/th>/);
   const matrixBadges = html.match(/pow-status-matrix[^>]*>CI Matrix · OIDC<\/span>/g) || [];
   const suiteBadges = html.match(/pow-status-pending[^>]*>Matrix Spec Ready · Awaiting Run<\/span>/g) || [];
-  assert.equal(matrixBadges.length, 5);
-  assert.equal(suiteBadges.length, 6);
+  assert.equal(matrixBadges.length, 11);
+  assert.equal(suiteBadges.length, 0);
   assert.doesNotMatch(html, /<td>CI-CHECKED \(SELF-HOSTED REPO\) · UNATTESTED/);
 
   assert.match(css, /\.pow-table-wrapper \{\s*width: 100%;\s*overflow-x: auto;\s*-webkit-overflow-scrolling: touch;/);
@@ -103,7 +103,7 @@ test('Fix 3: local unverified rows stay honestly labeled and Tier 2 rows keep a 
 
   const ref = Profile.referenceDossier();
   const referenceHtml = Profile.render(ref);
-  assert.equal((referenceHtml.match(/>CI Matrix · OIDC</g) || []).length, 5);
+  assert.equal((referenceHtml.match(/>CI Matrix · OIDC</g) || []).length, 11);
   const learner = { ...ref, showcase: false, shareability: 'public' };
   learner.artifacts = ref.artifacts.map((row, i) => (i === 0 ? { ...row, verification_status: 'external_oidc_attested' } : row));
   const html = Profile.render(learner);

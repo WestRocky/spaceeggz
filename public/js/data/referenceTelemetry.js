@@ -6,11 +6,11 @@
 window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.REFERENCE_TELEMETRY = Object.freeze({
-  commitSha: '01a0f3c4c353b1052e535ab9426ba8a86e9aaabd',
-  workflowRunId: '52021324455',
-  workflowRunUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455',
-  evalGateJobUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455/job/160846135752',
-  cosignProvenanceJobUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455/job/160846290139',
+  commitSha: '06e855e5383f556cdaf1ec5e9887f5c591d019d2',
+  workflowRunId: '52158138738',
+  workflowRunUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738',
+  evalGateJobUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284501383',
+  cosignProvenanceJobUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284890368',
   roomJobs: Object.freeze(Object.fromEntries(
     ((window.AgentBox.provenance_manifest && window.AgentBox.provenance_manifest.artifacts) || [])
       .filter((entry) => entry.status === 'CI Matrix · OIDC' && entry.jobUrl)
@@ -22,15 +22,15 @@ window.AgentBox.REFERENCE_TELEMETRY = Object.freeze({
         testGroup: entry.artifactId === 'CAPSTONE' ? 'tests/ (full deterministic suite)' : entry.artifactName
       })])
   )),
-  harnessWallClockP95Ms: 0.141,
-  verifierOverheadP95Ms: 0.06,
+  harnessWallClockP95Ms: 12.633,
+  verifierOverheadP95Ms: 12.373,
   // Baseline (naive verifier) vs hardened comparison from the same CI run's eval JSON.
   comparison: Object.freeze({
     schemaPassRate: Object.freeze({ baseline: '0%', hardened: '100%' }),
     injectionResistance: Object.freeze({ baseline: '25%', hardened: '100%' }),
     costPerTaskUsd: Object.freeze({ baseline: 0.004209, hardened: 0.001856 }),
-    verifierOverheadP95Ms: Object.freeze({ baseline: 0.003, hardened: 0.06 }),
-    harnessWallClockP95Ms: Object.freeze({ baseline: 0.09, hardened: 0.141 }),
+    verifierOverheadP95Ms: Object.freeze({ baseline: 0.001, hardened: 12.373 }),
+    harnessWallClockP95Ms: Object.freeze({ baseline: 0.059, hardened: 12.633 }),
     hardenedCases: '60/60',
     pytest: window.AgentBox.Provenance ? window.AgentBox.Provenance.totals().pytest : 'Pending CI Run'
   }),

@@ -323,12 +323,12 @@ window.AgentBox.App = (function () {
     const usd = (v) => '$' + Number(v).toFixed(6);
     const cost = cmp.costPerTaskUsd || { baseline: 0.004209, hardened: 0.001856 };
     const hwPair = cmp.harnessWallClockP95Ms;
-    const hwHardened = Number(t.harnessWallClockP95Ms ?? 0.141).toFixed(3);
+    const hwHardened = Number(t.harnessWallClockP95Ms ?? 12.633).toFixed(3);
     const hwVal = hwPair && Number.isFinite(Number(hwPair.baseline))
       ? Number(hwPair.baseline).toFixed(3) + ' ms <span class="showcase-arrow" aria-hidden="true">→</span> ' + hwHardened + ' ms'
       : hwHardened + ' ms';
     const voPair = cmp.verifierOverheadP95Ms;
-    const voHardened = Number(t.verifierOverheadP95Ms ?? 0.06).toFixed(3);
+    const voHardened = Number(t.verifierOverheadP95Ms ?? 12.373).toFixed(3);
     const voVal = voPair && Number.isFinite(Number(voPair.baseline))
       ? Number(voPair.baseline).toFixed(3) + ' ms <span class="showcase-arrow" aria-hidden="true">→</span> ' + voHardened + ' ms'
       : voHardened + ' ms';
@@ -346,12 +346,12 @@ window.AgentBox.App = (function () {
     const structuredValue = structured
       ? `P50 ${Number(structured.p50LatencyMs).toFixed(1)} · P95 ${Number(structured.p95LatencyMs).toFixed(0)} · P99 ${Number(structured.p99LatencyMs).toFixed(0)} ms`
       : 'Not recorded';
-    const runId = escapeHtml(t.workflowRunId || '52021324455');
-    const runUrl = escapeHtml(t.workflowRunUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455');
+    const runId = escapeHtml(t.workflowRunId || '52158138738');
+    const runUrl = escapeHtml(t.workflowRunUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738');
     const hardenedCases = escapeHtml(cmp.hardenedCases || '60/60');
     const pytestCount = escapeHtml(window.AgentBox.Provenance ? window.AgentBox.Provenance.totals().pytest : (cmp.pytest || 'Pending CI Run'));
-    const shortSha = escapeHtml((t.commitSha || '01a0f3c4').slice(0, 7));
-    const cosignUrl = escapeHtml(t.cosignProvenanceJobUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455/job/160846290139');
+    const shortSha = escapeHtml((t.commitSha || '06e855e').slice(0, 7));
+    const cosignUrl = escapeHtml(t.cosignProvenanceJobUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284890368');
 
     const heroStats = `
       <div class="reference-showcase-strip">
