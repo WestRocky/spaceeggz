@@ -5168,3 +5168,114 @@ button.phase-jump-link:focus-visible {
 .foundations-heredoc[open] > summary { margin-bottom: 8px; }
 .foundations-heredoc > p { margin-bottom: 8px; font-size: 0.85rem; }
 .foundations-lesson .foundations-warning { padding: 10px 12px; border-left: 3px solid #e3b341; background: rgba(227, 179, 65, 0.1); border-radius: 4px; }
+
+/* ==========================================================================
+   Sequential Room Progression Gate (LOCKED / UNLOCKED / COMPLETE)
+   ========================================================================== */
+.gate-lock-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.gate-lock-banner-copy strong {
+  color: var(--amber);
+}
+.room-card.is-locked {
+  cursor: default;
+  border-color: rgba(148, 163, 184, 0.22);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.9));
+}
+.room-card.is-locked:hover {
+  transform: none;
+  border-color: rgba(148, 163, 184, 0.32);
+  box-shadow: none;
+}
+.tag-locked {
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.36);
+}
+.room-locked-btn {
+  background: rgba(148, 163, 184, 0.12);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  cursor: not-allowed;
+  opacity: 0.9;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.35;
+}
+.room-pow-disabled {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px dashed rgba(148, 163, 184, 0.3);
+  cursor: not-allowed;
+  opacity: 0.68;
+  user-select: none;
+  pointer-events: none;
+}
+.room-syllabus-drawer {
+  margin: 10px 0 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: rgba(2, 6, 23, 0.45);
+}
+.room-syllabus-drawer summary {
+  padding: 9px 12px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--cyan);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.room-syllabus-drawer summary::-webkit-details-marker {
+  display: none;
+}
+.room-syllabus-drawer summary::after {
+  content: '▸';
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.room-syllabus-drawer[open] summary::after {
+  content: '▾';
+}
+.room-syllabus-body {
+  padding: 0 12px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.room-syllabus-body p {
+  margin: 6px 0;
+}
+.room-syllabus-list-label {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.room-syllabus-body ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.room-syllabus-body li {
+  margin: 3px 0;
+}

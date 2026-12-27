@@ -26,9 +26,9 @@ test('3. Learning Path and Ops Tracker reserve desktop right & bottom Study Bot 
 test('4. Telemetry relabels mocked fixture metrics explicitly and separates live-model card', () => {
   assert.match(app, /FIXTURE SCHEMA ASSERTION RATE \(MOCKED CORPUS\)/);
   assert.match(app, /FIXTURE INJECTION CATCH RATE \(MOCKED CORPUS\)/);
-  assert.match(app, /deterministic eval cases \(test_schema 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · \$\{pytestCount\} pytest assertions/);
+  assert.match(app, /deterministic eval cases \(schema_structured_output 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · \$\{pytestCount\} pytest assertions/);
   assert.match(app, /data-live-model-card/);
-  assert.match(op, /60\/60 deterministic eval cases \(test_schema 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · 500\/500 pytest assertions/);
+  assert.match(op, /60\/60 deterministic eval cases \(schema_structured_output 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · 500\/500 pytest assertions/);
   assert.match(op, /Fixture Schema Assertion Rate \(Mocked Corpus\)/);
   assert.match(op, /Fixture Injection Catch Rate \(Mocked Corpus\)/);
 });

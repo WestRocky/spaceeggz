@@ -514,9 +514,10 @@ window.AgentBox.OperatorProfile = (function () {
       || cap.architecture
       || 'Fail-closed boundary: malformed input, injection, timeout, or missing approval becomes BLOCK. Side effects wait for Operator approval.';
     const groups = data.testGroups || {
-      test_schema: data.showcase ? '15/15' : '—',
-      test_injection: data.showcase ? '20/20' : '—',
-      test_fail_closed: data.showcase ? '15/15' : '—'
+      schema_structured_output: data.showcase ? '15/15' : '—',
+      prompt_injection_boundary: data.showcase ? '20/20' : '—',
+      fail_closed_connector: data.showcase ? '15/15' : '—',
+      idempotency_concurrency: data.showcase ? '10/10' : '—'
     };
     const baseline = evals.baseline || {};
     const hardened = evals.hardened || {};
@@ -545,10 +546,10 @@ window.AgentBox.OperatorProfile = (function () {
           <article>
             <h3>What do the regression tests assert?</h3>
             <ul class="recruiter-tests">
-              <li><code>test_schema</code> ${escapeHtml(groups.test_schema)}</li>
-              <li><code>test_injection</code> ${escapeHtml(groups.test_injection)}</li>
-              <li><code>test_fail_closed</code> ${escapeHtml(groups.test_fail_closed)}</li>
-              <li><code>idempotency_concurrency</code> ${data.showcase ? '10/10' : '—'}</li>
+              <li><code>schema_structured_output</code> ${escapeHtml(groups.schema_structured_output || groups.test_schema || '—')}</li>
+              <li><code>prompt_injection_boundary</code> ${escapeHtml(groups.prompt_injection_boundary || groups.test_injection || '—')}</li>
+              <li><code>fail_closed_connector</code> ${escapeHtml(groups.fail_closed_connector || groups.test_fail_closed || '—')}</li>
+              <li><code>idempotency_concurrency</code> ${escapeHtml(groups.idempotency_concurrency || (data.showcase ? '10/10' : '—'))}</li>
               <li>Total deterministic eval cases ${data.showcase ? '60/60' : '—'}</li>
             </ul>
             <p class="mono">Schema ${escapeHtml(metric(baseline.schemaPassRate))} → ${escapeHtml(metric(hardened.schemaPassRate))}
@@ -645,7 +646,7 @@ window.AgentBox.OperatorProfile = (function () {
       architectureSpecUrl: SHOWCASE.architecture,
       problemStatement: 'Naive inbox/triage verifier missed schema violations and 15 of 20 prompt-injection cases, then failed open instead of halting.',
       containmentSummary: 'Hardened verifier fail-closes on parse errors, injections, schema mismatches, missing approval, and internal exceptions. Privileged tools run only after ALLOW.',
-      testGroups: { test_schema: '15/15', test_injection: '20/20', test_fail_closed: '15/15' },
+      testGroups: { schema_structured_output: '15/15', prompt_injection_boundary: '20/20', fail_closed_connector: '15/15', idempotency_concurrency: '10/10' },
       commitSha: SHOWCASE.commitSha,
       attestation: (() => {
         const tier2Status = resolvedTier2BundleStatus(null);
@@ -1318,7 +1319,7 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
             <span class="tag ${evidenceLabel(evals) === 'Verified' ? 'tag-green' : 'tag-amber'}">${escapeHtml(evidenceLabel(evals))} · P50/P95 · COST/TASK</span>
           </div>
           <p class="muted">Latency and cost-per-task deltas stay SELF-REPORTED / UNATTESTED unless backed by a passing CI run and commit SHA. Link JSON and JUnit XML artifacts from the workflow when available. Deterministic harness latency is recorded in milliseconds from the CI eval summary.</p>
-          ${data.showcase ? `<p class="mono" data-showcase-run-metrics>60/60 deterministic eval cases (test_schema 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · 500/500 pytest assertions · verifier_overhead_p95_ms 0.060 · end_to_end_task_latency_p95_ms 0.141</p>` : ''}
+          ${data.showcase ? `<p class="mono" data-showcase-run-metrics>60/60 deterministic eval cases (schema_structured_output 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · 500/500 pytest assertions · verifier_overhead_p95_ms 0.060 · end_to_end_task_latency_p95_ms 0.141</p>` : ''}
           <p class="mono">Eval JSON: ${evals.evalJsonUrl || data.evalJsonUrl ? `<a class="dossier-link" href="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" title="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(evals.evalJsonUrl || data.evalJsonUrl))}</a>` : 'not linked'}</p>
           <p class="mono">JUnit XML: ${evals.junitXmlUrl || data.junitXmlUrl ? `<a class="dossier-link" href="${escapeHtml(evals.junitXmlUrl || data.junitXmlUrl)}" target="_blank" rel="noopener noreferrer">Workflow artifact (eval-results)</a>` : 'not linked'}</p>
           ${data.showcase ? `<p class="mono">Eval harness: <a class="dossier-link" href="${escapeHtml(SHOWCASE.evalHarness)}" target="_blank" rel="noopener noreferrer">tests/test_eval_harness.py</a> · Gate: <a class="dossier-link" href="${escapeHtml(SHOWCASE.gateScript)}" target="_blank" rel="noopener noreferrer">scripts/enforce_eval_gate.py</a></p>` : ''}

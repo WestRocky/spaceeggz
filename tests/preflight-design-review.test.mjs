@@ -80,6 +80,7 @@ function loadRoomApp() {
     Labs: sandbox.window.AgentBox.Labs,
     RoomPhase: sandbox.window.AgentBox.RoomPhase,
     DATA: sandbox.window.AgentBox.DATA,
+    Store: sandbox.window.AgentBox.Store,
     PowBlueprint: sandbox.window.AgentBox.PowBlueprint,
     html() { return getEl('main-content').innerHTML; }
   };
@@ -117,6 +118,7 @@ test('Fix 1: getRoomPhaseConfig returns tier-specific Pre-Flight framing for ROO
 
 test('Fix 2: ROOM-01 through ROOM-09 render the Pre-Flight banner above MCQs with a Phase 2 jump target', () => {
   const app = loadRoomApp();
+  const solvedAll = {}; for (const r of app.DATA.rooms) for (const t of r.tasks) for (const q of t.questions) solvedAll[q.id] = true; app.Store.hydrate({ solvedQuestions: solvedAll });
   for (const roomId of ROOM_IDS.slice(1)) {
     app.App.openRoom(roomId);
     const html = app.html();
@@ -162,6 +164,7 @@ test('Fix 2: jump link intercepts clicks so the SPA hash route is preserved', ()
 
 test('Fix 3: ROOM-08 uses tightened Pre-Flight copy, realistic distractor, and Phase 2 heading', () => {
   const app = loadRoomApp();
+  const solvedAll = {}; for (const r of app.DATA.rooms) for (const t of r.tasks) for (const q of t.questions) solvedAll[q.id] = true; app.Store.hydrate({ solvedQuestions: solvedAll });
   app.App.openRoom('room-08');
   const html = app.html();
   assert.match(html, /<span>Phase 1 · Pre-Flight Design Review \(Unattested\)<\/span>/);
@@ -169,7 +172,7 @@ test('Fix 3: ROOM-08 uses tightened Pre-Flight copy, realistic distractor, and P
   assert.match(html, /<h3 class="lab-checklist-heading" data-checklist-heading>Sanity-Check Controls Before Writing Code<\/h3>/);
   assert.match(html, /Validate the URL hostname against the allowlist string before DNS resolution, without re-checking the resolved IP at connect time/);
   assert.doesNotMatch(html, /Run generated shell commands on the app server/);
-  assert.match(html, /data-engineering-phase-heading>Phase 2 · Engineering Crucible \(CI-Gated Proof of Work\)</);
+  assert.match(html, /data-engineering-phase-heading>Phase 2 · Engineering Crucible \(GitHub Repo · CI-Gated\)</);
   assert.match(html, /Passing these sanity checks does NOT validate Principal-level mastery/);
 
   // Other rooms keep their lab titles and generic checklist rendering.
@@ -191,6 +194,7 @@ test('Fix 3: ROOM-08 grading still fails closed on the distractor and clears onl
 
 test('Fix 3: completing the ROOM-08 checklist renders Pre-Flight Cleared and keeps checkpoint + gate instructions', () => {
   const app = loadRoomApp();
+  const solvedAll = {}; for (const r of app.DATA.rooms) for (const t of r.tasks) for (const q of t.questions) solvedAll[q.id] = true; app.Store.hydrate({ solvedQuestions: solvedAll });
   const engine = readFileSync('public/js/labs/labEngine.js', 'utf8');
   assert.match(engine, /data-preflight-cleared>Pre-Flight Cleared · Proceed to Repo Implementation</);
   app.App.openRoom('room-08');

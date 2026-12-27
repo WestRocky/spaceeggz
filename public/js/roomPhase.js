@@ -73,7 +73,7 @@ window.AgentBox = window.AgentBox || {};
 
   /** Heading for the in-room Phase 2 (off-platform PoW) section. */
   function engineeringSectionHeading(room, config) {
-    if (room && room.id === 'room-08') return 'Phase 2 · Engineering Crucible (CI-Gated Proof of Work)';
+    if (room && room.id === 'room-08') return 'Phase 2 · Engineering Crucible (GitHub Repo · CI-Gated)';
     return config.engineeringPhaseLabel;
   }
 

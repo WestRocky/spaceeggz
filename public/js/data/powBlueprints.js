@@ -72,7 +72,7 @@ window.AgentBox = window.AgentBox || {};
       problem: 'A weekday inbox scan silently skipped a disconnected Gmail account and treated buried prompt injections as commands.',
       blastRadius: 'False-green “no threats” summary, unscanned mailbox window, and possible secret exfiltration from injected instructions.',
       files: [
-        'src/verifier.py — hardened evaluate() plus naive evaluate_baseline()',
+        'src/verifier.py — hardened evaluate() plus naive evaluate_baseline() (maps from the downloadable Room 01 starter verifier_harness.py)',
         'evals/cases.json — ≥ 25 schema, injection, fail-closed, and benign cases',
         'tests/test_eval_harness.py — named test_schema / test_injection / test_fail_closed groups',
         'artifacts/eval_summary.json — baseline vs hardened telemetry from CI'

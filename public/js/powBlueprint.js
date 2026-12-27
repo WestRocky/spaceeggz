@@ -49,7 +49,7 @@ window.AgentBox.PowBlueprint = (function () {
             <a class="btn btn-primary" href="#/room/${escapeHtml(num)}">Back to ${escapeHtml(room.code)}</a>
             <a class="btn btn-cyan" href="#/learning-path">Learning Path</a>
             <a class="btn" href="#/capstone">Capstone</a>
-            <a class="btn" href="#/operator/reference">Dossier</a>
+            <a class="btn" href="#/operator/reference">Example portfolio</a>
           </div>
         </section>
 

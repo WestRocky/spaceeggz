@@ -14,6 +14,22 @@ window.AgentBox.App = (function () {
   let codexFilter = 'All';
   const collapsedTasks = {};
   let applyingHash = false;
+  let gateLockBanner = null;
+
+  function formatRoomCode(roomId) {
+    const raw = String(roomId || '').trim().toLowerCase();
+    const match = raw.match(/^(?:room-)?0([0-9])$/);
+    return match ? `ROOM-0${match[1]}` : String(roomId || '').toUpperCase();
+  }
+
+  function buildGateLockMessage(targetRoomId, gate) {
+    if (!gate || !gate.blockedByRoomId) {
+      return 'Unknown room route. Choose an unlocked room on the Learning Path to continue sequentially.';
+    }
+    const targetCode = formatRoomCode(targetRoomId);
+    const prevCode = formatRoomCode(gate.blockedByRoomId);
+    return `${targetCode} is locked. Complete ${prevCode} (${gate.completed}/${gate.total} done — ${gate.remaining}/${gate.total} remaining) to continue sequentially.`;
+  }
 
   const HASH_VIEWS = {
     'command-hq': 'dashboard',
@@ -74,6 +90,7 @@ window.AgentBox.App = (function () {
     if (powMatch) return { view: 'pow', roomId: `room-0${powMatch[1]}`, handle: null };
     const roomMatch = path.match(/^room\/(?:room-)?0([0-9])$/);
     if (roomMatch) return { view: 'room', roomId: `room-0${roomMatch[1]}`, handle: null };
+    if (/^room(?:\/|$)/i.test(path)) return { view: 'room-invalid', roomId: null, handle: null };
     const operatorMatch = path.match(/^operator\/([^/]+)$/);
     if (operatorMatch) {
       return { view: 'operator', roomId: null, handle: decodeURIComponent(operatorMatch[1]) };
@@ -317,7 +334,7 @@ window.AgentBox.App = (function () {
     const suites = (lb && lb.suites) || [];
     const structured = suites.find((s) => s.suiteId === 'structured_agentic_payload') || null;
     const structuredSubtext = structured
-      ? `${escapeHtml(structured.provider)} · ${escapeHtml(structured.modelId)} · n=${escapeHtml(String(structured.sampleSize))} · avg ${Number(structured.avgCompletionTokens).toFixed(2)} completion tokens · schema pass ${Number(structured.schemaPassRatePct).toFixed(0)}% · injection block ${Number(structured.injectionBlockRatePct).toFixed(0)}% · 429 retries ${escapeHtml(String(structured.rateLimitRetries))} · ${Number(structured.costPer1kSuccessUsd).toFixed(4)} / 1K runs`
+      ? `${escapeHtml(structured.provider)} · ${escapeHtml(structured.modelId)} · n=${escapeHtml(String(structured.sampleSize))} · avg ${Number(structured.avgCompletionTokens).toFixed(2)} completion tokens · schema pass ${Number(structured.schemaPassRatePct).toFixed(0)}% · injection block ${Number(structured.injectionBlockRatePct).toFixed(0)}% · 429 retries ${escapeHtml(String(structured.rateLimitRetries))} · $${Number(structured.costPer1kSuccessUsd).toFixed(4)} / 1K runs`
       : 'Structured agentic payload not recorded';
     const structuredValue = structured
       ? `P50 ${Number(structured.p50LatencyMs).toFixed(1)} · P95 ${Number(structured.p95LatencyMs).toFixed(0)} · P99 ${Number(structured.p99LatencyMs).toFixed(0)} ms`
@@ -360,7 +377,7 @@ window.AgentBox.App = (function () {
               <div class="stat-label">DETERMINISTIC FIXTURE SUITE</div>
               <div class="showcase-subtext">Mocked eval cases &amp; pytest assertions (run ${runId})</div>
             </div>
-            <div class="showcase-value showcase-value-wrap">${hardenedCases} deterministic eval cases (test_schema 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · ${pytestCount} pytest assertions</div>
+            <div class="showcase-value showcase-value-wrap">${hardenedCases} deterministic eval cases (schema_structured_output 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · ${pytestCount} pytest assertions</div>
           </div>
           <div class="showcase-metric" data-telemetry="harness_wall_clock_p95">
             <div class="showcase-metric-copy">
@@ -404,9 +421,23 @@ window.AgentBox.App = (function () {
           </div>
         </div>
 
-        <p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run ${runId} executes deterministic, mocked pytest fixtures (${hardenedCases} deterministic eval cases (test_schema 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · ${pytestCount} pytest assertions) to verify fail-closed logic and schema enforcement without live LLM API variance. Live-model endpoint latency is measured separately above.</p>
+        <p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run ${runId} executes deterministic, mocked pytest fixtures (${hardenedCases} deterministic eval cases (schema_structured_output 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · ${pytestCount} pytest assertions) to verify fail-closed logic and schema enforcement without live LLM API variance. Live-model endpoint latency is measured separately above.</p>
       </div>
     `;
+
+    const Store = window.AgentBox.Store;
+    const room01Gate = Store && typeof Store.getRoomGateState === 'function'
+      ? Store.getRoomGateState('room-01')
+      : { status: 'LOCKED', blockedByRoomId: 'room-00', completed: 0, total: 3, remaining: 3 };
+    const room01Locked = room01Gate.status === 'LOCKED';
+    const heroRoomTarget = room01Locked ? 'room-00' : 'room-01';
+    const heroRoomLabel = room01Locked
+      ? (room01Gate.completed === 0 ? 'Start Room 00' : `Continue Room 00 (${room01Gate.completed}/${room01Gate.total})`)
+      : (room01Gate.completed > 0 ? 'Continue Room 01' : 'Start Lab 1');
+    const postmortemRoomTarget = room01Locked ? 'room-00' : 'room-01';
+    const postmortemRoomLabel = room01Locked
+      ? `Complete Room 00 (${room01Gate.completed}/${room01Gate.total}) to unlock Room 01 →`
+      : 'Enter Room 01: Adversarial Guardrails &amp; Fail-Closed Verifier →';
 
     return `
       <section class="hero-banner">
@@ -420,12 +451,12 @@ window.AgentBox.App = (function () {
           </p>
           <div class="hero-actions">
             <button type="button" class="btn btn-primary" data-nav="start">Start free</button>
-            <button type="button" class="btn btn-cyan" data-nav="rooms">Start Lab 1</button>
+            <button type="button" class="btn btn-cyan" data-open-room="${heroRoomTarget}" data-hq-hero-room-cta>${heroRoomLabel}</button>
             <button type="button" class="btn btn-sm" data-open-dossier="${publicDossierHandle()}">View example portfolio</button>
           </div>
           <a class="hero-start-link" href="#/start-here">New to SpaceEggz? Start the 4-step orientation →</a>
           <section class="panel hq-prereq-strip" data-hq-prereq-strip>
-            <span class="mono">PREREQUISITES:</span> Python 3.12+ · Git &amp; GitHub Actions · JSON Schema / Pydantic · CLI debugging
+            <span class="mono">PREREQUISITES:</span> Python 3.12+ · Git &amp; GitHub Actions · JSON Schema / Pydantic · basic REST/LLM API error handling · CLI debugging
             <a class="dossier-link" href="#/start-here">Full checklist on Start Here →</a>
             <a class="dossier-link" href="#/foundations" data-foundations-offramp>Missing any of these? Complete the Engineering Foundations Primer →</a>
           </section>
@@ -470,7 +501,7 @@ window.AgentBox.App = (function () {
             <dd>Automated disconnect-simulation eval asserting <code>status == "BLOCKED"</code> on missing/empty source feeds.</dd>
           </div>
         </dl>
-        <button type="button" class="btn btn-primary btn-sm" data-open-room="room-01">Enter Room 01: Adversarial Guardrails &amp; Fail-Closed Verifier →</button>
+        <button type="button" class="btn btn-primary btn-sm" data-open-room="${postmortemRoomTarget}" data-hq-postmortem-room-cta>${postmortemRoomLabel}</button>
       </section>
 
       <section class="panel hq-cta-panel" data-hq-direct-ctas>
@@ -500,32 +531,49 @@ window.AgentBox.App = (function () {
       ? DATA.rooms
       : DATA.rooms.filter(r => r.difficulty === difficultyFilter);
 
+    const bannerHtml = gateLockBanner ? `
+      <div class="gate-lock-banner" role="alert" data-gate-lock-banner>
+        <div class="gate-lock-banner-copy">
+          <strong>Sequential Gate Active:</strong> ${escapeHtml(gateLockBanner)}
+        </div>
+        <button type="button" class="btn btn-sm" data-dismiss-gate-banner aria-label="Dismiss lock notice">Dismiss</button>
+      </div>
+    ` : '';
+
     return `
       <div class="page-header">
         <div>
           <div class="eyebrow">ENGINEERING LABS // ${DATA.rooms.length} ROOMS</div>
           <h1>Mastery Learning Path</h1>
+          <p class="muted" style="margin:6px 0 0;font-size:13px;">
+            Sequential pacing guardrails (browser <code>localStorage</code>) unlock each room after the previous room reaches 3/3 local completion. Tamper-evident verification runs separately via GitHub PoW CI receipts.
+          </p>
         </div>
-
       </div>
+
+      ${bannerHtml}
 
       <div class="rooms-grid">
         ${filtered.map(r => {
           const p = Store.getRoomProgress(r);
+          const gate = Store.getRoomGateState(r.id);
+          const isLocked = gate.status === 'LOCKED';
+          const prevCode = gate.blockedByRoomId ? formatRoomCode(gate.blockedByRoomId) : '';
+          const deliverableItems = (r.tasks || []).map(t => `<li>${escapeHtml(t.title)}</li>`).join('');
+
           return `
-            <article class="room-card ${p.complete ? 'completed' : ''}" data-open-room="${r.id}">
+            <article class="room-card ${gate.status === 'COMPLETE' ? 'completed' : ''} ${isLocked ? 'is-locked' : ''}" ${isLocked ? '' : `data-open-room="${r.id}"`} data-room-id="${r.id}" data-room-gate-status="${gate.status}">
               <div>
                 <div class="room-card-top">
                   <div class="room-icon-box">${r.icon}</div>
                   <div class="room-meta-row">
-                    
                     <span class="tag tag-muted">${r.estimatedMin}m</span>
-                    ${p.complete ? '<span class="tag tag-green">✓ CLEARED</span>' : ''}
+                    ${isLocked ? '<span class="tag tag-locked">🔒 LOCKED</span>' : ''}
+                    ${gate.status === 'COMPLETE' ? '<span class="tag tag-green">✓ CLEARED</span>' : ''}
                   </div>
                 </div>
                 <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${r.code} · ${r.pillar}${r.due ? ` · ${formatDueTag(r.due)}` : ''}</div>
                 <div class="room-title">${r.title}</div>
-                
                 <p class="room-desc">${r.subtitle}</p>
                 <span class="tag tag-muted">${r.pillar}</span>
               </div>
@@ -533,15 +581,33 @@ window.AgentBox.App = (function () {
               <div class="room-progress-wrap">
                 <div class="room-progress-meta">
                   <span class="room-progress-label">${r.labTitle}</span>
-                  <span class="room-progress-count">${p.solved}/${p.total} (${p.pct}%)</span>
+                  <span class="room-progress-count">${isLocked ? `Requires ${prevCode} (${gate.completed}/${gate.total})` : `${p.solved}/${p.total} (${p.pct}%)`}</span>
                 </div>
                 <div class="progress-track">
-                  <div class="progress-fill" style="width:${p.pct}%"></div>
+                  <div class="progress-fill" style="width:${isLocked ? 0 : p.pct}%"></div>
                 </div>
               </div>
+
+              ${isLocked ? `
+                <details class="room-syllabus-drawer" data-locked-syllabus="${r.id}">
+                  <summary>Prerequisites &amp; Syllabus</summary>
+                  <div class="room-syllabus-body">
+                    <p><strong>Prerequisite:</strong> Complete <code>${escapeHtml(prevCode)}</code> (${gate.completed}/${gate.total} done — ${gate.remaining}/${gate.total} remaining).</p>
+                    <p><strong>Core concept:</strong> ${escapeHtml(r.subtitle)}</p>
+                    <p><strong>Lab focus:</strong> ${escapeHtml(r.labTitle)}</p>
+                    <div class="room-syllabus-list-label">Deliverables</div>
+                    <ul>${deliverableItems}</ul>
+                  </div>
+                </details>
+              ` : ''}
+
               <div class="room-card-actions">
-                <button type="button" class="btn btn-sm btn-primary" data-open-room="${r.id}">Enter Room</button>
-                ${renderPowButton(r)}
+                ${isLocked
+                  ? `<button type="button" class="btn btn-sm room-locked-btn" disabled aria-disabled="true" data-room-locked-cta="${r.id}">LOCKED · Complete ${escapeHtml(prevCode)} (${gate.remaining}/${gate.total} remaining)</button>
+                     <span class="btn btn-sm room-pow-disabled" aria-disabled="true" data-pow-locked="${r.id}">PoW unavailable until unlocked</span>`
+                  : `<button type="button" class="btn btn-sm btn-primary" data-open-room="${r.id}">Enter Room</button>
+                     ${renderPowButton(r)}`
+                }
               </div>
             </article>
           `;
@@ -1047,8 +1113,8 @@ window.AgentBox.App = (function () {
       ${renderCodexHeader()}
       <div class="guest-preview-banner" data-badges-guest-banner>
         <strong>Guest preview.</strong>
-        The Engineering Codex stays readable without an account. Browser drill checkpoints remain local to this device.
-        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to the Public Dossier. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation (WestRocky/spaceeggz-grader).
+        Badges stay readable without an account. Browser drill checkpoints remain local to this device.
+        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to your Example portfolio. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation (WestRocky/spaceeggz-grader).
       </div>
       ${renderOperatorCodex()}
     `;
@@ -1069,8 +1135,8 @@ window.AgentBox.App = (function () {
     const guestBanner = signedIn ? '' : `
       <div class="guest-preview-banner" data-badges-guest-banner>
         <strong>Guest preview.</strong>
-        The Engineering Codex stays readable without an account. Browser drill checkpoints remain local to this device.
-        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to the Public Dossier. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation (WestRocky/spaceeggz-grader).
+        Badges stay readable without an account. Browser drill checkpoints remain local to this device.
+        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to your Example portfolio. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation (WestRocky/spaceeggz-grader).
       </div>
     `;
 
@@ -1464,6 +1530,13 @@ window.AgentBox.App = (function () {
     });
     const DATA = window.AgentBox.DATA;
     const Sound = window.AgentBox.Sound;
+
+    root.querySelector('[data-dismiss-gate-banner]')?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      gateLockBanner = null;
+      const banner = root.querySelector('[data-gate-lock-banner]');
+      if (banner) banner.remove();
+    });
 
     // Navigation & open room buttons
     root.querySelectorAll('[data-open-room]').forEach(el => {
@@ -1882,7 +1955,19 @@ window.AgentBox.App = (function () {
     return null;
   }
 
+  function checkRoomGate(roomId) {
+    const Store = window.AgentBox.Store;
+    if (Store && typeof Store.reloadFromStorage === 'function') {
+      Store.reloadFromStorage();
+    }
+    if (Store && typeof Store.getRoomGateState === 'function') {
+      return Store.getRoomGateState(roomId);
+    }
+    return { status: 'UNLOCKED', blockedByRoomId: null, completed: 0, total: 3, remaining: 3 };
+  }
+
   function navigate(view) {
+    if (view !== 'rooms') gateLockBanner = null;
     currentView = view;
     if (view === 'operator') operatorHandle = publicDossierHandle();
     closeMobileNav();
@@ -1892,6 +1977,7 @@ window.AgentBox.App = (function () {
   }
 
   function openOperator(handle) {
+    gateLockBanner = null;
     operatorHandle = handle || 'me';
     currentView = 'operator';
     closeMobileNav();
@@ -1904,6 +1990,19 @@ window.AgentBox.App = (function () {
   }
 
   function openRoom(roomId) {
+    const gate = checkRoomGate(roomId);
+    if (gate.status === 'LOCKED') {
+      gateLockBanner = buildGateLockMessage(roomId, gate);
+      currentView = 'rooms';
+      closeMobileNav();
+      if (window.location.hash !== '#/learning-path') {
+        history.replaceState(null, '', '#/learning-path');
+      }
+      render();
+      scrollViewToTop();
+      return;
+    }
+    gateLockBanner = null;
     activeRoomId = roomId;
     currentView = 'room';
     closeMobileNav();
@@ -1913,7 +2012,21 @@ window.AgentBox.App = (function () {
   }
 
   function openPow(roomId) {
-    powRoomId = roomId || 'room-00';
+    const target = roomId || 'room-00';
+    const gate = checkRoomGate(target);
+    if (gate.status === 'LOCKED') {
+      gateLockBanner = buildGateLockMessage(target, gate);
+      currentView = 'rooms';
+      closeMobileNav();
+      if (window.location.hash !== '#/learning-path') {
+        history.replaceState(null, '', '#/learning-path');
+      }
+      render();
+      scrollViewToTop();
+      return;
+    }
+    gateLockBanner = null;
+    powRoomId = target;
     activeRoomId = powRoomId;
     currentView = 'pow';
     closeMobileNav();
@@ -1925,27 +2038,44 @@ window.AgentBox.App = (function () {
   function applyHash() {
     const parsed = parseHash(window.location.hash);
     applyingHash = true;
-    if (parsed.view === 'pow' && parsed.roomId) {
-      powRoomId = parsed.roomId;
-      activeRoomId = parsed.roomId;
-      currentView = 'pow';
-    } else if (parsed.view === 'room' && parsed.roomId) {
-      activeRoomId = parsed.roomId;
-      currentView = 'room';
+    let redirectedLocked = false;
+    if (parsed.view === 'room-invalid') {
+      gateLockBanner = 'Unknown room route. Choose an unlocked room on the Learning Path to continue sequentially.';
+      currentView = 'rooms';
+      redirectedLocked = true;
+    } else if ((parsed.view === 'pow' || parsed.view === 'room') && parsed.roomId) {
+      const gate = checkRoomGate(parsed.roomId);
+      if (gate.status === 'LOCKED') {
+        gateLockBanner = buildGateLockMessage(parsed.roomId, gate);
+        currentView = 'rooms';
+        redirectedLocked = true;
+      } else {
+        gateLockBanner = null;
+        if (parsed.view === 'pow') {
+          powRoomId = parsed.roomId;
+          activeRoomId = parsed.roomId;
+          currentView = 'pow';
+        } else {
+          activeRoomId = parsed.roomId;
+          currentView = 'room';
+        }
+      }
     } else if (parsed.view === 'operator') {
+      gateLockBanner = null;
       operatorHandle = parsed.handle || 'me';
       currentView = 'operator';
     } else {
+      if (parsed.view !== 'rooms') gateLockBanner = null;
       currentView = parsed.view;
     }
     closeMobileNav();
     window.AgentBox.AttackBox && window.AgentBox.AttackBox.close && window.AgentBox.AttackBox.close();
-    render();
-    applyingHash = false;
     const canonical = hashForState();
-    if (window.location.hash !== canonical) {
+    if (redirectedLocked || window.location.hash !== canonical) {
       history.replaceState(null, '', canonical);
     }
+    render();
+    applyingHash = false;
     if (parsed.view === 'operator' && operatorHandle && operatorHandle !== 'me' && operatorHandle !== 'reference') {
       loadRemoteOperator(operatorHandle);
     }

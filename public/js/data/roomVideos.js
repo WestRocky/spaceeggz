@@ -107,7 +107,7 @@ window.AgentBox.ROOM_VIDEOS = {
   },
 
   room05: {
-    label: 'Room 05 // Security & Evals',
+    label: 'Room 05 // Compute, Cyber Hygiene & Eval Telemetry',
     videos: [
       {
         title: 'Attacking AI',

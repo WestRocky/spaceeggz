@@ -38,7 +38,7 @@ window.AgentBox.AttackBox = (function () {
     println('╔════════════════════════════════════════════╗', 'log-info attackbox-banner');
     println('║         SpaceEggz QuickNav v1.0            ║', 'log-info attackbox-banner');
     println('╚════════════════════════════════════════════╝', 'log-info attackbox-banner');
-    println('Fast keyboard command palette for jumping across rooms, Dossier, and audit views (not a live container shell).', 'log-dim');
+    println('Fast keyboard command palette for jumping across rooms, Example portfolio, and audit views (not a live container shell).', 'log-dim');
     println('Type `help` for commands. Press ` (backtick) or Esc to toggle.', 'log-dim');
   }
 
