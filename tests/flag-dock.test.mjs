@@ -203,7 +203,7 @@ test('room, start-here, and FAQ copy no longer points learners at a right-hand f
   assert.doesNotMatch(app, /lab pane on the right/);
   assert.doesNotMatch(app, /lab workspace<\/strong> on the right/);
   assert.doesNotMatch(app, /interactive lab on the right/);
-  assert.match(app, /Drill checkpoint checks<\/strong> sit directly under the Interactive Sandbox \/ Pre-Flight Drill/);
+  assert.match(app, /Local verifier checks<\/strong> confirm your work offline/);
   assert.match(css, /\.flag-dock\s*\{/);
   assert.match(css, /\.lab-column\s*\{[^}]*flex-direction:\s*column;/s);
 

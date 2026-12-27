@@ -106,6 +106,8 @@ window.AgentBox.Auth = (function () {
 
     if (signInBtn) signInBtn.hidden = !!user;
     if (signOutBtn) signOutBtn.hidden = !user;
+    const deleteSection = $('account-delete-section');
+    if (deleteSection) deleteSection.hidden = !user;
     if (githubBtn) githubBtn.hidden = !user;
   }
 
@@ -166,6 +168,61 @@ window.AgentBox.Auth = (function () {
     window.AgentBox.App && window.AgentBox.App.toast('Signed Out', 'You are browsing as a guest. Local progress is still saved.');
   }
 
+  let deletingAccount = false;
+
+  function setDeleteStatus(message, isError = false) {
+    const el = $('account-delete-status');
+    if (!el) return;
+    el.textContent = message || '';
+    el.hidden = !message;
+    el.classList.toggle('is-error', isError);
+  }
+
+  async function deleteAccount() {
+    if (!user || deletingAccount) return;
+    const confirmed = window.confirm(
+      'Delete your SpaceEggz account and all cloud data? This permanently deletes your account, sessions, synced progress, GitHub connection, capstone data, and attestations. This cannot be undone.'
+    );
+    if (!confirmed) return;
+
+    deletingAccount = true;
+    const btn = $('account-delete-btn');
+    if (btn) btn.disabled = true;
+    setDeleteStatus('Deleting your account and cloud data…');
+    try {
+      const { res, data } = await api('/api/account', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (!res.ok || !data || data.deleted !== true) {
+        setDeleteStatus((data && data.error) || 'Unable to delete account. Please try again.', true);
+        return;
+      }
+      user = null;
+      window.AgentBox.CloudSync.setUser(null);
+      if ($('auth-email')) $('auth-email').value = '';
+      if ($('auth-password')) $('auth-password').value = '';
+      if ($('auth-display-name')) $('auth-display-name').value = '';
+      renderChrome();
+      setDeleteStatus('Your account and cloud data have been deleted. You are now signed out.');
+      const localDialog = $('local-state-modal');
+      if (localDialog && !localDialog.hidden) $('local-state-close')?.focus();
+      try {
+        if (window.AgentBox.GitHubPow && window.AgentBox.GitHubPow.refresh) await window.AgentBox.GitHubPow.refresh();
+        if (window.AgentBox.Capstone) await window.AgentBox.Capstone.onAuthChanged();
+      } catch (_) {
+        // The server has already deleted the account; keep the signed-out UI.
+      }
+      window.AgentBox.App && window.AgentBox.App.render && window.AgentBox.App.render();
+      window.AgentBox.App && window.AgentBox.App.toast('Account Deleted', 'Your account and cloud data have been deleted.');
+    } catch (_) {
+      setDeleteStatus('Network error. Unable to confirm account deletion. Please try again.', true);
+    } finally {
+      deletingAccount = false;
+      if (btn) btn.disabled = false;
+    }
+  }
+
   async function bootstrap() {
     renderChrome();
     try {
@@ -219,6 +276,7 @@ window.AgentBox.Auth = (function () {
   function init() {
     $('account-signin-btn')?.addEventListener('click', () => openModal('login'));
     $('account-signout-btn')?.addEventListener('click', () => signOut());
+    $('account-delete-btn')?.addEventListener('click', () => deleteAccount());
     $('auth-close-btn')?.addEventListener('click', closeModal);
     $('auth-modal')?.addEventListener('click', (e) => {
       if (e.target.id === 'auth-modal') closeModal();
@@ -237,5 +295,5 @@ window.AgentBox.Auth = (function () {
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { getUser, renderChrome, openModal, closeModal, signOut, bootstrap };
+  return { getUser, renderChrome, openModal, closeModal, signOut, deleteAccount, bootstrap };
 })();

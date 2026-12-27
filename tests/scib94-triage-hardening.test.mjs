@@ -37,16 +37,16 @@ test('SCIB-94 Fix 2: Field Manual is canonical route with #/badges and #/codex r
   assert.match(app, /The Field Manual stays readable without an account\./);
 });
 
-test('SCIB-94 Fix 3-5: copy scrub, 525/525 pytest reconciliation, live: true PoW schema, and Verified CI Run link', () => {
+test('SCIB-94 Fix 3-5: copy scrub, 797/797 pytest reconciliation, live: true PoW schema, and Verified CI Run link', () => {
   const foundations = readFileSync('public/js/foundations.js', 'utf8');
   assert.match(foundations, /This primer is ungraded preparation: it does not unlock rooms, populate your operator portfolio, or issue Tier 1\/Tier 2 attestation\./);
   assert.doesNotMatch(foundations, /awards no XP/);
 
   const op = readFileSync('public/js/operatorProfile.js', 'utf8');
-  assert.match(op, /60 eval cases, 525\/525 pytest checks/);
+  assert.match(op, /60 eval cases, \$\{window\.AgentBox\.Provenance \? window\.AgentBox\.Provenance\.pytestSummary\(\) : 'Pending CI Run'\}/);
   assert.doesNotMatch(op, /102 pytest checks/);
   assert.doesNotMatch(op, /https:\/\/spaceeggz\.com\/#\/capstone/);
-  assert.match(op, /verifiedCiRun: 'https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/52158138738'/);
+  assert.match(op, /verifiedCiRun: 'https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/52163383061'/);
 
   const powBp = readFileSync('public/js/powBlueprint.js', 'utf8');
   const powBpData = readFileSync('public/js/data/powBlueprints.js', 'utf8');

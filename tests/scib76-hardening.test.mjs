@@ -33,8 +33,8 @@ test('Part 2: Canonical SpaceEggz brand and zero user-facing FLAG{...} instructi
   const html = read('public/index.html');
   const app = read('public/js/app.js');
   const ab = read('public/js/components/attackBox.js');
-  assert.doesNotMatch(html, /Space Eggz/);
-  assert.doesNotMatch(app, /Space Eggz/);
+  assert.doesNotMatch(html.replace(/Space Eggz LLC/g, ''), /Space Eggz/);
+  assert.doesNotMatch(app.replace(/Space Eggz LLC/g, ''), /Space Eggz/);
   assert.doesNotMatch(app, /FLAG\{\.\.\.\}/);
   assert.match(ab, /SpaceEggz QuickNav v1\.0/);
   assert.match(html, /QUICKNAV \/\/ SpaceEggz/);
@@ -43,10 +43,10 @@ test('Part 2: Canonical SpaceEggz brand and zero user-facing FLAG{...} instructi
 test('Part 3.1 & 3.2: Per-room matrix jobs, full 10-room+Capstone coverage, and live OIDC/Cosign provenance', () => {
   const ref = read('public/js/data/referenceTelemetry.js');
   const op = read('public/js/operatorProfile.js');
-  assert.match(ref, /06e855e5383f556cdaf1ec5e9887f5c591d019d2/);
+  assert.match(ref, /6df5a8032b35aa64e48859c7fef9dc090dceb569/);
   const provenance = read('public/js/data/provenanceManifest.js');
-  assert.match(provenance, /actions\/runs\/52158138738\/job\/161284501775/);
-  assert.match(ref, /actions\/runs\/52158138738\/job\/161284890368/);
+  assert.match(provenance, /actions\/runs\/52163383061\/job\/161301324798/);
+  assert.match(ref, /actions\/runs\/52163383061\/job\/161301570385/);
   assert.match(op, /Live Keyless OIDC \/ Sigstore Cosign Provenance/);
   assert.match(op, /window\.AgentBox\.Provenance\.renderTable\(\)/);
   assert.ok(provenance.includes('"artifactId": "ROOM-00"'));

@@ -6,14 +6,14 @@ The implementation was merged in https://github.com/WestRocky/agentbox-capstone-
 ## Current evidence
 
 The frontend records all 11 verified standalone artifacts from the successful `main`
-[run 52158138738](https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738)
-at commit `06e855e5383f556cdaf1ec5e9887f5c591d019d2`: ROOM-00 through ROOM-09 and
+[run 52163383061](https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061)
+at commit `6df5a8032b35aa64e48859c7fef9dc090dceb569`: ROOM-00 through ROOM-09 and
 CAPSTONE. Pull request runs are never promoted to verified `main` provenance.
 
 `public/js/data/provenanceManifest.js` is the single source for `#/command-hq` and
 `#/operator/reference`. Shared totals use the capstone full suite because the room
-suites overlap. All 11 standalone rows display the SHA-256 of the canonical mapping of both artifact
-files. Legacy manifests display the signed SHA-256 of their JUnit XML.
+suites overlap. Each standalone row displays the SHA-256 of the canonical mapping of its artifact
+files: JUnit XML and the evaluation summary, plus the container kernel proof for ROOM-08. Legacy manifests display the signed SHA-256 of their JUnit XML.
 Pending rows have null counts, job IDs, and digests.
 
 ## Install the workflow

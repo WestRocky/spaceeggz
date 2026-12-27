@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const SHA = '06e855e5383f556cdaf1ec5e9887f5c591d019d2';
+const SHA = '6df5a8032b35aa64e48859c7fef9dc090dceb569';
 const read = (p) => readFileSync(p, 'utf8');
 
 test('live benchmark publishes two labeled suites and keeps the ingress probe', () => {
@@ -51,14 +51,15 @@ test('canonical proof-of-work paths are not redirected', () => {
   }
   const tele = read('public/js/data/referenceTelemetry.js');
   assert.ok(tele.includes(SHA));
-  assert.ok(tele.includes('52158138738'));
+  assert.ok(tele.includes('52163383061'));
   assert.ok(tele.includes('window.AgentBox.Provenance.totals().pytest'));
   const provenance = read('public/js/data/provenanceManifest.js');
   assert.ok(provenance.includes(SHA));
-  assert.ok(provenance.includes('"passed": 525'));
+  assert.ok(provenance.includes('"passed": 797'));
   assert.ok(tele.includes('Structured Agentic Payload (avg 150–350 tok)'));
   assert.ok(tele.includes('Ingress Binary Gate Probe (avg 2 tok)'));
   const mappings = read('public/js/data/complianceMappings.js');
-  assert.ok(mappings.includes(SHA));
+  assert.ok(mappings.includes('(window.AgentBox.provenance_manifest || {}).commitSha'));
+  assert.equal(mappings.includes(SHA), false);
   assert.equal(mappings.includes('01a0f3c1f18426d89ffbaa06ed6677685851d347'), false);
 });

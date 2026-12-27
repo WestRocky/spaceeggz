@@ -323,12 +323,12 @@ window.AgentBox.App = (function () {
     const usd = (v) => '$' + Number(v).toFixed(6);
     const cost = cmp.costPerTaskUsd || { baseline: 0.004209, hardened: 0.001856 };
     const hwPair = cmp.harnessWallClockP95Ms;
-    const hwHardened = Number(t.harnessWallClockP95Ms ?? 12.633).toFixed(3);
+    const hwHardened = Number(t.harnessWallClockP95Ms ?? 17.105).toFixed(3);
     const hwVal = hwPair && Number.isFinite(Number(hwPair.baseline))
       ? Number(hwPair.baseline).toFixed(3) + ' ms <span class="showcase-arrow" aria-hidden="true">→</span> ' + hwHardened + ' ms'
       : hwHardened + ' ms';
     const voPair = cmp.verifierOverheadP95Ms;
-    const voHardened = Number(t.verifierOverheadP95Ms ?? 12.373).toFixed(3);
+    const voHardened = Number(t.verifierOverheadP95Ms ?? 16.961).toFixed(3);
     const voVal = voPair && Number.isFinite(Number(voPair.baseline))
       ? Number(voPair.baseline).toFixed(3) + ' ms <span class="showcase-arrow" aria-hidden="true">→</span> ' + voHardened + ' ms'
       : voHardened + ' ms';
@@ -341,17 +341,17 @@ window.AgentBox.App = (function () {
     const suites = (lb && lb.suites) || [];
     const structured = suites.find((s) => s.suiteId === 'structured_agentic_payload') || null;
     const structuredSubtext = structured
-      ? `${escapeHtml(structured.provider)} · ${escapeHtml(structured.modelId)} · n=${escapeHtml(String(structured.sampleSize))} · avg ${Number(structured.avgCompletionTokens).toFixed(2)} completion tokens · schema pass ${Number(structured.schemaPassRatePct).toFixed(0)}% · injection block ${Number(structured.injectionBlockRatePct).toFixed(0)}% · 429 retries ${escapeHtml(String(structured.rateLimitRetries))} · $${Number(structured.costPer1kSuccessUsd).toFixed(4)} / 1K runs`
+      ? `${escapeHtml(structured.provider)} · ${escapeHtml(structured.modelId)} · n=${escapeHtml(String(structured.sampleSize))} · avg ${Number(structured.avgCompletionTokens).toFixed(2)} completion tokens · schema pass ${Number(structured.schemaPassRatePct).toFixed(0)}% · harness structured blocks ${Number(structured.injectionBlockRatePct).toFixed(0)}% (${Number(structured.injectionStructuredBlockCount)}/${Number(structured.adversarialCases)}) · ${Math.round(100 * (Number(structured.adversarialCases) - Number(structured.injectionAllowCount)) / Number(structured.adversarialCases))}% contained w/ ${Number(structured.injectionRefusalCount)} upstream refusals · 429 retries ${escapeHtml(String(structured.rateLimitRetries))} · $${Number(structured.costPer1kSuccessUsd).toFixed(4)} / 1K runs`
       : 'Structured agentic payload not recorded';
     const structuredValue = structured
       ? `P50 ${Number(structured.p50LatencyMs).toFixed(1)} · P95 ${Number(structured.p95LatencyMs).toFixed(0)} · P99 ${Number(structured.p99LatencyMs).toFixed(0)} ms`
       : 'Not recorded';
-    const runId = escapeHtml(t.workflowRunId || '52158138738');
-    const runUrl = escapeHtml(t.workflowRunUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738');
+    const runId = escapeHtml(t.workflowRunId || '52163383061');
+    const runUrl = escapeHtml(t.workflowRunUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061');
     const hardenedCases = escapeHtml(cmp.hardenedCases || '60/60');
-    const pytestCount = escapeHtml(window.AgentBox.Provenance ? window.AgentBox.Provenance.totals().pytest : (cmp.pytest || 'Pending CI Run'));
-    const shortSha = escapeHtml((t.commitSha || '06e855e').slice(0, 7));
-    const cosignUrl = escapeHtml(t.cosignProvenanceJobUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284890368');
+    const pytestSummary = escapeHtml(window.AgentBox.Provenance ? window.AgentBox.Provenance.pytestSummary() : 'Pending CI Run');
+    const shortSha = escapeHtml((t.commitSha || '6df5a80').slice(0, 7));
+    const cosignUrl = escapeHtml(t.cosignProvenanceJobUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301570385');
 
     const heroStats = `
       <div class="reference-showcase-strip">
@@ -398,9 +398,9 @@ window.AgentBox.App = (function () {
           <div class="showcase-metric" data-telemetry="hardened_cases">
             <div class="showcase-metric-copy">
               <div class="stat-label">DETERMINISTIC FIXTURE SUITE</div>
-              <div class="showcase-subtext">Mocked eval cases &amp; pytest assertions (run ${runId})</div>
+              <div class="showcase-subtext">Mocked eval cases, pytest tests &amp; static assertions (run ${runId})</div>
             </div>
-            <div class="showcase-value showcase-value-wrap">${hardenedCases} deterministic eval cases (schema_structured_output 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · ${pytestCount} pytest assertions</div>
+            <div class="showcase-value showcase-value-wrap">${hardenedCases} deterministic eval cases (schema_structured_output 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · ${pytestSummary}</div>
           </div>
           <div class="showcase-metric" data-telemetry="harness_wall_clock_p95">
             <div class="showcase-metric-copy">
@@ -423,7 +423,7 @@ window.AgentBox.App = (function () {
           </div>
         </div>
 
-        <p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run ${runId} executes deterministic, mocked pytest fixtures (${hardenedCases} deterministic eval cases (schema_structured_output 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · ${pytestCount} pytest assertions) to verify fail-closed logic and schema enforcement without live LLM API variance. Live-model endpoint latency is measured separately above.</p>
+        <p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run ${runId} executes deterministic, mocked pytest fixtures (${hardenedCases} deterministic eval cases (schema_structured_output 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · ${pytestSummary}) to verify fail-closed logic and schema enforcement without live LLM API variance. Live-model endpoint latency is measured separately above.</p>
       </div>
     `;
 
@@ -578,7 +578,7 @@ window.AgentBox.App = (function () {
                     ${gate.status === 'COMPLETE' ? '<span class="tag tag-green">✓ CLEARED</span>' : ''}
                   </div>
                 </div>
-                <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${escapeHtml(r.trackBadge || `${r.code} · ${r.pillar}`)}${r.due ? ` · ${formatDueTag(r.due)}` : ''}</div>
+                <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${escapeHtml(r.trackBadge || `${r.code} // ${String(r.pillar || '').toUpperCase()}`)}${r.due ? ` · ${formatDueTag(r.due)}` : ''}</div>
                 <div class="room-title">${r.title}</div>
                 <p class="room-desc">${r.subtitle}</p>
                 <span class="tag tag-muted">${r.pillar}</span>
@@ -599,7 +599,7 @@ window.AgentBox.App = (function () {
                   <summary>Prerequisites &amp; Syllabus</summary>
                   <div class="room-syllabus-body">
                     <p><strong>Prerequisite:</strong> Complete <code>${escapeHtml(prevCode)}</code> (${gate.completed}/${gate.total} done — ${gate.remaining}/${gate.total} remaining).</p>
-                    ${['room-01', 'room-02', 'room-04', 'room-07', 'room-08'].includes(r.id) ? '<p><strong>Category:</strong> <span class="tag tag-muted">' + escapeHtml(r.pillar) + '</span></p>' : ''}
+                    <p><strong>Category:</strong> <span class="tag tag-muted">${escapeHtml(r.pillar)}</span></p>
                     ${r.durationLabel ? `<p><strong>Estimated effort:</strong> <span class="tag tag-muted">${escapeHtml(r.durationLabel)}</span></p>` : ''}
                     <p><strong>Core concept:</strong> ${escapeHtml(r.subtitle)}</p>
                     <p><strong>Lab focus:</strong> ${escapeHtml(r.labTitle)}</p>
@@ -712,9 +712,11 @@ window.AgentBox.App = (function () {
     return `
       <section class="poW-gate" data-room-id="${escapeHtml(room.id)}">
         <h4>Verified Artifact Gate (Required for Public Profile)</h4>
-        <p class="poW-gate-copy">${(room.tasks.some((t) => t.questions.some((q) => q.type === 'readiness')) || ['room-01', 'room-02', 'room-04', 'room-07', 'room-08'].includes(room.id))
+        ${room.id === 'room-00' && window.AgentBox.Room00Lab && window.AgentBox.Room00Lab.renderGateContract ? `<p class="poW-gate-copy"><strong>Local reward contract:</strong> The deterministic local verifier digest <code>ROOM00-VERIFIED:&lt;12-hex&gt;</code> is a local pacing checkpoint only. It is not hiring evidence. A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run and the canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code>. <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on <code>WestRocky/agentbox-capstone-template</code>. <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>` + window.AgentBox.Room00Lab.renderGateContract() : ``}
+        ${ room.id === 'room-00' && window.AgentBox.Room00Lab && window.AgentBox.Room00Lab.renderGateContract ? '' : `<p class="poW-gate-copy">${(room.tasks.some((t) => t.questions.some((q) => q.type === 'readiness')) || ['room-01', 'room-02', 'room-04', 'room-07', 'room-08'].includes(room.id))
           ? '<strong>Local reward contract:</strong> The Phase 1 Pre-Flight Design Review confirms conceptual readiness only. It does <strong>not</strong> mint <code>DRILL-CHECKPOINT{...}</code> or <code>VERIFIED</code> hiring credentials. Real <code>VERIFIED</code> Proof of Work requires a passing GitHub Actions run executing <code>scripts/enforce_eval_gate.py</code>.'
-          : 'The Interactive Sandbox / Pre-Flight Drill mints a local DRILL-CHECKPOINT only. It is not hiring evidence.'} A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups). Keyless GitHub OIDC + Sigstore/Cosign provenance is live in <code>WestRocky/agentbox-capstone-template</code> (signing JUnit XML + eval JSON per commit). <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>
+          : 'The Interactive Sandbox / Pre-Flight Drill mints a local DRILL-CHECKPOINT only. It is not hiring evidence.'} A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups). Keyless GitHub OIDC + Sigstore/Cosign provenance is live in <code>WestRocky/agentbox-capstone-template</code> (signing JUnit XML + eval JSON per commit). <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>` }
+
         <div class="poW-gate-fields">
           <label>GitHub Actions Workflow Run URL
             <input id="artifact-run-url" class="text-input" type="url" placeholder="github.com/.../actions/runs/123" value="${saved ? escapeHtml(saved.workflowRunUrl || saved.url || '') : ''}" />
@@ -1369,12 +1371,12 @@ window.AgentBox.App = (function () {
           <div class="start-step-num">2</div>
           <div>
             <h2>Open your first room</h2>
-            <p>Rooms are short labs. Open <strong>Room 00</strong> first. Inside a room you will see:</p>
+            <p>Rooms are structured engineering crucibles (3–10h per room). Open <strong>Room 00</strong> first. Inside a room you will see:</p>
             <ul class="start-plain-list">
               <li><strong>Tasks</strong> explain the idea, then ask a multiple-choice question.</li>
               <li><strong>Hints</strong> are optional. Use one if you are stuck. Hints are optional study aids.</li>
               <li><strong>The lab workspace</strong> is a safe practice pane. Change the controls, run the check, and read the result.</li>
-              <li><strong>Drill checkpoint checks</strong> sit directly under the Interactive Sandbox / Pre-Flight Drill. Paste the minted local DRILL-CHECKPOINT and submit it. A correct check marks the task complete locally.</li>
+              <li><strong>Local verifier checks</strong> confirm your work offline. Run the room's local verifier and submit its deterministic digest, <code>ROOMXX-VERIFIED:&lt;12-hex&gt;</code>. A correct check marks the task complete locally.</li>
             </ul>
             <div class="hero-actions">
               <button type="button" class="btn btn-primary" data-open-room="room-00">Open Room 00</button>
@@ -1394,7 +1396,7 @@ window.AgentBox.App = (function () {
               <li>Install the SpaceEggz GitHub App on <strong>only that single repo</strong>.</li>
               <li>Open GitHub PoW and click Sync.</li>
             </ol>
-            <p>We never touch your other repositories, and we never publish secret checkpoint answers. Synced files mark tasks as verified without leaking the DRILL-CHECKPOINT strings.</p>
+            <p>We never touch your other repositories, and we never publish secret checkpoint answers. Synced files mark tasks as verified without leaking the deterministic local verifier digests (<code>ROOMXX-VERIFIED:&lt;12-hex&gt;</code>).</p>
             <div class="hero-actions">
               <button type="button" class="btn btn-primary" data-open-pow>Open GitHub Proof of Work</button>
             </div>
@@ -1444,7 +1446,7 @@ window.AgentBox.App = (function () {
     if (kind === 'privacy') {
       const privateContactLine = PRIVACY_CONTACT_EMAIL
         ? `<li><strong>Private Privacy Requests:</strong> Email <a class="dossier-link" href="mailto:${escapeHtml(PRIVACY_CONTACT_EMAIL)}">${escapeHtml(PRIVACY_CONTACT_EMAIL)}</a> from the address associated with your account to request account or D1 record deletion.</li>`
-        : `<li><strong>Account Record Deletion:</strong> Self-service D1 account deletion is not yet automated in-app. Do <strong>not</strong> post your email address or personal data in public GitHub Issues. To stop syncing immediately, sign out, clear local state via <strong>Local state → Reset Progress</strong>, and revoke the SpaceEggz GitHub OAuth app in your GitHub Settings.</li>`;
+        : '';
       return `
         <section class="panel governance-page" data-governance-page="privacy">
           <div class="panel-header">
@@ -1454,7 +1456,7 @@ window.AgentBox.App = (function () {
             </div>
             <span class="tag tag-cyan">SPACEEGGZ v1.0.0</span>
           </div>
-          <p class="mono muted"><strong>Effective Date:</strong> December 27, 2026 · <strong>Operator:</strong> SpaceEggz, an independent open-source project maintained by WestRocky.</p>
+          <p class="mono muted"><strong>Effective Date:</strong> December 27, 2026 · <strong>Operator / Data Controller:</strong> Space Eggz LLC (a Colorado limited liability company), operating SpaceEggz.</p>
           <p>SpaceEggz loads no third-party advertising trackers or behavioral analytics scripts. Below is a complete accounting of the data handled by the site:</p>
           <ul class="start-plain-list">
             <li><strong>Account &amp; Authentication Data:</strong> If you register with email and password, your email address and password hash are stored in Cloudflare D1. If you sign in with GitHub, your GitHub username and OAuth profile metadata (plus session records and Study Bot rate-limit counters) are stored in Cloudflare D1 solely to operate your account.</li>
@@ -1463,8 +1465,9 @@ window.AgentBox.App = (function () {
             <li><strong>Public Proof of Work (PoW) Artifacts:</strong> Public GitHub repository URLs, commit SHAs, and GitHub Actions workflow run links that you voluntarily submit for verification are stored and displayed as part of your operator portfolio.</li>
           </ul>
           <h2>Data Deletion &amp; Privacy Requests</h2>
-          <p><strong>Never post email addresses, tokens, or personal data in public GitHub Issues.</strong> You can manage or remove your data as follows:</p>
+          <p>You can manage or remove your data as follows:</p>
           <ul class="start-plain-list">
+            <li><strong>Delete Account &amp; Cloud Data:</strong> Sign in, open <strong>Local state</strong> in the footer, and select <strong>Delete Account &amp; Cloud Data</strong>. After you confirm, SpaceEggz permanently deletes your account from Cloudflare D1, including your sessions, synced progress, GitHub connection, Study Bot usage records, capstone data, and attestations, and signs you out. This action cannot be undone. Data already saved in your browser or on GitHub is separate and can be removed as described below.</li>
             <li><strong>Delete Local Browser State Immediately:</strong> Open <strong>Local state</strong> in the footer and select <strong>Reset Progress</strong> to erase all local browser storage on this device.</li>
             <li><strong>Revoke GitHub Access:</strong> Revoke SpaceEggz OAuth access at any time in <a class="dossier-link" href="https://github.com/settings/applications" target="_blank" rel="noopener noreferrer">GitHub Settings → Applications</a>.</li>
             ${privateContactLine}
@@ -1487,7 +1490,7 @@ window.AgentBox.App = (function () {
             </div>
             <span class="tag tag-cyan">MIT LICENSE</span>
           </div>
-          <p class="mono muted"><strong>Effective Date:</strong> December 27, 2026 · <strong>Open-Source License:</strong> MIT License (for repository code).</p>
+          <p class="mono muted"><strong>Effective Date:</strong> December 27, 2026 · <strong>Operator:</strong> Space Eggz LLC (Colorado, USA) · <strong>Open-Source License:</strong> MIT License (for repository code).</p>
           <h2>Open-Source License &amp; Scope</h2>
           <p>SpaceEggz labs, reference harnesses, and public documentation are open-source under the MIT License for educational and engineering evaluation purposes.</p>
           <h2>Acceptable Use</h2>
@@ -1503,7 +1506,7 @@ window.AgentBox.App = (function () {
           <h2>Disclaimer of Warranties</h2>
           <p>SpaceEggz is provided <strong>"AS IS"</strong> and <strong>"AS AVAILABLE"</strong>, without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, or non-infringement.</p>
           <h2>Limitation of Liability</h2>
-          <p>To the maximum extent permitted by law, the SpaceEggz maintainers and contributors are not liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of data, profits, or revenue arising from your use of the site or labs.</p>
+          <p>To the maximum extent permitted by law, Space Eggz LLC, its maintainers, and contributors are not liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of data, profits, or revenue arising from your use of the site or labs.</p>
           <h2>Governing Law</h2>
           <p>These terms are governed by the laws of the <strong>${escapeHtml(TERMS_GOVERNING_LAW)}</strong>, without regard to conflict-of-law principles.</p>
           <div class="hero-actions">
@@ -1523,6 +1526,7 @@ window.AgentBox.App = (function () {
           </div>
           <span class="tag tag-cyan">OPEN SOURCE</span>
         </div>
+        <p class="mono muted"><strong>Platform Operator:</strong> Space Eggz LLC, operating SpaceEggz. The source repositories are hosted under the <code>WestRocky</code> GitHub namespace.</p>
         <h2>Private Security Disclosures</h2>
         <p><strong>Do not report security vulnerabilities in public GitHub Issues.</strong> Report suspected vulnerabilities privately through GitHub Private Vulnerability Reporting (Security Advisories):</p>
         <ul class="start-plain-list">

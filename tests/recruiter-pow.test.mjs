@@ -171,13 +171,13 @@ test('Command HQ hero, dossier nav, showcase, post-mortem, and PoW buttons are w
   assert.match(app, /data-reference-showcase/);
   assert.match(app, /DETERMINISTIC FIXTURE COVERAGE \/\/ BASELINE VS\. HARDENED/);
   assert.match(app, /60\/60/);
-  assert.match(app, /window\.AgentBox\.Provenance\.totals\(\)\.pytest/);
+  assert.match(app, /window\.AgentBox\.Provenance\.pytestSummary\(\)/);
   assert.match(app, /VERIFIER OVERHEAD \(P95\)/);
   assert.match(app, /HARNESS WALL-CLOCK \(P95\)/);
   const tele = readFileSync('public/js/data/referenceTelemetry.js', 'utf8');
-  assert.match(tele, /verifierOverheadP95Ms:\s*12\.373/);
-  assert.match(tele, /harnessWallClockP95Ms:\s*12\.633/);
-  assert.match(app, /52158138738/);
+  assert.match(tele, /verifierOverheadP95Ms:\s*16\.961/);
+  assert.match(tele, /harnessWallClockP95Ms:\s*17\.105/);
+  assert.match(app, /52163383061/);
   assert.match(app, /at commit \$\{shortSha\}/);
   assert.doesNotMatch(app, /P95 Latency/);
   assert.match(app, /data-postmortem-card/);

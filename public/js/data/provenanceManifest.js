@@ -9,12 +9,12 @@
   "workflowRef": "refs/heads/main",
   "certificateIdentity": "https://github.com/WestRocky/agentbox-capstone-template/.github/workflows/eval-verify.yml@refs/heads/main",
   "certificateOidcIssuer": "https://token.actions.githubusercontent.com",
-  "commitSha": "06e855e5383f556cdaf1ec5e9887f5c591d019d2",
-  "workflowRunId": "52158138738",
-  "workflowRunUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738",
-  "signingJobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284890368",
-  "signedManifestSha256": "63b3bf8e40ef85fa684b76d2e8b890a10980ce79463a0cdfb2844ca1e73a19b4",
-  "signatureBundleSha256": "32ace3b9957517871a2388ada5a275e753abd1c5276683890c9e8bbc65731095",
+  "commitSha": "6df5a8032b35aa64e48859c7fef9dc090dceb569",
+  "workflowRunId": "52163383061",
+  "workflowRunUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061",
+  "signingJobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301570385",
+  "signedManifestSha256": "a5a9d694c1d06fb24e6b2c9fe2cdc3f438627f2d65c6be37706c9397e0b64575",
+  "signatureBundleSha256": "258d684f7f8ef8f18382ca16937dd3f791736eaec73cb6bb84a5ea21a9cd4234",
   "artifacts": [
     {
       "artifactId": "ROOM-00",
@@ -24,14 +24,14 @@
       "tests": 15,
       "passed": 15,
       "assertions": 43,
-      "jobId": "161284501811",
+      "jobId": "161301325145",
       "jobName": "Room Evidence (room-00)",
-      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284501811",
-      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/06e855e5383f556cdaf1ec5e9887f5c591d019d2/.github/workflows/eval-verify.yml",
-      "runId": "52158138738",
-      "commitSha": "06e855e5383f556cdaf1ec5e9887f5c591d019d2",
+      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301325145",
+      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/.github/workflows/eval-verify.yml",
+      "runId": "52163383061",
+      "commitSha": "6df5a8032b35aa64e48859c7fef9dc090dceb569",
       "artifactName": "room-00-evidence",
-      "sha256": "ba4717446be2eb586a6662f45bf48af01f5564eb6fed62f1b9450d255fa29dde",
+      "sha256": "9790e6f7d8277d0cba3b81acf4e09bd3b7233d6f2f02e45d95f9a30cc69efbd7",
       "sha256Basis": "JUnit XML + evaluation summary",
       "evidencePath": null
     },
@@ -43,14 +43,14 @@
       "tests": 338,
       "passed": 338,
       "assertions": 483,
-      "jobId": "161284501775",
+      "jobId": "161301324798",
       "jobName": "Room Evidence (room-01)",
-      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284501775",
-      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/06e855e5383f556cdaf1ec5e9887f5c591d019d2/.github/workflows/eval-verify.yml",
-      "runId": "52158138738",
-      "commitSha": "06e855e5383f556cdaf1ec5e9887f5c591d019d2",
+      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301324798",
+      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/.github/workflows/eval-verify.yml",
+      "runId": "52163383061",
+      "commitSha": "6df5a8032b35aa64e48859c7fef9dc090dceb569",
       "artifactName": "room-01-evidence",
-      "sha256": "b7a1dc2dfdf304eb125b185901fbe53ae8873c21706e74248db8041767ae8474",
+      "sha256": "336648c3001fb93c1d453309593b97ec543ccecad696002ff24e066d5454c3fe",
       "sha256Basis": "JUnit XML + evaluation summary",
       "evidencePath": null
     },
@@ -59,169 +59,366 @@
       "roomKey": "room-02",
       "title": "MCP Manifest Pinning & Secret Hygiene",
       "status": "CI Matrix · OIDC",
-      "tests": 6,
-      "passed": 6,
-      "assertions": 26,
-      "jobId": "161284501807",
+      "tests": 31,
+      "passed": 31,
+      "assertions": 86,
+      "jobId": "161301324977",
       "jobName": "Room Evidence (room-02)",
-      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284501807",
-      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/06e855e5383f556cdaf1ec5e9887f5c591d019d2/.github/workflows/eval-verify.yml",
-      "runId": "52158138738",
-      "commitSha": "06e855e5383f556cdaf1ec5e9887f5c591d019d2",
+      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301324977",
+      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/.github/workflows/eval-verify.yml",
+      "runId": "52163383061",
+      "commitSha": "6df5a8032b35aa64e48859c7fef9dc090dceb569",
       "artifactName": "room-02-evidence",
-      "sha256": "a551f8069a72469ef2e7df43d399b80c96487c7f61b77e78fab485210e009450",
+      "sha256": "1029901114ce4784cc4189be2e5d91c23f4441c5e1367e29cab983971cb1dfb2",
       "sha256Basis": "JUnit XML + evaluation summary",
-      "evidencePath": null
+      "evidencePath": null,
+      "primaryEvidence": [
+        {
+          "path": "src/mcp_lockfile.py",
+          "sha256": "adf8b62bd6be6c766f7771424e284912840bc3a0d62fc1930a6dfe0765624cf7",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/src/mcp_lockfile.py"
+        },
+        {
+          "path": "mcp.lock.json",
+          "sha256": "bba643502e8619374602d7567674b88ab686ce62987661c04e16cfa20af7e3f1",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/mcp.lock.json"
+        },
+        {
+          "path": "tests/test_mcp_lockfile.py",
+          "sha256": "e91e2a7b4bb011ac9c1a94c2c478b4c4b642021e987492306b3357fd0268031c",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/tests/test_mcp_lockfile.py"
+        }
+      ]
     },
     {
       "artifactId": "ROOM-03",
       "roomKey": "room-03",
       "title": "Durable Cryptographic HITL Approval Gates",
       "status": "CI Matrix · OIDC",
-      "tests": 102,
-      "passed": 102,
-      "assertions": 189,
-      "jobId": "161284501814",
+      "tests": 134,
+      "passed": 134,
+      "assertions": 308,
+      "jobId": "161301324999",
       "jobName": "Room Evidence (room-03)",
-      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284501814",
-      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/06e855e5383f556cdaf1ec5e9887f5c591d019d2/.github/workflows/eval-verify.yml",
-      "runId": "52158138738",
-      "commitSha": "06e855e5383f556cdaf1ec5e9887f5c591d019d2",
+      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301324999",
+      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/.github/workflows/eval-verify.yml",
+      "runId": "52163383061",
+      "commitSha": "6df5a8032b35aa64e48859c7fef9dc090dceb569",
       "artifactName": "room-03-evidence",
-      "sha256": "f919331beaafa14e3489286d0431c121a5dbd4109ce0bf532a24e2786862a75c",
+      "sha256": "f69436916026fd6d49fa6b43b2281ff20963c1a3cf75fe3b2e19e58cadb0f282",
       "sha256Basis": "JUnit XML + evaluation summary",
-      "evidencePath": null
+      "evidencePath": null,
+      "primaryEvidence": [
+        {
+          "path": "src/approval_gate.py",
+          "sha256": "4f3e8a8f5b36317607fc2a471a8e4a904c9f633dbc50d8973bef98cdb9fe9202",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/src/approval_gate.py"
+        },
+        {
+          "path": "tests/test_approval_gate.py",
+          "sha256": "a7c8044a5f72a48d0bf9269c1a84b919126b6759617f1522d4682b633793b126",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/tests/test_approval_gate.py"
+        },
+        {
+          "path": "tests/test_fail_closed_approval.py",
+          "sha256": "d36204041aaea24797d9a179edf007001ea8edd79173400092d9aa87d06eea3f",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/tests/test_fail_closed_approval.py"
+        }
+      ]
     },
     {
       "artifactId": "ROOM-04",
       "roomKey": "room-04",
       "title": "Multi-Agent Taint Provenance & Swarm Routing",
       "status": "CI Matrix · OIDC",
-      "tests": 5,
-      "passed": 5,
-      "assertions": 30,
-      "jobId": "161284501730",
+      "tests": 34,
+      "passed": 34,
+      "assertions": 113,
+      "jobId": "161301325073",
       "jobName": "Room Evidence (room-04)",
-      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284501730",
-      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/06e855e5383f556cdaf1ec5e9887f5c591d019d2/.github/workflows/eval-verify.yml",
-      "runId": "52158138738",
-      "commitSha": "06e855e5383f556cdaf1ec5e9887f5c591d019d2",
+      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301325073",
+      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/.github/workflows/eval-verify.yml",
+      "runId": "52163383061",
+      "commitSha": "6df5a8032b35aa64e48859c7fef9dc090dceb569",
       "artifactName": "room-04-evidence",
-      "sha256": "768cab730f2ab8baf4e753029497a3718398a95273cfac085d52eb3b296410f6",
+      "sha256": "797db686abe752a37f205417b9ab7eae12add04020238bfae6ede8674acb5241",
       "sha256Basis": "JUnit XML + evaluation summary",
-      "evidencePath": null
+      "evidencePath": null,
+      "primaryEvidence": [
+        {
+          "path": "src/langgraph_triad_checkpointer.py",
+          "sha256": "577726db395b7619ef4e7db9171561193e8ec85bedc03cf6d6075ec1aefa1187",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/src/langgraph_triad_checkpointer.py"
+        },
+        {
+          "path": "tests/test_triad_taint.py",
+          "sha256": "99b417668c3d2cdc955fc7ffe082030695f458282bdd48217aa3cfd665bb058d",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/tests/test_triad_taint.py"
+        }
+      ]
     },
     {
       "artifactId": "ROOM-05",
       "roomKey": "room-05",
       "title": "Metered Model Routing & Cost Governance",
       "status": "CI Matrix · OIDC",
-      "tests": 8,
-      "passed": 8,
-      "assertions": 39,
-      "jobId": "161284501822",
+      "tests": 43,
+      "passed": 43,
+      "assertions": 163,
+      "jobId": "161301325102",
       "jobName": "Room Evidence (room-05)",
-      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284501822",
-      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/06e855e5383f556cdaf1ec5e9887f5c591d019d2/.github/workflows/eval-verify.yml",
-      "runId": "52158138738",
-      "commitSha": "06e855e5383f556cdaf1ec5e9887f5c591d019d2",
+      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301325102",
+      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/.github/workflows/eval-verify.yml",
+      "runId": "52163383061",
+      "commitSha": "6df5a8032b35aa64e48859c7fef9dc090dceb569",
       "artifactName": "room-05-evidence",
-      "sha256": "d10992fa8ecc0b2ad0aa6da661928d7dfb0d34aef9571a91c73f39775a18fca8",
+      "sha256": "6192584084d166a752990621cd6a735473d3d2ba496ed5c509e09f8c0c925669",
       "sha256Basis": "JUnit XML + evaluation summary",
-      "evidencePath": null
+      "evidencePath": null,
+      "primaryEvidence": [
+        {
+          "path": "src/metered_router.py",
+          "sha256": "a63dd199298e352c8546948406287369280a2f17f2f6a6823392110d9b167b01",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/src/metered_router.py"
+        },
+        {
+          "path": "tests/test_metered_router.py",
+          "sha256": "1166e71d02770c3e9e53c072f80d8c3d6ca0e22c3127a8ca93cb53aa71aa88bc",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/tests/test_metered_router.py"
+        }
+      ]
     },
     {
       "artifactId": "ROOM-06",
       "roomKey": "room-06",
       "title": "Observability & CI/CD Eval Gates",
       "status": "CI Matrix · OIDC",
-      "tests": 13,
-      "passed": 13,
-      "assertions": 26,
-      "jobId": "161284501888",
+      "tests": 54,
+      "passed": 54,
+      "assertions": 124,
+      "jobId": "161301324865",
       "jobName": "Room Evidence (room-06)",
-      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284501888",
-      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/06e855e5383f556cdaf1ec5e9887f5c591d019d2/.github/workflows/eval-verify.yml",
-      "runId": "52158138738",
-      "commitSha": "06e855e5383f556cdaf1ec5e9887f5c591d019d2",
+      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301324865",
+      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/.github/workflows/eval-verify.yml",
+      "runId": "52163383061",
+      "commitSha": "6df5a8032b35aa64e48859c7fef9dc090dceb569",
       "artifactName": "room-06-evidence",
-      "sha256": "432db3a4353157ab979f478f71bfc1ab23d32b8312d1ff2d2a16cd3d77c7ea54",
+      "sha256": "687c06116d8706a420d1a2e61156476d32c4c51fd7eb1ff6b040026801ba6489",
       "sha256Basis": "JUnit XML + evaluation summary",
-      "evidencePath": null
+      "evidencePath": null,
+      "primaryEvidence": [
+        {
+          "path": "src/observability_gate.py",
+          "sha256": "371fd07eaf6de032e90be22ac3edca5b7a491937c4b2d759a614730017a3c634",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/src/observability_gate.py"
+        },
+        {
+          "path": "tests/test_observability_gate.py",
+          "sha256": "55b2fe90034b2063a15b56085ecb3f8f1adddbaabb5fc85ddb065a4aaa34f8ab",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/tests/test_observability_gate.py"
+        }
+      ]
     },
     {
       "artifactId": "ROOM-07",
       "roomKey": "room-07",
       "title": "Multi-Tenant RAG AuthZ & Poisoned-Chunk Eval",
       "status": "CI Matrix · OIDC",
-      "tests": 9,
-      "passed": 9,
-      "assertions": 34,
-      "jobId": "161284501792",
+      "tests": 36,
+      "passed": 36,
+      "assertions": 110,
+      "jobId": "161301325048",
       "jobName": "Room Evidence (room-07)",
-      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284501792",
-      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/06e855e5383f556cdaf1ec5e9887f5c591d019d2/.github/workflows/eval-verify.yml",
-      "runId": "52158138738",
-      "commitSha": "06e855e5383f556cdaf1ec5e9887f5c591d019d2",
+      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301325048",
+      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/.github/workflows/eval-verify.yml",
+      "runId": "52163383061",
+      "commitSha": "6df5a8032b35aa64e48859c7fef9dc090dceb569",
       "artifactName": "room-07-evidence",
-      "sha256": "b6242ce75623f6f3773f9dd89122007e68a91f0ef3c507307af44b9152e4ffeb",
+      "sha256": "42c468487b899127883db7efc3905c983f3cbfc22356176ba5333445305fee3e",
       "sha256Basis": "JUnit XML + evaluation summary",
-      "evidencePath": null
+      "evidencePath": null,
+      "primaryEvidence": [
+        {
+          "path": "src/rag_retrieval_eval.py",
+          "sha256": "87f3cfd9f9426017d5e3be74eea0ad977fbb4a702a74a369d63bf43a9b4d2441",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/src/rag_retrieval_eval.py"
+        },
+        {
+          "path": "tests/test_rag_retrieval_eval.py",
+          "sha256": "ef23eebe7cb6b3a6c1e111a57ee4f2a0d31ddabacad3587b5e5647c1bbbe1391",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/tests/test_rag_retrieval_eval.py"
+        }
+      ]
     },
     {
       "artifactId": "ROOM-08",
       "roomKey": "room-08",
       "title": "NHI Delegation, Permission Intersection & Sandboxing",
       "status": "CI Matrix · OIDC",
-      "tests": 10,
-      "passed": 10,
-      "assertions": 45,
-      "jobId": "161284501823",
+      "tests": 70,
+      "passed": 70,
+      "assertions": 155,
+      "jobId": "161301324966",
       "jobName": "Room Evidence (room-08)",
-      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284501823",
-      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/06e855e5383f556cdaf1ec5e9887f5c591d019d2/.github/workflows/eval-verify.yml",
-      "runId": "52158138738",
-      "commitSha": "06e855e5383f556cdaf1ec5e9887f5c591d019d2",
+      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301324966",
+      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/.github/workflows/eval-verify.yml",
+      "runId": "52163383061",
+      "commitSha": "6df5a8032b35aa64e48859c7fef9dc090dceb569",
       "artifactName": "room-08-evidence",
-      "sha256": "8fc87a150e1dead15bbe1833ef0253480b7d453084dd1e6ef3a4f6e822eed345",
-      "sha256Basis": "JUnit XML + evaluation summary",
-      "evidencePath": null
+      "sha256": "7a905be6cdea5043ab73adeb8af18d14164135e0f1888d5cfd54b994c2dd3be6",
+      "sha256Basis": "JUnit XML + evaluation summary + kernel proof",
+      "evidencePath": null,
+      "primaryEvidence": [
+        {
+          "path": "src/tool_sandbox_policy.py",
+          "sha256": "3102f17cae259789e4b430c468bacea6845e53407048bf334f9c74374dca6443",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/src/tool_sandbox_policy.py"
+        },
+        {
+          "path": "tests/test_tool_sandbox_policy.py",
+          "sha256": "16ea39479538d99c5540b4b2cb2b5a32f6bc51cea0bd60ec395f6c278ee98316",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/tests/test_tool_sandbox_policy.py"
+        },
+        {
+          "path": "sandbox/seccomp_restrictive.json",
+          "sha256": "8f7d626db942eeae916e848d7a401ec97cad38e09247e6a4b2d70b20c9a9547e",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/sandbox/seccomp_restrictive.json"
+        },
+        {
+          "path": "sandbox/probe_containment.py",
+          "sha256": "8f3380b9391e0d20234c17770ac87dadf53008262cc76658b6cf06c33b651f03",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/sandbox/probe_containment.py"
+        }
+      ],
+      "sandboxKernelProof": {
+        "path": "artifacts/room-08/sandbox_kernel_proof.json",
+        "url": "/data/sandbox_kernel_proof.json",
+        "sha256": "7e1411db223277a09f6a4cbd119f081da5a6df9f94b865ea8ffa4c727052a780",
+        "bytes": 1162,
+        "status": "PASS",
+        "checks": {
+          "network_isolation": {
+            "errno": 101,
+            "error": "ENETUNREACH",
+            "passed": true,
+            "target": "169.254.169.254:80"
+          },
+          "non_root": {
+            "egid": 65534,
+            "euid": 65534,
+            "passed": true
+          },
+          "process_security": {
+            "CapBnd": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "NoNewPrivs": "1",
+            "Seccomp": "2",
+            "passed": true
+          },
+          "read_only_etc": {
+            "errno": 30,
+            "error": "EROFS",
+            "passed": true,
+            "path": "/etc/pwned"
+          },
+          "read_only_root": {
+            "errno": 30,
+            "error": "EROFS",
+            "passed": true,
+            "path": "/tmp_escape"
+          },
+          "seccomp": {
+            "architecture": "x86_64",
+            "calls": {
+              "bpf": {
+                "errno": 1,
+                "error": "EPERM",
+                "passed": true,
+                "return_value": -1,
+                "syscall_number": 321
+              },
+              "kexec_load": {
+                "errno": 1,
+                "error": "EPERM",
+                "passed": true,
+                "return_value": -1,
+                "syscall_number": 246
+              },
+              "mount": {
+                "errno": 1,
+                "error": "EPERM",
+                "passed": true,
+                "return_value": -1,
+                "syscall_number": 165
+              },
+              "ptrace": {
+                "errno": 1,
+                "error": "EPERM",
+                "passed": true,
+                "return_value": -1,
+                "syscall_number": 101
+              },
+              "unshare": {
+                "errno": 1,
+                "error": "EPERM",
+                "passed": true,
+                "return_value": -1,
+                "syscall_number": 272
+              }
+            },
+            "passed": true
+          }
+        }
+      }
     },
     {
       "artifactId": "ROOM-09",
       "roomKey": "room-09",
       "title": "Concurrency, Rate Limits & Failure Recovery",
       "status": "CI Matrix · OIDC",
-      "tests": 11,
-      "passed": 11,
-      "assertions": 44,
-      "jobId": "161284501760",
+      "tests": 34,
+      "passed": 34,
+      "assertions": 141,
+      "jobId": "161301325005",
       "jobName": "Room Evidence (room-09)",
-      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284501760",
-      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/06e855e5383f556cdaf1ec5e9887f5c591d019d2/.github/workflows/eval-verify.yml",
-      "runId": "52158138738",
-      "commitSha": "06e855e5383f556cdaf1ec5e9887f5c591d019d2",
+      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301325005",
+      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/.github/workflows/eval-verify.yml",
+      "runId": "52163383061",
+      "commitSha": "6df5a8032b35aa64e48859c7fef9dc090dceb569",
       "artifactName": "room-09-evidence",
-      "sha256": "51b2479c281dbc69b710f21fbfca3fe7cd3079289f8995c9ce6f85e4c6893bb4",
+      "sha256": "0bdaa1d8b8b9838cbc329cead13f559c37f1cbb073d14cf1b56bd1b99689ccad",
       "sha256Basis": "JUnit XML + evaluation summary",
-      "evidencePath": null
+      "evidencePath": null,
+      "primaryEvidence": [
+        {
+          "path": "src/reliability.py",
+          "sha256": "09e51b6e4db41dfdd212cb695f00027c4b5fffe5456a06b7319f72338d885560",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/src/reliability.py"
+        },
+        {
+          "path": "tests/test_reliability_hardening.py",
+          "sha256": "171979d5862b10dcee4a56047a0ceef0bc2c8f9a7f9a5a13cb756ba7b6bd3214",
+          "url": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/tests/test_reliability_hardening.py"
+        }
+      ]
     },
     {
       "artifactId": "CAPSTONE",
       "roomKey": "capstone",
       "title": "Capstone: End-to-End Fail-Closed Agent",
       "status": "CI Matrix · OIDC",
-      "tests": 525,
-      "passed": 525,
-      "assertions": 986,
-      "jobId": "161284501713",
+      "tests": 797,
+      "passed": 797,
+      "assertions": 1753,
+      "jobId": "161301325104",
       "jobName": "Room Evidence (capstone)",
-      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284501713",
-      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/06e855e5383f556cdaf1ec5e9887f5c591d019d2/.github/workflows/eval-verify.yml",
-      "runId": "52158138738",
-      "commitSha": "06e855e5383f556cdaf1ec5e9887f5c591d019d2",
+      "jobUrl": "https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301325104",
+      "workflowSpecUrl": "https://github.com/WestRocky/agentbox-capstone-template/blob/6df5a8032b35aa64e48859c7fef9dc090dceb569/.github/workflows/eval-verify.yml",
+      "runId": "52163383061",
+      "commitSha": "6df5a8032b35aa64e48859c7fef9dc090dceb569",
       "artifactName": "capstone-evidence",
-      "sha256": "831e863d1ea730ef023f2ee1923ab2e6496dc5078731c04fce4dd2eac65676b1",
+      "sha256": "4e3a8e0845e448dcfe0bf2d9eedab3edc52f8af12639eb85aac3be1502c6b8b1",
       "sha256Basis": "JUnit XML + evaluation summary",
       "evidencePath": null
     }
@@ -238,6 +435,10 @@
   const esc = (value) => String(value == null ? '' : value)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+  function formatCount(value) {
+    return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
 
   function totals() {
     const verified = data.artifacts.filter((r) => r.status === 'CI Matrix · OIDC' && r.jobUrl);
@@ -257,7 +458,7 @@
     return '<div class="provenance-totals min-w-0" data-provenance-totals>' +
       '<strong>' + t.verifiedArtifacts + '/' + t.totalArtifacts + ' standalone artifacts verified on main</strong>' +
       '<span>' + esc(t.pytest) + ' pytest tests passed</span>' +
-      '<span>' + (t.assertions == null ? 'Pending CI Run' : esc(t.assertions) + ' static assertions') + '</span>' +
+      '<span>' + (t.assertions == null ? 'Pending CI Run' : esc(formatCount(t.assertions)) + ' static assertions') + '</span>' +
       '<small>Totals use the capstone full suite without double-counting overlapping room suites. Assertion counts are derived from the test source at the signed commit.</small>' +
       '</div>';
   }
@@ -267,6 +468,17 @@
       const verified = r.status === 'CI Matrix · OIDC' && Boolean(r.jobUrl);
       const evidence = verified && r.evidencePath
         ? '<div><a class="dossier-link" href="https://github.com/' + esc(data.repository) + '/blob/' + esc(r.commitSha) + '/' + esc(r.evidencePath) + '" target="_blank" rel="noopener noreferrer">Committed room record</a></div>' : '';
+      const primary = verified && Array.isArray(r.primaryEvidence)
+        ? '<div class="muted" data-primary-evidence="' + esc(r.artifactId) + '">' + r.primaryEvidence.map((entry) =>
+          '<div><a class="dossier-link mono" style="white-space:nowrap" href="' + esc(entry.url) + '" target="_blank" rel="noopener noreferrer" title="SHA-256 ' + esc(entry.sha256) + '">' + esc(entry.path) + '</a></div>').join('') + '</div>'
+        : '';
+      const k = verified && r.sandboxKernelProof;
+      const kernel = k
+        ? '<div class="muted" data-sandbox-kernel-proof><a class="dossier-link" href="' + esc(k.url) + '">sandbox_kernel_proof.json</a> · ' + esc(k.status) +
+          '<div><code title="' + esc(k.sha256) + '">' + esc(k.sha256.slice(0, 12)) + '</code></div>' +
+          '<div>Network: ' + esc(k.checks.network_isolation.error) + ' · Root filesystem: ' + esc(k.checks.read_only_root.error) +
+          ' · UID ' + esc(k.checks.non_root.euid) + ' · Restricted syscalls: EPERM</div></div>'
+        : '';
       return '<tr data-provenance-row="' + esc(r.artifactId) + '">' +
         '<th scope="row" class="mono">' + esc(r.artifactId) + '</th>' +
         '<td>' + esc(r.title) + '</td>' +
@@ -276,7 +488,7 @@
           ? '<a class="dossier-link workflow-run-link" href="' + esc(r.jobUrl) + '" target="_blank" rel="noopener noreferrer">Job #' + esc(r.jobId) + '</a>' + '<div class="muted">' + esc(r.jobName) + '</div>'
           : '<a class="dossier-link" href="' + esc(r.workflowSpecUrl) + '" target="_blank" rel="noopener noreferrer">Workflow spec</a>') + '</td>' +
         '<td class="mono">' + (verified && r.sha256
-          ? '<code title="' + esc(r.sha256) + '">' + esc(r.sha256.slice(0, 12)) + '</code><div class="muted">' + esc(r.sha256Basis || 'Artifact') + '</div>' + evidence
+          ? '<code title="' + esc(r.sha256) + '">' + esc(r.sha256.slice(0, 12)) + '</code><div class="muted">' + esc(r.sha256Basis || 'Artifact') + '</div>' + evidence + primary + kernel
           : 'Pending CI Run') + '</td>' +
         '</tr>';
     }).join('');
@@ -311,6 +523,12 @@
     return '<p class="muted trust-boundary-note" data-trust-boundary-note><strong>Verification trust boundary:</strong> The example portfolio is a self-maintained reference pipeline. Its keyless OIDC + Cosign signature proves build provenance, not independent grading. Tier 2 applies to an independent learner repository (<code>&lt;learner-org&gt;/&lt;repo&gt;</code>) that receives a signed <code>blind_grade_verdict.sigstore.json</code> from <code>WestRocky/spaceeggz-grader</code>. Reviewers can reproduce the reference locally; see <a class="dossier-link" href="#/operator/reference">Trust Boundary &amp; Independent Verification</a>.</p>';
   }
 
+  function pytestSummary() {
+    const t = totals();
+    if (t.tests == null || t.assertions == null) return 'Pending CI Run';
+    return t.pytest + ' pytest tests (' + formatCount(t.assertions) + ' static assertions)';
+  }
+
   scope.AgentBox.provenance_manifest = freeze(data);
-  scope.AgentBox.Provenance = Object.freeze({ totals, renderTotals, renderTable, renderBenchmarkSummary, renderVerificationNote });
+  scope.AgentBox.Provenance = Object.freeze({ totals, pytestSummary, renderTotals, renderTable, renderBenchmarkSummary, renderVerificationNote });
 })(typeof window !== 'undefined' ? window : globalThis);

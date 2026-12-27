@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { parseModule } from '../scripts/ingest-provenance-manifest.mjs';
 
-const SHOWCASE_SHA = '06e855e5383f556cdaf1ec5e9887f5c591d019d2';
-const SHOWCASE_RUN = '52158138738';
+const SHOWCASE_SHA = '6df5a8032b35aa64e48859c7fef9dc090dceb569';
+const SHOWCASE_RUN = '52163383061';
 const LAB_IDS = [
   'gap-matcher',
   'inbox-shield',
@@ -44,7 +44,7 @@ test('reference dossier and Command HQ pin the attested main run and inspectable
   assert.match(html, new RegExp(`actions/runs/${SHOWCASE_RUN}`));
   assert.match(html, new RegExp(SHOWCASE_SHA));
   assert.match(html, /TIER 1B · KEYLESS OIDC \(LIVE\)|Tier 2 · Blind-Grader Attested \(Live\)/);
-  assert.match(html, /60\/60 deterministic eval cases \(schema_structured_output 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · 525\/525 pytest assertions · verifier_overhead_p95_ms 12\.373 · end_to_end_task_latency_p95_ms 12\.633/);
+  assert.match(html, /60\/60 deterministic eval cases \(schema_structured_output 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · 797\/797 pytest tests \(1,753 static assertions\) · verifier_overhead_p95_ms 16\.961 · end_to_end_task_latency_p95_ms 17\.105/);
   assert.doesNotMatch(html, /51867578737/);
   assert.doesNotMatch(html, /ba6533ea01f1f4d092744b94d99c6c5b864ee25f/);
   assert.doesNotMatch(profileSrc, /51867578737/);
@@ -62,12 +62,12 @@ test('reference dossier and Command HQ pin the attested main run and inspectable
 
   assert.match(app, /data-reference-showcase/);
   const tele = readFileSync('public/js/data/referenceTelemetry.js', 'utf8');
-  assert.match(tele, /workflowRunId:\s*'52158138738'/);
-  assert.match(tele, /verifierOverheadP95Ms:\s*12\.373/);
-  assert.match(tele, /harnessWallClockP95Ms:\s*12\.633/);
+  assert.match(tele, /workflowRunId:\s*'52163383061'/);
+  assert.match(tele, /verifierOverheadP95Ms:\s*16\.961/);
+  assert.match(tele, /harnessWallClockP95Ms:\s*17\.105/);
   assert.match(app, /at commit \$\{shortSha\}/);
   assert.match(app, /60\/60/);
-  assert.match(app, /window\.AgentBox\.Provenance\.totals\(\)\.pytest/);
+  assert.match(app, /window\.AgentBox\.Provenance\.pytestSummary\(\)/);
   assert.match(app, /Self-Verified \/ Unattested/);
   assert.doesNotMatch(app, /51867578737/);
   assert.doesNotMatch(app, /ba6533ea/);

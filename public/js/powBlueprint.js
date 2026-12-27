@@ -81,6 +81,7 @@ window.AgentBox.PowBlueprint = (function () {
             <span class="tag tag-green">PASSING SUITE</span>
           </div>
           <p class="muted">A recruiter-facing receipt requires these groups in the JUnit XML, plus the room-specific assertions below. Practice checkpoints do not substitute for this gate.</p>
+          ${room.id === 'room-00' && window.AgentBox.Room00Lab && window.AgentBox.Room00Lab.renderGateContract ? window.AgentBox.Room00Lab.renderGateContract() : ''}
           <ul class="pow-group-list">
             ${spec.groups.map((group) => `<li><code>${escapeHtml(group)}</code></li>`).join('')}
           </ul>

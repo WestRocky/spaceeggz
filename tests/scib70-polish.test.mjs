@@ -77,8 +77,8 @@ test('Command HQ baseline vs hardened card renders baseline → hardened compari
   assert.equal(cmp.injectionResistance.hardened, '100%');
   assert.equal(cmp.costPerTaskUsd.baseline, 0.004209);
   assert.equal(cmp.costPerTaskUsd.hardened, 0.001856);
-  assert.equal(cmp.verifierOverheadP95Ms.baseline, 0.001);
-  assert.equal(AB.REFERENCE_TELEMETRY.verifierOverheadP95Ms, 12.373);
+  assert.equal(cmp.verifierOverheadP95Ms.baseline, 0.003);
+  assert.equal(AB.REFERENCE_TELEMETRY.verifierOverheadP95Ms, 16.961);
   for (const key of ['schema_pass_rate', 'injection_resistance', 'hardened_cases', 'harness_wall_clock_p95', 'verifier_overhead_p95']) {
     assert.ok(app.includes('data-telemetry="' + key + '"'), key);
   }
@@ -87,7 +87,7 @@ test('Command HQ baseline vs hardened card renders baseline → hardened compari
 
   const ref = AB.OperatorProfile.referenceDossier();
   const html = AB.OperatorProfile.render(ref);
-  assert.match(html, /0\.001/);
+  assert.match(html, /0\.003/);
   assert.match(html, /0\.004209/);
   assert.match(html, /0\.001856/);
 });
@@ -108,14 +108,14 @@ test('Python-context copy uses Python equality and Intel Sources cite Python Lan
 test('Self-Reported Engineering Brief renders semantic anchor links instead of raw GitHub URLs', () => {
   const AB = dataBundle();
   const md = AB.OperatorProfile.referenceDossier().briefMarkdown;
-  assert.match(md, /\*\*Eval JSON artifact:\*\* \[evals\/cases\.json @ 06e855e\]\(https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/blob\/06e855e5383f556cdaf1ec5e9887f5c591d019d2\/evals\/cases\.json\)/);
-  assert.match(md, /\*\*JUnit XML artifact:\*\* \[Workflow run #52158138738\]\(https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/52158138738(?:\/job\/\d+)?\)/);
+  assert.match(md, /\*\*Eval JSON artifact:\*\* \[evals\/cases\.json @ 6df5a80\]\(https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/blob\/6df5a8032b35aa64e48859c7fef9dc090dceb569\/evals\/cases\.json\)/);
+  assert.match(md, /\*\*JUnit XML artifact:\*\* \[Workflow run #52163383061\]\(https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/52163383061(?:\/job\/\d+)?\)/);
   assert.match(md, /\*Generated via SpaceEggz Reference Harness — Self-Reported Engineering Brief\*/);
   const html = AB.OperatorProfile.render(AB.OperatorProfile.referenceDossier());
   const brief = html.slice(html.indexOf('operator-brief'));
   const briefHtml = brief.slice(0, brief.indexOf('</section>'));
-  assert.match(briefHtml, /<a href="https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/blob\/[^"]+evals\/cases\.json" target="_blank" rel="noopener noreferrer">evals\/cases\.json @ 06e855e<\/a>/);
-  assert.match(briefHtml, />Workflow run #52158138738<\/a>/);
+  assert.match(briefHtml, /<a href="https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/blob\/[^"]+evals\/cases\.json" target="_blank" rel="noopener noreferrer">evals\/cases\.json @ 6df5a80<\/a>/);
+  assert.match(briefHtml, />Workflow run #52163383061<\/a>/);
   const textOnly = briefHtml.replace(/<a [^>]*>[\s\S]*?<\/a>/g, '');
   assert.doesNotMatch(textOnly, /https?:\/\/github\.com/);
 });

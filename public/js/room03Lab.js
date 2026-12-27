@@ -230,7 +230,7 @@
       '<summary>Optional Adapter: Wiring Signed Approvals into n8n, Slack, or PagerDuty</summary>' +
       '<div style="padding:10px 12px;font-size:12.5px;" class="muted">' +
       '<p style="margin:0 0 6px;">Workflow UIs (n8n, Slack interactive buttons, PagerDuty webhooks) are replaceable <strong>notification adapters</strong> — never the security boundary. Keep all state-machine enforcement, canonical SHA-256 intent verification, TTL expiration, nonce tracking, and constant-time HMAC/Ed25519 signature checks inside your Python execution gate (<code>approval_gate.py</code>).</p>' +
-      '<p style="margin:0;">If you want to connect a self-hosted n8n webhook as an optional notification transport, the legacy reference workflow template (<code>fail_closed_approval_gate.n8n.json</code>) remains available in the starter repository as a secondary adapter example.</p>' +
+      '<p style="margin:0;">If you want to connect a self-hosted n8n webhook as an optional notification transport, the legacy reference workflow template (<code>docs/optional-adapters/fail_closed_approval_gate.n8n.json</code>) remains available in the starter repository as a secondary adapter example.</p>' +
       '</div>' +
       '</details>' +
       '<div class="r00-digest-dock" data-r03-digest-dock>' +

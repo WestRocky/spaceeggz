@@ -11,6 +11,11 @@
 
 window.AgentBox = window.AgentBox || {};
 
+const CANONICAL_PROVENANCE_SHA = (window.AgentBox.provenance_manifest || {}).commitSha || 'Pending CI Run';
+const CANONICAL_PYTEST_SUMMARY = window.AgentBox.Provenance && window.AgentBox.Provenance.pytestSummary
+  ? window.AgentBox.Provenance.pytestSummary()
+  : 'Pending CI Run';
+
 window.AgentBox.COMPLIANCE_MAPPINGS = {
   provenanceNote:
     'Each mapped control links to a named SpaceEggz room, a concrete engineering artifact, and a CI or repository evidence source a reviewer can open. Practice checkpoints, browser Pre-Flight Drills, and imported save JSON are not evidence. A passing self-hosted GitHub Actions run can support a Tier 1 receipt after SpaceEggz checks the workflow path, commit SHA, and canonical SHA-256 hashes of the workflow file and scripts/enforce_eval_gate.py. That receipt stays TIER 1 · SELF-VERIFIED / UNATTESTED. These mappings are Control Mapping & Architectural Alignment Targets only — not a certification, FedRAMP authorization, CMMC certification, or NIST compliance claim. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation (WestRocky/spaceeggz-grader).',
@@ -48,14 +53,14 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           }
         ],
         engineeringArtifacts: [
-          'rooms/room-00.md records the written operating rhythm, Stale-Experiment Stop Rule (7-Day Sunset), and weekly ship log.',
-          'The Room 00 governance charter states the fail-closed rule: nothing is sent, published, spent, or altered without Operator approval.',
+          'ROOM-00 // Fail-Closed Triage & Verifier Contract starts with a forensic audit of the trace_inc_0419.jsonl trace to identify fail-open behavior.',
+          'src/triage_gate.py enforces strict input validation, upstream HTTP checks, and an immutable tool allowlist, returning BLOCKED on unsafe input.',
           'README.md Proof of Work index points reviewers at CI runs rather than self-reported practice scores.',
-          'Room 00 orientation defines operator proficiency against fail-closed harness standards before later rooms treat CI receipts as hiring evidence.'
+          'docs/threat_model_room00.md is a 1-page threat model covering trust boundaries, fail-closed invariants, failure modes, and non-goals.'
         ],
         evidenceSources: [
-          'rooms/room-00.md governance charter and weekly ship log in the operator portfolio repository.',
-          'GitHub Actions eval-verify.yml run that still requires at least 25 tests, a 95 percent pass rate, and zero skips before a receipt can be requested.',
+          '.github/workflows/room00-gate.yml runs at least 15 deterministic pytest tests with zero skips across test_malformed_input, test_silent_skip, test_capability_boundary, and test_benign_invariants.',
+          'GitHub Actions eval-verify.yml is an accepted alternate monorepo capstone workflow when its ROOM-00 job meets the same contract; the local verifier emits ROOM00-VERIFIED:<12-hex>.',
           'Operator portfolio CI-Verified Artifacts table, labeled Self-Verified / Unattested.'
         ]
       },
@@ -91,7 +96,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         evidenceSources: [
           'CI JUnit XML and artifacts/eval_summary.json from the pinned commit SHA.',
           'Named pytest groups test_schema, test_injection, and test_fail_closed executed by scripts/enforce_eval_gate.py.',
-          'Reference showcase workflow run https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738 at commit 06e855e5383f556cdaf1ec5e9887f5c591d019d2, signed with keyless GitHub OIDC + Sigstore/Cosign provenance (Tier 1B live; 60/60 deterministic eval cases, 525/525 pytest).'
+          `Reference showcase workflow run https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061 at commit ${CANONICAL_PROVENANCE_SHA}, signed with keyless GitHub OIDC + Sigstore/Cosign provenance (Tier 1B live; 60/60 deterministic eval cases, ${CANONICAL_PYTEST_SUMMARY}).`
         ]
       },
       {
@@ -144,13 +149,13 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           }
         ],
         engineeringArtifacts: [
-          'workflows/fail_closed_approval_gate.n8n.json places webhook, wait, IF, and BLOCKED branches after the agent, not inside it.',
+          'src/approval_gate.py enforces a cryptographic human-in-the-loop state machine, binding approval to the canonical intent hash and rejecting expired, replayed, or substituted requests.',
           'tests/test_fail_closed_approval.py covers timeout, rejection, unreachable reviewer, and missing-review cases.',
           'docs/ARCHITECTURE.md records that send, publish, or spend waits for an explicit approved decision on the same payload hash.'
         ],
         evidenceSources: [
           'CI group test_fail_closed_approval with the shared fail-closed gate.',
-          'Exported n8n workflow JSON at the pinned commit SHA.',
+          'artifacts/rooms/room-03.json records cryptographic approval-gate test evidence at the pinned commit SHA.',
           'Architecture spec showing the approval gate as an external control, labeled Self-Verified / Unattested.'
         ]
       },
@@ -377,7 +382,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         evidenceSources: [
           'Capstone repository URL, workflow run URL, and 40-character commit SHA on the Operator portfolio.',
           'evals/cases.json, tests/test_eval_harness.py, and scripts/enforce_eval_gate.py in the pinned tree.',
-          'Reference showcase links for architecture, threat model, eval JSON, room artifacts, and workflow run 52158138738 at commit 06e855e5. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign provenance on this run (60/60 deterministic eval cases, 525/525 pytest). Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation is published for the earlier commit 01a0f3c4c353b1052e535ab9426ba8a86e9aaabd.'
+          `Reference showcase links for architecture, threat model, eval JSON, room artifacts, and workflow run 52163383061 at commit ${CANONICAL_PROVENANCE_SHA}. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign provenance on this run (60/60 deterministic eval cases, ${CANONICAL_PYTEST_SUMMARY}). The separate external Tier 2 blind-grader attestation applies only to the earlier commit recorded in its signed verdict.`
         ]
       }
     ]
@@ -473,9 +478,9 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'Side-effecting tools run only after ALLOW of the same payload hash.'
         ],
         ciEvidence: [
-          'workflows/fail_closed_approval_gate.n8n.json and tests/test_fail_closed_approval.py.',
+          'src/approval_gate.py and tests/test_fail_closed_approval.py.',
           'src/sandbox_runner.py, tests/test_sandbox_egress.py, and security/THREAT_MODEL.md.',
-          'Downloadable starters fail_closed_approval_gate.n8n.json and tool_sandbox_policy.py.'
+          'Downloadable starters approval_gate.py and tool_sandbox_policy.py.'
         ]
       },
       {
@@ -558,7 +563,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'scripts/enforce_eval_gate.py exit code, requiring at least 25 tests, 95 percent pass rate, zero skips, and the groups test_schema, test_injection, and test_fail_closed.',
           'Operator portfolio workflow-run URL and commit SHA for the same tree.'
         ],
-        provenanceStatus: 'Tier 2 · Blind-Grader Attested (Live). WestRocky/spaceeggz-grader signed blind_grade_verdict.json with keyless GitHub OIDC and Sigstore Cosign for candidate commit 01a0f3c4c353b1052e535ab9426ba8a86e9aaabd. Control Mapping Targets only — not a certification.'
+        provenanceStatus: `Tier 1B (Live): keyless GitHub OIDC + Sigstore Cosign provenance for commit ${CANONICAL_PROVENANCE_SHA}. Tier 2 · Blind-Grader Attested (Live): a separate external attestation from WestRocky/spaceeggz-grader applies only to the earlier commit recorded in its signed verdict; it does not attest this commit. Control Mapping Targets only — not a certification.`,
       },
       {
         evidenceId: 'sha256-anti-tamper',
@@ -655,7 +660,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
 };
 
 window.AgentBox.COMPLIANCE_MAPPINGS.evidenceLinks = Object.freeze({
-  repoBase: 'https://github.com/WestRocky/agentbox-capstone-template/blob/06e855e5383f556cdaf1ec5e9887f5c591d019d2',
+  repoBase: `https://github.com/WestRocky/agentbox-capstone-template/blob/${CANONICAL_PROVENANCE_SHA}`,
   nist: Object.freeze({
   "ROOM-00": [
     {
@@ -713,8 +718,8 @@ window.AgentBox.COMPLIANCE_MAPPINGS.evidenceLinks = Object.freeze({
       "path": "tests/test_fail_closed_approval.py"
     },
     {
-      "label": "workflows/fail_closed_approval_gate.n8n.json",
-      "path": "workflows/fail_closed_approval_gate.n8n.json"
+      "label": "artifacts/rooms/room-03.json",
+      "path": "artifacts/rooms/room-03.json"
     }
   ],
   "ROOM-04": [
