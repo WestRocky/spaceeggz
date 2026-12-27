@@ -30,11 +30,12 @@
         if (open && index === -1) {
           previous.set(d.root, document.activeElement);
           stack.push(d.root);
-          if (d.root !== 'local-state-modal' && el.parentElement !== document.body) document.body.appendChild(el);
-          if (d.root === 'local-state-modal') {
-            const wrapper = document.getElementById('local-state-overlay');
-            if (wrapper) wrapper.hidden = false;
+          // All dialogs share one layer; the most recently opened dialog must be last in body.
+          const overlay = d.root === 'local-state-modal' ? document.getElementById('local-state-overlay') : el;
+          if (overlay && (overlay.parentElement !== document.body || document.body.lastElementChild !== overlay)) {
+            document.body.appendChild(overlay);
           }
+          if (d.root === 'local-state-modal' && overlay) overlay.hidden = false;
           setTimeout(() => {
             if (!el.hidden && !el.contains(document.activeElement)) {
               const first = focusable(el)[0];

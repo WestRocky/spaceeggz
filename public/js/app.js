@@ -789,7 +789,7 @@ window.AgentBox.App = (function () {
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span class="mono" style="font-size:11.5px;color:var(--neon-cyan);font-weight:800;">${room.trackBadge || room.code}</span>
-              <span class="tag tag-cyan">${room.pillar}</span>
+              ${room.id === 'room-00' ? '' : `<span class="tag tag-cyan">${room.pillar}</span>`}
               ${room.durationLabel ? `<span class="tag tag-muted">${room.durationLabel}</span>` : ''}
               ${room.due ? `<span class="tag tag-muted">${formatDueTag(room.due)}</span>` : ''}
             </div>
@@ -1375,7 +1375,7 @@ window.AgentBox.App = (function () {
             <p>Rooms are structured engineering crucibles (3–10h per room). Open <strong>Room 00</strong> first. Inside a room you will see:</p>
             <ul class="start-plain-list">
               <li><strong>Tasks</strong> explain the idea, then ask a multiple-choice question.</li>
-              <li><strong>Hints</strong> are optional. Use one if you are stuck. Hints are optional study aids.</li>
+              <li><strong>Hints</strong> are optional. Use one if you are stuck.</li>
               <li><strong>The lab workspace</strong> is a safe practice pane. Change the controls, run the check, and read the result.</li>
               <li><strong>Local verifier checks</strong> confirm your work offline. Run the room's local verifier and submit its deterministic digest, <code>ROOMXX-VERIFIED:&lt;12-hex&gt;</code>. A correct check marks the task complete locally.</li>
             </ul>

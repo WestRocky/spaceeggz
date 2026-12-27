@@ -657,6 +657,7 @@ window.AgentBox.OperatorProfile = (function () {
       ? window.AgentBox.generateCapstoneBriefMarkdown({
           operator: 'Reference Showcase Operator',
           domain: 'Everyday Ops',
+          omitCostPerTask: true,
           repo: SHOWCASE.repo,
           verifiedCiRun: SHOWCASE.verifiedCiRun,
           charter: 'Title: SpaceEggz Capstone Template Reference Harness\nProblem: A naive verifier missed schema holes and most prompt injections, then failed open on unexpected errors.\nTarget user: A technical hiring manager reviewing fail-closed agent work.\nSuccess criteria: Missing inputs halt with BLOCK, injections stay data, and CI records the eval delta.',

@@ -44,7 +44,7 @@ test('QuickNav header and placeholder are shortened for narrow viewports', () =>
   const html = readFileSync('public/index.html', 'utf8');
   assert.match(html, /<span>QUICKNAV \/\/ SpaceEggz<\/span>/);
   assert.doesNotMatch(html, /QUICKNAV \/\/ operator@agentbox:~\/2027-playbook/);
-  assert.match(html, /id="attackbox-input"[\s\S]*?placeholder="Type 'help', 'status', or 'audit'\.\.\."/);
+  assert.match(html, /id="attackbox-input"[\s\S]*?placeholder="Type 'help', 'rooms', or 'open room-00'\.\.\."/);
   assert.doesNotMatch(html, /placeholder="Type 'help', 'status', 'scan-inbox'/);
 });
 
