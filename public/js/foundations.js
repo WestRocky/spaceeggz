@@ -124,6 +124,7 @@
       '<li>Implement bounded retry logic (max 2 retries with backoff) for 429 responses.</li>',
       '<li>Write 5 pytest unit tests (happy path, schema rejection, 429 exhaustion) and produce a green GitHub Actions run.</li>',
       '</ol>',
+      '<p><a class="btn btn-cyan" href="https://github.com/WestRocky/spaceeggz-preflight-gate" target="_blank" rel="noopener noreferrer" data-foundations-preflight>Open Pre-Flight Starter Template on GitHub ↗</a></p>',
       checkbox('gate', 'Mark the Graduation Gate complete locally', state),
       '</section>',
       '<p class="foundations-cta"><a class="btn btn-primary" href="#/room/00" data-foundations-room00>Ready for the Harness? Enter ROOM-00 →</a></p>',
