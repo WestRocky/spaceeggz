@@ -24,6 +24,8 @@ window.AgentBox.App = (function () {
     tracker: 'tracker',
     badges: 'codex',
     codex: 'codex',
+    foundations: 'foundations',
+    primer: 'foundations',
     capstone: 'capstone',
     privacy: 'privacy',
     terms: 'terms',
@@ -93,6 +95,7 @@ window.AgentBox.App = (function () {
     if (currentView === 'rooms') return '#/learning-path';
     if (currentView === 'tracker') return '#/ops-tracker';
     if (currentView === 'codex') return '#/badges';
+    if (currentView === 'foundations') return '#/foundations';
     if (currentView === 'capstone') return '#/capstone';
     if (currentView === 'operator') return `#/operator/${encodeURIComponent(operatorHandle || 'me')}`;
     if (currentView === 'privacy') return '#/privacy';
@@ -424,6 +427,7 @@ window.AgentBox.App = (function () {
           <section class="panel hq-prereq-strip" data-hq-prereq-strip>
             <span class="mono">PREREQUISITES:</span> Python 3.12+ · Git &amp; GitHub Actions · JSON Schema / Pydantic · CLI debugging
             <a class="dossier-link" href="#/start-here">Full checklist on Start Here →</a>
+            <a class="dossier-link" href="#/foundations" data-foundations-offramp>Missing any of these? Complete the Engineering Foundations Primer →</a>
           </section>
           <section class="hq-arch-summary" data-hq-arch-summary>
             <div class="eyebrow">ARCHITECTURAL SUMMARY</div>
@@ -1430,6 +1434,9 @@ window.AgentBox.App = (function () {
         main.innerHTML = renderCodexFallback();
       }
     }
+    else if (currentView === 'foundations') main.innerHTML = window.AgentBox.Foundations
+      ? window.AgentBox.Foundations.render()
+      : '<section class="panel"><p>Engineering Foundations Primer is unavailable.</p></section>';
     else if (currentView === 'capstone') main.innerHTML = window.AgentBox.Capstone.render();
     else if (currentView === 'operator') main.innerHTML = renderOperatorView();
     else if (currentView === 'pow') main.innerHTML = window.AgentBox.PowBlueprint
@@ -1441,6 +1448,7 @@ window.AgentBox.App = (function () {
 
     refreshHud();
     bindViewEvents(main);
+    if (currentView === 'foundations' && window.AgentBox.Foundations) window.AgentBox.Foundations.bind(main);
   }
 
   function bindViewEvents(root) {

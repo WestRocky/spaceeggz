@@ -5116,3 +5116,16 @@ button.phase-jump-link:focus-visible {
 }
 #local-state-modal[hidden] { display: none !important; }
 #study-bot-input { white-space: pre-wrap; min-height: 120px; resize: vertical; }
+
+
+/* Engineering Foundations Primer */
+.foundations-primer { display: grid; gap: 16px; }
+.foundations-boundary { border-color: var(--amber, #f5b942); }
+.foundations-module > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.foundations-module-body { display: grid; gap: 8px; margin-top: 12px; }
+.foundations-module-body h3 { margin: 8px 0 0; font-size: 0.95rem; }
+.foundations-command { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.foundations-check { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.foundations-gate-list { margin: 8px 0 12px 1.2rem; }
+.foundations-counter { margin: 0; }
+.hq-prereq-strip [data-foundations-offramp] { display: inline-block; margin-left: 8px; }

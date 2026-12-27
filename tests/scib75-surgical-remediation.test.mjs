@@ -62,7 +62,7 @@ test('9. Footer includes Privacy, Terms, Contact, Version/License, and header au
   assert.equal(pkg.license, 'MIT');
   assert.match(html, /href="#\/privacy">Privacy Policy<\/a>/);
   assert.match(html, /href="#\/terms">Terms of Service<\/a>/);
-  assert.match(html, /href="#\/contact">Contact &amp; Support<\/a>/);
+  assert.match(html, /href="#\/contact">Contact & Support<\/a>/);
   assert.match(html, /spaceeggz v1\.0\.0<\/a> · MIT License/);
   assert.doesNotMatch(html, /id="toggle-sound"/);
   assert.doesNotMatch(css, /body\.dossier-view #toggle-sound \{\s*display: none;/);

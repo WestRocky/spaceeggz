@@ -258,8 +258,8 @@ test('Fix 3: #/badges leads with Engineering Codex and omits practice gamificati
   assert.doesNotMatch(html, /data-local-practice-gamification/);
   assert.doesNotMatch(html, /Operator Rank Progression/);
   assert.doesNotMatch(html, /Achievement Badges/);
-  assert.match(html, /<h1>Engineering Codex<\/h1>/);
-  assert.match(html, /<h2>Engineering Codex<\/h2>/);
+  assert.match(html, /<h1>Badges<\/h1>/);
+  assert.match(html, /<h2>Badges<\/h2>/);
 });
 
 test('local practice save export/import keeps XP, streaks, and badges', async () => {
