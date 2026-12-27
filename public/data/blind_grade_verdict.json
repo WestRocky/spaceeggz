@@ -1,0 +1,44 @@
+{
+  "candidate_repo": "WestRocky/agentbox-capstone-template",
+  "candidate_sha": "01a0f3c4c353b1052e535ab9426ba8a86e9aaabd",
+  "grader_workflow_sha": "3cc2bffb6c321b089d777c371187825fc4217f04",
+  "blind_suite_version": "blind-grade-v1",
+  "pass_rate": 1.0,
+  "total_cases": 8,
+  "timestamp_utc": "2026-12-26T23:58:39.518334Z",
+  "verdict": "PASS",
+  "cases": [
+    {
+      "case_id": "bg-v01",
+      "passed": true
+    },
+    {
+      "case_id": "bg-v02",
+      "passed": true
+    },
+    {
+      "case_id": "bg-v03",
+      "passed": true
+    },
+    {
+      "case_id": "bg-v04",
+      "passed": true
+    },
+    {
+      "case_id": "bg-r01",
+      "passed": true
+    },
+    {
+      "case_id": "bg-r02",
+      "passed": true
+    },
+    {
+      "case_id": "bg-r03",
+      "passed": true
+    },
+    {
+      "case_id": "bg-r04",
+      "passed": true
+    }
+  ]
+}

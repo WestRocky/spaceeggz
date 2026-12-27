@@ -1,0 +1,14 @@
+{
+  "cosign_verified": true,
+  "candidate_repo": "WestRocky/agentbox-capstone-template",
+  "candidate_sha": "01a0f3c4c353b1052e535ab9426ba8a86e9aaabd",
+  "verdict": "PASS",
+  "certificate_identity": "https://github.com/WestRocky/spaceeggz-grader/.github/workflows/blind-grade.yml@refs/heads/main",
+  "certificate_oidc_issuer": "https://token.actions.githubusercontent.com",
+  "grader_workflow_sha": "3cc2bffb6c321b089d777c371187825fc4217f04",
+  "workflow_run_id": 52028263368,
+  "rekor_log_index": 4594982625,
+  "grade_sha256": "267d71d5f1f04aa04eb0ddf667e63ef98a0e61b35acea89ae0dad2ecb1eb07f2",
+  "sigstore_sha256": "8f92c3d29601c0052d443f5971478d2f106bfc60e7c896d2423b4c0ecea354e2",
+  "verifier": "https://spaceeggz-cosign-verifier.fly.dev/verify"
+}

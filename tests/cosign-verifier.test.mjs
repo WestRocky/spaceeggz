@@ -45,7 +45,10 @@ const issuerIdx = argv.indexOf('--certificate-oidc-issuer');
 const regexpIdx = argv.indexOf('--certificate-identity-regexp');
 if (argv[0] !== 'verify-blob') process.exit(2);
 if (argv[issuerIdx + 1] !== ${JSON.stringify(OIDC_ISSUER)}) process.exit(3);
-if (argv[regexpIdx + 1] !== ${JSON.stringify(CERTIFICATE_IDENTITY_REGEXP)}) process.exit(4);
+const exactIdx = argv.indexOf('--certificate-identity');
+const regexpOk = regexpIdx >= 0 && argv[regexpIdx + 1] === ${JSON.stringify(CERTIFICATE_IDENTITY_REGEXP)};
+const exactOk = exactIdx >= 0 && typeof argv[exactIdx + 1] === 'string' && argv[exactIdx + 1].startsWith('https://github.com/WestRocky/spaceeggz-grader/');
+if (!regexpOk && !exactOk) process.exit(4);
 if (!argv.includes('--bundle')) process.exit(5);
 process.exit(${exitCode});
 `);
@@ -194,8 +197,8 @@ test('stubbed cosign verify-blob success requires the pinned issuer and identity
       assert.equal(argv[1], '--bundle');
       assert.equal(argv[3], '--certificate-oidc-issuer');
       assert.equal(argv[4], 'https://token.actions.githubusercontent.com');
-      assert.equal(argv[5], '--certificate-identity-regexp');
-      assert.equal(argv[6], '^https://github\\.com/WestRocky/spaceeggz-grader/\\.github/workflows/.*$');
+      assert.equal(argv[5], '--certificate-identity');
+      assert.equal(argv[6], TRUSTED_IDENTITY);
     });
   } finally {
     rmSync(stub.dir, { recursive: true, force: true });

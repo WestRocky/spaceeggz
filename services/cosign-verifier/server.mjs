@@ -84,15 +84,20 @@ export function canonicalAttestationPayload(attestation) {
   return `${JSON.stringify(sortKeys(attestation), null, 2)}\n`;
 }
 
-export function cosignVerifyBlobArgs({ bundlePath, payloadPath }) {
+export const BLIND_GRADE_IDENTITY =
+  'https://github.com/WestRocky/spaceeggz-grader/.github/workflows/blind-grade.yml@refs/heads/main';
+
+export function cosignVerifyBlobArgs({ bundlePath, payloadPath, certificateIdentity }) {
+  const identityArgs = certificateIdentity
+    ? ['--certificate-identity', certificateIdentity]
+    : ['--certificate-identity-regexp', CERTIFICATE_IDENTITY_REGEXP];
   return [
     'verify-blob',
     '--bundle',
     bundlePath,
     '--certificate-oidc-issuer',
     OIDC_ISSUER,
-    '--certificate-identity-regexp',
-    CERTIFICATE_IDENTITY_REGEXP,
+    ...identityArgs,
     payloadPath
   ];
 }
@@ -156,9 +161,11 @@ export async function verifyRequest(body, options = {}) {
   }
 
   const identity = trim(body?.certificate_identity);
-  if (identity && !IDENTITY_RE.test(identity)) {
+  if (identity && identity !== BLIND_GRADE_IDENTITY && !IDENTITY_RE.test(identity)) {
     return fail(422, 'certificate_identity is not pinned to WestRocky/spaceeggz-grader workflows');
   }
+  // Any explicit certificate_identity is pinned exactly. Omitting it keeps the legacy regexp.
+  const exactIdentity = identity;
 
   const serializedBundle = serializeBundle(body?.bundle);
   if (!serializedBundle) {
@@ -191,7 +198,7 @@ export async function verifyRequest(body, options = {}) {
     const payloadPath = path.join(workDir, 'attestation.json');
     await writeFile(bundlePath, serializedBundle, 'utf8');
     await writeFile(payloadPath, payload, 'utf8');
-    const result = await runCosign(bin, cosignVerifyBlobArgs({ bundlePath, payloadPath }), timeoutMs);
+    const result = await runCosign(bin, cosignVerifyBlobArgs({ bundlePath, payloadPath, certificateIdentity: exactIdentity }), timeoutMs);
     if (!result.ok) {
       if (result.missing) return fail(422, 'cosign binary is not available');
       if (result.timedOut) return fail(422, 'cosign verify-blob timed out');
