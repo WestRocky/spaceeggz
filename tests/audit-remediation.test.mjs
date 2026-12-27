@@ -153,11 +153,12 @@ test('B2 joke distractors and telegraphed answers are gone', () => {
   const r4 = rooms['room-04'].tasks[0];
   const r5 = rooms['room-05'].tasks[0];
   const r9 = rooms['room-09'].tasks[0];
-  const r4q1 = r4.questions.find((q) => q.id === 'r4-q1');
+  const r4q1 = r4.questions.find((q) => q.id === 'r04-t1-audit');
   const r9q1 = r9.questions.find((q) => q.id === 'r9-q1');
 
-  assert.equal(r4q1.options.includes('Unbounded shared message history across all sub-agents'), true);
-  assert.equal(r4q1.options.some((opt) => /emoji set/i.test(opt)), false);
+  assert.equal(r4q1.type, 'security-audit');
+  assert.match(r4.intel, /Immutable cross-agent taint provenance/);
+  assert.doesNotMatch(r4.intel, /emoji set/i);
   assert.doesNotMatch(r4.intel, /payload contract, where the evidence came from, and when the swarm must halt/);
 
   assert.equal(r5.questions[0].id, 'r05-t1-audit');

@@ -62,7 +62,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
       {
         moduleId: 'room-01',
         moduleCode: 'ROOM-01',
-        moduleTitle: 'Adversarial Guardrails & Fail-Closed Verifier',
+        moduleTitle: "Indirect Multi-Turn Injection & Taint-Tracked Verifiers",
         nistFunctions: ['MAP', 'MEASURE', 'MANAGE'],
         subcategories: [
           {
@@ -157,7 +157,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
       {
         moduleId: 'room-04',
         moduleCode: 'ROOM-04',
-        moduleTitle: 'Stateful Multi-Agent Routing (LangGraph)',
+        moduleTitle: "Multi-Agent Taint Provenance & Swarm Routing",
         nistFunctions: ['MAP', 'MEASURE', 'MANAGE'],
         subcategories: [
           {
@@ -174,7 +174,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           }
         ],
         engineeringArtifacts: [
-          'src/langgraph_triad_checkpointer.py runs Researcher, Builder, and Verifier nodes with a MemorySaver checkpointer.',
+          'src/langgraph_triad_checkpointer.py runs Researcher, Builder, and Verifier nodes with preserved taint, strict typed edges, bounded hops, and integrity-checked checkpoints.',
           'tests/test_swarm_caps.py asserts MAX_STEPS, MAX_TOKENS, halt-on-injection, and schema-checked planner output.',
           'architecture/STATE_SCHEMA.md documents the checkpointed state contract and budget caps.'
         ],

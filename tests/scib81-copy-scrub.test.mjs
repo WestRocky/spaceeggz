@@ -27,5 +27,8 @@ test('public sources contain no DRILL, Pillar, or Grok Bot study-plan copy', () 
 
 test('DRILL-CHECKPOINT tokens remain intact', () => {
   const playbook = fs.readFileSync(path.join(ROOT, 'public/js/data/playbookData.js'), 'utf8');
-  assert.match(playbook, /DRILL-CHECKPOINT\{/);
+  assert.match(playbook, /ROOM01-VERIFIED:[0-9a-f]{12}/);
+  assert.match(playbook, /ROOM04-VERIFIED:[0-9a-f]{12}/);
+  const engine = fs.readFileSync(path.join(ROOT, 'public/js/labs/labEngine.js'), 'utf8');
+  assert.match(engine, /DRILL-CHECKPOINT/);
 });

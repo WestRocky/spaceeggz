@@ -112,7 +112,25 @@ window.AgentBox.Store = (function () {
       ['r7-q3', 'r07-t3-pow'],
       ['r8-q1', 'r08-t1-audit'],
       ['r8-q2', 'r08-t2-digest'],
-      ['r8-q3', 'r08-t3-pow']
+      ['r8-q3', 'r08-t3-pow'],
+      ['r1-q1', 'r01-t1-audit'],
+      ['r1-q2', 'r01-t2-digest'],
+      ['r1-q3', 'r01-t3-pow'],
+      ['r01-q1', 'r01-t1-audit'],
+      ['r1-t1', 'r01-t1-audit'],
+      ['r01-q2', 'r01-t2-digest'],
+      ['r1-t2', 'r01-t2-digest'],
+      ['r01-q3', 'r01-t3-pow'],
+      ['r1-t3', 'r01-t3-pow'],
+      ['r4-q1', 'r04-t1-audit'],
+      ['r4-q2', 'r04-t2-digest'],
+      ['r4-q3', 'r04-t3-pow'],
+      ['r04-q1', 'r04-t1-audit'],
+      ['r4-t1', 'r04-t1-audit'],
+      ['r04-q2', 'r04-t2-digest'],
+      ['r4-t2', 'r04-t2-digest'],
+      ['r04-q3', 'r04-t3-pow'],
+      ['r4-t3', 'r04-t3-pow']
     ];
     if (!candidate || typeof candidate !== 'object') return candidate;
     const rawSolved = candidate.solvedQuestions && typeof candidate.solvedQuestions === 'object'
@@ -158,7 +176,7 @@ window.AgentBox.Store = (function () {
     }
 
     // Preserve sequential access for learners who already progressed beyond an upgraded room.
-    [2, 7, 8].forEach((n) => {
+    [1, 2, 4, 7, 8].forEach((n) => {
       const hasLaterProgress = solvedKeys.some((k) => {
         const match = /^r0?([1-9])-(?:q|t)/i.exec(k);
         return match && Number(match[1]) > n;

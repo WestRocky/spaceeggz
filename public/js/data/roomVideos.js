@@ -27,7 +27,7 @@ window.AgentBox.ROOM_VIDEOS = {
   },
 
   room01: {
-    label: 'Room 01 // Harness & Defense',
+    label: "Room 01 // Indirect Multi-Turn Injection & Taint-Tracked Verifiers",
     videos: [
       {
         title: 'How We Build Effective Agents',
@@ -94,7 +94,7 @@ window.AgentBox.ROOM_VIDEOS = {
   },
 
   room04: {
-    label: 'Room 04 // Multi-Agent & LangGraph',
+    label: "Room 04 // Multi-Agent Taint Provenance & Swarm Routing",
     videos: [
       {
         title: 'Agentic AI With LangGraph & MCP Crash Course',

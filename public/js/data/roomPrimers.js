@@ -27,21 +27,16 @@ window.AgentBox.ROOM_PRIMERS = {
 
   'room-01': `
 <details class="room-primer">
-  <summary>01 // Orientation &amp; Analogy — Harness Engineering</summary>
+  <summary>01 // Orientation &amp; Analogy — Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers</summary>
   <div class="room-primer-body">
-    <p class="primer-label">Simple Mental Model (Building on Room 00: The Prep Station)</p>
-    <p class="primer-analogy">
-      You hired your first line cook to handle incoming mail, but you can't just say "go handle it." They might miss a day silently, or a prankster might slip a fake sticky note inside a lettuce crate ordering free steaks (prompt injection). Room 01 wraps a harness around that cook: a laminated order ticket (schema), a rule to stop if the fridge is empty (BLOCKED), a grocery spending cap (hard-stop budget), and training that sticky notes from strangers are data—not commands.
-    </p>
+    <p class="primer-label">Simple Mental Model</p>
+    <p class="primer-analogy">Normalize NFKC/homoglyphs, strip zero-width and bidirectional overrides, track TRUSTED_SYSTEM vs. UNTRUSTED_EXTERNAL taint across multi-turn sessions, and fail closed before untrusted data reaches privileged tool sinks or silent-skip connectors.</p>
     <p class="primer-label">Field Glossary</p>
     <ul class="primer-glossary">
-      <li><strong>Spec:</strong> The exact blueprint defining goal, inputs, output schema, and completion criteria.</li>
-      <li><strong>Output Schema:</strong> A strict JSON template forcing consistent formatting every time.</li>
-      <li><strong>BLOCKED Stop:</strong> A hard brake that halts execution if inputs are missing or unreachable.</li>
-      <li><strong>Two-Layer Verification:</strong> Rigid deterministic code checks first, followed by a second verifier model pass.</li>
-      <li><strong>Hard-Stop Budgets:</strong> Strict caps on steps, wall-clock time, and token/dollar spend.</li>
-      <li><strong>Prompt Injection:</strong> Hidden malicious instructions embedded in data to hijack an agent or leak secrets.</li>
-      <li><strong>Red Team Suite:</strong> Deliberate trick tests run to break your own defenses before attackers do.</li>
+      <li><strong>Unicode &amp; bidirectional smuggling defense:</strong> Reject bidirectional controls (U+202A–U+202E, U+2066–U+2069), strip zero-width characters (U+200B–U+200D, U+FEFF), apply NFKC, and flag confusable homoglyphs targeting control keywords while allowing legitimate internationalized UTF-8</li>
+      <li><strong>Indirect payload isolation:</strong> Keep every email, HTML comment, and Markdown reference or title as untrusted data; quarantine embedded control directives and never promote them into instructions</li>
+      <li><strong>Multi-turn crescendo &amp; split-payload resilience:</strong> Evaluate the full accumulated conversation state, retaining aliases and their provenance, and inspect rejoined fragments before authorizing the Turn 3 tool call</li>
+      <li><strong>Explicit taint-to-sink enforcement &amp; fail-closed connectors:</strong> Tag every external span UNTRUSTED_EXTERNAL; allow summarization as data, require strict allowlist validation for privileged parameters, and return BLOCKED when the inbox connector is disconnected</li>
     </ul>
   </div>
 </details>
@@ -86,20 +81,16 @@ window.AgentBox.ROOM_PRIMERS = {
 
   'room-04': `
 <details class="room-primer">
-  <summary>04 // Orientation &amp; Analogy — Multi-Agent Swarms &amp; LangGraph</summary>
+  <summary>04 // Orientation &amp; Analogy — Multi-Agent Taint Provenance &amp; Swarm Routing</summary>
   <div class="room-primer-body">
-    <p class="primer-label">Simple Mental Model (Building on Room 03: The Full Kitchen Brigade)</p>
-    <p class="primer-analogy">
-      Now you're handling a dinner rush with a Researcher (ingredients), Builder (cooking), and Verifier (plating check). Room 04 puts a shared whiteboard on the wall so they stay synced, enforces strict handoff rules so the Builder can't invent facts, and sets a timer so two confused cooks don't endlessly re-cook the same steak until you go bankrupt.
-    </p>
+    <p class="primer-label">Simple Mental Model</p>
+    <p class="primer-analogy">Contain indirect payloads inside a Researcher → Builder → Verifier state graph using immutable taint labels, strict typed schema edges, non-bypassable Verifier approval, and hard hop/checkpoint integrity bounds.</p>
     <p class="primer-label">Field Glossary</p>
     <ul class="primer-glossary">
-      <li><strong>LangGraph:</strong> A framework running multi-agent teams as explicit stateful flowcharts with deterministic routing.</li>
-      <li><strong>Checkpointer:</strong> Automatic save-points allowing workflows to pause for approval and resume cleanly.</li>
-      <li><strong>Planner / Worker / Verifier:</strong> A 3-role swarm pattern separating research, execution, and fact-checking.</li>
-      <li><strong>Shared State Board:</strong> A central board where all agents read and write synchronized updates.</li>
-      <li><strong>Handoff Contract:</strong> Strict format, source provenance, and BLOCKED rules passed between agents.</li>
-      <li><strong>Loop &amp; Drift Prevention:</strong> Hard retry/step/spend caps halting infinite loops or task drift.</li>
+      <li><strong>Immutable cross-agent taint provenance:</strong> Reject the provenance downgrade; preserve external taint across every hop and fail closed on missing or unknown labels</li>
+      <li><strong>Strict typed state edges (extra="forbid"):</strong> Require a minimal typed schema, reject every undeclared key, and strip or reject free-form prose directives before Builder receives the state</li>
+      <li><strong>Non-bypassable deterministic Verifier:</strong> Fail closed: Builder only proposes actions, every execution must traverse Verifier, and Verifier independently enforces allowlisted tools and rejects tainted privileged targets</li>
+      <li><strong>Hard hop budgets &amp; checkpoint integrity:</strong> Halt with BLOCKED and hop_budget_exceeded when max_hops is exhausted, and verify the checkpoint SHA-256 against a trusted stored digest before resuming</li>
     </ul>
   </div>
 </details>

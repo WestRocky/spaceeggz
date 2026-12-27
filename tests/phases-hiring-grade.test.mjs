@@ -109,7 +109,7 @@ test('Phase 1: drill numbering has no gap and FAQ matches Command HQ prerequisit
   assert.match(DATA.rooms.find((room) => room.id === 'room-01').subtitle, /silent-skip/);
   assert.match(DATA.rooms.find((room) => room.id === 'room-02').subtitle, /canonical SHA-256 digests/);
   assert.match(DATA.rooms.find((room) => room.id === 'room-03').subtitle, /TOCTOU/);
-  assert.match(DATA.rooms.find((room) => room.id === 'room-04').subtitle, /checkpointers/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-04').subtitle, /hard hop\/checkpoint integrity bounds/);
   assert.match(DATA.rooms.find((room) => room.id === 'room-05').subtitle, /metered token usage/);
   assert.match(DATA.rooms.find((room) => room.id === 'room-06').subtitle, /Instrument agent traces/);
   assert.match(DATA.rooms.find((room) => room.id === 'room-07').subtitle, /Recall@K/);
@@ -135,7 +135,7 @@ test('Phase 1: curated talks are unique across rooms', () => {
 
 test('Phase 2: Rooms 02-09 Task 2 is an Architecture Readiness Gate and checkbox labs mint no flags', () => {
   const AgentBox = loadPlaybook();
-  for (const room of AgentBox.DATA.rooms.filter((item) => !['room-00', 'room-01', 'room-02', 'room-03', 'room-05', 'room-07', 'room-08'].includes(item.id))) {
+  for (const room of AgentBox.DATA.rooms.filter((item) => !['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-07', 'room-08'].includes(item.id))) {
     const task2 = room.tasks[1];
     assert.match(task2.title, /Architecture Readiness Gate/);
   }

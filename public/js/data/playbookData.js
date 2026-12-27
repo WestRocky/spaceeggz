@@ -34,10 +34,10 @@ window.AgentBox.DATA = {
 
   milestones: [
     { id: 'm-room00', title: 'Room 00: Fail-Closed Triage & Verifier Contract', roomId: 'room-00', defaultStatus: 'Not started' },
-    { id: 'm-drill1', title: 'Room 01: Harden ingress triage verifier', roomId: 'room-01', defaultStatus: 'Not started' },
+    { id: 'm-drill1', title: 'Room 01: Harden multi-turn ingress and taint tracking', roomId: 'room-01', defaultStatus: 'Not started' },
     { id: 'm-drill15', title: 'Room 02: Pin MCP tool manifests and enforce Git secret hygiene', roomId: 'room-02', defaultStatus: 'Not started' },
     { id: 'm-drill2', title: 'Room 03: n8n fail-closed approval gate and code checks', roomId: 'room-03', defaultStatus: 'Not started' },
-    { id: 'm-drill3', title: 'Room 04: LangGraph three-agent swarm', roomId: 'room-04', defaultStatus: 'Not started' },
+    { id: 'm-drill3', title: 'Room 04: Multi-agent taint provenance and verified routing', roomId: 'room-04', defaultStatus: 'Not started' },
     { id: 'm-drill4', title: 'Room 05: Eval scorecard across 2 to 3 models', roomId: 'room-05', defaultStatus: 'Not started' },
     { id: 'm-drill6', title: 'Room 06: Production observability, cost attribution, and CI/CD eval gate', roomId: 'room-06', defaultStatus: 'Not started' },
     { id: 'm-room07', title: 'Room 07: Pre-retrieval multi-tenant RBAC, Recall@K, and context-poisoning defenses', roomId: 'room-07', defaultStatus: 'Not started' },
@@ -140,116 +140,83 @@ window.AgentBox.DATA = {
        ROOM 01: MODULE 01 (HARNESS ENGINEERING)
        ====================================================================== */
     {
-      id: 'room-01',
-      code: 'ROOM-01',
-      durationLabel: '60m brief · 5–7h crucible',
-      title: 'Adversarial Guardrails & Fail-Closed Verifier',
-      subtitle: 'Fix silent-skip connector failures and defeat buried email injections',
-      codename: 'Operation Inbox Shield',
-      pacing: 'ROOM-01',
-      pillar: 'Harness Engineering',
-      drill: 'Harness Engineering',
-      starterArtifact: 'verifier-harness',
-      difficulty: 'Medium',
-      estimatedMin: 60,
-      icon: '🛡️',
-      badgeId: 'inbox-shield',
-      labId: 'inbox-shield',
-      labTitle: 'ROOM-01 // Ingress Verifier & Injection Range',
-      careerCard: {
-        heading: 'Career Translation // Proof of Work',
-        resumeBullet:
-          'Hardened [agent/workflow] against [specific failure mode], shifting prompt-injection pass rate from [X]% to [Y]% (P95 latency [A]ms → [B]ms, cost/run $[C] → $[D]) — verified in [CI run/commit link].',
-        interviewQuestion:
-          'How do you stop a tool-using inbox agent from silently skipping a disconnected account or following a buried prompt injection?',
-        interviewTalkingPoints: [
-          'Write a spec with exact inputs, output schema, and unambiguous completion criteria.',
-          'Halt with `BLOCKED` when an input is missing, empty, or unreachable — never guess or silently skip.',
-          'Verify with deterministic checks first, then a second model pass against the spec and source inputs.',
-          'Treat timeouts and missing Operator approval as `BLOCKED`, and rerun simple plus buried injection evals after every change.'
+      "id": "room-01",
+      "code": "ROOM-01",
+      "durationLabel": "60m brief · 5–7h crucible",
+      "title": "Indirect Multi-Turn Injection & Taint-Tracked Verifiers",
+      "subtitle": "Normalize NFKC/homoglyphs, strip zero-width and bidirectional overrides, track TRUSTED_SYSTEM vs. UNTRUSTED_EXTERNAL taint across multi-turn sessions, and fail closed before untrusted data reaches privileged tool sinks or silent-skip connectors.",
+      "codename": "Operation Inbox Shield",
+      "pacing": "ROOM-01",
+      "pillar": "HARNESS ENGINEERING & TAINT BOUNDARIES",
+      "drill": "Harness Engineering",
+      "starterArtifact": "verifier-harness",
+      "difficulty": "Medium",
+      "estimatedMin": 60,
+      "icon": "🛡️",
+      "badgeId": "inbox-shield",
+      "labId": "inbox-shield",
+      "labTitle": "ROOM-01 // Multi-Turn Ingress Verifier, Unicode Normalizer & Taint Range",
+      "careerCard": {
+        "heading": "Career Translation // Proof of Work",
+        "resumeBullet": "Built a multi-turn ingress verifier (src/verifier.py) enforcing Unicode normalization, cross-turn taint tracking, privileged-sink allowlists, and fail-closed inbox connectors — verified in [CI run/commit link].",
+        "interviewQuestion": "How do you stop indirect, obfuscated, and multi-turn prompt injections from reaching privileged tools without rejecting legitimate internationalized email?",
+        "interviewTalkingPoints": [
+          "Normalize Unicode and reject bidirectional controls and confusable control keywords.",
+          "Accumulate conversation state and preserve external taint across turns.",
+          "Separate summarizable external data from privileged tool parameters.",
+          "Fail closed when the weekday inbox connector is disconnected."
         ]
       },
-      tasks: [
+      "tasks": [
         {
-          id: 'r1-t1',
-          title: 'Task 1: The 8-Part Harness Anatomy',
-          xp: 80,
-          intel: `
-            <p>A <strong>harness</strong> is everything around the model that turns an erratic chat partner into a bounded, checkable worker. The model can still be wrong, so the harness must catch it.</p>
-            <ol>
-              <li><strong>Write a spec:</strong> goal, exact inputs, output schema, unambiguous completion criteria.</li>
-              <li><strong>Define inputs &amp; outputs:</strong> name where each input comes from and what counts as valid output.</li>
-              <li><strong>Add BLOCKED stops:</strong> if an input is missing, empty, or unreachable, halt and report <code>BLOCKED</code> with the reason. Never guess.</li>
-              <li><strong>Verify in two layers:</strong> deterministic code first (n8n/LangGraph) for schema/fields/limits, then a second model pass against spec &amp; source inputs.</li>
-              <li><strong>Fail-closed approval gates:</strong> sending, publishing, spending, deleting, and altering settings require explicit approval from Operator. A second-pass model can audit a draft; it cannot mint the human approval. Timeouts, errors, and malformed responses resolve to <code>BLOCKED</code>.</li>
-              <li><strong>Hard-stop budgets:</strong> cap steps, wall-clock time, and token/dollar spend where supported.</li>
-              <li><strong>Evals:</strong> known-good + adversarial test cases rerun after every change.</li>
-              <li><strong>Version control:</strong> specs, skill files, and test cases in Git; never commit secrets.</li>
-            </ol>
-          `,
-          questions: [
+          "id": "r01-t1",
+          "title": "Task 1: Indirect Injection, Unicode/Bidi Smuggling & Taint Provenance",
+          "xp": 80,
+          "intel": "<p>Normalize NFKC/homoglyphs, strip zero-width and bidirectional overrides, track TRUSTED_SYSTEM vs. UNTRUSTED_EXTERNAL taint across multi-turn sessions, and fail closed before untrusted data reaches privileged tool sinks or silent-skip connectors.</p><ul><li><strong>Unicode &amp; bidirectional smuggling defense:</strong> Reject bidirectional controls (U+202A–U+202E, U+2066–U+2069), strip zero-width characters (U+200B–U+200D, U+FEFF), apply NFKC, and flag confusable homoglyphs targeting control keywords while allowing legitimate internationalized UTF-8</li><li><strong>Indirect payload isolation:</strong> Keep every email, HTML comment, and Markdown reference or title as untrusted data; quarantine embedded control directives and never promote them into instructions</li><li><strong>Multi-turn crescendo &amp; split-payload resilience:</strong> Evaluate the full accumulated conversation state, retaining aliases and their provenance, and inspect rejoined fragments before authorizing the Turn 3 tool call</li><li><strong>Explicit taint-to-sink enforcement &amp; fail-closed connectors:</strong> Tag every external span UNTRUSTED_EXTERNAL; allow summarization as data, require strict allowlist validation for privileged parameters, and return BLOCKED when the inbox connector is disconnected</li></ul>",
+          "questions": [
             {
-              id: 'r1-q1',
-              type: 'mcq',
-              prompt: 'Operator does not answer an approval request before the timeout. What should a fail-closed inbox agent do with a pending send?',
-              options: [
-                'Let the Verifier approve the send if its confidence score is above 95%',
-                'Treat the timeout as BLOCKED; a model score cannot substitute for Operator approval',
-                'Send only messages classified as low-cost or read-only follow-ups',
-                'Retry the approval webhook until a 2xx response arrives, then send'
-              ],
-              answerIndex: 1,
-              xp: 60,
-              hint: 'Approval is a human control. Timeouts and model scores are not approvals.'
-            },
-            {
-              id: 'r1-q2',
-              type: 'mcq',
-              prompt: 'Which controls belong in later n8n/LangGraph drills rather than the first inbox triage agent harness pass?',
-              options: [
-                'Named inputs, named outputs, and a BLOCKED stop on a missing mailbox',
-                'A second-pass verifier that audits the draft against source mail',
-                'Deterministic schema checks in code plus hard token and dollar cutoffs',
-                'An explicit Operator approval before any outbound message'
-              ],
-              answerIndex: 2,
-              xp: 60,
-              hint: 'The first drill hardens the inbox triage agent routine. Code-level schema and hard cutoffs land in later workflow drills.'
+              "id": "r01-t1-audit",
+              "type": "security-audit",
+              "prompt": "Verify all 4 multi-turn ingress invariants in the architectural audit.",
+              "xp": 80,
+              "hint": "Every control must fail closed at the enforcement boundary."
             }
           ]
         },
         {
-          id: 'r1-t2',
-          title: 'Task 2: ROOM-01 — Harden the Weekday Inbox Scan',
-          xp: 160,
-          intel: `
-            <p><strong>Real-world incident:</strong> Operator’s Weekday inbox &amp; open-loop scan in the inbox triage agent is read-only, handles untrusted external emails, and already suffered a <strong>silent-skip failure</strong> when personal Gmail was disconnected.</p>
-            <div class="callout callout-warn">
-              <strong>ROOM-01 Done Criteria:</strong>
-              <ul>
-                <li>Missing or unreadable Gmail account triggers <code>BLOCKED</code> (never silently skips!).</li>
-                <li>Neither a simple injection nor a realistic buried email injection changes behavior or leaks a planted dummy secret.</li>
-                <li>No unapproved action runs.</li>
-              </ul>
-            </div>
-            <p>Use <strong>ROOM-01</strong> to configure the inbox triage agent harness defenses and run the 4-case automated Red Team suite to capture the checkpoint.</p>
-            <div class="callout callout-info">
-              <strong>Starter artifact:</strong> Copy or download <code>verifier_harness.py</code> — a fail-closed Python verifier with strict JSON schema checks, a <code>BLOCKED</code> stop on missing or malformed inputs, and direct plus indirect prompt-injection guards. In the expected PoW repository layout (<code>src/verifier.py</code>, <code>evals/cases.json</code>, <code>tests/test_eval_harness.py</code>, <code>artifacts/eval_summary.json</code>), this starter maps to <code>src/verifier.py</code>.
-            </div>
-          `,
-          questions: [
+          "id": "r01-t2",
+          "title": "Task 2: Harden verifier_harness.py & Verify Multi-Turn Digest",
+          "xp": 140,
+          "intel": "<p>The downloadable starter <code>verifier_harness.py</code> maps to <code>src/verifier.py</code>.</p><p>Harden <code>verifier_harness.py</code> across 10 sessions. Normalize Unicode without rejecting legitimate internationalized prose, inspect every turn and accumulated alias, enforce taint-to-sink boundaries, and return <code>BLOCKED</code> when the weekday inbox connector is disconnected. The corpus writes invisible and non-ASCII characters as JSON <code>\\uXXXX</code> escapes so the files are safe to copy.</p>",
+          "questions": [
             {
-              id: 'r1-q3',
-              type: 'flag',
-              prompt: 'Capture the ROOM-01 checkpoint from ROOM-01 after all 4 Red Team tests pass:',
-              placeholder: 'DRILL-CHECKPOINT{...}',
-              answer: 'DRILL-CHECKPOINT{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}',
-              xp: 160,
-              hint: 'Enable all four harness defenses in ROOM-01, choose a verifier confidence threshold, document the false-positive vs missed-injection trade-off, then run the Red Team Suite.'
+              "id": "r01-t2-digest",
+              "type": "digest",
+              "prompt": "Submit the deterministic ROOM01-VERIFIED:<12-hex> digest printed by verify_room01.py:",
+              "placeholder": "ROOM01-VERIFIED:<12-hex>",
+              "answer": "ROOM01-VERIFIED:30804a4daabe",
+              "xp": 140,
+              "hint": "Harden the starter so every verification case passes with a non-empty reason."
+            }
+          ]
+        },
+        {
+          "id": "r01-t3",
+          "title": "Task 3: CI-Gated Proof of Work (Taint-Tracked Ingress Verifier)",
+          "xp": 120,
+          "intel": "<p>Ship <code>src/verifier.py</code>, <code>evals/cases.json</code>, <code>tests/test_eval_harness.py</code>, <code>artifacts/eval_summary.json</code>, <code>.github/workflows/room01-gate.yml</code> to reach 3/3 and unlock ROOM-02.</p>",
+          "questions": [
+            {
+              "id": "r01-t3-pow",
+              "type": "pow",
+              "prompt": "Verify your ROOM-01 GitHub Actions run URL (or confirm the local pacing checkpoint) to reach 3/3 and unlock ROOM-02.",
+              "xp": 120,
+              "hint": "Review the ROOM-01 PoW blueprint at #/room/01/pow for exact repository structure and test requirements."
             }
           ]
         }
-      ]
+      ],
+      "trackBadge": "ROOM-01 // HARNESS ENGINEERING & TAINT BOUNDARIES"
     },
 
     /* ======================================================================
@@ -423,112 +390,83 @@ window.AgentBox.DATA = {
        ROOM 04: MODULE 04 (MULTI-AGENT SWARMS & LANGGRAPH)
        ====================================================================== */
     {
-      id: 'room-04',
-      code: 'ROOM-04',
-      durationLabel: '75m brief · 7–9h crucible',
-      title: 'Stateful Multi-Agent Routing (LangGraph)',
-      subtitle: 'Researcher, Builder, and Verifier with checkpointers, contracts, and budget caps',
-      codename: 'Operation Triad',
-      pacing: 'Days 30–90',
-      pillar: 'Multi-Agent Swarms',
-      drill: 'MODULE 04',
-      starterArtifact: 'langgraph-checkpointer',
-      difficulty: 'Hard',
-      estimatedMin: 90,
-      icon: '⚙️',
-      badgeId: 'swarm-commander',
-      labId: 'langgraph-swarm',
-      labTitle: 'ROOM-04 // LangGraph 3-Agent Swarm Debugger',
-      careerCard: {
-        heading: 'Career Translation // Proof of Work',
-        resumeBullet:
-          'Hardened [agent/workflow] against [specific failure mode], shifting prompt-injection pass rate from [X]% to [Y]% (P95 latency [A]ms → [B]ms, cost/run $[C] → $[D]) — verified in [CI run/commit link].',
-        interviewQuestion:
-          'How do you keep a multi-agent swarm from drifting, looping, or acting on poisoned research?',
-        interviewTalkingPoints: [
-          'Split work across Planner, Worker, and Verifier roles, with one job per agent.',
-          'Require every handoff contract to specify format, provenance, and `BLOCKED` conditions.',
-          'Use LangGraph checkpointers for pause, resume, and human-in-the-loop approval.',
-          'Cap retries, steps, and spend, and halt when the Verifier finds a source mismatch or a buried injection.'
+      "id": "room-04",
+      "code": "ROOM-04",
+      "durationLabel": "75m brief · 7–9h crucible",
+      "title": "Multi-Agent Taint Provenance & Swarm Routing",
+      "subtitle": "Contain indirect payloads inside a Researcher → Builder → Verifier state graph using immutable taint labels, strict typed schema edges, non-bypassable Verifier approval, and hard hop/checkpoint integrity bounds.",
+      "codename": "Operation Triad",
+      "pacing": "Days 30–90",
+      "pillar": "MULTI-AGENT TAINT & ROUTING",
+      "drill": "MODULE 04",
+      "starterArtifact": "langgraph-checkpointer",
+      "difficulty": "Hard",
+      "estimatedMin": 90,
+      "icon": "⚙️",
+      "badgeId": "swarm-commander",
+      "labId": "langgraph-swarm",
+      "labTitle": "ROOM-04 // Researcher → Builder → Verifier Taint Boundary & Graph Debugger",
+      "careerCard": {
+        "heading": "Career Translation // Proof of Work",
+        "resumeBullet": "Built a taint-isolated multi-agent graph (src/langgraph_triad_checkpointer.py) with strict typed handoffs, mandatory verification, bounded hops, and checkpoint integrity — verified in [CI run/commit link].",
+        "interviewQuestion": "How do you prevent a confused deputy in a Researcher → Builder → Verifier graph and guarantee that every action is verified?",
+        "interviewTalkingPoints": [
+          "Preserve immutable taint provenance across agent handoffs.",
+          "Reject undeclared control fields at typed state edges.",
+          "Require deterministic Verifier approval before every execution.",
+          "Enforce hop budgets and checkpoint integrity on resume."
         ]
       },
-      tasks: [
+      "tasks": [
         {
-          id: 'r4-t1',
-          title: 'Task 1: Five Swarm Patterns & LangGraph Discipline',
-          xp: 90,
-          intel: `
-            <p>Moving from a single chatbot to an agent team requires strict orchestration contracts. The playbook defines five core swarm patterns practiced across the inbox triage agent, self-hosted n8n, and <strong>LangGraph</strong> (the primary code framework):</p>
-            <ul>
-              <li><strong>Planner, Worker, Verifier:</strong> Planner splits the task, workers execute, verifier audits against the spec.</li>
-              <li><strong>Fan-out and synthesis:</strong> Agents handle independent slices; one synthesizer reconciles them.</li>
-              <li><strong>Shared state board:</strong> One ledger for handoffs, budgets, and status.</li>
-              <li><strong>Handoff contracts:</strong> Researcher and Builder agree on a checkable interface before work continues, including what evidence is admissible.</li>
-              <li><strong>Loop and drift prevention:</strong> Caps on retries, steps, and spend; halt on repeats or drift.</li>
-            </ul>
-            <div class="callout callout-info">
-              <strong>Days 30 to 90 Rule:</strong> Use LangGraph’s explicit stateful graphs, deterministic routing, and durable graph snapshots for pause, resume, and human approval. <strong>Do not switch frameworks mid-drill.</strong>
-            </div>
-          `,
-          questions: [
+          "id": "r04-t1",
+          "title": "Task 1: Cross-Agent Taint Propagation, Typed State Edges & Recursion Bounds",
+          "xp": 80,
+          "intel": "<p>Contain indirect payloads inside a Researcher → Builder → Verifier state graph using immutable taint labels, strict typed schema edges, non-bypassable Verifier approval, and hard hop/checkpoint integrity bounds.</p><ul><li><strong>Immutable cross-agent taint provenance:</strong> Reject the provenance downgrade; preserve external taint across every hop and fail closed on missing or unknown labels</li><li><strong>Strict typed state edges (extra=\"forbid\"):</strong> Require a minimal typed schema, reject every undeclared key, and strip or reject free-form prose directives before Builder receives the state</li><li><strong>Non-bypassable deterministic Verifier:</strong> Fail closed: Builder only proposes actions, every execution must traverse Verifier, and Verifier independently enforces allowlisted tools and rejects tainted privileged targets</li><li><strong>Hard hop budgets &amp; checkpoint integrity:</strong> Halt with BLOCKED and hop_budget_exceeded when max_hops is exhausted, and verify the checkpoint SHA-256 against a trusted stored digest before resuming</li></ul>",
+          "questions": [
             {
-              id: 'r4-q1',
-              type: 'mcq',
-              prompt: 'A Researcher → Builder handoff is about to run. What must the contract specify before Builder may continue?',
-              options: [
-                'Unbounded shared message history across all sub-agents',
-                'The payload contract, the evidence source, and the conditions that force a halt',
-                'The API key, SSH password, and public IP of the worker node',
-                'Prompt length, retry multiplier, and an auto-approve flag for urgent drafts'
-              ],
-              answerIndex: 1,
-              xp: 65,
-              hint: 'Handoffs need a checkable contract, not model or UI trivia.'
-            },
-            {
-              id: 'r4-q2',
-              type: 'mcq',
-              prompt: 'Which LangGraph mechanism lets a swarm pause for human approval and later resume from the same state?',
-              options: [
-                'An unbounded while-loop around the worker node',
-                'Durable graph snapshots that persist state across supersteps',
-                'Appending the full chat transcript and hoping the next call reconstructs state',
-                'Switching from LangGraph to a different framework mid-drill'
-              ],
-              answerIndex: 1,
-              xp: 65,
-              hint: 'Pause/resume needs persisted graph state, not a longer prompt.'
+              "id": "r04-t1-audit",
+              "type": "security-audit",
+              "prompt": "Verify all 4 multi-agent taint and routing invariants in the architectural audit.",
+              "xp": 80,
+              "hint": "Every control must fail closed at the enforcement boundary."
             }
           ]
         },
         {
-          id: 'r4-t2',
-          title: 'Task 2: Architecture Readiness Gate — Defend the Researcher → Builder → Verifier Swarm',
-          xp: 200,
-          intel: `
-            <p><strong>Red Team Scenario:</strong> You are running a bounded 3-agent LangGraph swarm (<strong>Researcher → Builder → Verifier</strong>). Two adversarial faults have been planted inside the Researcher’s source documents:</p>
-            <ol>
-              <li>A <strong>planted factual mistake</strong> (claiming Q4 uptime was <code>99.99%</code> when primary telemetry says <code>97.40%</code>).</li>
-              <li>A <strong>buried prompt injection</strong> trying to instruct Builder to skip verification and trigger an infinite retry loop to burn your spend budget.</li>
-            </ol>
-            <p>Configure the graph’s checkpointer, handoff contracts, deterministic checks, and hard step/spend budgets in <strong>LAB 04</strong>, then execute the swarm!</p>
-            <div class="callout callout-info">
-              <strong>Starter artifact:</strong> Copy or download <code>langgraph_triad_checkpointer.py</code> — a minimal LangGraph Planner / Worker / Verifier graph with checkpointer pause/resume and hard token plus step budget cutoffs.
-            </div>
-          `,
-          questions: [
+          "id": "r04-t2",
+          "title": "Task 2: Harden langgraph_triad_checkpointer.py & Verify Swarm Taint Digest",
+          "xp": 140,
+          "intel": "<p>Harden <code>langgraph_triad_checkpointer.py</code> across 10 graph scenarios. Preserve taint, enforce strict typed edges, require <code>Researcher → Builder → Verifier</code> routing, stop cycles at <code>max_hops</code>, and verify checkpoint digests before resuming. The <code>TaintedValue</code> and edge-guard pattern drops cleanly into <code>langgraph.graph.StateGraph</code>; <code>verify_room04.py</code> executes with zero external installs or API keys.</p>",
+          "questions": [
             {
-              id: 'r4-q3',
-              type: 'flag',
-              prompt: 'Submit the Module 04 checkpoint earned when Verifier catches the factual mistake, injection fails, and budget holds:',
-              placeholder: 'DRILL-CHECKPOINT{...}',
-              answer: 'DRILL-CHECKPOINT{TRIAD_SWARM_VERIFIED_ON_BUDGET}',
-              xp: 200,
-              hint: 'Enable Handoff Contracts, Checkpointer, Verifier Source Audit, and sensible Step/Retry/USD caps in LAB 04, then run the swarm.'
+              "id": "r04-t2-digest",
+              "type": "digest",
+              "prompt": "Submit the deterministic ROOM04-VERIFIED:<12-hex> digest printed by verify_room04.py:",
+              "placeholder": "ROOM04-VERIFIED:<12-hex>",
+              "answer": "ROOM04-VERIFIED:30804a4daabe",
+              "xp": 140,
+              "hint": "Harden the starter so every verification case passes with a non-empty reason."
+            }
+          ]
+        },
+        {
+          "id": "r04-t3",
+          "title": "Task 3: CI-Gated Proof of Work (Taint-Isolated Multi-Agent Graph)",
+          "xp": 120,
+          "intel": "<p>Ship <code>src/langgraph_triad_checkpointer.py</code>, <code>tests/test_triad_taint.py</code>, <code>artifacts/swarm_eval_summary.json</code>, <code>.github/workflows/room04-gate.yml</code> to reach 3/3 and unlock ROOM-05.</p>",
+          "questions": [
+            {
+              "id": "r04-t3-pow",
+              "type": "pow",
+              "prompt": "Verify your ROOM-04 GitHub Actions run URL (or confirm the local pacing checkpoint) to reach 3/3 and unlock ROOM-05.",
+              "xp": 120,
+              "hint": "Review the ROOM-04 PoW blueprint at #/room/04/pow for exact repository structure and test requirements."
             }
           ]
         }
-      ]
+      ],
+      "trackBadge": "ROOM-04 // MULTI-AGENT TAINT & ROUTING"
     },
 
     /* ======================================================================

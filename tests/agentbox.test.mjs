@@ -55,8 +55,6 @@ test('playbook data still exposes 10 rooms and drill-checkpoint answers', () => 
     room.tasks.flatMap((task) => task.questions.filter((q) => q.type === 'flag').map((q) => q.answer))
   ));
   assert.deepEqual(flags, [
-    'DRILL-CHECKPOINT{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}',
-    'DRILL-CHECKPOINT{TRIAD_SWARM_VERIFIED_ON_BUDGET}'
   ]);
 });
 
