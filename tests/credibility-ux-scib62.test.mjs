@@ -39,7 +39,8 @@ test('Fix 1: Command HQ showcase relabels harness telemetry and binds live-model
   assert.match(tele, /harnessWallClockP95Ms:\s*17\.105/);
   assert.match(tele, /verifierOverheadP95Ms:\s*16\.961/);
   assert.match(tele, /p95LatencyMs:\s*500/);
-  assert.match(tele, /workflowRunId:\s*'52163383061'/);
+  assert.match(tele, /workflowRunId: PROVENANCE\.workflowRunId/);
+  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /"workflowRunId": "52163383061"/);
   assert.match(app, /<p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run [\s\S]*?deterministic, mocked pytest fixtures[\s\S]*?deterministic eval cases[\s\S]*?pytestSummary[\s\S]*?<\/p>/);
   assert.match(css, /\.telemetry-disclaimer/);
 });

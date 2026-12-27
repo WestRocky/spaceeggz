@@ -346,12 +346,13 @@ window.AgentBox.App = (function () {
     const structuredValue = structured
       ? `P50 ${Number(structured.p50LatencyMs).toFixed(1)} · P95 ${Number(structured.p95LatencyMs).toFixed(0)} · P99 ${Number(structured.p99LatencyMs).toFixed(0)} ms`
       : 'Not recorded';
-    const runId = escapeHtml(t.workflowRunId || '52163383061');
-    const runUrl = escapeHtml(t.workflowRunUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061');
+    const pm = window.AgentBox.provenance_manifest || {};
+    const runId = escapeHtml(pm.workflowRunId || t.workflowRunId || '');
+    const runUrl = escapeHtml(pm.workflowRunUrl || t.workflowRunUrl || '');
     const hardenedCases = escapeHtml(cmp.hardenedCases || '60/60');
     const pytestSummary = escapeHtml(window.AgentBox.Provenance ? window.AgentBox.Provenance.pytestSummary() : 'Pending CI Run');
-    const shortSha = escapeHtml((t.commitSha || '6df5a80').slice(0, 7));
-    const cosignUrl = escapeHtml(t.cosignProvenanceJobUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301570385');
+    const shortSha = escapeHtml(String(pm.commitSha || t.commitSha || '').slice(0, 7));
+    const cosignUrl = escapeHtml(pm.signingJobUrl || t.cosignProvenanceJobUrl || '');
 
     const heroStats = `
       <div class="reference-showcase-strip">

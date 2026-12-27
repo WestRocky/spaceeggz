@@ -95,7 +95,8 @@ test('Command HQ and reference portfolio share canonical test and assertion tota
   assert.equal((html.match(/data-provenance-row="/g) || []).length, 11);
   assert.equal(AB.REFERENCE_TELEMETRY.comparison.pytest, '797/797');
   assert.deepEqual(plain(AB.Provenance.totals()), {
-    verifiedArtifacts: 11, totalArtifacts: 11, tests: 797, passed: 797, assertions: 1753, pytest: '797/797'
+    verifiedArtifacts: 11, totalArtifacts: 11, tests: 797, passed: 797, assertions: 1753, pytest: '797/797',
+    perRoomArtifacts: 10, perRoomTests: 789, perRoomPassed: 789, perRoomAssertions: 1726
   });
   for (const file of ['public/js/app.js', 'public/js/operatorProfile.js']) {
     assert.match(read(file), /window\.AgentBox\.Provenance\.renderTotals\(\)/);

@@ -96,7 +96,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         evidenceSources: [
           'CI JUnit XML and artifacts/eval_summary.json from the pinned commit SHA.',
           'Named pytest groups test_schema, test_injection, and test_fail_closed executed by scripts/enforce_eval_gate.py.',
-          `Reference showcase workflow run https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061 at commit ${CANONICAL_PROVENANCE_SHA}, signed with keyless GitHub OIDC + Sigstore/Cosign provenance (Tier 1B live; 60/60 deterministic eval cases, ${CANONICAL_PYTEST_SUMMARY}).`
+          `Reference showcase workflow run ${(window.AgentBox.provenance_manifest || {}).workflowRunUrl || 'Pending CI Run'} at commit ${CANONICAL_PROVENANCE_SHA}, signed with keyless GitHub OIDC + Sigstore/Cosign provenance (Tier 1B live; 60/60 deterministic eval cases, ${CANONICAL_PYTEST_SUMMARY}).`
         ]
       },
       {
@@ -382,7 +382,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         evidenceSources: [
           'Capstone repository URL, workflow run URL, and 40-character commit SHA on the Operator portfolio.',
           'evals/cases.json, tests/test_eval_harness.py, and scripts/enforce_eval_gate.py in the pinned tree.',
-          `Reference showcase links for architecture, threat model, eval JSON, room artifacts, and workflow run 52163383061 at commit ${CANONICAL_PROVENANCE_SHA}. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign provenance on this run (60/60 deterministic eval cases, ${CANONICAL_PYTEST_SUMMARY}). The separate external Tier 2 blind-grader attestation applies only to the earlier commit recorded in its signed verdict.`
+          `Reference showcase links for architecture, threat model, eval JSON, room artifacts, and workflow run ${(window.AgentBox.provenance_manifest || {}).workflowRunId || 'Pending CI Run'} at commit ${CANONICAL_PROVENANCE_SHA}. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign provenance on this run (60/60 deterministic eval cases, ${CANONICAL_PYTEST_SUMMARY}). The separate external Tier 2 blind-grader attestation applies only to the earlier commit recorded in its signed verdict.`
         ]
       }
     ]

@@ -46,7 +46,8 @@ test('SCIB-94 Fix 3-5: copy scrub, 797/797 pytest reconciliation, live: true PoW
   assert.match(op, /60 eval cases, \$\{window\.AgentBox\.Provenance \? window\.AgentBox\.Provenance\.pytestSummary\(\) : 'Pending CI Run'\}/);
   assert.doesNotMatch(op, /102 pytest checks/);
   assert.doesNotMatch(op, /https:\/\/spaceeggz\.com\/#\/capstone/);
-  assert.match(op, /verifiedCiRun: 'https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/52163383061'/);
+  assert.match(op, /verifiedCiRun: PROVENANCE\.workflowRunUrl/);
+  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /"workflowRunUrl": "https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/52163383061"/);
 
   const powBp = readFileSync('public/js/powBlueprint.js', 'utf8');
   const powBpData = readFileSync('public/js/data/powBlueprints.js', 'utf8');

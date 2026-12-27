@@ -5,12 +5,15 @@
 
 window.AgentBox = window.AgentBox || {};
 
+const PROVENANCE = window.AgentBox.provenance_manifest || {};
+
 window.AgentBox.REFERENCE_TELEMETRY = Object.freeze({
-  commitSha: '6df5a8032b35aa64e48859c7fef9dc090dceb569',
-  workflowRunId: '52163383061',
-  workflowRunUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061',
-  evalGateJobUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301324461',
-  cosignProvenanceJobUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301570385',
+  commitSha: PROVENANCE.commitSha || '',
+  workflowRunId: PROVENANCE.workflowRunId || '',
+  workflowRunUrl: PROVENANCE.workflowRunUrl || '',
+  // Eval-gate job is not a row in the signed room matrix; keep the recorded job on this run.
+  evalGateJobUrl: (PROVENANCE.workflowRunUrl || '') + '/job/161301324461',
+  cosignProvenanceJobUrl: PROVENANCE.signingJobUrl || '',
   roomJobs: Object.freeze(Object.fromEntries(
     ((window.AgentBox.provenance_manifest && window.AgentBox.provenance_manifest.artifacts) || [])
       .filter((entry) => entry.status === 'CI Matrix · OIDC' && entry.jobUrl)

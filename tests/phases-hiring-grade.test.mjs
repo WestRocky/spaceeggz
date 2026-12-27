@@ -272,8 +272,11 @@ test('Phase 4.2: reference dossier lists Rooms 01, 03, 05, 09 and CAPSTONE with 
   assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /"artifactName": "room-05-evidence"/);
   assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /"artifactName": "room-09-evidence"/);
   assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /"artifactName": "capstone-evidence"/);
-  assert.match(profile, /6df5a8032b35aa64e48859c7fef9dc090dceb569/);
-  assert.match(profile, /52163383061/);
+  assert.match(profile, /PROVENANCE\.commitSha/);
+  assert.match(profile, /PROVENANCE\.workflowRunUrl/);
+  const manifest = readFileSync('public/js/data/provenanceManifest.js', 'utf8');
+  assert.match(manifest, /6df5a8032b35aa64e48859c7fef9dc090dceb569/);
+  assert.match(manifest, /52163383061/);
   assert.match(profile, /TIER 1 · CI-CHECKED \(SELF-HOSTED REPO\) · SELF-VERIFIED \/ UNATTESTED/);
   assert.match(profile, /external_oidc_attested/);
 });

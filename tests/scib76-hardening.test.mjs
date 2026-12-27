@@ -43,10 +43,11 @@ test('Part 2: Canonical SpaceEggz brand and zero user-facing FLAG{...} instructi
 test('Part 3.1 & 3.2: Per-room matrix jobs, full 10-room+Capstone coverage, and live OIDC/Cosign provenance', () => {
   const ref = read('public/js/data/referenceTelemetry.js');
   const op = read('public/js/operatorProfile.js');
-  assert.match(ref, /6df5a8032b35aa64e48859c7fef9dc090dceb569/);
+  assert.match(ref, /commitSha: PROVENANCE\.commitSha/);
   const provenance = read('public/js/data/provenanceManifest.js');
   assert.match(provenance, /actions\/runs\/52163383061\/job\/161301324798/);
-  assert.match(ref, /actions\/runs\/52163383061\/job\/161301570385/);
+  assert.match(ref, /cosignProvenanceJobUrl: PROVENANCE\.signingJobUrl/);
+  assert.match(provenance, /"signingJobUrl": "https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/52163383061\/job\/161301570385"/);
   assert.match(op, /Live Keyless OIDC \/ Sigstore Cosign Provenance/);
   assert.match(op, /window\.AgentBox\.Provenance\.renderTable\(\)/);
   assert.ok(provenance.includes('"artifactId": "ROOM-00"'));

@@ -5,24 +5,25 @@
 window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.OperatorProfile = (function () {
-  const SHOWCASE_SHA = (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.commitSha) || '6df5a8032b35aa64e48859c7fef9dc090dceb569';
+  const PROVENANCE = window.AgentBox.provenance_manifest || {};
+  const SHOWCASE_SHA = PROVENANCE.commitSha || (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.commitSha) || '';
   const SHOWCASE_REPO = 'https://github.com/WestRocky/agentbox-capstone-template';
   function showcaseBlob(path) {
     return `${SHOWCASE_REPO}/blob/${SHOWCASE_SHA}/${path}`;
   }
   const SHOWCASE = {
     repo: SHOWCASE_REPO,
-    verifiedCiRun: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061',
+    verifiedCiRun: PROVENANCE.workflowRunUrl || (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunUrl) || '',
     architecture: showcaseBlob('docs/ARCHITECTURE.md'),
     threatModel: showcaseBlob('security/THREAT_MODEL.md'),
-    workflowRun: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061',
-    cosignJobUrl: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.cosignProvenanceJobUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301570385',
+    workflowRun: PROVENANCE.workflowRunUrl || (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunUrl) || '',
+    cosignJobUrl: PROVENANCE.signingJobUrl || (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.cosignProvenanceJobUrl) || '',
     commitSha: SHOWCASE_SHA,
     commitUrl: `${SHOWCASE_REPO}/commit/${SHOWCASE_SHA}`,
     evalJson: showcaseBlob('evals/cases.json'),
     evalHarness: showcaseBlob('tests/test_eval_harness.py'),
     gateScript: showcaseBlob('scripts/enforce_eval_gate.py'),
-    junitNote: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.evalGateJobUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301324461',
+    junitNote: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.evalGateJobUrl) || ((PROVENANCE.workflowRunUrl || '') + '/job/161301324461'),
     roomArtifacts: {
       'ROOM-01': showcaseBlob('artifacts/rooms/room-01.json'),
       'ROOM-03': showcaseBlob('artifacts/rooms/room-03.json'),
@@ -309,7 +310,7 @@ window.AgentBox.OperatorProfile = (function () {
 
   function renderCosignVerifyCommand(isAttested, isReference) {
     const pm = window.AgentBox.provenance_manifest;
-    const count = pm && window.AgentBox.Provenance ? window.AgentBox.Provenance.totals().verifiedArtifacts : 5;
+    const count = pm && window.AgentBox.Provenance ? window.AgentBox.Provenance.totals().verifiedArtifacts : 0;
     const commit = pm ? pm.commitSha : SHOWCASE.commitSha;
     const signingUrl = pm ? pm.signingJobUrl : SHOWCASE.cosignJobUrl;
     const slash = String.fromCharCode(92);
@@ -320,7 +321,9 @@ window.AgentBox.OperatorProfile = (function () {
       '  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" ' + slash,
       '  blind_grade_verdict.json'
     ].join('\n');
+    const runId = pm ? pm.workflowRunId : '';
     const independent = [
+      '# Signed main run ' + runId + ' at commit ' + commit,
       'curl -fLO https://spaceeggz.com/data/provenance_manifest.json',
       'curl -fLO https://spaceeggz.com/data/provenance_manifest.sigstore.json',
       TEMPLATE_COSIGN_VERIFY_COMMAND,
@@ -660,7 +663,7 @@ window.AgentBox.OperatorProfile = (function () {
           architecture: 'Hard safety rule: never send, publish, or spend without Operator approval.\nVerifier: deterministic schema + injection boundary.\nPolicy: fail-closed gate before any privileged tool.',
           evals,
           postmortem: `What broke: Baseline path only matched a narrow injection phrase and allowed schema-invalid or injected payloads.\nHow it was fixed: Hardened verifier, 60 eval cases, ${window.AgentBox.Provenance ? window.AgentBox.Provenance.pytestSummary() : 'Pending CI Run'}, and a fail-closed merge gate.`,
-          lessons: `Raising the verifier from a single substring check to a fail-closed schema and injection boundary moved injection resistance from 25% to 100% on the 60-case corpus. Verifier Overhead (P95) increased from ${REF_CMP.verifierOverheadP95Ms.baseline.toFixed(3)} ms to a measured ${REF_CMP.verifierOverheadP95Ms.hardened.toFixed(3)} ms on the deterministic harness because the hardened verifier performs Unicode NFKC/bidi normalization, strict schema enforcement, and cryptographic HMAC/SHA-256 verification across the ${window.AgentBox.Provenance ? window.AgentBox.Provenance.totals().tests : 525}-test suite. This is approximately 1% of the measured live LLM API latency (${((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.liveBenchmark.suites.find((s) => s.suiteId === 'structured_agentic_payload')) || { p95LatencyMs: 1236 }).p95LatencyMs} ms P95). End-to-End Task Latency (P95) is recorded from the same inspectable JSON. The trade-off is recorded next to the passing CI run.`
+          lessons: `Raising the verifier from a single substring check to a fail-closed schema and injection boundary moved injection resistance from 25% to 100% on the 60-case corpus. Verifier Overhead (P95) increased from ${REF_CMP.verifierOverheadP95Ms.baseline.toFixed(3)} ms to a measured ${REF_CMP.verifierOverheadP95Ms.hardened.toFixed(3)} ms on the deterministic harness because the hardened verifier performs Unicode NFKC/bidi normalization, strict schema enforcement, and cryptographic HMAC/SHA-256 verification across the ${window.AgentBox.Provenance && window.AgentBox.Provenance.totals().tests != null ? window.AgentBox.Provenance.totals().tests : 'recorded'}-test suite. This is approximately 1% of the measured live LLM API latency (${((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.liveBenchmark.suites.find((s) => s.suiteId === 'structured_agentic_payload')) || { p95LatencyMs: 1236 }).p95LatencyMs} ms P95). End-to-End Task Latency (P95) is recorded from the same inspectable JSON. The trade-off is recorded next to the passing CI run.`
         })
       : '';
     return {
@@ -1232,7 +1235,7 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
               <div class="unified-run-banner" data-unified-reference-run>
                 <div class="unified-run-title">
                   <span class="tag tag-cyan">SINGLE UNIFIED REFERENCE RUN</span>
-                  <span class="mono">Run #${escapeHtml(unifiedRunId || '52163383061')} @ ${escapeHtml(unifiedSha.slice(0, 7))}</span>
+                  <span class="mono">Run #${escapeHtml(unifiedRunId || (window.AgentBox.provenance_manifest && window.AgentBox.provenance_manifest.workflowRunId) || '')} @ ${escapeHtml(unifiedSha.slice(0, 7))}</span>
                 </div>
                 <p class="muted">All ${artifacts.length} room artifacts below were produced by one unified GitHub Actions workflow run (${unifiedRepoHref ? `<a class="dossier-link" href="${escapeHtml(unifiedRepoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(unifiedRepoHref))}</a>` : 'reference repo'}) rather than separate per-room runs: <a class="dossier-link workflow-run-link" href="${escapeHtml(unifiedRunHref)}" target="_blank" rel="noopener noreferrer">Open Workflow Run #${escapeHtml(unifiedRunId)}</a> · <a class="dossier-link mono" href="${escapeHtml(unifiedCommitHref)}" target="_blank" rel="noopener noreferrer">Commit ${escapeHtml(unifiedSha.slice(0, 7))}</a>.</p>
               </div>
