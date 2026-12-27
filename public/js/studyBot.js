@@ -81,7 +81,7 @@ window.AgentBox.StudyBot = (function () {
       '2. Push to GitHub so GitHub Actions executes scripts/enforce_eval_gate.py and produces a passing workflow run tied to your commit SHA.',
       '3. Submit the passing workflow run URL in the room Artifact Gate (Tier 1 — CI-Checked Self-Hosted Repo) to pin the commit SHA and inspectable JSON artifacts to your operator portfolio.',
       '4. Optional GitHub PoW Sync can also publish a clean README summary to your own portfolio repo, and Tier 2 external OIDC/Cosign attestation independently signs held-out grader runs.',
-      'No sign-in is required to read this overview or inspect the Example portfolio; sign in with GitHub only when you want to sync your own workspace or ask live custom Workers AI questions.'
+      'No sign-in is required to read this overview or inspect the Example portfolio; sign in with email and password, or create an account, only when you want to sync your own workspace or ask live custom Workers AI questions.'
     ].join('\n')
   };
 
@@ -197,9 +197,9 @@ window.AgentBox.StudyBot = (function () {
       }
       gate.hidden = false;
       gate.innerHTML = `
-        <p>Guest demo walkthroughs stay open with no sign-in. Live custom Workers AI prompts need GitHub sign-in so the free quota stays available for members.</p>
+        <p>Guest demo walkthroughs stay open with no sign-in. Live custom Workers AI prompts require a signed-in SpaceEggz account so the free quota stays available for members.</p>
         ${pending ? `<p class="study-bot-pending"><strong>Custom query held:</strong> ${escapeHtml(pending)}</p>` : ''}
-        <button type="button" class="btn btn-primary" id="study-bot-signin">Sign in with GitHub</button>
+        <button type="button" class="btn btn-primary" id="study-bot-signin">Sign In</button>
       `;
       $('study-bot-signin')?.addEventListener('click', () => {
         window.AgentBox.Auth && window.AgentBox.Auth.openModal('login');

@@ -659,10 +659,10 @@ window.AgentBox.Capstone = (function () {
             <input class="text-input" data-capstone-profile="operatorName" maxlength="80" placeholder="e.g., Lab Operator" value="${escapeHtml(state.profile.operatorName)}" />
           </label>
           <label>Verified CI Run or Trace URL (optional)
-            <input class="text-input" data-capstone-profile="liveDemoUrl" maxlength="300" placeholder="https://github.com/your-github-handle/agentbox-capstone/actions/runs/123456789" value="${escapeHtml(state.profile.liveDemoUrl)}" />
+            <input class="text-input" data-capstone-profile="liveDemoUrl" maxlength="300" placeholder="https://github.com/your-github-handle/agentbox-capstone-template/actions/runs/123456789" value="${escapeHtml(state.profile.liveDemoUrl)}" />
           </label>
           <label>Repo URL
-            <input class="text-input" data-capstone-profile="repoUrl" maxlength="300" placeholder="https://github.com/you/agentbox-labs" value="${escapeHtml(state.profile.repoUrl)}" />
+            <input class="text-input" data-capstone-profile="repoUrl" maxlength="300" placeholder="https://github.com/your-github-handle/agentbox-capstone-template" value="${escapeHtml(state.profile.repoUrl)}" />
           </label>
           <label>GitHub Handle
             <input class="text-input" data-capstone-profile="githubHandle" maxlength="39" placeholder="your-github-handle" value="${escapeHtml(state.profile.githubHandle)}" />

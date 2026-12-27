@@ -663,7 +663,7 @@
       '<footer class="trace-footer min-w-0"><div class="trace-copy-head"><strong>SHELL</strong>' +
         '<button type="button" class="btn btn-sm" data-trace-copy>Copy</button></div>' +
         '<pre class="trace-command overflow-x-auto"><code data-trace-command>' + esc(command(s)) + '</code></pre>' +
-        '<p class="muted">Run in an activated test environment of <a class="dossier-link" href="' + REPO + '/tree/' + TEST_COMMIT + '" target="_blank" rel="noopener noreferrer">agentbox-capstone-template at ' + TEST_COMMIT.slice(0, 12) + '</a> (the proposed replay-test revision).</p>' +
+        '<p class="muted">Run in an activated test environment of <a class="dossier-link" href="' + REPO + '/tree/' + TEST_COMMIT + '" target="_blank" rel="noopener noreferrer">agentbox-capstone-template at ' + TEST_COMMIT.slice(0, 12) + '</a> (pinned to verified main commit ' + TEST_COMMIT.slice(0, 12) + ').</p>' +
         '<span class="trace-copy-status" data-trace-copy-status aria-live="polite"></span>' +
       '</footer>';
   }

@@ -14,6 +14,9 @@ window.AgentBox.App = (function () {
   let codexFilter = 'All';
   const collapsedTasks = {};
   let applyingHash = false;
+  let renderedRoute = null;
+  let pendingProgrammaticHash = null;
+  let routeCleanupCount = 0;
   let gateLockBanner = null;
 
   function formatRoomCode(roomId) {
@@ -131,7 +134,10 @@ window.AgentBox.App = (function () {
   function writeHash() {
     if (applyingHash) return;
     const next = hashForState();
-    if (window.location.hash !== next) window.location.hash = next;
+    if (window.location.hash !== next) {
+      pendingProgrammaticHash = next;
+      window.location.hash = next;
+    }
   }
 
   function closeMobileNav() {
@@ -1136,6 +1142,13 @@ window.AgentBox.App = (function () {
     `;
   }
 
+  function githubOAuthCopy(text = 'You can also sign in with GitHub.') {
+    const gh = window.AgentBox.GitHubPow;
+    const status = gh && typeof gh.getStatus === 'function' ? gh.getStatus() : null;
+    const available = !!(status && status.configured === true);
+    return `<span data-github-oauth${available ? '' : ' hidden'}> ${text}</span>`;
+  }
+
   function renderCodexFallback() {
     const st = guestCatalogState();
     const rankInfo = { current: (st.ranks && st.ranks[0]) || { badge: '', name: '' } };
@@ -1143,7 +1156,7 @@ window.AgentBox.App = (function () {
       ${renderCodexHeader()}
       <div class="guest-preview-banner" data-badges-guest-banner>
         <strong>Guest preview.</strong>
-        The Field Manual stays readable without an account. Browser drill checkpoints remain local to this device; GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to your own operator portfolio.
+        The Field Manual stays readable without an account. Browser drill checkpoints remain local to this device; sign in with email and password, or use Create Account, to sync progress to the cloud and attach Tier 1 (self-hosted CI) credentials to your own operator portfolio. GitHub PoW verifies your GitHub username and repository separately.${githubOAuthCopy()}
       </div>
       ${renderOperatorCodex()}
     `;
@@ -1164,7 +1177,7 @@ window.AgentBox.App = (function () {
     const guestBanner = signedIn ? '' : `
       <div class="guest-preview-banner" data-badges-guest-banner>
         <strong>Guest preview.</strong>
-        The Field Manual stays readable without an account. Browser drill checkpoints remain local to this device; GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to your own operator portfolio.
+        The Field Manual stays readable without an account. Browser drill checkpoints remain local to this device; sign in with email and password, or use Create Account, to sync progress to the cloud and attach Tier 1 (self-hosted CI) credentials to your own operator portfolio. GitHub PoW verifies your GitHub username and repository separately.${githubOAuthCopy()}
       </div>
     `;
 
@@ -1328,7 +1341,7 @@ window.AgentBox.App = (function () {
       },
       {
         q: 'Where is my progress saved?',
-        a: 'If you are browsing as a guest, progress stays in this browser. If you sign in with GitHub or email and password, progress also saves to your SpaceEggz cloud account so you can continue on another device.'
+        a: 'If you are browsing as a guest, progress stays in this browser. If you sign in with email and password, or use Create Account, progress also saves to your SpaceEggz cloud account so you can continue on another device.'
       },
       {
         q: 'What is the Capstone project?',
@@ -1354,7 +1367,7 @@ window.AgentBox.App = (function () {
           <div class="start-step-num">1</div>
           <div>
             <h2>Sign in</h2>
-            <p>Create a free account so your progress can follow you. <strong>Sign in with GitHub</strong> is the easiest path if you want a public Proof of Work portfolio. Email and password also work if you only want to save progress in the cloud.</p>
+            <p>Create a free account so your progress can follow you. Open <strong>Sign In</strong> and choose <strong>Create Account</strong> to register with email and password, then sign in to sync your progress to the cloud.${githubOAuthCopy('You can also use <strong>Sign in with GitHub</strong>.')} GitHub PoW is a separate step for verifying your GitHub username and repository.</p>
             <p class="muted">Guests can still try the labs. Guest progress stays in this browser until you sign in.</p>
             <div class="hero-actions">
               ${(() => {
@@ -1374,7 +1387,7 @@ window.AgentBox.App = (function () {
             <h2>Open your first room</h2>
             <p>Rooms are structured engineering crucibles (3–10h per room). Open <strong>Room 00</strong> first. Inside a room you will see:</p>
             <ul class="start-plain-list">
-              <li><strong>Tasks</strong> explain the idea, then ask a multiple-choice question.</li>
+              <li><strong>Tasks</strong> ask you to audit forensic JSONL traces and code for security failures. Submit the local verifier digest <code>ROOMXX-VERIFIED:&lt;12-hex&gt;</code> to record a local checkpoint, and submit a passing GitHub Actions CI run to verify your repository.</li>
               <li><strong>Hints</strong> are optional. Use one if you are stuck.</li>
               <li><strong>The lab workspace</strong> is a safe practice pane. Change the controls, run the check, and read the result.</li>
               <li><strong>Local verifier checks</strong> confirm your work offline. Run the room's local verifier and submit its deterministic digest, <code>ROOMXX-VERIFIED:&lt;12-hex&gt;</code>. A correct check marks the task complete locally.</li>
@@ -1392,7 +1405,7 @@ window.AgentBox.App = (function () {
             <h2>Save Proof of Work to GitHub</h2>
             <p>When you want a public record of finished rooms:</p>
             <ol class="start-plain-list">
-              <li>Sign in with GitHub.</li>
+              <li>Sign in with email and password, or create an account.${githubOAuthCopy('You can also sign in with GitHub.')}</li>
               <li>Create one SpaceEggz portfolio repository on GitHub, for example <code>agentbox-labs</code>.</li>
               <li>Install the SpaceEggz GitHub App on <strong>only that single repo</strong>.</li>
               <li>Open GitHub PoW and click Sync.</li>
@@ -1553,9 +1566,43 @@ window.AgentBox.App = (function () {
   /* ========================================================================
      RENDER DISPATCH & EVENT BINDING
      ======================================================================== */
+  function cleanupTransientRouteUi() {
+    routeCleanupCount += 1;
+    const AB = window.AgentBox || {};
+    if (AB.Modals && typeof AB.Modals.closeAll === 'function') {
+      AB.Modals.closeAll();
+    } else {
+      if (AB.Auth && typeof AB.Auth.closeModal === 'function') AB.Auth.closeModal();
+      if (AB.GitHubPow && typeof AB.GitHubPow.close === 'function') AB.GitHubPow.close();
+      ['local-state-modal', 'local-state-overlay'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.hidden = true;
+      });
+    }
+    if (AB.AttackBox && typeof AB.AttackBox.resetForRouteChange === 'function') {
+      AB.AttackBox.resetForRouteChange();
+    }
+  }
+
+  function onHashChange(event) {
+    const before = routeCleanupCount;
+    const pending = pendingProgrammaticHash;
+    pendingProgrammaticHash = null;
+    applyHash();
+    if (routeCleanupCount !== before) return;
+    // Programmatic navigation already cleaned up during its synchronous render.
+    if (pending !== null && pending === window.location.hash) return;
+    if (event && event.oldURL && event.newURL && event.oldURL === event.newURL) return;
+    // A different hash can still resolve to the same view, such as a locked-room redirect.
+    cleanupTransientRouteUi();
+  }
+
   function render() {
     const main = document.getElementById('main-content');
     if (!main) return;
+    const route = hashForState();
+    if (renderedRoute !== null && route !== renderedRoute) cleanupTransientRouteUi();
+    renderedRoute = route;
     if (currentView === 'codex') document.title = 'Field Manual — SpaceEggz';
     else if (currentView === 'privacy') document.title = 'Privacy Policy — SpaceEggz';
     else if (currentView === 'terms') document.title = 'Terms of Service — SpaceEggz';
@@ -2312,7 +2359,7 @@ window.AgentBox.App = (function () {
       }
     });
 
-    window.addEventListener('hashchange', applyHash);
+    window.addEventListener('hashchange', onHashChange);
     window.AgentBox.AttackBox.init();
 
     hydrateLocalReceipts();

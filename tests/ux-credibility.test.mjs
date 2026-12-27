@@ -116,7 +116,7 @@ test('QuickNav, Study Bot, lab rigor, resume template, and artifact gate copy ar
 
   assert.match(bot, /roomSpecific && !roomRoute/);
   assert.match(bot, /setComposerEnabled\(true\)/);
-  assert.match(bot, /Live custom Workers AI prompts need GitHub sign-in/);
+  assert.match(bot, /Live custom Workers AI prompts require a signed-in SpaceEggz account/);
   assert.match(bot, /send\.disabled = !enabled/);
 
   assert.doesNotMatch(engine, /Allow Verifier to Auto-Approve Urgent Replies/);

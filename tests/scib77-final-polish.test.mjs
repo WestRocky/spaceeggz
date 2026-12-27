@@ -13,7 +13,7 @@ test('Item 1: unified Tier 1B (Live) vs Tier 2 (Planned) wording with no contrad
   assert.match(op, /data-tier-distinction/);
   assert.match(op, /TIER 1B · KEYLESS OIDC \(LIVE\)/);
   assert.doesNotMatch(op, /Tier 2 OIDC\/Cosign certification is not live/);
-  assert.equal((app.match(/The Field Manual stays readable without an account\. Browser drill checkpoints remain local to this device; GitHub sign-in attaches Tier 1 \(self-hosted CI\) credentials to your own operator portfolio\./g) || []).length, 2);
+  assert.equal((app.match(/The Field Manual stays readable without an account\. Browser drill checkpoints remain local to this device; sign in with email and password, or use Create Account, to sync progress to the cloud and attach Tier 1 \(self-hosted CI\) credentials to your own operator portfolio\./g) || []).length, 2);
   assert.doesNotMatch(app, /planned and not yet live/);
   for (const rel of ['public/js/capstone.js', 'public/js/powBlueprint.js', 'public/js/data/powBlueprints.js']) {
     assert.doesNotMatch(read(rel), /not live|not deployed/, rel);

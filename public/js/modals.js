@@ -6,6 +6,32 @@
     { root: 'local-state-modal', close: 'local-state-close' }
   ];
 
+  let syncModals = null;
+
+  function closeAll() {
+    const AB = window.AgentBox || {};
+    const auth = document.getElementById('auth-modal');
+    const github = document.getElementById('github-pow-modal');
+    const local = document.getElementById('local-state-modal');
+    const overlay = document.getElementById('local-state-overlay');
+    if (auth && (!auth.hidden || auth.classList.contains('open'))) {
+      if (AB.Auth && typeof AB.Auth.closeModal === 'function') AB.Auth.closeModal();
+      auth.hidden = true;
+      auth.classList.remove('open');
+    }
+    if (github && (!github.hidden || github.classList.contains('open'))) {
+      if (AB.GitHubPow && typeof AB.GitHubPow.close === 'function') AB.GitHubPow.close();
+      github.hidden = true;
+      github.classList.remove('open');
+    }
+    if (local && !local.hidden) local.hidden = true;
+    if (overlay && !overlay.hidden) overlay.hidden = true;
+    if (syncModals) syncModals();
+  }
+
+  window.AgentBox = window.AgentBox || {};
+  window.AgentBox.Modals = { closeAll };
+
   function init() {
     const previous = new Map();
     const stack = [];
@@ -57,6 +83,15 @@
       });
       document.body.classList.toggle('modal-open', stack.length > 0);
     }
+
+    syncModals = sync;
+
+    dialogs.forEach((d) => {
+      const el = document.getElementById(d.root);
+      const overlay = d.root === 'local-state-modal' ? document.getElementById('local-state-overlay') : el;
+      const backdrop = overlay && overlay.querySelector('.auth-modal-backdrop');
+      backdrop?.addEventListener('click', () => document.getElementById(d.close)?.click());
+    });
 
     // Local state keeps its existing dialog element; the wrapper supplies its backdrop.
     const overlay = document.getElementById('local-state-overlay');

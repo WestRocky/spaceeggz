@@ -47,7 +47,7 @@ window.AgentBox.Auth = (function () {
     setModalError('');
     syncModeUi();
     const focusId = mode === 'register' ? 'auth-display-name' : 'auth-email';
-    setTimeout(() => $(focusId) && $(focusId).focus(), 20);
+    setTimeout(() => { if (!modal.hidden && $(focusId)) $(focusId).focus(); }, 20);
   }
 
   function closeModal() {
