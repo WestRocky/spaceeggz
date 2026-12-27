@@ -42,8 +42,12 @@ window.AgentBox.GitHubPow = (function () {
   function applyAuthChrome() {
     const block = $('auth-github-block');
     const note = $('auth-github-unconfigured');
-    if (block) block.hidden = !status.configured;
-    if (note) note.hidden = !!status.configured;
+    const available = status.configured === true;
+    if (block) block.hidden = !available;
+    if (note) note.hidden = available;
+    if (typeof document.querySelectorAll === 'function') {
+      document.querySelectorAll('[data-github-oauth]').forEach((el) => { el.hidden = !available; });
+    }
   }
 
   function repoCreateUrl() {

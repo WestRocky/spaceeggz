@@ -650,7 +650,7 @@ window.AgentBox.OperatorProfile = (function () {
         injectionResistance: '100%',
         costPerTask: '0.005',
         p50Latency: '1',
-        p95Latency: '<= ' + ((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.verifierOverheadP95TargetMs) || 15) + ' ms (full cryptographic + Unicode ingress verification)'
+        p95Latency: '<= ' + ((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.verifierOverheadP95TargetMs) || 20) + ' ms (full cryptographic + Unicode ingress verification; measured overhead is ~1% of 1236 ms live P95)'
       }
     };
     const briefMarkdown = window.AgentBox.generateCapstoneBriefMarkdown

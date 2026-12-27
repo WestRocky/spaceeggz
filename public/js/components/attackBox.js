@@ -24,6 +24,9 @@ window.AgentBox.AttackBox = (function () {
   let history = [];
   let historyIdx = -1;
   let booted = false;
+  let executingCommand = false;
+  let resetDuringCommand = false;
+  let navigationFeedback = null;
 
   function println(text, cls = '') {
     const out = outputEl();
@@ -45,7 +48,51 @@ window.AgentBox.AttackBox = (function () {
     println('Type `help` for commands. Press ` (backtick) or Esc to toggle.', 'log-dim');
   }
 
+  function clearOutput(out, keep = []) {
+    if (typeof out.replaceChildren === 'function') {
+      out.replaceChildren(...keep);
+    } else {
+      out.innerHTML = '';
+      out.children = [];
+      keep.forEach((line) => out.appendChild(line));
+    }
+    out.scrollTop = 0;
+  }
+
+  function resetForRouteChange() {
+    const out = outputEl();
+    const keep = !executingCommand && navigationFeedback && navigationFeedback.hash === window.location.hash
+      ? navigationFeedback.lines : [];
+    navigationFeedback = null;
+    if (executingCommand) resetDuringCommand = true;
+    if (out) clearOutput(out, keep);
+    const inp = inputEl();
+    if (inp) inp.value = '';
+    historyIdx = -1;
+  }
+
   function runCommand(raw) {
+    const out = outputEl();
+    const beforeHash = window.location.hash;
+    const before = out ? Array.from(out.children || []) : [];
+    navigationFeedback = null;
+    executingCommand = true;
+    resetDuringCommand = false;
+    try {
+      return executeCommand(raw);
+    } finally {
+      executingCommand = false;
+      if (out && !resetDuringCommand && window.location.hash !== beforeHash) {
+        // Route shortcuts print before the asynchronous hashchange event.
+        navigationFeedback = {
+          hash: window.location.hash,
+          lines: Array.from(out.children || []).filter((line) => !before.includes(line))
+        };
+      }
+    }
+  }
+
+  function executeCommand(raw) {
     const cmdLine = raw.trim();
     if (!cmdLine) return;
     history.unshift(cmdLine);
@@ -222,5 +269,5 @@ window.AgentBox.AttackBox = (function () {
     syncAria(false);
   }
 
-  return { init, toggle, close, runCommand };
+  return { init, toggle, close, runCommand, resetForRouteChange };
 })();
