@@ -20,7 +20,7 @@ const REQUIRED = [
 const COSIGN_COMMAND = [
   'cosign verify-blob \\',
   '  --bundle provenance_manifest.sigstore.json \\',
-  '  --certificate-identity-regexp "^https://github\\.com/WestRocky/agentbox-capstone-template/" \\',
+  '  --certificate-identity "https://github.com/WestRocky/agentbox-capstone-template/.github/workflows/eval-verify.yml@refs/heads/main" \\',
   '  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \\',
   '  provenance_manifest.json'
 ].join('\n');
@@ -54,7 +54,7 @@ function loadProfile() {
     }
   };
   vm.createContext(sandbox);
-  for (const f of ['public/js/copyGuard.js', 'public/js/data/complianceMappings.js', 'public/js/capstoneHelpers.js', 'public/js/operatorProfile.js']) {
+  for (const f of ['public/js/data/provenanceManifest.js', 'public/js/copyGuard.js', 'public/js/data/complianceMappings.js', 'public/js/capstoneHelpers.js', 'public/js/operatorProfile.js']) {
     vm.runInContext(readFileSync(f, 'utf8'), sandbox);
   }
   return sandbox.window.AgentBox.OperatorProfile;

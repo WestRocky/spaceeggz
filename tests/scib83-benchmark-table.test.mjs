@@ -17,7 +17,7 @@ function loadProfile() {
     }
   };
   vm.createContext(sandbox);
-  for (const f of ['public/js/copyGuard.js', 'public/js/data/complianceMappings.js', 'public/js/data/referenceTelemetry.js', 'public/js/capstoneHelpers.js', 'public/js/operatorProfile.js']) {
+  for (const f of ['public/js/data/provenanceManifest.js', 'public/js/copyGuard.js', 'public/js/data/complianceMappings.js', 'public/js/data/referenceTelemetry.js', 'public/js/capstoneHelpers.js', 'public/js/operatorProfile.js']) {
     vm.runInContext(readFileSync(f, 'utf8'), sandbox);
   }
   return sandbox.window.AgentBox.OperatorProfile;

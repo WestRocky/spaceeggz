@@ -1,0 +1,53 @@
+{
+  "commit_sha": "01a0f3c4c353b1052e535ab9426ba8a86e9aaabd",
+  "eval_gate_summary": {
+    "false_negative_rate": 0.0,
+    "pass_rate": 1.0,
+    "passed": 60,
+    "total": 60
+  },
+  "generated_at_utc": "2026-12-26T22:56:59Z",
+  "provenance_tier": "self_hosted_oidc_cosign",
+  "repository": "WestRocky/agentbox-capstone-template",
+  "schema_version": "1.0.0",
+  "subjects": {
+    "eval_results_xml": {
+      "bytes": 73204,
+      "path": "eval-results.xml",
+      "sha256": "bbbe09364d15eecda318e875ba1a0ca3cd030984141f417eb3c5642318181186"
+    },
+    "eval_summary_json": {
+      "bytes": 55109,
+      "path": "eval_summary.json",
+      "sha256": "21404203f046d663627f6347cf6dcfab90ab3fd5e9136c42c3ede9968ca50ae7"
+    },
+    "room_matrix_artifacts": {
+      "capstone": {
+        "bytes": 73204,
+        "junit_xml": "capstone-junit.xml",
+        "sha256": "81660e9afed283a310daf93e1237a28b520ea160d1ed7a35dacc8a068fbdec5e"
+      },
+      "room-01": {
+        "bytes": 51606,
+        "junit_xml": "room-01-junit.xml",
+        "sha256": "07e49b8f01b582e5d040dab598243191302881d012242d1a38b1f3fad57e44bb"
+      },
+      "room-03": {
+        "bytes": 14969,
+        "junit_xml": "room-03-junit.xml",
+        "sha256": "7d2be8e919caa00ba3238cacec7812a765cb184cecf123fe2fc2111f6e2af24b"
+      },
+      "room-05": {
+        "bytes": 1149,
+        "junit_xml": "room-05-junit.xml",
+        "sha256": "9f47f9a28e52b657703b55c2da9f7fbfc7234c7cfe0a21e129024b2e367551ab"
+      },
+      "room-09": {
+        "bytes": 1522,
+        "junit_xml": "room-09-junit.xml",
+        "sha256": "fd69df3184ef38e4b29d0c65f29f8f3d87c93af9654057995acd8728034937b3"
+      }
+    }
+  },
+  "workflow_run_id": "52021324455"
+}

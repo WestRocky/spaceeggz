@@ -265,13 +265,13 @@ test('Phase 4.1: missing GitHub token fail-closes artifact download', async () =
 test('Phase 4.2: reference dossier lists Rooms 01, 03, 05, 09 and CAPSTONE with honest Tier 1 copy', () => {
   const profile = readFileSync('public/js/operatorProfile.js', 'utf8');
   for (const room of ['ROOM-01', 'ROOM-03', 'ROOM-05', 'ROOM-09', 'CAPSTONE']) {
-    assert.match(profile, new RegExp(`showcaseArtifactRow\\('${room}'`));
+    assert.ok(readFileSync('public/js/data/provenanceManifest.js', 'utf8').includes('"artifactId": "' + room + '"'));
   }
-  assert.match(profile, /artifacts\/rooms\/room-01\.json/);
-  assert.match(profile, /artifacts\/rooms\/room-03\.json/);
-  assert.match(profile, /artifacts\/rooms\/room-05\.json/);
-  assert.match(profile, /artifacts\/rooms\/room-09\.json/);
-  assert.match(profile, /artifacts\/rooms\/capstone\.json/);
+  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /artifacts\/rooms\/room-01\.json/);
+  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /artifacts\/rooms\/room-03\.json/);
+  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /artifacts\/rooms\/room-05\.json/);
+  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /artifacts\/rooms\/room-09\.json/);
+  assert.match(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), /artifacts\/rooms\/capstone\.json/);
   assert.match(profile, /01a0f3c4c353b1052e535ab9426ba8a86e9aaabd/);
   assert.match(profile, /52021324455/);
   assert.match(profile, /TIER 1 · CI-CHECKED \(SELF-HOSTED REPO\) · SELF-VERIFIED \/ UNATTESTED/);

@@ -29,6 +29,7 @@ function loadProfile() {
   const sandbox = { window: { AgentBox: { generateCapstoneBriefMarkdown: () => 'brief' } } };
   vm.createContext(sandbox);
   vm.runInContext(readFileSync('public/js/data/complianceMappings.js', 'utf8'), sandbox);
+  vm.runInContext(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/operatorProfile.js', 'utf8'), sandbox);
   return sandbox.window.AgentBox.OperatorProfile;
 }
@@ -67,7 +68,7 @@ test('reference dossier and Command HQ pin the attested main run and inspectable
   assert.match(tele, /harnessWallClockP95Ms:\s*0\.141/);
   assert.match(app, /at commit \$\{shortSha\}/);
   assert.match(app, /60\/60/);
-  assert.match(app, /500\/500/);
+  assert.match(app, /window\.AgentBox\.Provenance\.totals\(\)\.pytest/);
   assert.match(app, /Self-Verified \/ Unattested/);
   assert.doesNotMatch(app, /51867578737/);
   assert.doesNotMatch(app, /ba6533ea/);

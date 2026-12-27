@@ -19,6 +19,7 @@ function loadTier2Env() {
   ctx.globalThis = ctx.window;
   vm.createContext(ctx);
   for (const rel of [
+    'public/js/data/provenanceManifest.js',
     'public/js/data/referenceTelemetry.js',
     'public/js/data/tier2Bundle.js',
     'public/js/copyGuard.js',
@@ -151,8 +152,12 @@ test('valid bundle WITH matching SHA, external_oidc_attested, and CI cosign veri
   const ref = OperatorProfile.referenceDossier();
   ref.tier2BundleStatus = status;
   const html = OperatorProfile.render(ref, 'reference');
-  assert.match(html, /TIER 2 · EXTERNALLY ATTESTED \(OIDC \/ COSIGN\)/);
+  assert.match(html, /REFERENCE PROVENANCE · KEYLESS OIDC \+ COSIGN/);
+  assert.doesNotMatch(html, /data-attestation-pill>TIER 2 · EXTERNALLY ATTESTED/);
   assert.match(html, /data-cosign-state="live"/);
+  const learner = { ...ref, showcase: false, shareability: 'public' };
+  const learnerHtml = OperatorProfile.render(learner, 'public');
+  assert.match(learnerHtml, /TIER 2 · EXTERNALLY ATTESTED \(OIDC \/ COSIGN\)/);
 });
 
 test('CI script scripts/verify-tier2-bundle.mjs stays fail-closed on absent or partial/unverified bundles', () => {

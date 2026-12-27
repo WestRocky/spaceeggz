@@ -69,6 +69,7 @@ test('Ops Tracker milestones Room 00 through Room 09 use consistent sentence cas
 
 test('CI-Verified Artifacts rows carry inline field labels and the run id for stacked mobile layout', () => {
   const AB = loadBundle([
+    'public/js/data/provenanceManifest.js',
     'public/js/data/referenceTelemetry.js',
     'public/js/data/playbookData.js',
     'public/js/state/store.js',
@@ -80,17 +81,17 @@ test('CI-Verified Artifacts rows carry inline field labels and the run id for st
   const html = Profile.render(Profile.referenceDossier());
   assert.match(html, /workflow-run-link/);
   assert.match(html, /Room Evidence \(room-01\)/);
-  for (const label of ['Room ID:', 'Artifact:', 'Workflow Run:', 'Status:']) {
-    const count = (html.match(new RegExp(`<span class="artifact-field-label">${label}</span>`, 'g')) || []).length;
-    assert.equal(count, 11, label);
+  const rows = html.match(/<tr data-provenance-row="[^"]+">[\s\S]*?<\/tr>/g) || [];
+  assert.equal(rows.length, 11);
+  for (const label of ['Artifact ID', 'Room Title', 'Verification Status', 'Pytest Tests / Assertions', 'GitHub Actions Job', 'Artifact SHA-256']) {
+    assert.ok(html.includes('<th scope="col">' + label + '</th>'), label);
   }
+  assert.match(html, /class="provenance-table-wrap min-w-0 overflow-x-auto" data-provenance-table tabindex="0" role="region"/);
   assert.match(html, /Job #160846135697/);
   assert.match(html, /01a0f3c/);
   const css = readFileSync('public/styles/main.css', 'utf8');
-  assert.match(css, /\.operator-artifacts \.artifact-field-label \{\s*display: none;\s*\}/);
-  assert.match(css, /\.operator-artifacts \.workflow-run-id \{\s*display: none;\s*\}/);
-  assert.match(css, /@media \(max-width: 768px\) \{\s*\.operator-artifacts \.pow-table \.artifact-field-label \{\s*display: inline-block;/);
-  assert.match(css, /@media \(max-width: 768px\) \{[\s\S]*?\.operator-artifacts \.workflow-run-id \{\s*display: inline;/);
+  assert.match(css, /\.provenance-table-wrap \{[\s\S]*?overflow-x: auto;/);
+  assert.match(css, /\.provenance-table th \{[\s\S]*?white-space: nowrap;/);
 });
 
 test('Final polish keeps Tier 2 fail-closed and the eval gate untouched', () => {

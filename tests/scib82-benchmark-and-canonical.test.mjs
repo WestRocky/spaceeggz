@@ -52,7 +52,10 @@ test('canonical proof-of-work paths are not redirected', () => {
   const tele = read('public/js/data/referenceTelemetry.js');
   assert.ok(tele.includes(SHA));
   assert.ok(tele.includes('52021324455'));
-  assert.ok(tele.includes('500/500'));
+  assert.ok(tele.includes('window.AgentBox.Provenance.totals().pytest'));
+  const provenance = read('public/js/data/provenanceManifest.js');
+  assert.ok(provenance.includes(SHA));
+  assert.ok(provenance.includes('"passed": 500'));
   assert.ok(tele.includes('Structured Agentic Payload (avg 150–350 tok)'));
   assert.ok(tele.includes('Ingress Binary Gate Probe (avg 2 tok)'));
   const mappings = read('public/js/data/complianceMappings.js');

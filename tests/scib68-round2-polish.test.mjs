@@ -87,6 +87,7 @@ function loadAppContext({ hash = '#/command-hq', signedIn = false } = {}) {
   vm.createContext(sandbox);
 
   for (const file of [
+    'public/js/data/provenanceManifest.js',
     'public/js/data/referenceTelemetry.js',
     'public/js/data/playbookData.js',
     'public/js/data/badges.js',
@@ -143,7 +144,7 @@ test('Fix 3: cosign verify-blob is collapsed on #/operator/reference and open on
   assert.match(refHtml, /data-cosign-state="live"/);
   assert.doesNotMatch(refHtml, /<details class="planned-tier2-spec"\s+open/);
   assert.match(refHtml, /Live Keyless OIDC \/ Sigstore Cosign Provenance/);
-  assert.match(refHtml, /External blind-grader Tier 2 attestation/);
+  assert.match(refHtml, /Tier 2 \(External Learner Attestation\)/);
 
   const attested = {
     ...AgentBox.OperatorProfile.referenceDossier(),

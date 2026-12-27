@@ -28,7 +28,8 @@ test('4. Telemetry relabels mocked fixture metrics explicitly and separates live
   assert.match(app, /FIXTURE INJECTION CATCH RATE \(MOCKED CORPUS\)/);
   assert.match(app, /deterministic eval cases \(schema_structured_output 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · \$\{pytestCount\} pytest assertions/);
   assert.match(app, /data-live-model-card/);
-  assert.match(op, /60\/60 deterministic eval cases \(schema_structured_output 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · 500\/500 pytest assertions/);
+  assert.match(op, /60\/60 deterministic eval cases \(schema_structured_output 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · /);
+  assert.match(op, /window\.AgentBox\.Provenance\.totals\(\)\.pytest/);
   assert.match(op, /Fixture Schema Assertion Rate \(Mocked Corpus\)/);
   assert.match(op, /Fixture Injection Catch Rate \(Mocked Corpus\)/);
 });

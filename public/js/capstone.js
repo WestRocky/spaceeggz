@@ -612,6 +612,7 @@ window.AgentBox.Capstone = (function () {
           <span class="tag tag-cyan">CI + SHA</span>
         </div>
         <p class="muted">Metrics are read-only and come only from the immutable eval JSON artifact on the submitted GitHub Actions run. Self-typed baseline/hardened numbers are not accepted. A passing self-hosted run remains <strong>Tier 1 Self-Verified / Unattested</strong> unless a Tier 2 external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) verifies it. <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation. <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo.</p>
+        ${window.AgentBox.Provenance ? window.AgentBox.Provenance.renderVerificationNote() : ''}
         <label class="capstone-form" style="display:block;margin-bottom:12px;">GitHub Actions run URL
           <input class="text-input" data-capstone-evidence maxlength="300" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;/actions/runs/..." value="${escapeHtml(state.evals.evidenceUrl || '')}" />
         </label>

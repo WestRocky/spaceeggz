@@ -171,7 +171,7 @@ test('Command HQ hero, dossier nav, showcase, post-mortem, and PoW buttons are w
   assert.match(app, /data-reference-showcase/);
   assert.match(app, /DETERMINISTIC FIXTURE COVERAGE \/\/ BASELINE VS\. HARDENED/);
   assert.match(app, /60\/60/);
-  assert.match(app, /500\/500/);
+  assert.match(app, /window\.AgentBox\.Provenance\.totals\(\)\.pytest/);
   assert.match(app, /VERIFIER OVERHEAD \(P95\)/);
   assert.match(app, /HARNESS WALL-CLOCK \(P95\)/);
   const tele = readFileSync('public/js/data/referenceTelemetry.js', 'utf8');

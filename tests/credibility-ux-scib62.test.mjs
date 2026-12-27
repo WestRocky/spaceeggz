@@ -25,6 +25,7 @@ function loadProfile({ signedIn = false, savedState = {} } = {}) {
   vm.runInContext(readFileSync('public/js/data/playbookData.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/state/store.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/data/complianceMappings.js', 'utf8'), sandbox);
+  vm.runInContext(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/operatorProfile.js', 'utf8'), sandbox);
   return sandbox.window.AgentBox.OperatorProfile;
 }
@@ -74,10 +75,10 @@ test('Fix 2: reference dossier shows local-draft link for guests only; local dra
 test('Fix 3: reference PoW table uses compact Tier 1 status badges in a scroll wrapper', () => {
   const Profile = loadProfile();
   const html = Profile.render(Profile.referenceDossier());
-  assert.match(html, /<div class="table-scroll pow-table-wrapper">\s*<table class="data-table pow-table(?: pow-table-unified)?">/);
-  assert.match(html, /<th class="col-status">Status<\/th>/);
+  assert.match(html, /<div class="provenance-table-wrap min-w-0 overflow-x-auto"[^>]*>\s*<table class="provenance-table">/);
+  assert.match(html, /<th scope="col">Verification Status<\/th>/);
   const matrixBadges = html.match(/pow-status-matrix[^>]*>CI Matrix · OIDC<\/span>/g) || [];
-  const suiteBadges = html.match(/pow-status-suite[^>]*>Covered by Suite<\/span>/g) || [];
+  const suiteBadges = html.match(/pow-status-pending[^>]*>Matrix Spec Ready · Awaiting Run<\/span>/g) || [];
   assert.equal(matrixBadges.length, 5);
   assert.equal(suiteBadges.length, 6);
   assert.doesNotMatch(html, /<td>CI-CHECKED \(SELF-HOSTED REPO\) · UNATTESTED/);
@@ -101,8 +102,10 @@ test('Fix 3: local unverified rows stay honestly labeled and Tier 2 rows keep a 
   assert.doesNotMatch(local, /Tier 1 · Unattested/);
 
   const ref = Profile.referenceDossier();
-  ref.artifacts = ref.artifacts.map((row, i) => (i === 0 ? { ...row, verification_status: 'external_oidc_attested' } : row));
-  const html = Profile.render(ref);
+  const referenceHtml = Profile.render(ref);
+  assert.equal((referenceHtml.match(/>CI Matrix · OIDC</g) || []).length, 5);
+  const learner = { ...ref, showcase: false, shareability: 'public' };
+  learner.artifacts = ref.artifacts.map((row, i) => (i === 0 ? { ...row, verification_status: 'external_oidc_attested' } : row));
+  const html = Profile.render(learner);
   assert.match(html, /pow-status-badge pow-status-badge-tier2"[^>]*>Tier 2 · Attested</);
-  assert.equal((html.match(/>CI Matrix · OIDC</g) || []).length, 5);
 });

@@ -57,6 +57,7 @@ function loadLocalDossier(savedState) {
   vm.runInContext(readFileSync('public/js/data/playbookData.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/state/store.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/data/complianceMappings.js', 'utf8'), sandbox);
+  vm.runInContext(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/operatorProfile.js', 'utf8'), sandbox);
   return {
     Store: sandbox.window.AgentBox.Store,
@@ -171,6 +172,7 @@ test('B3 reference dossier and evidence labels require signed receipts', () => {
   const sandbox = { window: { AgentBox: { generateCapstoneBriefMarkdown: () => '' } } };
   vm.createContext(sandbox);
   vm.runInContext(readFileSync('public/js/data/complianceMappings.js', 'utf8'), sandbox);
+  vm.runInContext(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/operatorProfile.js', 'utf8'), sandbox);
   const Profile = sandbox.window.AgentBox.OperatorProfile;
   const reference = Profile.referenceDossier();

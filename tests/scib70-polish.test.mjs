@@ -17,6 +17,7 @@ function loadBundle(files) {
 }
 
 const dataBundle = () => loadBundle([
+  'public/js/data/provenanceManifest.js',
   'public/js/data/referenceTelemetry.js',
   'public/js/data/playbookData.js',
   'public/js/data/codexEntries.js',

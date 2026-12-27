@@ -1,3 +1,4 @@
+import vm from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,13 +24,22 @@ test('Item 1: unified Tier 1B (Live) vs Tier 2 (Planned) wording with no contrad
 
 test('Item 2: non-matrix rooms link to their own template files, never another room', () => {
   const op = read('public/js/operatorProfile.js');
-  assert.match(op, /curriculumCoverageRow\('ROOM-00', 'tests\/test_room00_policy_gate\.py'/);
-  assert.match(op, /curriculumCoverageRow\('ROOM-02', 'tests\/test_room02_git_hygiene\.py'/);
-  assert.match(op, /curriculumCoverageRow\('ROOM-04', 'architecture\/STATE_SCHEMA\.md'/);
-  assert.match(op, /curriculumCoverageRow\('ROOM-06', '\.github\/workflows\/eval-verify\.yml'/);
-  assert.match(op, /curriculumCoverageRow\('ROOM-07', 'evals\/cases\.json'/);
-  assert.match(op, /curriculumCoverageRow\('ROOM-08', 'labs\/room-08\/tests\/test_sandbox_escape\.py'/);
-  assert.doesNotMatch(op, /curriculumCoverageRow\('ROOM-06', 'labs\/room-05/);
+  const context = { window: {} };
+  vm.runInNewContext(read('public/js/data/provenanceManifest.js'), context);
+  const rows = context.window.AgentBox.provenance_manifest.artifacts;
+  assert.equal(rows.length, 11);
+  for (const row of rows) {
+    if (row.status === 'CI Matrix · OIDC') {
+      assert.ok(row.jobUrl.endsWith('/job/' + row.jobId));
+      assert.equal(row.jobName, 'Room Evidence (' + row.roomKey + ')');
+    } else {
+      assert.equal(row.status, 'Matrix Spec Ready · Awaiting Run');
+      assert.equal(row.jobUrl, null);
+      assert.equal(row.sha256, null);
+      assert.match(row.workflowSpecUrl, /\/\.github\/workflows\/eval-verify\.yml$/);
+    }
+  }
+  assert.match(op, /window\.AgentBox\.Provenance\.renderTable\(\)/);
   const css = read('public/styles/main.css');
   assert.match(css, /\.operator-artifacts \.pow-table \{[\s\S]*?table-layout: fixed;/);
 });

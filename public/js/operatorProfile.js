@@ -32,42 +32,31 @@ window.AgentBox.OperatorProfile = (function () {
     }
   };
 
-  function showcaseArtifactRow(roomId, evidencePath) {
-    const roomJobs = (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.roomJobs) || {};
-    const job = roomJobs[roomId] || null;
-    return {
-      roomId,
-      type: 'json',
-      url: SHOWCASE.roomArtifacts[roomId],
-      artifactUrl: SHOWCASE.roomArtifacts[roomId],
-      artifactLabel: job ? job.artifactName : 'JSON artifact',
-      repoUrl: SHOWCASE.repo,
-      workflowRunUrl: (job && job.jobUrl) || SHOWCASE.workflowRun,
-      jobId: job ? job.jobId : '',
-      jobName: job ? job.jobName : '',
-      commitSha: SHOWCASE.commitSha,
-      evidencePath,
-      evidenceUrl: SHOWCASE.roomArtifacts[roomId],
-      status: 'CI-MATRIX + OIDC/COSIGN (SELF-HOSTED REPO)'
-    };
-  }
-
-  function curriculumCoverageRow(roomId, evidencePath, note) {
-    return {
-      roomId,
-      type: 'suite',
-      url: showcaseBlob(evidencePath),
-      artifactUrl: showcaseBlob(evidencePath),
-      artifactLabel: note || 'Suite / Lab',
-      repoUrl: SHOWCASE.repo,
-      workflowRunUrl: SHOWCASE.junitNote,
-      jobId: '160846135752',
-      jobName: 'Eval Gate (Full Suite)',
-      commitSha: SHOWCASE.commitSha,
-      evidencePath,
-      evidenceUrl: showcaseBlob(evidencePath),
-      status: 'COVERED BY FULL SUITE'
-    };
+  function referenceProvenanceRows() {
+    const pm = window.AgentBox.provenance_manifest;
+    if (!pm) return [];
+    return pm.artifacts.map((entry) => {
+      const verified = entry.status === 'CI Matrix · OIDC' && Boolean(entry.jobUrl);
+      const evidence = verified && entry.evidencePath
+        ? 'https://github.com/' + pm.repository + '/blob/' + entry.commitSha + '/' + entry.evidencePath
+        : entry.workflowSpecUrl;
+      return {
+        roomId: entry.artifactId,
+        title: entry.title,
+        type: verified ? 'json' : 'pending',
+        url: evidence,
+        artifactUrl: evidence,
+        artifactLabel: verified ? entry.artifactName : 'Workflow spec',
+        repoUrl: SHOWCASE.repo,
+        workflowRunUrl: verified ? entry.jobUrl : '',
+        jobId: verified ? entry.jobId : '',
+        jobName: verified ? entry.jobName : '',
+        commitSha: verified ? entry.commitSha : '',
+        evidencePath: entry.evidencePath || '',
+        evidenceUrl: evidence,
+        status: verified ? 'CI-MATRIX + OIDC/COSIGN (SELF-HOSTED REPO)' : 'Matrix Spec Ready · Awaiting Run'
+      };
+    });
   }
 
   function workflowRunIdFromUrl(url) {
@@ -238,6 +227,9 @@ window.AgentBox.OperatorProfile = (function () {
   }
 
   function attestationPill(data) {
+    if (data && data.showcase) {
+      return { className: 'tag-cyan', text: 'REFERENCE PROVENANCE · KEYLESS OIDC + COSIGN' };
+    }
     const bundleStatus = resolvedTier2BundleStatus(data);
     if (bundleStatus.live) {
       return { className: 'tag-green', text: bundleStatus.badgeLabel || 'Tier 2 · Blind-Grader Attested (Live)' };
@@ -297,7 +289,7 @@ window.AgentBox.OperatorProfile = (function () {
   const TEMPLATE_COSIGN_VERIFY_COMMAND = [
     'cosign verify-blob \\',
     '  --bundle provenance_manifest.sigstore.json \\',
-    '  --certificate-identity-regexp "^https://github\\.com/WestRocky/agentbox-capstone-template/" \\',
+    '  --certificate-identity "https://github.com/WestRocky/agentbox-capstone-template/.github/workflows/eval-verify.yml@refs/heads/main" \\',
     '  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \\',
     '  provenance_manifest.json'
   ].join('\n');
@@ -315,23 +307,52 @@ window.AgentBox.OperatorProfile = (function () {
     return Number.isFinite(n) ? n.toFixed(digits) : '—';
   }
 
-  function renderCosignVerifyCommand(isAttested) {
-    return `
-      <section class="panel cosign-verify-block" data-cosign-verify data-cosign-state="live">
-        <div class="panel-header">
-          <h2>Live Keyless OIDC / Sigstore Cosign Provenance</h2>
-          <span class="tag tag-green">LIVE · KEYLESS OIDC · SIGSTORE</span>
-        </div>
-        <p>Every push to <code>WestRocky/agentbox-capstone-template</code> signs <code>provenance_manifest.json</code> (binding commit SHA <code>${escapeHtml(SHOWCASE.commitSha.slice(0, 7))}</code>, full JUnit XML, <code>eval_summary.json</code>, and all 5 per-room matrix artifacts) via GitHub Actions OIDC (<code>id-token: write</code>) and verifies it fail-closed in <a class="dossier-link" href="${escapeHtml(SHOWCASE.cosignJobUrl)}" target="_blank" rel="noopener noreferrer">Sign Provenance Job #160846290139</a>. Verify the downloaded <code>cosign-oidc-provenance</code> bundle locally:</p>
-        <div class="cosign-command-wrap"><button type="button" class="btn btn-sm cosign-copy-btn" data-copy-cosign>Copy</button><pre class="cosign-verify-command" data-cosign-verify-command><code>${escapeHtml(TEMPLATE_COSIGN_VERIFY_COMMAND)}</code></pre></div>
-        ${isAttested ? '<h3>Tier 2 blind-grader bundle</h3><p>Download <a class="dossier-link" href="/data/blind_grade_verdict.json">blind_grade_verdict.json</a> and <a class="dossier-link" href="/data/blind_grade_verdict.sigstore.json">blind_grade_verdict.sigstore.json</a>, then verify locally:</p><div class="cosign-command-wrap"><button type="button" class="btn btn-sm cosign-copy-btn" data-copy-cosign>Copy</button><pre class="cosign-verify-command" data-blind-grade-cosign-command><code>cosign verify-blob \\\n  --bundle blind_grade_verdict.sigstore.json \\\n  --certificate-identity "https://github.com/WestRocky/spaceeggz-grader/.github/workflows/blind-grade.yml@refs/heads/main" \\\n  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \\\n  blind_grade_verdict.json</code></pre></div>' : ''}
-        <p class="muted-note" style="margin-top:10px;">
-          ${isAttested
-            ? 'External blind-grader Tier 2 attestation (<code>WestRocky/spaceeggz-grader</code>) is also live for this portfolio.'
-            : 'Distinction: the command above verifies self-hosted repository OIDC/Cosign provenance on <code>WestRocky/agentbox-capstone-template</code>. External blind-grader Tier 2 attestation (<code>WestRocky/spaceeggz-grader</code>) is published for the pinned reference commit by WestRocky/spaceeggz-grader and is shown as Tier 2 · Blind-Grader Attested (Live) once the committed bundle verifies for this SHA.'}
-        </p>
-      </section>
-    `;
+  function renderCosignVerifyCommand(isAttested, isReference) {
+    const pm = window.AgentBox.provenance_manifest;
+    const count = pm && window.AgentBox.Provenance ? window.AgentBox.Provenance.totals().verifiedArtifacts : 5;
+    const commit = pm ? pm.commitSha : SHOWCASE.commitSha;
+    const signingUrl = pm ? pm.signingJobUrl : SHOWCASE.cosignJobUrl;
+    const slash = String.fromCharCode(92);
+    const graderCommand = [
+      'cosign verify-blob ' + slash,
+      '  --bundle blind_grade_verdict.sigstore.json ' + slash,
+      '  --certificate-identity "https://github.com/WestRocky/spaceeggz-grader/.github/workflows/blind-grade.yml@refs/heads/main" ' + slash,
+      '  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" ' + slash,
+      '  blind_grade_verdict.json'
+    ].join('\n');
+    const independent = [
+      'curl -fLO https://spaceeggz.com/data/provenance_manifest.json',
+      'curl -fLO https://spaceeggz.com/data/provenance_manifest.sigstore.json',
+      TEMPLATE_COSIGN_VERIFY_COMMAND,
+      'git clone https://github.com/WestRocky/agentbox-capstone-template.git',
+      'cd agentbox-capstone-template',
+      'git checkout ' + commit + ' && uv run --no-project --with pytest pytest -v tests/'
+    ].join('\n');
+    const copyBlock = (text, attr) => '<div class="cosign-command-wrap min-w-0"><button type="button" class="btn btn-sm cosign-copy-btn" data-copy-cosign>Copy</button><pre class="cosign-verify-command" ' + attr + '><code>' + escapeHtml(text) + '</code></pre></div>';
+    let html = '<section class="panel cosign-verify-block min-w-0" data-cosign-verify data-cosign-state="live">' +
+      '<div class="panel-header"><h2>Live Keyless OIDC / Sigstore Cosign Provenance</h2><span class="tag tag-green">LIVE · KEYLESS OIDC · SIGSTORE</span></div>' +
+      '<p>The recorded <code>main</code> run of <code>WestRocky/agentbox-capstone-template</code> signed <code>provenance_manifest.json</code>, binding commit <code>' + escapeHtml(commit) + '</code> and ' + escapeHtml(String(count)) +
+      ' standalone matrix artifacts, via GitHub Actions OIDC and Sigstore Cosign. See <a class="dossier-link" href="' + escapeHtml(signingUrl) + '" target="_blank" rel="noopener noreferrer">Sign Provenance Job #' + escapeHtml(signingUrl.split('/').pop()) + '</a>. ' +
+      'Download <a class="dossier-link" href="/data/provenance_manifest.json">provenance_manifest.json</a> and <a class="dossier-link" href="/data/provenance_manifest.sigstore.json">provenance_manifest.sigstore.json</a>.</p>' +
+      copyBlock(TEMPLATE_COSIGN_VERIFY_COMMAND, 'data-cosign-verify-command');
+    if (isAttested) {
+      html += '<details class="reference-grader-details"><summary>Additional grader bundle recorded for the reference commit</summary>' +
+        '<p>Download <a class="dossier-link" href="/data/blind_grade_verdict.json">blind_grade_verdict.json</a> and <a class="dossier-link" href="/data/blind_grade_verdict.sigstore.json">blind_grade_verdict.sigstore.json</a>. ' +
+        (isReference ? 'This grader repository is also maintained under <code>WestRocky</code>; this bundle does not make the reference sample an independent external learner submission.' : 'Verify the grader signature locally.') + '</p>' +
+        copyBlock(graderCommand, 'data-blind-grade-cosign-command') + '</details>';
+    }
+    html += '</section>';
+    if (isReference) {
+      html += '<section class="panel trust-boundary min-w-0" data-trust-boundary aria-labelledby="trust-boundary-heading">' +
+        '<h2 id="trust-boundary-heading">Trust Boundary &amp; Independent Verification</h2>' +
+        '<div class="trust-boundary-grid">' +
+        '<article class="min-w-0"><h3>Tier 1 (Self-Hosted CI Provenance)</h3><p>Proves the exact commit SHA, workflow path, and passing pytest suite ran on GitHub-hosted runners. OIDC + Cosign signs build provenance, not grader independence.</p></article>' +
+        '<article class="min-w-0"><h3>Tier 2 (External Learner Attestation)</h3><p>Applies when an independent learner repository (<code>&lt;learner-org&gt;/&lt;repo&gt;</code>) submits to <code>WestRocky/spaceeggz-grader</code> and receives a blind-grader signed <code>blind_grade_verdict.sigstore.json</code>.</p></article>' +
+        '<article class="min-w-0"><h3>Zero-Trust Reviewer Reproducibility (No Trust in <code>WestRocky</code> Required)</h3><p>Verify the pinned signing identity and issuer, inspect the pinned source, and rerun the tests locally instead of relying on any badge.</p></article>' +
+        '</div><h3>Verify Independently (CLI)</h3><div class="eyebrow">SHELL</div>' +
+        copyBlock(independent, 'data-independent-verify-command') + '</section>';
+    }
+    return html;
   }
 
   function suiteRows() {
@@ -433,6 +454,7 @@ window.AgentBox.OperatorProfile = (function () {
           <h3>Live-Model Cost &amp; Latency Benchmark</h3>
           <span class="muted mono" data-live-benchmark-subtitle>${escapeHtml(b.provider)} · ${escapeHtml(b.model_id)} · n=${escapeHtml(String(b.sample_size))}</span>
         </header>
+        ${window.AgentBox.Provenance ? window.AgentBox.Provenance.renderBenchmarkSummary() : ''}
         <div class="live-benchmark-table-wrap table-wrap" data-live-benchmark-table>
           <table class="live-benchmark-six-col">
             <thead>
@@ -461,7 +483,8 @@ window.AgentBox.OperatorProfile = (function () {
     const isAttestedPublic = (shareMode === 'public' && verifiedTier2Attestations(data).length > 0) || isAttestedBundle;
     if (!isReference && !isAttestedPublic) return '';
     return `
-        ${renderCosignVerifyCommand(isAttestedPublic)}
+        ${renderCosignVerifyCommand(isAttestedPublic, isReference)}
+        ${isReference && window.AgentBox.TraceReplayViewer ? window.AgentBox.TraceReplayViewer.render() : ''}
         ${renderLiveBenchmarkCard(sharedLiveBenchmark())}
     `;
   }
@@ -499,7 +522,9 @@ window.AgentBox.OperatorProfile = (function () {
     const cap = data.capstone || {};
     const evals = data.evals || {};
     const artifacts = data.artifacts || [];
-    const first = artifacts[0] || {};
+    const first = (data.showcase && window.AgentBox.provenance_manifest)
+      ? { commitSha: window.AgentBox.provenance_manifest.commitSha, workflowRunUrl: window.AgentBox.provenance_manifest.workflowRunUrl }
+      : (data.showcase && artifacts.find((row) => row.status === 'CI-MATRIX + OIDC/COSIGN (SELF-HOSTED REPO)')) || artifacts[0] || {};
     const sha = String(first.commitSha || data.commitSha || signedReceiptSha(evals) || '').trim();
     const runUrl = safeUrl(first.workflowRunUrl || first.url || evals.evidenceUrl || data.evidenceUrl);
     const specUrl = safeUrl(data.architectureSpecUrl || SHOWCASE.architecture) || SHOWCASE.architecture;
@@ -530,8 +555,9 @@ window.AgentBox.OperatorProfile = (function () {
             <div class="eyebrow">10-SECOND RECRUITER SCAN</div>
             <h2>Hiring evidence, above the fold</h2>
           </div>
-          <span class="tag ${pill.className}" data-attestation-pill>${escapeHtml(pill.text)}</span>
+          <div class="reference-attestation min-w-0"><span class="tag ${pill.className}" data-attestation-pill>${escapeHtml(pill.text)}</span>${data.showcase ? '<p class="reference-attestation-sublabel">Self-maintained reference pipeline · External learners graded independently by WestRocky/spaceeggz-grader</p>' : ''}</div>
         </div>
+        ${data.showcase && window.AgentBox.Provenance ? window.AgentBox.Provenance.renderTotals() : ''}
         <div class="recruiter-grid">
           <article>
             <h3>What broke?</h3>
@@ -557,7 +583,9 @@ window.AgentBox.OperatorProfile = (function () {
           </article>
           <article>
             <h3>Externally attested or self-reported?</h3>
-            ${latestTier2(data)
+            ${(data.showcase
+              ? '<p data-tier-distinction><strong>Reference Provenance:</strong> self-maintained reference pipeline signed with keyless OIDC + Cosign. This is build provenance, not independent external learner attestation.</p>'
+              : latestTier2(data)
               ? `<p>This portfolio is <strong>TIER 2 · OIDC/COSIGN ATTESTED</strong>. The locked external grader signed a Cosign bundle for the pinned candidate commit.</p>
             <p class="mono">
               ${safeUrl(latestTier2(data).grader_run_url) ? `<a class="dossier-link" href="${escapeHtml(safeUrl(latestTier2(data).grader_run_url))}" target="_blank" rel="noopener noreferrer">Grader run</a>` : 'Grader run not linked'}
@@ -571,7 +599,7 @@ window.AgentBox.OperatorProfile = (function () {
                   ? `<p data-tier-distinction><strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) for <code>WestRocky/agentbox-capstone-template</code> at <code>01a0f3c4c353b1052e535ab9426ba8a86e9aaabd</code>.</p>`
                   : `<p data-tier-distinction><strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo (<code>WestRocky/agentbox-capstone-template</code>). <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>`)
                 : `<p>This portfolio is <strong>Self-Verified / Unattested</strong>. Candidate GitHub Actions run on a mutable repository. The reference showcase carries Tier 2 · Blind-Grader Attested (Live) from <code>WestRocky/spaceeggz-grader</code>. A local draft stays self-verified until its own CI receipt is checked.</p>`)
-            + `<p class="mono">
+            )+ `<p class="mono">
               ${runUrl ? `<a class="dossier-link" href="${escapeHtml(runUrl)}" target="_blank" rel="noopener noreferrer">Workflow Run</a>` : 'Workflow run not linked'}
               ·
               ${commitHref ? `<a class="dossier-link" href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha.slice(0, 12) || 'commit')}</a>` : 'Commit SHA not pinned'}
@@ -669,19 +697,7 @@ window.AgentBox.OperatorProfile = (function () {
         architecture: 'Ingress → deterministic schema/injection verifier → fail-closed policy gate → sandboxed tools → CI eval loop. Spec: docs/ARCHITECTURE.md.',
         safetyRule: 'Never send, publish, or spend without Operator approval. Any exception, timeout, or unknown decision becomes BLOCK.'
       },
-      artifacts: [
-        curriculumCoverageRow('ROOM-00', 'tests/test_room00_policy_gate.py', 'Room 00 policy tests'),
-        showcaseArtifactRow('ROOM-01', 'artifacts/rooms/room-01.json'),
-        curriculumCoverageRow('ROOM-02', 'tests/test_room02_git_hygiene.py', 'Room 02 hygiene tests'),
-        showcaseArtifactRow('ROOM-03', 'artifacts/rooms/room-03.json'),
-        curriculumCoverageRow('ROOM-04', 'architecture/STATE_SCHEMA.md', 'Room 04 state schema'),
-        showcaseArtifactRow('ROOM-05', 'artifacts/rooms/room-05.json'),
-        curriculumCoverageRow('ROOM-06', '.github/workflows/eval-verify.yml', 'Room 06 CI eval gate'),
-        curriculumCoverageRow('ROOM-07', 'evals/cases.json', 'Suite corpus · no Room 07 file'),
-        curriculumCoverageRow('ROOM-08', 'labs/room-08/tests/test_sandbox_escape.py', 'Room 08 sandbox tests'),
-        showcaseArtifactRow('ROOM-09', 'artifacts/rooms/room-09.json'),
-        showcaseArtifactRow('CAPSTONE', 'artifacts/rooms/capstone.json')
-      ],
+      artifacts: referenceProvenanceRows(),
       evals,
       evalJsonUrl: SHOWCASE.evalJson,
       junitXmlUrl: SHOWCASE.junitNote,
@@ -810,8 +826,8 @@ window.AgentBox.OperatorProfile = (function () {
     if (row.status === 'CI-MATRIX + OIDC/COSIGN (SELF-HOSTED REPO)') {
       return '<span class="pow-status-badge pow-status-matrix" title="Independent per-room CI matrix job signed with keyless GitHub OIDC + Sigstore Cosign (self-hosted repo)">CI Matrix · OIDC</span>';
     }
-    if (row.status === 'COVERED BY FULL SUITE') {
-      return '<span class="pow-status-badge pow-status-suite" title="Covered by full-suite CI or lab harness — no standalone per-room matrix job yet">Covered by Suite</span>';
+    if (row.status === 'Matrix Spec Ready · Awaiting Run') {
+      return '<span class="pow-status-badge pow-status-pending" title="Standalone workflow defined; no verified main run ingested yet">Matrix Spec Ready · Awaiting Run</span>';
     }
     return '<span class="pow-status-badge" title="CI-checked in self-hosted repo · Self-verified / unattested">Tier 1 · Unattested</span>';
   }
@@ -1075,6 +1091,7 @@ window.AgentBox.OperatorProfile = (function () {
 
   function bind(root) {
     const scope = root || document;
+    if (window.AgentBox.TraceReplayViewer) window.AgentBox.TraceReplayViewer.bind(scope);
     const tabs = Array.from(scope.querySelectorAll('[data-compliance-tab]'));
     if (!tabs.length) return;
     tabs.forEach((tab, index) => {
@@ -1190,7 +1207,7 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
             <h2>CI-Verified Artifacts</h2>
             <span class="tag ${verifiedArtifactCount(artifacts) ? 'tag-green' : 'tag-amber'}">${data.showcase ? 'REFERENCE SAMPLE' : `${verifiedArtifactCount(artifacts)} CI-VERIFIED`}</span>
           </div>
-          <p class="muted">Primary engineering standing. Self-hosted GitHub Actions are CI-Checked. ${resolvedTier2BundleStatus(data).live ? 'The reference template run is attested by the external blind grader: Tier 2 · Blind-Grader Attested (Live).' : 'The reference template run is signed with Tier 1B keyless OIDC/Cosign (live), and the published reference showcase is Tier 2 · Blind-Grader Attested (Live) via WestRocky/spaceeggz-grader.'} Local drill checkpoints, imported JSON, and weekly operational reviews do not appear here.</p>
+          ${data.showcase && window.AgentBox.Provenance ? '<p class="muted">Each verified row links to a successful standalone job on <code>main</code>. Pending rows have a defined workflow but no ingested standalone <code>main</code> run. Local drill checkpoints and imported JSON do not appear here.</p>' : `<p class="muted">Primary engineering standing. Self-hosted GitHub Actions are CI-Checked. ${resolvedTier2BundleStatus(data).live ? 'The reference template run is attested by the external blind grader: Tier 2 · Blind-Grader Attested (Live).' : 'The reference template run is signed with Tier 1B keyless OIDC/Cosign (live), and the published reference showcase is Tier 2 · Blind-Grader Attested (Live) via WestRocky/spaceeggz-grader.'} Local drill checkpoints, imported JSON, and weekly operational reviews do not appear here.</p>`}
           ${(() => {
             const verified = verifiedTier2Attestations(data);
             const prestige = verified.length && window.AgentBox.CopyGuard && window.AgentBox.CopyGuard.prestigeCopy
@@ -1198,7 +1215,7 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
               : '';
             return prestige ? `<p class="mono" data-prestige-copy>${escapeHtml(prestige)}</p>` : '';
           })()}
-          ${(() => {
+          ${data.showcase && window.AgentBox.Provenance ? '<p class="table-scroll-hint">Scroll horizontally →</p>' + window.AgentBox.Provenance.renderTable() : (() => {
             const runUrls = new Set(artifacts.map((r) => safeUrl(r.workflowRunUrl || r.url)).filter(Boolean));
             const shas = new Set(artifacts.map((r) => String(r.commitSha || '')).filter(Boolean));
             const isUnifiedRun = artifacts.length > 1 && runUrls.size === 1 && shas.size === 1;
@@ -1320,7 +1337,7 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
             <span class="tag ${evidenceLabel(evals) === 'Verified' ? 'tag-green' : 'tag-amber'}">${escapeHtml(evidenceLabel(evals))} · P50/P95 · COST/TASK</span>
           </div>
           <p class="muted">Latency and cost-per-task deltas stay SELF-REPORTED / UNATTESTED unless backed by a passing CI run and commit SHA. Link JSON and JUnit XML artifacts from the workflow when available. Deterministic harness latency is recorded in milliseconds from the CI eval summary.</p>
-          ${data.showcase ? `<p class="mono" data-showcase-run-metrics>60/60 deterministic eval cases (schema_structured_output 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · 500/500 pytest assertions · verifier_overhead_p95_ms 0.060 · end_to_end_task_latency_p95_ms 0.141</p>` : ''}
+          ${data.showcase ? `<p class="mono" data-showcase-run-metrics>60/60 deterministic eval cases (schema_structured_output 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · ${escapeHtml(window.AgentBox.Provenance ? window.AgentBox.Provenance.totals().pytest : 'Pending CI Run')} pytest assertions · verifier_overhead_p95_ms 0.060 · end_to_end_task_latency_p95_ms 0.141</p>` : ''}
           <p class="mono">Eval JSON: ${evals.evalJsonUrl || data.evalJsonUrl ? `<a class="dossier-link" href="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" title="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(evals.evalJsonUrl || data.evalJsonUrl))}</a>` : 'not linked'}</p>
           <p class="mono">JUnit XML: ${evals.junitXmlUrl || data.junitXmlUrl ? `<a class="dossier-link" href="${escapeHtml(evals.junitXmlUrl || data.junitXmlUrl)}" target="_blank" rel="noopener noreferrer">Workflow artifact (eval-results)</a>` : 'not linked'}</p>
           ${data.showcase ? `<p class="mono">Eval harness: <a class="dossier-link" href="${escapeHtml(SHOWCASE.evalHarness)}" target="_blank" rel="noopener noreferrer">tests/test_eval_harness.py</a> · Gate: <a class="dossier-link" href="${escapeHtml(SHOWCASE.gateScript)}" target="_blank" rel="noopener noreferrer">scripts/enforce_eval_gate.py</a></p>` : ''}

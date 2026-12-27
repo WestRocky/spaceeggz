@@ -94,6 +94,7 @@ window.AgentBox.PowBlueprint = (function () {
             <h2>Attestation tiers</h2>
             <span class="tag tag-amber">SELF-VERIFIED / UNATTESTED</span>
           </div>
+          ${room.id === 'room-00' && window.AgentBox.Provenance ? window.AgentBox.Provenance.renderVerificationNote() : ''}
           <div class="attestation-grid">
             <div class="attestation-card">
               <div class="eyebrow">TIER 1</div>
