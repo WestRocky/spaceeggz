@@ -55,6 +55,7 @@ function createSandbox(initialHash = '#/command-hq') {
   vm.createContext(sandbox);
   for (const file of [
     'public/js/data/playbookData.js',
+    'public/js/data/provenanceManifest.js',
     'public/js/data/referenceTelemetry.js',
     'public/js/data/powBlueprints.js',
     'public/js/data/roomVideos.js',

@@ -91,7 +91,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         evidenceSources: [
           'CI JUnit XML and artifacts/eval_summary.json from the pinned commit SHA.',
           'Named pytest groups test_schema, test_injection, and test_fail_closed executed by scripts/enforce_eval_gate.py.',
-          'Reference showcase workflow run https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455 at commit 01a0f3c4c353b1052e535ab9426ba8a86e9aaabd, signed with keyless GitHub OIDC + Sigstore/Cosign provenance (Tier 1B live; 60/60 deterministic eval cases, 500/500 pytest).'
+          'Reference showcase workflow run https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738 at commit 06e855e5383f556cdaf1ec5e9887f5c591d019d2, signed with keyless GitHub OIDC + Sigstore/Cosign provenance (Tier 1B live; 60/60 deterministic eval cases, 525/525 pytest).'
         ]
       },
       {
@@ -377,7 +377,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         evidenceSources: [
           'Capstone repository URL, workflow run URL, and 40-character commit SHA on the Operator portfolio.',
           'evals/cases.json, tests/test_eval_harness.py, and scripts/enforce_eval_gate.py in the pinned tree.',
-          'Reference showcase links for architecture, threat model, eval JSON, room artifacts, and workflow run 52021324455 at commit 01a0f3c4. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign provenance on this run (60/60 deterministic eval cases, 500/500 pytest). Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation is published for this commit.'
+          'Reference showcase links for architecture, threat model, eval JSON, room artifacts, and workflow run 52158138738 at commit 06e855e5. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign provenance on this run (60/60 deterministic eval cases, 525/525 pytest). Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation is published for the earlier commit 01a0f3c4c353b1052e535ab9426ba8a86e9aaabd.'
         ]
       }
     ]
@@ -655,7 +655,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
 };
 
 window.AgentBox.COMPLIANCE_MAPPINGS.evidenceLinks = Object.freeze({
-  repoBase: 'https://github.com/WestRocky/agentbox-capstone-template/blob/01a0f3c4c353b1052e535ab9426ba8a86e9aaabd',
+  repoBase: 'https://github.com/WestRocky/agentbox-capstone-template/blob/06e855e5383f556cdaf1ec5e9887f5c591d019d2',
   nist: Object.freeze({
   "ROOM-00": [
     {

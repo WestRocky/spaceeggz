@@ -25,6 +25,7 @@ function loadProfile({ signedIn = false, savedState = {} } = {}) {
   vm.runInContext(readFileSync('public/js/data/playbookData.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/state/store.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/data/complianceMappings.js', 'utf8'), sandbox);
+  vm.runInContext(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/operatorProfile.js', 'utf8'), sandbox);
   return sandbox.window.AgentBox.OperatorProfile;
 }
@@ -35,10 +36,10 @@ test('Fix 1: Command HQ showcase relabels harness telemetry and binds live-model
   assert.match(app, /data-telemetry="harness_wall_clock_p95">[\s\S]*?HARNESS WALL-CLOCK \(P95\)[\s\S]*?Deterministic in-memory fixture runtime \(no live LLM or network I\/O\)/);
   assert.match(app, /data-telemetry="verifier_overhead_p95">[\s\S]*?VERIFIER OVERHEAD \(P95\)[\s\S]*?Schema \+ policy assertion cost per mocked case/);
   assert.match(app, /data-telemetry="live_model_e2e_p95">[\s\S]*?LIVE-MODEL E2E LATENCY/);
-  assert.match(tele, /harnessWallClockP95Ms:\s*0\.141/);
-  assert.match(tele, /verifierOverheadP95Ms:\s*0\.06/);
+  assert.match(tele, /harnessWallClockP95Ms:\s*12\.633/);
+  assert.match(tele, /verifierOverheadP95Ms:\s*12\.373/);
   assert.match(tele, /p95LatencyMs:\s*500/);
-  assert.match(tele, /workflowRunId:\s*'52021324455'/);
+  assert.match(tele, /workflowRunId:\s*'52158138738'/);
   assert.match(app, /<p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run [\s\S]*?deterministic, mocked pytest fixtures[\s\S]*?deterministic eval cases[\s\S]*?pytest assertions[\s\S]*?<\/p>/);
   assert.match(css, /\.telemetry-disclaimer/);
 });
@@ -74,12 +75,12 @@ test('Fix 2: reference dossier shows local-draft link for guests only; local dra
 test('Fix 3: reference PoW table uses compact Tier 1 status badges in a scroll wrapper', () => {
   const Profile = loadProfile();
   const html = Profile.render(Profile.referenceDossier());
-  assert.match(html, /<div class="table-scroll pow-table-wrapper">\s*<table class="data-table pow-table(?: pow-table-unified)?">/);
-  assert.match(html, /<th class="col-status">Status<\/th>/);
+  assert.match(html, /<div class="provenance-table-wrap min-w-0 overflow-x-auto"[^>]*>\s*<table class="provenance-table">/);
+  assert.match(html, /<th scope="col">Verification Status<\/th>/);
   const matrixBadges = html.match(/pow-status-matrix[^>]*>CI Matrix · OIDC<\/span>/g) || [];
-  const suiteBadges = html.match(/pow-status-suite[^>]*>Covered by Suite<\/span>/g) || [];
-  assert.equal(matrixBadges.length, 5);
-  assert.equal(suiteBadges.length, 6);
+  const suiteBadges = html.match(/pow-status-pending[^>]*>Matrix Spec Ready · Awaiting Run<\/span>/g) || [];
+  assert.equal(matrixBadges.length, 11);
+  assert.equal(suiteBadges.length, 0);
   assert.doesNotMatch(html, /<td>CI-CHECKED \(SELF-HOSTED REPO\) · UNATTESTED/);
 
   assert.match(css, /\.pow-table-wrapper \{\s*width: 100%;\s*overflow-x: auto;\s*-webkit-overflow-scrolling: touch;/);
@@ -101,8 +102,10 @@ test('Fix 3: local unverified rows stay honestly labeled and Tier 2 rows keep a 
   assert.doesNotMatch(local, /Tier 1 · Unattested/);
 
   const ref = Profile.referenceDossier();
-  ref.artifacts = ref.artifacts.map((row, i) => (i === 0 ? { ...row, verification_status: 'external_oidc_attested' } : row));
-  const html = Profile.render(ref);
+  const referenceHtml = Profile.render(ref);
+  assert.equal((referenceHtml.match(/>CI Matrix · OIDC</g) || []).length, 11);
+  const learner = { ...ref, showcase: false, shareability: 'public' };
+  learner.artifacts = ref.artifacts.map((row, i) => (i === 0 ? { ...row, verification_status: 'external_oidc_attested' } : row));
+  const html = Profile.render(learner);
   assert.match(html, /pow-status-badge pow-status-badge-tier2"[^>]*>Tier 2 · Attested</);
-  assert.equal((html.match(/>CI Matrix · OIDC</g) || []).length, 5);
 });

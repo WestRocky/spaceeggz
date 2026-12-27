@@ -43,12 +43,14 @@ test('Part 2: Canonical SpaceEggz brand and zero user-facing FLAG{...} instructi
 test('Part 3.1 & 3.2: Per-room matrix jobs, full 10-room+Capstone coverage, and live OIDC/Cosign provenance', () => {
   const ref = read('public/js/data/referenceTelemetry.js');
   const op = read('public/js/operatorProfile.js');
-  assert.match(ref, /01a0f3c4c353b1052e535ab9426ba8a86e9aaabd/);
-  assert.match(ref, /actions\/runs\/52021324455\/job\/160846135697/);
-  assert.match(ref, /actions\/runs\/52021324455\/job\/160846290139/);
+  assert.match(ref, /06e855e5383f556cdaf1ec5e9887f5c591d019d2/);
+  const provenance = read('public/js/data/provenanceManifest.js');
+  assert.match(provenance, /actions\/runs\/52158138738\/job\/161284501775/);
+  assert.match(ref, /actions\/runs\/52158138738\/job\/161284890368/);
   assert.match(op, /Live Keyless OIDC \/ Sigstore Cosign Provenance/);
-  assert.match(op, /curriculumCoverageRow\('ROOM-00'/);
-  assert.match(op, /curriculumCoverageRow\('ROOM-08'/);
+  assert.match(op, /window\.AgentBox\.Provenance\.renderTable\(\)/);
+  assert.ok(provenance.includes('"artifactId": "ROOM-00"'));
+  assert.ok(provenance.includes('"artifactId": "ROOM-08"'));
 });
 
 test('Part 3.3: Live-model benchmark n>=100 with P50/P95/P99 and auditable $0.004209 -> $0.001856 cost math', () => {

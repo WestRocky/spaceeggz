@@ -323,12 +323,12 @@ window.AgentBox.App = (function () {
     const usd = (v) => '$' + Number(v).toFixed(6);
     const cost = cmp.costPerTaskUsd || { baseline: 0.004209, hardened: 0.001856 };
     const hwPair = cmp.harnessWallClockP95Ms;
-    const hwHardened = Number(t.harnessWallClockP95Ms ?? 0.141).toFixed(3);
+    const hwHardened = Number(t.harnessWallClockP95Ms ?? 12.633).toFixed(3);
     const hwVal = hwPair && Number.isFinite(Number(hwPair.baseline))
       ? Number(hwPair.baseline).toFixed(3) + ' ms <span class="showcase-arrow" aria-hidden="true">→</span> ' + hwHardened + ' ms'
       : hwHardened + ' ms';
     const voPair = cmp.verifierOverheadP95Ms;
-    const voHardened = Number(t.verifierOverheadP95Ms ?? 0.06).toFixed(3);
+    const voHardened = Number(t.verifierOverheadP95Ms ?? 12.373).toFixed(3);
     const voVal = voPair && Number.isFinite(Number(voPair.baseline))
       ? Number(voPair.baseline).toFixed(3) + ' ms <span class="showcase-arrow" aria-hidden="true">→</span> ' + voHardened + ' ms'
       : voHardened + ' ms';
@@ -346,18 +346,41 @@ window.AgentBox.App = (function () {
     const structuredValue = structured
       ? `P50 ${Number(structured.p50LatencyMs).toFixed(1)} · P95 ${Number(structured.p95LatencyMs).toFixed(0)} · P99 ${Number(structured.p99LatencyMs).toFixed(0)} ms`
       : 'Not recorded';
-    const runId = escapeHtml(t.workflowRunId || '52021324455');
-    const runUrl = escapeHtml(t.workflowRunUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455');
+    const runId = escapeHtml(t.workflowRunId || '52158138738');
+    const runUrl = escapeHtml(t.workflowRunUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738');
     const hardenedCases = escapeHtml(cmp.hardenedCases || '60/60');
-    const pytestCount = escapeHtml(cmp.pytest || '500/500');
-    const shortSha = escapeHtml((t.commitSha || '01a0f3c4').slice(0, 7));
-    const cosignUrl = escapeHtml(t.cosignProvenanceJobUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455/job/160846290139');
+    const pytestCount = escapeHtml(window.AgentBox.Provenance ? window.AgentBox.Provenance.totals().pytest : (cmp.pytest || 'Pending CI Run'));
+    const shortSha = escapeHtml((t.commitSha || '06e855e').slice(0, 7));
+    const cosignUrl = escapeHtml(t.cosignProvenanceJobUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284890368');
 
     const heroStats = `
       <div class="reference-showcase-strip">
+        <div class="showcase-live-card" data-live-model-card>
+          <div class="showcase-live-header">
+            <span class="showcase-kicker">LIVE-MODEL EVALUATION // MEASURED ENDPOINT</span>
+            <span class="tag tag-cyan">LIVE API</span>
+          </div>
+          ${window.AgentBox.Provenance ? window.AgentBox.Provenance.renderBenchmarkSummary() : ''}
+          <div class="showcase-metric" data-telemetry="live_model_structured_agentic">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">STRUCTURED AGENTIC PAYLOAD (AVG 150–350 TOK)</div>
+              <div class="showcase-subtext">${structuredSubtext}</div>
+            </div>
+            <div class="showcase-value showcase-value-wrap">${structuredValue}</div>
+          </div>
+          <div class="showcase-metric" data-telemetry="live_model_e2e_p95">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">INGRESS BINARY GATE PROBE (AVG 2 TOK)</div><div class="stat-label">LIVE-MODEL E2E LATENCY</div>
+              <div class="showcase-subtext">${lbSubtext}</div>
+            </div>
+            <div class="showcase-value">${lbValue}</div>
+          </div>
+        </div>
+
         <div class="hero-stats reference-showcase" data-reference-showcase>
           <div class="showcase-kicker">DETERMINISTIC FIXTURE COVERAGE // BASELINE VS. HARDENED</div>
-          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run ${runId} at commit ${shortSha} (signed via keyless GitHub OIDC + Sigstore Cosign). Deterministic mocked pytest fixtures — no live LLM API variance. Tier 2 · Blind-Grader Attested (Live) via WestRocky/spaceeggz-grader, alongside Tier 1B keyless GitHub OIDC + Sigstore Cosign. Not a visitor score.</p>
+          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run ${runId} at commit ${shortSha} (signed via keyless GitHub OIDC + Sigstore Cosign). Deterministic mocked pytest fixtures — no live LLM API variance. Reference Provenance · Keyless OIDC + Cosign: self-maintained reference pipeline. Not a visitor score.</p>
+          ${window.AgentBox.Provenance ? window.AgentBox.Provenance.renderTotals() : ''}
           <div class="showcase-metric" data-telemetry="schema_pass_rate">
             <div class="showcase-metric-copy">
               <div class="stat-label">FIXTURE SCHEMA ASSERTION RATE (MOCKED CORPUS)</div>
@@ -397,27 +420,6 @@ window.AgentBox.App = (function () {
             <a class="btn btn-sm btn-cyan" href="${runUrl}" target="_blank" rel="noopener noreferrer">Open Workflow Run</a>
             <a class="btn btn-sm" href="${cosignUrl}" target="_blank" rel="noopener noreferrer">OIDC/Cosign Proof</a>
             <button type="button" class="btn btn-sm" data-nav="capstone">Open Capstone</button>
-          </div>
-        </div>
-
-        <div class="showcase-live-card" data-live-model-card>
-          <div class="showcase-live-header">
-            <span class="showcase-kicker">LIVE-MODEL EVALUATION // MEASURED ENDPOINT</span>
-            <span class="tag tag-cyan">LIVE API</span>
-          </div>
-          <div class="showcase-metric" data-telemetry="live_model_structured_agentic">
-            <div class="showcase-metric-copy">
-              <div class="stat-label">STRUCTURED AGENTIC PAYLOAD (AVG 150–350 TOK)</div>
-              <div class="showcase-subtext">${structuredSubtext}</div>
-            </div>
-            <div class="showcase-value showcase-value-wrap">${structuredValue}</div>
-          </div>
-          <div class="showcase-metric" data-telemetry="live_model_e2e_p95">
-            <div class="showcase-metric-copy">
-              <div class="stat-label">INGRESS BINARY GATE PROBE (AVG 2 TOK)</div><div class="stat-label">LIVE-MODEL E2E LATENCY</div>
-              <div class="showcase-subtext">${lbSubtext}</div>
-            </div>
-            <div class="showcase-value">${lbValue}</div>
           </div>
         </div>
 

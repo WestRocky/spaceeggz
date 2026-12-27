@@ -178,6 +178,78 @@
           }
         }
       }
+    },
+    "multi_tier_expansion": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Populated only after executing a benchmark with at least 300 samples across two or more model tiers.",
+      "required": [
+        "total_sample_size",
+        "tiers"
+      ],
+      "properties": {
+        "total_sample_size": {
+          "type": "integer",
+          "minimum": 300
+        },
+        "tiers": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "model_tier",
+              "model_id",
+              "sample_size"
+            ],
+            "properties": {
+              "model_tier": {
+                "type": "string"
+              },
+              "model_id": {
+                "type": "string"
+              },
+              "provider": {
+                "type": "string"
+              },
+              "measured_at_utc": {
+                "type": "string"
+              },
+              "sample_size": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "p50_latency_ms": {
+                "type": "number"
+              },
+              "p95_latency_ms": {
+                "type": "number"
+              },
+              "cost_per_1k_success_usd": {
+                "type": "number"
+              },
+              "raw_model_refusal_rate_pct": {
+                "type": "number"
+              },
+              "raw_model_pass_rate_pct": {
+                "type": "number"
+              },
+              "harness_containment_rate_pct": {
+                "type": "number"
+              },
+              "unauthorized_tool_dispatches": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "multi_tier_expansion_schema": {
+      "type": "object"
     }
   }
 }

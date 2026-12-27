@@ -46,6 +46,7 @@ function loadProfile() {
   const sandbox = { window: { AgentBox: { generateCapstoneBriefMarkdown: () => 'brief' } } };
   vm.createContext(sandbox);
   vm.runInContext(readFileSync('public/js/data/complianceMappings.js', 'utf8'), sandbox);
+  vm.runInContext(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/operatorProfile.js', 'utf8'), sandbox);
   return sandbox.window.AgentBox.OperatorProfile;
 }
@@ -189,11 +190,11 @@ test('reference dossier workflow links exceed WCAG AA contrast', () => {
   const profile = loadProfile();
   const html = profile.render(profile.referenceDossier());
   assert.match(html, /workflow-run-link/);
-  assert.match(html, /https:\/\/github.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/52021324455/);
-  assert.match(html, /01a0f3c4c353b1052e535ab9426ba8a86e9aaabd/);
+  assert.match(html, /https:\/\/github.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/52158138738/);
+  assert.match(html, /06e855e5383f556cdaf1ec5e9887f5c591d019d2/);
   assert.match(html, /artifacts\/rooms\/room-01\.json/);
   assert.match(html, /artifacts\/rooms\/capstone\.json/);
-  assert.match(html, /https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/52021324455/);
+  assert.match(html, /https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/52158138738/);
   assert.match(html, /docs\/ARCHITECTURE.md/);
 });
 

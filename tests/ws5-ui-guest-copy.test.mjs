@@ -88,6 +88,7 @@ test('Verified Credential / 1% OPS stays gated behind live Tier 2 OIDC/Cosign at
   const sources = [
     'public/index.html',
     'public/js/app.js',
+    'public/js/data/provenanceManifest.js',
     'public/js/operatorProfile.js',
     'public/js/labs/labEngine.js',
     'public/js/studyBot.js'

@@ -87,6 +87,7 @@ function loadAppContext({ hash = '#/command-hq', signedIn = false } = {}) {
   vm.createContext(sandbox);
 
   for (const file of [
+    'public/js/data/provenanceManifest.js',
     'public/js/data/referenceTelemetry.js',
     'public/js/data/playbookData.js',
     'public/js/data/badges.js',
@@ -110,7 +111,7 @@ function loadAppContext({ hash = '#/command-hq', signedIn = false } = {}) {
 test('Fix 1: Command HQ and Reference Dossier render identical live-model latency from REFERENCE_TELEMETRY', () => {
   const { AgentBox, viewRoot } = loadAppContext({ hash: '#/command-hq' });
   const tele = AgentBox.REFERENCE_TELEMETRY;
-  assert.equal(tele.workflowRunId, '52021324455');
+  assert.equal(tele.workflowRunId, '52158138738');
   assert.equal(tele.liveBenchmark.recorded, true);
   assert.equal(tele.liveBenchmark.p95LatencyMs, 500.0);
 
@@ -143,7 +144,7 @@ test('Fix 3: cosign verify-blob is collapsed on #/operator/reference and open on
   assert.match(refHtml, /data-cosign-state="live"/);
   assert.doesNotMatch(refHtml, /<details class="planned-tier2-spec"\s+open/);
   assert.match(refHtml, /Live Keyless OIDC \/ Sigstore Cosign Provenance/);
-  assert.match(refHtml, /External blind-grader Tier 2 attestation/);
+  assert.match(refHtml, /Tier 2 \(External Learner Attestation\)/);
 
   const attested = {
     ...AgentBox.OperatorProfile.referenceDossier(),

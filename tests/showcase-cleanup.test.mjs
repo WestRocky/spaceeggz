@@ -2,16 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { parseModule } from '../scripts/ingest-provenance-manifest.mjs';
 
-const SHOWCASE_SHA = '01a0f3c4c353b1052e535ab9426ba8a86e9aaabd';
-const SHOWCASE_RUN = '52021324455';
-const ARTIFACTS = [
-  'artifacts/rooms/room-01.json',
-  'artifacts/rooms/room-03.json',
-  'artifacts/rooms/room-05.json',
-  'artifacts/rooms/room-09.json',
-  'artifacts/rooms/capstone.json'
-];
+const SHOWCASE_SHA = '06e855e5383f556cdaf1ec5e9887f5c591d019d2';
+const SHOWCASE_RUN = '52158138738';
 const LAB_IDS = [
   'gap-matcher',
   'inbox-shield',
@@ -29,6 +23,7 @@ function loadProfile() {
   const sandbox = { window: { AgentBox: { generateCapstoneBriefMarkdown: () => 'brief' } } };
   vm.createContext(sandbox);
   vm.runInContext(readFileSync('public/js/data/complianceMappings.js', 'utf8'), sandbox);
+  vm.runInContext(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/operatorProfile.js', 'utf8'), sandbox);
   return sandbox.window.AgentBox.OperatorProfile;
 }
@@ -49,25 +44,30 @@ test('reference dossier and Command HQ pin the attested main run and inspectable
   assert.match(html, new RegExp(`actions/runs/${SHOWCASE_RUN}`));
   assert.match(html, new RegExp(SHOWCASE_SHA));
   assert.match(html, /TIER 1B · KEYLESS OIDC \(LIVE\)|Tier 2 · Blind-Grader Attested \(Live\)/);
-  assert.match(html, /60\/60 deterministic eval cases \(schema_structured_output 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · 500\/500 pytest assertions · verifier_overhead_p95_ms 0\.060 · end_to_end_task_latency_p95_ms 0\.141/);
+  assert.match(html, /60\/60 deterministic eval cases \(schema_structured_output 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · 525\/525 pytest assertions · verifier_overhead_p95_ms 12\.373 · end_to_end_task_latency_p95_ms 12\.633/);
   assert.doesNotMatch(html, /51867578737/);
   assert.doesNotMatch(html, /ba6533ea01f1f4d092744b94d99c6c5b864ee25f/);
   assert.doesNotMatch(profileSrc, /51867578737/);
   assert.doesNotMatch(profileSrc, /ba6533ea01f1f4d092744b94d99c6c5b864ee25f/);
 
-  for (const artifact of ARTIFACTS) {
-    const href = `https://github.com/WestRocky/agentbox-capstone-template/blob/${SHOWCASE_SHA}/${artifact}`;
-    assert.match(html, new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  const signed = JSON.parse(readFileSync('public/data/provenance_manifest.json', 'utf8'));
+  const { data: provenance } = parseModule(readFileSync('public/js/data/provenanceManifest.js', 'utf8'));
+  assert.equal(provenance.artifacts.length, 11);
+  for (const row of provenance.artifacts) {
+    assert.ok(signed.subjects.room_matrix_artifacts[row.roomKey]);
+    const href = 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/' + SHOWCASE_RUN + '/job/' + row.jobId;
+    assert.equal(row.jobUrl, href);
+    assert.ok(html.includes(href), row.artifactId);
   }
 
   assert.match(app, /data-reference-showcase/);
   const tele = readFileSync('public/js/data/referenceTelemetry.js', 'utf8');
-  assert.match(tele, /workflowRunId:\s*'52021324455'/);
-  assert.match(tele, /verifierOverheadP95Ms:\s*0\.06/);
-  assert.match(tele, /harnessWallClockP95Ms:\s*0\.141/);
+  assert.match(tele, /workflowRunId:\s*'52158138738'/);
+  assert.match(tele, /verifierOverheadP95Ms:\s*12\.373/);
+  assert.match(tele, /harnessWallClockP95Ms:\s*12\.633/);
   assert.match(app, /at commit \$\{shortSha\}/);
   assert.match(app, /60\/60/);
-  assert.match(app, /500\/500/);
+  assert.match(app, /window\.AgentBox\.Provenance\.totals\(\)\.pytest/);
   assert.match(app, /Self-Verified \/ Unattested/);
   assert.doesNotMatch(app, /51867578737/);
   assert.doesNotMatch(app, /ba6533ea/);

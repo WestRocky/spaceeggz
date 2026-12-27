@@ -63,6 +63,7 @@ function loadProfile() {
   const sandbox = { window: { AgentBox: { generateCapstoneBriefMarkdown: () => 'brief' } } };
   vm.createContext(sandbox);
   vm.runInContext(readFileSync('public/js/data/complianceMappings.js', 'utf8'), sandbox);
+  vm.runInContext(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/operatorProfile.js', 'utf8'), sandbox);
   return sandbox.window.AgentBox.OperatorProfile;
 }
@@ -83,6 +84,7 @@ function loadLocalDossier() {
   vm.runInContext(readFileSync('public/js/data/playbookData.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/data/complianceMappings.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/state/store.js', 'utf8'), sandbox);
+  vm.runInContext(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/operatorProfile.js', 'utf8'), sandbox);
   return sandbox.window.AgentBox.OperatorProfile;
 }
@@ -281,8 +283,8 @@ test('dossier badge shows Tier 1B keyless OIDC live and never claims external Ti
   assert.match(html, /data-compliance-honesty/);
   assert.doesNotMatch(html, /TIER 2 · OIDC\/COSIGN ATTESTED/);
   assert.doesNotMatch(html, /TIER 2 · EXTERNALLY ATTESTED/);
-  assert.match(html, /Tier 1B \(Live\):<\/strong> keyless GitHub OIDC/);
-  assert.match(html, /Tier 2 · Blind-Grader Attested \(Live\):<\/strong> external blind-grader attestation/);
+  assert.match(html, /<strong>Reference Provenance:<\/strong> self-maintained reference pipeline signed with keyless OIDC/);
+  assert.match(html, /Tier 2 \(External Learner Attestation\)/);
   assert.doesNotMatch(html, /Tier 2 OIDC\/Cosign certification is not live/);
   assert.doesNotMatch(html, /That runner is not live/);
 

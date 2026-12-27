@@ -30,6 +30,7 @@ function loadProfile() {
   vm.createContext(sandbox);
   vm.runInContext(readFileSync('public/js/copyGuard.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/data/complianceMappings.js', 'utf8'), sandbox);
+  vm.runInContext(readFileSync('public/js/data/provenanceManifest.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/operatorProfile.js', 'utf8'), sandbox);
   return sandbox.window.AgentBox;
 }

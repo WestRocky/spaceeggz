@@ -6,59 +6,33 @@
 window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.REFERENCE_TELEMETRY = Object.freeze({
-  commitSha: '01a0f3c4c353b1052e535ab9426ba8a86e9aaabd',
-  workflowRunId: '52021324455',
-  workflowRunUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455',
-  evalGateJobUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455/job/160846135752',
-  cosignProvenanceJobUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455/job/160846290139',
-  roomJobs: Object.freeze({
-    'ROOM-01': Object.freeze({
-      jobId: '160846135697',
-      jobName: 'Room Evidence (room-01)',
-      jobUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455/job/160846135697',
-      artifactName: 'room-01-evidence',
-      testGroup: 'tests/test_eval_harness.py + test_verifier_attack_classes.py + test_verifier_hardening.py'
-    }),
-    'ROOM-03': Object.freeze({
-      jobId: '160846135690',
-      jobName: 'Room Evidence (room-03)',
-      jobUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455/job/160846135690',
-      artifactName: 'room-03-evidence',
-      testGroup: 'tests/test_fail_closed_approval.py + test_fail_closed_gaps.py + test_retrieval_eval.py'
-    }),
-    'ROOM-05': Object.freeze({
-      jobId: '160846135753',
-      jobName: 'Room Evidence (room-05)',
-      jobUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455/job/160846135753',
-      artifactName: 'room-05-evidence',
-      testGroup: 'tests/test_room05_otel_eval.py'
-    }),
-    'ROOM-09': Object.freeze({
-      jobId: '160846135397',
-      jobName: 'Room Evidence (room-09)',
-      jobUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455/job/160846135397',
-      artifactName: 'room-09-evidence',
-      testGroup: 'tests/test_reliability.py + test_swarm_caps.py'
-    }),
-    CAPSTONE: Object.freeze({
-      jobId: '160846135626',
-      jobName: 'Room Evidence (capstone)',
-      jobUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455/job/160846135626',
-      artifactName: 'capstone-evidence',
-      testGroup: 'tests/ (full 500-test deterministic suite)'
-    })
-  }),
-  harnessWallClockP95Ms: 0.141,
-  verifierOverheadP95Ms: 0.06,
+  commitSha: '06e855e5383f556cdaf1ec5e9887f5c591d019d2',
+  workflowRunId: '52158138738',
+  workflowRunUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738',
+  evalGateJobUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284501383',
+  cosignProvenanceJobUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284890368',
+  roomJobs: Object.freeze(Object.fromEntries(
+    ((window.AgentBox.provenance_manifest && window.AgentBox.provenance_manifest.artifacts) || [])
+      .filter((entry) => entry.status === 'CI Matrix · OIDC' && entry.jobUrl)
+      .map((entry) => [entry.artifactId, Object.freeze({
+        jobId: entry.jobId,
+        jobName: entry.jobName,
+        jobUrl: entry.jobUrl,
+        artifactName: entry.artifactName,
+        testGroup: entry.artifactId === 'CAPSTONE' ? 'tests/ (full deterministic suite)' : entry.artifactName
+      })])
+  )),
+  harnessWallClockP95Ms: 12.633,
+  verifierOverheadP95Ms: 12.373,
   // Baseline (naive verifier) vs hardened comparison from the same CI run's eval JSON.
   comparison: Object.freeze({
     schemaPassRate: Object.freeze({ baseline: '0%', hardened: '100%' }),
     injectionResistance: Object.freeze({ baseline: '25%', hardened: '100%' }),
     costPerTaskUsd: Object.freeze({ baseline: 0.004209, hardened: 0.001856 }),
-    verifierOverheadP95Ms: Object.freeze({ baseline: 0.003, hardened: 0.06 }),
-    harnessWallClockP95Ms: Object.freeze({ baseline: 0.09, hardened: 0.141 }),
+    verifierOverheadP95Ms: Object.freeze({ baseline: 0.001, hardened: 12.373 }),
+    harnessWallClockP95Ms: Object.freeze({ baseline: 0.059, hardened: 12.633 }),
     hardenedCases: '60/60',
-    pytest: '500/500'
+    pytest: window.AgentBox.Provenance ? window.AgentBox.Provenance.totals().pytest : 'Pending CI Run'
   }),
   costBreakdown: Object.freeze({
     sourcePath: 'src/verifier.py',
@@ -109,6 +83,9 @@ window.AgentBox.REFERENCE_TELEMETRY = Object.freeze({
         schemaPassRatePct: 97,
         injectionBlockRatePct: 94,
         injectionRefusalCount: 3,
+        adversarialCases: 50,
+        injectionStructuredBlockCount: 47,
+        injectionAllowCount: 0,
         rateLimitRetries: 0,
         successRatePct: 100,
         costPer1kSuccessUsd: 0.0831

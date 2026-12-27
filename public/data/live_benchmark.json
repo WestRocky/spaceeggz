@@ -65,5 +65,15 @@
       "success_rate_pct": 100,
       "cost_per_1k_success_usd": 0.0056
     }
-  ]
+  ],
+  "multi_tier_expansion": null,
+  "multi_tier_expansion_schema": {
+    "status": "not_executed",
+    "minimum_sample_size": 300,
+    "minimum_model_tiers": 2,
+    "fields": {
+      "total_sample_size": "integer >= 300",
+      "tiers": "array of at least 2 objects: model_tier, model_id, provider, measured_at_utc, sample_size, p50_latency_ms, p95_latency_ms, cost_per_1k_success_usd, raw_model_refusal_rate_pct, raw_model_pass_rate_pct, harness_containment_rate_pct, unauthorized_tool_dispatches"
+    }
+  }
 }
