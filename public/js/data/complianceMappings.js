@@ -1,4 +1,46 @@
-[... earlier output omitted: 43 lines, 2772 characters dropped from the start ...]
+/* ==========================================================================
+   AGENTBOX // Operator portfolio regulatory and risk alignment mappings
+   NIST AI RMF 1.0, OWASP Top 10 for LLM Applications (2025), and
+   FedRAMP / CMMC / DoD high-assurance evidence-pack crosswalks.
+
+   These rows describe how SpaceEggz rooms and repository artifacts relate
+   to published control language. They are not a FedRAMP authorization,
+   CMMC certification, or NIST attestation. Current CI-verified runs remain
+   TIER 1 · SELF-VERIFIED / UNATTESTED.
+   ========================================================================== */
+
+window.AgentBox = window.AgentBox || {};
+
+const CANONICAL_PROVENANCE_SHA = (window.AgentBox.provenance_manifest || {}).commitSha || 'Pending CI Run';
+const CANONICAL_PYTEST_SUMMARY = window.AgentBox.Provenance && window.AgentBox.Provenance.pytestSummary
+  ? window.AgentBox.Provenance.pytestSummary()
+  : 'Pending CI Run';
+
+window.AgentBox.COMPLIANCE_MAPPINGS = {
+  provenanceNote:
+    'Each mapped control links to a named SpaceEggz room, a concrete engineering artifact, and a CI or repository evidence source a reviewer can open. Practice checkpoints, browser Pre-Flight Drills, and imported save JSON are not evidence. A passing self-hosted GitHub Actions run can support a Tier 1 receipt after SpaceEggz checks the workflow path, commit SHA, and canonical SHA-256 hashes of the workflow file and scripts/enforce_eval_gate.py. That receipt stays TIER 1 · SELF-VERIFIED / UNATTESTED. These mappings are Control Mapping & Architectural Alignment Targets only — not a certification, FedRAMP authorization, CMMC certification, or NIST compliance claim. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation (WestRocky/spaceeggz-grader).',
+  honestyLabel: 'TIER 1 · SELF-VERIFIED / UNATTESTED',
+  nistAiRmf: {
+    id: 'nist',
+    framework: 'NIST AI Risk Management Framework 1.0',
+    functions: ['GOVERN', 'MAP', 'MEASURE', 'MANAGE'],
+    modules: [
+      {
+        moduleId: 'room-00',
+        moduleCode: 'ROOM-00',
+        moduleTitle: 'Fail-Closed Triage & Verifier Contract',
+        nistFunctions: ['GOVERN', 'MAP'],
+        subcategories: [
+          {
+            id: 'GOVERN 1.2',
+            name: 'The characteristics of trustworthy AI are integrated into organizational policies, processes, procedures, and practices.'
+          },
+          {
+            id: 'GOVERN 1.4',
+            name: 'The risk management process and its outcomes are established through transparent policies, procedures, and other controls based on organizational risk priorities.'
+          },
+          {
+            id: 'GOVERN 2.1',
             name: 'Roles and responsibilities and lines of communication related to mapping, measuring, and managing AI risks are documented and are clear to individuals and teams throughout the organization.'
           },
           {
