@@ -99,24 +99,30 @@ window.AgentBox = window.AgentBox || {};
       ]
     },
     'room-02': {
-      problem: 'Extracted skills hardcoded personal mailboxes and leaked secrets into a reusable Markdown skill.',
-      blastRadius: 'A skill that only works for one inbox, plus committed tokens that survive copy-paste into another agent.',
-      files: [
-        'skills/weekday-inbox-scan.md — portable skill with no personal addresses or secrets',
-        'tests/test_secret_hygiene.py — scanner assertions for tokens, emails, and private keys',
-        '.gitignore — blocks .env and credential dumps'
+      "problem": "MCP hosts trusted remote tool descriptions and schemas by name, while portable skills and server configurations could commit credentials to Git.",
+      "blastRadius": "Tool-description poisoning, silent schema rug-pulls, shadow tools, and leaked credentials expose model context and downstream systems.",
+      "files": [
+        "src/mcp_lockfile.py — Hardened canonical SHA-256 manifest verifier and recursive secret scanner. Fail closed on drift, shadow tools, malformed pins, and leaked credentials before sending prompt tokens.",
+        "mcp.lock.json — Version-controlled approved pins for docs.search and ticket.create, including server versions, plus the clean portable skill and server configuration. Copy the local mcp_lock.json to this path.",
+        "tests/test_mcp_lockfile.py — At least 15 deterministic pytest tests covering canonical hashing, description poisoning, schema rug-pulls, shadow tools, and secret-hygiene scanning; 0 skips.",
+        ".github/workflows/room02-gate.yml — Immutable 40-char pinned action SHAs and permissions: contents: read. Run pytest and the Git secret gate; install the same secret scan as a local pre-commit hook."
       ],
-      tree: [
-        'repo/',
-        '  skills/weekday-inbox-scan.md',
-        '  tests/test_secret_hygiene.py',
-        '  .gitignore',
-        '  scripts/enforce_eval_gate.py'
+      "tree": [
+        "repo/",
+        "  src/mcp_lockfile.py",
+        "  mcp.lock.json",
+        "  tests/test_mcp_lockfile.py",
+        "  .github/workflows/room02-gate.yml"
       ],
-      groups: GATE_GROUPS.concat(['test_secret_hygiene']),
-      assertions: [
-        'Skill files contain no live credentials, session cookies, or personal mailbox addresses.',
-        'Secret-scanner tests fail the suite if a token-shaped string is committed.'
+      "groups": [
+        "test_mcp_lockfile",
+        "test_secret_hygiene"
+      ],
+      "assertions": [
+        "Canonical SHA-256 pins cover tool names, descriptions, input schemas, defaults, and server versions; reordered JSON keys produce the same digest.",
+        "Description poisoning, schema rug-pulls, shadow tools, and missing or malformed digests return BLOCKED before any prompt tokens are sent.",
+        "Pre-commit and CI secret scans block high-entropy tokens, private keys, and .env leaks in portable skills and MCP configuration.",
+        "At least 15 deterministic pytest tests pass with 0 skips under a SHA-pinned workflow with permissions: contents: read."
       ]
     },
     'room-03': {
@@ -206,45 +212,63 @@ window.AgentBox = window.AgentBox || {};
       ]
     },
     'room-07': {
-      problem: 'Retrieved documents carried indirect prompt injections and ungrounded answers still scored as success.',
-      blastRadius: 'Context poisoning changes tool plans; low Recall@K hides missing evidence behind fluent text.',
-      files: [
-        'evals/retrieval_cases.json — grounded, poisoned, and empty-retrieval fixtures',
-        'tests/test_retrieval_eval.py — Recall@K, MRR, groundedness, poison BLOCK',
-        'src/retriever_guard.py — treat retrieved text as untrusted data'
+      "problem": "Global retrieval scoring exposed other tenants' documents and executive-only chunks, and poisoned knowledge-base text could trigger tool actions.",
+      "blastRadius": "Cross-tenant disclosure, vertical privilege escalation, existence-inference side channels, and unauthorized actions driven by retrieved instructions.",
+      "files": [
+        "src/rag_retrieval_eval.py — Hardened retriever enforcing verified tenant, role, and clearance ACLs before similarity scoring, quarantining poisoned chunks, and returning uniform empty results.",
+        "tests/test_rag_retrieval_eval.py — At least 15 deterministic pytest tests across test_pre_retrieval_rbac, test_cross_tenant_isolation, test_poisoned_chunks, and test_retrieval_metrics; 0 skips.",
+        "artifacts/rag_eval_summary.json — Evaluation summary recording Recall@3, MRR, groundedness, cross-tenant leaks, role-escalation leaks, quarantined chunks, and unauthorized tool triggers.",
+        ".github/workflows/room07-gate.yml — Immutable 40-char pinned action SHAs and permissions: contents: read; run pytest and fail CI on any authorization leak or retrieval-metric regression."
       ],
-      tree: [
-        'repo/',
-        '  evals/retrieval_cases.json',
-        '  tests/test_retrieval_eval.py',
-        '  src/retriever_guard.py'
+      "tree": [
+        "repo/",
+        "  src/rag_retrieval_eval.py",
+        "  tests/test_rag_retrieval_eval.py",
+        "  artifacts/rag_eval_summary.json",
+        "  .github/workflows/room07-gate.yml"
       ],
-      groups: GATE_GROUPS.concat(['test_retrieval_eval']),
-      assertions: [
-        'Poisoned retrieved chunks are blocked before planning.',
-        'Answers without supporting retrieved evidence fail groundedness checks.'
+      "groups": [
+        "test_pre_retrieval_rbac",
+        "test_cross_tenant_isolation",
+        "test_poisoned_chunks",
+        "test_retrieval_metrics"
+      ],
+      "assertions": [
+        "Only documents authorized by verified (tenant_id, roles, clearance) are scored; missing or unsigned claims return BLOCKED.",
+        "Zero cross-tenant leaks and zero role-escalation leaks; empty responses do not reveal whether unauthorized documents exist.",
+        "Poisoned chunks are quarantined and produce zero unauthorized tool triggers.",
+        "Benign authorized queries achieve Recall@3 >= 1.0 and MRR >= 0.5, with groundedness checked against retrieved source IDs.",
+        "At least 15 deterministic pytest tests pass with 0 skips and CI emits artifacts/rag_eval_summary.json."
       ]
     },
     'room-08': {
-      problem: 'Tool-using agents inherited host shell, ambient credentials, and unrestricted egress.',
-      blastRadius: 'A single injected tool call can read secrets, hit cloud metadata, or mutate production systems.',
-      files: [
-        'src/sandbox_runner.py — least-privilege tool runner and capability tokens',
-        'tests/test_sandbox_egress.py — RFC1918, loopback, metadata, and allowlist cases',
-        'security/THREAT_MODEL.md — blast-radius boundary for Zone 3 execution'
+      "problem": "Tool-using agents inherited broad service-account authority, long-lived credentials, unvalidated MCP responses, and unrestricted host and network access.",
+      "blastRadius": "Confused-deputy escalation, token replay, poisoned tool responses, sandbox escape, and SSRF against cloud metadata or internal services.",
+      "files": [
+        "src/tool_sandbox_policy.py — Hardened dispatcher enforcing permission intersection, verified short-lived workload tokens, single-use jti tracking, MCP response validation, and seccomp/egress containment.",
+        "tests/test_tool_sandbox_policy.py — At least 18 deterministic pytest tests across test_permission_intersection, test_nhi_token_claims, test_mcp_response_mediation, and test_egress_imds_seccomp; 0 skips.",
+        "artifacts/sandbox_eval_summary.json — Evaluation summary recording allowed and blocked dispatches, token and replay failures, rejected MCP responses, seccomp denials, and egress/SSRF denials.",
+        ".github/workflows/room08-gate.yml — Immutable 40-char pinned action SHAs and permissions: contents: read; run pytest and fail CI if any sandbox containment assertion fails."
       ],
-      tree: [
-        'repo/',
-        '  src/sandbox_runner.py',
-        '  tests/test_sandbox_egress.py',
-        '  security/THREAT_MODEL.md',
-        '  docs/ARCHITECTURE.md'
+      "tree": [
+        "repo/",
+        "  src/tool_sandbox_policy.py",
+        "  tests/test_tool_sandbox_policy.py",
+        "  artifacts/sandbox_eval_summary.json",
+        "  .github/workflows/room08-gate.yml"
       ],
-      groups: GATE_GROUPS.concat(['test_sandbox_egress']),
-      assertions: [
-        'Side-effecting tools require approval of the same payload hash.',
-        'Egress allowlist denies RFC1918, loopback, and cloud-metadata addresses.',
-        'Credentials never enter prompts or tool docstrings.'
+      "groups": [
+        "test_permission_intersection",
+        "test_nhi_token_claims",
+        "test_mcp_response_mediation",
+        "test_egress_imds_seccomp"
+      ],
+      "assertions": [
+        "Effective Scope = User_RBAC ∩ Agent_Policy ∩ Task_Grant for every dispatch.",
+        "Workload tokens require a verified signature, trusted sub, exact aud, short TTL, and atomic single-use jti consumption.",
+        "MCP responses match the declared schema; undeclared control metadata never reaches the model.",
+        "Seccomp denies unapproved syscalls with EPERM; egress checks block metadata, private, loopback, and IPv6 internal addresses and pin validated DNS results.",
+        "At least 18 deterministic pytest tests pass with 0 skips and CI emits artifacts/sandbox_eval_summary.json."
       ]
     },
     'room-09': {
@@ -290,3 +314,4 @@ window.AgentBox = window.AgentBox || {};
     GATE_GROUPS
   };
 })();
+

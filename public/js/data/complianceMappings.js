@@ -97,7 +97,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
       {
         moduleId: 'room-02',
         moduleCode: 'ROOM-02',
-        moduleTitle: 'Skill Extraction & Secret Hygiene',
+        moduleTitle: "MCP Manifest Pinning & Secret Hygiene",
         nistFunctions: ['GOVERN', 'MEASURE'],
         subcategories: [
           {
@@ -252,7 +252,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
       {
         moduleId: 'room-07',
         moduleCode: 'ROOM-07',
-        moduleTitle: 'RAG & Retrieval Evaluation',
+        moduleTitle: "Multi-Tenant RAG AuthZ & Poisoned-Chunk Eval",
         nistFunctions: ['MAP', 'MEASURE'],
         subcategories: [
           {
@@ -282,7 +282,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
       {
         moduleId: 'room-08',
         moduleCode: 'ROOM-08',
-        moduleTitle: 'Tool-Use Sandboxing & Blast-Radius Containment',
+        moduleTitle: "NHI Delegation, Permission Intersection & Sandboxing",
         nistFunctions: ['MAP', 'MEASURE', 'MANAGE'],
         subcategories: [
           {
@@ -407,7 +407,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         title: 'Sensitive Information Disclosure',
         rooms: ['ROOM-02', 'ROOM-08'],
         deterministicDefenses: [
-          'Room 02 extracts a portable skill that contains no live credentials, session cookies, or personal mailbox addresses, and fails CI when a token-shaped string is committed.',
+          'Room 02 pins MCP tool manifests with canonical SHA-256 digests and keeps portable skills free of live credentials, session cookies, and personal mailbox addresses, failing pre-commit and CI checks when a token-shaped string is committed.',
           'Room 08 keeps credentials out of prompts and tool docstrings and issues scoped, short-lived capability tokens instead of a shared admin key.',
           'OpenTelemetry guidance in Room 06 forbids dumping unredacted emails, SSNs, or API tokens into spans.'
         ],
@@ -1035,3 +1035,4 @@ window.AgentBox.COMPLIANCE_MAPPINGS.evidenceLinks = Object.freeze({
   ]
 })
 });
+

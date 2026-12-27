@@ -139,14 +139,16 @@ async function verifyBrowser(account) {
 
   // ROOM 02
   await openRoom(page, 'room-02');
-  await solveMcq(page, 'r2-q1', 1);
-  await solveMcq(page, 'r2-q2', 2);
-  for (const key of ['scrubSecret', 'stripPersonalIds', 'readOnlyTools', 'addStructuredSpec', 'skipIfUnchanged']) {
-    await click(page, `[data-skill-patch="${key}"]`);
-  }
-  await click(page, '[data-lab-action="run-git-check"]');
-  await page.waitForSelector('[data-autofill-flag="DRILL-CHECKPOINT{SKILL_MD_PORTABLE_ZERO_SECRETS}"]');
-  await submitFlag(page, 'r2-q3', 'DRILL-CHECKPOINT{SKILL_MD_PORTABLE_ZERO_SECRETS}');
+  await page.$$eval('[data-r02-select]', (elements) => {
+    for (const element of elements) {
+      element.value = 'safe';
+      element.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+  await click(page, '[data-r02-verify-audit]');
+  await page.type('[data-r02-digest-input]', 'ROOM02-VERIFIED:66c996de5310');
+  await click(page, '[data-r02-digest-form] button[type="submit"]');
+  await click(page, '[data-r02-task3-local-check]');
 
   // ROOM 03
   await openRoom(page, 'room-03');
@@ -259,3 +261,4 @@ async function verifyBrowser(account) {
 
 const account = await verifyApi();
 await verifyBrowser(account);
+

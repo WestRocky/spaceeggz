@@ -70,6 +70,9 @@ function loadRoomApp() {
     'public/js/state/store.js',
     'public/js/labs/labEngine.js',
     'public/js/powBlueprint.js',
+    'public/js/room02Lab.js',
+    'public/js/room07Lab.js',
+    'public/js/room08Lab.js',
     'public/js/roomPhase.js',
     'public/js/app.js'
   ]) {
@@ -122,6 +125,16 @@ test('Fix 2: ROOM-01 through ROOM-09 render the Pre-Flight banner above MCQs wit
   for (const roomId of ROOM_IDS.slice(1)) {
     app.App.openRoom(roomId);
     const html = app.html();
+    if (['room-02', 'room-07', 'room-08'].includes(roomId)) {
+      const n = roomId.slice(-2);
+      const bannerAt = html.indexOf('class="room-phase-banner"');
+      const workspaceAt = html.indexOf('data-room' + n + '-workspace');
+      const phase2At = html.indexOf('id="phase-2-crucible"');
+      assert.ok(bannerAt > -1 && bannerAt < workspaceAt && workspaceAt < phase2At, roomId + ' banner sits above upgraded workspace');
+      assert.equal((html.match(/id="phase-2-crucible"/g) || []).length, 1);
+      assert.match(html, /<button type="button" class="phase-jump-link" data-phase-jump="phase-2-crucible">/);
+      continue;
+    }
     const bannerAt = html.indexOf('class="room-phase-banner"');
     const workspaceAt = html.indexOf('class="room-workspace"');
     const tasksAt = html.indexOf('class="tasks-column"');
@@ -162,24 +175,23 @@ test('Fix 2: jump link intercepts clicks so the SPA hash route is preserved', ()
   assert.match(css, /\.room-phase-banner \{[^}]*border-left: 3px solid #38bdf8;/);
 });
 
-test('Fix 3: ROOM-08 uses tightened Pre-Flight copy, realistic distractor, and Phase 2 heading', () => {
+test('Fix 3: ROOM-08 uses upgraded NHI audit, containment controls, and Phase 2 heading', () => {
   const app = loadRoomApp();
   const solvedAll = {}; for (const r of app.DATA.rooms) for (const t of r.tasks) for (const q of t.questions) solvedAll[q.id] = true; app.Store.hydrate({ solvedQuestions: solvedAll });
   app.App.openRoom('room-08');
   const html = app.html();
-  assert.match(html, /<span>Phase 1 · Pre-Flight Design Review \(Unattested\)<\/span>/);
+  assert.match(html, /data-room08-workspace/);
+  assert.match(html, /Effective Scope = User_RBAC ∩ Agent_Policy ∩ Task_Grant/);
+  assert.match(html, /seccomp EPERM/);
+  assert.match(html, /169\.254\.169\.254/);
   assert.doesNotMatch(html, /LAB 08 \/\/ Tool Sandbox/);
-  assert.match(html, /<h3 class="lab-checklist-heading" data-checklist-heading>Sanity-Check Controls Before Writing Code<\/h3>/);
-  assert.match(html, /Validate the URL hostname against the allowlist string before DNS resolution, without re-checking the resolved IP at connect time/);
   assert.doesNotMatch(html, /Run generated shell commands on the app server/);
   assert.match(html, /data-engineering-phase-heading>Phase 2 · Engineering Crucible \(GitHub Repo · CI-Gated\)</);
-  assert.match(html, /Passing these sanity checks does NOT validate Principal-level mastery/);
 
-  // Other rooms keep their lab titles and generic checklist rendering.
   app.App.openRoom('room-07');
   const other = app.html();
-  assert.match(other, /ROOM-07 \/\/ Retrieval Eval/);
-  assert.doesNotMatch(other, /Sanity-Check Controls Before Writing Code/);
+  assert.match(other, /ROOM-07 \/\/ Pre-Retrieval RBAC Filter/);
+  assert.match(other, /data-room07-workspace/);
 });
 
 test('Fix 3: ROOM-08 grading still fails closed on the distractor and clears only with required controls', () => {
@@ -199,7 +211,7 @@ test('Fix 3: completing the ROOM-08 checklist renders Pre-Flight Cleared and kee
   assert.match(engine, /data-preflight-cleared>Pre-Flight Cleared · Proceed to Repo Implementation</);
   app.App.openRoom('room-08');
   const html = app.html();
-  assert.match(html, /DRILL-CHECKPOINT\{\.\.\.\}|Architecture readiness|conceptual readiness/i);
+  assert.match(html, /DRILL-CHECKPOINT\{\.\.\.\}|Architecture readiness|conceptual readiness|Local pacing checkpoint only/i);
   assert.match(html, /scripts\/enforce_eval_gate\.py/);
   assert.match(html, /Verified Artifact Gate/);
   assert.doesNotMatch(html, /Lab Completed/);
@@ -207,3 +219,4 @@ test('Fix 3: completing the ROOM-08 checklist renders Pre-Flight Cleared and kee
   assert.match(blueprint, /PROOF OF WORK BLUEPRINT/);
   assert.match(blueprint, /scripts\/enforce_eval_gate\.py/);
 });
+

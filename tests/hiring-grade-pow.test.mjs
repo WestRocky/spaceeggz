@@ -121,6 +121,10 @@ test('View PoW Artifact routes to room-specific blueprints', () => {
       assert.match(html, /test_silent_skip/);
       assert.match(html, /test_capability_boundary/);
       assert.match(html, /test_benign_invariants/);
+    } else if (roomId === 'room-08') {
+      for (const group of ['test_permission_intersection', 'test_nhi_token_claims', 'test_mcp_response_mediation', 'test_egress_imds_seccomp']) {
+        assert.ok(html.includes(group), group);
+      }
     } else {
       assert.match(html, /test_schema/);
       assert.match(html, /test_injection/);
@@ -242,3 +246,4 @@ test('attestation contract distinguishes self-hosted CI from external OIDC', asy
   const capstone = readFileSync('public/js/capstone.js', 'utf8');
   assert.match(capstone, /Self-Verified \/ Unattested/);
 });
+

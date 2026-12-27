@@ -56,7 +56,6 @@ test('playbook data still exposes 10 rooms and drill-checkpoint answers', () => 
   ));
   assert.deepEqual(flags, [
     'DRILL-CHECKPOINT{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}',
-    'DRILL-CHECKPOINT{SKILL_MD_PORTABLE_ZERO_SECRETS}',
     'DRILL-CHECKPOINT{TRIAD_SWARM_VERIFIED_ON_BUDGET}'
   ]);
 });
@@ -169,3 +168,4 @@ test('legacy /agentbox paths 301 redirect to root', () => {
   assert.match(redirects, /^\/agentbox\/ \/ 301$/m);
   assert.match(redirects, /^\/agentbox\/\* \/ 301$/m);
 });
+

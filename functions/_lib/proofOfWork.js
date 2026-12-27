@@ -1,4 +1,4 @@
-import { BADGES, ROOMS, rankForXp, getPublicDossierBadges } from './playbookCatalog.js';
+import { BADGES, ROOMS, isCatalogQuestionSolved, rankForXp, getPublicDossierBadges } from './playbookCatalog.js';
 import { capstoneHasContent, milestoneStatus, normalizeCapstone } from './capstone.js';
 
 const FLAG_RE = /FLAG\{[^}]+\}/g;
@@ -14,7 +14,7 @@ function solvedSet(state) {
 export function roomProgress(room, state) {
   const solved = solvedSet(state);
   const total = room.questionIds.length;
-  const solvedCount = room.questionIds.filter((id) => solved[id]).length;
+  const solvedCount = room.questionIds.filter((id) => isCatalogQuestionSolved(id, solved)).length;
   return {
     solved: solvedCount,
     total,
@@ -337,3 +337,4 @@ export function generateProofOfWorkFiles(state, extras = {}) {
   }
   return { summary, files };
 }
+

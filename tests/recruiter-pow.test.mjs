@@ -22,13 +22,13 @@ const PACING = {
 const TITLES = {
   'room-00': ['Fail-Closed Triage & Verifier Contract', 'Fail-Closed Triage'],
   'room-01': ['Adversarial Guardrails & Fail-Closed Verifier', 'Operation Inbox Shield'],
-  'room-02': ['Skill Extraction & Secret Hygiene', 'Operation Clean Skill'],
+  'room-02': ['MCP Manifest Pinning & Secret Hygiene', 'Operation Clean Skill'],
   'room-03': ['Durable Cryptographic HITL Approval Gates', 'Operation Zero Trust Flow'],
   'room-04': ['Stateful Multi-Agent Routing (LangGraph)', 'Operation Triad'],
   'room-05': ['Metered Model Routing & Cost Governance', 'Operation Scorecard'],
   'room-06': ['Observability & CI/CD Eval Gates', 'Production Ops'],
-  'room-07': ['RAG & Retrieval Evaluation', 'Operation Retriever'],
-  'room-08': ['Tool-Use Sandboxing & Blast-Radius Containment', 'Operation Blast Radius'],
+  'room-07': ['Multi-Tenant RAG AuthZ & Poisoned-Chunk Eval', 'Operation Retriever'],
+  'room-08': ['NHI Delegation, Permission Intersection & Sandboxing', 'Operation Blast Radius'],
   'room-09': ['Concurrency, Rate Limits & Failure Recovery', 'Operation Recover']
 };
 
@@ -194,3 +194,4 @@ test('Command HQ hero, dossier nav, showcase, post-mortem, and PoW buttons are w
   assert.match(css, /@media \(max-width: 640px\)[\s\S]*\.tracker-status-select[\s\S]*min-width:\s*140px;/);
   assert.match(css, /\.tracker-status-select[\s\S]*min-width:\s*140px;/);
 });
+

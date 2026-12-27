@@ -95,6 +95,9 @@ function loadAppContext({ hash = '#/command-hq', signedIn = false } = {}) {
     'public/js/state/store.js',
     'public/js/labs/labEngine.js',
     'public/js/operatorProfile.js',
+    'public/js/room02Lab.js',
+    'public/js/room07Lab.js',
+    'public/js/room08Lab.js',
     'public/js/roomPhase.js',
     'public/js/utils/viewMode.js',
     'public/js/app.js'
@@ -190,10 +193,10 @@ test('Fix 6 & 7: Room 08 reward contract is unified and distractors use realisti
   const html = viewRoot.innerHTML;
   const contract = 'Local reward contract:</strong> The Phase 1 Pre-Flight Design Review confirms conceptual readiness only. It does <strong>not</strong> mint <code>DRILL-CHECKPOINT{...}</code> or <code>VERIFIED</code> hiring credentials. Real <code>VERIFIED</code> Proof of Work requires a passing GitHub Actions run executing <code>scripts/enforce_eval_gate.py</code>.';
   const count = html.split(contract).length - 1;
-  assert.equal(count, 2, 'Both Architecture Readiness Gate and Verified Artifact Gate state the exact unified contract');
-
-  assert.match(html, /Validate the URL hostname against the allowlist string before DNS resolution, without re-checking the resolved IP at connect time/);
-  assert.match(html, /Inside a shared long-lived container pool with the host Docker socket mounted for faster cold starts/);
+  assert.equal(count, 1, 'Verified Artifact Gate states the exact unified contract');
+  assert.match(html, /Local pacing checkpoint only — not hiring evidence/);
+  assert.match(html, /Check the hostname once and let the HTTP client resolve DNS again and follow any redirect/);
+  assert.match(html, /pin the connection to the validated DNS result|pin the connection to a validated address/);
   assert.doesNotMatch(html, /Allow egress to 169\.254\.169\.254 for instance metadata discovery/);
   assert.doesNotMatch(html, /On the operator laptop over SSH using the production deploy key/);
 });
@@ -217,3 +220,4 @@ test('Fix 8: Top nav nowrap, Capstone Stage 1 single numbering, Reference badge,
   assert.match(studyBot, /'how does github proof of work work\?':/);
   assert.match(studyBot, /matchPublicStarter/);
 });
+

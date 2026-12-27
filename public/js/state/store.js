@@ -103,7 +103,16 @@ window.AgentBox.Store = (function () {
       ['r3-q3', 'r03-t3-pow'],
       ['r5-q1', 'r05-t1-audit'],
       ['r5-q2', 'r05-t2-digest'],
-      ['r5-q3', 'r05-t3-pow']
+      ['r5-q3', 'r05-t3-pow'],
+      ['r2-q1', 'r02-t1-audit'],
+      ['r2-q2', 'r02-t2-digest'],
+      ['r2-q3', 'r02-t3-pow'],
+      ['r7-q1', 'r07-t1-audit'],
+      ['r7-q2', 'r07-t2-digest'],
+      ['r7-q3', 'r07-t3-pow'],
+      ['r8-q1', 'r08-t1-audit'],
+      ['r8-q2', 'r08-t2-digest'],
+      ['r8-q3', 'r08-t3-pow']
     ];
     if (!candidate || typeof candidate !== 'object') return candidate;
     const rawSolved = candidate.solvedQuestions && typeof candidate.solvedQuestions === 'object'
@@ -147,6 +156,19 @@ window.AgentBox.Store = (function () {
       rawSolved['r05-t2-digest'] = true;
       rawSolved['r05-t3-pow'] = true;
     }
+
+    // Preserve sequential access for learners who already progressed beyond an upgraded room.
+    [2, 7, 8].forEach((n) => {
+      const hasLaterProgress = solvedKeys.some((k) => {
+        const match = /^r0?([1-9])-(?:q|t)/i.exec(k);
+        return match && Number(match[1]) > n;
+      });
+      if (hasLaterProgress) {
+        rawSolved['r0' + n + '-t1-audit'] = true;
+        rawSolved['r0' + n + '-t2-digest'] = true;
+        rawSolved['r0' + n + '-t3-pow'] = true;
+      }
+    });
 
     return {
       ...candidate,
@@ -628,3 +650,4 @@ window.AgentBox.Store = (function () {
 })();
 
 window.AgentBox.getRoomGateState = window.AgentBox.Store.getRoomGateState;
+

@@ -54,7 +54,7 @@ window.AgentBox.ROOM_VIDEOS = {
   },
 
   room02: {
-    label: 'Room 02 // Modular Skills',
+    label: "Room 02 // MCP Manifest Pinning & Secret Hygiene",
     videos: [
       {
         title: "Don't Build Agents, Build Skills Instead",
@@ -154,7 +154,7 @@ window.AgentBox.ROOM_VIDEOS = {
   },
 
   room07: {
-    label: 'Room 07 // RAG & Retrieval Evaluation',
+    label: "Room 07 // Multi-Tenant RAG AuthZ & Poisoned-Chunk Eval",
     videos: [
       {
         title: 'Building Production-Ready RAG Applications',
@@ -174,7 +174,7 @@ window.AgentBox.ROOM_VIDEOS = {
   },
 
   room08: {
-    label: 'Room 08 // Tool-Use Sandboxing & Blast-Radius Containment',
+    label: "Room 08 // NHI Delegation, Permission Intersection & Sandboxing",
     videos: [
       {
         title: 'Safely Giving AI Agents Access to Your Company with Docker Sandboxes',
@@ -272,3 +272,4 @@ window.AgentBox.renderRoomVideosSection = function renderRoomVideosSection(roomI
     </section>
   `;
 };
+
