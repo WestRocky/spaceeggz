@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import vm from 'node:vm';
 
 function loadApp() {
@@ -95,4 +96,45 @@ test('spaceeggz_foundations_v1 local state never leaks into Public Dossier artif
   const { Foundations, store: local } = loadFoundations();
   Foundations.readState();
   assert.equal(local.has('spaceeggz_foundations_v1'), false);
+});
+
+test('Graduation Gate links to the Pre-Flight starter template without leaking into other surfaces', () => {
+  const { Foundations } = loadFoundations();
+  const html = Foundations.render();
+  const gate = html.match(/<section class="panel foundations-gate" data-foundations-gate>[\s\S]*?<\/section>/);
+  assert.ok(gate, 'Graduation Gate card must render');
+  const links = [...html.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]).filter((a) => a.includes('spaceeggz-preflight-gate'));
+  assert.equal(links.length, 1);
+  assert.ok(gate[0].includes(links[0]), 'starter template link must be inside the Graduation Gate card');
+  assert.match(links[0], /href="https:\/\/github\.com\/WestRocky\/spaceeggz-preflight-gate"/);
+  assert.match(links[0], /target="_blank"/);
+  assert.match(links[0], /rel="noopener noreferrer"/);
+  assert.equal((html.match(/spaceeggz-preflight-gate/g) || []).length, 1);
+
+  const index = readFileSync('public/index.html', 'utf8');
+  const nav = index.match(/<nav id="primary-nav"[\s\S]*?<\/nav>/)[0];
+  assert.doesNotMatch(nav, /spaceeggz-preflight-gate/);
+  assert.doesNotMatch(index, /spaceeggz-preflight-gate/);
+
+  const app = readFileSync('public/js/app.js', 'utf8');
+  const dashboardStart = app.indexOf('function renderDashboard(');
+  assert.notEqual(dashboardStart, -1);
+  const dashboardEnd = app.indexOf('\n  function ', dashboardStart + 1);
+  const dashboard = app.slice(dashboardStart, dashboardEnd === -1 ? undefined : dashboardEnd);
+  assert.doesNotMatch(dashboard, /spaceeggz-preflight-gate/);
+  assert.doesNotMatch(app, /spaceeggz-preflight-gate/);
+  for (const path of ['public/js/operatorProfile.js', 'public/js/state/store.js']) {
+    assert.doesNotMatch(readFileSync(path, 'utf8'), /spaceeggz-preflight-gate/, path);
+  }
+
+  const references = [];
+  function walk(dir) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (entry.isFile() && readFileSync(path).includes('spaceeggz-preflight-gate')) references.push(path);
+    }
+  }
+  for (const dir of ['public', 'functions', 'artifacts']) walk(dir);
+  assert.deepEqual(references, ['public/js/foundations.js']);
 });
