@@ -5125,6 +5125,34 @@ button.phase-jump-link:focus-visible {
 .foundations-module-body { display: grid; gap: 8px; margin-top: 12px; }
 .foundations-module-body h3 { margin: 8px 0 0; font-size: 0.95rem; }
 .foundations-command { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.foundations-primer { grid-template-columns: minmax(0, 1fr); min-width: 0; max-width: 100%; }
+.foundations-primer > *,
+.foundations-module,
+.foundations-module > summary,
+.foundations-module-body,
+.foundations-lesson { min-width: 0; max-width: 100%; }
+.foundations-module-body { grid-template-columns: minmax(0, 1fr); }
+.foundations-module > summary { overflow-wrap: anywhere; }
+.foundations-lesson { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle, #29434b); }
+.foundations-lesson > * { min-width: 0; max-width: 100%; }
+.foundations-lesson p,
+.foundations-lesson ul,
+.foundations-lesson ol { margin: 0; overflow-wrap: anywhere; }
+.foundations-lesson ul,
+.foundations-lesson ol { padding-left: 1.3rem; }
+.foundations-lesson li + li { margin-top: 6px; }
+.foundations-lesson :not(pre) > code { overflow-wrap: anywhere; }
+.foundations-code { position: relative; min-width: 0; max-width: 100%; background: #071116; color: #e6f1f5; border: 1px solid var(--border-subtle, #29434b); border-radius: 8px; overflow: hidden; }
+.foundations-code-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 6px 10px; background: #102229; border-bottom: 1px solid var(--border-subtle, #29434b); }
+.foundations-code-header > span { min-width: 0; overflow-wrap: anywhere; font-size: 0.8rem; color: #b9d0d8; }
+.foundations-copy { flex: 0 0 auto; }
+.foundations-code pre.foundations-command { box-sizing: border-box; display: block; width: 100%; max-width: 100%; min-width: 0; margin: 0; padding: 12px; overflow-x: auto; white-space: pre; background: #071116; color: #e6f1f5; font-family: var(--font-mono); font-size: 0.84rem; line-height: 1.55; tab-size: 4; }
+.foundations-code pre code { display: block; width: max-content; min-width: 100%; white-space: inherit; background: transparent; color: inherit; font: inherit; padding: 0; }
+.foundations-copy-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (max-width: 600px) {
+  .foundations-module { padding: 12px; }
+  .foundations-code pre.foundations-command { padding: 10px; font-size: 0.78rem; }
+}
 .foundations-check { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
 .foundations-gate-list { margin: 8px 0 12px 1.2rem; }
 .foundations-counter { margin: 0; }
