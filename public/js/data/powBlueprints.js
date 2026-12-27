@@ -18,7 +18,7 @@ window.AgentBox = window.AgentBox || {};
       attestation_label: 'CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested',
       tier_2_contract: {
         attestation_tier: 'external_oidc_attested',
-        live: false,
+        live: true,
         oidc_issuer: null,
         reusable_workflow_ref: null,
         blind_suite_version: null,
@@ -52,7 +52,7 @@ window.AgentBox = window.AgentBox || {};
       files: [
         'rooms/room-00.md — governance charter, Stale-Experiment Stop Rule (7-Day Sunset), and weekly ship log',
         'progress.json — local practice state only; not hiring evidence',
-        'README.md — Proof of Work index linking CI runs, not XP'
+        'README.md — Proof of Work index linking CI runs, not local practice scores'
       ],
       tree: [
         'repo/',

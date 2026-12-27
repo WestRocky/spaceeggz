@@ -65,7 +65,7 @@ test('Credibility & Links: Footer reads Public Dossier, Dossier uses View Capsto
 
   const AB = loadBrowserBundle();
   const refHtml = AB.OperatorProfile.render(AB.OperatorProfile.referenceDossier());
-  assert.match(refHtml, />View Capstone Spec<\/a>/);
+  assert.match(refHtml, />Verified CI Run<\/a>/);
   assert.doesNotMatch(refHtml, />Open Live Demo<\/a>/);
   assert.match(refHtml, />WestRocky\/agentbox-capstone-template<\/a>/);
   assert.doesNotMatch(refHtml, />https:\/\/github\.com\/WestRocky\/agentbox-capstone-template<\/a>/);

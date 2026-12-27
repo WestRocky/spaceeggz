@@ -107,7 +107,7 @@ test('Self-Reported Engineering Brief renders semantic anchor links instead of r
   const md = AB.OperatorProfile.referenceDossier().briefMarkdown;
   assert.match(md, /\*\*Eval JSON artifact:\*\* \[evals\/cases\.json @ 01a0f3c\]\(https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/blob\/01a0f3c4c353b1052e535ab9426ba8a86e9aaabd\/evals\/cases\.json\)/);
   assert.match(md, /\*\*JUnit XML artifact:\*\* \[Workflow run #52021324455\]\(https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/52021324455(?:\/job\/\d+)?\)/);
-  assert.match(md, /\*Generated via Space Eggz Reference Harness — Self-Reported Engineering Brief\*/);
+  assert.match(md, /\*Generated via SpaceEggz Reference Harness — Self-Reported Engineering Brief\*/);
   const html = AB.OperatorProfile.render(AB.OperatorProfile.referenceDossier());
   const brief = html.slice(html.indexOf('operator-brief'));
   const briefHtml = brief.slice(0, brief.indexOf('</section>'));

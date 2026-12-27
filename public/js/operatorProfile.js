@@ -12,7 +12,7 @@ window.AgentBox.OperatorProfile = (function () {
   }
   const SHOWCASE = {
     repo: SHOWCASE_REPO,
-    liveDemo: 'https://spaceeggz.com/#/capstone',
+    verifiedCiRun: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455',
     architecture: showcaseBlob('docs/ARCHITECTURE.md'),
     threatModel: showcaseBlob('security/THREAT_MODEL.md'),
     workflowRun: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455',
@@ -327,7 +327,7 @@ window.AgentBox.OperatorProfile = (function () {
         ${isAttested ? '<h3>Tier 2 blind-grader bundle</h3><p>Download <a class="dossier-link" href="/data/blind_grade_verdict.json">blind_grade_verdict.json</a> and <a class="dossier-link" href="/data/blind_grade_verdict.sigstore.json">blind_grade_verdict.sigstore.json</a>, then verify locally:</p><div class="cosign-command-wrap"><button type="button" class="btn btn-sm cosign-copy-btn" data-copy-cosign>Copy</button><pre class="cosign-verify-command" data-blind-grade-cosign-command><code>cosign verify-blob \\\n  --bundle blind_grade_verdict.sigstore.json \\\n  --certificate-identity "https://github.com/WestRocky/spaceeggz-grader/.github/workflows/blind-grade.yml@refs/heads/main" \\\n  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \\\n  blind_grade_verdict.json</code></pre></div>' : ''}
         <p class="muted-note" style="margin-top:10px;">
           ${isAttested
-            ? 'External blind-grader Tier 2 attestation (<code>WestRocky/spaceeggz-grader</code>) is also live for this dossier.'
+            ? 'External blind-grader Tier 2 attestation (<code>WestRocky/spaceeggz-grader</code>) is also live for this portfolio.'
             : 'Distinction: the command above verifies self-hosted repository OIDC/Cosign provenance on <code>WestRocky/agentbox-capstone-template</code>. External blind-grader Tier 2 attestation (<code>WestRocky/spaceeggz-grader</code>) is published for the pinned reference commit by WestRocky/spaceeggz-grader and is shown as Tier 2 · Blind-Grader Attested (Live) once the committed bundle verifies for this SHA.'}
         </p>
       </section>
@@ -482,7 +482,7 @@ window.AgentBox.OperatorProfile = (function () {
           <h2>Tier 2 OIDC/Cosign attestation</h2>
           <span class="tag tag-green">TIER 2 · OIDC/COSIGN ATTESTED</span>
         </div>
-        <p>This dossier includes a server-verified external grader attestation. The signed bundle was checked against the pinned GitHub OIDC workflow identity before the badge flipped.</p>
+        <p>This portfolio includes a server-verified external grader attestation. The signed bundle was checked against the pinned GitHub OIDC workflow identity before the badge flipped.</p>
         <p class="mono">
           ${runUrl ? `<a class="dossier-link" href="${escapeHtml(runUrl)}" target="_blank" rel="noopener noreferrer">Grader run</a>` : 'Grader run not linked'}
           ·
@@ -508,7 +508,7 @@ window.AgentBox.OperatorProfile = (function () {
       : (data.showcase ? SHOWCASE.commitUrl : '');
     const problem = data.problemStatement
       || cap.problem
-      || 'No incident statement recorded yet. Pin a one-line threat model before this dossier is hiring evidence.';
+      || 'No incident statement recorded yet. Pin a one-line threat model before this portfolio is hiring evidence.';
     const containment = data.containmentSummary
       || cap.safetyRule
       || cap.architecture
@@ -558,7 +558,7 @@ window.AgentBox.OperatorProfile = (function () {
           <article>
             <h3>Externally attested or self-reported?</h3>
             ${latestTier2(data)
-              ? `<p>This dossier is <strong>TIER 2 · OIDC/COSIGN ATTESTED</strong>. The locked external grader signed a Cosign bundle for the pinned candidate commit.</p>
+              ? `<p>This portfolio is <strong>TIER 2 · OIDC/COSIGN ATTESTED</strong>. The locked external grader signed a Cosign bundle for the pinned candidate commit.</p>
             <p class="mono">
               ${safeUrl(latestTier2(data).grader_run_url) ? `<a class="dossier-link" href="${escapeHtml(safeUrl(latestTier2(data).grader_run_url))}" target="_blank" rel="noopener noreferrer">Grader run</a>` : 'Grader run not linked'}
               ·
@@ -570,7 +570,7 @@ window.AgentBox.OperatorProfile = (function () {
                 ? (resolvedTier2BundleStatus(data).live
                   ? `<p data-tier-distinction><strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) for <code>WestRocky/agentbox-capstone-template</code> at <code>01a0f3c4c353b1052e535ab9426ba8a86e9aaabd</code>.</p>`
                   : `<p data-tier-distinction><strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo (<code>WestRocky/agentbox-capstone-template</code>). <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>`)
-                : `<p>This dossier is <strong>Self-Verified / Unattested</strong>. Candidate GitHub Actions run on a mutable repository. The reference showcase carries Tier 2 · Blind-Grader Attested (Live) from <code>WestRocky/spaceeggz-grader</code>. A local draft stays self-verified until its own CI receipt is checked.</p>`)
+                : `<p>This portfolio is <strong>Self-Verified / Unattested</strong>. Candidate GitHub Actions run on a mutable repository. The reference showcase carries Tier 2 · Blind-Grader Attested (Live) from <code>WestRocky/spaceeggz-grader</code>. A local draft stays self-verified until its own CI receipt is checked.</p>`)
             + `<p class="mono">
               ${runUrl ? `<a class="dossier-link" href="${escapeHtml(runUrl)}" target="_blank" rel="noopener noreferrer">Workflow Run</a>` : 'Workflow run not linked'}
               ·
@@ -627,11 +627,11 @@ window.AgentBox.OperatorProfile = (function () {
           operator: 'Reference Showcase Operator',
           domain: 'Everyday Ops',
           repo: SHOWCASE.repo,
-          liveDemo: SHOWCASE.liveDemo,
+          verifiedCiRun: SHOWCASE.verifiedCiRun,
           charter: 'Title: SpaceEggz Capstone Template Reference Harness\nProblem: A naive verifier missed schema holes and most prompt injections, then failed open on unexpected errors.\nTarget user: A technical hiring manager reviewing fail-closed agent work.\nSuccess criteria: Missing inputs halt with BLOCK, injections stay data, and CI records the eval delta.',
           architecture: 'Hard safety rule: never send, publish, or spend without Operator approval.\nVerifier: deterministic schema + injection boundary.\nPolicy: fail-closed gate before any privileged tool.',
           evals,
-          postmortem: 'What broke: Baseline path only matched a narrow injection phrase and allowed schema-invalid or injected payloads.\nHow it was fixed: Hardened verifier, 60 eval cases, 102 pytest checks, and a fail-closed merge gate.',
+          postmortem: 'What broke: Baseline path only matched a narrow injection phrase and allowed schema-invalid or injected payloads.\nHow it was fixed: Hardened verifier, 60 eval cases, 500/500 pytest checks, and a fail-closed merge gate.',
           lessons: 'Raising the verifier from a single substring check to a fail-closed schema and injection boundary moved injection resistance from 25% to 100% on the 60-case corpus. Verifier Overhead (P95) stayed sub-millisecond on the deterministic harness. End-to-End Task Latency (P95) is recorded from the same inspectable JSON. The trade-off is recorded next to the passing CI run.'
         })
       : '';
@@ -663,7 +663,7 @@ window.AgentBox.OperatorProfile = (function () {
       tier2Attestations: [],
       capstone: {
         repoUrl: SHOWCASE.repo,
-        liveDemoUrl: SHOWCASE.liveDemo,
+        verifiedCiRunUrl: SHOWCASE.verifiedCiRun,
         title: 'SpaceEggz Capstone Template Reference Harness',
         problem: 'Naive inbox/triage verifier missed schema violations and 15 of 20 prompt-injection cases, then failed open instead of halting.',
         architecture: 'Ingress → deterministic schema/injection verifier → fail-closed policy gate → sandboxed tools → CI eval loop. Spec: docs/ARCHITECTURE.md.',
@@ -792,7 +792,7 @@ window.AgentBox.OperatorProfile = (function () {
       return `
         <div class="dossier-mode-banner" data-dossier-mode="local">
           <span>Local browser draft (not shareable)</span>
-          <a href="#/operator/reference" class="dossier-mode-link">View Reference Dossier &rarr;</a>
+          <a href="#/operator/reference" class="dossier-mode-link">View Example portfolio &rarr;</a>
         </div>
       `;
     }
@@ -952,7 +952,7 @@ window.AgentBox.OperatorProfile = (function () {
 
   function renderComplianceTable(headers, rowsHtml) {
     return `
-      <p class="table-scroll-hint">Scroll horizontally →</p>
+      <p class="table-scroll-hint table-scroll-hint-stackable">Scroll horizontally →</p>
       <div class="table-scroll compliance-table-scroll">
         <table class="data-table compliance-table">
           <thead>
@@ -1125,13 +1125,14 @@ window.AgentBox.OperatorProfile = (function () {
     const shareCopy = shareMode === 'local'
       ? 'LOCAL-ONLY BROWSER STATE (#/operator/me). This view is not a shareable public URL. Sunday Reviews and imported JSON stay labeled local and do not create Verified Engineering Standing.'
       : (shareMode === 'reference'
-        ? 'REFERENCE SHOWCASE (#/operator/reference). Auditable sample dossier for guests, wired to the public agentbox-capstone-template repository. This is not your workspace and not a visitor score.'
+        ? 'REFERENCE SHOWCASE (#/operator/reference). Auditable example portfolio for guests, wired to the public agentbox-capstone-template repository. This is not your workspace and not a visitor score.'
         : (verifiedTier2Attestations(data).length
-          ? 'SHAREABLE PUBLIC DOSSIER. This URL is the public profile for the signed-in operator handle. A server-verified Tier 2 OIDC/Cosign attestation is attached from the locked external grader.'
-          : 'SHAREABLE PUBLIC DOSSIER. This URL is the public profile for the signed-in operator handle. CI-checked artifacts are the primary standing signal and remain Self-Verified / Unattested unless a live Tier 2 runner attests them.'));
+          ? 'SHAREABLE OPERATOR PORTFOLIO. This URL is the public profile for the signed-in operator handle. A server-verified Tier 2 OIDC/Cosign attestation is attached from the locked external grader.'
+          : 'SHAREABLE OPERATOR PORTFOLIO. This URL is the public profile for the signed-in operator handle. CI-checked artifacts are the primary standing signal and remain Self-Verified / Unattested unless a live Tier 2 runner attests them.'));
     const cap = data.capstone || {};
     const repoUrl = safeUrl(cap.repoUrl || (cap.milestones && cap.milestones.caseStudy && cap.milestones.caseStudy.demoUrl) || (data.contact && data.contact.repo));
     const demoUrl = safeUrl(cap.liveDemoUrl || (cap.profile && cap.profile.liveDemoUrl));
+    const verifiedCiRunUrl = safeUrl(cap.verifiedCiRunUrl || (data.showcase ? SHOWCASE.verifiedCiRun : ''));
     const specUrl = safeUrl(data.architectureSpecUrl || (repoUrl ? `${repoUrl.replace(/\/$/, '')}/blob/main/docs/ARCHITECTURE.md` : ''));
     const markdown = data.briefMarkdown || briefFromRemote(data);
     const artifacts = data.artifacts || [];
@@ -1165,13 +1166,13 @@ window.AgentBox.OperatorProfile = (function () {
         ${renderTier2Verification(data, shareMode)}
 
 ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-banner" data-dossier-share="${escapeHtml(shareMode)}">
-          <div class="eyebrow">DOSSIER SHAREABILITY</div>
+          <div class="eyebrow">PORTFOLIO SHAREABILITY</div>
           <p>${escapeHtml(shareCopy)}</p>
         </section>`}
 
         <section class="panel operator-header-card">
           <div>
-            <div class="eyebrow">${data.showcase ? 'REFERENCE SHOWCASE // SAMPLE DOSSIER' : (data.localOnly || data.shareability === 'local' ? 'LOCAL OPERATOR PREVIEW (NOT PUBLIC)' : 'PUBLIC OPERATOR PROFILE')}</div>
+            <div class="eyebrow">${data.showcase ? 'REFERENCE SHOWCASE // EXAMPLE PORTFOLIO' : (data.localOnly || data.shareability === 'local' ? 'LOCAL OPERATOR PREVIEW (NOT PUBLIC)' : 'PUBLIC OPERATOR PROFILE')}</div>
             <h1>${escapeHtml(data.operatorName || 'Operator')}</h1>
             <p class="muted">${data.showcase
               ? 'Auditable reference telemetry from WestRocky/agentbox-capstone-template. Not a visitor score and not your workspace.'
@@ -1220,7 +1221,7 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
             if (isUnifiedRun) {
               return `
                 ${unifiedBanner}
-                <p class="table-scroll-hint">Scroll horizontally →</p>
+                <p class="table-scroll-hint table-scroll-hint-stackable">Scroll horizontally →</p>
                 <div class="table-scroll pow-table-wrapper">
                   <table class="data-table pow-table pow-table-unified">
                     <thead>
@@ -1249,7 +1250,7 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
               `;
             }
             return `
-              <p class="table-scroll-hint">Scroll horizontally →</p>
+              <p class="table-scroll-hint table-scroll-hint-stackable">Scroll horizontally →</p>
               <div class="table-scroll pow-table-wrapper">
                 <table class="data-table pow-table">
                   <thead>
@@ -1308,7 +1309,7 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
           <div class="operator-brief">${renderMarkdown(markdown)}</div>
           <div class="hero-actions" style="margin-top:12px;">
             ${repoUrl ? `<a class="btn btn-sm btn-cyan" href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer">Open Repo</a>` : ''}
-            ${demoUrl ? `<a class="btn btn-sm" href="${escapeHtml(demoUrl)}" target="_blank" rel="noopener noreferrer">View Capstone Spec</a>` : ''}
+            ${verifiedCiRunUrl ? `<a class="btn btn-sm" href="${escapeHtml(verifiedCiRunUrl)}" target="_blank" rel="noopener noreferrer">Verified CI Run</a>` : (demoUrl ? `<a class="btn btn-sm" href="${escapeHtml(demoUrl)}" target="_blank" rel="noopener noreferrer">Live Demo</a>` : '')}
             ${specUrl ? `<a class="btn btn-sm" href="${escapeHtml(specUrl)}" target="_blank" rel="noopener noreferrer">Architecture Spec</a>` : ''}
           </div>
         </section>

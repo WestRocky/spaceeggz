@@ -65,7 +65,7 @@ test('Fix 2: reference dossier shows local-draft link for guests only; local dra
   assert.doesNotMatch(signed.render(signed.referenceDossier()), /dossier-mode-banner/);
 
   const local = guest.render(guest.localDossier());
-  assert.match(local, /<div class="dossier-mode-banner" data-dossier-mode="local">\s*<span>Local browser draft \(not shareable\)<\/span>\s*<a href="#\/operator\/reference" class="dossier-mode-link">View Reference Dossier &rarr;<\/a>/);
+  assert.match(local, /<div class="dossier-mode-banner" data-dossier-mode="local">\s*<span>Local browser draft \(not shareable\)<\/span>\s*<a href="#\/operator\/reference" class="dossier-mode-link">View Example portfolio &rarr;<\/a>/);
 
   assert.match(css, /\.dossier-mode-banner \{/);
   assert.match(css, /\.dossier-mode-link \{/);

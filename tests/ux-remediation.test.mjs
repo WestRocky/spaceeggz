@@ -65,7 +65,7 @@ test('hash routing maps every tab and room 00-09', () => {
   assert.match(app, /#\/start-here/);
   assert.match(app, /#\/learning-path/);
   assert.match(app, /#\/ops-tracker/);
-  assert.match(app, /#\/badges/);
+  assert.match(app, /#\/field-manual/);
   assert.match(app, /#\/capstone/);
   assert.match(app, /#\/room\//);
 });

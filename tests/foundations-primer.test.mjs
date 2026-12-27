@@ -78,7 +78,7 @@ test('primary top navigation bar does not include Foundations', () => {
   assert.doesNotMatch(nav, /Foundations|foundations|primer/);
   assert.match(nav, /Command HQ/);
   assert.match(nav, /Learning Path/);
-  assert.match(nav, /Badges/);
+  assert.match(nav, /Field Manual/);
   assert.match(nav, /Capstone/);
   assert.match(nav, /Example portfolio/);
   assert.match(html, /data-quicknav-route>Engineering Foundations Primer/);

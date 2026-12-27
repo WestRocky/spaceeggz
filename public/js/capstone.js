@@ -647,7 +647,7 @@ window.AgentBox.Capstone = (function () {
       <section class="panel" id="capstone-dossier">
         <div class="panel-header">
           <div>
-            <div class="eyebrow">PUBLIC OPERATOR DOSSIER</div>
+            <div class="eyebrow">OPERATOR PORTFOLIO</div>
             <h2>Engineering brief inputs</h2>
           </div>
           <span class="tag tag-cyan">EXPORT READY</span>

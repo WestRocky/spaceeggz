@@ -67,7 +67,7 @@ test('Command HQ keeps one View example portfolio CTA and an above-fold Start He
 test('guest dossier uses a populated Reference Showcase instead of empty me fields', () => {
   const profile = readFileSync('public/js/operatorProfile.js', 'utf8');
   assert.match(profile, /function referenceDossier/);
-  assert.match(profile, /REFERENCE SHOWCASE \/\/ SAMPLE DOSSIER/);
+  assert.match(profile, /REFERENCE SHOWCASE \/\/ EXAMPLE PORTFOLIO/);
   assert.match(profile, /Reference Showcase Operator/);
   assert.match(profile, /actions\/runs\/52021324455/);
   assert.match(profile, /01a0f3c4c353b1052e535ab9426ba8a86e9aaabd/);

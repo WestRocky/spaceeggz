@@ -7,7 +7,7 @@ test('Command HQ and Foundations pre-flight notice say Example portfolio instead
   const foundations = readFileSync('public/js/foundations.js', 'utf8');
   assert.ok(app.includes('Review CI-verified artifacts, live-model benchmarks, and control mappings in the Example portfolio, or work through all 10 fail-closed engineering labs in the Learning Path.'));
   assert.equal(app.includes('control mappings in the Public Dossier'), false);
-  assert.ok(foundations.includes('It awards no XP, no badges, and no Example portfolio or Tier 1/Tier 2 attestation.'));
+  assert.ok(foundations.includes('This primer is ungraded preparation: it does not unlock rooms, populate your operator portfolio, or issue Tier 1/Tier 2 attestation.'));
   assert.equal(foundations.includes('no Public Dossier or Tier 1/Tier 2 attestation'), false);
 });
 
@@ -27,16 +27,17 @@ test('shared footer splits social/utility, portfolio/legal, and version rows wit
   assert.equal(social[1].includes('site-footer-sep'), false, 'social group has no middot separators');
 
   assert.match(legal[1], /^\s*<a href="#\/operator\/reference">Example portfolio<\/a>/);
-  const pairs = [...legal[1].matchAll(/<span class="site-footer-pair"><span class="site-footer-sep" aria-hidden="true">·<\/span> <a href="([^"]+)">([^<]+)<\/a><\/span>/g)];
-  assert.deepEqual(pairs.map((m) => [m[1], m[2]]), [
+  const links = [...legal[1].matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)];
+  assert.deepEqual(links.map((m) => [m[1], m[2]]), [
+    ['#/operator/reference', 'Example portfolio'],
     ['#/privacy', 'Privacy Policy'],
     ['#/terms', 'Terms of Service'],
     ['#/contact', 'Contact & Support']
   ]);
-  assert.equal((legal[1].match(/site-footer-sep/g) || []).length, 3);
-  assert.equal((footer.match(/site-footer-sep/g) || []).length, 3, 'no separators outside the legal pairs');
+  assert.equal(legal[1].includes('·'), false, 'legal row uses flex gap without literal middots');
+  assert.equal(footer.includes('site-footer-sep'), false, 'no middot separator spans in wrappable rows');
   assert.match(footer, /<div class="site-footer-meta mono" data-repo-version>\s*<a href="https:\/\/github\.com\/WestRocky\/spaceeggz"[^>]*>spaceeggz v1\.0\.0<\/a> · MIT License\s*<\/div>/);
 
   assert.match(css, /\.site-footer-nav \{[^}]*flex-direction: column;/);
-  assert.match(css, /\.site-footer-pair \{[^}]*white-space: nowrap;/);
+  assert.match(css, /\.site-footer-meta \{[^}]*white-space: nowrap;/);
 });

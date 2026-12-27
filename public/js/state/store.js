@@ -448,9 +448,9 @@ window.AgentBox.Store = (function () {
     const rank = getRankInfo();
     const overall = getOverallProgress();
     const lines = [
-      `# Space Eggz Status Update (Operator)`,
+      `# SpaceEggz Status Update (Operator)`,
       `- **Date:** ${new Date().toISOString().slice(0, 10)}`,
-      `- **Space Eggz progress:** ${rank.current.name} (${overall.completedRooms}/${overall.totalRooms} Rooms Complete)`,
+      `- **SpaceEggz progress:** ${rank.current.name} (${overall.completedRooms}/${overall.totalRooms} Rooms Complete)`,
       ``,
       `## Progress Tracker`,
       ...window.AgentBox.DATA.milestones.map(m => {
