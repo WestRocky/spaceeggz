@@ -279,57 +279,9 @@ window.AgentBox.Labs = (function () {
   ];
 
   function renderGapMatcher() {
-    const st = labState['gap-matcher'];
-    return `
-      <p class="muted" style="margin-top:0;font-size:13px;">
-        <strong>Part 1:</strong> Map each thesis from Elad Gil’s essay to its operational skill from the playbook.
-      </p>
-      <div class="control-grid">
-        ${GAP_ITEMS.map(item => `
-          <div style="background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:6px;padding:10px 12px;">
-            <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;color:var(--text-primary);">“${item.thesis}”</div>
-            <select class="select-input" data-gap-match="${item.id}">
-              ${GAP_OPTIONS.map(o => `<option value="${o.value}" ${st.matches[item.id] === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
-            </select>
-          </div>
-        `).join('')}
-      </div>
-
-      <p class="muted" style="font-size:13px;margin:14px 0 8px;">
-        <strong>Part 2: Operating Rhythm Triage</strong>
-      </p>
-      <div class="control-grid">
-        <div style="background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:6px;padding:10px 12px;">
-          <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">Scenario A: A prototype scraper has had zero progress for 9 days. What does the Weekly Rhythm dictate?</div>
-          <select class="select-input" data-gap-triage="triage1">
-            <option value="">-- Choose action --</option>
-            <option value="keep" ${st.triage1 === 'keep' ? 'selected' : ''}>Keep it open indefinitely in the backlog</option>
-            <option value="dead" ${st.triage1 === 'dead' ? 'selected' : ''}>Apply Stale-Experiment Stop Rule (7-Day Sunset): archive or deliberately restart</option>
-            <option value="spend" ${st.triage1 === 'spend' ? 'selected' : ''}>Give it an uncapped cloud budget to finish</option>
-          </select>
-        </div>
-        <div style="background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:6px;padding:10px 12px;">
-          <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">Scenario B: A routine drafts an automated email reply to a vendor. Can it send automatically?</div>
-          <select class="select-input" data-gap-triage="triage2">
-            <option value="">-- Choose action --</option>
-            <option value="yes" ${st.triage2 === 'yes' ? 'selected' : ''}>Yes, if the LLM says it is confident</option>
-            <option value="block" ${st.triage2 === 'block' ? 'selected' : ''}>No — nothing is sent, published, spent, or altered without Operator’s explicit approval</option>
-          </select>
-        </div>
-      </div>
-
-      <div style="display:flex;gap:10px;margin-bottom:14px;">
-        <button type="button" class="btn btn-primary" data-lab-action="verify-gap">Verify 1% Protocol</button>
-      </div>
-
-      ${renderLogs(st.logs)}
-      ${st.passed ? copyFlagButton('DRILL-CHECKPOINT{1PCT_BUILD_BOUND_GOVERN}') : ''}
-    `;
+    return '<div class="callout callout-info">ROOM-00 now runs the dedicated <strong>Fail-Closed Triage &amp; Verifier Contract</strong> workspace directly on <code>#/room/00</code>.</div>';
   }
 
-  /* ========================================================================
-     LAB 01: INBOX TRIAGE AGENT SHIELD (MODULE 01)
-     ======================================================================== */
   function renderInboxShield() {
     const st = labState['inbox-shield'];
     const c = st.cfg;
@@ -1007,6 +959,7 @@ window.AgentBox.Labs = (function () {
   function render(labId) {
     let html = '<p class="muted">Lab module not found.</p>';
     switch (labId) {
+      case 'room00-triage':
       case 'gap-matcher': html = renderGapMatcher(); break;
       case 'inbox-shield': html = renderInboxShield(); break;
       case 'skill-extractor': html = renderSkillExtractor(); break;

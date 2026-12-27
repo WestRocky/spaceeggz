@@ -574,12 +574,12 @@ window.AgentBox.App = (function () {
                 <div class="room-card-top">
                   <div class="room-icon-box">${r.icon}</div>
                   <div class="room-meta-row">
-                    <span class="tag tag-muted">${r.estimatedMin}m</span>
+                    <span class="tag tag-muted">${r.durationLabel || `${r.estimatedMin}m`}</span>
                     ${isLocked ? '<span class="tag tag-locked">🔒 LOCKED</span>' : ''}
                     ${gate.status === 'COMPLETE' ? '<span class="tag tag-green">✓ CLEARED</span>' : ''}
                   </div>
                 </div>
-                <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${r.code} · ${r.pillar}${r.due ? ` · ${formatDueTag(r.due)}` : ''}</div>
+                <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${r.trackBadge || `${r.code} · ${r.pillar}`}${r.due ? ` · ${formatDueTag(r.due)}` : ''}</div>
                 <div class="room-title">${r.title}</div>
                 <p class="room-desc">${r.subtitle}</p>
                 <span class="tag tag-muted">${r.pillar}</span>
@@ -784,9 +784,9 @@ window.AgentBox.App = (function () {
           <div class="room-icon-box">${room.icon}</div>
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="mono" style="font-size:11.5px;color:var(--neon-cyan);font-weight:800;">${room.code}</span>
-              
+              <span class="mono" style="font-size:11.5px;color:var(--neon-cyan);font-weight:800;">${room.trackBadge || room.code}</span>
               <span class="tag tag-cyan">${room.pillar}</span>
+              ${room.durationLabel ? `<span class="tag tag-muted">${room.durationLabel}</span>` : ''}
               ${room.due ? `<span class="tag tag-muted">${formatDueTag(room.due)}</span>` : ''}
             </div>
             <h2 style="margin-top:3px;">${room.title}</h2>
@@ -813,6 +813,9 @@ window.AgentBox.App = (function () {
 
       ${window.AgentBox.RoomPhase ? window.AgentBox.RoomPhase.renderRoomPhaseBanner(window.AgentBox.RoomPhase.phaseConfigForRoom(room), window.AgentBox.RoomPhase.POW_ANCHOR_ID) : ''}
 
+      ${(room.id === 'room-00' && window.AgentBox.Room00Lab)
+        ? window.AgentBox.Room00Lab.renderWorkspace(room, st, { renderArtifactGate })
+        : `
       <div class="room-workspace">
         <!-- LEFT COLUMN: Tasks, Briefings & MCQs -->
         <div class="tasks-column">
@@ -859,6 +862,7 @@ window.AgentBox.App = (function () {
           ${renderFlagDock(room, st)}
         </div>
       </div>
+      `}
 
       ${window.AgentBox.RoomPhase ? window.AgentBox.RoomPhase.renderEngineeringPhaseSection(room) : ''}
 
@@ -1818,6 +1822,10 @@ window.AgentBox.App = (function () {
         toast('Resume Bullet Copied', 'Career translation bullet copied to clipboard.');
       });
 
+      if (room.id === 'room-00' && window.AgentBox.Room00Lab && typeof window.AgentBox.Room00Lab.bindWorkspace === 'function') {
+        window.AgentBox.Room00Lab.bindWorkspace(root, { Store, Sound, room, render });
+      }
+
       root.querySelector('#verify-artifact-btn')?.addEventListener('click', async () => {
         const runInput = root.querySelector('#artifact-run-url');
         const userInput = root.querySelector('#artifact-github-username');
@@ -1871,6 +1879,10 @@ window.AgentBox.App = (function () {
             receiptVerified: true,
             status: 'verified'
           });
+          if (room.id === 'room-00') {
+            const powQ = findQuestion(room, 'r00-t3-pow');
+            if (powQ) Store.markQuestionSolved(powQ, room);
+          }
           Sound.play('success');
           toast('Artifact Verified', `${room.code} now has a signed CI receipt.`);
           render();

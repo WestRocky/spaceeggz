@@ -23,7 +23,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
       {
         moduleId: 'room-00',
         moduleCode: 'ROOM-00',
-        moduleTitle: 'Agent Governance & Operating Rhythm',
+        moduleTitle: 'Fail-Closed Triage & Verifier Contract',
         nistFunctions: ['GOVERN', 'MAP'],
         subcategories: [
           {

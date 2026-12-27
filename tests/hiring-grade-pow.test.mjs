@@ -116,9 +116,16 @@ test('View PoW Artifact routes to room-specific blueprints', () => {
   for (const roomId of ['room-00', 'room-01', 'room-08']) {
     const html = AgentBox.PowBlueprint.render(roomId);
     assert.match(html, /PROOF OF WORK BLUEPRINT/);
-    assert.match(html, /test_schema/);
-    assert.match(html, /test_injection/);
-    assert.match(html, /test_fail_closed/);
+    if (roomId === 'room-00') {
+      assert.match(html, /test_malformed_input/);
+      assert.match(html, /test_silent_skip/);
+      assert.match(html, /test_capability_boundary/);
+      assert.match(html, /test_benign_invariants/);
+    } else {
+      assert.match(html, /test_schema/);
+      assert.match(html, /test_injection/);
+      assert.match(html, /test_fail_closed/);
+    }
     assert.match(html, /SCHEMA SAMPLE/);
     assert.match(html, /self_hosted_ci/);
     assert.match(html, /external_oidc_attested/);

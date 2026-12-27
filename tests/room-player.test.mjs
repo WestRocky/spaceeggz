@@ -22,8 +22,8 @@ test('all 10 rooms keep the Orientation accordion, Simple Mental Model, and Fiel
   for (const roomNum of ROOM_NUMS) {
     const html = AgentBox.renderRoomPrimer(`room-${roomNum}`);
     assert.match(html, /<details class="room-primer">/);
-    assert.match(html, /Orientation &amp; Analogy/);
-    assert.match(html, /Simple Mental Model/);
+    assert.match(html, roomNum === '00' ? /Mental Model &amp; Glossary/ : /Orientation &amp; Analogy/);
+    assert.match(html, roomNum === '00' ? /Core Engineering Invariant/ : /Simple Mental Model/);
     assert.match(html, /Field Glossary/);
     assert.equal(html.includes('ab-player'), false, `room ${roomNum} omits .ab-player`);
     assert.equal(html.includes(`EXPLAINER // ROOM ${roomNum}`), false, `room ${roomNum} omits explainer header`);
@@ -34,7 +34,7 @@ test('all 10 rooms keep the Orientation accordion, Simple Mental Model, and Fiel
     assert.equal(html.includes('class="ab-next"'), false);
 
     const bodyAt = html.indexOf('class="room-primer-body"');
-    const modelAt = html.indexOf('Simple Mental Model');
+    const modelAt = roomNum === '00' ? html.indexOf('Core Engineering Invariant') : html.indexOf('Simple Mental Model');
     const glossaryAt = html.indexOf('Field Glossary');
     assert.ok(bodyAt >= 0 && modelAt > bodyAt, `room ${roomNum} Simple Mental Model sits in the primer body`);
     assert.ok(glossaryAt > modelAt, `room ${roomNum} Field Glossary follows Simple Mental Model`);

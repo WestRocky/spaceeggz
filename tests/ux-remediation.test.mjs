@@ -131,7 +131,7 @@ test('Playbook Intel citations are outbound https links', () => {
   const app = readFileSync('public/js/app.js', 'utf8');
   assert.equal(data.references.length, 3);
   const expected = {
-    'x.com': 'https://x.com/eladgil/status/2133665154470683001',
+    'genai.owasp.org': 'https://genai.owasp.org/llm-top-10/',
     'docs.n8n.io': 'https://docs.n8n.io/build/build-and-manage-agents/guardrails-and-approvals',
     'docs.langchain.com': 'https://docs.langchain.com/oss/python/langgraph/checkpointers'
   };

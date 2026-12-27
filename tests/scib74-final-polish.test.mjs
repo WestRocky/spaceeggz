@@ -52,7 +52,7 @@ test('Ops Tracker milestones Room 00 through Room 09 use consistent sentence cas
   const AB = loadBundle(['public/js/data/playbookData.js']);
   const titles = AB.DATA.milestones.map((m) => m.title);
   assert.deepEqual(Array.from(titles), [
-    'Room 00: Agent governance and operating rhythm',
+    'Room 00: Fail-Closed Triage & Verifier Contract',
     'Room 01: Harden ingress triage verifier',
     'Room 02: Extract skill file and commit tests',
     'Room 03: n8n fail-closed approval gate and code checks',

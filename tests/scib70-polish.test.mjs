@@ -97,8 +97,8 @@ test('Python-context copy uses Python equality and Intel Sources cite Python Lan
   const lg = AB.DATA.references.find((r) => /LangGraph/.test(r.title));
   assert.equal(lg.href, 'https://docs.langchain.com/oss/python/langgraph/checkpointers');
   for (const file of repoFiles()) assert.doesNotMatch(readFileSync(file, 'utf8'), /oss\/javascript\/langgraph/, file);
-  const x = AB.DATA.references.find((r) => r.host === 'x.com');
-  assert.ok(['FIELD NOTE', 'COMMENTARY'].includes(x.kind));
+  const sec = AB.DATA.references.find((r) => r.host === 'genai.owasp.org');
+  assert.ok(sec && sec.kind === 'SECURITY SPEC');
   assert.match(app, /data-hq-direct-ctas/);
 });
 

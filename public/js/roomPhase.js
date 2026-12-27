@@ -15,10 +15,10 @@ window.AgentBox = window.AgentBox || {};
     const normalizedTier = String(tier || '').toUpperCase();
     if (normalizeRoomId(roomId) === '00' || normalizedTier === 'ORIENTATION') {
       return {
-        browserPhaseLabel: 'Orientation Check (Browser · Local)',
+        browserPhaseLabel: 'Phase 1 · Forensic Trace Audit & Local Crucible (Browser + Local Python)',
         browserDisclaimer:
-          'This warm-up verifies foundational vocabulary and threat-model framing before you enter the engineering labs.',
-        engineeringPhaseLabel: 'Lab Setup & First Blueprint (GitHub Repo)',
+          'Tasks 1 and 2 record local pacing checkpoints in this browser only. Real Proof of Work requires shipping the hardened verifier, pytest suite, threat model, and SHA-pinned CI gate in Task 3.',
+        engineeringPhaseLabel: 'Phase 2 · CI-Gated Proof of Work & Threat Model (GitHub Repo)',
         requiredGate: 'scripts/enforce_eval_gate.py',
       };
     }

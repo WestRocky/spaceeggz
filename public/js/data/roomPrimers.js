@@ -7,23 +7,19 @@ window.AgentBox = window.AgentBox || {};
 window.AgentBox.ROOM_PRIMERS = {
   'room-00': `
 <details class="room-primer">
-  <summary>00 // Orientation &amp; Analogy — Start Here (Beginner Primer)</summary>
+  <summary>00 // Mental Model &amp; Glossary — Fail-Closed Triage &amp; Verifier Contract</summary>
   <div class="room-primer-body">
-    <p class="primer-label">Simple Mental Model (The Restaurant Analogy)</p>
+    <p class="primer-label">Core Engineering Invariant</p>
     <p class="primer-analogy">
-      Most people (the 99%) stand outside a restaurant asking a chef how to boil water and then walk away—they never actually serve a meal. The 1% hire a kitchen crew, write strict recipes, and ship dinner every week. Room 00 is your mindset shift: stop chatting with AI about cooking, set a weekly operating rhythm, and promise no food leaves the kitchen without your taste-test approval.
+      A triage agent is only as trustworthy as the deterministic gate around it. If a malformed payload falls through a bare <code>except Exception</code>, an HTTP 503 empty list is logged as <code>queue_clear</code>, or an untrusted ticket invokes <code>iam.grant_role</code>, the process reports green while silently failing open. Room 00 trains you to spot those three failure classes in raw JSONL traces and enforce them in Python and CI.
     </p>
     <p class="primer-label">Field Glossary</p>
     <ul class="primer-glossary">
-      <li><strong>Understanding &amp; Deployment Gap:</strong> The widening distance between AI accelerating exponentially and humans adopting it linearly.</li>
-      <li><strong>Tokens (Money → Tokens → Labor):</strong> Tiny chunks of text an AI processes. You spend money on tokens to convert compute into work.</li>
-      <li><strong>Single Chatbot vs. Agent Team:</strong> A chatbot answers one-off questions; an agent team uses tools and rules to finish multi-step jobs.</li>
-      <li><strong>Harness:</strong> The code and safety rails wrapped around an AI to keep it on track.</li>
-      <li><strong>Evals:</strong> Standardized pop quizzes run against an AI to prove accuracy before deployment.</li>
-      <li><strong>Telemetry:</strong> Automated logs tracking speed, errors, and token cost.</li>
-      <li><strong>Fail-Closed Approval Gate:</strong> A lock that defaults to STOP if anything is unclear or unapproved.</li>
-      <li><strong>Zero Silent Side Effects:</strong> An agent never sends emails, spends money, or edits live systems behind your back.</li>
-      <li><strong>Stale-Experiment Stop Rule (7-Day Sunset):</strong> Any experiment untouched for 7 days is archived or deliberately restarted.</li>
+      <li><strong>Fail-Closed Gate:</strong> Any parse error, missing field, undeclared key, non-200 upstream status, or disallowed tool returns <code>BLOCKED</code> with a non-empty diagnostic reason.</li>
+      <li><strong>Silent-Skip Upstream Failure:</strong> Treating <code>items: []</code> as a clean queue when the upstream connector actually returned HTTP 503 or failed to respond.</li>
+      <li><strong>Capability Allowlist:</strong> An immutable <code>frozenset</code> of permitted tools (<code>ticket.read</code>, <code>alert.comment</code>) checked before dispatch.</li>
+      <li><strong>Deterministic Offline Verifier:</strong> A repeatable local script (<code>verify_room00.py</code>) that checks every corpus line and hashes the canonical verdict vector.</li>
+      <li><strong>SHA-Pinned CI Gate:</strong> A GitHub Actions workflow pinned to 40-character commit SHAs with <code>permissions: contents: read</code> running <code>pytest</code> and <code>scripts/enforce_eval_gate.py</code>.</li>
     </ul>
   </div>
 </details>

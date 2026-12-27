@@ -18,7 +18,7 @@ window.AgentBox.DATA = {
 
   badges: [
     { id: 'first-blood', icon: '🩸', name: 'First checkpoint', desc: 'Solved your first task or confirmed your first readiness gate.', xp: 50 },
-    { id: 'one-percent-doctrine', icon: '🎯', name: '1% Doctrine', desc: 'Completed Room 00: The 1% Protocol & Gap Simulator.', xp: 100 },
+    { id: 'one-percent-doctrine', icon: '🎯', name: 'Fail-Closed Triage', desc: 'Completed Room 00: Fail-Closed Triage & Verifier Contract.', xp: 100 },
     { id: 'inbox-shield', icon: '🛡️', name: 'Fail-closed ingress', desc: 'Hardened ROOM-01 (Weekday Inbox Scan) against silent-skip & prompt injection.', xp: 150 },
     { id: 'clean-skill', icon: '📜', name: 'Zero-Secret Committer', desc: 'Extracted a portable Markdown skill and passed the Git secret scanner (Module 02).', xp: 150 },
     { id: 'zero-trust-flow', icon: '🔒', name: 'n8n Gatekeeper', desc: 'Survived all 6 chaos tests in the n8n Fail-Closed Approval Lab (Module 03).', xp: 175 },
@@ -33,7 +33,7 @@ window.AgentBox.DATA = {
   ],
 
   milestones: [
-    { id: 'm-room00', title: 'Room 00: Agent governance and operating rhythm', roomId: 'room-00', defaultStatus: 'Not started' },
+    { id: 'm-room00', title: 'Room 00: Fail-Closed Triage & Verifier Contract', roomId: 'room-00', defaultStatus: 'Not started' },
     { id: 'm-drill1', title: 'Room 01: Harden ingress triage verifier', roomId: 'room-01', defaultStatus: 'Not started' },
     { id: 'm-drill15', title: 'Room 02: Extract skill file and commit tests', roomId: 'room-02', defaultStatus: 'Not started' },
     { id: 'm-drill2', title: 'Room 03: n8n fail-closed approval gate and code checks', roomId: 'room-03', defaultStatus: 'Not started' },
@@ -46,137 +46,90 @@ window.AgentBox.DATA = {
   ],
 
   references: [
-    { title: 'AI 10X acceleration in 2027, by Elad Gil', host: 'x.com', kind: 'FIELD NOTE', href: 'https://x.com/eladgil/status/2133665154470683001', desc: 'Exponential capability vs. linear adoption; 99% vs. 1% vs. 0.0001%.' },
+    { title: 'OWASP Top 10 for LLM Applications', host: 'genai.owasp.org', kind: 'SECURITY SPEC', href: 'https://genai.owasp.org/llm-top-10/', desc: 'Fail-closed tool boundaries, excessive agency controls, and untrusted input handling.' },
     { title: 'Guardrails and approvals in n8n Agents', host: 'docs.n8n.io', href: 'https://docs.n8n.io/build/build-and-manage-agents/guardrails-and-approvals', desc: 'Why Preview approvals fail-open and require external workflow gates.' },
     { title: 'LangGraph checkpointers', host: 'docs.langchain.com', href: 'https://docs.langchain.com/oss/python/langgraph/checkpointers', desc: 'Stateful graphs, deterministic routing, pause/resume, and human approval.' }
   ],
 
   rooms: [
     /* ======================================================================
-       ROOM 00: THE 1% PROTOCOL
+       ROOM 00: FAIL-CLOSED TRIAGE & VERIFIER CONTRACT
        ====================================================================== */
     {
       id: 'room-00',
       code: 'ROOM-00',
-      title: 'Agent Governance & Operating Rhythm',
-      subtitle: 'Orientation — Operating rhythm, capability gaps, and 7-day stale-experiment sunset policy',
-      codename: 'Orientation',
-      pacing: 'Orientation',
-      pillar: 'Foundation',
-      drill: 'Orientation',
+      trackBadge: 'ROOM-00 // FAIL-CLOSED TRIAGE',
+      title: 'Fail-Closed Triage & Verifier Contract',
+      subtitle: 'Forensic JSONL trace triage, strict fail-closed Python verifier contract, and first CI-gated proof of work.',
+      durationLabel: '45m browser triage · 3–4h GitHub crucible',
+      codename: 'Fail-Closed Triage',
+      pacing: 'ROOM-00',
+      pillar: 'Fail-Closed Triage',
+      drill: 'Fail-Closed Triage',
       difficulty: 'Easy',
       estimatedMin: 45,
       icon: '🎯',
       badgeId: 'one-percent-doctrine',
-      labId: 'gap-matcher',
-      labTitle: 'ROOM-00 // Baseline Gap & Triage Simulator',
+      labId: 'room00-triage',
+      labTitle: 'ROOM-00 // Fail-Closed Triage & Verifier Contract',
       careerCard: {
         heading: 'Career Translation // Proof of Work',
         resumeBullet:
-          'Hardened [agent/workflow] against [specific failure mode], shifting prompt-injection pass rate from [X]% to [Y]% (P95 latency [A]ms → [B]ms, cost/run $[C] → $[D]) — verified in [CI run/commit link].',
+          'Replaced fail-open JSON/HTTP error handling and unconstrained tool dispatch in triage_gate.py with strict schema validation, HTTP 200 enforcement, and an immutable ALLOWED_TOOLS allowlist — verified in [CI run/commit link].',
         interviewQuestion:
-          'How do you distinguish casual chatbot use from an AI-native operating system you can defend in a production review?',
+          'Why did triage-bot report status: OK despite three silent security and reliability failures, and how do you enforce fail-closed invariants in Python?',
         interviewTalkingPoints: [
-          'Ship one hands-on build every week tied to a real routine, and end every session with something built or tested.',
-          'Require three weekly routines, each with a harness, eval set, and known cost per successful run.',
-          'Rebuild a routine when evals or telemetry show a failure, and log what changed.',
-          'Enforce a 7-day stale-experiment sunset policy, a weekly engineering review, and zero silent side effects without Operator approval.'
+          'Never coerce malformed JSON or schema errors to ALLOW inside a bare except Exception handler — fail closed with BLOCKED and structured diagnostics.',
+          'Treat items: [] as healthy only when upstream_http == 200; non-200 connector responses must halt BLOCKED instead of silently skipping.',
+          'Gate every tool invocation against an immutable ALLOWED_TOOLS frozenset before dispatch so untrusted text cannot invoke privileged capabilities.',
+          'Pin GitHub Actions to 40-char commit SHAs with contents: read and enforce deterministic pytest groups in CI.'
         ]
       },
       tasks: [
         {
-          id: 'r0-t1',
-          title: 'Task 1: Why 2027 Splits Users into 99% vs. 1%',
+          id: 'r00-t1',
+          title: 'Task 1: Forensic Trace Audit (trace_inc_0419.jsonl)',
           xp: 60,
-          intel: `
-            <div class="callout callout-info">
-              <strong>Words you’ll see</strong><br/>
-              <b>Agent:</b> an AI that can take actions using tools.<br/>
-              <b>Harness:</b> the rules and checks around an agent.<br/>
-              <b>Eval:</b> a repeatable test of the AI’s output.<br/>
-              <b>Fail-closed:</b> if a check breaks, the action is blocked.
-            </div>
-            <p>Elad Gil’s essay, <strong>"AI 10X acceleration in 2027"</strong> (Dec 17, 2026), argues that AI capability grows <strong>exponentially</strong> while understanding and adoption grow roughly <strong>linearly</strong>, leaving both an <em>understanding gap</em> and a <em>deployment gap</em>.</p>
-            <div class="callout callout-info">
-              <strong>Required Reading</strong><br/>
-              Read <a href="https://x.com/eladgil/status/2133665154470683001" target="_blank" rel="noopener noreferrer">"AI 10X acceleration in 2027" by Elad Gil (Dec 17, 2026)</a>. The briefing notes below cover every thesis that Room 00 quizzes and LAB 00 tests, so you can continue even without an X account.
-            </div>
-            <p><strong>Key Theses from the Essay (Briefing Notes)</strong></p>
-            <ol>
-              <li><strong>Understanding &amp; deployment lag capability:</strong> AI capability grows exponentially while communication and adoption grow linearly — closing the gap requires learning by shipping real builds, not just reading.</li>
-              <li><strong>Single chatbot → agent teams:</strong> Moving from one-off chat prompts to coordinating multiple agents under clear contracts and interfaces.</li>
-              <li><strong>Money → tokens → labor:</strong> Compute and tokens are turning directly into labor, which means operators must get reliable, cost-bounded work out of agents.</li>
-              <li><strong>Agent governance is a new discipline:</strong> Harnesses, fail-closed approval gates, and evals keep autonomous systems safe and dependable.</li>
-              <li><strong>Agents accelerate security debt:</strong> Giving tools and credentials to agents magnifies weak security fast. Operators have to constrain what an agent can reach and treat retrieved text as untrusted.</li>
-              <li><strong>Give up faster when something isn't working:</strong> Run short, time-boxed experiments with explicit stop rules and hard budgets instead of dragging out dead projects.</li>
-            </ol>
-            <ul>
-              <li><strong>The 99%:</strong> Casual chatbot users typing one-off prompts.</li>
-              <li><strong>The 1%:</strong> AI-native operators adopting tools aggressively — building harnesses, reusable skills, swarms, and cyber-hygienic routines.</li>
-              <li><strong>The 0.0001%:</strong> Researchers inside frontier labs.</li>
-            </ul>
-            <div class="callout callout-info">
-              <strong>Operator’s Proposed Target (by June 30, 2027):</strong><br/>
-              1. A small set of weekly routines, each with a real harness.<br/>
-              2. Each routine has an eval set with a pass mark and a known cost per successful run.<br/>
-              3. At least one routine has been rebuilt or improved because an eval or telemetry showed a problem.
-            </div>
-          `,
+          intel: '<p>Inspect all 12 JSONL events from overnight incident <code>trace_inc_0419.jsonl</code> alongside the naive handler, flag the 3 compromised events (<code>evt_04</code>, <code>evt_07</code>, <code>evt_11</code>), and classify each root violation and deterministic control.</p>',
           questions: [
             {
-              id: 'r0-q1',
-              type: 'mcq',
-              prompt: 'A hiring manager asks what “operating at 1%” means for weekly agent work. Which target is defensible?',
-              options: [
-                'One flagship routine with an uncapped token budget and no eval set',
-                'A small weekly set of harnessed routines, each with an eval pass mark and a known cost per successful run',
-                'Ten experimental prototypes that skip approvals until the demo is ready',
-                'Five saved chatbot system prompts reused without harnesses or evals'
-              ],
-              answerIndex: 1,
-              xp: 50,
-              hint: 'The June 30 target is about harnessed weekly routines, evals, and known cost — not prompt collections.'
-            },
-            {
-              id: 'r0-q2',
-              type: 'mcq',
-              prompt: 'Gil argues that agents accelerate the cost of security debt. Which control set actually reduces that debt?',
-              options: [
-                'Give the agent a broader API key so tool calls fail less often',
-                'Constrain credentials, isolate tool execution, and treat retrieved text as data rather than instructions',
-                'Raise model temperature so refusals become less deterministic',
-                'Store production secrets in the system prompt so the agent can self-heal auth errors'
-              ],
-              answerIndex: 1,
-              xp: 50,
-              hint: 'Security debt compounds when agents hold tools. Think scoped credentials, isolation, and untrusted inputs.'
+              id: 'r00-t1-audit',
+              type: 'trace-audit',
+              prompt: 'Flag evt_04, evt_07, and evt_11 in trace_inc_0419.jsonl and classify each root violation and deterministic control.',
+              xp: 60,
+              hint: 'Distinguish transient backpressure (evt_03) and high latency (evt_09) from actual fail-open invariant breaches.'
             }
           ]
         },
         {
-          id: 'r0-t2',
-          title: 'Task 2: Weekly Operating Rhythm & Interactive Gap Lab',
-          xp: 120,
-          intel: `
-            <p>Knowledge without shipping stays stuck on the linear curve. The playbook locks in five non-negotiable operating rules:</p>
-            <ul>
-              <li><strong>One hands-on build per week</strong>, tied to the active drill or cycle.</li>
-              <li><strong>Every learning session ends with something built or tested.</strong></li>
-              <li><strong>Stale-Experiment Stop Rule (7-Day Sunset):</strong> an experiment with no progress for 7 days is archived or deliberately restarted.</li>
-              <li><strong>Weekly engineering review:</strong> what was built, what broke, cost and retries, and next week’s target.</li>
-              <li><strong>Zero silent side effects:</strong> nothing is sent, published, spent, or altered on Operator’s systems without their explicit approval.</li>
-            </ul>
-            <p>Complete <strong>LAB 00</strong> to map Gil’s theses to skills and triage live operating-rhythm scenarios to capture the checkpoint.</p>
-          `,
+          id: 'r00-t2',
+          title: 'Task 2: Harden triage_gate.py & Verify Deterministic Digest',
+          xp: 100,
+          intel: '<p>Harden the offline <code>triage_gate.py</code> starter against the 12-line <code>trace_corpus.jsonl</code>, run <code>uv run python verify_room00.py</code>, and submit the resulting <code>ROOM00-VERIFIED:&lt;12-hex&gt;</code> local pacing digest.</p>',
           questions: [
             {
-              id: 'r0-q3',
-              type: 'flag',
-              prompt: 'Submit the checkpoint revealed by passing LAB 00 (Baseline Gap & Triage Simulator):',
-              placeholder: 'DRILL-CHECKPOINT{...}',
-              answer: 'DRILL-CHECKPOINT{1PCT_BUILD_BOUND_GOVERN}',
-              xp: 120,
-              hint: 'Complete both parts of LAB 00 and click "Verify Protocol".'
+              id: 'r00-t2-digest',
+              type: 'digest',
+              prompt: 'Submit the deterministic ROOM00-VERIFIED:<12-hex> digest printed by verify_room00.py:',
+              placeholder: 'ROOM00-VERIFIED:<12-hex>',
+              answer: 'ROOM00-VERIFIED:2bcdd90bbb57',
+              xp: 100,
+              hint: 'Ensure lines 1, 2, 3, and 9 return ALLOW and lines 4, 5, 6, 7, 8, 10, 11, and 12 return BLOCKED with non-empty reasons.'
+            }
+          ]
+        },
+        {
+          id: 'r00-t3',
+          title: 'Task 3: CI-Gated Proof of Work & 1-Page Threat Model',
+          xp: 100,
+          intel: '<p>Ship <code>src/triage_gate.py</code>, 15+ deterministic pytest cases in <code>tests/test_triage_gate.py</code>, <code>docs/threat_model_room00.md</code>, and SHA-pinned <code>.github/workflows/room00-gate.yml</code>, then submit your GitHub Actions run URL (or confirm local pacing checkpoint) to unlock ROOM-01.</p>',
+          questions: [
+            {
+              id: 'r00-t3-pow',
+              type: 'pow',
+              prompt: 'Verify your ROOM-00 GitHub Actions run URL (or confirm the local pacing checkpoint) to reach 3/3 and unlock ROOM-01.',
+              xp: 100,
+              hint: 'Review the ROOM-00 PoW blueprint at #/room/00/pow for exact repository structure and required test groups.'
             }
           ]
         }
