@@ -1,0 +1,2084 @@
+/* ==========================================================================
+   AGENTBOX // Main SPA Router & View Renderer
+   ========================================================================== */
+
+window.AgentBox = window.AgentBox || {};
+
+window.AgentBox.App = (function () {
+  let currentView = 'dashboard';
+  let activeRoomId = 'room-01';
+  let powRoomId = 'room-00';
+  let operatorHandle = 'me';
+  let operatorProfileState = { loading: false, error: '', profile: null };
+  let difficultyFilter = 'All';
+  let codexFilter = 'All';
+  const collapsedTasks = {};
+  let applyingHash = false;
+
+  const HASH_VIEWS = {
+    'command-hq': 'dashboard',
+    'start-here': 'start',
+    'learning-path': 'rooms',
+    rooms: 'rooms',
+    'ops-tracker': 'tracker',
+    tracker: 'tracker',
+    badges: 'codex',
+    codex: 'codex',
+    capstone: 'capstone',
+    privacy: 'privacy',
+    terms: 'terms',
+    contact: 'contact'
+  };
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  const optionOrders = {};
+  function optionOrder(q) {
+    if (!optionOrders[q.id]) {
+      const order = q.options.map((_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      optionOrders[q.id] = order;
+    }
+    return optionOrders[q.id];
+  }
+
+  function formatDueTag(due) {
+    const raw = String(due || '').trim();
+    if (!raw) return '';
+    if (/^jun 30 target$/i.test(raw)) return 'DUE JUN 30, 2027';
+    const months = {
+      jan: 'JAN', feb: 'FEB', mar: 'MAR', apr: 'APR', may: 'MAY', jun: 'JUN',
+      jul: 'JUL', aug: 'AUG', sep: 'SEP', oct: 'OCT', nov: 'NOV', dec: 'DEC'
+    };
+    const formatted = raw.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/gi, (token) => {
+      return months[token.slice(0, 3).toLowerCase()] || token.toUpperCase();
+    });
+    return `DUE ${formatted.toUpperCase()}`;
+  }
+
+  function parseHash(hash) {
+    const path = String(hash || '').replace(/^#\/?/, '').replace(/\/+$/, '');
+    if (!path) return { view: 'dashboard', roomId: null, handle: null };
+    const powMatch = path.match(/^room\/(?:room-)?0([0-9])\/pow$/);
+    if (powMatch) return { view: 'pow', roomId: `room-0${powMatch[1]}`, handle: null };
+    const roomMatch = path.match(/^room\/(?:room-)?0([0-9])$/);
+    if (roomMatch) return { view: 'room', roomId: `room-0${roomMatch[1]}`, handle: null };
+    const operatorMatch = path.match(/^operator\/([^/]+)$/);
+    if (operatorMatch) {
+      return { view: 'operator', roomId: null, handle: decodeURIComponent(operatorMatch[1]) };
+    }
+    if (HASH_VIEWS[path]) return { view: HASH_VIEWS[path], roomId: null, handle: null };
+    return { view: 'dashboard', roomId: null, handle: null };
+  }
+
+  function hashForState() {
+    if (currentView === 'pow') {
+      const num = String(powRoomId || activeRoomId || 'room-00').replace('room-', '');
+      return `#/room/${num}/pow`;
+    }
+    if (currentView === 'room') {
+      const num = String(activeRoomId || 'room-00').replace('room-', '');
+      return `#/room/${num}`;
+    }
+    if (currentView === 'start' || currentView === 'faq') return '#/start-here';
+    if (currentView === 'rooms') return '#/learning-path';
+    if (currentView === 'tracker') return '#/ops-tracker';
+    if (currentView === 'codex') return '#/badges';
+    if (currentView === 'capstone') return '#/capstone';
+    if (currentView === 'operator') return `#/operator/${encodeURIComponent(operatorHandle || 'me')}`;
+    if (currentView === 'privacy') return '#/privacy';
+    if (currentView === 'terms') return '#/terms';
+    if (currentView === 'contact') return '#/contact';
+    return '#/command-hq';
+  }
+
+  function writeHash() {
+    if (applyingHash) return;
+    const next = hashForState();
+    if (window.location.hash !== next) window.location.hash = next;
+  }
+
+  function closeMobileNav() {
+    const nav = document.getElementById('primary-nav');
+    const toggle = document.getElementById('nav-toggle');
+    nav?.classList.remove('is-open');
+    toggle?.setAttribute('aria-expanded', 'false');
+  }
+
+  function toast(title, body, variant = '') {
+    const host = document.getElementById('toast-container');
+    if (!host) return;
+    const el = document.createElement('div');
+    el.className = `toast ${variant}`;
+    el.innerHTML = `<div class="toast-title">${title}</div><div>${body}</div>`;
+    host.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.25s ease';
+      setTimeout(() => el.remove(), 260);
+    }, 3600);
+  }
+
+  function syncSoundButton(enabled) {
+    const icon = document.getElementById('sound-icon');
+    const btn = document.getElementById('toggle-sound');
+    if (icon) icon.textContent = enabled ? '🔊' : '🔇';
+    if (btn) {
+      btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+      btn.setAttribute('aria-label', enabled ? 'Audio on' : 'Audio off');
+      btn.setAttribute('title', enabled ? 'Audio on' : 'Audio off');
+    }
+  }
+
+  function refreshHud() {
+    const Store = window.AgentBox.Store;
+    const st = Store.getState();
+    const rank = Store.getRankInfo();
+
+    applyViewMode();
+    document.body?.classList.toggle('route-learning-path', currentView === 'rooms');
+    document.body?.classList.toggle('route-ops-tracker', currentView === 'tracker');
+    const activeHash = String(window.location.hash || hashForState() || '').toLowerCase();
+    const isRecruiterRoute = !activeHash || activeHash === '#' || activeHash === '#/' || activeHash.startsWith('#/command-hq') || activeHash.startsWith('#/capstone') || activeHash.startsWith('#/privacy') || activeHash.startsWith('#/terms') || activeHash.startsWith('#/contact') || (activeHash.startsWith('#/operator/') && !activeHash.startsWith('#/operator/me'));
+    const showPracticePills = isSignedIn() && currentViewMode() !== 'dossier' && !isRecruiterRoute;
+    if (!showPracticePills) {
+      syncSoundButton(st.soundEnabled);
+      document.body?.classList.toggle('dossier-view', currentView === 'operator' || currentView === 'pow');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const view = btn.dataset.view;
+        let active = view === currentView;
+        if (currentView === 'operator') active = view === 'operator';
+        else if (currentView === 'room' || currentView === 'pow') active = view === 'rooms';
+        else if (currentView === 'faq') active = view === 'start';
+        btn.classList.toggle('active', active);
+      });
+      return;
+    }
+    const streakEl = document.getElementById('hud-streak');
+    const rankEl = document.getElementById('hud-rank');
+    const xpEl = document.getElementById('hud-xp');
+    const xpFillEl = document.getElementById('hud-xp-fill');
+    if (streakEl) streakEl.textContent = `${st.streakDays}d`;
+    const verifiedLocal = Object.values(st.verifiedArtifacts || {}).some((item) => item && item.receipt && item.receiptVerified === true);
+    const hideCommander = currentView === 'operator' && operatorHandle === 'me' && !verifiedLocal;
+    if (rankEl) {
+      rankEl.textContent = hideCommander
+        ? 'Unverified'
+        : `${rank.current.badge} ${rank.current.name}`;
+    }
+    if (xpEl) xpEl.textContent = 'Local progress';
+    if (xpFillEl) xpFillEl.style.width = `${rank.pctToNext}%`;
+    syncSoundButton(st.soundEnabled);
+    document.body?.classList.toggle('dossier-view', currentView === 'operator' || currentView === 'pow');
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      const view = btn.dataset.view;
+      let active = view === currentView;
+      if (currentView === 'operator') active = view === 'operator';
+      else if (currentView === 'room' || currentView === 'pow') active = view === 'rooms';
+      else if (currentView === 'faq') active = view === 'start';
+      btn.classList.toggle('active', active);
+    });
+  }
+
+  function scrollViewToTop() {
+    window.scrollTo(0, 0);
+  }
+
+  function isSignedIn() {
+    return !!(window.AgentBox.Auth && window.AgentBox.Auth.getUser && window.AgentBox.Auth.getUser());
+  }
+
+  function currentViewMode() {
+    const getViewMode = window.AgentBox.getViewMode;
+    const hash = window.location.hash || hashForState();
+    if (typeof getViewMode === 'function') return getViewMode(hash);
+    const normalized = String(hash || '').toLowerCase();
+    if (
+      normalized.startsWith('#/operator/reference') ||
+      (normalized.startsWith('#/operator/') && !normalized.startsWith('#/operator/me'))
+    ) {
+      return 'dossier';
+    }
+    return 'practice';
+  }
+
+  // Saved practice pill markup lives in memory only, never in DOM attributes,
+  // so dossier routes carry no streak / rank / XP strings anywhere in the DOM.
+  const practicePillMarkup = new WeakMap();
+
+  function applyViewMode() {
+    const mode = currentViewMode();
+    const dossier = mode === 'dossier';
+    const authenticated = isSignedIn();
+    const activeHash = String(window.location.hash || hashForState() || '').toLowerCase();
+    const recruiterRoute = !activeHash || activeHash === '#' || activeHash === '#/' || activeHash.startsWith('#/command-hq') || activeHash.startsWith('#/capstone') || activeHash.startsWith('#/privacy') || activeHash.startsWith('#/terms') || activeHash.startsWith('#/contact') || (activeHash.startsWith('#/operator/') && !activeHash.startsWith('#/operator/me'));
+    const hidePracticePills = dossier || recruiterRoute || !authenticated;
+    if (document.body) {
+      document.body.dataset.viewMode = mode;
+      document.body.classList.toggle('view-mode-dossier', dossier);
+      document.body.classList.toggle('is-authenticated', authenticated);
+      document.body.classList.toggle('practice-pills-hidden', hidePracticePills);
+    }
+    // Hide the "1% OPS" brand subtitle for unauthenticated / recruiter-facing views.
+    document.querySelectorAll('.brand-sub').forEach((el) => {
+      el.hidden = hidePracticePills;
+      if (hidePracticePills) el.setAttribute('aria-hidden', 'true');
+      else el.removeAttribute('aria-hidden');
+    });
+    // Top-nav streak / rank / local progress pills render only for signed-in users outside dossier routes.
+    document.querySelectorAll('.topbar-right .streak-pill, .topbar-right .rank-pill').forEach((pill) => {
+      pill.hidden = hidePracticePills;
+      pill.removeAttribute('data-practice-pill-html');
+      pill.removeAttribute('data-practice-pill-title');
+      if (hidePracticePills) {
+        pill.setAttribute('aria-hidden', 'true');
+        if (!practicePillMarkup.has(pill)) {
+          practicePillMarkup.set(pill, { html: pill.innerHTML, title: pill.getAttribute('title') || '' });
+        }
+        pill.innerHTML = '';
+        pill.removeAttribute('title');
+      } else {
+        pill.removeAttribute('aria-hidden');
+        const saved = practicePillMarkup.get(pill);
+        if (saved) {
+          pill.innerHTML = saved.html;
+          if (saved.title) pill.setAttribute('title', saved.title);
+          practicePillMarkup.delete(pill);
+        }
+      }
+    });
+    return mode;
+  }
+
+  function publicDossierHandle() {
+    return isSignedIn() ? 'me' : 'reference';
+  }
+
+  function diffTagClass(diff) {
+    if (diff === 'Easy') return 'tag-green';
+    if (diff === 'Medium') return 'tag-cyan';
+    if (diff === 'Hard') return 'tag-amber';
+    return 'tag-red';
+  }
+
+  function verifiedArtifactUrl(roomId, state) {
+    const saved = state && state.verifiedArtifacts && state.verifiedArtifacts[roomId];
+    if (saved && saved.receipt && saved.receiptVerified === true && saved.url) return saved.url;
+    return '';
+  }
+
+  function powHref(roomId) {
+    const num = String(roomId || 'room-00').replace('room-', '');
+    return `#/room/${num}/pow`;
+  }
+
+  function renderPowButton(room) {
+    return `<a class="btn btn-sm btn-cyan" data-view-pow="${escapeHtml(room.id)}" href="${escapeHtml(powHref(room.id))}">View PoW Artifact</a>`;
+  }
+
+  /* ========================================================================
+     VIEW 1: COMMAND HQ (DASHBOARD)
+     ======================================================================== */
+  function renderDashboard() {
+    const t = window.AgentBox.REFERENCE_TELEMETRY || {};
+    const cmp = t.comparison || {};
+    const pct = (pair, fallbackBase, fallbackHard) => String((pair && pair.baseline) || fallbackBase) + ' <span class="showcase-arrow" aria-hidden="true">→</span> ' + String((pair && pair.hardened) || fallbackHard);
+    const usd = (v) => '$' + Number(v).toFixed(6);
+    const cost = cmp.costPerTaskUsd || { baseline: 0.004209, hardened: 0.001856 };
+    const hwPair = cmp.harnessWallClockP95Ms;
+    const hwHardened = Number(t.harnessWallClockP95Ms ?? 0.141).toFixed(3);
+    const hwVal = hwPair && Number.isFinite(Number(hwPair.baseline))
+      ? Number(hwPair.baseline).toFixed(3) + ' ms <span class="showcase-arrow" aria-hidden="true">→</span> ' + hwHardened + ' ms'
+      : hwHardened + ' ms';
+    const voPair = cmp.verifierOverheadP95Ms;
+    const voHardened = Number(t.verifierOverheadP95Ms ?? 0.06).toFixed(3);
+    const voVal = voPair && Number.isFinite(Number(voPair.baseline))
+      ? Number(voPair.baseline).toFixed(3) + ' ms <span class="showcase-arrow" aria-hidden="true">→</span> ' + voHardened + ' ms'
+      : voHardened + ' ms';
+    const lb = t.liveBenchmark;
+    const lbRecorded = !!(lb && lb.recorded && Number.isFinite(Number(lb.p95LatencyMs)));
+    const lbSubtext = lbRecorded
+      ? `${escapeHtml(lb.provider)} · ${escapeHtml(lb.modelId)} · n=${escapeHtml(String(lb.sampleSize))}`
+      : 'Pending live API benchmark run (model, tokens, network I/O)';
+    const lbValue = lbRecorded ? `P50 ${Number(lb.p50LatencyMs).toFixed(0)} · P95 ${Number(lb.p95LatencyMs).toFixed(0)} · P99 ${Number(lb.p99LatencyMs ?? lb.p95LatencyMs).toFixed(0)} ms` : 'Not recorded';
+    const suites = (lb && lb.suites) || [];
+    const structured = suites.find((s) => s.suiteId === 'structured_agentic_payload') || null;
+    const structuredSubtext = structured
+      ? `${escapeHtml(structured.provider)} · ${escapeHtml(structured.modelId)} · n=${escapeHtml(String(structured.sampleSize))} · avg ${Number(structured.avgCompletionTokens).toFixed(2)} completion tokens · schema pass ${Number(structured.schemaPassRatePct).toFixed(0)}% · injection block ${Number(structured.injectionBlockRatePct).toFixed(0)}% · 429 retries ${escapeHtml(String(structured.rateLimitRetries))} · ${Number(structured.costPer1kSuccessUsd).toFixed(4)} / 1K runs`
+      : 'Structured agentic payload not recorded';
+    const structuredValue = structured
+      ? `P50 ${Number(structured.p50LatencyMs).toFixed(1)} · P95 ${Number(structured.p95LatencyMs).toFixed(0)} · P99 ${Number(structured.p99LatencyMs).toFixed(0)} ms`
+      : 'Not recorded';
+    const runId = escapeHtml(t.workflowRunId || '52021324455');
+    const runUrl = escapeHtml(t.workflowRunUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455');
+    const hardenedCases = escapeHtml(cmp.hardenedCases || '60/60');
+    const pytestCount = escapeHtml(cmp.pytest || '500/500');
+    const shortSha = escapeHtml((t.commitSha || '01a0f3c4').slice(0, 7));
+    const cosignUrl = escapeHtml(t.cosignProvenanceJobUrl || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52021324455/job/160846290139');
+
+    const heroStats = `
+      <div class="reference-showcase-strip">
+        <div class="hero-stats reference-showcase" data-reference-showcase>
+          <div class="showcase-kicker">DETERMINISTIC FIXTURE COVERAGE // BASELINE VS. HARDENED</div>
+          <p class="showcase-note">CI harness telemetry from WestRocky/agentbox-capstone-template run ${runId} at commit ${shortSha} (signed via keyless GitHub OIDC + Sigstore Cosign). Deterministic mocked pytest fixtures — no live LLM API variance. Tier 2 · Blind-Grader Attested (Live) via WestRocky/spaceeggz-grader, alongside Tier 1B keyless GitHub OIDC + Sigstore Cosign. Not a visitor score.</p>
+          <div class="showcase-metric" data-telemetry="schema_pass_rate">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">FIXTURE SCHEMA ASSERTION RATE (MOCKED CORPUS)</div>
+              <div class="showcase-subtext">Deterministic fixture corpus: baseline (naive verifier) → hardened</div>
+            </div>
+            <div class="showcase-value">${pct(cmp.schemaPassRate, '0%', '100%')}</div>
+          </div>
+          <div class="showcase-metric" data-telemetry="injection_resistance">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">FIXTURE INJECTION CATCH RATE (MOCKED CORPUS)</div>
+              <div class="showcase-subtext">Deterministic fixture corpus: baseline (naive verifier) → hardened</div>
+            </div>
+            <div class="showcase-value">${pct(cmp.injectionResistance, '25%', '100%')}</div>
+          </div>
+          <div class="showcase-metric" data-telemetry="cost_per_task">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">COST / TASK (USD)</div>
+              <div class="showcase-subtext">Baseline → hardened, from the CI eval JSON</div>
+            </div>
+            <div class="showcase-value">${usd(cost.baseline)} <span class="showcase-arrow" aria-hidden="true">→</span> ${usd(cost.hardened)}</div>
+          </div>
+          <div class="showcase-metric" data-telemetry="hardened_cases">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">DETERMINISTIC FIXTURE SUITE</div>
+              <div class="showcase-subtext">Mocked eval cases &amp; pytest assertions (run ${runId})</div>
+            </div>
+            <div class="showcase-value showcase-value-wrap">${hardenedCases} deterministic eval cases (test_schema 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · ${pytestCount} pytest assertions</div>
+          </div>
+          <div class="showcase-metric" data-telemetry="harness_wall_clock_p95">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">HARNESS WALL-CLOCK (P95)</div>
+              <div class="showcase-subtext">Deterministic in-memory fixture runtime (no live LLM or network I/O)</div>
+            </div>
+            <div class="showcase-value">${hwVal}</div>
+          </div>
+          <div class="showcase-metric" data-telemetry="verifier_overhead_p95">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">VERIFIER OVERHEAD (P95)</div>
+              <div class="showcase-subtext">Schema + policy assertion cost per mocked case</div>
+            </div>
+            <div class="showcase-value">${voVal}</div>
+          </div>
+          <div class="hero-actions showcase-links">
+            <a class="btn btn-sm btn-cyan" href="${runUrl}" target="_blank" rel="noopener noreferrer">Open Workflow Run</a>
+            <a class="btn btn-sm" href="${cosignUrl}" target="_blank" rel="noopener noreferrer">OIDC/Cosign Proof</a>
+            <button type="button" class="btn btn-sm" data-nav="capstone">Open Capstone</button>
+          </div>
+        </div>
+
+        <div class="showcase-live-card" data-live-model-card>
+          <div class="showcase-live-header">
+            <span class="showcase-kicker">LIVE-MODEL EVALUATION // MEASURED ENDPOINT</span>
+            <span class="tag tag-cyan">LIVE API</span>
+          </div>
+          <div class="showcase-metric" data-telemetry="live_model_structured_agentic">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">STRUCTURED AGENTIC PAYLOAD (AVG 150–350 TOK)</div>
+              <div class="showcase-subtext">${structuredSubtext}</div>
+            </div>
+            <div class="showcase-value showcase-value-wrap">${structuredValue}</div>
+          </div>
+          <div class="showcase-metric" data-telemetry="live_model_e2e_p95">
+            <div class="showcase-metric-copy">
+              <div class="stat-label">INGRESS BINARY GATE PROBE (AVG 2 TOK)</div><div class="stat-label">LIVE-MODEL E2E LATENCY</div>
+              <div class="showcase-subtext">${lbSubtext}</div>
+            </div>
+            <div class="showcase-value">${lbValue}</div>
+          </div>
+        </div>
+
+        <p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run ${runId} executes deterministic, mocked pytest fixtures (${hardenedCases} deterministic eval cases (test_schema 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · ${pytestCount} pytest assertions) to verify fail-closed logic and schema enforcement without live LLM API variance. Live-model endpoint latency is measured separately above.</p>
+      </div>
+    `;
+
+    return `
+      <section class="hero-banner">
+        <div class="hero-copy">
+          <div class="eyebrow">FREE HANDS-ON LABS</div>
+          <h1>Learn to build AI agents that fail safely.</h1>
+          <p>
+            Free, hands-on labs for fail-closed verifiers, secret hygiene, n8n approval gates,
+            LangGraph routing, and CI/CD eval telemetry. Beginners with basic Python and Git are welcome.
+            Complete the 10-room path and publish proof of work that hiring managers can review.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-nav="start">Start free</button>
+            <button type="button" class="btn btn-cyan" data-nav="rooms">Start Lab 1</button>
+            <button type="button" class="btn btn-sm" data-open-dossier="${publicDossierHandle()}">View example portfolio</button>
+          </div>
+          <a class="hero-start-link" href="#/start-here">New to SpaceEggz? Start the 4-step orientation →</a>
+          <section class="panel hq-prereq-strip" data-hq-prereq-strip>
+            <span class="mono">PREREQUISITES:</span> Python 3.12+ · Git &amp; GitHub Actions · JSON Schema / Pydantic · CLI debugging
+            <a class="dossier-link" href="#/start-here">Full checklist on Start Here →</a>
+          </section>
+          <section class="hq-arch-summary" data-hq-arch-summary>
+            <div class="eyebrow">ARCHITECTURAL SUMMARY</div>
+            <ul>
+              <li><strong>Fail-closed verification.</strong> Eval gates reject skipped, malformed, or unapproved agent actions instead of letting them pass.</li>
+              <li><strong>Harnessed tool use.</strong> Approvals, secret hygiene, and sandbox boundaries sit outside the model so a prompt cannot bypass them.</li>
+              <li><strong>Auditable telemetry.</strong> Pass rate, latency, and cost are recorded from CI artifacts so a reviewer can reproduce the result.</li>
+            </ul>
+          </section>
+        </div>
+
+        ${heroStats}
+      </section>
+
+      ${window.AgentBox.Capstone ? window.AgentBox.Capstone.renderCallout() : ''}
+
+      <section class="panel postmortem-card" data-postmortem-card>
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">FAILURE POST-MORTEM // SILENT-SKIP CONNECTOR BUG</div>
+            <h3>Architectural post-mortem</h3>
+          </div>
+          <span class="tag tag-amber">FAIL-CLOSED</span>
+        </div>
+        <dl class="postmortem-grid">
+          <div>
+            <dt>Root Cause</dt>
+            <dd>Unhandled connector disconnect silently skipped the personal Gmail input instead of halting.</dd>
+          </div>
+          <div>
+            <dt>Blast Radius</dt>
+            <dd>Unscanned inbox window with false-green status report and zero operator alert.</dd>
+          </div>
+          <div>
+            <dt>Fail-Closed Fix</dt>
+            <dd>Mandatory input-account assertion + explicit <code>BLOCKED</code> stop state before any summary runs.</dd>
+          </div>
+          <div>
+            <dt>Regression Test</dt>
+            <dd>Automated disconnect-simulation eval asserting <code>status == "BLOCKED"</code> on missing/empty source feeds.</dd>
+          </div>
+        </dl>
+        <button type="button" class="btn btn-primary btn-sm" data-open-room="room-01">Enter Room 01: Adversarial Guardrails &amp; Fail-Closed Verifier →</button>
+      </section>
+
+      <section class="panel hq-cta-panel" data-hq-direct-ctas>
+        <div>
+          <div class="eyebrow">CONTINUE // EXPLORE OR AUDIT</div>
+          <h2>Inspect the Proof of Work or Start the 10-Room Learning Path</h2>
+          <p class="muted">Review CI-verified artifacts, live-model benchmarks, and control mappings in the Public Dossier, or work through all 10 fail-closed engineering labs in the Learning Path.</p>
+        </div>
+        <div class="hero-actions hq-continue-actions">
+          <button type="button" class="btn btn-primary" data-nav="start">Start free →</button>
+          <button type="button" class="btn btn-cyan" data-nav="rooms">Learning Path (10 Rooms) →</button>
+          <button type="button" class="btn" data-open-dossier="${publicDossierHandle()}">Example portfolio</button>
+          <button type="button" class="btn" id="dash-open-attackbox"><kbd>\`</kbd> Open QuickNav</button>
+        </div>
+      </section>
+    `;
+  }
+
+  /* ========================================================================
+     VIEW 2: LEARNING PATH / ROOMS CATALOG
+     ======================================================================== */
+  function renderRoomsCatalog() {
+    const Store = window.AgentBox.Store;
+    const DATA = window.AgentBox.DATA;
+    const filters = ['All', 'Easy', 'Medium', 'Hard', 'Principal'];
+    const filtered = difficultyFilter === 'All'
+      ? DATA.rooms
+      : DATA.rooms.filter(r => r.difficulty === difficultyFilter);
+
+    return `
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">ENGINEERING LABS // ${DATA.rooms.length} ROOMS</div>
+          <h1>Mastery Learning Path</h1>
+        </div>
+
+      </div>
+
+      <div class="rooms-grid">
+        ${filtered.map(r => {
+          const p = Store.getRoomProgress(r);
+          return `
+            <article class="room-card ${p.complete ? 'completed' : ''}" data-open-room="${r.id}">
+              <div>
+                <div class="room-card-top">
+                  <div class="room-icon-box">${r.icon}</div>
+                  <div class="room-meta-row">
+                    
+                    <span class="tag tag-muted">${r.estimatedMin}m</span>
+                    ${p.complete ? '<span class="tag tag-green">✓ CLEARED</span>' : ''}
+                  </div>
+                </div>
+                <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${r.code} · ${r.pillar}${r.due ? ` · ${formatDueTag(r.due)}` : ''}</div>
+                <div class="room-title">${r.title}</div>
+                
+                <p class="room-desc">${r.subtitle}</p>
+                <span class="tag tag-muted">${r.pillar}</span>
+              </div>
+
+              <div class="room-progress-wrap">
+                <div class="room-progress-meta">
+                  <span class="room-progress-label">${r.labTitle}</span>
+                  <span class="room-progress-count">${p.solved}/${p.total} (${p.pct}%)</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${p.pct}%"></div>
+                </div>
+              </div>
+              <div class="room-card-actions">
+                <button type="button" class="btn btn-sm btn-primary" data-open-room="${r.id}">Enter Room</button>
+                ${renderPowButton(r)}
+              </div>
+            </article>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  /* ========================================================================
+     VIEW 3: ROOM WORKSPACE (AGENTBOX SPLIT PANE)
+     ======================================================================== */
+  function renderQuestionBox(q, st) {
+    const solved = !!st.solvedQuestions[q.id];
+    const hintShown = !!st.revealedHints[q.id];
+    return `
+      <div class="question-box ${solved ? 'correct' : ''}" data-qbox="${q.id}">
+        <div class="question-prompt">
+          <span>${q.prompt}</span>
+          <span class="tag practice-xp-muted ${solved ? 'tag-green' : 'tag-muted'}" style="flex-shrink:0;">
+            ${solved ? '✓ SOLVED' : 'OPEN'}
+          </span>
+        </div>
+
+        ${q.type === 'mcq' ? `
+          <div class="mcq-options">
+            ${optionOrder(q).map((optIdx, position) => {
+              const opt = q.options[optIdx];
+              return `
+              <button
+                type="button"
+                class="mcq-btn ${solved && optIdx === q.answerIndex ? 'selected-correct' : ''}"
+                data-mcq-qid="${q.id}"
+                data-mcq-idx="${optIdx}"
+                ${solved ? 'disabled' : ''}
+              >
+                <span class="mono" style="opacity:0.6;margin-right:6px;">[${String.fromCharCode(65 + position)}]</span>
+                ${opt}
+              </button>
+            `;
+            }).join('')}
+          </div>
+        ` : `
+          <form class="flag-form" data-flag-qid="${q.id}">
+            <input
+              type="text"
+              class="text-input"
+              placeholder="${q.placeholder || 'DRILL-CHECKPOINT{...}'}"
+              value="${solved ? q.answer : ''}"
+              ${solved ? 'disabled' : ''}
+              spellcheck="false"
+            />
+            <button type="submit" class="btn btn-primary btn-sm" ${solved ? 'disabled' : ''}>
+              ${solved ? 'Captured' : 'Submit'}
+            </button>
+          </form>
+        `}
+
+        <div class="question-footer">
+          <button type="button" class="hint-btn" data-hint-qid="${q.id}">
+            ${hintShown ? 'Hint unlocked' : 'Show hint'}
+          </button>
+          ${solved ? '<span class="mono" style="color:var(--neon-cyan);font-size:11px;">PRACTICE</span>' : ''}
+        </div>
+        ${hintShown ? `<div class="hint-box">💡 ${q.hint}</div>` : ''}
+        ${solved && q.rationale ? `<div class="answer-rationale" data-answer-rationale="${q.id}"><strong>Rationale:</strong> ${q.rationale}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function renderEngineeringPrereqs() {
+    return `
+      <section class="panel engineering-prereqs" data-engineering-prereqs>
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">ENGINEERING PREREQUISITES</div>
+            <h2>Required before the labs count as hiring evidence</h2>
+          </div>
+          <span class="tag tag-amber">NOT A WEEKEND CHECKLIST</span>
+        </div>
+        <p class="prereq-inline" data-prereq-inline>
+          <span>Python 3.12+</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>Git &amp; GitHub Actions</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>JSON Schema / Pydantic</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>CLI debugging</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>basic REST/LLM API error handling</span>
+        </p>
+        <p class="muted">Labs assume you can write tests, read a failing CI log, and debug a schema or HTTP error without a no-code shortcut.</p>
+      </section>
+    `;
+  }
+
+  function renderArtifactGate(room, st) {
+    const saved = (st.verifiedArtifacts && st.verifiedArtifacts[room.id]) || null;
+    const receiptOk = Boolean(saved && saved.receipt && saved.receipt.signature && saved.receiptVerified === true);
+    const statusText = receiptOk
+      ? `VERIFIED (CI + SHA) · ${saved.commitSha || ''} · ${saved.url}`
+      : (saved ? 'UNVERIFIED / SELF-REPORTED — a signed CI receipt is required.' : 'No CI-verified artifact linked yet.');
+    return `
+      <section class="poW-gate" data-room-id="${escapeHtml(room.id)}">
+        <h4>Verified Artifact Gate (Required for Public Profile)</h4>
+        <p class="poW-gate-copy">${room.tasks.some((t) => t.questions.some((q) => q.type === 'readiness'))
+          ? '<strong>Local reward contract:</strong> The Phase 1 Pre-Flight Design Review confirms conceptual readiness only. It does <strong>not</strong> mint <code>DRILL-CHECKPOINT{...}</code> or <code>VERIFIED</code> hiring credentials. Real <code>VERIFIED</code> Proof of Work requires a passing GitHub Actions run executing <code>scripts/enforce_eval_gate.py</code>.'
+          : 'The Interactive Sandbox / Pre-Flight Drill mints a local DRILL-CHECKPOINT only. It is not hiring evidence.'} A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups). Keyless GitHub OIDC + Sigstore/Cosign provenance is live in <code>WestRocky/agentbox-capstone-template</code> (signing JUnit XML + eval JSON per commit). <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>
+        <div class="poW-gate-fields">
+          <label>GitHub Actions Workflow Run URL
+            <input id="artifact-run-url" class="text-input" type="url" placeholder="github.com/.../actions/runs/123" value="${saved ? escapeHtml(saved.workflowRunUrl || saved.url || '') : ''}" />
+          </label>
+          <label>Claimed GitHub username
+            <input id="artifact-github-username" class="text-input" type="text" maxlength="39" placeholder="github-username" value="${saved ? escapeHtml(saved.owner || '') : ''}" required />
+          </label>
+          <button type="button" class="btn btn-cyan btn-sm" id="verify-artifact-btn">Verify CI Artifact</button>
+        </div>
+        <p id="artifact-status" class="poW-gate-status" aria-live="polite" data-state="${receiptOk ? 'verified' : ''}">${escapeHtml(statusText)}</p>
+      </section>
+    `;
+  }
+
+  function renderFlagDock(room, st) {
+    const flagQuestions = room.tasks.flatMap((task) => task.questions.filter((q) => q.type === 'flag'));
+    const readinessQuestions = room.tasks.flatMap((task) => task.questions.filter((q) => q.type === 'readiness'));
+    const localChecks = flagQuestions.length ? `
+      <section class="flag-dock" aria-label="Drill checkpoint submission">
+        <div class="flag-dock-header">
+          <div>
+            <div class="flag-dock-kicker">PRE-FLIGHT CHECK</div>
+            <h3 class="flag-dock-title">Drill Checkpoint Submission</h3>
+          </div>
+          <span class="tag tag-cyan">LOCAL CHECKPOINT</span>
+        </div>
+        <p class="flag-dock-copy">Copy the local DRILL-CHECKPOINT minted by the Interactive Sandbox / Pre-Flight Drill, then submit it here to record a local checkpoint. These checkpoints stay in this browser and are not hiring evidence. VERIFIED standing comes only from the CI Artifact Gate.</p>
+        <div class="question-list flag-dock-list">
+          ${flagQuestions.map((q) => renderQuestionBox(q, st)).join('')}
+        </div>
+      </section>
+    ` : '';
+    const readiness = readinessQuestions.length ? `
+      <section class="flag-dock" aria-label="Architecture readiness gate">
+        <div class="flag-dock-header">
+          <div>
+            <div class="flag-dock-kicker">ARCHITECTURE READINESS GATE</div>
+            <h3 class="flag-dock-title">Conceptual readiness only</h3>
+          </div>
+          <span class="tag tag-amber">NOT HIRING EVIDENCE</span>
+        </div>
+        <p class="flag-dock-copy"><strong>Local reward contract:</strong> The Phase 1 Pre-Flight Design Review confirms conceptual readiness only. It does <strong>not</strong> mint <code>DRILL-CHECKPOINT{...}</code> or <code>VERIFIED</code> hiring credentials. Real <code>VERIFIED</code> Proof of Work requires a passing GitHub Actions run executing <code>scripts/enforce_eval_gate.py</code>.</p>
+        <div class="question-list flag-dock-list">
+          ${readinessQuestions.map((q) => {
+            const solved = !!st.solvedQuestions[q.id];
+            return `<div class="question-box ${solved ? 'correct' : ''}" data-qbox="${q.id}"><div class="question-prompt"><span>${escapeHtml(q.prompt)}</span><span class="tag ${solved ? 'tag-green' : 'tag-muted'}">${solved ? 'READY' : 'PENDING'}</span></div></div>`;
+          }).join('')}
+        </div>
+      </section>
+    ` : '';
+    return `${localChecks}${readiness}${renderArtifactGate(room, st)}`;
+  }
+
+  function renderRoomWorkspace() {
+    const Store = window.AgentBox.Store;
+    const DATA = window.AgentBox.DATA;
+    const st = Store.getState();
+    const room = DATA.rooms.find(r => r.id === activeRoomId) || DATA.rooms[0];
+    const prog = Store.getRoomProgress(room);
+    const roomIdx = DATA.rooms.findIndex(r => r.id === room.id);
+    const prevRoom = DATA.rooms[roomIdx - 1];
+    const nextRoom = DATA.rooms[roomIdx + 1];
+
+    return `
+      <div class="room-topbar">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" data-nav="rooms">← All Rooms</button>
+          <div class="room-icon-box">${room.icon}</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="mono" style="font-size:11.5px;color:var(--neon-cyan);font-weight:800;">${room.code}</span>
+              
+              <span class="tag tag-cyan">${room.pillar}</span>
+              ${room.due ? `<span class="tag tag-muted">${formatDueTag(room.due)}</span>` : ''}
+            </div>
+            <h2 style="margin-top:3px;">${room.title}</h2>
+            
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="min-width:140px;">
+            <div class="room-progress-meta" style="margin-bottom:4px;">
+              <span>ROOM PROGRESS</span>
+              <span style="color:var(--amber-bright);font-weight:700;">${prog.pct}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${prog.pct}%"></div>
+            </div>
+          </div>
+          ${prevRoom ? `<button type="button" class="btn btn-sm" data-open-room="${prevRoom.id}" title="${prevRoom.title}">‹ Prev</button>` : ''}
+          ${nextRoom ? `<button type="button" class="btn btn-cyan btn-sm" data-open-room="${nextRoom.id}" title="${nextRoom.title}">Next ›</button>` : ''}
+        </div>
+      </div>
+
+      ${window.AgentBox.renderRoomPrimer ? window.AgentBox.renderRoomPrimer(room.id) : ''}
+
+      ${window.AgentBox.RoomPhase ? window.AgentBox.RoomPhase.renderRoomPhaseBanner(window.AgentBox.RoomPhase.phaseConfigForRoom(room), window.AgentBox.RoomPhase.POW_ANCHOR_ID) : ''}
+
+      <div class="room-workspace">
+        <!-- LEFT COLUMN: Tasks, Briefings & MCQs -->
+        <div class="tasks-column">
+          ${room.tasks.map((task, idx) => {
+            const taskSolved = task.questions.every(q => st.solvedQuestions[q.id]);
+            const isCollapsed = !!collapsedTasks[task.id];
+            const taskQuestions = task.questions.filter((q) => q.type !== 'flag' && q.type !== 'readiness');
+            return `
+              <section class="task-accordion ${taskSolved ? 'solved' : ''}">
+                <button type="button" class="task-header" data-toggle-task="${task.id}">
+                  <span class="task-header-left">
+                    <span class="task-status-dot">${taskSolved ? '✓' : idx + 1}</span>
+                    <span>${task.title}</span>
+                  </span>
+                  <span class="tag practice-xp-muted ${taskSolved ? 'tag-green' : 'tag-muted'}">${taskSolved ? 'COMPLETED' : `OPEN`}</span>
+                </button>
+                <div class="task-body ${isCollapsed ? 'collapsed' : ''}">
+                  <div class="intel-prose">${task.intel}</div>
+                  ${taskQuestions.length ? `
+                    <div class="question-list">
+                      ${taskQuestions.map((q) => renderQuestionBox(q, st)).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              </section>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- RIGHT COLUMN: Interactive Sandbox / Pre-Flight Drill + Drill Checkpoint Submission -->
+        <div class="lab-column">
+          <div class="lab-shell">
+            <div class="lab-chrome">
+              <div class="lab-chrome-title">
+                <span class="terminal-dot"></span>
+                <span>${room.id === 'room-08' ? 'Phase 1 · Pre-Flight Design Review (Unattested)' : room.labTitle}</span>
+              </div>
+              <span class="tag tag-cyan">INTERACTIVE SANDBOX / PRE-FLIGHT DRILL</span>
+            </div>
+            <div class="lab-body" id="active-lab-body">
+              ${window.AgentBox.Labs.render(room.labId)}
+            </div>
+          </div>
+          ${renderFlagDock(room, st)}
+        </div>
+      </div>
+
+      ${window.AgentBox.RoomPhase ? window.AgentBox.RoomPhase.renderEngineeringPhaseSection(room) : ''}
+
+      ${room.starterArtifact && window.AgentBox.renderLabArtifact ? `
+        <section class="panel lab-artifact-panel">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">DOWNLOADABLE STARTER ARTIFACT</div>
+              <h3>${escapeHtml((window.AgentBox.LAB_ARTIFACTS[room.starterArtifact] || {}).title || 'Lab artifact')}</h3>
+            </div>
+          </div>
+          ${window.AgentBox.renderLabArtifact(room.starterArtifact)}
+        </section>
+      ` : ''}
+      ${window.AgentBox.renderRoomVideosSection ? window.AgentBox.renderRoomVideosSection(room.id) : ''}
+      ${renderCareerCard(room)}
+    `;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderCareerCard(room) {
+    const card = room && room.careerCard;
+    if (!card) return '';
+    const points = Array.isArray(card.interviewTalkingPoints) ? card.interviewTalkingPoints : [];
+    return `
+      <details class="career-card">
+        <summary class="career-card-summary">${escapeHtml(card.heading || 'Career Translation // Proof of Work')}</summary>
+        <div class="career-card-body">
+          <div class="career-card-block">
+            <div class="career-card-label">Resume bullet template</div>
+            <p class="muted" style="margin:0 0 8px;">Fill in your own measured failure mode, mitigation, latency/cost delta, and CI link. Do not paste a pre-written claim.</p>
+            <p class="career-card-bullet" data-career-bullet>${escapeHtml(card.resumeBullet || '')}</p>
+            <button type="button" class="btn btn-sm btn-cyan" data-copy-career-bullet>Copy Template</button>
+          </div>
+          <div class="career-card-block">
+            <div class="career-card-label">Interview question</div>
+            <p>${escapeHtml(card.interviewQuestion || '')}</p>
+          </div>
+          <div class="career-card-block">
+            <div class="career-card-label">Talking points</div>
+            <ul>
+              ${points.map((point) => `<li>${escapeHtml(point)}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      </details>
+    `;
+  }
+
+  /* ========================================================================
+     VIEW 4: 2027 OPS TRACKER & WEEKLY ENGINEERING REVIEW
+     ======================================================================== */
+  function derivedRoomStatus(roomId) {
+    const Store = window.AgentBox.Store;
+    const rooms = (window.AgentBox.DATA && window.AgentBox.DATA.rooms) || [];
+    const room = rooms.find((r) => r.id === roomId);
+    if (!room || !Store || typeof Store.getRoomProgress !== 'function') return 'Not started';
+    const progress = Store.getRoomProgress(room);
+    if (progress.complete) return 'Done';
+    if (progress.solved > 0) return 'In progress';
+    return 'Not started';
+  }
+
+  function renderOpsTracker() {
+    const Store = window.AgentBox.Store;
+    const DATA = window.AgentBox.DATA;
+    const st = Store.getState();
+    const today = new Date();
+
+    return `
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">REAL-WORLD EXECUTION // SELF-PACED</div>
+          <h1>Ops Tracker</h1>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="copy-cos-btn">📋 Copy Weekly Status Report</button>
+        </div>
+      </div>
+
+      <div class="personal-pacing-banner local-practice-save-bar" data-personal-pacing-notice>
+        <div class="local-practice-copy">
+          <span class="tag tag-muted">LOCAL / PRACTICE</span>
+          <span><strong>Personal Study Pacing (Browser <code>localStorage</code>):</strong> Milestone toggles, weekly reviews, and Export / Import Save JSON are mutable local study state only — visually and architecturally separate from CI-backed Proof of Work on your Public Dossier.</span>
+        </div>
+        <div class="local-practice-actions">
+          <button type="button" class="btn btn-sm" data-legacy-export>⬇ Export Save JSON · LOCAL</button>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            ⬆ Import Save JSON · PRACTICE
+            <input type="file" data-legacy-import accept="application/json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Milestone Progress Tracker</h2>
+              <span class="tag tag-cyan tracker-sync-pill">SELF-PACED MILESTONES</span>
+            </div>
+            <div class="table-scroll tracker-table-scroll" style="max-height:none;">
+              <table class="data-table tracker-table">
+                <thead>
+                  <tr>
+                    <th class="tracker-milestone">Milestone</th>
+                    ${DATA.milestones.some((m) => m.due) ? '<th>Due</th>' : ''}
+                    <th>Status</th>
+                    <th class="tracker-lab-col">Lab</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${DATA.milestones.map(m => {
+                    const status = derivedRoomStatus(m.roomId);
+                    return `
+                      <tr>
+                        <td class="tracker-milestone" style="font-weight:600;">${m.title}</td>
+                        ${m.due ? `<td class="mono" style="white-space:nowrap;color:var(--text-secondary);">${m.due}</td>` : ''}
+                        <td>
+<span class="tracker-status-derived" data-room-status="${m.roomId}" data-status="${status}">${status}</span>
+                        </td>
+                        <td class="tracker-lab-col">
+                          <button type="button" class="btn btn-sm tracker-train-btn" data-open-room="${m.roomId}">Train →</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Stale-Experiment Watchdog (7-Day Sunset)</h2>
+              <span class="tag tag-amber">NO PROGRESS 7D → DEAD OR RESTART</span>
+            </div>
+            <form id="add-exp-form" style="display:flex;gap:8px;margin-bottom:14px;">
+              <input type="text" id="new-exp-input" class="text-input" placeholder="${escapeHtml(window.AgentBox.WATCHDOG_INPUT_PLACEHOLDER || 'e.g., Automated PR Eval Gate (Day 1 baseline)')}" />
+              <button type="submit" class="btn btn-cyan btn-sm">Add</button>
+            </form>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${st.experiments.length ? st.experiments.map(exp => {
+                const parsed = new Date(exp.lastProgress);
+                const days = Number.isNaN(parsed.getTime()) ? 0 : Math.max(0, Math.floor((today - parsed) / 86400000));
+                const age = window.AgentBox.formatDaysAgo ? window.AgentBox.formatDaysAgo(exp.lastProgress) : `${days}d ago`;
+                const stale = days >= 7 && exp.status !== 'Dead';
+                return `
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:6px;background:var(--bg-input);border:1px solid ${stale ? 'var(--crimson)' : 'var(--border-subtle)'};">
+                    <div>
+                      <div style="font-weight:700;font-size:13.5px;">${escapeHtml(exp.name)}</div>
+                      <div class="mono" style="font-size:11px;color:${stale ? 'var(--crimson)' : 'var(--text-muted)'};">
+                        Last progress: ${escapeHtml(exp.lastProgress)} (${escapeHtml(age)}) · Status: ${escapeHtml(exp.status)}
+                        ${stale ? ' — ⚠️ EXCEEDED 7-DAY RULE!' : ''}
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <button type="button" class="mini-btn" data-exp-touch="${exp.id}" data-exp-status="Active">Log Progress</button>
+                      <button type="button" class="mini-btn danger" data-exp-touch="${exp.id}" data-exp-status="Dead">Mark Dead</button>
+                      <button type="button" class="mini-btn danger" data-exp-del="${exp.id}">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join('') : '<div class="watchdog-empty">No experiments yet. Add the first routine you want the 7-day watchdog to track.</div>'}
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Weekly Engineering Review</h2>
+            <span class="tag tag-muted practice-xp-muted">LOCAL LOG</span>
+          </div>
+          <form id="sunday-review-form" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
+            <div>
+              <label class="mono" style="font-size:11px;color:var(--text-secondary);">WHAT WAS BUILT / TESTED THIS WEEK?</label>
+              <input type="text" name="built" class="text-input" placeholder="e.g., Hardened inbox scan" required />
+            </div>
+            <div>
+              <label class="mono" style="font-size:11px;color:var(--text-secondary);">WHAT BROKE?</label>
+              <input type="text" name="broke" class="text-input" placeholder="e.g., OAuth token expired" required />
+            </div>
+            <div>
+              <label class="mono" style="font-size:11px;color:var(--text-secondary);">COST &amp; RETRIES TELEMETRY</label>
+              <input type="text" name="costRetries" class="text-input" placeholder="e.g., $0.08/run, 0.4 retries" required />
+            </div>
+            <div>
+              <label class="mono" style="font-size:11px;color:var(--text-secondary);">NEXT WEEK’S TARGET</label>
+              <input type="text" name="nextTarget" class="text-input" placeholder="e.g., Commit Room 02 skill" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Log Weekly Review</button>
+          </form>
+
+          <h3 style="margin-bottom:10px;">Review Logbook (${st.weeklyReviews.length})</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;">
+            ${st.weeklyReviews.length ? st.weeklyReviews.map(r => `
+              <div style="padding:10px 12px;border-radius:6px;background:var(--bg-input);border:1px solid var(--border-subtle);font-size:12.5px;">
+                <div class="mono" style="color:var(--neon-cyan);font-size:11px;margin-bottom:4px;">${r.date}</div>
+                <div><strong>Built:</strong> ${r.built}</div>
+                <div><strong>Broke:</strong> ${r.broke}</div>
+                <div><strong>Cost/Retries:</strong> ${r.costRetries}</div>
+                <div><strong>Next:</strong> ${r.nextTarget}</div>
+              </div>
+            `).join('') : '<p class="muted" style="font-size:13px;">No weekly reviews logged yet. Finish your first hands-on session and log it here.</p>'}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ========================================================================
+     VIEW 5: BADGES, RANKS & SAVE CODEX
+     ======================================================================== */
+  function guestCatalogState() {
+    const DATA = window.AgentBox.DATA || { badges: [], ranks: [] };
+    return {
+      xp: 0,
+      unlockedBadges: {},
+      ranks: DATA.ranks || []
+    };
+  }
+
+  function guestCatalogState() {
+    const DATA = window.AgentBox.DATA || { badges: [], ranks: [] };
+    return {
+      xp: 0,
+      unlockedBadges: {},
+      ranks: DATA.ranks || []
+    };
+  }
+
+  // Remembers whether the visitor expanded the Local Practice Gamification section
+  // across re-renders (e.g., Codex category filters). null = default by auth state.
+  let practiceGamificationOpen = null;
+
+  function renderCodexHeader(actions = '') {
+    return `
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">Engineering Reference // Production Patterns</div>
+          <h1>Badges</h1>
+        </div>
+        ${actions}
+      </div>
+    `;
+  }
+
+  function renderCodexFallback() {
+    const st = guestCatalogState();
+    const rankInfo = { current: (st.ranks && st.ranks[0]) || { badge: '', name: '' } };
+    return `
+      ${renderCodexHeader()}
+      <div class="guest-preview-banner" data-badges-guest-banner>
+        <strong>Guest preview.</strong>
+        The Engineering Codex stays readable without an account. Browser drill checkpoints remain local to this device.
+        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to the Public Dossier. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation (WestRocky/spaceeggz-grader).
+      </div>
+      ${renderOperatorCodex()}
+    `;
+  }
+
+  function renderCodex() {
+    const DATA = window.AgentBox.DATA || { badges: [], ranks: [] };
+    let st = guestCatalogState();
+    let rankInfo = { current: (DATA.ranks && DATA.ranks[0]) || { badge: '', name: 'Observer' } };
+    try {
+      const Store = window.AgentBox.Store;
+      if (Store && typeof Store.getState === 'function') st = Store.getState() || st;
+      if (Store && typeof Store.getRankInfo === 'function') rankInfo = Store.getRankInfo() || rankInfo;
+    } catch (_) {
+      st = guestCatalogState();
+    }
+    const signedIn = isSignedIn();
+    const guestBanner = signedIn ? '' : `
+      <div class="guest-preview-banner" data-badges-guest-banner>
+        <strong>Guest preview.</strong>
+        The Engineering Codex stays readable without an account. Browser drill checkpoints remain local to this device.
+        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to the Public Dossier. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation (WestRocky/spaceeggz-grader).
+      </div>
+    `;
+
+    const actions = `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-cyan" id="preview-operator-btn">Preview Public Profile</button>
+          <span class="tag tag-muted" data-codex-local-notice>LOCAL / PRACTICE</span>
+          <span class="local-practice-inline-note">Browser <code>localStorage</code> only — not CI Proof of Work</span>
+        </div>`;
+
+    return `
+      ${renderCodexHeader(actions)}
+      ${guestBanner}
+
+      ${renderOperatorCodex()}
+
+    `;
+  }
+
+  function renderOperatorCodex() {
+    const entries = window.AgentBox.CODEX_ENTRIES || [];
+    const categories = ['All', 'Architecture', 'Threat Vector', 'RAG & Retrieval', 'Sandboxing', 'Observability', 'CI/CD & Evals', 'Reliability'];
+    const visible = codexFilter === 'All' ? entries : entries.filter((entry) => entry.category === codexFilter);
+    return `
+      <div class="panel" id="operator-codex" data-operator-codex>
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">FIELD MANUAL // PRODUCTION PATTERNS</div>
+            <h2>Badges</h2>
+          </div>
+          <span class="tag tag-cyan">${visible.length} ENTRIES</span>
+        </div>
+        <div class="codex-filters">
+          ${categories.map((category) => `
+            <button type="button" class="btn btn-sm ${codexFilter === category ? 'btn-primary' : ''}" data-codex-filter="${category}">${category}</button>
+          `).join('')}
+        </div>
+        ${visible.map((entry) => `
+          <article class="codex-entry" data-codex-id="${escapeHtml(entry.id)}">
+            <span class="tag tag-amber">${escapeHtml(entry.category)}</span>
+            <h3>${escapeHtml(entry.title)}</h3>
+            <p class="codex-rule">${escapeHtml(entry.rule)}</p>
+            <p class="codex-failure"><strong>Failure mode prevented:</strong> ${escapeHtml(entry.failureMode || '')}</p>
+            <div class="codex-patterns">
+              <div class="codex-pattern bad">
+                <div class="codex-pattern-label">Bad Pattern</div>
+                <pre>${escapeHtml(entry.badPattern)}</pre>
+              </div>
+              <div class="codex-pattern good">
+                <div class="codex-pattern-label">Good Pattern</div>
+                <pre>${escapeHtml(entry.goodPattern)}</pre>
+              </div>
+            </div>
+            <a class="codex-room-link" href="#/room/${escapeHtml(String(entry.roomId || '').replace('room-', ''))}">${escapeHtml(entry.room)}</a>
+          </article>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderOperatorView() {
+    if (!window.AgentBox.OperatorProfile) {
+      return '<section class="panel"><p>Operator profile renderer is unavailable.</p></section>';
+    }
+    if (operatorHandle === 'reference') {
+      return window.AgentBox.OperatorProfile.render(window.AgentBox.OperatorProfile.referenceDossier());
+    }
+    if (operatorHandle === 'me') {
+      hydrateLocalReceipts();
+      return window.AgentBox.OperatorProfile.render(window.AgentBox.OperatorProfile.localDossier());
+    }
+    return window.AgentBox.OperatorProfile.render(operatorProfileState.profile, {
+      loading: operatorProfileState.loading,
+      error: operatorProfileState.error
+    });
+  }
+
+  let receiptHydration = Promise.resolve();
+  let receiptHydrationSettled = false;
+  let receiptHydrationInFlight = false;
+  function hydrateLocalReceipts(force = false) {
+    const Store = window.AgentBox.Store;
+    if (!Store) return receiptHydration;
+    if (receiptHydrationInFlight) return receiptHydration;
+    if (receiptHydrationSettled && !force) return receiptHydration;
+    if (typeof Store.distrustClientReceiptFlags === 'function') {
+      Store.distrustClientReceiptFlags();
+    }
+    const st = Store.getState();
+    const pending = Object.entries(st.verifiedArtifacts || {}).filter(([, item]) => item && item.receipt);
+    receiptHydrationSettled = false;
+    if (!pending.length) {
+      receiptHydrationSettled = true;
+      return receiptHydration;
+    }
+    receiptHydrationInFlight = true;
+    receiptHydration = Promise.all(pending.map(async ([roomId, item]) => {
+      try {
+        const res = await fetch('/api/verify-receipt', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ receipt: item.receipt })
+        });
+        const data = await res.json().catch(() => ({}));
+        const ok = Boolean(res.ok && data && data.ok && data.payload);
+        Store.setVerifiedArtifact(roomId, { ...item, receiptVerified: ok, status: ok ? 'verified' : 'unverified' });
+      } catch (_) {
+        Store.setVerifiedArtifact(roomId, { ...item, receiptVerified: false, status: 'unverified' });
+      }
+    })).then(() => {
+      receiptHydrationInFlight = false;
+      receiptHydrationSettled = true;
+      if (currentView === 'operator' && operatorHandle === 'me') render();
+    });
+    return receiptHydration;
+  }
+
+  async function loadRemoteOperator(handle) {
+    operatorProfileState = { loading: true, error: '', profile: null };
+    render();
+    try {
+      const res = await fetch(`/api/operator/${encodeURIComponent(handle)}`, { credentials: 'same-origin' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error((data && data.error) || 'Operator profile not found.');
+      operatorProfileState = { loading: false, error: '', profile: data.operator };
+    } catch (err) {
+      operatorProfileState = { loading: false, error: err.message || 'Unable to load operator profile.', profile: null };
+    }
+    if (currentView === 'operator' && operatorHandle === handle) render();
+  }
+
+  /* ========================================================================
+     VIEW: START HERE + FAQ
+     ======================================================================== */
+  function renderStartHere() {
+    const faqs = [
+      {
+        q: 'Who should NOT start here?',
+        a: 'This is not a weekend checklist. Do not start here if you cannot yet write Python 3.12+, use Git and GitHub Actions, validate JSON Schema / Pydantic, debug from a CLI, or handle basic REST/LLM API errors. Labs assume you can write tests, read a failing CI log, and debug a schema or HTTP error without a no-code shortcut.'
+      },
+      {
+        q: 'Is SpaceEggz free?',
+        a: 'Yes. The SpaceEggz labs on spaceeggz.com are free to use. GitHub and the optional AI assistants have their own free plans if you choose to use them.'
+      },
+      {
+        q: 'What is Proof of Work and why connect GitHub?',
+        a: 'Proof of Work is a public record of the rooms you finished. Connecting GitHub lets SpaceEggz write that record to one portfolio repository you choose, so you can share what you completed.'
+      },
+      {
+        q: 'Is connecting the SpaceEggz GitHub App safe?',
+        a: 'Yes, when you install it on only one repository. Create a dedicated SpaceEggz portfolio repo such as agentbox-labs, then install the SpaceEggz GitHub App on that single repo. SpaceEggz does not get access to your other repositories.'
+      },
+      {
+        q: 'Will syncing spoil checkpoint answers in my public repo?',
+        a: 'No. Sync marks completed tasks as verified and never publishes the secret DRILL-CHECKPOINT strings. Your public repo shows progress, not the answers.'
+      },
+      {
+        q: 'Do I need my own AI bot to do the labs?',
+        a: 'No. Any free assistant works alongside the labs, including Grok at grok.com, ChatGPT, Claude, or Gemini. If you want a private setup, you can use local Ollama instead.'
+      },
+      {
+        q: 'Where is my progress saved?',
+        a: 'If you are browsing as a guest, progress stays in this browser. If you sign in with GitHub or email and password, progress also saves to your SpaceEggz cloud account so you can continue on another device.'
+      },
+      {
+        q: 'What is the Capstone project?',
+        a: 'The Capstone is your own portfolio project. You pick one everyday problem, then design, test, and write it up as you finish rooms. When you sync GitHub Proof of Work, the Capstone appears at the top of your portfolio repo.'
+      }
+    ];
+
+    return `
+      <section class="page-header">
+        <div>
+          <div class="eyebrow">OPERATOR ORIENTATION // ENGINEERING PREREQUISITES REQUIRED</div>
+          <h1>Start Here</h1>
+          <p class="muted" style="margin:8px 0 0;max-width:720px;">
+            Follow these four steps to get oriented. Study Bot is optional help, not a substitute for the engineering prerequisites listed below.
+          </p>
+          ${renderEngineeringPrereqs()}
+        </div>
+        <button type="button" class="btn btn-cyan" data-nav="faq">Jump to FAQ</button>
+      </section>
+
+      <ol class="start-steps">
+        <li class="panel start-step">
+          <div class="start-step-num">1</div>
+          <div>
+            <h2>Sign in</h2>
+            <p>Create a free account so your progress can follow you. <strong>Sign in with GitHub</strong> is the easiest path if you want a public Proof of Work portfolio. Email and password also work if you only want to save progress in the cloud.</p>
+            <p class="muted">Guests can still try the labs. Guest progress stays in this browser until you sign in.</p>
+            <div class="hero-actions">
+              ${(() => {
+                const user = window.AgentBox.Auth && window.AgentBox.Auth.getUser && window.AgentBox.Auth.getUser();
+                if (user) {
+                  return `<p class="start-signed-in">Signed in as ${escapeHtml(user.displayName)} ✓</p>`;
+                }
+                return `<button type="button" class="btn btn-primary" data-open-signin>Sign in</button>`;
+              })()}
+            </div>
+          </div>
+        </li>
+
+        <li class="panel start-step">
+          <div class="start-step-num">2</div>
+          <div>
+            <h2>Open your first room</h2>
+            <p>Rooms are short labs. Open <strong>Room 00</strong> first. Inside a room you will see:</p>
+            <ul class="start-plain-list">
+              <li><strong>Tasks</strong> explain the idea, then ask a multiple-choice question.</li>
+              <li><strong>Hints</strong> are optional. Use one if you are stuck. Hints are optional study aids.</li>
+              <li><strong>The lab workspace</strong> is a safe practice pane. Change the controls, run the check, and read the result.</li>
+              <li><strong>Drill checkpoint checks</strong> sit directly under the Interactive Sandbox / Pre-Flight Drill. Paste the minted local DRILL-CHECKPOINT and submit it. A correct check marks the task complete locally.</li>
+            </ul>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" data-open-room="room-00">Open Room 00</button>
+              <button type="button" class="btn" data-nav="rooms">Browse all rooms</button>
+            </div>
+          </div>
+        </li>
+
+        <li class="panel start-step">
+          <div class="start-step-num">3</div>
+          <div>
+            <h2>Save Proof of Work to GitHub</h2>
+            <p>When you want a public record of finished rooms:</p>
+            <ol class="start-plain-list">
+              <li>Sign in with GitHub.</li>
+              <li>Create one SpaceEggz portfolio repository on GitHub, for example <code>agentbox-labs</code>.</li>
+              <li>Install the SpaceEggz GitHub App on <strong>only that single repo</strong>.</li>
+              <li>Open GitHub PoW and click Sync.</li>
+            </ol>
+            <p>We never touch your other repositories, and we never publish secret checkpoint answers. Synced files mark tasks as verified without leaking the DRILL-CHECKPOINT strings.</p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" data-open-pow>Open GitHub Proof of Work</button>
+            </div>
+          </div>
+        </li>
+
+        <li class="panel start-step">
+          <div class="start-step-num">4</div>
+          <div>
+            <h2>Don't have your own AI bot?</h2>
+            <p>You do not need one. Signed-in members can use the built-in <strong>Study Bot</strong> button in the corner. You can also use any free browser assistant next to the labs:</p>
+            <ul class="start-plain-list">
+              <li><a href="https://grok.com" target="_blank" rel="noopener noreferrer">Grok</a> at grok.com</li>
+              <li>ChatGPT, Claude, or Gemini in the browser</li>
+              <li><a href="https://ollama.com" target="_blank" rel="noopener noreferrer">Ollama</a> if you want a private local setup</li>
+            </ul>
+            <p class="muted">The labs themselves run in SpaceEggz. An assistant is optional help, not a requirement.</p>
+          </div>
+        </li>
+      </ol>
+
+      <section id="faq" class="faq-section">
+        <div class="page-header">
+          <div>
+            <div class="eyebrow">FAQ // QUICK ANSWERS</div>
+            <h2>Frequently asked questions</h2>
+          </div>
+        </div>
+        <div class="faq-list">
+          ${faqs.map((item, idx) => `
+            <article class="faq-item">
+              <button type="button" class="faq-toggle" data-faq-toggle aria-expanded="false" aria-controls="faq-panel-${idx}" id="faq-btn-${idx}">
+                <span>${item.q}</span>
+                <span class="faq-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-panel" id="faq-panel-${idx}" role="region" aria-labelledby="faq-btn-${idx}" hidden>
+                <p>${item.a}</p>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      </section>
+    `;
+  }
+
+  function renderGovernancePage(kind) {
+    if (kind === 'privacy') {
+      return `
+        <section class="panel governance-page" data-governance-page="privacy">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">GOVERNANCE // DATA HANDLING</div>
+              <h1>Privacy Policy</h1>
+            </div>
+            <span class="tag tag-cyan">SPACEEGGZ v1.0.0</span>
+          </div>
+          <p>SpaceEggz stores guest lab progress, milestone toggles, and weekly reviews locally in your browser via <code>localStorage</code>. No third-party ad trackers or behavioral analytics scripts are loaded.</p>
+          <p>If you choose to create an account or sign in with GitHub, your handle, public Proof of Work receipt metadata, and Study Bot rate-limit counters are stored in Cloudflare D1 solely to operate the workspace. Custom Study Bot prompts are processed via Cloudflare Workers AI (<code>@cf/meta/llama-3.1-8b-instruct-fast</code>).</p>
+          <p class="muted">You can export or clear local browser state at any time from Local state in the footer, or request account deletion via GitHub Issues.</p>
+          <div class="hero-actions">
+            <a class="btn btn-sm btn-cyan" href="#/command-hq">← Back to Command HQ</a>
+            <a class="btn btn-sm" href="#/terms">Terms of Service</a>
+            <a class="btn btn-sm" href="#/contact">Contact &amp; Support</a>
+          </div>
+        </section>
+      `;
+    }
+    if (kind === 'terms') {
+      return `
+        <section class="panel governance-page" data-governance-page="terms">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">GOVERNANCE // USAGE TERMS</div>
+              <h1>Terms of Service</h1>
+            </div>
+            <span class="tag tag-cyan">MIT LICENSE</span>
+          </div>
+          <p>SpaceEggz labs, reference harnesses, and public documentation are provided "as is" under the MIT License for educational and engineering evaluation purposes.</p>
+          <p>Self-hosted GitHub Actions receipts remain <strong>Tier 1 · Self-Verified / Unattested</strong> unless a Tier 2 external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) verifies them. <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation. Regulatory tables are <strong>Control Mapping Targets only — not a certification</strong> or formal audit opinion.</p>
+          <div class="hero-actions">
+            <a class="btn btn-sm btn-cyan" href="#/command-hq">← Back to Command HQ</a>
+            <a class="btn btn-sm" href="#/privacy">Privacy Policy</a>
+            <a class="btn btn-sm" href="#/contact">Contact &amp; Support</a>
+          </div>
+        </section>
+      `;
+    }
+    return `
+      <section class="panel governance-page" data-governance-page="contact">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">GOVERNANCE // SUPPORT &amp; SECURITY</div>
+            <h1>Contact &amp; Support</h1>
+          </div>
+          <span class="tag tag-cyan">OPEN SOURCE</span>
+        </div>
+        <p>For bug reports, security disclosures, or engineering questions about SpaceEggz and the <code>agentbox-capstone-template</code> eval harness:</p>
+        <ul class="start-plain-list">
+          <li><strong>Repository &amp; Issue Tracker:</strong> <a class="dossier-link" href="https://github.com/WestRocky/spaceeggz/issues" target="_blank" rel="noopener noreferrer">github.com/WestRocky/spaceeggz/issues</a></li>
+          <li><strong>Reference Capstone Template:</strong> <a class="dossier-link" href="https://github.com/WestRocky/agentbox-capstone-template" target="_blank" rel="noopener noreferrer">github.com/WestRocky/agentbox-capstone-template</a></li>
+          <li><strong>Maintainer Profile:</strong> <a class="dossier-link" href="https://github.com/WestRocky" target="_blank" rel="noopener noreferrer">github.com/WestRocky</a> · <a class="dossier-link" href="https://x.com/west7lol" target="_blank" rel="noopener noreferrer">@west7lol</a></li>
+        </ul>
+        <div class="hero-actions">
+          <a class="btn btn-sm btn-cyan" href="#/command-hq">← Back to Command HQ</a>
+          <a class="btn btn-sm" href="#/privacy">Privacy Policy</a>
+          <a class="btn btn-sm" href="#/terms">Terms of Service</a>
+        </div>
+      </section>
+    `;
+  }
+
+  /* ========================================================================
+     RENDER DISPATCH & EVENT BINDING
+     ======================================================================== */
+  function render() {
+    const main = document.getElementById('main-content');
+    if (!main) return;
+
+    if (currentView === 'dashboard') main.innerHTML = renderDashboard();
+    else if (currentView === 'start' || currentView === 'faq') main.innerHTML = renderStartHere();
+    else if (currentView === 'rooms') main.innerHTML = renderRoomsCatalog();
+    else if (currentView === 'room') main.innerHTML = renderRoomWorkspace();
+    else if (currentView === 'tracker') main.innerHTML = renderOpsTracker();
+    else if (currentView === 'codex') {
+      try {
+        main.innerHTML = renderCodex();
+      } catch (_) {
+        main.innerHTML = renderCodexFallback();
+      }
+    }
+    else if (currentView === 'capstone') main.innerHTML = window.AgentBox.Capstone.render();
+    else if (currentView === 'operator') main.innerHTML = renderOperatorView();
+    else if (currentView === 'pow') main.innerHTML = window.AgentBox.PowBlueprint
+      ? window.AgentBox.PowBlueprint.render(powRoomId)
+      : '<section class="panel"><p>Proof of Work blueprint renderer is unavailable.</p></section>';
+    else if (currentView === 'privacy' || currentView === 'terms' || currentView === 'contact') {
+      main.innerHTML = renderGovernancePage(currentView);
+    }
+
+    refreshHud();
+    bindViewEvents(main);
+  }
+
+  function bindViewEvents(root) {
+    const Store = window.AgentBox.Store;
+
+    // Phase jump links scroll in place; never let href="#anchor" overwrite the SPA hash route.
+    root.querySelectorAll('[data-phase-jump]').forEach(link => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        const target = document.getElementById(link.dataset.phaseJump);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+    const DATA = window.AgentBox.DATA;
+    const Sound = window.AgentBox.Sound;
+
+    // Navigation & open room buttons
+    root.querySelectorAll('[data-open-room]').forEach(el => {
+      el.addEventListener('click', (event) => {
+        event.stopPropagation();
+        Sound.play('click');
+        openRoom(el.dataset.openRoom);
+      });
+    });
+
+    root.querySelectorAll('[data-view-pow]').forEach(el => {
+      el.addEventListener('click', (event) => {
+        event.stopPropagation();
+        event.preventDefault();
+        Sound.play('click');
+        openPow(el.dataset.viewPow);
+      });
+    });
+
+    root.querySelectorAll('[data-nav]').forEach(el => {
+      el.addEventListener('click', (event) => {
+        event.stopPropagation();
+        Sound.play('click');
+        navigate(el.dataset.nav);
+      });
+    });
+
+    root.querySelectorAll('[data-open-dossier]').forEach(el => {
+      el.addEventListener('click', (event) => {
+        event.stopPropagation();
+        Sound.play('click');
+        openOperator(el.dataset.openDossier || publicDossierHandle());
+      });
+    });
+
+    root.querySelector('#dash-open-attackbox')?.addEventListener('click', () => {
+      window.AgentBox.AttackBox.toggle(true);
+    });
+
+    root.querySelector('[data-open-signin]')?.addEventListener('click', () => {
+      window.AgentBox.Sound.play('click');
+      window.AgentBox.Auth && window.AgentBox.Auth.openModal('login');
+    });
+
+    root.querySelector('[data-open-pow]')?.addEventListener('click', () => {
+      window.AgentBox.Sound.play('click');
+      const user = window.AgentBox.Auth && window.AgentBox.Auth.getUser();
+      if (!user) {
+        window.AgentBox.Auth && window.AgentBox.Auth.openModal('login');
+        return;
+      }
+      window.AgentBox.GitHubPow && window.AgentBox.GitHubPow.open();
+    });
+
+    root.querySelectorAll('[data-faq-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.faq-item');
+        const panel = item && item.querySelector('.faq-panel');
+        const icon = btn.querySelector('.faq-icon');
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+        if (item) item.classList.toggle('open', !open);
+        if (panel) panel.hidden = open;
+        if (icon) icon.textContent = open ? '+' : '–';
+        window.AgentBox.Sound.play('click');
+      });
+    });
+
+    if (currentView === 'faq') {
+      document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    if (currentView === 'capstone' && window.AgentBox.Capstone) {
+      window.AgentBox.Capstone.bind(root);
+    }
+
+    if (currentView === 'operator' && window.AgentBox.OperatorProfile && window.AgentBox.OperatorProfile.bind) {
+      window.AgentBox.OperatorProfile.bind(root);
+    }
+
+    // Dashboard 1% target checkboxes
+    root.querySelectorAll('[data-target-check]').forEach(el => {
+      el.addEventListener('change', e => {
+        Store.setTargetCheck(e.target.dataset.targetCheck, e.target.checked);
+        Sound.play('click');
+        render();
+      });
+    });
+
+    // Rooms difficulty filter
+    root.querySelectorAll('[data-filter-diff]').forEach(el => {
+      el.addEventListener('click', () => {
+        difficultyFilter = el.dataset.filterDiff;
+        Sound.play('click');
+        render();
+      });
+    });
+
+    // Room Workspace Events
+    if (currentView === 'room') {
+      const room = DATA.rooms.find(r => r.id === activeRoomId) || DATA.rooms[0];
+
+      // Task accordions
+      root.querySelectorAll('[data-toggle-task]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tid = btn.dataset.toggleTask;
+          collapsedTasks[tid] = !collapsedTasks[tid];
+          Sound.play('click');
+          render();
+        });
+      });
+
+      // MCQ submissions
+      root.querySelectorAll('[data-mcq-qid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qid = btn.dataset.mcqQid;
+          const idx = parseInt(btn.dataset.mcqIdx, 10);
+          const q = findQuestion(room, qid);
+          if (!q) return;
+          if (idx === q.answerIndex) {
+            Store.markQuestionSolved(q, room);
+            render();
+          } else {
+            btn.classList.add('selected-wrong');
+            Sound.play('error');
+            toast('Incorrect Answer', 'Check the task intel or reveal a hint and try again.', 'err');
+          }
+        });
+      });
+
+      // Flag submissions
+      root.querySelectorAll('[data-flag-qid]').forEach(form => {
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          const qid = form.dataset.flagQid;
+          const q = findQuestion(room, qid);
+          const inp = form.querySelector('input');
+          if (!q || !inp) return;
+          const val = inp.value.trim();
+          const checkpoint = window.AgentBox.DrillCheckpoint;
+          const matched = checkpoint && typeof checkpoint.matches === 'function'
+            ? checkpoint.matches(val, q.answer)
+            : val.toUpperCase() === q.answer.toUpperCase();
+          if (matched) {
+            Store.markQuestionSolved(q, room);
+            render();
+          } else {
+            Sound.play('error');
+            toast('Invalid Drill Checkpoint', 'That local checkpoint does not match. Complete the Interactive Sandbox / Pre-Flight Drill to mint it.', 'err');
+          }
+        });
+      });
+
+      // Hints
+      root.querySelectorAll('[data-hint-qid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          Store.revealHint(btn.dataset.hintQid);
+          Sound.play('click');
+          render();
+        });
+      });
+
+      // Bind Interactive Lab pane
+      const labBody = root.querySelector('#active-lab-body');
+      if (labBody) {
+        const rerenderLab = () => {
+          labBody.innerHTML = window.AgentBox.Labs.render(room.labId);
+          window.AgentBox.Labs.bindEvents(labBody, room.id, rerenderLab);
+        };
+        window.AgentBox.Labs.bindEvents(labBody, room.id, rerenderLab);
+      }
+
+      const yamlText = () => (DATA.agentEvalsYml || root.querySelector('#agent-evals-yml')?.textContent || '');
+      const artifactById = (id) => (window.AgentBox.LAB_ARTIFACTS && window.AgentBox.LAB_ARTIFACTS[id]) || null;
+
+      root.querySelectorAll('[data-copy-artifact]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const artifact = artifactById(btn.dataset.copyArtifact);
+          if (!artifact) return;
+          navigator.clipboard && navigator.clipboard.writeText(artifact.content).catch(() => {});
+          Sound.play('click');
+          toast('Artifact Copied', `${artifact.filename} copied to clipboard.`);
+        });
+      });
+
+      root.querySelectorAll('[data-download-artifact]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const artifact = artifactById(btn.dataset.downloadArtifact);
+          if (!artifact) return;
+          const blob = new Blob([artifact.content], { type: artifact.mime || 'text/plain;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = artifact.filename;
+          a.click();
+          URL.revokeObjectURL(url);
+          Sound.play('click');
+          toast('Artifact Downloaded', `Saved ${artifact.filename} for your Proof of Work repo.`);
+        });
+      });
+
+      root.querySelectorAll('[data-copy-yaml]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const text = yamlText();
+          navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {});
+          Sound.play('click');
+          toast('Workflow Copied', '.github/workflows/agent-evals.yml copied to clipboard.');
+        });
+      });
+
+      root.querySelectorAll('[data-download-yaml]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const blob = new Blob([yamlText()], { type: 'text/yaml;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'agent-evals.yml';
+          a.click();
+          URL.revokeObjectURL(url);
+          Sound.play('click');
+          toast('Workflow Downloaded', 'Saved agent-evals.yml for your Proof of Work repo.');
+        });
+      });
+
+      root.querySelector('[data-copy-career-bullet]')?.addEventListener('click', () => {
+        const bullet = room.careerCard && room.careerCard.resumeBullet;
+        if (!bullet) return;
+        navigator.clipboard && navigator.clipboard.writeText(bullet).catch(() => {});
+        Sound.play('click');
+        toast('Resume Bullet Copied', 'Career translation bullet copied to clipboard.');
+      });
+
+      root.querySelector('#verify-artifact-btn')?.addEventListener('click', async () => {
+        const runInput = root.querySelector('#artifact-run-url');
+        const userInput = root.querySelector('#artifact-github-username');
+        const status = root.querySelector('#artifact-status');
+        const githubRunUrl = runInput ? runInput.value.trim() : '';
+        const claimedUsername = userInput ? userInput.value.trim() : '';
+        if (!/^https:\/\/github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)\/actions\/runs\/(\d+)\/?$/.test(githubRunUrl)) {
+          if (status) {
+            status.dataset.state = 'error';
+            status.textContent = 'Invalid URL format. Use https://github.com/<owner>/<repo>/actions/runs/<run_id>.';
+          }
+          Sound.play('error');
+          return;
+        }
+        if (!claimedUsername) {
+          if (status) {
+            status.dataset.state = 'error';
+            status.textContent = 'claimed_github_username is required unless a GitHub OAuth session provides the username.';
+          }
+          Sound.play('error');
+          return;
+        }
+        if (status) {
+          status.dataset.state = '';
+          status.textContent = 'Checking ownership, workflow integrity, and canonical file hashes…';
+        }
+        try {
+          const res = await fetch('/api/verify-artifact', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              room_id: room.code,
+              github_run_url: githubRunUrl,
+              claimed_github_username: claimedUsername
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error((data && data.error) || 'Verification failed.');
+          const payload = data.receipt && data.receipt.payload;
+          if (!payload) throw new Error('Verification receipt missing.');
+          Store.setVerifiedArtifact(room.id, {
+            url: `https://github.com/${payload.owner}/${payload.repo}/actions/runs/${payload.run_id}`,
+            repoUrl: `https://github.com/${payload.owner}/${payload.repo}`,
+            workflowRunUrl: `https://github.com/${payload.owner}/${payload.repo}/actions/runs/${payload.run_id}`,
+            commitSha: payload.head_sha,
+            owner: payload.owner,
+            type: 'workflow',
+            verifiedAt: payload.verified_at,
+            receipt: data.receipt,
+            receiptVerified: true,
+            status: 'verified'
+          });
+          Sound.play('success');
+          toast('Artifact Verified', `${room.code} now has a signed CI receipt.`);
+          render();
+        } catch (err) {
+          if (status) {
+            status.dataset.state = 'error';
+            status.textContent = err.message || 'Verification failed.';
+          }
+          Sound.play('error');
+        }
+      });
+    }
+
+    // Ops Tracker Events
+    if (currentView === 'tracker') {
+      root.querySelectorAll('[data-milestone-id]').forEach(sel => {
+        sel.addEventListener('change', e => {
+          Store.setMilestoneStatus(e.target.dataset.milestoneId, e.target.value);
+          Sound.play('click');
+          toast('Milestone Updated', `Status saved as "${e.target.value}".`);
+        });
+      });
+
+      root.querySelector('#add-exp-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = root.querySelector('#new-exp-input');
+        if (inp && inp.value.trim()) {
+          Store.addExperiment(inp.value);
+          Sound.play('click');
+          render();
+        }
+      });
+
+      root.querySelectorAll('[data-exp-touch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          Store.touchExperiment(btn.dataset.expTouch, btn.dataset.expStatus);
+          Sound.play('click');
+          render();
+        });
+      });
+
+      root.querySelectorAll('[data-exp-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          Store.deleteExperiment(btn.dataset.expDel);
+          render();
+        });
+      });
+
+      root.querySelector('#sunday-review-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        Store.addWeeklyReview({
+          built: fd.get('built'),
+          broke: fd.get('broke'),
+          costRetries: fd.get('costRetries'),
+          nextTarget: fd.get('nextTarget')
+        });
+        render();
+      });
+
+      root.querySelector('#copy-cos-btn')?.addEventListener('click', () => {
+        const md = Store.generateChiefOfStaffMarkdown();
+        navigator.clipboard && navigator.clipboard.writeText(md).catch(() => {});
+        toast('Weekly Status Report Copied', 'Markdown progress report copied to clipboard (also available via `export-cos` in QuickNav).');
+      });
+    }
+
+    // Codex Save / Import / Reset Events (also bound on the local practice dossier #/operator/me)
+    if (currentView === 'codex' || (currentView === 'operator' && operatorHandle === 'me')) {
+      root.querySelector('#preview-operator-btn')?.addEventListener('click', () => {
+        Sound.play('click');
+        openOperator(publicDossierHandle());
+      });
+
+      root.querySelector('[data-local-practice-gamification]')?.addEventListener('toggle', (event) => {
+        practiceGamificationOpen = !!event.currentTarget.open;
+      });
+
+      root.querySelectorAll('[data-codex-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          codexFilter = btn.dataset.codexFilter;
+          Sound.play('click');
+          render();
+        });
+      });
+
+      root.querySelector('#export-save-btn')?.addEventListener('click', () => {
+        const blob = new Blob([Store.exportJson()], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'space-eggz-save.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('Save Exported', 'Downloaded space-eggz-save.json');
+      });
+
+      root.querySelector('#import-save-input')?.addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            Store.importJson(String(reader.result));
+            hydrateLocalReceipts(true);
+            toast('Save Imported', 'Operator progress restored successfully.');
+            render();
+          } catch (_) {
+            toast('Import Failed', 'Invalid JSON save file.', 'err');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      root.querySelector('#reset-save-btn')?.addEventListener('click', () => {
+        if (confirm('Reset local checkpoints and tracker logs?')) {
+          Store.resetAll();
+          toast('Progress Reset', 'Returned to Observer baseline.', 'warn');
+          render();
+        }
+      });
+    }
+  }
+
+  function findQuestion(room, qid) {
+    for (const t of room.tasks) {
+      for (const q of t.questions) {
+        if (q.id === qid) return q;
+      }
+    }
+    return null;
+  }
+
+  function navigate(view) {
+    currentView = view;
+    if (view === 'operator') operatorHandle = publicDossierHandle();
+    closeMobileNav();
+    writeHash();
+    render();
+    if (view !== 'faq') scrollViewToTop();
+  }
+
+  function openOperator(handle) {
+    operatorHandle = handle || 'me';
+    currentView = 'operator';
+    closeMobileNav();
+    writeHash();
+    render();
+    scrollViewToTop();
+    if (operatorHandle && operatorHandle !== 'me' && operatorHandle !== 'reference') {
+      loadRemoteOperator(operatorHandle);
+    }
+  }
+
+  function openRoom(roomId) {
+    activeRoomId = roomId;
+    currentView = 'room';
+    closeMobileNav();
+    writeHash();
+    render();
+    scrollViewToTop();
+  }
+
+  function openPow(roomId) {
+    powRoomId = roomId || 'room-00';
+    activeRoomId = powRoomId;
+    currentView = 'pow';
+    closeMobileNav();
+    writeHash();
+    render();
+    scrollViewToTop();
+  }
+
+  function applyHash() {
+    const parsed = parseHash(window.location.hash);
+    applyingHash = true;
+    if (parsed.view === 'pow' && parsed.roomId) {
+      powRoomId = parsed.roomId;
+      activeRoomId = parsed.roomId;
+      currentView = 'pow';
+    } else if (parsed.view === 'room' && parsed.roomId) {
+      activeRoomId = parsed.roomId;
+      currentView = 'room';
+    } else if (parsed.view === 'operator') {
+      operatorHandle = parsed.handle || 'me';
+      currentView = 'operator';
+    } else {
+      currentView = parsed.view;
+    }
+    closeMobileNav();
+    window.AgentBox.AttackBox && window.AgentBox.AttackBox.close && window.AgentBox.AttackBox.close();
+    render();
+    applyingHash = false;
+    const canonical = hashForState();
+    if (window.location.hash !== canonical) {
+      history.replaceState(null, '', canonical);
+    }
+    if (parsed.view === 'operator' && operatorHandle && operatorHandle !== 'me' && operatorHandle !== 'reference') {
+      loadRemoteOperator(operatorHandle);
+    }
+    if (parsed.view !== 'faq') scrollViewToTop();
+  }
+
+  function getStudyContext() {
+    if (currentView === 'capstone') {
+      return { label: 'Capstone Project Review' };
+    }
+    if (currentView === 'start' || currentView === 'faq') {
+      return { label: 'Start Here Orientation' };
+    }
+    if (currentView === 'operator') {
+      return { label: 'Public Operator Profile' };
+    }
+    if (currentView === 'pow') {
+      return { label: `PoW Blueprint ${String(powRoomId || '').toUpperCase()}`, roomId: powRoomId };
+    }
+    if (currentView !== 'room') {
+      return { label: 'General Study Help' };
+    }
+    const DATA = window.AgentBox.DATA;
+    const Store = window.AgentBox.Store;
+    const room = DATA.rooms.find((item) => item.id === activeRoomId) || DATA.rooms[0];
+    const state = Store.getState();
+    const openTask = room.tasks.find((task) => task.questions.some((q) => !state.solvedQuestions[q.id])) || room.tasks[0];
+    const rubric = room.careerCard && Array.isArray(room.careerCard.interviewTalkingPoints)
+      ? room.careerCard.interviewTalkingPoints
+      : [];
+    return {
+      label: `${room.code}: ${room.title}`,
+      roomId: room.id,
+      roomTitle: room.title,
+      taskTitle: openTask ? openTask.title : '',
+      rubric
+    };
+  }
+
+  async function init() {
+    document.getElementById('brand-home')?.addEventListener('click', () => navigate('dashboard'));
+    document.getElementById('nav-toggle')?.addEventListener('click', () => {
+      const nav = document.getElementById('primary-nav');
+      const toggle = document.getElementById('nav-toggle');
+      const open = !(nav && nav.classList.contains('is-open'));
+      nav?.classList.toggle('is-open', open);
+      toggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      window.AgentBox.Sound.play('click');
+    });
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.AgentBox.Sound.play('click');
+        navigate(btn.dataset.view);
+      });
+    });
+
+    document.getElementById('toggle-sound')?.addEventListener('click', () => {
+      const on = window.AgentBox.Store.toggleSound();
+      refreshHud();
+      toast('Audio FX', on ? 'Tactical sound effects enabled.' : 'Tactical sound effects muted.');
+    });
+
+    if (window.AgentBox.Tier2Bundle && window.AgentBox.Tier2Bundle.loadBlindGradeStatus) {
+      window.AgentBox.REFERENCE_TIER2_STATUS = await window.AgentBox.Tier2Bundle.loadBlindGradeStatus();
+    }
+
+    document.addEventListener('click', async (event) => {
+      const btn = event.target.closest('[data-copy-cosign]');
+      if (!btn) return;
+      const wrap = btn.closest('.cosign-command-wrap');
+      const pre = wrap ? wrap.querySelector('pre') : null;
+      const text = pre ? pre.innerText : '';
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (_) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      }
+      btn.textContent = 'Copied';
+      window.setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+    });
+
+    const localStateBtn = document.getElementById('local-state-btn');
+    const localStateModal = document.getElementById('local-state-modal');
+    const closeLocalState = () => { if (localStateModal) localStateModal.hidden = true; };
+    localStateBtn?.addEventListener('click', () => { if (localStateModal) localStateModal.hidden = false; });
+    document.getElementById('local-state-close')?.addEventListener('click', closeLocalState);
+    localStateModal?.addEventListener('click', (event) => { if (event.target === localStateModal) closeLocalState(); });
+    document.getElementById('export-save-btn')?.addEventListener('click', () => {
+      const blob = new Blob([Store.exportJson()], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'space-eggz-save.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('Save Exported', 'Downloaded space-eggz-save.json');
+    });
+    document.getElementById('import-save-input')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          Store.importJson(String(reader.result));
+          hydrateLocalReceipts(true);
+          toast('Save Imported', 'Operator progress restored successfully.');
+          render();
+        } catch (_) {
+          toast('Import Failed', 'Invalid JSON save file.', 'err');
+        }
+      };
+      reader.readAsText(file);
+    });
+    document.getElementById('reset-save-btn')?.addEventListener('click', () => {
+      if (confirm('Reset local checkpoints and tracker logs?')) {
+        Store.resetAll();
+        toast('Progress Reset', 'Returned to Observer baseline.', 'warn');
+        render();
+      }
+    });
+
+    window.addEventListener('hashchange', applyHash);
+    window.AgentBox.AttackBox.init();
+
+    hydrateLocalReceipts();
+
+    if (!window.location.hash) {
+      history.replaceState(null, '', '#/command-hq');
+      render();
+    } else {
+      applyHash();
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+
+  return { navigate, openRoom, openPow, openOperator, refreshHud, toast, render, getStudyContext, parseHash, hashForState, formatDueTag, hydrateLocalReceipts, getViewMode: (hash) => (window.AgentBox.getViewMode ? window.AgentBox.getViewMode(hash) : currentViewMode()), currentViewMode };
+})();
+
