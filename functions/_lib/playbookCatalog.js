@@ -213,4 +213,3 @@ export function isCatalogQuestionSolved(id, solved) {
   const match = /^r0([278])-t([123])-(?:audit|digest|pow)$/.exec(id);
   return Boolean(match && solved['r' + match[1] + '-q' + match[2]]);
 }
-

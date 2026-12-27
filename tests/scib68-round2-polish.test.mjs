@@ -220,4 +220,3 @@ test('Fix 8: Top nav nowrap, Capstone Stage 1 single numbering, Reference badge,
   assert.match(studyBot, /'how does github proof of work work\?':/);
   assert.match(studyBot, /matchPublicStarter/);
 });
-

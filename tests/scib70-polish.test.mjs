@@ -168,4 +168,3 @@ test('No regressions: navbar overlay, dossier table wrapping, 20 Codex snippets,
   const AB = dataBundle();
   assert.equal(AB.CODEX_ENTRIES.length, 20);
 });
-

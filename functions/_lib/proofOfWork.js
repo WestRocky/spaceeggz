@@ -337,4 +337,3 @@ export function generateProofOfWorkFiles(state, extras = {}) {
   }
   return { summary, files };
 }
-

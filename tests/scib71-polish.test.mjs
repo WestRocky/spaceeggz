@@ -72,4 +72,3 @@ test('Round-3 pass leaves eval gate, dossier comparison telemetry, and Study Bot
   assert.equal(AB.REFERENCE_TELEMETRY.comparison.schemaPassRate.baseline, '0%');
   assert.equal(AB.CODEX_ENTRIES.length, 20);
 });
-

@@ -168,4 +168,3 @@ test('legacy /agentbox paths 301 redirect to root', () => {
   assert.match(redirects, /^\/agentbox\/ \/ 301$/m);
   assert.match(redirects, /^\/agentbox\/\* \/ 301$/m);
 });
-

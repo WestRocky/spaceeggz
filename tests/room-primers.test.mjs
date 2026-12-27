@@ -328,4 +328,3 @@ test('Room Primer CSS includes the accordion styles and mobile wrapping rules', 
   assert.match(css, /overflow-wrap:\s*anywhere/);
   assert.match(css, /@media \(max-width: 430px\)/);
 });
-

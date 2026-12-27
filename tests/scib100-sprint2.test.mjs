@@ -269,4 +269,3 @@ test('Server-side progress accepts upgraded and legacy Sprint 2 question IDs', a
     });
   }
 });
-

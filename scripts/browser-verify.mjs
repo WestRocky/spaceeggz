@@ -261,4 +261,3 @@ async function verifyBrowser(account) {
 
 const account = await verifyApi();
 await verifyBrowser(account);
-

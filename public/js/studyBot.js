@@ -472,4 +472,3 @@ window.AgentBox.StudyBot = (function () {
 
   return { open, close, refreshStatus, openWithPrompt, renderGate, PREVIEWS };
 })();
-

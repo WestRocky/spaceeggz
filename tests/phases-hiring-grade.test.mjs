@@ -277,4 +277,3 @@ test('Phase 4.2: reference dossier lists Rooms 01, 03, 05, 09 and CAPSTONE with 
   assert.match(profile, /TIER 1 · CI-CHECKED \(SELF-HOSTED REPO\) · SELF-VERIFIED \/ UNATTESTED/);
   assert.match(profile, /external_oidc_attested/);
 });
-

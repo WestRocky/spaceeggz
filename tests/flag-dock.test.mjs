@@ -211,4 +211,3 @@ test('room, start-here, and FAQ copy no longer points learners at a right-hand f
   assert.match(engine, /LOCAL CHECKPOINT MINTED — PRE-FLIGHT ONLY, NOT HIRING EVIDENCE/);
   assert.doesNotMatch(engine, /SUBMIT IN LEFT PANE/);
 });
-

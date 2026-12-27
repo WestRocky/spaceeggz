@@ -650,4 +650,3 @@ window.AgentBox.Store = (function () {
 })();
 
 window.AgentBox.getRoomGateState = window.AgentBox.Store.getRoomGateState;
-

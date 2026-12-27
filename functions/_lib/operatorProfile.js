@@ -198,4 +198,3 @@ export async function loadPublicOperatorProfile(db, userRow, env = {}) {
     }
   };
 }
-

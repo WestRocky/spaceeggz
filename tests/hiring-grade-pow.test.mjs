@@ -246,4 +246,3 @@ test('attestation contract distinguishes self-hosted CI from external OIDC', asy
   const capstone = readFileSync('public/js/capstone.js', 'utf8');
   assert.match(capstone, /Self-Verified \/ Unattested/);
 });
-

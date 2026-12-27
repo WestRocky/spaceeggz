@@ -272,4 +272,3 @@ window.AgentBox.renderRoomVideosSection = function renderRoomVideosSection(roomI
     </section>
   `;
 };
-

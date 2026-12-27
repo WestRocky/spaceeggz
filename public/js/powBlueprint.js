@@ -126,4 +126,3 @@ window.AgentBox.PowBlueprint = (function () {
 
   return { render };
 })();
-

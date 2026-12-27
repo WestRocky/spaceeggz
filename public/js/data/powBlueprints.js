@@ -314,4 +314,3 @@ window.AgentBox = window.AgentBox || {};
     GATE_GROUPS
   };
 })();
-

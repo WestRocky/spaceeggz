@@ -407,4 +407,3 @@
     verifyAudit, verifyDigest, renderWorkspace, bindWorkspace
   };
 })(window);
-

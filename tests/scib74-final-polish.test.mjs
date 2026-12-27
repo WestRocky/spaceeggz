@@ -99,4 +99,3 @@ test('Final polish keeps Tier 2 fail-closed and the eval gate untouched', () => 
   const css = readFileSync('public/styles/main.css', 'utf8');
   assert.match(css, /@media \(min-width: 1280px\) \{\s*body\.study-bot-open \.main-content \{\s*padding-right: calc\(min\(400px, 100vw\) \+ 24px\);/);
 });
-

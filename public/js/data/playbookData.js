@@ -1092,4 +1092,3 @@ window.AgentBox.DATA = {
     ''
   ].join('\n')
 };
-

@@ -203,4 +203,3 @@ window.AgentBox.ROOM_PRIMERS = {
 window.AgentBox.renderRoomPrimer = function renderRoomPrimer(roomId) {
   return window.AgentBox.ROOM_PRIMERS[String(roomId || '')] || '';
 };
-

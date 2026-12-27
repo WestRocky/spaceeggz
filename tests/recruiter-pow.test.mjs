@@ -194,4 +194,3 @@ test('Command HQ hero, dossier nav, showcase, post-mortem, and PoW buttons are w
   assert.match(css, /@media \(max-width: 640px\)[\s\S]*\.tracker-status-select[\s\S]*min-width:\s*140px;/);
   assert.match(css, /\.tracker-status-select[\s\S]*min-width:\s*140px;/);
 });
-

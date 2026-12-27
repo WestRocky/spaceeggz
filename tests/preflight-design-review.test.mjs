@@ -219,4 +219,3 @@ test('Fix 3: completing the ROOM-08 checklist renders Pre-Flight Cleared and kee
   assert.match(blueprint, /PROOF OF WORK BLUEPRINT/);
   assert.match(blueprint, /scripts\/enforce_eval_gate\.py/);
 });
-
