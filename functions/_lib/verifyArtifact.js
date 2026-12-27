@@ -266,8 +266,12 @@ export async function verifyArtifactRequest(body, env, { fetchImpl = fetch, boun
   }
 
   const workflowPath = String(run.path || '').replace(/^\.\//, '');
-  if (!ALLOWED_WORKFLOW_PATHS.has(workflowPath)) {
-    return fail(422, 'Workflow path must be .github/workflows/agent-evals.yml or .github/workflows/eval-verify.yml.');
+  const isRoom00 = ['room-00', 'ROOM-00'].includes(roomId);
+  const isRoom00Workflow = isRoom00 && workflowPath === '.github/workflows/room00-gate.yml';
+  if (!ALLOWED_WORKFLOW_PATHS.has(workflowPath) && !isRoom00Workflow) {
+    return fail(422, isRoom00
+      ? 'Workflow path must be .github/workflows/room00-gate.yml or .github/workflows/eval-verify.yml.'
+      : 'Workflow path must be .github/workflows/agent-evals.yml or .github/workflows/eval-verify.yml.');
   }
   const headSha = String(run.head_sha || '').toLowerCase();
   if (!/^[0-9a-f]{7,40}$/.test(headSha)) {

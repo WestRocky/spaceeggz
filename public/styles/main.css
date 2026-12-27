@@ -5765,3 +5765,253 @@ button.phase-jump-link:focus-visible {
   max-width: 100%;
 }
 [data-recruiter-fold] *, [data-cosign-verify] p { min-width: 0; }
+
+/* ==========================================================================
+   Modal layers, readable trace lines, crosswalk paths, and centered footer
+   ========================================================================== */
+.auth-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  isolation: isolate;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.auth-modal.open,
+.local-state-overlay:not([hidden]) {
+  display: flex;
+}
+.auth-modal[hidden] {
+  display: none !important;
+}
+.auth-modal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+}
+.auth-dialog,
+.auth-modal > .auth-dialog {
+  position: relative;
+  z-index: 1;
+  flex: 0 1 auto;
+  width: min(420px, 100%);
+  max-width: 100%;
+  min-width: 0;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #0b181d;
+  background: linear-gradient(180deg, #102229, #0b181d);
+  background-color: #0b181d;
+  border: 1px solid rgba(20, 241, 201, 0.48);
+  color: #eef8f4;
+  opacity: 1;
+  visibility: visible;
+  box-sizing: border-box;
+}
+.auth-modal > .github-pow-dialog {
+  width: min(560px, 100%);
+}
+.auth-dialog .auth-copy {
+  color: #c4dcd6;
+}
+.auth-form,
+.auth-form input,
+.account-delete-section {
+  min-width: 0;
+  max-width: 100%;
+}
+.auth-form input {
+  width: 100%;
+  box-sizing: border-box;
+}
+body.modal-open {
+  overflow: hidden;
+}
+.account-delete-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+.account-delete-section[hidden],
+.account-delete-status[hidden] {
+  display: none !important;
+}
+.account-delete-section h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.account-delete-status {
+  margin-top: 12px;
+  color: var(--neon-cyan);
+}
+.account-delete-status.is-error {
+  color: var(--crimson-bright);
+}
+@media (max-width: 420px) {
+  .auth-modal {
+    padding: 10px;
+  }
+  .auth-modal > .auth-dialog {
+    padding: 14px;
+  }
+}
+
+.r00-workspace,
+.r00-task-panel,
+.r00-inspector-grid,
+.r00-inspector-grid > *,
+.r00-trace-list,
+.r00-trace-row {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.r00-trace-list {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.r00-trace-row {
+  flex-shrink: 0;
+  width: 100%;
+}
+.r00-trace-row .r00-json-line,
+.whitespace-pre-wrap.break-words {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  overflow: visible;
+}
+.r00-gate-contract {
+  margin: 12px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.r00-gate-contract p {
+  margin: 6px 0;
+}
+@media (max-width: 1023px) {
+  .r00-inspector-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.compliance-evidence-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.compliance-table code,
+.compliance-list code,
+.compliance-evidence-link,
+.compliance-inline-evidence,
+.compliance-table .compliance-evidence-link,
+.compliance-table .compliance-inline-evidence {
+  display: inline-block;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+}
+
+.site-footer {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+.site-footer-inner {
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.site-footer-inner .site-footer-nav {
+  width: 100%;
+  margin: 0 auto;
+}
+.site-footer .site-footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 0;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  text-align: center;
+  white-space: normal;
+}
+.site-footer-meta-item {
+  display: inline-block;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.site-footer-meta-dot {
+  white-space: pre;
+  margin: 0 0.2em;
+}
+.site-footer-meta-dot.is-wrapped {
+  display: none;
+}
+
+/* Keep every crosswalk path fully visible; scroll the containing list if needed. */
+@media (min-width: 769px) {
+  .compliance-table {
+    min-width: 1100px;
+  }
+}
+.compliance-table code,
+.compliance-list code,
+.compliance-evidence-link,
+.compliance-inline-evidence,
+.compliance-table .compliance-evidence-link,
+.compliance-table .compliance-inline-evidence {
+  max-width: none;
+  overflow: visible;
+}
+.compliance-list li,
+.compliance-table td {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Give mobile trace events the full row width. */
+@media (max-width: 600px) {
+  .r00-trace-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 4px 8px;
+  }
+  .r00-trace-row .r00-flag-pill {
+    justify-self: start;
+  }
+  .r00-trace-row .r00-json-line {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}

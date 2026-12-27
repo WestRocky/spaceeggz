@@ -40,7 +40,7 @@ test('Fix 1: Command HQ showcase relabels harness telemetry and binds live-model
   assert.match(tele, /verifierOverheadP95Ms:\s*12\.373/);
   assert.match(tele, /p95LatencyMs:\s*500/);
   assert.match(tele, /workflowRunId:\s*'52158138738'/);
-  assert.match(app, /<p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run [\s\S]*?deterministic, mocked pytest fixtures[\s\S]*?deterministic eval cases[\s\S]*?pytest assertions[\s\S]*?<\/p>/);
+  assert.match(app, /<p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run [\s\S]*?deterministic, mocked pytest fixtures[\s\S]*?deterministic eval cases[\s\S]*?pytestSummary[\s\S]*?<\/p>/);
   assert.match(css, /\.telemetry-disclaimer/);
 });
 

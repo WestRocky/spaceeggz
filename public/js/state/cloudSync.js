@@ -23,7 +23,11 @@ window.AgentBox.CloudSync = (function () {
 
   function setUser(nextUser) {
     user = nextUser || null;
-    if (!user) setStatus('guest');
+    if (!user) {
+      clearTimeout(timer);
+      timer = null;
+      setStatus('guest');
+    }
   }
 
   async function api(path, options = {}) {

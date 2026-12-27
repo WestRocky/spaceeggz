@@ -59,6 +59,7 @@ test('canonical proof-of-work paths are not redirected', () => {
   assert.ok(tele.includes('Structured Agentic Payload (avg 150–350 tok)'));
   assert.ok(tele.includes('Ingress Binary Gate Probe (avg 2 tok)'));
   const mappings = read('public/js/data/complianceMappings.js');
-  assert.ok(mappings.includes(SHA));
+  assert.ok(mappings.includes('(window.AgentBox.provenance_manifest || {}).commitSha'));
+  assert.equal(mappings.includes(SHA), false);
   assert.equal(mappings.includes('01a0f3c1f18426d89ffbaa06ed6677685851d347'), false);
 });

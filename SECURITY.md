@@ -1,5 +1,7 @@
 # Security Policy
 
+SpaceEggz is operated by **Space Eggz LLC**. The platform's source repositories are hosted under the `WestRocky` GitHub namespace.
+
 ## Reporting a Vulnerability Privately
 
 **Do not report security vulnerabilities in public GitHub Issues or pull requests.**

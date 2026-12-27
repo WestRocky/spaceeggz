@@ -26,10 +26,10 @@ test('3. Learning Path and Ops Tracker reserve desktop right & bottom Study Bot 
 test('4. Telemetry relabels mocked fixture metrics explicitly and separates live-model card', () => {
   assert.match(app, /FIXTURE SCHEMA ASSERTION RATE \(MOCKED CORPUS\)/);
   assert.match(app, /FIXTURE INJECTION CATCH RATE \(MOCKED CORPUS\)/);
-  assert.match(app, /deterministic eval cases \(schema_structured_output 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · \$\{pytestCount\} pytest assertions/);
+  assert.match(app, /deterministic eval cases \(schema_structured_output 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · \$\{pytestSummary\}/);
   assert.match(app, /data-live-model-card/);
   assert.match(op, /60\/60 deterministic eval cases \(schema_structured_output 15\/15, prompt_injection_boundary 20\/20, fail_closed_connector 15\/15, idempotency_concurrency 10\/10\) · /);
-  assert.match(op, /window\.AgentBox\.Provenance\.totals\(\)\.pytest/);
+  assert.match(op, /window\.AgentBox\.Provenance\.pytestSummary\(\)/);
   assert.match(op, /Fixture Schema Assertion Rate \(Mocked Corpus\)/);
   assert.match(op, /Fixture Injection Catch Rate \(Mocked Corpus\)/);
 });
@@ -42,7 +42,7 @@ test('5. Public Dossier consolidates single unified reference CI run #5190407475
 
 test('6. QuickNav drops v2027.1 and ~/2027-playbook future branding', () => {
   assert.match(attackBox, /SpaceEggz QuickNav v1\.0/);
-  assert.match(attackBox, /~\/agentbox-playbook/);
+  assert.doesNotMatch(attackBox, /~\/agentbox-playbook/);
   assert.doesNotMatch(attackBox, /v2027\.1|~\/2027-playbook/);
 });
 
@@ -64,7 +64,7 @@ test('9. Footer includes Privacy, Terms, Contact, Version/License, and header au
   assert.match(html, /href="#\/privacy">Privacy Policy<\/a>/);
   assert.match(html, /href="#\/terms">Terms of Service<\/a>/);
   assert.match(html, /href="#\/contact">Contact & Support<\/a>/);
-  assert.match(html, /spaceeggz v1\.0\.0<\/a> · MIT License/);
+  assert.match(html, /© 2026 Space Eggz LLC<\/span><span class="site-footer-meta-dot"> · <\/span><span class="site-footer-meta-item"><a[^>]*>spaceeggz v1\.0\.0<\/a><\/span><span class="site-footer-meta-dot"> · <\/span><span class="site-footer-meta-item">MIT License/);
   assert.doesNotMatch(html, /id="toggle-sound"/);
   assert.doesNotMatch(css, /body\.dossier-view #toggle-sound \{\s*display: none;/);
   assert.match(app, /function renderGovernancePage\(kind\)/);

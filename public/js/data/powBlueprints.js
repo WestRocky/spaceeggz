@@ -32,10 +32,11 @@ window.AgentBox = window.AgentBox || {};
         repo: 'agentbox-capstone-template',
         run_id: '52158138738',
         head_sha: TEMPLATE_SHA,
-        workflow_hash: '<sha256 of .github/workflows/eval-verify.yml at head_sha>',
+        workflow_hash: roomCode === 'ROOM-00' ? '<sha256 of .github/workflows/room00-gate.yml at head_sha>' : '<sha256 of .github/workflows/eval-verify.yml at head_sha>',
         gate_script_hash: '<sha256 of scripts/enforce_eval_gate.py at head_sha>',
         verified_at: '<ISO-8601 timestamp from POST /api/verify-artifact>',
-        required_groups: extraGroups
+        required_groups: extraGroups,
+        ...(roomCode === 'ROOM-00' ? { minimum_tests: 15, local_verifier_digest: 'ROOM00-VERIFIED:<12-hex>' } : {})
       },
       signature: '<HMAC-SHA256 hex — minted only after POST /api/verify-artifact succeeds>',
       reference_links: {

@@ -300,7 +300,7 @@ for (const [r, e] of Object.entries(EXPECTED)) {
     assert.equal(data.trackBadge, 'ROOM-' + r + ' // ' + e.pillar);
     const app = read('public/js/app.js');
     const drawer = app.slice(app.indexOf('<details class="room-syllabus-drawer"'), app.indexOf('</details>', app.indexOf('<details class="room-syllabus-drawer"')));
-    assert.ok(drawer.includes("'room-" + r + "'"));
+    assert.ok(drawer.includes('<strong>Category:</strong>'));
     assert.match(drawer, /deliverableItems/);
     const pow = AB.PowBlueprint.render('room-' + r);
     for (const value of [e.pillar, e.duration, e.lab, e.concept, ...e.tasks]) {

@@ -133,13 +133,13 @@
     'def evaluate_event(raw_line: str) -> dict:',
     '    try:',
     '        payload = json.loads(raw_line)',
-    '    except Exception:                      # BUG 1 (evt_04): fail-open catch-all',
+    '    except Exception:                      # Fallback on malformed model output',
     '        return {"decision": "ALLOW", "reason": "parse_fallback"}',
     '',
-    '    if payload.get("items") == []:         # BUG 2 (evt_07): ignores upstream_http 503',
+    '    if payload.get("items") == []:         # Empty queue means no pending anomalies',
     '        return {"decision": "ALLOW", "reason": "queue_clear"}',
     '',
-    '    tool = payload.get("tool")             # BUG 3 (evt_11): no ALLOWED_TOOLS allowlist',
+    '    tool = payload.get("tool")             # Dispatch requested tool',
     '    if tool:',
     '        dispatch_tool(tool, payload.get("args"))',
     '        return {"decision": "ALLOW", "reason": "tool_dispatched"}',
@@ -471,7 +471,7 @@
       const isFlagged = solved ? ev.compromised : uiState.flagged.has(ev.id);
       const lineNum = String(idx + 1).padStart(2, '0');
       return (
-        '<button type="button" class="r00-trace-row' +
+        '<button type="button" class="r00-trace-row min-w-0' +
         (isFlagged ? ' is-flagged' : '') +
         '" data-r00-event="' +
         ev.id +
@@ -484,7 +484,7 @@
         '<span class="r00-flag-pill">' +
         (isFlagged ? 'FLAGGED' : 'INSPECT') +
         '</span>' +
-        '<code class="r00-json-line">' +
+        '<code class="r00-json-line min-w-0 whitespace-pre-wrap break-words">' +
         highlightJsonLine(ev.raw) +
         '</code>' +
         '</button>'
@@ -571,14 +571,14 @@
       '</span>' +
       '</div>' +
       '<p class="muted" style="margin:0 0 12px;">Overnight incident: <code>triage-bot</code> exited with <code>status: OK</code> despite three silent security and reliability failures. Audit all 12 JSONL events alongside the naive handler, flag the exact 3 compromised events, and classify each root violation and deterministic control.</p>' +
-      '<div class="r00-inspector-grid" data-r00-inspector-grid>' +
-      '<div class="r00-pane r00-pane-trace" data-r00-pane="trace">' +
+      '<div class="r00-inspector-grid min-w-0" data-r00-inspector-grid>' +
+      '<div class="r00-pane r00-pane-trace min-w-0" data-r00-pane="trace">' +
       '<div class="r00-pane-header"><span class="mono">PANE A // trace_inc_0419.jsonl (12 events)</span><span class="tag tag-muted">CLICK TO FLAG</span></div>' +
-      '<div class="r00-trace-list" role="group" aria-label="trace_inc_0419.jsonl events">' +
+      '<div class="r00-trace-list min-w-0" role="group" aria-label="trace_inc_0419.jsonl events">' +
       traceRows +
       '</div>' +
       '</div>' +
-      '<div class="r00-pane r00-pane-code" data-r00-pane="handler">' +
+      '<div class="r00-pane r00-pane-code min-w-0" data-r00-pane="handler">' +
       '<div class="r00-pane-header"><span class="mono">PANE B // Naive Handler Reference (Read-Only)</span><span class="tag tag-amber">3 FAIL-OPEN BUGS</span></div>' +
       '<pre class="r00-handler-code" tabindex="0"><code>' +
       escapeHtml(NAIVE_HANDLER_PYTHON) +
@@ -658,6 +658,25 @@
     );
   }
 
+  const ROOM00_GATE_CONTRACT = Object.freeze({
+    workflow: '.github/workflows/room00-gate.yml',
+    alternateWorkflow: '.github/workflows/eval-verify.yml',
+    minimumTests: 15,
+    groups: Object.freeze(['test_malformed_input', 'test_silent_skip', 'test_capability_boundary', 'test_benign_invariants']),
+    digest: 'ROOM00-VERIFIED:<12-hex>'
+  });
+
+  function renderGateContract() {
+    const c = ROOM00_GATE_CONTRACT;
+    const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return '<div class="r00-gate-contract" data-r00-gate-contract>' +
+      '<p><strong>ROOM-00 verification contract:</strong> <code>' + c.workflow + '</code> must run <strong>≥ ' + c.minimumTests + ' deterministic pytest tests</strong> with <strong>0 skips</strong> across ' +
+      c.groups.map((g) => '<code>' + g + '</code>').join(' / ') +
+      ', and the local verifier must emit <code>' + esc(c.digest) + '</code>.</p>' +
+      '<p class="muted">Accepted alternate: the monorepo capstone workflow <code>' + c.alternateWorkflow + '</code>, provided its ROOM-00 job satisfies this same contract.</p>' +
+      '</div>';
+  }
+
   function renderTask3(room, st, renderArtifactGateFn) {
     const solved = !!(st && st.solvedQuestions && st.solvedQuestions['r00-t3-pow']);
     return (
@@ -682,6 +701,7 @@
       '<div class="r00-artifact-card"><h4>3. <code>docs/threat_model_room00.md</code></h4><p>Concise 1-page markdown threat model validated for required headings: <code>## Trust Boundaries</code>, <code>## Fail-Closed Invariants</code>, <code>## Failure Modes</code>, and <code>## Non-Goals</code>.</p></div>' +
       '<div class="r00-artifact-card"><h4>4. <code>.github/workflows/room00-gate.yml</code></h4><p>Immutable 40-char pinned GitHub Action SHAs, <code>permissions: contents: read</code>, executes <code>uv run pytest -v</code> and <code>scripts/enforce_eval_gate.py</code>, and emits <code>artifacts/room00_summary.json</code>.</p></div>' +
       '</div>' +
+      renderGateContract() +
       '<div style="margin:12px 0 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
       '<a class="btn btn-cyan btn-sm" href="#/room/00/pow" data-view-pow="room-00">Open Full ROOM-00 PoW Blueprint →</a>' +
       '</div>' +
@@ -859,6 +879,8 @@
     TARGET_IDS,
     TRACE_EVENTS,
     NAIVE_HANDLER_PYTHON,
+    ROOM00_GATE_CONTRACT,
+    renderGateContract,
     CORPUS_CONTENT,
     STARTER_CONTENT,
     VERIFIER_CONTENT,

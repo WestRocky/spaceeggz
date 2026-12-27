@@ -36,8 +36,8 @@ test('shared footer splits social/utility, portfolio/legal, and version rows wit
   ]);
   assert.equal(legal[1].includes('·'), false, 'legal row uses flex gap without literal middots');
   assert.equal(footer.includes('site-footer-sep'), false, 'no middot separator spans in wrappable rows');
-  assert.match(footer, /<div class="site-footer-meta mono" data-repo-version>\s*<a href="https:\/\/github\.com\/WestRocky\/spaceeggz"[^>]*>spaceeggz v1\.0\.0<\/a> · MIT License\s*<\/div>/);
+  assert.match(footer, /<div class="site-footer-meta mono" data-repo-version>\s*<span class="site-footer-meta-item">© 2026 Space Eggz LLC<\/span>[\s\S]*?<a href="https:\/\/github\.com\/WestRocky\/spaceeggz"[^>]*>spaceeggz v1\.0\.0<\/a>[\s\S]*?MIT License<\/span>\s*<\/div>/);
 
   assert.match(css, /\.site-footer-nav \{[^}]*flex-direction: column;/);
-  assert.match(css, /\.site-footer-meta \{[^}]*white-space: nowrap;/);
+  assert.match(css, /\.site-footer \.site-footer-meta \{[^}]*justify-content: center;[^}]*white-space: normal;/);
 });

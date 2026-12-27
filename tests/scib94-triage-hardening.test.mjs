@@ -43,7 +43,7 @@ test('SCIB-94 Fix 3-5: copy scrub, 525/525 pytest reconciliation, live: true PoW
   assert.doesNotMatch(foundations, /awards no XP/);
 
   const op = readFileSync('public/js/operatorProfile.js', 'utf8');
-  assert.match(op, /60 eval cases, 525\/525 pytest checks/);
+  assert.match(op, /60 eval cases, \$\{window\.AgentBox\.Provenance \? window\.AgentBox\.Provenance\.pytestSummary\(\) : 'Pending CI Run'\}/);
   assert.doesNotMatch(op, /102 pytest checks/);
   assert.doesNotMatch(op, /https:\/\/spaceeggz\.com\/#\/capstone/);
   assert.match(op, /verifiedCiRun: 'https:\/\/github\.com\/WestRocky\/agentbox-capstone-template\/actions\/runs\/52158138738'/);

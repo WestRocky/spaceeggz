@@ -24,6 +24,8 @@ window.AgentBox.REFERENCE_TELEMETRY = Object.freeze({
   )),
   harnessWallClockP95Ms: 12.633,
   verifierOverheadP95Ms: 12.373,
+  // Engineering target (not a measurement) for full cryptographic + Unicode ingress verification.
+  verifierOverheadP95TargetMs: 15,
   // Baseline (naive verifier) vs hardened comparison from the same CI run's eval JSON.
   comparison: Object.freeze({
     schemaPassRate: Object.freeze({ baseline: '0%', hardened: '100%' }),

@@ -647,7 +647,7 @@ window.AgentBox.OperatorProfile = (function () {
         injectionResistance: '100%',
         costPerTask: '0.005',
         p50Latency: '1',
-        p95Latency: '5'
+        p95Latency: '<= ' + ((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.verifierOverheadP95TargetMs) || 15) + ' ms (full cryptographic + Unicode ingress verification)'
       }
     };
     const briefMarkdown = window.AgentBox.generateCapstoneBriefMarkdown
@@ -659,8 +659,8 @@ window.AgentBox.OperatorProfile = (function () {
           charter: 'Title: SpaceEggz Capstone Template Reference Harness\nProblem: A naive verifier missed schema holes and most prompt injections, then failed open on unexpected errors.\nTarget user: A technical hiring manager reviewing fail-closed agent work.\nSuccess criteria: Missing inputs halt with BLOCK, injections stay data, and CI records the eval delta.',
           architecture: 'Hard safety rule: never send, publish, or spend without Operator approval.\nVerifier: deterministic schema + injection boundary.\nPolicy: fail-closed gate before any privileged tool.',
           evals,
-          postmortem: 'What broke: Baseline path only matched a narrow injection phrase and allowed schema-invalid or injected payloads.\nHow it was fixed: Hardened verifier, 60 eval cases, 525/525 pytest checks, and a fail-closed merge gate.',
-          lessons: 'Raising the verifier from a single substring check to a fail-closed schema and injection boundary moved injection resistance from 25% to 100% on the 60-case corpus. Verifier Overhead (P95) stayed sub-millisecond on the deterministic harness. End-to-End Task Latency (P95) is recorded from the same inspectable JSON. The trade-off is recorded next to the passing CI run.'
+          postmortem: `What broke: Baseline path only matched a narrow injection phrase and allowed schema-invalid or injected payloads.\nHow it was fixed: Hardened verifier, 60 eval cases, ${window.AgentBox.Provenance ? window.AgentBox.Provenance.pytestSummary() : 'Pending CI Run'}, and a fail-closed merge gate.`,
+          lessons: `Raising the verifier from a single substring check to a fail-closed schema and injection boundary moved injection resistance from 25% to 100% on the 60-case corpus. Verifier Overhead (P95) increased from ${REF_CMP.verifierOverheadP95Ms.baseline.toFixed(3)} ms to a measured ${REF_CMP.verifierOverheadP95Ms.hardened.toFixed(3)} ms on the deterministic harness because the hardened verifier performs Unicode NFKC/bidi normalization, strict schema enforcement, and cryptographic HMAC/SHA-256 verification across the ${window.AgentBox.Provenance ? window.AgentBox.Provenance.totals().tests : 525}-test suite. This is approximately 1% of the measured live LLM API latency (${((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.liveBenchmark.suites.find((s) => s.suiteId === 'structured_agentic_payload')) || { p95LatencyMs: 1236 }).p95LatencyMs} ms P95). End-to-End Task Latency (P95) is recorded from the same inspectable JSON. The trade-off is recorded next to the passing CI run.`
         })
       : '';
     return {
@@ -866,6 +866,7 @@ window.AgentBox.OperatorProfile = (function () {
   // Curriculum file names not committed in the template map to the closest real, committed evidence file.
   const EVIDENCE_ALIASES = {
     'rooms/room-00.md': 'labs/room-00/policies/agent_boundary.rego',
+    'approval_gate.py': 'src/approval_gate.py',
     'tests/test_secret_hygiene.py': 'tests/test_room02_git_hygiene.py',
     'skills/weekday-inbox-scan.md': 'labs/room-02/skills/SKILL.md',
     'tests/test_sandbox_egress.py': 'labs/room-08/tests/test_sandbox_escape.py',
@@ -888,7 +889,7 @@ window.AgentBox.OperatorProfile = (function () {
   function linkifyEvidence(text) {
     const raw = String(text || '');
     const re = /(?<![\w/.-])((?:\.[\w-]+\/)?[\w.-]+(?:\/[\w.-]+)*\.(?:py|json|jsonl|md|ya?ml|rego|toml|sh))(?![\w/-])/g;
-    const base = ((complianceMappings() || {}).evidenceLinks || {}).repoBase || (SHOWCASE_REPO + '/blob/' + SHOWCASE_SHA);
+    const base = window.AgentBox.provenance_manifest ? SHOWCASE_REPO + '/blob/' + window.AgentBox.provenance_manifest.commitSha : (((complianceMappings() || {}).evidenceLinks || {}).repoBase || (SHOWCASE_REPO + '/blob/' + SHOWCASE_SHA));
     let out = '';
     let last = 0;
     let m;
@@ -954,7 +955,7 @@ window.AgentBox.OperatorProfile = (function () {
       return true;
     });
     if (!unique.length) return '';
-    const base = linksMap.repoBase || `${SHOWCASE_REPO}/blob/${SHOWCASE_SHA}`;
+    const base = window.AgentBox.provenance_manifest ? SHOWCASE_REPO + '/blob/' + window.AgentBox.provenance_manifest.commitSha : (linksMap.repoBase || SHOWCASE_REPO + '/blob/' + SHOWCASE_SHA);
     return `<div class="compliance-evidence-links" data-evidence-links="${escapeHtml(key)}">${unique.map((item) => (
       `<a class="dossier-link mono compliance-evidence-link" href="${escapeHtml(base)}/${escapeHtml(resolveEvidencePath(String(item.path || '')) || item.path)}" target="_blank" rel="noopener noreferrer">${escapeHtml(resolveEvidencePath(String(item.path || '')) || item.path || item.label)}</a>`
     )).join('')}</div>`;
@@ -1337,7 +1338,7 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
             <span class="tag ${evidenceLabel(evals) === 'Verified' ? 'tag-green' : 'tag-amber'}">${escapeHtml(evidenceLabel(evals))} · P50/P95 · COST/TASK</span>
           </div>
           <p class="muted">Latency and cost-per-task deltas stay SELF-REPORTED / UNATTESTED unless backed by a passing CI run and commit SHA. Link JSON and JUnit XML artifacts from the workflow when available. Deterministic harness latency is recorded in milliseconds from the CI eval summary.</p>
-          ${data.showcase ? `<p class="mono" data-showcase-run-metrics>60/60 deterministic eval cases (schema_structured_output 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · ${escapeHtml(window.AgentBox.Provenance ? window.AgentBox.Provenance.totals().pytest : 'Pending CI Run')} pytest assertions · verifier_overhead_p95_ms 12.373 · end_to_end_task_latency_p95_ms 12.633</p>` : ''}
+          ${data.showcase ? `<p class="mono" data-showcase-run-metrics>60/60 deterministic eval cases (schema_structured_output 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · ${escapeHtml(window.AgentBox.Provenance ? window.AgentBox.Provenance.pytestSummary() : 'Pending CI Run')} · verifier_overhead_p95_ms 12.373 · end_to_end_task_latency_p95_ms 12.633</p>` : ''}
           <p class="mono">Eval JSON: ${evals.evalJsonUrl || data.evalJsonUrl ? `<a class="dossier-link" href="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" title="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(evals.evalJsonUrl || data.evalJsonUrl))}</a>` : 'not linked'}</p>
           <p class="mono">JUnit XML: ${evals.junitXmlUrl || data.junitXmlUrl ? `<a class="dossier-link" href="${escapeHtml(evals.junitXmlUrl || data.junitXmlUrl)}" target="_blank" rel="noopener noreferrer">Workflow artifact (eval-results)</a>` : 'not linked'}</p>
           ${data.showcase ? `<p class="mono">Eval harness: <a class="dossier-link" href="${escapeHtml(SHOWCASE.evalHarness)}" target="_blank" rel="noopener noreferrer">tests/test_eval_harness.py</a> · Gate: <a class="dossier-link" href="${escapeHtml(SHOWCASE.gateScript)}" target="_blank" rel="noopener noreferrer">scripts/enforce_eval_gate.py</a></p>` : ''}

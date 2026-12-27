@@ -33,8 +33,8 @@ test('Part 2: Canonical SpaceEggz brand and zero user-facing FLAG{...} instructi
   const html = read('public/index.html');
   const app = read('public/js/app.js');
   const ab = read('public/js/components/attackBox.js');
-  assert.doesNotMatch(html, /Space Eggz/);
-  assert.doesNotMatch(app, /Space Eggz/);
+  assert.doesNotMatch(html.replace(/Space Eggz LLC/g, ''), /Space Eggz/);
+  assert.doesNotMatch(app.replace(/Space Eggz LLC/g, ''), /Space Eggz/);
   assert.doesNotMatch(app, /FLAG\{\.\.\.\}/);
   assert.match(ab, /SpaceEggz QuickNav v1\.0/);
   assert.match(html, /QUICKNAV \/\/ SpaceEggz/);

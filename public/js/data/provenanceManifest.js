@@ -311,6 +311,12 @@
     return '<p class="muted trust-boundary-note" data-trust-boundary-note><strong>Verification trust boundary:</strong> The example portfolio is a self-maintained reference pipeline. Its keyless OIDC + Cosign signature proves build provenance, not independent grading. Tier 2 applies to an independent learner repository (<code>&lt;learner-org&gt;/&lt;repo&gt;</code>) that receives a signed <code>blind_grade_verdict.sigstore.json</code> from <code>WestRocky/spaceeggz-grader</code>. Reviewers can reproduce the reference locally; see <a class="dossier-link" href="#/operator/reference">Trust Boundary &amp; Independent Verification</a>.</p>';
   }
 
+  function pytestSummary() {
+    const t = totals();
+    if (t.tests == null || t.assertions == null) return 'Pending CI Run';
+    return t.pytest + ' pytest tests (' + t.assertions + ' static assertions)';
+  }
+
   scope.AgentBox.provenance_manifest = freeze(data);
-  scope.AgentBox.Provenance = Object.freeze({ totals, renderTotals, renderTable, renderBenchmarkSummary, renderVerificationNote });
+  scope.AgentBox.Provenance = Object.freeze({ totals, pytestSummary, renderTotals, renderTable, renderBenchmarkSummary, renderVerificationNote });
 })(typeof window !== 'undefined' ? window : globalThis);
