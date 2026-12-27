@@ -43,6 +43,7 @@ window.AgentBox.PowBlueprint = (function () {
           <div>
             <div class="eyebrow">PROOF OF WORK BLUEPRINT // ${escapeHtml(room.code)}</div>
             <h1>${escapeHtml(room.title)}</h1>
+            ${['room-02', 'room-07', 'room-08'].includes(room.id) ? '<p class="mono muted">' + escapeHtml(room.pillar) + ' · ' + escapeHtml(room.durationLabel) + '</p><p class="mono muted">' + escapeHtml(room.labTitle) + '</p><p class="muted"><strong>Core concept:</strong> ' + escapeHtml(room.subtitle) + '</p><ol>' + room.tasks.map((task) => '<li>' + escapeHtml(task.title) + '</li>').join('') + '</ol>' : ''}
             <p class="muted">${escapeHtml(spec.problem)}</p>
           </div>
           <div class="hero-actions">

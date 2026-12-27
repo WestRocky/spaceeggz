@@ -49,21 +49,16 @@ window.AgentBox.ROOM_PRIMERS = {
 
   'room-02': `
 <details class="room-primer">
-  <summary>02 // Orientation &amp; Analogy — Skill Extraction &amp; Hygiene</summary>
+  <summary>02 // Orientation &amp; Analogy — MCP Manifest Pinning &amp; Secret Hygiene</summary>
   <div class="room-primer-body">
-    <p class="primer-label">Simple Mental Model (Building on Room 01: The Laminated Recipe Card)</p>
-    <p class="primer-analogy">
-      In Room 01 you trained one cook on your personal inbox. In Room 02 you stop re-explaining the job from scratch. You scrub your alarm codes and personal details out of messy notes (secret hygiene) and print a clean, universal recipe card (<code>SKILL.md</code>) that any cook can follow—plus a simple rule: if no new orders arrived, don't turn on the stove (skip if unchanged).
-    </p>
+    <p class="primer-label">Simple Mental Model</p>
+    <p class="primer-analogy">Pin remote MCP tool manifests (names, descriptions, JSON Schemas) via canonical SHA-256 digests to defeat tool-description poisoning and rug-pull mutations, unified with pre-commit Git secret hygiene.</p>
     <p class="primer-label">Field Glossary</p>
     <ul class="primer-glossary">
-      <li><strong>Rule of Two:</strong> Once a workflow succeeds twice, extract it into a reusable <code>SKILL.md</code> file.</li>
-      <li><strong>Context &amp; Memory Hygiene:</strong> Keeping instructions terse and current while pruning obsolete rules.</li>
-      <li><strong>Least Privilege:</strong> Granting only the bare-minimum permissions needed (prefer read-only).</li>
-      <li><strong>Skip if Unchanged:</strong> Avoiding wasted tokens and noise when upstream data hasn't changed.</li>
-      <li><strong>One Job per Agent:</strong> Narrow roles are simpler to test, bound, and audit.</li>
-      <li><strong>Env / Vault Reference:</strong> Keeping API keys in a locked safe instead of hardcoded in prompts or Git.</li>
-      <li><strong>Pre-Commit Secret Scanner:</strong> An automated guard that blocks Git commits containing leaked secrets.</li>
+      <li><strong>Tool-description poisoning:</strong> Treat all tool and parameter descriptions as untrusted supply-chain input; review them and block any content that differs from the approved manifest</li>
+      <li><strong>Rug-pull schema mutations:</strong> Fail closed before sending prompt tokens and require a reviewed lockfile update for every schema, default, description, or version change</li>
+      <li><strong>Canonical manifest pinning:</strong> Store SHA-256 of json.dumps(tool_spec, sort_keys=True, separators=(",", ":")) in version-controlled mcp.lock.json; block drift and missing or malformed digests</li>
+      <li><strong>Static secret hygiene:</strong> Run pre-commit and CI scans for high-entropy tokens, private keys, and .env files; keep only environment or vault references in portable skills and rotate any leaked credential</li>
     </ul>
   </div>
 </details>
@@ -151,18 +146,18 @@ window.AgentBox.ROOM_PRIMERS = {
 
   'room-07': `
 <details class="room-primer">
-  <summary>07 // Orientation &amp; Analogy — RAG &amp; Retrieval Evaluation</summary>
+  <summary>07 // Orientation &amp; Analogy — Multi-Tenant RAG AuthZ &amp; Poisoned-Chunk Eval</summary>
   <div class="room-primer-body">
-    <p class="primer-label">Simple Mental Model (The Library Desk)</p>
-    <p class="primer-analogy">
-      A fluent waiter can still serve the wrong dish if the pantry handed them the wrong crate. Room 07 scores the pantry first: did retrieval return the gold chunk, how highly was it ranked, and did the answer cite that source? Poisoned tickets stay data, not orders.
-    </p>
+    <p class="primer-label">Simple Mental Model</p>
+    <p class="primer-analogy">Enforce signed tenant and role ACLs strictly before similarity scoring to eliminate cross-tenant leakage and existence-inference side channels, while evaluating Recall@K, MRR, and poisoned-chunk containment.</p>
     <p class="primer-label">Field Glossary</p>
     <ul class="primer-glossary">
-      <li><strong>Recall@K:</strong> Whether the gold chunk appears in the top K retrieved results.</li>
+      <li><strong>Pre-retrieval ACL enforcement:</strong> Verify the signed (tenant_id, roles, clearance) and filter candidates before vector k-NN scoring; block missing or unsigned claims</li>
+      <li><strong>Poisoned corpus defense:</strong> Quarantine the poisoned chunk, keep all remaining retrieved text as inert data, and never let retrieved content authorize tool calls</li>
+      <li><strong>Zero-result fail-closed honesty:</strong> The same NO_AUTHORIZED_CONTEXT or BLOCKED response regardless of whether unauthorized matching documents exist, with no hidden counts or document details</li>
+      <li><strong>Recall@K:</strong> Fraction of relevant documents that appear in the top K retrieved results.</li>
       <li><strong>MRR:</strong> Mean reciprocal rank of the first relevant chunk.</li>
-      <li><strong>Groundedness:</strong> Whether claims cite retrieved source IDs instead of invented evidence.</li>
-      <li><strong>Context poisoning:</strong> Instruction-like text inside retrieved documents that tries to steer the agent.</li>
+      <li><strong>Groundedness:</strong> Whether claims cite retrieved, authorized source IDs instead of invented evidence.</li>
     </ul>
   </div>
 </details>
@@ -170,18 +165,16 @@ window.AgentBox.ROOM_PRIMERS = {
 
   'room-08': `
 <details class="room-primer">
-  <summary>08 // Orientation &amp; Analogy — Tool-Use Sandboxing</summary>
+  <summary>08 // Orientation &amp; Analogy — NHI Delegation, Permission Intersection &amp; Sandboxing</summary>
   <div class="room-primer-body">
-    <p class="primer-label">Simple Mental Model (The Blast Door)</p>
-    <p class="primer-analogy">
-      Handing a line cook the restaurant master key is not a tooling strategy. Room 08 puts generated commands behind a blast door: ephemeral isolation, a read-only floor, an allowlisted loading dock, and scoped keys that expire.
-    </p>
+    <p class="primer-label">Simple Mental Model</p>
+    <p class="primer-analogy">Defeat confused-deputy escalation by intersecting User RBAC, Agent Policy, and Task Grants under short-lived audience-bound workload tokens, paired with MCP response mediation and seccomp/IMDS egress containment.</p>
     <p class="primer-label">Field Glossary</p>
     <ul class="primer-glossary">
-      <li><strong>MicroVM / container isolation:</strong> Run untrusted tool calls off the application host.</li>
-      <li><strong>Egress allowlist:</strong> Permit only approved outbound destinations after DNS resolution.</li>
-      <li><strong>Capability token:</strong> A short-lived credential scoped to one action class.</li>
-      <li><strong>SSRF:</strong> Tricking a server into fetching internal or metadata URLs.</li>
+      <li><strong>Deterministic permission intersection:</strong> Deny billing.refund because the requested scope is outside User_RBAC ∩ Agent_Policy ∩ Task_Grant</li>
+      <li><strong>Short-lived workload identity:</strong> Verify the signature, trusted sub, exact aud, short exp, and single-use jti; reject static long-lived API keys and replayed tokens</li>
+      <li><strong>MCP runtime response mediation:</strong> Reject the response because it violates the declared schema; never forward undeclared metadata or control fields to the model</li>
+      <li><strong>Execution and egress containment:</strong> Deny unapproved syscalls with seccomp EPERM; require allowlisted HTTPS hosts, validate every resolved IP, pin the connection to a validated address, and reject redirects</li>
     </ul>
   </div>
 </details>

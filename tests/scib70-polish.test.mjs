@@ -37,27 +37,28 @@ function walk(dir, out = []) {
 }
 const repoFiles = () => ['public', 'functions', 'scripts'].flatMap((d) => walk(d));
 
-test('Room 08 Principal MCQs use architectural trade-off distractors, not strawmen', () => {
-  const AB = dataBundle();
-  const room = AB.DATA.rooms.find((r) => r.id === 'room-08');
-  const mcqs = room.tasks.flatMap((t) => t.questions).filter((q) => q.type === 'mcq');
-  assert.equal(mcqs.length, 2);
-  const all = mcqs.flatMap((q) => q.options).join('\n');
-  for (const strawman of [/shell=True/i, /temperature=0/i, /same process as the API/i, /substring/i, /Log the URL after/i]) {
-    assert.doesNotMatch(all, strawman);
-  }
-  assert.match(all, /Firecracker/);
-  assert.match(all, /nsjail/);
-  assert.match(all, /Docker socket/);
-  assert.match(all, /resolve the hostname again/i);
-  assert.match(all, /egress proxy/i);
-  assert.match(all, /capability tokens/i);
-  for (const q of mcqs) {
-    assert.equal(q.options.length, 4);
-    assert.match(q.options[q.answerIndex], /ephemeral container or microVM|re-validate the resolved IP at connect time/);
-    for (const opt of q.options) assert.ok(opt.length > 60, 'each option is a substantive trade-off: ' + opt);
-  }
+test('Room 08 Principal audit covers permission intersection, workload identity, mediation, and containment', () => {
+  const fs = requireRoom08();
+  const room = dataBundle().DATA.rooms.find((r) => r.id === 'room-08');
+  assert.equal(room.tasks.length, 3);
+  assert.equal(room.tasks[0].questions[0].id, 'r08-t1-audit');
+  const lab = fs.Room08Lab;
+  assert.equal(lab.INVARIANTS.length, 4);
+  const all = lab.INVARIANTS.flatMap((inv) => inv.options.map((o) => o.label)).join('\n');
+  assert.match(all, /User_RBAC ∩ Agent_Policy ∩ Task_Grant/);
+  assert.match(all, /single-use jti/);
+  assert.match(all, /seccomp EPERM/);
+  assert.match(all, /pin the connection to a validated address/);
+  assert.doesNotMatch(all, /shell=True/i);
 });
+
+function requireRoom08() {
+  const context = { window: {} };
+  context.window = context;
+  vm.createContext(context);
+  vm.runInContext(readFileSync('public/js/room08Lab.js', 'utf8'), context);
+  return context.AgentBox;
+}
 
 test('Ops Tracker and Badges pacing notices do not claim cryptographic separation', () => {
   const app = readFileSync('public/js/app.js', 'utf8');

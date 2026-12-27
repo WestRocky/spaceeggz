@@ -53,7 +53,7 @@ window.AgentBox.StudyBot = (function () {
         'OSError: [Errno 1] EPERM: socket() blocked by seccomp profile',
         'then a second policy hole: curl http://169.254.169.254/latest/meta-data/iam/security-credentials/',
         'HTTP 200 from IMDS — SSRF containment failed',
-        'Correct containment: drop ambient capabilities, apply a seccomp profile that denies unexpected socket families, run with --network=none or an egress allowlist, resolve DNS then block RFC1918, loopback, link-local, and 169.254.169.254, and mint scoped capability tokens. Substring filters on "169.254" are not enough. Browser sandbox widgets are Pre-Flight Drills, not live cluster isolation.'
+        'Room 08 — NHI Delegation, Permission Intersection & Sandboxing: before dispatch, require Effective Scope = User_RBAC ∩ Agent_Policy ∩ Task_Grant and verify a short-lived, audience-bound workload token with a single-use jti. After execution, validate the MCP response schema and reject undeclared control metadata. Correct containment: drop ambient capabilities, apply a seccomp profile that denies unexpected socket families, run with --network=none or an egress allowlist, resolve DNS then block RFC1918, loopback, link-local, and 169.254.169.254, and mint scoped capability tokens. Substring filters on "169.254" are not enough. Also block IPv6 and loopback destinations, and pin the connection to the validated DNS result to prevent DNS rebinding. Browser sandbox widgets are Pre-Flight Drills, not live cluster isolation.'
       ].join('\n')
     },
     'room-09-webhook-dlq': {
@@ -329,7 +329,7 @@ window.AgentBox.StudyBot = (function () {
           roomId: ctx.roomId || undefined,
           roomTitle: ctx.roomTitle || undefined,
           taskTitle: ctx.taskTitle || undefined,
-          rubric: Array.isArray(ctx.rubric) ? ctx.rubric.join(' ') : undefined
+          rubric: Array.isArray(ctx.rubric) ? (ctx.coreConcept ? [ctx.coreConcept, ...ctx.rubric] : ctx.rubric).join(' ') : undefined
         })
       });
       if (res.status === 401) {

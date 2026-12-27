@@ -576,7 +576,7 @@ window.AgentBox.App = (function () {
                     ${gate.status === 'COMPLETE' ? '<span class="tag tag-green">✓ CLEARED</span>' : ''}
                   </div>
                 </div>
-                <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${r.trackBadge || `${r.code} · ${r.pillar}`}${r.due ? ` · ${formatDueTag(r.due)}` : ''}</div>
+                <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${escapeHtml(r.trackBadge || `${r.code} · ${r.pillar}`)}${r.due ? ` · ${formatDueTag(r.due)}` : ''}</div>
                 <div class="room-title">${r.title}</div>
                 <p class="room-desc">${r.subtitle}</p>
                 <span class="tag tag-muted">${r.pillar}</span>
@@ -597,6 +597,7 @@ window.AgentBox.App = (function () {
                   <summary>Prerequisites &amp; Syllabus</summary>
                   <div class="room-syllabus-body">
                     <p><strong>Prerequisite:</strong> Complete <code>${escapeHtml(prevCode)}</code> (${gate.completed}/${gate.total} done — ${gate.remaining}/${gate.total} remaining).</p>
+                    ${['room-02', 'room-07', 'room-08'].includes(r.id) ? '<p><strong>Category:</strong> <span class="tag tag-muted">' + escapeHtml(r.pillar) + '</span></p>' : ''}
                     ${r.durationLabel ? `<p><strong>Estimated effort:</strong> <span class="tag tag-muted">${escapeHtml(r.durationLabel)}</span></p>` : ''}
                     <p><strong>Core concept:</strong> ${escapeHtml(r.subtitle)}</p>
                     <p><strong>Lab focus:</strong> ${escapeHtml(r.labTitle)}</p>
@@ -709,7 +710,7 @@ window.AgentBox.App = (function () {
     return `
       <section class="poW-gate" data-room-id="${escapeHtml(room.id)}">
         <h4>Verified Artifact Gate (Required for Public Profile)</h4>
-        <p class="poW-gate-copy">${room.tasks.some((t) => t.questions.some((q) => q.type === 'readiness'))
+        <p class="poW-gate-copy">${(room.tasks.some((t) => t.questions.some((q) => q.type === 'readiness')) || ['room-02', 'room-07', 'room-08'].includes(room.id))
           ? '<strong>Local reward contract:</strong> The Phase 1 Pre-Flight Design Review confirms conceptual readiness only. It does <strong>not</strong> mint <code>DRILL-CHECKPOINT{...}</code> or <code>VERIFIED</code> hiring credentials. Real <code>VERIFIED</code> Proof of Work requires a passing GitHub Actions run executing <code>scripts/enforce_eval_gate.py</code>.'
           : 'The Interactive Sandbox / Pre-Flight Drill mints a local DRILL-CHECKPOINT only. It is not hiring evidence.'} A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups). Keyless GitHub OIDC + Sigstore/Cosign provenance is live in <code>WestRocky/agentbox-capstone-template</code> (signing JUnit XML + eval JSON per commit). <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>
         <div class="poW-gate-fields">
@@ -788,6 +789,7 @@ window.AgentBox.App = (function () {
               ${room.due ? `<span class="tag tag-muted">${formatDueTag(room.due)}</span>` : ''}
             </div>
             <h2 style="margin-top:3px;">${room.title}</h2>
+            ${['room-02', 'room-07', 'room-08'].includes(room.id) ? '<p class="mono muted" data-room-lab-focus style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;">' + escapeHtml(room.labTitle) + '</p><p class="muted" data-room-core-concept style="margin:6px 0 0;font-size:13px;overflow-wrap:anywhere;">' + escapeHtml(room.subtitle) + '</p>' : ''}
             
           </div>
         </div>
@@ -813,6 +815,12 @@ window.AgentBox.App = (function () {
 
       ${(room.id === 'room-00' && window.AgentBox.Room00Lab)
         ? window.AgentBox.Room00Lab.renderWorkspace(room, st, { renderArtifactGate })
+        : (room.id === 'room-02' && window.AgentBox.Room02Lab)
+          ? window.AgentBox.Room02Lab.renderWorkspace(room, st, { renderArtifactGate })
+        : (room.id === 'room-07' && window.AgentBox.Room07Lab)
+          ? window.AgentBox.Room07Lab.renderWorkspace(room, st, { renderArtifactGate })
+        : (room.id === 'room-08' && window.AgentBox.Room08Lab)
+          ? window.AgentBox.Room08Lab.renderWorkspace(room, st, { renderArtifactGate })
         : (room.id === 'room-03' && window.AgentBox.Room03Lab)
           ? window.AgentBox.Room03Lab.renderWorkspace(room, st, { renderArtifactGate })
           : (room.id === 'room-05' && window.AgentBox.Room05Lab)
@@ -1834,6 +1842,15 @@ window.AgentBox.App = (function () {
         window.AgentBox.Room05Lab.bindWorkspace(root, { Store, Sound, room, render });
       }
 
+      if (room.id === 'room-02' && window.AgentBox.Room02Lab && typeof window.AgentBox.Room02Lab.bindWorkspace === 'function') {
+        window.AgentBox.Room02Lab.bindWorkspace(root, { Store, Sound, room, render });
+      }
+      if (room.id === 'room-07' && window.AgentBox.Room07Lab && typeof window.AgentBox.Room07Lab.bindWorkspace === 'function') {
+        window.AgentBox.Room07Lab.bindWorkspace(root, { Store, Sound, room, render });
+      }
+      if (room.id === 'room-08' && window.AgentBox.Room08Lab && typeof window.AgentBox.Room08Lab.bindWorkspace === 'function') {
+        window.AgentBox.Room08Lab.bindWorkspace(root, { Store, Sound, room, render });
+      }
       root.querySelector('#verify-artifact-btn')?.addEventListener('click', async () => {
         const runInput = root.querySelector('#artifact-run-url');
         const userInput = root.querySelector('#artifact-github-username');
@@ -2180,7 +2197,14 @@ window.AgentBox.App = (function () {
       roomId: room.id,
       roomTitle: room.title,
       taskTitle: openTask ? openTask.title : '',
-      rubric
+      rubric,
+      ...(['room-02', 'room-07', 'room-08'].includes(room.id) ? {
+        category: room.pillar,
+        coreConcept: room.subtitle,
+        labFocus: room.labTitle,
+        durationLabel: room.durationLabel,
+        deliverables: room.tasks.map((task) => task.title)
+      } : {})
     };
   }
 

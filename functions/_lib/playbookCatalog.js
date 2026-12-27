@@ -63,16 +63,16 @@ export const ROOMS = [
     id: 'room-02',
     file: 'rooms/room-03.md',
     code: 'ROOM-02',
-    title: 'Skill Extraction & Secret Hygiene',
-    pillar: 'Agent & Skill Design',
+    title: "MCP Manifest Pinning & Secret Hygiene",
+    pillar: "SUPPLY CHAIN & MCP PINNING",
     drill: 'MODULE 02',
     skills: [
-      'Reusable Markdown skill extraction after two successes',
-      'Input/output schemas, budgets, and BLOCKED conditions',
-      'Git secret scanning and zero-secret commits',
-      'Skip-if-unchanged scheduled routine hygiene'
-    ],
-    questionIds: ['r2-q1', 'r2-q2', 'r2-q3'],
+      "Pin the complete reviewed tool manifest with canonical sorted JSON and SHA-256 before sending prompt tokens.",
+      "Reject unpinned tools, malformed digests, schema mutations, and server-version drift.",
+      "Scan portable skills and server configurations for tokens, private keys, and .env files at pre-commit and CI boundaries.",
+      "Rotate exposed credentials and require human review before updating approved lockfile pins."
+],
+    questionIds: ['r02-t1-audit', 'r02-t2-digest', 'r02-t3-pow'],
     badgeId: 'clean-skill'
   },
   {
@@ -143,32 +143,32 @@ export const ROOMS = [
     id: 'room-07',
     file: 'rooms/room-08.md',
     code: 'ROOM-07',
-    title: 'RAG & Retrieval Evaluation',
-    pillar: 'RAG & Retrieval',
+    title: "Multi-Tenant RAG AuthZ & Poisoned-Chunk Eval",
+    pillar: "MULTI-TENANT RAG & EVAL",
     drill: 'MODULE 07',
     skills: [
-      'Recall@K and MRR on a labeled retrieval set',
-      'Citation faithfulness / groundedness against source IDs',
-      'Chunking and embedding regression detection',
-      'Indirect context poisoning defenses for retrieved tickets'
-    ],
-    questionIds: ['r7-q1', 'r7-q2', 'r7-q3'],
+      "Filter by verified tenant, roles, and clearance before similarity scoring.",
+      "Return uniform empty results that do not reveal unauthorized document existence.",
+      "Quarantine poisoned chunks and treat all retrieved content as inert data.",
+      "Measure Recall@K and MRR separately from citation groundedness and rerun after chunking changes."
+],
+    questionIds: ['r07-t1-audit', 'r07-t2-digest', 'r07-t3-pow'],
     badgeId: 'retrieval-scientist'
   },
   {
     id: 'room-08',
     file: 'rooms/room-09.md',
     code: 'ROOM-08',
-    title: 'Tool-Use Sandboxing & Blast-Radius Containment',
-    pillar: 'Sandboxing',
+    title: "NHI Delegation, Permission Intersection & Sandboxing",
+    pillar: "NHI & TOOL SANDBOXING",
     drill: 'MODULE 08',
     skills: [
-      'Ephemeral container/microVM isolation for tool calls',
-      'Read-only filesystem and dropped capabilities',
-      'Egress allowlists and metadata IP blocks',
-      'Scoped capability tokens and SSRF/command-injection containment'
-    ],
-    questionIds: ['r8-q1', 'r8-q2', 'r8-q3'],
+      "Intersect User RBAC, Agent Policy, and Task Grants for every tool dispatch.",
+      "Verify short-lived audience-bound workload tokens and consume each jti once.",
+      "Validate MCP responses against strict schemas before returning them to the model.",
+      "Combine seccomp default-deny, egress allowlists, and connection-time IP pinning against SSRF and DNS rebinding."
+],
+    questionIds: ['r08-t1-audit', 'r08-t2-digest', 'r08-t3-pow'],
     badgeId: 'sandbox-warden'
   },
   {
@@ -205,4 +205,11 @@ export function getPublicDossierBadges(earnedIds, allBadges = BADGES) {
   return allBadges.filter(
     (b) => earned.includes(b.id) && b.publicVisible && b.category === 'engineering' && b.requiresCiArtifact && !b.excludeFromPublicDossier
   );
+}
+
+// Count either the upgraded Sprint 2 checkpoint or its legacy equivalent once.
+export function isCatalogQuestionSolved(id, solved) {
+  if (solved[id]) return true;
+  const match = /^r0([278])-t([123])-(?:audit|digest|pow)$/.exec(id);
+  return Boolean(match && solved['r' + match[1] + '-q' + match[2]]);
 }

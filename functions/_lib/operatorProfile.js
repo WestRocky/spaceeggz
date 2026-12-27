@@ -1,5 +1,5 @@
 import { loadCapstone } from './capstone.js';
-import { rankForXp, ROOMS } from './playbookCatalog.js';
+import { rankForXp, ROOMS, isCatalogQuestionSolved } from './playbookCatalog.js';
 import { verifySignedReceipt } from './verifyArtifact.js';
 import {
   credentialStanding,
@@ -43,7 +43,7 @@ function githubHandle(value) {
 
 function completedRoomCount(progress) {
   const solved = asObject(progress.solvedQuestions);
-  return ROOMS.filter((room) => room.questionIds.every((id) => solved[id])).length;
+  return ROOMS.filter((room) => room.questionIds.every((id) => isCatalogQuestionSolved(id, solved))).length;
 }
 
 async function verifiedArtifacts(progress, env) {
