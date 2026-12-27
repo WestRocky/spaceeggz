@@ -80,6 +80,27 @@ function successful(item, label) {
   requireThat(item && item.status === 'completed' && item.conclusion === 'success', label + ' did not succeed');
 }
 
+function validateKernelProof(proof) {
+  const fail = (message) => requireThat(false, 'room-08: ' + message);
+  if (!proof || proof.schema_version !== '1.0.0' || proof.room_id !== 'room-08' || proof.status !== 'PASS') fail('sandbox kernel proof did not pass');
+  const checks = proof.checks;
+  const expected = ['network_isolation', 'non_root', 'process_security', 'read_only_etc', 'read_only_root', 'seccomp'];
+  if (!checks || Object.keys(checks).sort().join(',') !== expected.sort().join(',')) fail('incomplete sandbox kernel proof');
+  if (expected.some((k) => !checks[k] || checks[k].passed !== true)) fail('failed sandbox kernel check');
+  const net = checks.network_isolation;
+  if (net.target !== '169.254.169.254:80' || !['ENETUNREACH', 'EAI_AGAIN'].includes(net.error)) fail('invalid network isolation evidence');
+  for (const [key, target] of [['read_only_etc', '/etc/pwned'], ['read_only_root', '/tmp_escape']]) {
+    if (checks[key].path !== target || !['EROFS', 'EACCES'].includes(checks[key].error)) fail('invalid read-only filesystem evidence');
+  }
+  if (checks.non_root.euid !== 65534 || checks.non_root.egid !== 65534) fail('invalid non-root evidence');
+  const calls = checks.seccomp.calls;
+  if (!calls || !['ptrace', 'mount', 'unshare', 'bpf', 'kexec_load'].every((k) => Object.hasOwn(calls, k))) fail('incomplete seccomp evidence');
+  if (Object.values(calls).some((c) => !c || c.passed !== true || c.errno !== 1 || c.return_value !== -1)) fail('invalid seccomp evidence');
+  const security = checks.process_security;
+  if (security.Seccomp !== '2' || security.NoNewPrivs !== '1') fail('seccomp or no-new-privileges not active');
+  if (['CapEff', 'CapPrm', 'CapBnd'].some((k) => typeof security[k] !== 'string' || !/^0+$/.test(security[k]))) fail('container retains capabilities');
+}
+
 export function buildFrontendManifest({ manifestBytes, bundleBytes, run, jobs, artifactsDir, current }) {
   const manifest = JSON.parse(manifestBytes.toString('utf8'));
   JSON.parse(bundleBytes.toString('utf8'));
@@ -146,6 +167,7 @@ export function buildFrontendManifest({ manifestBytes, bundleBytes, run, jobs, a
     const dir = path.join(artifactsDir, key + '-evidence');
     requireThat(/^[0-9a-f]{64}$/.test(subject.sha256 || ''), key + ': invalid artifact digest');
     let tests, assertions;
+    const extra = {};
     if (legacy) {
       requireThat(subject.junit_xml === key + '-junit.xml', key + ': unexpected JUnit filename');
       const junit = readRegular(path.join(dir, subject.junit_xml));
@@ -157,9 +179,12 @@ export function buildFrontendManifest({ manifestBytes, bundleBytes, run, jobs, a
       assertions = old.assertions;
     } else {
       requireThat(subject.artifact_name === key + '-evidence', key + ': artifact name mismatch');
-      requireThat(subject.files && Object.keys(subject.files).sort().join(',') === 'eval_summary.json,junit.xml', key + ': invalid file set');
+      const curriculum = Object.values(subjects).some((entry) => entry && entry.primary_evidence !== undefined);
+      const hasKernelProof = key === 'room-08' && (curriculum || Boolean(subject.files && subject.files['sandbox_kernel_proof.json']));
+      const names = ['junit.xml', 'eval_summary.json', ...(hasKernelProof ? ['sandbox_kernel_proof.json'] : [])];
+      requireThat(subject.files && Object.keys(subject.files).sort().join(',') === [...names].sort().join(','), key + ': invalid file set');
       const files = {};
-      for (const name of ['junit.xml', 'eval_summary.json']) {
+      for (const name of names) {
         const bytes = readRegular(path.join(dir, name));
         const recorded = subject.files[name];
         requireThat(recorded.path === 'artifacts/' + key + '/' + name, key + ': unexpected artifact path');
@@ -179,6 +204,29 @@ export function buildFrontendManifest({ manifestBytes, bundleBytes, run, jobs, a
       requireThat(Number.isInteger(subject.assertions) && subject.assertions > 0 && summary.assertions === subject.assertions,
         key + ': invalid assertion count');
       assertions = subject.assertions;
+      if (subject.primary_evidence !== undefined) {
+        requireThat(Array.isArray(subject.primary_evidence) && subject.primary_evidence.length > 0, key + ': invalid primary evidence');
+        extra.primaryEvidence = subject.primary_evidence.map((entry) => {
+          requireThat(entry && typeof entry.path === 'string' && /^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*$/.test(entry.path) &&
+            !entry.path.split('/').some((part) => part === '.' || part === '..') && /^[0-9a-f]{64}$/.test(entry.sha256 || ''),
+            key + ': invalid primary evidence entry');
+          requireThat(key !== 'room-03' || !entry.path.endsWith('.n8n.json'), 'room-03: legacy n8n workflow is not primary evidence');
+          return {
+            path: entry.path, sha256: entry.sha256,
+            url: 'https://github.com/' + REPO + '/blob/' + manifest.commit_sha + '/' + entry.path
+          };
+        });
+      }
+      if (hasKernelProof) {
+        const recorded = subject.files['sandbox_kernel_proof.json'];
+        requireThat(summary.sandbox_kernel_proof_sha256 === recorded.sha256, 'room-08: summary kernel proof digest mismatch');
+        const proof = JSON.parse(files['sandbox_kernel_proof.json'].toString('utf8'));
+        validateKernelProof(proof);
+        extra.sandboxKernelProof = {
+          path: recorded.path, url: '/data/sandbox_kernel_proof.json',
+          sha256: recorded.sha256, bytes: recorded.bytes, status: proof.status, checks: proof.checks
+        };
+      }
     }
     return {
       artifactId: id, roomKey: key, title: old.title, status: VERIFIED,
@@ -188,8 +236,10 @@ export function buildFrontendManifest({ manifestBytes, bundleBytes, run, jobs, a
         'https://github.com/' + REPO + '/blob/' + manifest.commit_sha + '/' + WORKFLOW,
       runId, commitSha: manifest.commit_sha, artifactName: key + '-evidence',
       sha256: subject.sha256,
-      sha256Basis: legacy ? 'JUnit XML' : 'JUnit XML + evaluation summary',
-      evidencePath: legacy && old.commitSha === manifest.commit_sha ? old.evidencePath : null
+      sha256Basis: legacy ? 'JUnit XML' : extra.sandboxKernelProof
+        ? 'JUnit XML + evaluation summary + kernel proof' : 'JUnit XML + evaluation summary',
+      evidencePath: legacy && old.commitSha === manifest.commit_sha ? old.evidencePath : null,
+      ...extra
     };
   });
 
@@ -246,6 +296,11 @@ function main() {
     [path.join(root, 'public/data/provenance_manifest.json'), manifestBytes],
     [path.join(root, 'public/data/provenance_manifest.sigstore.json'), bundleBytes]
   ];
+  const kernel = data.artifacts.find((row) => row.roomKey === 'room-08')?.sandboxKernelProof;
+  if (kernel) {
+    outputs.push([path.join(root, 'public/data/sandbox_kernel_proof.json'),
+      readRegular(path.join(options['artifacts-dir'], 'room-08-evidence', 'sandbox_kernel_proof.json'))]);
+  }
   if (options.check) {
     for (const [file, bytes] of outputs) {
       requireThat(fs.existsSync(file) && readRegular(file).equals(bytes), 'out of date: ' + path.relative(root, file));

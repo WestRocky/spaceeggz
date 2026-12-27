@@ -153,5 +153,5 @@ test('compliance crosswalk reads the canonical provenance commit', () => {
   assert.equal(mappings.includes('01a0f3c4c353b1052e535ab9426ba8a86e9aaabd'), false);
   assert.doesNotMatch(mappings, /7-Day Sunset|Home Lab|6 Cyber Hygiene|n8n/i);
   assert.equal(AB.Provenance.pytestSummary(),
-    manifest.totals.passed + '/' + manifest.totals.tests + ' pytest tests (' + manifest.totals.assertions + ' static assertions)');
+    manifest.totals.passed + '/' + manifest.totals.tests + ' pytest tests (' + manifest.totals.assertions.toLocaleString('en-US') + ' static assertions)');
 });

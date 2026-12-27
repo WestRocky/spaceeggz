@@ -111,7 +111,7 @@ function loadAppContext({ hash = '#/command-hq', signedIn = false } = {}) {
 test('Fix 1: Command HQ and Reference Dossier render identical live-model latency from REFERENCE_TELEMETRY', () => {
   const { AgentBox, viewRoot } = loadAppContext({ hash: '#/command-hq' });
   const tele = AgentBox.REFERENCE_TELEMETRY;
-  assert.equal(tele.workflowRunId, '52158138738');
+  assert.equal(tele.workflowRunId, '52163383061');
   assert.equal(tele.liveBenchmark.recorded, true);
   assert.equal(tele.liveBenchmark.p95LatencyMs, 500.0);
 

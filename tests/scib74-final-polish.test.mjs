@@ -87,8 +87,8 @@ test('CI-Verified Artifacts rows carry inline field labels and the run id for st
     assert.ok(html.includes('<th scope="col">' + label + '</th>'), label);
   }
   assert.match(html, /class="provenance-table-wrap min-w-0 overflow-x-auto" data-provenance-table tabindex="0" role="region"/);
-  assert.match(html, /Job #161284501775/);
-  assert.match(html, /06e855e5383f556cdaf1ec5e9887f5c591d019d2/);
+  assert.match(html, /Job #161301324798/);
+  assert.match(html, /6df5a8032b35aa64e48859c7fef9dc090dceb569/);
   const css = readFileSync('public/styles/main.css', 'utf8');
   assert.match(css, /\.provenance-table-wrap \{[\s\S]*?overflow-x: auto;/);
   assert.match(css, /\.provenance-table th \{[\s\S]*?white-space: nowrap;/);

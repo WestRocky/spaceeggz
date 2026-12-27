@@ -69,8 +69,8 @@ test('guest dossier uses a populated Reference Showcase instead of empty me fiel
   assert.match(profile, /function referenceDossier/);
   assert.match(profile, /REFERENCE SHOWCASE \/\/ EXAMPLE PORTFOLIO/);
   assert.match(profile, /Reference Showcase Operator/);
-  assert.match(profile, /actions\/runs\/52158138738/);
-  assert.match(profile, /06e855e5383f556cdaf1ec5e9887f5c591d019d2/);
+  assert.match(profile, /actions\/runs\/52163383061/);
+  assert.match(profile, /6df5a8032b35aa64e48859c7fef9dc090dceb569/);
   assert.match(profile, /artifacts\/rooms\/room-01\.json/);
   assert.match(profile, /WestRocky\/agentbox-capstone-template/);
   assert.match(profile, /CI-Verified Artifacts/);

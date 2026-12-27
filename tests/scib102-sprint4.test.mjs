@@ -42,17 +42,17 @@ function load() {
 }
 
 const EXPECTED_JOBS = {
-  'ROOM-00': ['161284501811', 15, 43],
-  'ROOM-01': ['161284501775', 338, 483],
-  'ROOM-02': ['161284501807', 6, 26],
-  'ROOM-03': ['161284501814', 102, 189],
-  'ROOM-04': ['161284501730', 5, 30],
-  'ROOM-05': ['161284501822', 8, 39],
-  'ROOM-06': ['161284501888', 13, 26],
-  'ROOM-07': ['161284501792', 9, 34],
-  'ROOM-08': ['161284501823', 10, 45],
-  'ROOM-09': ['161284501760', 11, 44],
-  'CAPSTONE': ['161284501713', 525, 986],
+  'ROOM-00': ['161301325145', 15, 43],
+  'ROOM-01': ['161301324798', 338, 483],
+  'ROOM-02': ['161301324977', 31, 86],
+  'ROOM-03': ['161301324999', 134, 308],
+  'ROOM-04': ['161301325073', 34, 113],
+  'ROOM-05': ['161301325102', 43, 163],
+  'ROOM-06': ['161301324865', 54, 124],
+  'ROOM-07': ['161301325048', 36, 110],
+  'ROOM-08': ['161301324966', 70, 155],
+  'ROOM-09': ['161301325005', 34, 141],
+  'CAPSTONE': ['161301325104', 797, 1753],
 };
 
 test('canonical provenance contains exactly 11 artifacts and only recorded main evidence', () => {
@@ -61,8 +61,8 @@ test('canonical provenance contains exactly 11 artifacts and only recorded main 
   const ids = [...Array.from({ length: 10 }, (_, i) => 'ROOM-' + String(i).padStart(2, '0')), 'CAPSTONE'];
   assert.deepEqual(Array.from(m.artifacts, (r) => r.artifactId), ids);
   assert.ok(Object.isFrozen(m) && Object.isFrozen(m.artifacts[0]));
-  assert.equal(m.commitSha, '06e855e5383f556cdaf1ec5e9887f5c591d019d2');
-  assert.equal(m.workflowRunId, '52158138738');
+  assert.equal(m.commitSha, '6df5a8032b35aa64e48859c7fef9dc090dceb569');
+  assert.equal(m.workflowRunId, '52163383061');
   const signed = JSON.parse(read('public/data/provenance_manifest.json'));
   assert.equal(hash('public/data/provenance_manifest.json'), m.signedManifestSha256);
   assert.equal(hash('public/data/provenance_manifest.sigstore.json'), m.signatureBundleSha256);
@@ -79,9 +79,9 @@ test('canonical provenance contains exactly 11 artifacts and only recorded main 
     assert.equal(row.status, 'CI Matrix · OIDC');
     assert.deepEqual([row.jobId, row.tests, row.assertions], expected);
     assert.equal(row.passed, row.tests);
-    assert.equal(row.runId, '52158138738');
-    assert.equal(row.commitSha, '06e855e5383f556cdaf1ec5e9887f5c591d019d2');
-    assert.equal(row.jobUrl, 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/' + expected[0]);
+    assert.equal(row.runId, '52163383061');
+    assert.equal(row.commitSha, '6df5a8032b35aa64e48859c7fef9dc090dceb569');
+    assert.equal(row.jobUrl, 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/' + expected[0]);
     assert.equal(row.sha256, signed.subjects.room_matrix_artifacts[row.roomKey].sha256);
     assert.equal(row.workflowSpecUrl, 'https://github.com/WestRocky/agentbox-capstone-template/blob/' + m.commitSha + '/.github/workflows/eval-verify.yml');
   }
@@ -93,9 +93,9 @@ test('Command HQ and reference portfolio share canonical test and assertion tota
   const html = AB.OperatorProfile.render(AB.OperatorProfile.referenceDossier());
   assert.ok(html.includes(totals));
   assert.equal((html.match(/data-provenance-row="/g) || []).length, 11);
-  assert.equal(AB.REFERENCE_TELEMETRY.comparison.pytest, '525/525');
+  assert.equal(AB.REFERENCE_TELEMETRY.comparison.pytest, '797/797');
   assert.deepEqual(plain(AB.Provenance.totals()), {
-    verifiedArtifacts: 11, totalArtifacts: 11, tests: 525, passed: 525, assertions: 986, pytest: '525/525'
+    verifiedArtifacts: 11, totalArtifacts: 11, tests: 797, passed: 797, assertions: 1753, pytest: '797/797'
   });
   for (const file of ['public/js/app.js', 'public/js/operatorProfile.js']) {
     assert.match(read(file), /window\.AgentBox\.Provenance\.renderTotals\(\)/);
@@ -124,9 +124,9 @@ test('reference portfolio separates self-maintained provenance from external lea
   const text = command[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&');
   assert.ok(text.includes('--certificate-identity "https://github.com/WestRocky/agentbox-capstone-template/.github/workflows/eval-verify.yml@refs/heads/main"'));
   assert.ok(text.includes('--certificate-oidc-issuer "https://token.actions.githubusercontent.com"'));
-  assert.ok(text.includes('git checkout 06e855e5383f556cdaf1ec5e9887f5c591d019d2 && uv run'));
+  assert.ok(text.includes('git checkout 6df5a8032b35aa64e48859c7fef9dc090dceb569 && uv run'));
   const recruiter = html.slice(html.indexOf('data-recruiter-fold'), html.indexOf('</section>', html.indexOf('data-recruiter-fold')));
-  assert.ok(recruiter.includes('https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738'));
+  assert.ok(recruiter.includes('https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061'));
   assert.doesNotMatch(recruiter, /-55\.9%|\$0\.004209|\$0\.001856/);
   assert.ok(html.indexOf('data-recruiter-fold') < html.indexOf('data-trace-replay'));
   assert.ok(html.indexOf('data-cosign-verify') < html.indexOf('data-trust-boundary'));
@@ -196,7 +196,7 @@ test('provenance ingestion rejects non-main runs and fails closed without writin
     manifestBytes, bundleBytes, current: parsed.data, artifactsDir: '/nonexistent',
     jobs: [],
     run: {
-      id: 52158138738, status: 'completed', conclusion: 'success',
+      id: 52163383061, status: 'completed', conclusion: 'success',
       head_branch: 'scib102-ci-matrix-11-of-11', event: 'pull_request',
       head_sha: parsed.data.commitSha, path: '.github/workflows/eval-verify.yml',
       repository: { full_name: 'WestRocky/agentbox-capstone-template' },

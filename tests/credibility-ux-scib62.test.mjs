@@ -36,10 +36,10 @@ test('Fix 1: Command HQ showcase relabels harness telemetry and binds live-model
   assert.match(app, /data-telemetry="harness_wall_clock_p95">[\s\S]*?HARNESS WALL-CLOCK \(P95\)[\s\S]*?Deterministic in-memory fixture runtime \(no live LLM or network I\/O\)/);
   assert.match(app, /data-telemetry="verifier_overhead_p95">[\s\S]*?VERIFIER OVERHEAD \(P95\)[\s\S]*?Schema \+ policy assertion cost per mocked case/);
   assert.match(app, /data-telemetry="live_model_e2e_p95">[\s\S]*?LIVE-MODEL E2E LATENCY/);
-  assert.match(tele, /harnessWallClockP95Ms:\s*12\.633/);
-  assert.match(tele, /verifierOverheadP95Ms:\s*12\.373/);
+  assert.match(tele, /harnessWallClockP95Ms:\s*17\.105/);
+  assert.match(tele, /verifierOverheadP95Ms:\s*16\.961/);
   assert.match(tele, /p95LatencyMs:\s*500/);
-  assert.match(tele, /workflowRunId:\s*'52158138738'/);
+  assert.match(tele, /workflowRunId:\s*'52163383061'/);
   assert.match(app, /<p class="telemetry-disclaimer" data-telemetry-disclaimer>Telemetry note: Run [\s\S]*?deterministic, mocked pytest fixtures[\s\S]*?deterministic eval cases[\s\S]*?pytestSummary[\s\S]*?<\/p>/);
   assert.match(css, /\.telemetry-disclaimer/);
 });

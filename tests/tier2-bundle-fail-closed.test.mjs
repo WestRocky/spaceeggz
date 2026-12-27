@@ -160,7 +160,7 @@ test('valid bundle WITH matching SHA, external_oidc_attested, and CI cosign veri
   // An external attestation for an earlier commit must not carry over to the new reference commit.
   assert.doesNotMatch(learnerHtml, /TIER 2 · EXTERNALLY ATTESTED \(OIDC \/ COSIGN\)/);
 
-  const currentSha = '06e855e5383f556cdaf1ec5e9887f5c591d019d2';
+  const currentSha = '6df5a8032b35aa64e48859c7fef9dc090dceb569';
   const matching = JSON.parse(JSON.stringify(good).replaceAll(PINNED_SHA, currentSha));
   matching.expectedSha = currentSha;
   const matchingStatus = Tier2Bundle.evaluateTier2Bundle(matching);

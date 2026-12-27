@@ -5,24 +5,24 @@
 window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.OperatorProfile = (function () {
-  const SHOWCASE_SHA = (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.commitSha) || '06e855e5383f556cdaf1ec5e9887f5c591d019d2';
+  const SHOWCASE_SHA = (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.commitSha) || '6df5a8032b35aa64e48859c7fef9dc090dceb569';
   const SHOWCASE_REPO = 'https://github.com/WestRocky/agentbox-capstone-template';
   function showcaseBlob(path) {
     return `${SHOWCASE_REPO}/blob/${SHOWCASE_SHA}/${path}`;
   }
   const SHOWCASE = {
     repo: SHOWCASE_REPO,
-    verifiedCiRun: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738',
+    verifiedCiRun: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061',
     architecture: showcaseBlob('docs/ARCHITECTURE.md'),
     threatModel: showcaseBlob('security/THREAT_MODEL.md'),
-    workflowRun: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738',
-    cosignJobUrl: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.cosignProvenanceJobUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284890368',
+    workflowRun: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061',
+    cosignJobUrl: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.cosignProvenanceJobUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301570385',
     commitSha: SHOWCASE_SHA,
     commitUrl: `${SHOWCASE_REPO}/commit/${SHOWCASE_SHA}`,
     evalJson: showcaseBlob('evals/cases.json'),
     evalHarness: showcaseBlob('tests/test_eval_harness.py'),
     gateScript: showcaseBlob('scripts/enforce_eval_gate.py'),
-    junitNote: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.evalGateJobUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52158138738/job/161284501383',
+    junitNote: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.evalGateJobUrl) || 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52163383061/job/161301324461',
     roomArtifacts: {
       'ROOM-01': showcaseBlob('artifacts/rooms/room-01.json'),
       'ROOM-03': showcaseBlob('artifacts/rooms/room-03.json'),
@@ -616,8 +616,8 @@ window.AgentBox.OperatorProfile = (function () {
       schemaPassRate: { baseline: '0%', hardened: '100%' },
       injectionResistance: { baseline: '25%', hardened: '100%' },
       costPerTaskUsd: { baseline: 0.004209, hardened: 0.001856 },
-      verifierOverheadP95Ms: { baseline: 0.001, hardened: 12.373 },
-      harnessWallClockP95Ms: { baseline: 0.059, hardened: 12.633 }
+      verifierOverheadP95Ms: { baseline: 0.003, hardened: 16.961 },
+      harnessWallClockP95Ms: { baseline: 0.135, hardened: 17.105 }
     };
     const evals = {
       evidenceUrl: SHOWCASE.workflowRun,
@@ -637,7 +637,7 @@ window.AgentBox.OperatorProfile = (function () {
         schemaPassRate: REF_CMP.schemaPassRate.hardened,
         injectionResistance: REF_CMP.injectionResistance.hardened,
         costPerTask: REF_CMP.costPerTaskUsd.hardened.toFixed(6),
-        p50Latency: '0.033',
+        p50Latency: '9.579',
         p95Latency: REF_CMP.verifierOverheadP95Ms.hardened.toFixed(3),
         verifierOverheadP95: REF_CMP.verifierOverheadP95Ms.hardened.toFixed(3),
         endToEndTaskLatencyP95: Number((window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.harnessWallClockP95Ms) ?? REF_CMP.harnessWallClockP95Ms.hardened).toFixed(3)
@@ -861,7 +861,8 @@ window.AgentBox.OperatorProfile = (function () {
     'tests/test_eval_harness.py', 'tests/test_fail_closed_approval.py', 'tests/test_fail_closed_gaps.py',
     'tests/test_reliability.py', 'tests/test_room00_policy_gate.py', 'tests/test_room02_git_hygiene.py',
     'tests/test_room05_otel_eval.py', 'tests/test_verifier_attack_classes.py', 'tests/test_verifier_hardening.py',
-    'tests/test_ws3_gauntlets.py', 'workflows/fail_closed_approval_gate.n8n.json', 'workflows/langgraph/README.md'
+    'tests/test_ws3_gauntlets.py', 'workflows/langgraph/README.md',
+    'docs/optional-adapters/fail_closed_approval_gate.n8n.json', 'tests/test_approval_gate.py', 'src/mcp_lockfile.py', 'mcp.lock.json', 'tests/test_mcp_lockfile.py', 'tests/test_triad_taint.py', 'src/metered_router.py', 'tests/test_metered_router.py', 'src/observability_gate.py', 'tests/test_observability_gate.py', 'src/rag_retrieval_eval.py', 'tests/test_rag_retrieval_eval.py', 'src/tool_sandbox_policy.py', 'tests/test_tool_sandbox_policy.py', 'sandbox/seccomp_restrictive.json', 'sandbox/probe_containment.py', 'tests/test_reliability_hardening.py'
   ]);
   // Curriculum file names not committed in the template map to the closest real, committed evidence file.
   const EVIDENCE_ALIASES = {
@@ -875,7 +876,7 @@ window.AgentBox.OperatorProfile = (function () {
     'idempotent_retry.py': 'src/reliability.py',
     'eval-verify.yml': '.github/workflows/eval-verify.yml',
     '.github/workflows/agent-evals.yml': '.github/workflows/eval-verify.yml',
-    'fail_closed_approval_gate.n8n.json': 'workflows/fail_closed_approval_gate.n8n.json',
+    'fail_closed_approval_gate.n8n.json': 'docs/optional-adapters/fail_closed_approval_gate.n8n.json',
     'THREAT_MODEL.md': 'security/THREAT_MODEL.md',
     'STATE_SCHEMA.md': 'architecture/STATE_SCHEMA.md'
   };
@@ -1231,7 +1232,7 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
               <div class="unified-run-banner" data-unified-reference-run>
                 <div class="unified-run-title">
                   <span class="tag tag-cyan">SINGLE UNIFIED REFERENCE RUN</span>
-                  <span class="mono">Run #${escapeHtml(unifiedRunId || '52158138738')} @ ${escapeHtml(unifiedSha.slice(0, 7))}</span>
+                  <span class="mono">Run #${escapeHtml(unifiedRunId || '52163383061')} @ ${escapeHtml(unifiedSha.slice(0, 7))}</span>
                 </div>
                 <p class="muted">All ${artifacts.length} room artifacts below were produced by one unified GitHub Actions workflow run (${unifiedRepoHref ? `<a class="dossier-link" href="${escapeHtml(unifiedRepoHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(unifiedRepoHref))}</a>` : 'reference repo'}) rather than separate per-room runs: <a class="dossier-link workflow-run-link" href="${escapeHtml(unifiedRunHref)}" target="_blank" rel="noopener noreferrer">Open Workflow Run #${escapeHtml(unifiedRunId)}</a> · <a class="dossier-link mono" href="${escapeHtml(unifiedCommitHref)}" target="_blank" rel="noopener noreferrer">Commit ${escapeHtml(unifiedSha.slice(0, 7))}</a>.</p>
               </div>
@@ -1338,7 +1339,7 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
             <span class="tag ${evidenceLabel(evals) === 'Verified' ? 'tag-green' : 'tag-amber'}">${escapeHtml(evidenceLabel(evals))} · P50/P95 · COST/TASK</span>
           </div>
           <p class="muted">Latency and cost-per-task deltas stay SELF-REPORTED / UNATTESTED unless backed by a passing CI run and commit SHA. Link JSON and JUnit XML artifacts from the workflow when available. Deterministic harness latency is recorded in milliseconds from the CI eval summary.</p>
-          ${data.showcase ? `<p class="mono" data-showcase-run-metrics>60/60 deterministic eval cases (schema_structured_output 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · ${escapeHtml(window.AgentBox.Provenance ? window.AgentBox.Provenance.pytestSummary() : 'Pending CI Run')} · verifier_overhead_p95_ms 12.373 · end_to_end_task_latency_p95_ms 12.633</p>` : ''}
+          ${data.showcase ? `<p class="mono" data-showcase-run-metrics>60/60 deterministic eval cases (schema_structured_output 15/15, prompt_injection_boundary 20/20, fail_closed_connector 15/15, idempotency_concurrency 10/10) · ${escapeHtml(window.AgentBox.Provenance ? window.AgentBox.Provenance.pytestSummary() : 'Pending CI Run')} · verifier_overhead_p95_ms 16.961 · end_to_end_task_latency_p95_ms 17.105</p>` : ''}
           <p class="mono">Eval JSON: ${evals.evalJsonUrl || data.evalJsonUrl ? `<a class="dossier-link" href="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" title="${escapeHtml(evals.evalJsonUrl || data.evalJsonUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatSemanticGitHubLink(evals.evalJsonUrl || data.evalJsonUrl))}</a>` : 'not linked'}</p>
           <p class="mono">JUnit XML: ${evals.junitXmlUrl || data.junitXmlUrl ? `<a class="dossier-link" href="${escapeHtml(evals.junitXmlUrl || data.junitXmlUrl)}" target="_blank" rel="noopener noreferrer">Workflow artifact (eval-results)</a>` : 'not linked'}</p>
           ${data.showcase ? `<p class="mono">Eval harness: <a class="dossier-link" href="${escapeHtml(SHOWCASE.evalHarness)}" target="_blank" rel="noopener noreferrer">tests/test_eval_harness.py</a> · Gate: <a class="dossier-link" href="${escapeHtml(SHOWCASE.gateScript)}" target="_blank" rel="noopener noreferrer">scripts/enforce_eval_gate.py</a></p>` : ''}
