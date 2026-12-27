@@ -38,6 +38,53 @@ function sha256File(path) {
   return createHash('sha256').update(readFileSync(path)).digest('hex');
 }
 
+
+async function verifyPublishedBlindGrade() {
+  const verdictPath = resolve(dataDir, 'blind_grade_verdict.json');
+  const bundlePath = resolve(dataDir, 'blind_grade_verdict.sigstore.json');
+  const ciPath = resolve(dataDir, 'blind_grade_ci_verification.json');
+  const present = [verdictPath, bundlePath, ciPath].filter((file) => existsSync(file)).length;
+  if (present === 0) return;
+  if (present !== 3) {
+    console.error('[verify-tier2-bundle] FAIL-CLOSED: incomplete blind-grade attestation files.');
+    process.exit(1);
+  }
+  const verdictText = readFileSync(verdictPath, 'utf8');
+  const bundleText = readFileSync(bundlePath, 'utf8');
+  const verdict = JSON.parse(verdictText);
+  const ci = JSON.parse(readFileSync(ciPath, 'utf8'));
+  if (verdict.verdict !== 'PASS' || verdict.candidate_repo !== 'WestRocky/agentbox-capstone-template' || verdict.candidate_sha !== PINNED_CANDIDATE_SHA) {
+    console.error('[verify-tier2-bundle] FAIL-CLOSED: blind-grade payload binding failed.');
+    process.exit(1);
+  }
+  if (ci.grade_sha256 !== sha256File(verdictPath) || ci.sigstore_sha256 !== sha256File(bundlePath) || ci.cosign_verified !== true) {
+    console.error('[verify-tier2-bundle] FAIL-CLOSED: blind-grade digest manifest mismatch.');
+    process.exit(1);
+  }
+  const keyPath = process.env.COSIGN_VERIFIER_API_KEY_FILE || '/workspace/cosign-verifier-api-key.txt';
+  const apiKey = process.env.COSIGN_VERIFIER_API_KEY || (existsSync(keyPath) ? readFileSync(keyPath, 'utf8').trim() : '');
+  const headers = { 'Content-Type': 'application/json', Accept: 'application/json' };
+  if (apiKey) headers.Authorization = 'Bearer ' + apiKey;
+  const response = await fetch('https://spaceeggz-cosign-verifier.fly.dev/verify', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      payload: verdictText,
+      bundle: JSON.parse(bundleText),
+      certificate_identity: 'https://github.com/WestRocky/spaceeggz-grader/.github/workflows/blind-grade.yml@refs/heads/main',
+      certificate_oidc_issuer: OIDC_ISSUER
+    })
+  });
+  const body = await response.json().catch(() => null);
+  if (response.status !== 200 || !body || body.verified !== true) {
+    console.error('[verify-tier2-bundle] FAIL-CLOSED: official cosign verifier rejected the blind-grade bundle.');
+    process.exit(1);
+  }
+  console.log('[verify-tier2-bundle] Blind-grade bundle verified by official cosign verifier with exact certificate identity.');
+}
+
+await verifyPublishedBlindGrade();
+
 if (!hasGrade && !hasSigstore) {
   removeStaleManifest();
   console.log('[verify-tier2-bundle] No published Tier 2 bundle found; remaining fail-closed at Tier 1.');

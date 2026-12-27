@@ -2048,7 +2048,7 @@ window.AgentBox.App = (function () {
     };
   }
 
-  function init() {
+  async function init() {
     document.getElementById('brand-home')?.addEventListener('click', () => navigate('dashboard'));
     document.getElementById('nav-toggle')?.addEventListener('click', () => {
       const nav = document.getElementById('primary-nav');
@@ -2070,6 +2070,10 @@ window.AgentBox.App = (function () {
       refreshHud();
       toast('Audio FX', on ? 'Tactical sound effects enabled.' : 'Tactical sound effects muted.');
     });
+
+    if (window.AgentBox.Tier2Bundle && window.AgentBox.Tier2Bundle.loadBlindGradeStatus) {
+      window.AgentBox.REFERENCE_TIER2_STATUS = await window.AgentBox.Tier2Bundle.loadBlindGradeStatus();
+    }
 
     window.addEventListener('hashchange', applyHash);
     window.AgentBox.AttackBox.init();

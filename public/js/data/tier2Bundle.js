@@ -108,6 +108,77 @@
     });
   }
 
+
+  const BLIND_GRADE_IDENTITY = 'https://github.com/WestRocky/spaceeggz-grader/.github/workflows/blind-grade.yml@refs/heads/main';
+  const BLIND_GRADE_REPO = 'WestRocky/agentbox-capstone-template';
+  const BLIND_GRADE_BADGE = 'Tier 2 · Blind-Grader Attested (Live)';
+
+  function evaluateBlindGradeBundle(input) {
+    const opts = input && typeof input === 'object' ? input : {};
+    const expectedSha = String(opts.expectedSha || PINNED_CANDIDATE_SHA).trim();
+    if (!SHA40_LOWER_RE.test(expectedSha)) return failClosed('invalid_expected_sha');
+    const grade = parseJsonObject(opts.gradeRaw);
+    if (!grade) return failClosed('missing_or_invalid_blind_grade_verdict');
+    const sigstore = parseJsonObject(opts.sigstoreRaw);
+    if (!sigstore) return failClosed('missing_or_invalid_blind_grade_bundle');
+    if (grade.verdict !== 'PASS') return failClosed('blind_grade_verdict_not_pass');
+    if (grade.candidate_repo !== BLIND_GRADE_REPO) return failClosed('candidate_repo_mismatch');
+    const candidateSha = typeof grade.candidate_sha === 'string' ? grade.candidate_sha.trim() : '';
+    if (!SHA40_LOWER_RE.test(candidateSha) || candidateSha !== expectedSha) return failClosed('candidate_sha_mismatch');
+    const ci = parseJsonObject(opts.ciVerification);
+    if (!ci || ci.cosign_verified !== true) return failClosed('ci_cosign_verification_missing_or_failed');
+    if (ci.candidate_sha !== expectedSha) return failClosed('ci_verification_sha_mismatch');
+    if (ci.candidate_repo !== BLIND_GRADE_REPO) return failClosed('ci_verification_repo_mismatch');
+    if (ci.verdict !== 'PASS') return failClosed('ci_verification_verdict_mismatch');
+    if (ci.certificate_identity !== BLIND_GRADE_IDENTITY || ci.certificate_oidc_issuer !== OIDC_ISSUER) {
+      return failClosed('ci_verification_identity_mismatch');
+    }
+    if (typeof ci.grade_sha256 !== 'string' || !SHA256_HEX_RE.test(ci.grade_sha256)) return failClosed('ci_verification_missing_grade_digest');
+    if (typeof ci.sigstore_sha256 !== 'string' || !SHA256_HEX_RE.test(ci.sigstore_sha256)) return failClosed('ci_verification_missing_sigstore_digest');
+    if (opts.gradeSha256 && opts.gradeSha256 !== ci.grade_sha256) return failClosed('grade_digest_mismatch');
+    if (opts.sigstoreSha256 && opts.sigstoreSha256 !== ci.sigstore_sha256) return failClosed('sigstore_digest_mismatch');
+    return Object.freeze({
+      live: true,
+      attestation_tier: 'external_oidc_attested',
+      badgeLabel: BLIND_GRADE_BADGE,
+      candidate_sha: candidateSha,
+      grade,
+      sigstore,
+      ciVerification: ci,
+      reason: 'blind_grade_verified'
+    });
+  }
+
+
+  async function sha256Hex(text) {
+    if (text == null || typeof globalScope.crypto === 'undefined' || !globalScope.crypto.subtle) return '';
+    const bytes = new TextEncoder().encode(String(text));
+    const digest = await globalScope.crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function loadBlindGradeStatus(options) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const fetchFn = opts.fetchFn || (typeof globalScope.fetch === 'function' ? globalScope.fetch.bind(globalScope) : null);
+    if (!fetchFn) return getDefaultStatus();
+    const basePath = String(opts.basePath || '/data').replace(/\/+$/, '');
+    const [gradeRaw, sigstoreRaw, ciRaw] = await Promise.all([
+      fetchTextOrNull(fetchFn, basePath + '/blind_grade_verdict.json'),
+      fetchTextOrNull(fetchFn, basePath + '/blind_grade_verdict.sigstore.json'),
+      fetchTextOrNull(fetchFn, basePath + '/blind_grade_ci_verification.json')
+    ]);
+    const gradeSha256 = await sha256Hex(gradeRaw);
+    const sigstoreSha256 = await sha256Hex(sigstoreRaw);
+    return evaluateBlindGradeBundle({
+      gradeRaw,
+      sigstoreRaw,
+      ciVerification: ciRaw,
+      gradeSha256,
+      sigstoreSha256,
+      expectedSha: opts.expectedSha || PINNED_CANDIDATE_SHA
+    });
+  }
+
   function getDefaultStatus() {
     return failClosed('missing_bundle');
   }
@@ -148,7 +219,11 @@
     TIER1_BADGE_LABEL,
     evaluateTier2Bundle,
     getDefaultStatus,
-    loadReferenceTier2Status
+    loadReferenceTier2Status,
+    evaluateBlindGradeBundle,
+    loadBlindGradeStatus,
+    BLIND_GRADE_IDENTITY,
+    BLIND_GRADE_BADGE
   });
 
   if (globalScope && typeof globalScope === 'object') {

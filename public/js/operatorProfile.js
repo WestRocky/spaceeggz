@@ -240,7 +240,7 @@ window.AgentBox.OperatorProfile = (function () {
   function attestationPill(data) {
     const bundleStatus = resolvedTier2BundleStatus(data);
     if (bundleStatus.live) {
-      return { className: 'tag-green', text: 'TIER 2 · EXTERNALLY ATTESTED (OIDC / COSIGN)' };
+      return { className: 'tag-green', text: bundleStatus.badgeLabel || 'Tier 2 · Blind-Grader Attested (Live)' };
     }
     if (verifiedTier2Attestations(data).length) {
       return { className: 'tag-green', text: 'TIER 2 · OIDC/COSIGN ATTESTED' };
@@ -324,6 +324,7 @@ window.AgentBox.OperatorProfile = (function () {
         </div>
         <p>Every push to <code>WestRocky/agentbox-capstone-template</code> signs <code>provenance_manifest.json</code> (binding commit SHA <code>${escapeHtml(SHOWCASE.commitSha.slice(0, 7))}</code>, full JUnit XML, <code>eval_summary.json</code>, and all 5 per-room matrix artifacts) via GitHub Actions OIDC (<code>id-token: write</code>) and verifies it fail-closed in <a class="dossier-link" href="${escapeHtml(SHOWCASE.cosignJobUrl)}" target="_blank" rel="noopener noreferrer">Sign Provenance Job #160846290139</a>. Verify the downloaded <code>cosign-oidc-provenance</code> bundle locally:</p>
         <pre class="cosign-verify-command" data-cosign-verify-command><code>${escapeHtml(TEMPLATE_COSIGN_VERIFY_COMMAND)}</code></pre>
+        ${isAttested ? '<h3>Tier 2 blind-grader bundle</h3><p>Download <a class="dossier-link" href="/data/blind_grade_verdict.json">blind_grade_verdict.json</a> and <a class="dossier-link" href="/data/blind_grade_verdict.sigstore.json">blind_grade_verdict.sigstore.json</a>, then verify locally:</p><pre class="cosign-verify-command" data-blind-grade-cosign-command><code>cosign verify-blob \\\n  --bundle blind_grade_verdict.sigstore.json \\\n  --certificate-identity "https://github.com/WestRocky/spaceeggz-grader/.github/workflows/blind-grade.yml@refs/heads/main" \\\n  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \\\n  blind_grade_verdict.json</code></pre>' : ''}
         <p class="muted-note" style="margin-top:10px;">
           ${isAttested
             ? 'External blind-grader Tier 2 attestation (<code>WestRocky/spaceeggz-grader</code>) is also live for this dossier.'
@@ -563,7 +564,9 @@ window.AgentBox.OperatorProfile = (function () {
               bundle ${escapeHtml(String(latestTier2(data).bundle_sha256 || '').slice(0, 12) || 'unrecorded')}
             </p>`
               : (data.showcase
-                ? `<p data-tier-distinction><strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo (<code>WestRocky/agentbox-capstone-template</code>). <strong>Tier 2 (Planned):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>`
+                ? (resolvedTier2BundleStatus(data).live
+                  ? `<p data-tier-distinction><strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) for <code>WestRocky/agentbox-capstone-template</code> at <code>01a0f3c4c353b1052e535ab9426ba8a86e9aaabd</code>.</p>`
+                  : `<p data-tier-distinction><strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo (<code>WestRocky/agentbox-capstone-template</code>). <strong>Tier 2 (Planned):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>`)
                 : `<p>This dossier is <strong>Self-Verified / Unattested</strong>. Candidate GitHub Actions run on a mutable repository. Tier 2 external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) is planned.</p>`)
             + `<p class="mono">
               ${runUrl ? `<a class="dossier-link" href="${escapeHtml(runUrl)}" target="_blank" rel="noopener noreferrer">Workflow Run</a>` : 'Workflow run not linked'}
@@ -983,7 +986,7 @@ window.AgentBox.OperatorProfile = (function () {
     const owasp = mappings.owaspLlmTop10 || {};
     const pack = mappings.fedrampCmmcPack || {};
     const showcaseTier1b = !!(profile && profile.showcase) && !resolvedTier2BundleStatus(profile).live && !verifiedTier2Attestations(profile).length;
-    const honesty = showcaseTier1b ? 'TIER 1B · KEYLESS OIDC (LIVE)' : (mappings.honestyLabel || 'TIER 1 · SELF-VERIFIED / UNATTESTED');
+    const honesty = resolvedTier2BundleStatus(profile).live && profile && profile.showcase ? 'Tier 2 · Blind-Grader Attested (Live)' : (showcaseTier1b ? 'TIER 1B · KEYLESS OIDC (LIVE)' : (mappings.honestyLabel || 'TIER 1 · SELF-VERIFIED / UNATTESTED'));
     return `
       <section class="panel compliance-alignment" data-compliance-alignment>
         <div class="panel-header">
@@ -993,7 +996,7 @@ window.AgentBox.OperatorProfile = (function () {
           </div>
           <span class="tag ${showcaseTier1b ? 'tag-cyan' : 'tag-amber'}" data-compliance-honesty>${escapeHtml(honesty)}</span>
         </div>
-        <p class="compliance-provenance" data-compliance-provenance>${escapeHtml(mappings.provenanceNote || '')}</p>
+        <p class="compliance-provenance" data-compliance-provenance>${escapeHtml(String(mappings.provenanceNote || '').replace(resolvedTier2BundleStatus(profile).live ? 'Tier 2 (Planned): external blind-grader attestation (WestRocky/spaceeggz-grader).' : '\u0000', 'Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation (WestRocky/spaceeggz-grader).'))}</p>
         <div class="compliance-tablist" role="tablist" aria-label="Regulatory and risk alignment frameworks">
           <button type="button" class="compliance-tab is-active" role="tab" id="compliance-tab-nist" aria-controls="compliance-panel-nist" aria-selected="true" tabindex="0" data-compliance-tab="nist">NIST AI RMF 1.0</button>
           <button type="button" class="compliance-tab" role="tab" id="compliance-tab-owasp" aria-controls="compliance-panel-owasp" aria-selected="false" tabindex="-1" data-compliance-tab="owasp">OWASP LLM Top 10</button>
@@ -1138,7 +1141,7 @@ window.AgentBox.OperatorProfile = (function () {
           <div>
             <div class="tag ${pill.className}">${escapeHtml(pill.text)}</div>
             <div class="mono" style="margin-top:8px;">${data.showcase
-              ? 'REFERENCE SAMPLE · TIER 1B KEYLESS OIDC (LIVE)'
+              ? (resolvedTier2BundleStatus(data).live ? 'REFERENCE SAMPLE · TIER 2 · BLIND-GRADER ATTESTED (LIVE)' : 'REFERENCE SAMPLE · TIER 1B KEYLESS OIDC (LIVE)')
               : `CI-Verified Rooms ${verifiedArtifactCount(artifacts)}/${Number(data.totalRooms || 10)}`}</div>
             <div class="mono muted" style="margin-top:4px;">Pinned SHA ${escapeHtml(String(data.commitSha || (artifacts[0] && artifacts[0].commitSha) || 'not pinned').slice(0, 12))}</div>
           </div>
@@ -1147,9 +1150,9 @@ window.AgentBox.OperatorProfile = (function () {
         <section class="panel operator-artifacts">
           <div class="panel-header">
             <h2>CI-Verified Artifacts</h2>
-            <span class="tag ${verifiedArtifactCount(artifacts) ? 'tag-green' : 'tag-amber'}">${data.showcase ? 'REFERENCE SAMPLE · TIER 1B KEYLESS OIDC (LIVE)' : `${verifiedArtifactCount(artifacts)} CI-VERIFIED`}</span>
+            <span class="tag ${verifiedArtifactCount(artifacts) ? 'tag-green' : 'tag-amber'}">${data.showcase ? (resolvedTier2BundleStatus(data).live ? 'REFERENCE SAMPLE · TIER 2 · BLIND-GRADER ATTESTED (LIVE)' : 'REFERENCE SAMPLE · TIER 1B KEYLESS OIDC (LIVE)') : `${verifiedArtifactCount(artifacts)} CI-VERIFIED`}</span>
           </div>
-          <p class="muted">Primary engineering standing. Self-hosted GitHub Actions are CI-Checked. The reference template run is signed with Tier 1B keyless OIDC/Cosign (live); Tier 2 external blind-grader attestation is planned. Local drill checkpoints, imported JSON, and weekly operational reviews do not appear here.</p>
+          <p class="muted">Primary engineering standing. Self-hosted GitHub Actions are CI-Checked. ${resolvedTier2BundleStatus(data).live ? 'The reference template run is attested by the external blind grader: Tier 2 · Blind-Grader Attested (Live).' : 'The reference template run is signed with Tier 1B keyless OIDC/Cosign (live); Tier 2 external blind-grader attestation is planned.'} Local drill checkpoints, imported JSON, and weekly operational reviews do not appear here.</p>
           ${(() => {
             const verified = verifiedTier2Attestations(data);
             const prestige = verified.length && window.AgentBox.CopyGuard && window.AgentBox.CopyGuard.prestigeCopy
@@ -1371,7 +1374,7 @@ window.AgentBox.OperatorProfile = (function () {
               <h3>Externally Attested Certification</h3>
               <p>${verifiedTier2Attestations(data).length
                 ? 'A locked external grader signed this candidate commit with GitHub OIDC and Cosign. SpaceEggz verified the bundle against the pinned workflow identity before displaying this badge.'
-                : 'Tier 2 (Planned): external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) requires a platform-owned runner, OIDC issuer, SHA-pinned reusable workflow, blind suite version, and Cosign bundle digest. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign provenance on the self-hosted template repo is shown above.'}</p>
+                : (resolvedTier2BundleStatus(data).live ? 'Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) signed <code>blind_grade_verdict.json</code> for candidate commit <code>01a0f3c4c353b1052e535ab9426ba8a86e9aaabd</code>.' : 'Tier 2 (Planned): external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) requires a platform-owned runner, OIDC issuer, SHA-pinned reusable workflow, blind suite version, and Cosign bundle digest. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign provenance on the self-hosted template repo is shown above.')}</p>
             </div>
           </div>
         </section>
