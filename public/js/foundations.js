@@ -131,7 +131,7 @@
       '</div><p class="mono foundations-counter" data-foundations-counter>' + count + ' / 6 local checks</p></div>',
       '<section class="panel foundations-boundary" data-foundations-boundary>',
       '<div class="eyebrow">PRE-FLIGHT PREP · NOT HIRING EVIDENCE</div>',
-      '<p>This track builds the mechanical fluency required to survive ROOM-00 through ROOM-09. It awards no XP, no badges, and no Example portfolio or Tier 1/Tier 2 attestation.</p>',
+      '<p>This track builds the mechanical fluency required to survive ROOM-00 through ROOM-09. This primer is ungraded preparation: it does not unlock rooms, populate your operator portfolio, or issue Tier 1/Tier 2 attestation.</p>',
       '</section>',
       MODULES.map((mod) => moduleCard(mod, state)).join(''),
       '<section class="panel foundations-gate" data-foundations-gate>',

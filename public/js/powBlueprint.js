@@ -102,7 +102,7 @@ window.AgentBox.PowBlueprint = (function () {
               <div class="eyebrow">TIER 2</div>
               <h3>Externally Attested Certification Runs</h3>
               <p>Platform-owned runner or reusable workflow with OIDC, Cosign, and a SHA-pinned attestation over blind held-out payloads. <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>). <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. The contract fields stay empty until a blind-grader bundle is published for this commit.</p>
-              <p class="mono">attestation_tier: external_oidc_attested · live: false</p>
+              <p class="mono">attestation_tier: external_oidc_attested · live: true</p>
             </div>
           </div>
         </section>

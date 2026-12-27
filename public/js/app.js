@@ -31,6 +31,12 @@ window.AgentBox.App = (function () {
     return `${targetCode} is locked. Complete ${prevCode} (${gate.completed}/${gate.total} done — ${gate.remaining}/${gate.total} remaining) to continue sequentially.`;
   }
 
+  // Optional private privacy-request inbox. Leave empty until configured;
+  // when non-empty, #/privacy renders a private mailto link automatically.
+  const PRIVACY_CONTACT_EMAIL = '';
+  // Governing law jurisdiction for #/terms (adjust here if needed).
+  const TERMS_GOVERNING_LAW = 'State of Colorado, United States';
+
   const HASH_VIEWS = {
     'command-hq': 'dashboard',
     'start-here': 'start',
@@ -38,6 +44,7 @@ window.AgentBox.App = (function () {
     rooms: 'rooms',
     'ops-tracker': 'tracker',
     tracker: 'tracker',
+    'field-manual': 'codex',
     badges: 'codex',
     codex: 'codex',
     foundations: 'foundations',
@@ -111,7 +118,7 @@ window.AgentBox.App = (function () {
     if (currentView === 'start' || currentView === 'faq') return '#/start-here';
     if (currentView === 'rooms') return '#/learning-path';
     if (currentView === 'tracker') return '#/ops-tracker';
-    if (currentView === 'codex') return '#/badges';
+    if (currentView === 'codex') return '#/field-manual';
     if (currentView === 'foundations') return '#/foundations';
     if (currentView === 'capstone') return '#/capstone';
     if (currentView === 'operator') return `#/operator/${encodeURIComponent(operatorHandle || 'me')}`;
@@ -942,7 +949,7 @@ window.AgentBox.App = (function () {
       <div class="personal-pacing-banner local-practice-save-bar" data-personal-pacing-notice>
         <div class="local-practice-copy">
           <span class="tag tag-muted">LOCAL / PRACTICE</span>
-          <span><strong>Personal Study Pacing (Browser <code>localStorage</code>):</strong> Milestone toggles, weekly reviews, and Export / Import Save JSON are mutable local study state only — visually and architecturally separate from CI-backed Proof of Work on your Public Dossier.</span>
+          <span><strong>Personal Study Pacing (Browser <code>localStorage</code>):</strong> Milestone toggles, weekly reviews, and Export / Import Save JSON are mutable local study state only — visually and architecturally separate from CI-backed Proof of Work on your Operator portfolio.</span>
         </div>
         <div class="local-practice-actions">
           <button type="button" class="btn btn-sm" data-legacy-export>⬇ Export Save JSON · LOCAL</button>
@@ -1098,8 +1105,8 @@ window.AgentBox.App = (function () {
     return `
       <div class="page-header">
         <div>
-          <div class="eyebrow">Engineering Reference // Production Patterns</div>
-          <h1>Badges</h1>
+          <div class="eyebrow">FIELD MANUAL // PRODUCTION PATTERNS</div>
+          <h1>Field Manual</h1>
         </div>
         ${actions}
       </div>
@@ -1113,8 +1120,7 @@ window.AgentBox.App = (function () {
       ${renderCodexHeader()}
       <div class="guest-preview-banner" data-badges-guest-banner>
         <strong>Guest preview.</strong>
-        Badges stay readable without an account. Browser drill checkpoints remain local to this device.
-        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to your Example portfolio. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation (WestRocky/spaceeggz-grader).
+        The Field Manual stays readable without an account. Browser drill checkpoints remain local to this device; GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to your own operator portfolio.
       </div>
       ${renderOperatorCodex()}
     `;
@@ -1135,8 +1141,7 @@ window.AgentBox.App = (function () {
     const guestBanner = signedIn ? '' : `
       <div class="guest-preview-banner" data-badges-guest-banner>
         <strong>Guest preview.</strong>
-        Badges stay readable without an account. Browser drill checkpoints remain local to this device.
-        GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to your Example portfolio. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation (WestRocky/spaceeggz-grader).
+        The Field Manual stays readable without an account. Browser drill checkpoints remain local to this device; GitHub sign-in attaches Tier 1 (self-hosted CI) credentials to your own operator portfolio.
       </div>
     `;
 
@@ -1165,7 +1170,7 @@ window.AgentBox.App = (function () {
         <div class="panel-header">
           <div>
             <div class="eyebrow">FIELD MANUAL // PRODUCTION PATTERNS</div>
-            <h2>Badges</h2>
+            <h2>Production Patterns</h2>
           </div>
           <span class="tag tag-cyan">${visible.length} ENTRIES</span>
         </div>
@@ -1417,6 +1422,9 @@ window.AgentBox.App = (function () {
 
   function renderGovernancePage(kind) {
     if (kind === 'privacy') {
+      const privateContactLine = PRIVACY_CONTACT_EMAIL
+        ? `<li><strong>Private Privacy Requests:</strong> Email <a class="dossier-link" href="mailto:${escapeHtml(PRIVACY_CONTACT_EMAIL)}">${escapeHtml(PRIVACY_CONTACT_EMAIL)}</a> from the address associated with your account to request account or D1 record deletion.</li>`
+        : `<li><strong>Account Record Deletion:</strong> Self-service D1 account deletion is not yet automated in-app. Do <strong>not</strong> post your email address or personal data in public GitHub Issues. To stop syncing immediately, sign out, clear local state via <strong>Local state → Reset Progress</strong>, and revoke the SpaceEggz GitHub OAuth app in your GitHub Settings.</li>`;
       return `
         <section class="panel governance-page" data-governance-page="privacy">
           <div class="panel-header">
@@ -1426,9 +1434,21 @@ window.AgentBox.App = (function () {
             </div>
             <span class="tag tag-cyan">SPACEEGGZ v1.0.0</span>
           </div>
-          <p>SpaceEggz stores guest lab progress, milestone toggles, and weekly reviews locally in your browser via <code>localStorage</code>. No third-party ad trackers or behavioral analytics scripts are loaded.</p>
-          <p>If you choose to create an account or sign in with GitHub, your handle, public Proof of Work receipt metadata, and Study Bot rate-limit counters are stored in Cloudflare D1 solely to operate the workspace. Custom Study Bot prompts are processed via Cloudflare Workers AI (<code>@cf/meta/llama-3.1-8b-instruct-fast</code>).</p>
-          <p class="muted">You can export or clear local browser state at any time from Local state in the footer, or request account deletion via GitHub Issues.</p>
+          <p class="mono muted"><strong>Effective Date:</strong> December 27, 2026 · <strong>Operator:</strong> SpaceEggz, an independent open-source project maintained by WestRocky.</p>
+          <p>SpaceEggz loads no third-party advertising trackers or behavioral analytics scripts. Below is a complete accounting of the data handled by the site:</p>
+          <ul class="start-plain-list">
+            <li><strong>Account &amp; Authentication Data:</strong> If you register with email and password, your email address and password hash are stored in Cloudflare D1. If you sign in with GitHub, your GitHub username and OAuth profile metadata (plus session records and Study Bot rate-limit counters) are stored in Cloudflare D1 solely to operate your account.</li>
+            <li><strong>Local Browser State:</strong> Room drill progress, Foundations checks, milestone toggles, and weekly reviews are stored locally in your browser via <code>localStorage</code> and are not transmitted unless you sign in or export them.</li>
+            <li><strong>Study Bot Queries:</strong> Custom Study Bot prompts are sent to Cloudflare Workers AI (<code>@cf/meta/llama-3.1-8b-instruct-fast</code>) to generate replies. <strong>Do not paste secrets, API keys, credentials, or sensitive personal data into Study Bot.</strong></li>
+            <li><strong>Public Proof of Work (PoW) Artifacts:</strong> Public GitHub repository URLs, commit SHAs, and GitHub Actions workflow run links that you voluntarily submit for verification are stored and displayed as part of your operator portfolio.</li>
+          </ul>
+          <h2>Data Deletion &amp; Privacy Requests</h2>
+          <p><strong>Never post email addresses, tokens, or personal data in public GitHub Issues.</strong> You can manage or remove your data as follows:</p>
+          <ul class="start-plain-list">
+            <li><strong>Delete Local Browser State Immediately:</strong> Open <strong>Local state</strong> in the footer and select <strong>Reset Progress</strong> to erase all local browser storage on this device.</li>
+            <li><strong>Revoke GitHub Access:</strong> Revoke SpaceEggz OAuth access at any time in <a class="dossier-link" href="https://github.com/settings/applications" target="_blank" rel="noopener noreferrer">GitHub Settings → Applications</a>.</li>
+            ${privateContactLine}
+          </ul>
           <div class="hero-actions">
             <a class="btn btn-sm btn-cyan" href="#/command-hq">← Back to Command HQ</a>
             <a class="btn btn-sm" href="#/terms">Terms of Service</a>
@@ -1447,8 +1467,25 @@ window.AgentBox.App = (function () {
             </div>
             <span class="tag tag-cyan">MIT LICENSE</span>
           </div>
-          <p>SpaceEggz labs, reference harnesses, and public documentation are provided "as is" under the MIT License for educational and engineering evaluation purposes.</p>
-          <p>Self-hosted GitHub Actions receipts remain <strong>Tier 1 · Self-Verified / Unattested</strong> unless a Tier 2 external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) verifies them. <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation. Regulatory tables are <strong>Control Mapping Targets only — not a certification</strong> or formal audit opinion.</p>
+          <p class="mono muted"><strong>Effective Date:</strong> December 27, 2026 · <strong>Open-Source License:</strong> MIT License (for repository code).</p>
+          <h2>Open-Source License &amp; Scope</h2>
+          <p>SpaceEggz labs, reference harnesses, and public documentation are open-source under the MIT License for educational and engineering evaluation purposes.</p>
+          <h2>Acceptable Use</h2>
+          <ul class="start-plain-list">
+            <li>Do not abuse, bypass, or flood Cloudflare Workers AI / Study Bot rate limits or authentication endpoints.</li>
+            <li>Do not falsify, forge, or misrepresent Proof of Work receipts, commit SHAs, or external attestations.</li>
+            <li>Do not run security or adversarial testing techniques from these labs against systems you do not own or lack explicit written authorization to test.</li>
+          </ul>
+          <h2>Accounts &amp; Termination</h2>
+          <p>Accounts are optional and may be suspended or terminated if used to abuse platform rate limits, submit forged attestations, or violate these terms. You may stop using the service and revoke GitHub OAuth access at any time.</p>
+          <h2>Attestation &amp; Control-Mapping Disclaimers</h2>
+          <p>Self-hosted GitHub Actions receipts remain <strong>Tier 1 · Self-Verified / Unattested</strong> unless a Tier 2 external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) verifies them. <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation. Regulatory tables (including NIST AI RMF, OWASP LLM Top 10, FedRAMP, and CMMC mappings) are <strong>Control Mapping &amp; Architectural Alignment Targets only — not a certification</strong> or formal audit opinion.</p>
+          <h2>Disclaimer of Warranties</h2>
+          <p>SpaceEggz is provided <strong>"AS IS"</strong> and <strong>"AS AVAILABLE"</strong>, without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, or non-infringement.</p>
+          <h2>Limitation of Liability</h2>
+          <p>To the maximum extent permitted by law, the SpaceEggz maintainers and contributors are not liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of data, profits, or revenue arising from your use of the site or labs.</p>
+          <h2>Governing Law</h2>
+          <p>These terms are governed by the laws of the <strong>${escapeHtml(TERMS_GOVERNING_LAW)}</strong>, without regard to conflict-of-law principles.</p>
           <div class="hero-actions">
             <a class="btn btn-sm btn-cyan" href="#/command-hq">← Back to Command HQ</a>
             <a class="btn btn-sm" href="#/privacy">Privacy Policy</a>
@@ -1466,9 +1503,16 @@ window.AgentBox.App = (function () {
           </div>
           <span class="tag tag-cyan">OPEN SOURCE</span>
         </div>
-        <p>For bug reports, security disclosures, or engineering questions about SpaceEggz and the <code>agentbox-capstone-template</code> eval harness:</p>
+        <h2>Private Security Disclosures</h2>
+        <p><strong>Do not report security vulnerabilities in public GitHub Issues.</strong> Report suspected vulnerabilities privately through GitHub Private Vulnerability Reporting (Security Advisories):</p>
         <ul class="start-plain-list">
-          <li><strong>Repository &amp; Issue Tracker:</strong> <a class="dossier-link" href="https://github.com/WestRocky/spaceeggz/issues" target="_blank" rel="noopener noreferrer">github.com/WestRocky/spaceeggz/issues</a></li>
+          <li><strong>Private Security Advisory:</strong> <a class="dossier-link" href="https://github.com/WestRocky/spaceeggz/security/advisories/new" target="_blank" rel="noopener noreferrer">github.com/WestRocky/spaceeggz/security/advisories/new</a></li>
+          <li><strong>Security Policy &amp; Scope:</strong> <a class="dossier-link" href="https://github.com/WestRocky/spaceeggz/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a></li>
+        </ul>
+        <h2>Public Bug Reports &amp; Engineering Questions</h2>
+        <p>For non-sensitive bug reports and engineering questions about SpaceEggz and the <code>agentbox-capstone-template</code> eval harness:</p>
+        <ul class="start-plain-list">
+          <li><strong>Public Issue Tracker (non-sensitive bugs &amp; questions only):</strong> <a class="dossier-link" href="https://github.com/WestRocky/spaceeggz/issues" target="_blank" rel="noopener noreferrer">github.com/WestRocky/spaceeggz/issues</a></li>
           <li><strong>Reference Capstone Template:</strong> <a class="dossier-link" href="https://github.com/WestRocky/agentbox-capstone-template" target="_blank" rel="noopener noreferrer">github.com/WestRocky/agentbox-capstone-template</a></li>
           <li><strong>Maintainer Profile:</strong> <a class="dossier-link" href="https://github.com/WestRocky" target="_blank" rel="noopener noreferrer">github.com/WestRocky</a> · <a class="dossier-link" href="https://x.com/west7lol" target="_blank" rel="noopener noreferrer">@west7lol</a></li>
         </ul>
@@ -1487,6 +1531,11 @@ window.AgentBox.App = (function () {
   function render() {
     const main = document.getElementById('main-content');
     if (!main) return;
+    if (currentView === 'codex') document.title = 'Field Manual — SpaceEggz';
+    else if (currentView === 'privacy') document.title = 'Privacy Policy — SpaceEggz';
+    else if (currentView === 'terms') document.title = 'Terms of Service — SpaceEggz';
+    else if (currentView === 'contact') document.title = 'Contact & Support — SpaceEggz';
+    else document.title = 'SpaceEggz';
 
     if (currentView === 'dashboard') main.innerHTML = renderDashboard();
     else if (currentView === 'start' || currentView === 'faq') main.innerHTML = renderStartHere();

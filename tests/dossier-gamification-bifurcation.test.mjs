@@ -251,15 +251,15 @@ test('Fix 3: #/badges leads with Engineering Codex and omits practice gamificati
   const { App, elements } = loadApp({ hash: '#/badges', signedIn: false });
   App.navigate('codex');
   const html = elements['main-content'].innerHTML;
-  assert.match(html, /Engineering Reference \/\/ Production Patterns/);
+  assert.match(html, /FIELD MANUAL \/\/ PRODUCTION PATTERNS/);
   assert.doesNotMatch(html, /Operator Credentials \/\//);
   assert.doesNotMatch(html, /PRO TIP: CHECK THE QUICKNAV COMMAND PALETTE FOR A HIDDEN BADGE/);
   assert.ok(html.indexOf('id="operator-codex"') > -1, 'Engineering Codex leads');
   assert.doesNotMatch(html, /data-local-practice-gamification/);
   assert.doesNotMatch(html, /Operator Rank Progression/);
   assert.doesNotMatch(html, /Achievement Badges/);
-  assert.match(html, /<h1>Badges<\/h1>/);
-  assert.match(html, /<h2>Badges<\/h2>/);
+  assert.match(html, /<h1>Field Manual<\/h1>/);
+  assert.match(html, /<h2>Production Patterns<\/h2>/);
 });
 
 test('local practice save export/import keeps XP, streaks, and badges', async () => {

@@ -210,7 +210,7 @@ test('Fix 8: Top nav nowrap, Capstone Stage 1 single numbering, Reference badge,
 
   const { AgentBox } = loadAppContext();
   const refHtml = AgentBox.OperatorProfile.render(AgentBox.OperatorProfile.referenceDossier());
-  assert.match(refHtml, /REFERENCE SHOWCASE \/\/ SAMPLE DOSSIER/);
+  assert.match(refHtml, /REFERENCE SHOWCASE \/\/ EXAMPLE PORTFOLIO/);
   assert.doesNotMatch(refHtml, /REFERENCE SAMPLE — 0 VERIFIED/);
 
   const studyBot = readFileSync('public/js/studyBot.js', 'utf8');

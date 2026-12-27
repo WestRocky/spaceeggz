@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AGENTBOX // Public Dossier regulatory and risk alignment mappings
+   AGENTBOX // Operator portfolio regulatory and risk alignment mappings
    NIST AI RMF 1.0, OWASP Top 10 for LLM Applications (2025), and
    FedRAMP / CMMC / DoD high-assurance evidence-pack crosswalks.
 
@@ -56,7 +56,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         evidenceSources: [
           'rooms/room-00.md governance charter and weekly ship log in the operator portfolio repository.',
           'GitHub Actions eval-verify.yml run that still requires at least 25 tests, a 95 percent pass rate, and zero skips before a receipt can be requested.',
-          'Public Dossier CI-Verified Artifacts table, labeled Self-Verified / Unattested.'
+          'Operator portfolio CI-Verified Artifacts table, labeled Self-Verified / Unattested.'
         ]
       },
       {
@@ -214,7 +214,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         ],
         evidenceSources: [
           'CI group test_eval_summary_artifact_written and the uploaded eval_summary.json artifact.',
-          'Public Dossier Eval Telemetry Summary, which stays Self-Reported unless a signed receipt and commit SHA back the numbers.',
+          'Operator portfolio Eval Telemetry Summary, which stays Self-Reported unless a signed receipt and commit SHA back the numbers.',
           'Pinned workflow run and commit SHA on the operator repository, labeled Self-Verified / Unattested.'
         ]
       },
@@ -375,7 +375,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'Reference template WestRocky/agentbox-capstone-template publishes the architecture spec, threat model, eval harness, and fail-closed merge gate.'
         ],
         evidenceSources: [
-          'Capstone repository URL, workflow run URL, and 40-character commit SHA on the Public Dossier.',
+          'Capstone repository URL, workflow run URL, and 40-character commit SHA on the Operator portfolio.',
           'evals/cases.json, tests/test_eval_harness.py, and scripts/enforce_eval_gate.py in the pinned tree.',
           'Reference showcase links for architecture, threat model, eval JSON, room artifacts, and workflow run 52021324455 at commit 01a0f3c4. Tier 1B (Live): keyless GitHub OIDC + Sigstore/Cosign provenance on this run (60/60 deterministic eval cases, 500/500 pytest). Tier 2 · Blind-Grader Attested (Live): external blind-grader attestation is published for this commit.'
         ]
@@ -556,7 +556,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         repositoryEvidence: [
           'GitHub Actions eval-verify.yml pytest run with JUnit XML uploaded as eval-results.xml.',
           'scripts/enforce_eval_gate.py exit code, requiring at least 25 tests, 95 percent pass rate, zero skips, and the groups test_schema, test_injection, and test_fail_closed.',
-          'Public Dossier workflow-run URL and commit SHA for the same tree.'
+          'Operator portfolio workflow-run URL and commit SHA for the same tree.'
         ],
         provenanceStatus: 'Tier 2 · Blind-Grader Attested (Live). WestRocky/spaceeggz-grader signed blind_grade_verdict.json with keyless GitHub OIDC and Sigstore Cosign for candidate commit 01a0f3c4c353b1052e535ab9426ba8a86e9aaabd. Control Mapping Targets only — not a certification.'
       },
@@ -616,7 +616,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         repositoryEvidence: [
           'Room 06 OpenTelemetry or Langfuse spans for every LLM call, tool call, latency in milliseconds, and token count.',
           'Cost-per-task attribution tags for workflow_id and model_name, plus a hard per-run budget alert.',
-          'Public Dossier Eval Telemetry Summary for P50/P95 latency and cost per task, linked to eval JSON and JUnit XML when those artifacts exist.'
+          'Operator portfolio Eval Telemetry Summary for P50/P95 latency and cost per task, linked to eval JSON and JUnit XML when those artifacts exist.'
         ],
         provenanceStatus: 'Tier 2 · Blind-Grader Attested (Live) via WestRocky/spaceeggz-grader, with Tier 1B keyless GitHub OIDC + Sigstore Cosign provenance. Trace and cost exports are tied to the signed receipt and commit SHA. They are not a FedRAMP continuous-monitoring package. Control Mapping Targets only — not a certification.'
       },
@@ -645,7 +645,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         ],
         repositoryEvidence: [
           'Room 09 src/reliability.py and tests/test_reliability.py covering duplicate delivery, Retry-After, open circuit, and dead-letter routing.',
-          'rooms/room-09.md incident notes and the Capstone incident postmortem on the Public Dossier.',
+          'rooms/room-09.md incident notes and the Capstone incident postmortem on the Operator portfolio.',
           'Dead-letter inspection path that preserves poison messages for replay instead of dropping them or retrying forever.'
         ],
         provenanceStatus: 'Tier 2 · Blind-Grader Attested (Live) via WestRocky/spaceeggz-grader, with Tier 1B keyless GitHub OIDC + Sigstore Cosign provenance. Room 09 CI proves idempotency, breaker, and dead-letter behavior. A 24-hour live failure drill postmortem and DLQ replay log are operator-supplied attachments. Control Mapping Targets only — not a certification.'

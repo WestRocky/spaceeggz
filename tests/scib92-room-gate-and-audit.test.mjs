@@ -193,12 +193,12 @@ test('Part B audit fixes: QuickNav, Badges/Dossier copy, telemetry, footer middo
   const qnStart = html.indexOf('class="attackbox-routes"');
   const qnEnd = html.indexOf('</nav>', qnStart);
   const quicknavSection = html.slice(qnStart, qnEnd);
-  assert.equal((quicknavSection.match(/>Badges<\/a>/g) || []).length, 1);
+  assert.equal((quicknavSection.match(/>Field Manual<\/a>/g) || []).length, 1);
   assert.equal(quicknavSection.includes('href="#/codex"'), false);
   assert.ok(app.includes("codex: 'codex'"));
 
   assert.equal(app.includes('The Engineering Codex stays readable'), false);
-  assert.ok(app.includes('Badges stay readable without an account.'));
+  assert.ok(app.includes('The Field Manual stays readable without an account.'));
   assert.ok(attackBox.includes('jumping across rooms, Example portfolio, and audit views'));
   assert.ok(powBp.includes('href="#/operator/reference">Example portfolio</a>'));
   assert.equal(powBp.includes('>Dossier</a>'), false);
@@ -210,7 +210,7 @@ test('Part B audit fixes: QuickNav, Badges/Dossier copy, telemetry, footer middo
   assert.ok(op.includes('<code>schema_structured_output</code>'));
   assert.ok(op.includes('<code>prompt_injection_boundary</code>'));
   assert.ok(op.includes('<code>fail_closed_connector</code>'));
-  assert.match(html, /Example portfolio<\/a>\s*<span class="site-footer-pair"><span class="site-footer-sep" aria-hidden="true">·<\/span>\s*<a href="#\/privacy">Privacy Policy<\/a><\/span>\s*<span class="site-footer-pair"><span class="site-footer-sep" aria-hidden="true">·<\/span>\s*<a href="#\/terms">Terms of Service<\/a><\/span>\s*<span class="site-footer-pair"><span class="site-footer-sep" aria-hidden="true">·<\/span>\s*<a href="#\/contact">Contact & Support<\/a><\/span>/);
+  assert.match(html, /Example portfolio<\/a>\s*<a href="#\/privacy">Privacy Policy<\/a>\s*<a href="#\/terms">Terms of Service<\/a>\s*<a href="#\/contact">Contact & Support<\/a>/);
 
   assert.ok(pb.includes('cover every thesis that Room 00 quizzes and LAB 00 tests'));
   assert.ok(pb.includes('maps to <code>src/verifier.py</code>'));

@@ -89,7 +89,7 @@ window.AgentBox = window.AgentBox || {};
     const repoUrl = profile.repoUrl || study.demoUrl || profile.liveDemoUrl || '';
 
     return [
-      'You are a Principal AI Security Engineer reviewing a Space Eggz capstone.',
+      'You are a Principal AI Security Engineer reviewing a SpaceEggz capstone.',
       'Tone: rigorous, no fluff. Identify concrete defects in the harness, fail-closed controls, eval design, and incident trace.',
       'Do not rewrite the project. Do not invent secrets, flags, or missing evidence.',
       'After the defect list, ask 3 tough interview questions a hiring manager would use to test whether the operator actually understands the system.',
@@ -131,7 +131,9 @@ window.AgentBox = window.AgentBox || {};
       `- **Operator:** ${provided(data.operator || data.operatorName)}`,
       `- **Domain:** ${provided(data.domain)}`,
       `- **Repo:** ${semanticLink(data.repo || data.repoUrl)}`,
-      `- **Live Demo:** ${semanticLink(data.liveDemo || data.liveDemoUrl)}`,
+      data.verifiedCiRun
+        ? `- **Verified CI Run:** ${semanticLink(data.verifiedCiRun)}`
+        : `- **Live Demo:** ${semanticLink(data.liveDemo || data.liveDemoUrl)}`,
       '',
       '## Problem Statement & Charter',
       '',
@@ -164,7 +166,7 @@ window.AgentBox = window.AgentBox || {};
       '',
       provided(lessons),
       '',
-      `*Generated via Space Eggz Reference Harness — ${verified ? 'Verified Artifact Dossier' : 'Self-Reported Engineering Brief'}*`
+      `*Generated via SpaceEggz Reference Harness — ${verified ? 'Verified Operator Portfolio' : 'Self-Reported Engineering Brief'}*`
     ].join('\n');
   }
 
