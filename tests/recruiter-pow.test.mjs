@@ -163,10 +163,10 @@ test('Command HQ hero, dossier nav, showcase, post-mortem, and PoW buttons are w
   const html = readFileSync('public/index.html', 'utf8');
   const css = readFileSync('public/styles/main.css', 'utf8');
 
-  assert.match(app, /Fail-Closed AI Agent Engineering &amp; Production Eval Harness/);
+  assert.match(app, /Learn to build AI agents that fail safely\./);
   assert.doesNotMatch(app, /Become One of the 1% of AI Operators/);
-  assert.match(app, /View Public Dossier/);
-  assert.match(app, /Browse Labs/);
+  assert.match(app, /View example portfolio/);
+  assert.match(app, /Start Lab 1/);
   assert.match(app, /data-reference-showcase/);
   assert.match(app, /DETERMINISTIC FIXTURE COVERAGE \/\/ BASELINE VS\. HARDENED/);
   assert.match(app, /60\/60/);
@@ -190,7 +190,7 @@ test('Command HQ hero, dossier nav, showcase, post-mortem, and PoW buttons are w
   assert.doesNotMatch(app, /AttackBox CLI/);
   assert.match(app, /Start Here/);
   assert.match(html, /data-view="operator"/);
-  assert.match(html, /> Dossier/);
+  assert.match(html, /> Example portfolio/);
   assert.match(css, /@media \(max-width: 640px\)[\s\S]*\.tracker-status-select[\s\S]*min-width:\s*140px;/);
   assert.match(css, /\.tracker-status-select[\s\S]*min-width:\s*140px;/);
 });

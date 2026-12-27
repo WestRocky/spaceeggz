@@ -146,7 +146,7 @@ test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, an
   const drill6 = AgentBox.DATA.milestones.findIndex((item) => item.id === 'm-drill6');
   assert.ok(drill4 > -1 && drill6 === drill4 + 1);
 
-  assert.match(app, /Browse Labs/);
+  assert.match(app, /Start Lab 1/);
   assert.match(app, /Learning Path \(10 Rooms\)/);
   assert.match(app, /ENGINEERING LABS \/\/ \$\{DATA\.rooms\.length\} ROOMS/);
   assert.match(app, /data-open-room="\$\{nextRoom\.id\}"/);

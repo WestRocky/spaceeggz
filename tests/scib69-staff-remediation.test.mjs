@@ -60,7 +60,7 @@ test('P0 Layout: Dossier pow-table and compliance-table allow clean wrapping wit
 
 test('Credibility & Links: Footer reads Public Dossier, Dossier uses View Capstone Spec & semantic GitHub links', () => {
   const html = readFileSync('public/index.html', 'utf8');
-  assert.match(html, /<a href="#\/operator\/reference">Public Dossier<\/a>/);
+  assert.match(html, /<a href="#\/operator\/reference">Example portfolio<\/a>/);
   assert.doesNotMatch(html, /Verified PoW \/ Dossier/);
 
   const AB = loadBrowserBundle();

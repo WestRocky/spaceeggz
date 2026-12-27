@@ -205,8 +205,8 @@ test('command HQ hydrates interactive fallback markup immediately', () => {
   const html = readFileSync('public/index.html', 'utf8');
   assert.match(html, /data-command-hq-fallback/);
   assert.match(html, /role="button"/);
-  assert.match(html, /View Public Dossier/);
-  assert.match(html, /Browse Labs/);
+  assert.match(html, /View example portfolio/);
+  assert.match(html, /Start Lab 1/);
   const app = readFileSync('public/js/app.js', 'utf8');
   assert.doesNotMatch(app, /IntersectionObserver/);
   assert.match(app, /document.addEventListener\('DOMContentLoaded', init\)/);

@@ -50,9 +50,9 @@ test('operator routes highlight only Dossier and hash aliases include tracker', 
   assert.doesNotMatch(app, /window\.scrollTo\(\{\s*top:\s*0,\s*behavior:\s*'smooth'\s*\}\)/);
 });
 
-test('Command HQ keeps one View Public Dossier CTA and an above-fold Start Here link', () => {
+test('Command HQ keeps one View example portfolio CTA and an above-fold Start Here link', () => {
   const app = readFileSync('public/js/app.js', 'utf8');
-  const matches = app.match(/View Public Dossier/g) || [];
+  const matches = app.match(/View example portfolio/g) || [];
   assert.equal(matches.length, 1);
   assert.match(app, /New to SpaceEggz\? Start the 4-step orientation →/);
   assert.match(app, /href="#\/start-here"/);
