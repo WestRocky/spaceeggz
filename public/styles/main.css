@@ -4671,6 +4671,36 @@ button.phase-jump-link:focus-visible {
   margin: 0;
 }
 
+/* SCIB-93: social/utility and portfolio/legal links are separate footer rows. */
+.site-footer-nav {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.site-footer-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: 100%;
+}
+
+.site-footer-group-social {
+  gap: 8px 18px;
+}
+
+.site-footer-group-legal {
+  gap: 6px 8px;
+}
+
+/* Each middot stays glued to the link that follows it, so a wrapped line never ends with "·". */
+.site-footer-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
 .site-footer-sep {
   color: var(--text-muted);
 }

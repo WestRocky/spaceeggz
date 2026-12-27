@@ -508,7 +508,7 @@ window.AgentBox.App = (function () {
         <div>
           <div class="eyebrow">CONTINUE // EXPLORE OR AUDIT</div>
           <h2>Inspect the Proof of Work or Start the 10-Room Learning Path</h2>
-          <p class="muted">Review CI-verified artifacts, live-model benchmarks, and control mappings in the Public Dossier, or work through all 10 fail-closed engineering labs in the Learning Path.</p>
+          <p class="muted">Review CI-verified artifacts, live-model benchmarks, and control mappings in the Example portfolio, or work through all 10 fail-closed engineering labs in the Learning Path.</p>
         </div>
         <div class="hero-actions hq-continue-actions">
           <button type="button" class="btn btn-primary" data-nav="start">Start free →</button>

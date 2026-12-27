@@ -210,7 +210,7 @@ test('Part B audit fixes: QuickNav, Badges/Dossier copy, telemetry, footer middo
   assert.ok(op.includes('<code>schema_structured_output</code>'));
   assert.ok(op.includes('<code>prompt_injection_boundary</code>'));
   assert.ok(op.includes('<code>fail_closed_connector</code>'));
-  assert.match(html, /Example portfolio<\/a>\s*<span class="site-footer-sep" aria-hidden="true">·<\/span>\s*<a href="#\/privacy">Privacy Policy<\/a>\s*<span class="site-footer-sep" aria-hidden="true">·<\/span>\s*<a href="#\/terms">Terms of Service<\/a>\s*<span class="site-footer-sep" aria-hidden="true">·<\/span>\s*<a href="#\/contact">Contact & Support<\/a>/);
+  assert.match(html, /Example portfolio<\/a>\s*<span class="site-footer-pair"><span class="site-footer-sep" aria-hidden="true">·<\/span>\s*<a href="#\/privacy">Privacy Policy<\/a><\/span>\s*<span class="site-footer-pair"><span class="site-footer-sep" aria-hidden="true">·<\/span>\s*<a href="#\/terms">Terms of Service<\/a><\/span>\s*<span class="site-footer-pair"><span class="site-footer-sep" aria-hidden="true">·<\/span>\s*<a href="#\/contact">Contact & Support<\/a><\/span>/);
 
   assert.ok(pb.includes('cover every thesis that Room 00 quizzes and LAB 00 tests'));
   assert.ok(pb.includes('maps to <code>src/verifier.py</code>'));
