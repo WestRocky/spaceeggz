@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
 
 const PACING = {
-  'room-00': 'Orientation',
+  'room-00': 'ROOM-00',
   'room-01': 'ROOM-01',
   'room-02': 'Module 02',
   'room-03': 'Module 03',
@@ -20,7 +20,7 @@ const PACING = {
 };
 
 const TITLES = {
-  'room-00': ['Agent Governance & Operating Rhythm', 'Orientation'],
+  'room-00': ['Fail-Closed Triage & Verifier Contract', 'Fail-Closed Triage'],
   'room-01': ['Adversarial Guardrails & Fail-Closed Verifier', 'Operation Inbox Shield'],
   'room-02': ['Skill Extraction & Secret Hygiene', 'Operation Clean Skill'],
   'room-03': ['External Approval Gates (n8n)', 'Operation Zero Trust Flow'],
@@ -69,7 +69,7 @@ test('QuickNav rooms command prints pacing and never prints undefined', () => {
 
   const output = roomsCliOutput(AgentBox.DATA.rooms);
   assert.equal(output.includes('undefined'), false);
-  assert.match(output, /Pacing: Orientation/);
+  assert.match(output, /Pacing: ROOM-00/);
   assert.match(output, /Pacing: ROOM-01/);
   assert.match(output, /Pacing: Module 02/);
   assert.match(output, /Pacing: Module 03/);

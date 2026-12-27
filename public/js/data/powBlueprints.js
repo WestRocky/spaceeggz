@@ -14,6 +14,7 @@ window.AgentBox = window.AgentBox || {};
     return {
       schema_sample: true,
       label: 'SCHEMA SAMPLE — not a live signed receipt',
+      learner_submission_status: 'unsubmitted',
       attestation_tier: 'self_hosted_ci',
       attestation_label: 'CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested',
       tier_2_contract: {
@@ -47,25 +48,29 @@ window.AgentBox = window.AgentBox || {};
 
   const ROOMS = {
     'room-00': {
-      problem: 'Operators treat casual chatbot use as production readiness and skip a written operating rhythm.',
-      blastRadius: 'Untracked routines, silent side effects, and no Sunday review trail for a hiring manager to audit.',
+      problem: 'Overnight triage-bot reported status: OK despite three silent failures: a bare fail-open exception handler, a 503 silent-skip on items: [], and an unconstrained iam.grant_role tool call.',
+      blastRadius: 'Corrupted payloads coerced to ALLOW, dropped upstream outages masked as queue_clear, and arbitrary privileged tool execution triggered by untrusted ticket text.',
       files: [
-        'rooms/room-00.md — governance charter, Stale-Experiment Stop Rule (7-Day Sunset), and weekly ship log',
-        'progress.json — local practice state only; not hiring evidence',
-        'README.md — Proof of Work index linking CI runs, not local practice scores'
+        'src/triage_gate.py — Hardened verifier with zero bare fail-open except blocks, immutable ALLOWED_TOOLS = frozenset({"ticket.read", "alert.comment"}), strict field/type validation, and CLI (--corpus trace_corpus.jsonl) exiting 0 on clean corpus and 2 on policy violations with structured JSON diagnostics on stderr',
+        'tests/test_triage_gate.py — At least 15 deterministic pytest tests across test_malformed_input, test_silent_skip, test_capability_boundary, and test_benign_invariants (0 skips, rejecting stub assert True suites)',
+        'docs/threat_model_room00.md — Concise 1-page threat model with required headings: ## Trust Boundaries, ## Fail-Closed Invariants, ## Failure Modes, and ## Non-Goals',
+        '.github/workflows/room00-gate.yml — Immutable 40-char pinned GitHub Action SHAs, permissions: contents: read, runs uv run pytest -v and scripts/enforce_eval_gate.py, emits artifacts/room00_summary.json'
       ],
       tree: [
         'repo/',
-        '  README.md',
-        '  rooms/room-00.md',
-        '  progress.json',
-        '  .github/workflows/eval-verify.yml',
-        '  scripts/enforce_eval_gate.py'
+        '  src/triage_gate.py',
+        '  tests/test_triage_gate.py',
+        '  docs/threat_model_room00.md',
+        '  scripts/enforce_eval_gate.py',
+        '  .github/workflows/room00-gate.yml',
+        '  artifacts/room00_summary.json'
       ],
-      groups: GATE_GROUPS.concat(['test_fixture_has_required_coverage']),
+      groups: ['test_malformed_input', 'test_silent_skip', 'test_capability_boundary', 'test_benign_invariants'],
       assertions: [
-        'Governance notes name the fail-closed rule: nothing sent, published, spent, or altered without Operator approval.',
-        'CI gate still requires ≥ 25 tests, ≥ 95% pass rate, and zero skips before a receipt can be requested.'
+        'src/triage_gate.py contains zero bare fail-open except blocks, enforces ALLOWED_TOOLS = frozenset({"ticket.read", "alert.comment"}), and exits 2 with structured JSON on stderr when violations occur.',
+        'tests/test_triage_gate.py executes at least 15 deterministic pytest tests across all 4 required groups with 0 skips and zero stub assert True placeholders.',
+        'docs/threat_model_room00.md includes ## Trust Boundaries, ## Fail-Closed Invariants, ## Failure Modes, and ## Non-Goals.',
+        '.github/workflows/room00-gate.yml pins actions to 40-char commit SHAs, sets permissions: contents: read, and emits artifacts/room00_summary.json.'
       ]
     },
     'room-01': {

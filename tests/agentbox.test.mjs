@@ -55,7 +55,6 @@ test('playbook data still exposes 10 rooms and drill-checkpoint answers', () => 
     room.tasks.flatMap((task) => task.questions.filter((q) => q.type === 'flag').map((q) => q.answer))
   ));
   assert.deepEqual(flags, [
-    'DRILL-CHECKPOINT{1PCT_BUILD_BOUND_GOVERN}',
     'DRILL-CHECKPOINT{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}',
     'DRILL-CHECKPOINT{SKILL_MD_PORTABLE_ZERO_SECRETS}',
     'DRILL-CHECKPOINT{N8N_EXTERNAL_GATE_FAILS_CLOSED}',
@@ -67,7 +66,6 @@ test('playbook data still exposes 10 rooms and drill-checkpoint answers', () => 
 test('lab engine still mints the same flags and uses scrubbed n8n identifiers', () => {
   const engine = readFileSync('public/js/labs/labEngine.js', 'utf8');
   for (const flag of [
-    'DRILL-CHECKPOINT{1PCT_BUILD_BOUND_GOVERN}',
     'DRILL-CHECKPOINT{BLOCKED_NO_SILENT_SKIP_INJECTION_PROOF}',
     'DRILL-CHECKPOINT{SKILL_MD_PORTABLE_ZERO_SECRETS}',
     'DRILL-CHECKPOINT{N8N_EXTERNAL_GATE_FAILS_CLOSED}',

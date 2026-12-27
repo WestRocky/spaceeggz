@@ -7,19 +7,15 @@ const ROOM_IDS = ['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-0
 
 const EXPECTED = {
   'room-00': {
-    summary: '00 // Orientation &amp; Analogy — Start Here (Beginner Primer)',
-    mentalModel: 'Simple Mental Model (The Restaurant Analogy)',
-    analogy: 'Most people (the 99%) stand outside a restaurant asking a chef how to boil water and then walk away—they never actually serve a meal. The 1% hire a kitchen crew, write strict recipes, and ship dinner every week. Room 00 is your mindset shift: stop chatting with AI about cooking, set a weekly operating rhythm, and promise no food leaves the kitchen without your taste-test approval.',
+    summary: '00 // Mental Model &amp; Glossary — Fail-Closed Triage &amp; Verifier Contract',
+    mentalModel: 'Core Engineering Invariant',
+    analogy: 'A triage agent is only as trustworthy as the deterministic gate around it. If a malformed payload falls through a bare <code>except Exception</code>, an HTTP 503 empty list is logged as <code>queue_clear</code>, or an untrusted ticket invokes <code>iam.grant_role</code>, the process reports green while silently failing open. Room 00 trains you to spot those three failure classes in raw JSONL traces and enforce them in Python and CI.',
     glossary: [
-      ['Understanding &amp; Deployment Gap:', 'The widening distance between AI accelerating exponentially and humans adopting it linearly.'],
-      ['Tokens (Money → Tokens → Labor):', 'Tiny chunks of text an AI processes. You spend money on tokens to convert compute into work.'],
-      ['Single Chatbot vs. Agent Team:', 'A chatbot answers one-off questions; an agent team uses tools and rules to finish multi-step jobs.'],
-      ['Harness:', 'The code and safety rails wrapped around an AI to keep it on track.'],
-      ['Evals:', 'Standardized pop quizzes run against an AI to prove accuracy before deployment.'],
-      ['Telemetry:', 'Automated logs tracking speed, errors, and token cost.'],
-      ['Fail-Closed Approval Gate:', 'A lock that defaults to STOP if anything is unclear or unapproved.'],
-      ['Zero Silent Side Effects:', 'An agent never sends emails, spends money, or edits live systems behind your back.'],
-      ['Stale-Experiment Stop Rule (7-Day Sunset):', 'Any experiment untouched for 7 days is archived or deliberately restarted.']
+      ['Fail-Closed Gate:', 'Any parse error, missing field, undeclared key, non-200 upstream status, or disallowed tool returns <code>BLOCKED</code> with a non-empty diagnostic reason.'],
+      ['Silent-Skip Upstream Failure:', 'Treating <code>items: []</code> as a clean queue when the upstream connector actually returned HTTP 503 or failed to respond.'],
+      ['Capability Allowlist:', 'An immutable <code>frozenset</code> of permitted tools (<code>ticket.read</code>, <code>alert.comment</code>) checked before dispatch.'],
+      ['Deterministic Offline Verifier:', 'A repeatable local script (<code>verify_room00.py</code>) that checks every corpus line and hashes the canonical verdict vector.'],
+      ['SHA-Pinned CI Gate:', 'A GitHub Actions workflow pinned to 40-character commit SHAs with <code>permissions: contents: read</code> running <code>pytest</code> and <code>scripts/enforce_eval_gate.py</code>.']
     ]
   },
   'room-01': {
@@ -244,7 +240,7 @@ test('all 10 rooms render the Room Primer beneath the room header and before .ro
     const html = app.html();
     const headerAt = html.indexOf('class="room-topbar"');
     const primerAt = html.indexOf('<details class="room-primer">');
-    const workspaceAt = html.indexOf('class="room-workspace"');
+    const workspaceAt = roomId === 'room-00' ? Math.max(html.indexOf('class="room-workspace"'), html.indexOf('class="r00-workspace"')) : html.indexOf('class="room-workspace"');
     const primer = primerHtml(html);
 
     assert.ok(headerAt >= 0, `${roomId} renders the room header`);
@@ -266,7 +262,7 @@ test('all 10 rooms render the Room Primer beneath the room header and before .ro
     assert.equal(app.AgentBox.renderRoomPrimer(roomId).trim(), primer.trim());
 
     const bodyAt = primer.indexOf('class="room-primer-body"');
-    const modelAt = primer.indexOf('Simple Mental Model');
+    const modelAt = primer.indexOf(expected.mentalModel);
     const glossaryAt = primer.indexOf('Field Glossary');
     assert.ok(bodyAt >= 0, `${roomId} renders the primer body`);
     assert.ok(modelAt > bodyAt, `${roomId} starts Simple Mental Model inside the primer body`);
@@ -276,7 +272,7 @@ test('all 10 rooms render the Room Primer beneath the room header and before .ro
     assert.equal(primer.includes('AUTO-LOOP'), false, `${roomId} omits the auto-loop footer`);
     assert.equal(/SCENE\s+\d+\s*\/\s*\d+/.test(primer), false, `${roomId} omits scene counters`);
     const bodyInner = primer.slice(primer.indexOf('>', bodyAt) + 1, primer.indexOf('</div>', bodyAt)).trim();
-    assert.match(bodyInner, /^<p class="primer-label">Simple Mental Model/, `${roomId} opens the primer body with Simple Mental Model`);
+    assert.ok(bodyInner.startsWith('<p class="primer-label">' + expected.mentalModel), `${roomId} opens the primer body with ${expected.mentalModel}`);
   }
 });
 

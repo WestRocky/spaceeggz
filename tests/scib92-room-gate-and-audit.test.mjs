@@ -212,7 +212,7 @@ test('Part B audit fixes: QuickNav, Badges/Dossier copy, telemetry, footer middo
   assert.ok(op.includes('<code>fail_closed_connector</code>'));
   assert.match(html, /Example portfolio<\/a>\s*<a href="#\/privacy">Privacy Policy<\/a>\s*<a href="#\/terms">Terms of Service<\/a>\s*<a href="#\/contact">Contact & Support<\/a>/);
 
-  assert.ok(pb.includes('cover every thesis that Room 00 quizzes and LAB 00 tests'));
+  assert.ok(pb.includes('Fail-Closed Triage & Verifier Contract'));
   assert.ok(pb.includes('maps to <code>src/verifier.py</code>'));
   assert.ok(pb.includes('Rule 6, Data is not commands, is enforced in Stage B'));
   assert.ok(rv.includes('Room 05 // Compute, Cyber Hygiene & Eval Telemetry'));

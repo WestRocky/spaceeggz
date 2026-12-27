@@ -90,9 +90,9 @@ test('Fix 1: getRoomPhaseConfig returns the Orientation Check framing for ROOM-0
   const { RoomPhase } = loadRoomApp();
   for (const [roomId, tier] of [['00', 'ORIENTATION'], ['room-00', 'CORE'], ['ROOM-00', undefined], ['05', 'ORIENTATION']]) {
     const cfg = RoomPhase.getRoomPhaseConfig(roomId, tier);
-    assert.equal(cfg.browserPhaseLabel, 'Orientation Check (Browser · Local)');
-    assert.equal(cfg.browserDisclaimer, 'This warm-up verifies foundational vocabulary and threat-model framing before you enter the engineering labs.');
-    assert.equal(cfg.engineeringPhaseLabel, 'Lab Setup & First Blueprint (GitHub Repo)');
+    assert.equal(cfg.browserPhaseLabel, 'Phase 1 · Forensic Trace Audit & Local Crucible (Browser + Local Python)');
+    assert.equal(cfg.browserDisclaimer, 'Tasks 1 and 2 record local pacing checkpoints in this browser only. Real Proof of Work requires shipping the hardened verifier, pytest suite, threat model, and SHA-pinned CI gate in Task 3.');
+    assert.equal(cfg.engineeringPhaseLabel, 'Phase 2 · CI-Gated Proof of Work & Threat Model (GitHub Repo)');
     assert.equal(cfg.requiredGate, 'scripts/enforce_eval_gate.py');
   }
 });
@@ -142,12 +142,12 @@ test('Fix 2: ROOM-00 is framed as an Orientation Check without mastery disclaime
   const app = loadRoomApp();
   app.App.openRoom('room-00');
   const html = app.html();
-  assert.match(html, /<span class="phase-pill phase-pill--preflight">Orientation Check \(Browser · Local\)<\/span>/);
-  assert.match(html, /This warm-up verifies foundational vocabulary and threat-model framing before you enter the engineering labs\./);
+  assert.match(html, /<span class="phase-pill phase-pill--preflight">Phase 1 · Forensic Trace Audit &amp; Local Crucible \(Browser \+ Local Python\)<\/span>/);
+  assert.match(html, /Tasks 1 and 2 record local pacing checkpoints in this browser only\./);
   assert.doesNotMatch(html, /does NOT validate/);
   assert.doesNotMatch(html, /Principal-level/);
   assert.doesNotMatch(html, new RegExp(PREFLIGHT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(html, /data-engineering-phase-heading>Lab Setup &amp; First Blueprint \(GitHub Repo\)</);
+  assert.match(html, /data-engineering-phase-heading>Phase 2 · CI-Gated Proof of Work &amp; Threat Model \(GitHub Repo\)</);
 });
 
 test('Fix 2: jump link intercepts clicks so the SPA hash route is preserved', () => {

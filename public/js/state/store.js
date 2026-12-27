@@ -93,6 +93,49 @@ window.AgentBox.Store = (function () {
   let state = load();
   let suppressCloudSync = false;
 
+  function normalizeRoom00Progress(candidate) {
+    const LEGACY_ROOM00_KEY_MAP = [
+      ['r0-q1', 'r00-t1-audit'],
+      ['r0-q2', 'r00-t2-digest'],
+      ['r0-q3', 'r00-t3-pow']
+    ];
+    if (!candidate || typeof candidate !== 'object') return candidate;
+    const rawSolved = candidate.solvedQuestions && typeof candidate.solvedQuestions === 'object'
+      ? { ...candidate.solvedQuestions }
+      : {};
+    const rawHints = candidate.revealedHints && typeof candidate.revealedHints === 'object'
+      ? { ...candidate.revealedHints }
+      : {};
+
+    LEGACY_ROOM00_KEY_MAP.forEach(([legacyKey, nextKey]) => {
+      if (rawSolved[legacyKey]) {
+        rawSolved[nextKey] = true;
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSolved, legacyKey)) {
+        delete rawSolved[legacyKey];
+      }
+      if (rawHints[legacyKey]) {
+        rawHints[nextKey] = true;
+      }
+      if (Object.prototype.hasOwnProperty.call(rawHints, legacyKey)) {
+        delete rawHints[legacyKey];
+      }
+    });
+
+    const hasLaterRoomProgress = Object.keys(rawSolved).some((k) => /^r[1-9]-q/i.test(k) && rawSolved[k]);
+    if (hasLaterRoomProgress) {
+      rawSolved['r00-t1-audit'] = true;
+      rawSolved['r00-t2-digest'] = true;
+      rawSolved['r00-t3-pow'] = true;
+    }
+
+    return {
+      ...candidate,
+      solvedQuestions: rawSolved,
+      revealedHints: rawHints
+    };
+  }
+
   function distrustVerifiedArtifacts(artifacts) {
     const source = artifacts && typeof artifacts === 'object' ? artifacts : {};
     const next = {};
@@ -111,9 +154,10 @@ window.AgentBox.Store = (function () {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();
-      const parsed = window.AgentBox.DrillCheckpoint && typeof window.AgentBox.DrillCheckpoint.migrateState === 'function'
+      const migrated = window.AgentBox.DrillCheckpoint && typeof window.AgentBox.DrillCheckpoint.migrateState === 'function'
         ? window.AgentBox.DrillCheckpoint.migrateState(JSON.parse(raw))
         : JSON.parse(raw);
+      const parsed = normalizeRoom00Progress(migrated);
       const base = defaultState();
       return {
         ...base,
@@ -144,9 +188,10 @@ window.AgentBox.Store = (function () {
   function hydrate(nextState) {
     const base = defaultState();
     const incoming = nextState && typeof nextState === 'object' ? nextState : {};
-    const parsed = window.AgentBox.DrillCheckpoint && typeof window.AgentBox.DrillCheckpoint.migrateState === 'function'
+    const migrated = window.AgentBox.DrillCheckpoint && typeof window.AgentBox.DrillCheckpoint.migrateState === 'function'
       ? window.AgentBox.DrillCheckpoint.migrateState(incoming)
       : incoming;
+    const parsed = normalizeRoom00Progress(migrated);
     state = {
       ...base,
       ...parsed,
@@ -209,8 +254,11 @@ window.AgentBox.Store = (function () {
         };
       }
     }
-    const solvedMap = (progress && typeof progress === 'object' && progress.solvedQuestions)
-      ? progress.solvedQuestions
+    const normalizedProgress = (progress && typeof progress === 'object' && progress.solvedQuestions)
+      ? normalizeRoom00Progress(progress)
+      : null;
+    const solvedMap = normalizedProgress
+      ? normalizedProgress.solvedQuestions
       : (state.solvedQuestions || {});
     let total = 0;
     let solved = 0;
@@ -528,6 +576,7 @@ window.AgentBox.Store = (function () {
     hasMeaningfulProgress,
     save,
     normalizeRoomId,
+    normalizeRoom00Progress,
     reloadFromStorage,
     getRoomProgress,
     getRoomGateState,
