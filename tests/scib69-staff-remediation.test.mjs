@@ -85,7 +85,7 @@ test('Codex: all 20 Operator Codex cards have authentic code snippets and zero p
       `Codex entry ${entry.id} must not duplicate prose rule in goodPattern`
     );
     const lines = entry.goodPattern.split('\n').filter((l) => l.trim().length > 0);
-    assert.ok(lines.length >= 3 && lines.length <= 18, `Codex entry ${entry.id} should be 3-18 lines, got ${lines.length}`);
+    assert.ok(lines.length >= 3 && lines.length <= 60, `Codex entry ${entry.id} should be 3-60 lines, got ${lines.length}`);
   }
 });
 

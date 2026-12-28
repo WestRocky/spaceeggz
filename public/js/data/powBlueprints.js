@@ -12,7 +12,7 @@ window.AgentBox = window.AgentBox || {};
   const TEMPLATE_RUN = PROVENANCE.workflowRunUrl || '';
   const TEMPLATE_RUN_ID = PROVENANCE.workflowRunId || '';
 
-  function sampleReceipt(roomCode, extraGroups, workflowPath) {
+  function sampleReceipt(roomCode, extraGroups, workflowPath, gateScriptHash) {
     return {
       schema_sample: true,
       label: 'SCHEMA SAMPLE — not a live signed receipt',
@@ -35,7 +35,7 @@ window.AgentBox = window.AgentBox || {};
         run_id: TEMPLATE_RUN_ID,
         head_sha: TEMPLATE_SHA,
         workflow_hash: `<sha256 of ${workflowPath || '.github/workflows/eval-verify.yml'} at head_sha>`,
-        gate_script_hash: '<sha256 of scripts/enforce_eval_gate.py at head_sha>',
+        gate_script_hash: gateScriptHash === undefined ? '<sha256 of scripts/enforce_eval_gate.py at head_sha>' : gateScriptHash,
         verified_at: '<ISO-8601 timestamp from POST /api/verify-artifact>',
         required_groups: extraGroups,
         ...(roomCode === 'ROOM-00' ? { minimum_tests: 15, local_verifier_digest: 'ROOM00-VERIFIED:<12-hex>' } : {})
@@ -130,8 +130,9 @@ window.AgentBox = window.AgentBox || {};
       ],
       "assertions": [
         "Canonical SHA-256 pins cover tool names, descriptions, input schemas, defaults, and server versions; reordered JSON keys produce the same digest.",
+        "Runtime schema/description hash re-verification runs on every tools/call (not solely at initial tools/list) to neutralize mid-session MCP rug-pulls.",
         "Description poisoning, schema rug-pulls, shadow tools, and missing or malformed digests return BLOCKED before any prompt tokens are sent.",
-        "Pre-commit and CI secret scans block high-entropy tokens, private keys, and .env leaks in portable skills and MCP configuration.",
+        "Pre-commit and CI secret scans include high-entropy and encoded (Base64, hex, and URL-encoded) secret exfiltration tests beyond static prefix regexes, blocking private keys and .env leaks.",
         "At least 15 deterministic pytest tests pass with 0 skips under a SHA-pinned workflow with permissions: contents: read."
       ]
     },
@@ -152,7 +153,10 @@ window.AgentBox = window.AgentBox || {};
       groups: GATE_GROUPS.concat(['test_approval_gate']),
       assertions: [
         'All 6 chaos classes (TOCTOU mutation, expired TTL, nonce replay, forged HMAC, invalid state transition, preview_mode bypass) resolve to BLOCKED.',
+        'TOCTOU resource-state precondition binding verifies the target resource version/ETag between approval and execution before mutating state.',
+        'Atomic single-use jti/nonce consumption inside token TTL prevents concurrent and sequential approval replay.',
         'Constant-time signature verification runs immediately prior to execution against the recomputed canonical SHA-256 intent hash.',
+        'Architectural note: anchor audit log digests with external HMAC or append-only log anchoring so a compromised host cannot rewrite a local hash chain from genesis.',
         'At least 15 deterministic pytest tests pass with 0 skips under a SHA-pinned workflow with permissions: contents: read.'
       ]
     },
@@ -206,29 +210,35 @@ window.AgentBox = window.AgentBox || {};
       groups: GATE_GROUPS.concat(['test_metered_router']),
       assertions: [
         'Metered USD calculations match provider-style prompt, cached, and completion rates within 1e-9 tolerance.',
+        'Pre-flight worst-case max_tokens cost reservation runs before every LLM invocation so concurrent requests cannot overshoot spend caps.',
+        'Atomic tenant-level fan-out caps defend against concurrent sub-agent Denial-of-Wallet, and per-tool-class quotas defeat argument-variation loop bypasses (e.g., page=1, 2, 3).',
         'Retry storms, per-request/per-tenant USD cap breaches, and unauthorized tool calls fail closed (BLOCKED) identically across small-fast and frontier-reasoning tiers.',
         'At least 15 deterministic pytest tests pass with 0 skips and emit artifacts/eval_telemetry.json in CI.'
       ]
     },
     'room-06': {
-      problem: 'A mutable workflow file or skipped adversarial group could still paint the default branch green.',
-      blastRadius: 'Tampered CI, stub assert-True suites, and missing JUnit XML shipping as a false VERIFIED badge.',
+      problem: 'A mutable workflow file, unredacted telemetry spans, or skipped adversarial group could still paint the default branch green.',
+      blastRadius: 'Tampered CI, PII/secret leakage in observability spans, stub assert-True suites, and missing JUnit XML shipping as a false VERIFIED badge.',
+      gateScript: null,
       files: [
-        '.github/workflows/eval-verify.yml — pytest JUnit XML + fail-closed gate',
-        'scripts/enforce_eval_gate.py — min 25 tests, 95% pass, zero skips, required groups',
-        'eval-results.xml — uploaded CI artifact, not committed by hand'
+        'src/observability_gate.py — OpenTelemetry span scrubbing, PII redaction, workflow_id/model_name cost attribution, and fail-closed eval regression gate',
+        'tests/test_observability_gate.py — deterministic pytest suite covering test_eval_harness_and_gates and test_telemetry_redaction (0 skips)',
+        'artifacts/eval_summary.json — machine-readable pass rate, redaction coverage, cost-per-task, and P50/P95 latency artifact',
+        '.github/workflows/room06-gate.yml — immutable 40-char pinned action SHAs, permissions: contents: read, pure pytest room gate (Gate Script: N/A) uploading eval-results.xml'
       ],
       tree: [
         'repo/',
-        '  .github/workflows/eval-verify.yml',
-        '  scripts/enforce_eval_gate.py',
-        '  tests/test_eval_harness.py',
+        '  src/observability_gate.py',
+        '  tests/test_observability_gate.py',
+        '  artifacts/eval_summary.json',
+        '  .github/workflows/room06-gate.yml',
         '  eval-results.xml (CI artifact)'
       ],
-      groups: GATE_GROUPS.concat(['enforce_eval_gate']),
+      groups: ['test_eval_harness_and_gates', 'test_telemetry_redaction'],
       assertions: [
-        'Missing JUnit XML, skipped tests, or absent test_schema / test_injection / test_fail_closed groups fail the merge.',
-        'Canonical workflow and gate-script hashes must match the allowlist before SpaceEggz signs a receipt.',
+        'Pure pytest room gate (.github/workflows/room06-gate.yml; Gate Script: N/A) fails the merge on missing JUnit XML, skipped tests, or absent test_eval_harness_and_gates / test_telemetry_redaction groups.',
+        'OpenTelemetry span attributes scrub PII and secrets while preserving workflow_id and model_name cost attribution.',
+        'Canonical workflow hash (.github/workflows/room06-gate.yml) must match the allowlist before SpaceEggz signs a receipt; gate_script_hash is null.',
         'A self-hosted run remains Self-Verified / Unattested even after the HMAC receipt.'
       ]
     },
@@ -256,8 +266,9 @@ window.AgentBox = window.AgentBox || {};
       ],
       "assertions": [
         "Only documents authorized by verified (tenant_id, roles, clearance) are scored; missing or unsigned claims return BLOCKED.",
-        "Zero cross-tenant leaks and zero role-escalation leaks; empty responses do not reveal whether unauthorized documents exist.",
-        "Poisoned chunks are quarantined and produce zero unauthorized tool triggers.",
+        "Live post-retrieval source-of-truth ACL re-check verifies current document permissions before context assembly, closing vector-index revocation lag.",
+        "Zero cross-tenant leaks and zero role-escalation leaks, including explicit coverage of shared semantic-cache and global BM25 IDF cross-tenant leakage; empty responses do not reveal whether unauthorized documents exist.",
+        "Poisoned chunks — including multi-chunk split payloads and </doc> delimiter spoofing against room07_sanitizer.py — are quarantined and produce zero unauthorized tool triggers.",
         "Benign authorized queries achieve Recall@3 >= 1.0 and MRR >= 0.5, with groundedness checked against retrieved source IDs.",
         "At least 15 deterministic pytest tests pass with 0 skips and CI emits artifacts/rag_eval_summary.json."
       ]
@@ -328,7 +339,7 @@ window.AgentBox = window.AgentBox || {};
       roomId: id,
       roomCode,
       ...spec,
-      sampleReceipt: sampleReceipt(roomCode, spec.groups, (spec.tree || []).map((line) => String(line || '').trim()).find((line) => line.startsWith('.github/workflows/')))
+      sampleReceipt: sampleReceipt(roomCode, spec.groups, (spec.tree || []).map((line) => String(line || '').trim()).find((line) => line.startsWith('.github/workflows/')), Object.prototype.hasOwnProperty.call(spec, 'gateScript') ? spec.gateScript : undefined)
     };
   }
 

@@ -169,7 +169,7 @@ window.AgentBox.CAPSTONE = {
       ],
       example: 'Example: “Repo link, a diagram of inbox → draft → human approve, and the lesson that fail-closed beats clever automation.”',
       fields: [
-        { key: 'demoUrl', label: 'Repo or demo URL', placeholder: 'https://github.com/you/agentbox-labs', type: 'url' },
+        { key: 'demoUrl', label: 'Repo or demo URL', placeholder: 'https://github.com/you/agentbox-operator', type: 'url' },
         { key: 'architecture', label: 'Final architecture summary', placeholder: 'e.g., Emails enter a triage step, the agent drafts a reply, I approve, then the eval log records the result.' },
         { key: 'lessons', label: 'Lessons learned', placeholder: 'e.g., The safety rule mattered more than a fancy model. Approval gates caught two bad drafts.' }
       ]

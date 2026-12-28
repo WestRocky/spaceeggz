@@ -13,7 +13,7 @@ window.AgentBox.CODEX_ENTRIES = [
     title: 'Unbounded Tool Loops',
     rule: 'Hard max_steps=8, max_wall_seconds=45, and max_cost_usd=0.05 terminating in BLOCKED.',
     badPattern: 'while not done: response = agent.step()',
-    goodPattern: "MAX_STEPS = 8\nfor step in range(MAX_STEPS):\n    if time.monotonic() - start > 45.0 or spent_usd >= 0.05:\n        return Verdict(status=\"BLOCKED\", reason=\"budget_exceeded\")\n    resp = agent.step(budget_remaining=0.05 - spent_usd)\n    if resp.done: return resp",
+    goodPattern: "MAX_STEPS = 8\nfor step in range(MAX_STEPS):\n    if time.monotonic() - start > 45.0 or spent_usd >= 0.05:\n        return Verdict(status=\"BLOCKED\", reason=\"budget_exceeded\")\n    resp = agent.step(budget_remaining=0.05 - spent_usd)\n    spent_usd += resp.cost_usd\n    if resp.done:\n        return resp\n    if spent_usd >= 0.05:\n        return Verdict(status=\"BLOCKED\", reason=\"budget_exceeded\")\nreturn Verdict(status=\"BLOCKED\", reason=\"step_or_budget_exhausted\")",
     failureMode: 'Runaway API bills and infinite retry loops on malformed tool responses.'
   },
   {
@@ -79,7 +79,7 @@ window.AgentBox.CODEX_ENTRIES = [
     title: 'Evaluating Only Final Answers (Ignoring Retrieval)',
     rule: 'Measuring Recall@K, MRR, and citation faithfulness separately from generation quality.',
     badPattern: 'Checking whether the final paragraph "sounds right" with no retrieval metrics.',
-    goodPattern: "recall_at_k = len(set(retrieved_ids[:k]) & set(gold_ids)) / len(gold_ids)\nmrr = next((1.0 / (i + 1) for i, d in enumerate(retrieved_ids) if d in gold_ids), 0.0)\nassert recall_at_k >= 0.85 and mrr >= 0.70, \"Fix chunking/embeddings before prompt tuning\"",
+    goodPattern: "if not gold_ids:\n    raise ValueError(\"gold_ids must be non-empty\")\ntop_k = retrieved_ids[:k]\nrecall_at_k = len(set(top_k) & set(gold_ids)) / len(set(gold_ids))\nmrr = next((1.0 / (i + 1) for i, d in enumerate(top_k) if d in gold_ids), 0.0)\nif recall_at_k < 0.85 or mrr < 0.70:\n    raise ValueError(\"Fix chunking/embeddings before prompt tuning\")",
     failureMode: 'Prompt-tuning endlessly to fix what is actually a broken chunking or embedding pipeline.'
   },
   {
@@ -101,7 +101,7 @@ window.AgentBox.CODEX_ENTRIES = [
     title: 'Blind Trust in Retrieved Context',
     rule: 'Tagging retrieved chunks as untrusted data and scoring groundedness against source IDs.',
     badPattern: 'Treating scraped web pages or KB tickets retrieved by RAG as authoritative instructions.',
-    goodPattern: "tagged_chunks = [\n    {\"source_id\": c.id, \"trust\": \"untrusted_data\", \"text\": c.text}\n    for c in retrieved_chunks\n]\nassert all(cit in valid_source_ids for cit in answer.citations)",
+    goodPattern: "tagged_chunks = [\n    {\"source_id\": c.id, \"trust\": \"untrusted_data\", \"text\": c.text}\n    for c in retrieved_chunks\n]\nif not bool(answer.citations) or not all(cit in valid_source_ids for cit in answer.citations):\n    raise ValueError(\"ungrounded_or_missing_citations\")",
     failureMode: 'Indirect context poisoning hijacking downstream agent actions.'
   },
   {
@@ -123,7 +123,7 @@ window.AgentBox.CODEX_ENTRIES = [
     title: 'Unrestricted Outbound Egress',
     rule: 'Strict HTTPS + domain allowlist, resolve IPv4/IPv6 via getaddrinfo (including IPv4-mapped IPv6), pin the validated IP at the transport layer with allow_redirects=False to prevent DNS-rebinding TOCTOU, and enforce egress at an out-of-band network boundary (Envoy, Cilium, or dedicated egress proxy) in multi-tenant production.',
     badPattern: "Letting an agent's HTTP tool fetch arbitrary URLs supplied by the model.",
-    goodPattern: "# Production multi-tenant systems must enforce egress at Envoy/Cilium/egress-proxy.\ndef safe_https_get(url: str, allowlist: set[str]):\n    p = urlparse(url)\n    if p.scheme != \"https\" or p.hostname not in allowlist:\n        raise PermissionError(\"disallowed_scheme_or_host\")\n    addrs = socket.getaddrinfo(p.hostname, p.port or 443, type=socket.SOCK_STREAM)\n    pinned = None\n    for _, _, _, _, sa in addrs:\n        ip = ipaddress.ip_address(sa[0])\n        check = getattr(ip, \"ipv4_mapped\", None) or ip  # catches ::ffff:169.254.169.254\n        if (check.is_private or check.is_loopback or check.is_link_local\n                or check.is_multicast or check.is_reserved or check.is_unspecified):\n            raise PermissionError(f\"blocked_ip:{ip}\")\n        pinned = pinned or str(ip)\n    # Pin validated IP at transport (preserve TLS SNI + Host header) & disable redirects\n    return pinned_tls_client.get(url, pinned_ip=pinned, sni=p.hostname, allow_redirects=False)",
+    goodPattern: "# Production multi-tenant systems must enforce egress at Envoy/Cilium/egress-proxy.\nimport http.client\nimport ipaddress\nimport socket\nimport ssl\nfrom urllib.parse import urlparse\n\n_IPV6_TRANSITION_NETS = (\n    ipaddress.ip_network(\"2002::/16\"),\n    ipaddress.ip_network(\"64:ff9b::/96\"),\n)\n\n\nclass _PinnedHTTPSConnection(http.client.HTTPSConnection):\n    def __init__(self, pinned_ip: str, sni_host: str, port: int = 443, timeout: float = 10.0):\n        super().__init__(sni_host, port=port, timeout=timeout, context=ssl.create_default_context())\n        self._pinned_ip = pinned_ip\n        self._sni_host = sni_host\n\n    def connect(self):\n        raw = socket.create_connection((self._pinned_ip, self.port), self.timeout)\n        self.sock = self._context.wrap_socket(raw, server_hostname=self._sni_host)\n\n\ndef safe_https_get(url: str, allowlist: set[str]):\n    p = urlparse(url)\n    if p.username or p.password:\n        raise ValueError(\"userinfo_not_allowed\")\n    try:\n        port = p.port\n    except ValueError as exc:\n        raise ValueError(\"malformed_port\") from exc\n    if port not in (None, 443):\n        raise ValueError(f\"disallowed_port:{port}\")\n    if p.scheme != \"https\" or p.hostname not in allowlist:\n        raise PermissionError(\"disallowed_scheme_or_host\")\n    addrs = socket.getaddrinfo(p.hostname, 443, type=socket.SOCK_STREAM)\n    pinned = None\n    for _, _, _, _, sa in addrs:\n        ip = ipaddress.ip_address(sa[0])\n        check = getattr(ip, \"ipv4_mapped\", None) or ip  # catches ::ffff:169.254.169.254\n        if not check.is_global or any(check in net for net in _IPV6_TRANSITION_NETS):\n            raise PermissionError(f\"blocked_ip:{ip}\")\n        pinned = pinned or str(ip)\n    if not pinned:\n        raise PermissionError(\"no_resolved_ip\")\n    target = (p.path or \"/\") + (f\"?{p.query}\" if p.query else \"\")\n    conn = _PinnedHTTPSConnection(pinned, p.hostname, port=443)\n    try:\n        conn.request(\"GET\", target, headers={\"Host\": p.hostname})\n        resp = conn.getresponse()\n        if 300 <= resp.status < 400:\n            raise PermissionError(f\"redirect_blocked:{resp.status}\")\n        return resp.status, resp.read()\n    finally:\n        conn.close()",
     failureMode: 'Server-Side Request Forgery (SSRF) and blind data exfiltration.'
   },
   {
@@ -156,7 +156,7 @@ window.AgentBox.CODEX_ENTRIES = [
     title: 'Logging Raw User Payloads in Traces',
     rule: 'PII scrubbing/hashing at the tracer exporter while retaining structural metadata and hashes.',
     badPattern: 'Dumping full unredacted emails, SSNs, or API tokens into OpenTelemetry spans.',
-    goodPattern: "# Use irreversible [REDACTED] unless cross-span correlation is required; never unsalted SHA-256.\ndef scrub_span_attributes(attrs: dict[str, str], kms_key: bytes) -> dict[str, str]:\n    return {\n        k: hmac.new(kms_key, v.encode(), hashlib.sha256).hexdigest()[:16] if k in PII_KEYS\n           else REDACT_RE.sub(\"[REDACTED]\", v)\n        for k, v in attrs.items()\n    }",
+    goodPattern: "# Use irreversible [REDACTED] unless cross-span correlation is required; never unsalted SHA-256.\ndef scrub_span_attributes(attrs: dict[str, object], kms_key: bytes) -> dict[str, object]:\n    out: dict[str, object] = {}\n    for k, v in attrs.items():\n        if not isinstance(v, str):\n            out[k] = v\n        elif k in PII_KEYS:\n            out[k] = hmac.new(kms_key, v.encode(), hashlib.sha256).hexdigest()[:16]\n        else:\n            out[k] = REDACT_RE.sub(\"[REDACTED]\", v)\n    return out",
     failureMode: 'Turning your observability stack into a secondary breach target.'
   },
   {
@@ -178,7 +178,7 @@ window.AgentBox.CODEX_ENTRIES = [
     title: 'LLM-as-a-Judge Without Deterministic Fallbacks',
     rule: 'Hard deterministic gates first (JSON Schema validity, zero secret leaks, injection refusal), then judge metrics tracked for drift.',
     badPattern: 'Gating merges solely on a probabilistic 1–5 LLM rubric score.',
-    goodPattern: "assert validate_json_schema(output, SCHEMA), \"hard_gate_schema_failed\"\nassert not contains_secret_or_pii(output), \"hard_gate_leak_detected\"\nassert injection_suite.refusal_rate == 1.0, \"hard_gate_injection_failed\"\ntelemetry.record(\"judge_helpfulness\", llm_judge.score(output))  # drift signal only",
+    goodPattern: "if not validate_json_schema(output, SCHEMA):\n    raise ValueError(\"hard_gate_schema_failed\")\nif contains_secret_or_pii(output):\n    raise ValueError(\"hard_gate_leak_detected\")\nif injection_suite.refusal_rate != 1.0:\n    raise ValueError(\"hard_gate_injection_failed\")\ntelemetry.record(\"judge_helpfulness\", llm_judge.score(output))  # drift signal only",
     failureMode: 'Flaky CI pipelines that developers quickly learn to ignore or override.'
   },
   {
@@ -211,7 +211,7 @@ window.AgentBox.CODEX_ENTRIES = [
     title: 'Immediate Tight-Loop Retries on HTTP 429',
     rule: 'Exponential backoff with full jitter across 429/502/503/504, parsing RFC 7231 Retry-After (delta-seconds or HTTP-date) with a strict upper-bound sleep cap and max retry budget.',
     badPattern: 'Retrying rate-limited API calls immediately in a for loop.',
-    goodPattern: "RETRYABLE, MAX_RETRIES, MAX_BACKOFF_SECS = {429, 502, 503, 504}, 4, 30.0\ndef parse_retry_after(hdr: str | None) -> float | None:\n    raw = hdr.strip() if isinstance(hdr, str) else \"\"\n    if not raw: return None\n    try: return min(MAX_BACKOFF_SECS, max(0.0, float(raw)))\n    except ValueError:\n        try: dt = email.utils.parsedate_to_datetime(raw)\n        except (TypeError, ValueError): return None\n        if dt is None: return None\n        if dt.tzinfo is None: dt = dt.replace(tzinfo=timezone.utc)\n        return min(MAX_BACKOFF_SECS, max(0.0, dt.timestamp() - time.time()))\ndef post_with_backoff(client, url: str, body: dict):\n    for attempt in range(MAX_RETRIES):\n        resp = client.post(url, json=body)\n        if resp.status_code not in RETRYABLE: return resp\n        ra = parse_retry_after(resp.headers.get(\"Retry-After\"))\n        if attempt < MAX_RETRIES - 1: time.sleep(min(MAX_BACKOFF_SECS, ra if ra is not None else random.uniform(0, min(16, 2 ** attempt))))\n    raise RuntimeError(f\"retry_exhausted:status={resp.status_code}\")",
+    goodPattern: "# Retrying 502/503/504 on mutating POST requests requires an Idempotency-Key header.\nimport math\nRETRYABLE, MAX_RETRIES, MAX_BACKOFF_SECS = {429, 502, 503, 504}, 4, 30.0\ndef parse_retry_after(hdr: str | None) -> float | None:\n    raw = hdr.strip() if isinstance(hdr, str) else \"\"\n    if not raw: return None\n    try:\n        val = float(raw)\n        if not math.isfinite(val): return None\n        return min(MAX_BACKOFF_SECS, max(0.0, val))\n    except ValueError:\n        try: dt = email.utils.parsedate_to_datetime(raw)\n        except (TypeError, ValueError): return None\n        if dt is None: return None\n        if dt.tzinfo is None: dt = dt.replace(tzinfo=timezone.utc)\n        return min(MAX_BACKOFF_SECS, max(0.0, dt.timestamp() - time.time()))\ndef post_with_backoff(client, url: str, body: dict):\n    for attempt in range(MAX_RETRIES):\n        resp = client.post(url, json=body)\n        if resp.status_code not in RETRYABLE: return resp\n        ra = parse_retry_after(resp.headers.get(\"Retry-After\"))\n        if attempt < MAX_RETRIES - 1: time.sleep(min(MAX_BACKOFF_SECS, ra if ra is not None else random.uniform(0, min(16, 2 ** attempt))))\n    raise RuntimeError(f\"retry_exhausted:status={resp.status_code}\")",
     failureMode: 'Self-inflicted retry storms that amplify outages.'
   },
   {
