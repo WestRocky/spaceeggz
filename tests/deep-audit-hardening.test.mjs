@@ -169,7 +169,7 @@ test('#/operator/reference aligns OpenTelemetry FedRAMP citation to ROOM-05 and 
   const mappings = read('public/js/data/complianceMappings.js');
   assert.equal(mappings.includes('skill extraction lab'), false);
   assert.equal(mappings.includes('Room 06 OpenTelemetry or Langfuse spans'), false);
-  assert.ok(mappings.includes('ROOM-05 (labs/room-05/src/otel_harness.py & budget_breaker.py) OpenTelemetry or Langfuse spans'));
+  assert.ok(mappings.includes('ROOM-05 (src/metered_router.py) and ROOM-06 (src/observability_gate.py) OpenTelemetry or Langfuse spans'));
 });
 
 test('#/command-hq contains zero personal Gmail input and zero FREE HANDS-ON LABS strings', () => {
@@ -219,12 +219,15 @@ test('#/operator/reference Compliance Crosswalk reconciles ROOM-05/ROOM-06, secc
   assert.ok(r5Idx > 0 && r6Idx > r5Idx && r7Idx > r6Idx);
   const r5Block = mappings.slice(r5Idx, r6Idx);
   const r6Block = mappings.slice(r6Idx, r7Idx);
-  assert.ok(r5Block.includes('labs/room-05/src/otel_harness.py'));
-  assert.ok(r5Block.includes('labs/room-05/src/budget_breaker.py'));
-  assert.ok(r5Block.includes('tests/test_room05_otel_eval.py'));
-  assert.equal(r6Block.includes('labs/room-05/src/otel_harness.py'), false);
-  assert.ok(r6Block.includes('.github/workflows/eval-verify.yml'));
-  assert.ok(r6Block.includes('scripts/enforce_eval_gate.py'));
+  assert.ok(r5Block.includes('src/metered_router.py'));
+  assert.ok(r5Block.includes('tests/test_metered_router.py'));
+  assert.equal(mappings.includes('labs/room-05/src/otel_harness.py'), false);
+  assert.equal(mappings.includes('labs/room-05/src/budget_breaker.py'), false);
+  assert.equal(mappings.includes('tests/test_room05_otel_eval.py'), false);
+  assert.equal(mappings.includes('public/js/data/labArtifacts.js'), false);
+  assert.ok(r6Block.includes('src/observability_gate.py'));
+  assert.ok(r6Block.includes('tests/test_observability_gate.py'));
+  assert.ok(r6Block.includes('.github/workflows/room06-gate.yml'));
 });
 
 test('#/terms contains zero user-facing "site or labs" wording', () => {
@@ -256,4 +259,56 @@ test('all PoW blueprints (ROOM-00 through ROOM-09) match workflow filenames betw
   assert.ok(r4.includes('cross-tenant thread_id forgery/replay isolation'));
   const r8 = JSON.stringify(bp.blueprintFor('room-08'));
   assert.ok(r8.includes('Firecracker') && r8.includes('gVisor') && r8.includes('Kata'));
+
+  // ROOM-06 PoW contract vs sample receipt reconciliation
+  const r6 = bp.blueprintFor('room-06');
+  assert.equal(r6.sampleReceipt.payload.workflow_hash, '<sha256 of .github/workflows/room06-gate.yml at head_sha>');
+  assert.equal(r6.sampleReceipt.payload.gate_script_hash, null);
+  assert.deepEqual(Array.from(r6.sampleReceipt.payload.required_groups), ['test_eval_harness_and_gates', 'test_telemetry_redaction']);
+  assert.equal(JSON.stringify(r6).includes('scripts/enforce_eval_gate.py'), false);
+  assert.equal(JSON.stringify(r6).includes('eval-verify.yml'), false);
+
+  // Principal-level threat-model refinements on ROOM-02, 03, 05, 07
+  const r2 = JSON.stringify(bp.blueprintFor('room-02'));
+  assert.ok(r2.includes('tools/call') && r2.includes('Base64'));
+  const r3 = JSON.stringify(bp.blueprintFor('room-03'));
+  assert.ok(r3.includes('TOCTOU resource-state precondition binding') && r3.includes('jti/nonce') && r3.includes('append-only log anchoring'));
+  const r5 = JSON.stringify(bp.blueprintFor('room-05'));
+  assert.ok(r5.includes('max_tokens') && r5.includes('fan-out caps') && r5.includes('per-tool-class quotas'));
+  const r7 = JSON.stringify(bp.blueprintFor('room-07'));
+  assert.ok(r7.includes('post-retrieval source-of-truth ACL re-check') && r7.includes('room07_sanitizer.py') && r7.includes('BM25 IDF'));
+});
+
+test('production audit polish: zero agentbox-labs, stackable CI-Verified Artifacts hint, and empty #/capstone badges', () => {
+  const app = read('public/js/app.js');
+  const capData = read('public/js/data/capstoneData.js');
+  const profile = read('public/js/operatorProfile.js');
+  assert.equal(app.includes('agentbox-labs'), false);
+  assert.equal(capData.includes('agentbox-labs'), false);
+  assert.ok(app.includes('agentbox-operator'));
+  assert.ok(profile.includes(`<p class="table-scroll-hint table-scroll-hint-stackable">Scroll horizontally →</p>' + window.AgentBox.Provenance.renderTable()`));
+
+  // Render empty #/capstone and verify Stage 2 = NOT STARTED, Stage 4 = AWAITING INPUTS (never EXPORT READY)
+  const capSrc = read('public/js/capstone.js');
+  const sandbox = {
+    window: {
+      AgentBox: {
+        CAPSTONE: null,
+        DATA: { rooms: [] },
+        Store: { getRoomProgress: () => ({ complete: false }) },
+        Auth: { getUser: () => null },
+        Provenance: { renderVerificationNote: () => '' }
+      }
+    },
+    sessionStorage: { getItem: () => null, setItem: () => {} },
+    localStorage: { getItem: () => null, setItem: () => {} }
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(capData, sandbox);
+  vm.runInContext(capSrc, sandbox);
+  const html = sandbox.window.AgentBox.Capstone.render();
+  assert.ok(html.includes('NOT STARTED'), 'empty Stage 2 milestones must show NOT STARTED');
+  assert.equal(html.includes('>IN PROGRESS<'), false, 'empty Stage 2 milestones must not show IN PROGRESS');
+  assert.ok(html.includes('AWAITING INPUTS'), 'empty Stage 4 must show AWAITING INPUTS');
+  assert.equal(html.includes('EXPORT READY'), false, 'empty Stage 4 must not render EXPORT READY');
 });

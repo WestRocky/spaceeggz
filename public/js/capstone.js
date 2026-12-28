@@ -93,6 +93,26 @@ window.AgentBox.Capstone = (function () {
     ];
   }
 
+  function milestoneStarted() {
+    const anyFilled = (obj) => Object.values(obj || {}).some((v) => Boolean(String(v || '').trim()));
+    return [
+      anyFilled(state.charter),
+      anyFilled(state.milestones.toolsHarness),
+      anyFilled(state.milestones.guardrails),
+      anyFilled(state.milestones.postmortem),
+      anyFilled(state.milestones.caseStudy)
+    ];
+  }
+
+  function isExportReady() {
+    const p = state.profile || {};
+    return Boolean(
+      String(p.operatorName || '').trim() &&
+      String(p.repoUrl || '').trim() &&
+      String(p.githubHandle || '').trim()
+    );
+  }
+
   function readLocal() {
     try {
       const raw = localStorage.getItem(DATA().storageKey);
@@ -400,9 +420,12 @@ window.AgentBox.Capstone = (function () {
     return '<div class="capstone-tabpanel" role="tabpanel" id="capstone-panel-' + id + '" aria-labelledby="capstone-tab-' + id + '" data-capstone-panel="' + id + '"' + (activeTab === id ? '' : ' hidden') + '>';
   }
 
-  function milestoneArticle(milestone, idx, roomsDone, doneFlags, fieldsHtml) {
+  function milestoneArticle(milestone, idx, roomsDone, doneFlags, startedFlags, fieldsHtml) {
     const recommended = roomsDone < milestone.recommendedRooms;
     const complete = doneFlags[idx];
+    const started = Boolean(startedFlags && startedFlags[idx]);
+    const statusClass = complete ? 'tag-green' : (started ? 'tag-amber' : 'tag-muted');
+    const statusLabel = complete ? 'COMPLETE' : (started ? 'IN PROGRESS' : 'NOT STARTED');
     return [
       '      <article class="capstone-milestone" id="capstone-milestone-' + milestone.number + '">',
       '        <div class="panel-header">',
@@ -413,7 +436,7 @@ window.AgentBox.Capstone = (function () {
       '          <div class="capstone-badge-row">',
       '            <span class="tag tag-amber">Recommended after ' + escapeHtml(milestone.recommendedAfter) + '</span>',
       recommended ? '            <span class="tag tag-muted">SOFT GUIDE · NOT LOCKED</span>' : '            <span class="tag tag-green">READY TO DRAFT</span>',
-      '            <span class="tag ' + (complete ? 'tag-green' : 'tag-muted') + '">' + (complete ? 'COMPLETE' : 'IN PROGRESS') + '</span>',
+      '            <span class="tag ' + statusClass + '" data-capstone-milestone-status="' + milestone.id + '">' + statusLabel + '</span>',
       '          </div>',
       '        </div>',
       '        <p class="muted">' + escapeHtml(milestone.summary) + '</p>',
@@ -457,13 +480,15 @@ window.AgentBox.Capstone = (function () {
   function render() {
     const roomsDone = completedRooms();
     const doneFlags = milestoneProgress();
+    const startedFlags = milestoneStarted();
     const doneCount = doneFlags.filter(Boolean).length;
+    const exportReady = isExportReady();
     const guest = !signedIn();
     activeTab = readSavedTab();
     const ms = DATA().milestones;
     const byId = (id) => ms.find((m) => m.id === id);
     const idxOf = (id) => ms.findIndex((m) => m.id === id);
-    const guide = (id) => milestoneArticle(byId(id), idxOf(id), roomsDone, doneFlags, milestoneFields(byId(id)));
+    const guide = (id) => milestoneArticle(byId(id), idxOf(id), roomsDone, doneFlags, startedFlags, milestoneFields(byId(id)));
 
     return `
       <section class="page-header">
@@ -742,7 +767,7 @@ window.AgentBox.Capstone = (function () {
             <div class="eyebrow">OPERATOR PORTFOLIO</div>
             <h2>Engineering brief inputs</h2>
           </div>
-          <span class="tag tag-cyan">EXPORT READY</span>
+          <span class="tag ${exportReady ? 'tag-cyan' : 'tag-muted'}" data-capstone-export-badge>${exportReady ? 'EXPORT READY' : 'AWAITING INPUTS'}</span>
         </div>
         <p class="muted">These fields feed the Senior Review Prompt, the Markdown engineering brief, and your public operator profile.</p>
         <form id="capstone-profile-form" class="capstone-form">

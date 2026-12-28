@@ -1232,7 +1232,7 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
               : '';
             return prestige ? `<p class="mono" data-prestige-copy>${escapeHtml(prestige)}</p>` : '';
           })()}
-          ${data.showcase && window.AgentBox.Provenance ? '<p class="table-scroll-hint">Scroll horizontally →</p>' + window.AgentBox.Provenance.renderTable() : (() => {
+          ${data.showcase && window.AgentBox.Provenance ? '<p class="table-scroll-hint table-scroll-hint-stackable">Scroll horizontally →</p>' + window.AgentBox.Provenance.renderTable() : (() => {
             const runUrls = new Set(artifacts.map((r) => safeUrl(r.workflowRunUrl || r.url)).filter(Boolean));
             const shas = new Set(artifacts.map((r) => String(r.commitSha || '')).filter(Boolean));
             const isUnifiedRun = artifacts.length > 1 && runUrls.size === 1 && shas.size === 1;

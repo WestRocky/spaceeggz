@@ -1328,7 +1328,7 @@ window.AgentBox.App = (function () {
       },
       {
         q: 'Is connecting the SpaceEggz GitHub App safe?',
-        a: 'Yes, when you install it on only one repository. Create a dedicated SpaceEggz portfolio repo such as agentbox-labs, then install the SpaceEggz GitHub App on that single repo. SpaceEggz does not get access to your other repositories.'
+        a: 'Yes, when you install it on only one repository. Create a dedicated SpaceEggz portfolio repo such as agentbox-operator, then install the SpaceEggz GitHub App on that single repo. SpaceEggz does not get access to your other repositories.'
       },
       {
         q: 'Will syncing spoil checkpoint answers in my public repo?',
@@ -1405,7 +1405,7 @@ window.AgentBox.App = (function () {
             <p>When you want a public record of finished rooms:</p>
             <ol class="start-plain-list">
               <li>Sign in with email and password, or create an account.${githubOAuthCopy('You can also sign in with GitHub.')}</li>
-              <li>Create one SpaceEggz portfolio repository on GitHub, for example <code>agentbox-labs</code>.</li>
+              <li>Create one SpaceEggz portfolio repository on GitHub, for example <code>agentbox-operator</code>.</li>
               <li>Install the SpaceEggz GitHub App on <strong>only that single repo</strong>.</li>
               <li>Open GitHub PoW and click Sync.</li>
             </ol>

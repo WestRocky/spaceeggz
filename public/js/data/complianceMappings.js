@@ -213,9 +213,9 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           }
         ],
         engineeringArtifacts: [
-          'labs/room-05/src/otel_harness.py and labs/room-05/src/budget_breaker.py emit OpenTelemetry spans and enforce per-run token and USD budget circuit breakers.',
-          'tests/test_room05_otel_eval.py verifies metered routing, span attribution, and fail-closed budget enforcement.',
-          'artifacts/rooms/room-05.json and evals/scorecard.md record baseline versus hardened pass rate, cost per task, and P50/P95 latency with dated CI links.'
+          'src/metered_router.py enforces per-tier metered token pricing, retry-storm circuit breakers, per-request/per-tenant USD spend caps, and fail-closed cascade routing.',
+          'tests/test_metered_router.py verifies metered routing, cached-token accounting, and fail-closed budget enforcement.',
+          'artifacts/eval_telemetry.json and evals/scorecard.md record baseline versus hardened pass rate, cost per task, and P50/P95 latency with dated CI links.'
         ],
         evidenceSources: [
           'CI group test_eval_summary_artifact_written and the uploaded eval_summary.json artifact.',
@@ -243,10 +243,10 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           }
         ],
         engineeringArtifacts: [
-          '.github/workflows/eval-verify.yml runs pytest with JUnit XML and then scripts/enforce_eval_gate.py.',
-          'scripts/enforce_eval_gate.py fail-closes when eval-results.xml is missing, fewer than 25 tests ran, any test was skipped, pass rate is below 95 percent, or a required group never executed.',
-          'OpenTelemetry or Langfuse spans record each LLM call, tool call, latency, and token count, with workflow_id cost tags and a hard per-run budget alert.',
-          'SpaceEggz POST /api/verify-artifact recomputes SHA-256 hashes of the workflow file and gate script at the commit SHA and compares them to the canonical allowlist.'
+          'src/observability_gate.py scrubs PII and secrets from OpenTelemetry spans, tags workflow_id and model_name cost attribution, and enforces fail-closed eval regression thresholds.',
+          'tests/test_observability_gate.py covers test_eval_harness_and_gates and test_telemetry_redaction with zero skips.',
+          '.github/workflows/room06-gate.yml runs the pure pytest room gate with JUnit XML uploaded as eval-results.xml.',
+          'SpaceEggz POST /api/verify-artifact recomputes the canonical SHA-256 hash of the pinned workflow file at the commit SHA and compares it to the allowlist.'
         ],
         evidenceSources: [
           'Successful GitHub Actions run URL, head SHA, eval-results.xml, and gate exit code.',
@@ -307,7 +307,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'src/sandbox_runner.py runs tool calls in a least-privilege runner with scoped, short-lived capability tokens.',
           'tests/test_sandbox_egress.py covers RFC1918, loopback, cloud-metadata, and allowlist cases after DNS resolution.',
           'security/THREAT_MODEL.md records the Zone 3 execution boundary, read-only root filesystem, and approval requirement for side-effecting tools.',
-          'public/js/data/labArtifacts.js ships tool_sandbox_policy.py as the downloadable egress allowlist starter.'
+          'tool_sandbox_policy.py is provided as the downloadable egress allowlist starter.'
         ],
         evidenceSources: [
           'CI group test_sandbox_egress plus the shared fail-closed groups.',
@@ -338,7 +338,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'src/reliability.py stamps mutating writes with idempotency keys, honors Retry-After with jittered backoff, opens a circuit breaker, and routes poison messages to a dead-letter queue.',
           'tests/test_reliability.py covers duplicate delivery, Retry-After, open-circuit, and dead-letter cases.',
           'rooms/room-09.md records incident notes for the recovery drill.',
-          'public/js/data/labArtifacts.js ships idempotent_retry.py as the downloadable retry helper.'
+          'idempotent_retry.py is provided as the downloadable retry helper.'
         ],
         evidenceSources: [
           'CI group test_reliability plus the shared schema, injection, and fail-closed groups.',
@@ -414,7 +414,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         deterministicDefenses: [
           'Room 02 pins MCP tool manifests with canonical SHA-256 digests and keeps portable skills free of live credentials, session cookies, and personal mailbox addresses, failing pre-commit and CI checks when a token-shaped string is committed.',
           'Room 08 keeps credentials out of prompts and tool docstrings and issues scoped, short-lived capability tokens instead of a shared admin key.',
-          'OpenTelemetry guidance in ROOM-05 (labs/room-05/src/otel_harness.py) and ROOM-06 forbids dumping unredacted emails, SSNs, or API tokens into spans.'
+          'OpenTelemetry guidance in ROOM-05 (src/metered_router.py) and ROOM-06 (src/observability_gate.py) forbids dumping unredacted emails, SSNs, or API tokens into spans.'
         ],
         ciEvidence: [
           'tests/test_secret_hygiene.py and the Room 02 Gitleaks-style pre-commit scan.',
@@ -428,7 +428,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         rooms: ['ROOM-02', 'ROOM-06'],
         deterministicDefenses: [
           'Room 02 requires a secret-free skill and a Git history that can be reviewed before the skill is reused.',
-          'ROOM-06 allowlists the pinned CI workflow (.github/workflows/eval-verify.yml), verifies MCP lockfiles (mcp.lock.json), and compares SHA-256 hashes of the workflow file and scripts/enforce_eval_gate.py at the commit SHA to the canonical allowlist.',
+          'ROOM-06 allowlists the pinned CI workflow (.github/workflows/room06-gate.yml) and src/observability_gate.py, verifies MCP lockfiles (mcp.lock.json), and compares the workflow SHA-256 hash at the commit SHA to the canonical allowlist.',
           'A stub assert True suite cannot mint a receipt because the gate requires at least 25 tests, named adversarial groups, and zero skips.'
         ],
         ciEvidence: [
@@ -535,7 +535,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         rooms: ['ROOM-04', 'ROOM-05', 'ROOM-06', 'ROOM-09'],
         deterministicDefenses: [
           'ROOM-04 enforces MAX_STEPS and MAX_TOKENS so a runaway planner loop cannot spend without bound.',
-          'ROOM-05 (labs/room-05/src/otel_harness.py & labs/room-05/src/budget_breaker.py) and ROOM-06 tag traces with workflow_id and model_name and enforce a hard per-run budget breaker, with cost-per-task recorded in the eval summary.',
+          'ROOM-05 (src/metered_router.py) and ROOM-06 (src/observability_gate.py) tag traces with workflow_id and model_name and enforce a hard per-run budget breaker, with cost-per-task recorded in the eval summary.',
           'Room 09 uses jittered backoff, a retry budget, a circuit breaker, and a dead-letter queue so retry storms cannot pin every worker or duplicate writes.'
         ],
         ciEvidence: [
@@ -619,7 +619,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'FedRAMP High: AU-2, AU-3, AU-12 audit generation and SI-4 system monitoring, including cost and latency telemetry for agent runs.'
         ],
         repositoryEvidence: [
-          'ROOM-05 (labs/room-05/src/otel_harness.py & budget_breaker.py) OpenTelemetry or Langfuse spans for every LLM call, tool call, latency in milliseconds, and token count.',
+          'ROOM-05 (src/metered_router.py) and ROOM-06 (src/observability_gate.py) OpenTelemetry or Langfuse spans for every LLM call, tool call, latency in milliseconds, and token count.',
           'Cost-per-task attribution tags for workflow_id and model_name, plus a hard per-run budget alert.',
           'Operator portfolio Eval Telemetry Summary for P50/P95 latency and cost per task, linked to eval JSON and JUnit XML when those artifacts exist.'
         ],
@@ -738,34 +738,30 @@ window.AgentBox.COMPLIANCE_MAPPINGS.evidenceLinks = Object.freeze({
   ],
   "ROOM-05": [
     {
-      "label": "labs/room-05/src/otel_harness.py",
-      "path": "labs/room-05/src/otel_harness.py"
+      "label": "src/metered_router.py",
+      "path": "src/metered_router.py"
     },
     {
-      "label": "labs/room-05/src/budget_breaker.py",
-      "path": "labs/room-05/src/budget_breaker.py"
+      "label": "tests/test_metered_router.py",
+      "path": "tests/test_metered_router.py"
     },
     {
-      "label": "tests/test_room05_otel_eval.py",
-      "path": "tests/test_room05_otel_eval.py"
-    },
-    {
-      "label": "artifacts/rooms/room-05.json",
-      "path": "artifacts/rooms/room-05.json"
+      "label": "artifacts/eval_telemetry.json",
+      "path": "artifacts/eval_telemetry.json"
     }
   ],
   "ROOM-06": [
     {
-      "label": ".github/workflows/eval-verify.yml",
-      "path": ".github/workflows/eval-verify.yml"
+      "label": "src/observability_gate.py",
+      "path": "src/observability_gate.py"
     },
     {
-      "label": "scripts/enforce_eval_gate.py",
-      "path": "scripts/enforce_eval_gate.py"
+      "label": "tests/test_observability_gate.py",
+      "path": "tests/test_observability_gate.py"
     },
     {
-      "label": "evals/cases.json",
-      "path": "evals/cases.json"
+      "label": ".github/workflows/room06-gate.yml",
+      "path": ".github/workflows/room06-gate.yml"
     },
     {
       "label": "evals/scorecard.md",
@@ -938,8 +934,8 @@ window.AgentBox.COMPLIANCE_MAPPINGS.evidenceLinks = Object.freeze({
   ],
   "LLM10": [
     {
-      "label": "labs/room-05/src/budget_breaker.py",
-      "path": "labs/room-05/src/budget_breaker.py"
+      "label": "src/metered_router.py",
+      "path": "src/metered_router.py"
     },
     {
       "label": "src/reliability.py",
@@ -998,16 +994,16 @@ window.AgentBox.COMPLIANCE_MAPPINGS.evidenceLinks = Object.freeze({
   ],
   "otel-cost-breaker": [
     {
-      "label": "labs/room-05/src/otel_harness.py",
-      "path": "labs/room-05/src/otel_harness.py"
+      "label": "src/metered_router.py",
+      "path": "src/metered_router.py"
     },
     {
-      "label": "labs/room-05/src/budget_breaker.py",
-      "path": "labs/room-05/src/budget_breaker.py"
+      "label": "src/observability_gate.py",
+      "path": "src/observability_gate.py"
     },
     {
-      "label": "tests/test_room05_otel_eval.py",
-      "path": "tests/test_room05_otel_eval.py"
+      "label": "tests/test_observability_gate.py",
+      "path": "tests/test_observability_gate.py"
     }
   ],
   "redteam-judge": [

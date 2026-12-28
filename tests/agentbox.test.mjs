@@ -115,7 +115,7 @@ test('Start Here guide and FAQ cover beginner onboarding', () => {
   assert.match(app, /Open your first room/);
   assert.match(app, /Save Proof of Work to GitHub/);
   assert.match(app, /Don't have your own AI bot\?/);
-  assert.match(app, /agentbox-labs/);
+  assert.match(app, /agentbox-operator/);
   assert.match(app, /grok\.com/);
   assert.match(app, /Who should NOT start here\?/);
   assert.match(app, /This is not a weekend checklist/);
