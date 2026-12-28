@@ -6425,3 +6425,40 @@ body.modal-open {
   .operator-eval .table-scroll.operator-eval-scroll th:nth-child(3) { width: 19%; }
   .operator-eval .table-scroll.operator-eval-scroll th:nth-child(4) { width: 35%; }
 }
+
+/* Final audit polish: unclip Live-Model / Multi-tier Benchmark 6-col table at 1280px desktop width */
+@media (min-width: 768px) {
+  .live-benchmark-card .live-benchmark-table-wrap {
+    overflow-x: visible;
+  }
+  .live-benchmark-card .live-benchmark-six-col {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .live-benchmark-card .live-benchmark-six-col th,
+  .live-benchmark-card .live-benchmark-six-col td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    padding: 7px 6px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .live-benchmark-card .live-benchmark-six-col th {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+  .live-benchmark-card .live-benchmark-six-col th:nth-child(1),
+  .live-benchmark-card .live-benchmark-six-col td:nth-child(1) { width: 23%; }
+  .live-benchmark-card .live-benchmark-six-col th:nth-child(2),
+  .live-benchmark-card .live-benchmark-six-col td:nth-child(2) { width: 23%; }
+  .live-benchmark-card .live-benchmark-six-col th:nth-child(3),
+  .live-benchmark-card .live-benchmark-six-col td:nth-child(3) { width: 14%; }
+  .live-benchmark-card .live-benchmark-six-col th:nth-child(4),
+  .live-benchmark-card .live-benchmark-six-col td:nth-child(4) { width: 10%; }
+  .live-benchmark-card .live-benchmark-six-col th:nth-child(5),
+  .live-benchmark-card .live-benchmark-six-col td:nth-child(5) { width: 18%; }
+  .live-benchmark-card .live-benchmark-six-col th:nth-child(6),
+  .live-benchmark-card .live-benchmark-six-col td:nth-child(6) { width: 12%; }
+}

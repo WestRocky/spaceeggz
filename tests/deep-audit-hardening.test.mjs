@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import vm from 'node:vm';
 
@@ -188,4 +189,71 @@ test('#/capstone Stage 3 documents How to Trigger Tier 2 Blind Grading workflow 
   assert.ok(cap.includes('blind_grade_verdict.sigstore.json'));
   assert.ok(cap.includes('cosign verify-blob'));
   assert.equal(cap.includes('docker pull ghcr.io/westrocky/spaceeggz-grader'), false);
+});
+
+test('#/field-manual uses getattr(ip, "ipv4_mapped", None) (no bare ip.ipv4_mapped) and executes Python snippet tests', () => {
+  const codex = read('public/js/data/codexEntries.js');
+  assert.equal(codex.includes('ip.ipv4_mapped'), false, 'must not use bare ip.ipv4_mapped');
+  assert.ok(codex.includes('getattr(ip, \\"ipv4_mapped\\", None) or ip') || codex.includes('getattr(ip, "ipv4_mapped", None) or ip'));
+  assert.ok(codex.includes('tzinfo is None'));
+  assert.ok(codex.includes('retry_exhausted'));
+  const out = execFileSync('python3', ['-m', 'unittest', 'tests/test_field_manual_snippets.py'], {
+    cwd: process.cwd(),
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  assert.ok(typeof out === 'string');
+});
+
+test('#/operator/reference Compliance Crosswalk reconciles ROOM-05/ROOM-06, seccomp proof, LLM03, and ROOM-02', () => {
+  const mappings = read('public/js/data/complianceMappings.js');
+  assert.equal(mappings.includes('not ingested yet'), false);
+  assert.equal(mappings.includes('does not ingest live seccomp'), false);
+  assert.equal(mappings.includes('skill extraction room'), false);
+  assert.equal(mappings.includes('eval-verify.yml and .github/workflows/agent-evals.yml'), false);
+  assert.ok(mappings.includes('sandbox_kernel_proof.json (7e1411db2232)'));
+  assert.ok(mappings.includes('ROOM-02 MCP lockfiles & secret-hygiene gate'));
+  const r5Idx = mappings.indexOf('"ROOM-05": [');
+  const r6Idx = mappings.indexOf('"ROOM-06": [');
+  const r7Idx = mappings.indexOf('"ROOM-07": [');
+  assert.ok(r5Idx > 0 && r6Idx > r5Idx && r7Idx > r6Idx);
+  const r5Block = mappings.slice(r5Idx, r6Idx);
+  const r6Block = mappings.slice(r6Idx, r7Idx);
+  assert.ok(r5Block.includes('labs/room-05/src/otel_harness.py'));
+  assert.ok(r5Block.includes('labs/room-05/src/budget_breaker.py'));
+  assert.ok(r5Block.includes('tests/test_room05_otel_eval.py'));
+  assert.equal(r6Block.includes('labs/room-05/src/otel_harness.py'), false);
+  assert.ok(r6Block.includes('.github/workflows/eval-verify.yml'));
+  assert.ok(r6Block.includes('scripts/enforce_eval_gate.py'));
+});
+
+test('#/terms contains zero user-facing "site or labs" wording', () => {
+  const app = read('public/js/app.js');
+  assert.equal(app.includes('site or labs'), false);
+  assert.ok(app.includes('site or rooms'));
+});
+
+test('all PoW blueprints (ROOM-00 through ROOM-09) match workflow filenames between tree and receipt schema and include upgraded threat-model requirements', () => {
+  const powSrc = read('public/js/data/powBlueprints.js');
+  const sandbox = { window: { AgentBox: { provenance_manifest: { commitSha: '6df5a80', workflowRunUrl: 'https://example.com', workflowRunId: '52163383061' } } } };
+  vm.runInNewContext(powSrc, sandbox);
+  const bp = sandbox.window.AgentBox.POW_BLUEPRINTS;
+  assert.equal(bp.roomIds.length, 10);
+  for (const roomId of bp.roomIds) {
+    const spec = bp.blueprintFor(roomId);
+    const treeWorkflow = spec.tree.map((l) => l.trim()).find((l) => l.startsWith('.github/workflows/'));
+    assert.ok(treeWorkflow, `${roomId} must declare a .github/workflows/*.yml in tree`);
+    assert.equal(
+      spec.sampleReceipt.payload.workflow_hash,
+      `<sha256 of ${treeWorkflow} at head_sha>`,
+      `${roomId} receipt workflow_hash must match tree workflow verbatim`
+    );
+  }
+  const r1 = JSON.stringify(bp.blueprintFor('room-01'));
+  assert.ok(r1.includes('non-ASCII UTF-8 business prose'));
+  assert.ok(r1.includes('indirect tool-output'));
+  const r4 = JSON.stringify(bp.blueprintFor('room-04'));
+  assert.ok(r4.includes('cross-tenant thread_id forgery/replay isolation'));
+  const r8 = JSON.stringify(bp.blueprintFor('room-08'));
+  assert.ok(r8.includes('Firecracker') && r8.includes('gVisor') && r8.includes('Kata'));
 });

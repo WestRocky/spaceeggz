@@ -79,7 +79,7 @@ test('ROOM-00 Task 3, Verified Artifact Gate, and PoW blueprint share one contra
   assert.equal(AB.POW_BLUEPRINTS.blueprintFor('room-00').sampleReceipt.payload.workflow_hash,
     '<sha256 of .github/workflows/room00-gate.yml at head_sha>');
   assert.equal(AB.POW_BLUEPRINTS.blueprintFor('room-01').sampleReceipt.payload.workflow_hash,
-    '<sha256 of .github/workflows/eval-verify.yml at head_sha>');
+    '<sha256 of .github/workflows/room01-gate.yml at head_sha>');
 
   const other = AB.DATA.rooms.find((r) => r.id === 'room-01');
   assert.match(sandbox.renderGateForTest(other, state), /25 tests/);
