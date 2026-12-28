@@ -322,3 +322,128 @@ export async function verifyArtifactRequest(body, env, { fetchImpl = fetch, boun
   }
   return signed;
 }
+
+
+/**
+ * Read-only GitHub pre-flight check for Tier 2 v2.0.0 blind grading.
+ * Strictly uses the read-only GitHub API token (no workflow-dispatch fallback).
+ * Confirms the repository is public, the 40-char commit SHA exists, and
+ * ownership matches the signed-in GitHub login (or .spaceeggz-operator.json).
+ */
+export async function preflightCandidateRepo(
+  { candidate_repo, candidate_sha, github_login },
+  env = {},
+  fetchImpl = fetch
+) {
+  const repoRaw = String(candidate_repo || '').trim();
+  const sha = String(candidate_sha || '').trim().toLowerCase();
+  const login = String(github_login || '').trim();
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repoRaw) || repoRaw.includes('..')) {
+    return fail(400, 'candidate_repo must be owner/repo format.');
+  }
+  if (!/^[0-9a-f]{40}$/.test(sha)) {
+    return fail(400, 'candidate_sha must be a 40-character lowercase hex SHA.');
+  }
+  if (!login) {
+    return fail(403, 'GitHub OAuth connection is required.');
+  }
+
+  const [owner, repo] = repoRaw.split('/');
+  const token = String(env?.GITHUB_TOKEN || '').trim();
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'spaceeggz-agentbox-preflight',
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  async function ghGet(url) {
+    let res;
+    try {
+      res = await fetchImpl(url, { headers });
+    } catch {
+      return { ok: false, status: 502, error: 'GitHub API is unreachable.' };
+    }
+    if ((res.status === 401 || res.status === 403) && token) {
+      return { ok: false, status: 503, error: `GitHub API rejected GITHUB_TOKEN (${res.status}).` };
+    }
+    if (res.status === 404) {
+      return { ok: false, status: 404, error: 'Not found on GitHub.' };
+    }
+    if (res.status === 429) {
+      return { ok: false, status: 503, error: 'GitHub API rate limit exceeded.' };
+    }
+    if (!res.ok) {
+      return { ok: false, status: 502, error: `GitHub API returned HTTP ${res.status}.` };
+    }
+    try {
+      return { ok: true, data: await res.json() };
+    } catch {
+      return { ok: false, status: 502, error: 'GitHub API returned invalid JSON.' };
+    }
+  }
+
+  const repoRes = await ghGet(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
+  if (!repoRes.ok) {
+    if (repoRes.status === 404) {
+      return fail(422, 'Repository not found or is private. Tier 2 grading requires a public GitHub repository.');
+    }
+    return fail(repoRes.status, repoRes.error);
+  }
+  if (repoRes.data?.private !== false) {
+    return fail(422, 'Repository must be public (private === false) for Tier 2 blind grading.');
+  }
+
+  const commitRes = await ghGet(
+    `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits/${encodeURIComponent(sha)}`
+  );
+  if (!commitRes.ok) {
+    if (commitRes.status === 404) {
+      return fail(422, `Commit ${sha.slice(0, 12)} was not found in ${repoRaw}.`);
+    }
+    return fail(commitRes.status, commitRes.error);
+  }
+  if (String(commitRes.data?.sha || '').toLowerCase() !== sha) {
+    return fail(422, 'GitHub commit response SHA did not match the requested candidate_sha.');
+  }
+
+  let ownershipMethod = null;
+  if (owner.toLowerCase() === login.toLowerCase()) {
+    ownershipMethod = 'repo_owner';
+  } else {
+    const manifestRes = await ghGet(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/.spaceeggz-operator.json?ref=${encodeURIComponent(sha)}`
+    );
+    if (manifestRes.ok && typeof manifestRes.data?.content === 'string') {
+      try {
+        const decoded = atob(manifestRes.data.content.replace(/\s+/g, ''));
+        const parsed = JSON.parse(decoded);
+        const claimed = String(parsed?.github_login || parsed?.operator || '').trim();
+        if (claimed && claimed.toLowerCase() === login.toLowerCase()) {
+          ownershipMethod = 'operator_manifest';
+        }
+      } catch {
+        // invalid manifest falls through to fail-closed 403
+      }
+    }
+  }
+
+  if (!ownershipMethod) {
+    return fail(
+      403,
+      `Repository ${repoRaw} is not owned by @${login} and does not contain a matching .spaceeggz-operator.json claim at ${sha.slice(0, 12)}.`
+    );
+  }
+
+  return {
+    ok: true,
+    candidate_repo: repoRes.data.full_name || repoRaw,
+    candidate_sha: sha,
+    is_public: true,
+    commit_exists: true,
+    ownership_verified: true,
+    ownership_method: ownershipMethod,
+    default_branch: repoRes.data.default_branch || 'main',
+    commit_url: commitRes.data.html_url || `https://github.com/${repoRaw}/commit/${sha}`
+  };
+}
