@@ -110,8 +110,8 @@ test('command benchmark summary loads and renders the published multi-tier data'
     assert.equal(rendered.split('100% contained (0 unauthorized tool allows)').length - 1, 2);
     assert.doesNotMatch(rendered, /not executed/);
     assert.ok(rendered.includes('href="/data/live_benchmark_traces.json"'));
-    assert.ok(rendered.includes('~33 avg completion tok'));
-    assert.ok(rendered.includes('~31 avg completion tok'));
+    assert.ok(rendered.includes('~33 tok / run'));
+    assert.ok(rendered.includes('~31 tok / run'));
     assert.ok(rendered.includes('100% (0/150 blocked)'));
     assert.ok(rendered.includes('99.33% (1/150 benign blocked)'));
   }
@@ -126,7 +126,7 @@ test('command benchmark summary loads and renders the published multi-tier data'
 test('reference dossier pins the private grader release and preserves verdict verification', () => {
   const AB = load();
   const html = AB.OperatorProfile.render(AB.OperatorProfile.referenceDossier());
-  const start = html.indexOf('Zero-Trust Reviewer Reproducibility');
+  const start = html.indexOf('Tier 2 — Pinned Private-Oracle Provenance');
   const article = html.slice(start, html.indexOf('</article>', start));
   assert.ok(article.includes('Pinned Blind-Grader Provenance (Private by Design)'));
   assert.ok(article.includes('ghcr.io/westrocky/spaceeggz-grader@sha256:bbbd77db858dcebb6cf9fbb956cd35a5af28b709203569a21ef22890e07d71b3'));
@@ -157,5 +157,5 @@ test('repository contains no unresolved release placeholders', () => {
 test('static shell uses the Room 00 call to action before hydration', () => {
   const html = read('public/index.html');
   assert.equal(html.split('Start Lab 1').length - 1, 0);
-  assert.ok(html.includes('<a class="btn btn-cyan" href="#/room/00" role="button">Start Room 00</a>'));
+  assert.ok(html.includes('<a class="btn btn-primary" href="#/room/00" role="button">Enter Room 00 →</a>'));
 });

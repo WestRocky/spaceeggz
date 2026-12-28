@@ -275,6 +275,12 @@
         },
         "signed_report_sha256": {
           "type": "string"
+        },
+        "ci_artifact_sha256": {
+          "type": "string"
+        },
+        "ci_artifact_note": {
+          "type": "string"
         }
       }
     }

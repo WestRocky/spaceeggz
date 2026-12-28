@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 test('Command HQ and Foundations pre-flight notice say Example portfolio instead of Public Dossier', () => {
   const app = readFileSync('public/js/app.js', 'utf8');
   const foundations = readFileSync('public/js/foundations.js', 'utf8');
-  assert.ok(app.includes('Review CI-verified artifacts, live-model benchmarks, and control mappings in the Example portfolio, or work through all 10 fail-closed engineering labs in the Learning Path.'));
+  assert.ok(app.includes('Review CI-verified artifacts, live-model benchmarks, and control mappings in the Example portfolio, or work through all 10 fail-closed engineering rooms in the Learning Path.'));
   assert.equal(app.includes('control mappings in the Public Dossier'), false);
   assert.ok(foundations.includes('This primer is ungraded preparation: it does not unlock rooms, populate your operator portfolio, or issue Tier 1/Tier 2 attestation.'));
   assert.equal(foundations.includes('no Public Dossier or Tier 1/Tier 2 attestation'), false);

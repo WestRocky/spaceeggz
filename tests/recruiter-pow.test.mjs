@@ -167,7 +167,7 @@ test('Command HQ hero, dossier nav, showcase, post-mortem, and PoW buttons are w
   assert.match(app, /Learn to build AI agents that fail safely\./);
   assert.doesNotMatch(app, /Become One of the 1% of AI Operators/);
   assert.match(app, /View example portfolio/);
-  assert.match(app, /Start Room 00/);
+  assert.match(app, /Enter Room 00 →/);
   assert.match(app, /data-reference-showcase/);
   assert.match(app, /DETERMINISTIC FIXTURE COVERAGE \/\/ BASELINE VS\. HARDENED/);
   assert.match(app, /60\/60/);
@@ -184,7 +184,7 @@ test('Command HQ hero, dossier nav, showcase, post-mortem, and PoW buttons are w
   assert.match(app, /data-postmortem-card/);
   assert.match(app, /Root Cause/);
   assert.match(app, /Blast Radius/);
-  assert.match(app, /Fail-Closed Fix/);
+  assert.match(app, /Fail-Closed Invariant/);
   assert.match(app, /Regression Test/);
   assert.match(app, /View PoW Artifact/);
   assert.match(app, /Open QuickNav/);

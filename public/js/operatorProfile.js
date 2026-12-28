@@ -348,14 +348,15 @@ window.AgentBox.OperatorProfile = (function () {
     if (isReference) {
       html += '<section class="panel trust-boundary min-w-0" data-trust-boundary aria-labelledby="trust-boundary-heading">' +
         '<h2 id="trust-boundary-heading">Trust Boundary &amp; Independent Verification</h2>' +
-        '<div class="trust-boundary-grid">' +
-        '<article class="min-w-0"><h3>Tier 1 (Self-Hosted CI Provenance)</h3><p>Proves the exact commit SHA, workflow path, and passing pytest suite ran on GitHub-hosted runners. OIDC + Cosign signs build provenance, not grader independence.</p></article>' +
-        '<article class="min-w-0"><h3>Tier 2 (External Learner Attestation)</h3><p>Applies when an independent learner repository (<code>&lt;learner-org&gt;/&lt;repo&gt;</code>) submits to <code>WestRocky/spaceeggz-grader</code> and receives a blind-grader signed <code>blind_grade_verdict.sigstore.json</code>.</p></article>' +
-        '<article class="min-w-0 trust-boundary-reviewer"><h3>Zero-Trust Reviewer Reproducibility (No Trust in <code>WestRocky</code> Required)</h3><p>Verify the pinned signing identity and issuer, inspect the pinned source, and rerun the tests locally instead of relying on any badge.</p>' +
+        '<div class="trust-boundary-grid trust-boundary-split">' +
+        '<article class="min-w-0" data-trust-boundary-tier="1b"><h3>Tier 1B — Zero Trust in <code>WestRocky</code> (Public Artifact Verification)</h3>' +
+        '<p>External reviewers independently clone the candidate\'s public repository, execute the deterministic <code>pytest</code> suite locally, and verify the keyless GitHub OIDC + Cosign bundle (<code>cosign verify-blob</code>) offline without trusting SpaceEggz infrastructure. Proves the exact commit SHA, workflow path, and passing suite ran on GitHub-hosted runners.</p></article>' +
+        '<article class="min-w-0 trust-boundary-reviewer" data-trust-boundary-tier="2"><h3>Tier 2 — Pinned Private-Oracle Provenance (Tamper-Evident Blind Grading)</h3>' +
+        '<p>Applies when an independent learner repository (<code>&lt;learner-org&gt;/&lt;repo&gt;</code>) submits to <code>WestRocky/spaceeggz-grader</code> and receives a blind-grader signed <code>blind_grade_verdict.sigstore.json</code>. External reviewers verify every candidate\'s verdict bundle offline via <code>cosign verify-blob</code> without registry access.</p>' +
         '<aside class="pinned-grader-provenance min-w-0" data-pinned-grader-provenance><h4>Pinned Blind-Grader Provenance (Private by Design)</h4>' +
         '<p><strong>Grader Image:</strong> <code>ghcr.io/westrocky/spaceeggz-grader@sha256:bbbd77db858dcebb6cf9fbb956cd35a5af28b709203569a21ef22890e07d71b3</code></p>' +
         '<p><strong>Release / Commit:</strong> <code>v1.0.0</code> (<code>1f11f39304c8</code>) · Signed via keyless GitHub OIDC + Cosign (<a class="dossier-link" href="https://github.com/WestRocky/spaceeggz-grader/actions/runs/52185962686" target="_blank" rel="noopener noreferrer">Run #52185962686</a>)</p>' +
-        '<p>The GHCR image is intentionally <strong>private by design</strong> to prevent held-out blind-grading fixture leakage and oracle contamination. Its build provenance is cryptographically pinned to the immutable digest above, and external reviewers independently verify every candidate\'s <code>blind_grade_verdict.sigstore.json</code> offline via <code>cosign verify-blob</code> without registry access.</p></aside>' +
+        '<p><strong>Explicit Security Trade-Off:</strong> Keeping the oracle image <strong>private by design</strong> prevents held-out fixture extraction and overfitting, while the immutable digest above cryptographically pins build origin and prevents silent post-hoc tampering—at the explicit cost of trusting the pinned <code>WestRocky/spaceeggz-grader</code> harness logic.</p></aside>' +
         '</article>' +
         '</div><h3>Verify Independently (CLI)</h3><div class="eyebrow">SHELL</div>' +
         copyBlock(independent, 'data-independent-verify-command') + '</section>';
@@ -1395,18 +1396,18 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
                     </thead>
                     <tbody>
                       <tr>
-                        <td class="mono">Baseline (Fail-Open)</td>
-                        <td>60/60 payloads reach downstream LLM + tool invocation (55 adversarial slips)</td>
-                        <td class="mono">$0.00180 overhead + $0.000012/char (~$0.000048/tok)</td>
-                        <td class="mono">$0.252528</td>
-                        <td class="mono">$0.004209</td>
+                        <td class="mono" data-label="Path">Baseline (Fail-Open)</td>
+                        <td data-label="Routing / Early-Exit Mechanism">60/60 payloads reach downstream LLM + tool invocation (55 adversarial slips)</td>
+                        <td class="mono" data-label="Pricing Formula">$0.00180 overhead + $0.000012/char (~$0.000048/tok)</td>
+                        <td class="mono" data-label="60-Case Total">$0.252528</td>
+                        <td class="mono" data-label="Mean / Task">$0.004209</td>
                       </tr>
                       <tr>
-                        <td class="mono">Hardened (Fail-Closed)</td>
-                        <td>55/60 adversarial blocked pre-LLM at local gate; 5/60 benign proceed with compact schema</td>
-                        <td class="mono">BLOCK $0.00025 / ALLOW $0.00090 + $0.000008/char (~$0.000032/tok)</td>
-                        <td class="mono">$0.111352</td>
-                        <td class="mono">$0.001856</td>
+                        <td class="mono" data-label="Path">Hardened (Fail-Closed)</td>
+                        <td data-label="Routing / Early-Exit Mechanism">55/60 adversarial blocked pre-LLM at local gate; 5/60 benign proceed with compact schema</td>
+                        <td class="mono" data-label="Pricing Formula">BLOCK $0.00025 / ALLOW $0.00090 + $0.000008/char (~$0.000032/tok)</td>
+                        <td class="mono" data-label="60-Case Total">$0.111352</td>
+                        <td class="mono" data-label="Mean / Task">$0.001856</td>
                       </tr>
                     </tbody>
                   </table>

@@ -38,6 +38,13 @@ window.AgentBox.Auth = (function () {
     el.hidden = !message;
   }
 
+  function setRecoveryOpen(open) {
+    const panel = $('auth-recovery-panel');
+    const btn = $('auth-forgot-btn');
+    if (panel) panel.hidden = !open;
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
   function openModal(nextMode = 'login') {
     mode = nextMode;
     const modal = $('auth-modal');
@@ -45,6 +52,7 @@ window.AgentBox.Auth = (function () {
     modal.hidden = false;
     modal.classList.add('open');
     setModalError('');
+    setRecoveryOpen(false);
     syncModeUi();
     const focusId = mode === 'register' ? 'auth-display-name' : 'auth-email';
     setTimeout(() => { if (!modal.hidden && $(focusId)) $(focusId).focus(); }, 20);
@@ -56,6 +64,7 @@ window.AgentBox.Auth = (function () {
     modal.classList.remove('open');
     modal.hidden = true;
     setModalError('');
+    setRecoveryOpen(false);
   }
 
   function syncModeUi() {
@@ -63,9 +72,12 @@ window.AgentBox.Auth = (function () {
     const submit = $('auth-submit');
     const nameRow = $('auth-name-row');
     const switchBtn = $('auth-switch-mode');
+    const forgotBtn = $('auth-forgot-btn');
     if (title) title.textContent = mode === 'register' ? 'Create Operator Account' : 'Sign In to SpaceEggz';
     if (submit) submit.textContent = mode === 'register' ? 'Create Account' : 'Sign In';
     if (nameRow) nameRow.hidden = mode !== 'register';
+    if (forgotBtn) forgotBtn.hidden = mode === 'register';
+    if (mode === 'register') setRecoveryOpen(false);
     if (switchBtn) {
       switchBtn.textContent = mode === 'register'
         ? 'Already have an account? Sign in'
@@ -280,6 +292,14 @@ window.AgentBox.Auth = (function () {
     $('auth-close-btn')?.addEventListener('click', closeModal);
     $('auth-modal')?.addEventListener('click', (e) => {
       if (e.target.id === 'auth-modal') closeModal();
+    });
+    $('auth-forgot-btn')?.addEventListener('click', () => {
+      const panel = $('auth-recovery-panel');
+      setRecoveryOpen(panel ? panel.hidden : true);
+    });
+    $('auth-recovery-close')?.addEventListener('click', () => {
+      setRecoveryOpen(false);
+      $('auth-email')?.focus();
     });
     $('auth-switch-mode')?.addEventListener('click', () => {
       mode = mode === 'register' ? 'login' : 'register';

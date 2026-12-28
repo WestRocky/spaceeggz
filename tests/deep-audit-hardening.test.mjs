@@ -1,0 +1,143 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import vm from 'node:vm';
+
+function read(path) {
+  return readFileSync(path, 'utf8');
+}
+
+test('RFC 9116 security.txt exists with Canonical, Policy, Contact, and valid future Expires', () => {
+  const path = 'public/.well-known/security.txt';
+  assert.equal(existsSync(path), true, 'public/.well-known/security.txt must exist');
+  const txt = read(path);
+  assert.match(txt, /^Contact: https:\/\/github\.com\/WestRocky\/spaceeggz\/security\/advisories\/new$/m);
+  assert.match(txt, /^Contact: mailto:security@spaceeggz\.com$/m);
+  assert.match(txt, /^Canonical: https:\/\/spaceeggz\.com\/\.well-known\/security\.txt$/m);
+  assert.match(txt, /^Policy: https:\/\/github\.com\/WestRocky\/spaceeggz\/blob\/main\/SECURITY\.md$/m);
+  assert.match(txt, /^Preferred-Languages: en$/m);
+  const expMatch = txt.match(/^Expires: (.+)$/m);
+  assert.ok(expMatch, 'Expires field present');
+  const expiresMs = Date.parse(expMatch[1]);
+  assert.ok(Number.isFinite(expiresMs), 'Expires is valid ISO-8601 date');
+  assert.ok(expiresMs > Date.now(), 'Expires is in the future');
+});
+
+test('#/operator/reference splits Tier 1B and Tier 2 trust boundaries honestly and contains zero Lab 08 strings', () => {
+  const op = read('public/js/operatorProfile.js');
+  const mappings = read('public/js/data/complianceMappings.js');
+  assert.doesNotMatch(op, /Zero-Trust Reviewer Reproducibility \(No Trust in <code>WestRocky<\/code> Required\)/);
+  assert.match(op, /Tier 1B — Zero Trust in <code>WestRocky<\/code> \(Public Artifact Verification\)/);
+  assert.match(op, /Tier 2 — Pinned Private-Oracle Provenance \(Tamper-Evident Blind Grading\)/);
+  assert.match(op, /Explicit Security Trade-Off:/);
+  assert.equal(mappings.includes('Lab 08'), false, 'complianceMappings.js should not contain Lab 08');
+  assert.ok(mappings.includes('ROOM-08'), 'complianceMappings.js should use ROOM-08');
+});
+
+test('/data/live_benchmark.json stays under 10 KB and clarifies unsplit CI artifact SHA-256', () => {
+  const bytes = statSync('public/data/live_benchmark.json').size;
+  assert.ok(bytes < 10 * 1024, `expected < 10 KB, got ${bytes} bytes`);
+  const lb = JSON.parse(read('public/data/live_benchmark.json'));
+  assert.equal(lb.multi_tier_expansion_run.ci_artifact_sha256, lb.multi_tier_expansion_run.signed_report_sha256);
+  assert.match(lb.multi_tier_expansion_run.ci_artifact_note, /unsplit GitHub Actions artifact/i);
+  assert.match(lb.multi_tier_expansion_run.ci_artifact_note, /live_benchmark_traces\.json/);
+  assert.equal(lb.multi_tier_expansion.corpus_sha256, 'f5ab58ca298266a843db005d68ff772dedbb41fde1f950a0c59a4585ee954d3b');
+});
+
+test('#/room/01/pow through #/room/09/pow are accessible in read-only preview mode while room task locks remain enforced', () => {
+  const storage = new Map();
+  const mainEl = { innerHTML: '', querySelectorAll: () => [], querySelector: () => null };
+  const locationObj = { hash: '#/learning-path', pathname: '/', search: '' };
+  const ctx = {
+    window: {
+      AgentBox: {},
+      location: locationObj,
+      addEventListener: () => {},
+      scrollTo: () => {},
+      history: {
+        replaceState: (_s, _t, url) => { locationObj.hash = String(url); },
+        pushState: (_s, _t, url) => { locationObj.hash = String(url); }
+      },
+      localStorage: {
+        getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+        setItem: (k, v) => { storage.set(k, String(v)); },
+        removeItem: (k) => { storage.delete(k); },
+        clear: () => { storage.clear(); }
+      },
+      sessionStorage: {
+        getItem: () => null,
+        setItem: () => {},
+        removeItem: () => {}
+      },
+      fetch: async () => ({ ok: true, json: async () => ({}) })
+    },
+    document: {
+      title: '',
+      body: { dataset: {}, classList: { toggle: () => {}, add: () => {}, remove: () => {} } },
+      getElementById: (id) => (id === 'main-content' ? mainEl : null),
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      addEventListener: () => {}
+    },
+    history: null,
+    location: locationObj,
+    localStorage: null,
+    sessionStorage: null,
+    console,
+    setTimeout,
+    clearTimeout,
+    URLSearchParams
+  };
+  ctx.history = ctx.window.history;
+  ctx.localStorage = ctx.window.localStorage;
+  ctx.sessionStorage = ctx.window.sessionStorage;
+  vm.createContext(ctx);
+  for (const script of [
+    'public/js/data/playbookData.js',
+    'public/js/data/powBlueprints.js',
+    'public/js/state/store.js',
+    'public/js/powBlueprint.js',
+    'public/js/app.js'
+  ]) {
+    vm.runInContext(read(script), ctx, { filename: script });
+  }
+  const AB = ctx.window.AgentBox;
+  for (let i = 1; i <= 9; i++) {
+    const id = `room-0${i}`;
+    const hash = `#/room/0${i}/pow`;
+    AB.App.openPow(id);
+    assert.equal(locationObj.hash, hash, `openPow(${id}) should stay on ${hash}`);
+    assert.ok(mainEl.innerHTML.includes(`data-pow-readonly-banner="${id}"`), `${id} PoW should render read-only banner`);
+
+    AB.App.openRoom(id);
+    assert.equal(locationObj.hash, '#/learning-path', `openRoom(${id}) must remain locked`);
+  }
+});
+
+test('#/room/00 contains zero # DEFECT 1 / # DEFECT 2 spoiler comments and realistic naive handler', () => {
+  const r00 = read('public/js/room00Lab.js');
+  assert.equal(r00.includes('# DEFECT 1'), false);
+  assert.equal(r00.includes('# DEFECT 2'), false);
+  assert.equal(r00.includes('# DEFECT 3'), false);
+  assert.equal(r00.includes('# Fallback on malformed model output'), false);
+});
+
+test('#/field-manual includes --pids-limit, non-root user, and microVM isolation guidance (Firecracker / gVisor)', () => {
+  const codex = read('public/js/data/codexEntries.js');
+  assert.ok(codex.includes('--pids-limit=64'));
+  assert.ok(codex.includes('--user 65532:65532'));
+  assert.ok(codex.includes('--tmpfs /tmp:rw,noexec,nosuid,size=64m'));
+  assert.ok(codex.includes('Firecracker'));
+  assert.ok(codex.includes('gVisor'));
+  assert.ok(codex.includes('auxiliary hygiene only') || codex.includes('Auxiliary delimiter hygiene only'));
+});
+
+test('Sign In modal includes Forgot password? control and inline recovery guidance; Study Bot has privacy notice', () => {
+  const html = read('public/index.html');
+  assert.ok(html.includes('id="auth-forgot-btn"'));
+  assert.ok(html.includes('Forgot password?'));
+  assert.ok(html.includes('id="auth-recovery-panel"'));
+  assert.ok(html.includes('data-study-bot-privacy'));
+  assert.equal(html.includes('Start free'), false);
+  assert.equal(html.includes('FREE HANDS-ON LABS'), false);
+});

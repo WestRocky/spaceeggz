@@ -36,9 +36,30 @@ window.AgentBox.PowBlueprint = (function () {
 
     const num = roomNumber(room.id);
     const receiptJson = JSON.stringify(spec.sampleReceipt, null, 2);
+    const Store = window.AgentBox.Store;
+    const gate = Store && typeof Store.getRoomGateState === 'function' ? Store.getRoomGateState(room.id) : null;
+    const isLockedPreview = !!(gate && gate.status === 'LOCKED');
+    const prevCode = gate && gate.blockedByRoomId ? String(gate.blockedByRoomId).toUpperCase() : 'ROOM-00';
+    const readonlyBanner = isLockedPreview ? `
+        <section class="panel pow-readonly-banner" role="note" data-pow-readonly-banner="${escapeHtml(room.id)}">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">REVIEWER PREVIEW // READ-ONLY SPECIFICATION</div>
+              <h2>Sequential Learner Lock Active</h2>
+            </div>
+            <span class="tag tag-cyan">READ-ONLY</span>
+          </div>
+          <p>You are inspecting the Proof-of-Work specification for <strong>${escapeHtml(room.code)}</strong> in read-only reviewer preview mode. Learner task submission and room workspace execution remain sequentially locked until <code>${escapeHtml(prevCode)}</code> is completed (${escapeHtml(String(gate.completed))}/${escapeHtml(String(gate.total))} tasks done).</p>
+        </section>
+    ` : '';
+    const primaryAction = isLockedPreview
+      ? `<a class="btn btn-primary" href="#/learning-path">← Back to Learning Path</a>`
+      : `<a class="btn btn-primary" href="#/room/${escapeHtml(num)}">Back to ${escapeHtml(room.code)}</a>
+            <a class="btn btn-cyan" href="#/learning-path">Learning Path</a>`;
 
     return `
-      <article class="pow-blueprint" data-pow-blueprint="${escapeHtml(room.id)}">
+      <article class="pow-blueprint" data-pow-blueprint="${escapeHtml(room.id)}" data-pow-preview-mode="${isLockedPreview ? 'readonly' : 'unlocked'}">
+        ${readonlyBanner}
         <section class="page-header">
           <div>
             <div class="eyebrow">PROOF OF WORK BLUEPRINT // ${escapeHtml(room.code)}</div>
@@ -47,8 +68,7 @@ window.AgentBox.PowBlueprint = (function () {
             <p class="muted">${escapeHtml(spec.problem)}</p>
           </div>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#/room/${escapeHtml(num)}">Back to ${escapeHtml(room.code)}</a>
-            <a class="btn btn-cyan" href="#/learning-path">Learning Path</a>
+            ${primaryAction}
             <a class="btn" href="#/capstone">Capstone</a>
             <a class="btn" href="#/operator/reference">Example portfolio</a>
           </div>

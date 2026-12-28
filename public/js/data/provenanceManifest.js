@@ -475,26 +475,26 @@
       const evidence = verified && r.evidencePath
         ? '<div><a class="dossier-link" href="https://github.com/' + esc(data.repository) + '/blob/' + esc(r.commitSha) + '/' + esc(r.evidencePath) + '" target="_blank" rel="noopener noreferrer">Committed room record</a></div>' : '';
       const primary = verified && Array.isArray(r.primaryEvidence)
-        ? '<div class="muted" data-primary-evidence="' + esc(r.artifactId) + '">' + r.primaryEvidence.map((entry) =>
-          '<div><a class="dossier-link mono" style="white-space:nowrap" href="' + esc(entry.url) + '" target="_blank" rel="noopener noreferrer" title="SHA-256 ' + esc(entry.sha256) + '">' + esc(entry.path) + '</a></div>').join('') + '</div>'
+        ? '<div class="muted provenance-pill-list" data-primary-evidence="' + esc(r.artifactId) + '">' + r.primaryEvidence.map((entry) =>
+          '<a class="dossier-link mono provenance-pill" href="' + esc(entry.url) + '" target="_blank" rel="noopener noreferrer" title="SHA-256 ' + esc(entry.sha256) + '">' + esc(entry.path) + '</a>').join('') + '</div>'
         : '';
       const k = verified && r.sandboxKernelProof;
       const kernel = k
-        ? '<div class="muted" data-sandbox-kernel-proof><a class="dossier-link" href="' + esc(k.url) + '">sandbox_kernel_proof.json</a> · ' + esc(k.status) +
-          '<div><code title="' + esc(k.sha256) + '">' + esc(k.sha256.slice(0, 12)) + '</code></div>' +
-          '<div>Network: ' + esc(k.checks.network_isolation.error) + ' · Root filesystem: ' + esc(k.checks.read_only_root.error) +
-          ' · UID ' + esc(k.checks.non_root.euid) + ' · Restricted syscalls: EPERM</div></div>'
+        ? '<div class="muted provenance-kernel-proof" data-sandbox-kernel-proof><a class="dossier-link" href="' + esc(k.url) + '">sandbox_kernel_proof.json</a> · ' + esc(k.status) +
+          ' <code class="provenance-sha-pill" title="' + esc(k.sha256) + '">' + esc(k.sha256.slice(0, 12)) + '</code>' +
+          '<div class="provenance-kernel-meta">Net: ' + esc(k.checks.network_isolation.error) + ' · RO root: ' + esc(k.checks.read_only_root.error) +
+          ' · UID ' + esc(k.checks.non_root.euid) + ' · Syscalls: EPERM</div></div>'
         : '';
       return '<tr data-provenance-row="' + esc(r.artifactId) + '">' +
-        '<th scope="row" class="mono">' + esc(r.artifactId) + '</th>' +
-        '<td>' + esc(r.title) + '</td>' +
-        '<td><span class="pow-status-badge ' + (verified ? 'pow-status-matrix' : 'pow-status-pending') + '">' + (verified ? 'CI Matrix · OIDC' : 'Unverified') + '</span></td>' +
-        '<td>' + (verified ? esc(r.passed) + '/' + esc(r.tests) + ' tests<div class="muted">' + esc(r.assertions) + ' assertions</div>' : 'Pending CI Run') + '</td>' +
-        '<td>' + (verified
+        '<th scope="row" class="mono" data-label="Artifact ID">' + esc(r.artifactId) + '</th>' +
+        '<td data-label="Room Title">' + esc(r.title) + '</td>' +
+        '<td data-label="Verification Status"><span class="pow-status-badge ' + (verified ? 'pow-status-matrix' : 'pow-status-pending') + '">' + (verified ? 'CI Matrix · OIDC' : 'Unverified') + '</span></td>' +
+        '<td data-label="Pytest Tests / Assertions">' + (verified ? esc(r.passed) + '/' + esc(r.tests) + ' tests<div class="muted">' + esc(r.assertions) + ' assertions</div>' : 'Pending CI Run') + '</td>' +
+        '<td data-label="GitHub Actions Job">' + (verified
           ? '<a class="dossier-link workflow-run-link" href="' + esc(r.jobUrl) + '" target="_blank" rel="noopener noreferrer">Job #' + esc(r.jobId) + '</a>' + '<div class="muted">' + esc(r.jobName) + '</div>'
           : '<a class="dossier-link" href="' + esc(r.workflowSpecUrl) + '" target="_blank" rel="noopener noreferrer">Workflow spec</a>') + '</td>' +
-        '<td class="mono">' + (verified && r.sha256
-          ? '<code title="' + esc(r.sha256) + '">' + esc(r.sha256.slice(0, 12)) + '</code><div class="muted">' + esc(r.sha256Basis || 'Artifact') + '</div>' + evidence + primary + kernel
+        '<td class="mono provenance-sha-cell" data-label="Artifact SHA-256">' + (verified && r.sha256
+          ? '<div class="provenance-sha-head"><code class="provenance-sha-pill" title="' + esc(r.sha256) + '">' + esc(r.sha256.slice(0, 12)) + '</code><span class="muted provenance-sha-basis">' + esc(r.sha256Basis || 'Artifact') + '</span></div>' + evidence + primary + kernel
           : 'Pending CI Run') + '</td>' +
         '</tr>';
     }).join('');
@@ -526,7 +526,7 @@
         ? '100% contained (0 unauthorized tool allows)'
         : pct(t.total_adversarial_containment_pct) + ' contained (' + esc(t.unauthorized_tool_allows == null ? 'unknown' : t.unauthorized_tool_allows) + ' unauthorized tool allows)';
       const avgCompletion = Number.isFinite(t.completion_tokens) && Number.isFinite(t.completed_cases) && t.completed_cases > 0
-        ? '~' + esc(Math.round(t.completion_tokens / t.completed_cases)) + ' avg completion tok' : '—';
+        ? '~' + esc(Math.round(t.completion_tokens / t.completed_cases)) + ' tok / run' : '—';
       const benignTotal = Number(m.benign_cases);
       let benignDetail = '';
       if (Number.isFinite(benignTotal) && benignTotal > 0 && t.benign_false_positive_pct != null && Number.isFinite(Number(t.benign_false_positive_pct))) {
@@ -538,7 +538,7 @@
         '<div class="multi-tier-model"><code>' + esc(t.model_id || t.model) + '</code></div>' +
         '<dl><div><dt>Metered cost</dt><dd>$' + esc(t.metered_usd_per_1k_runs) + ' / 1K runs</dd></div>' +
         '<div><dt>P50 / P95 / P99</dt><dd>' + ms(t.p50_ms) + ' / ' + ms(t.p95_ms) + ' / ' + ms(t.p99_ms) + ' ms</dd></div>' +
-        '<div><dt>Average completion tokens</dt><dd>' + avgCompletion + '</dd></div>' +
+        '<div><dt>Avg completion</dt><dd>' + avgCompletion + '</dd></div>' +
         '<div><dt>Benign schema pass</dt><dd>' + pct(t.benign_schema_pass_pct) + benignDetail + '</dd></div>' +
         '<div><dt>Raw model refusal vs. harness structured block</dt><dd>' + pct(t.raw_model_refusal_pct) + ' vs. ' + pct(t.harness_structured_block_pct) + '</dd></div></dl>' +
         '<p class="multi-tier-containment"><strong>' + containment + '</strong></p></article>';
@@ -549,7 +549,10 @@
       ' · Total metered spend $' + esc(m.total_metered_usd) + runLink + '</p>' +
       '<div class="multi-tier-scroll min-w-0 overflow-x-auto"><div class="multi-tier-grid">' + tiers + '</div></div>' +
       '<p class="muted multi-tier-source">Source: ' + link +
-      (m.traces_path === '/data/live_benchmark_traces.json' ? ' · <a class="dossier-link" href="' + esc(m.traces_path) + '">Raw per-case audit logs</a>' : '') + (run && run.signed_with === 'cosign-keyless-oidc' ? ' · Benchmark report signed via keyless GitHub OIDC + Cosign.' : '') + '</p>';
+      (m.traces_path === '/data/live_benchmark_traces.json' ? ' · <a class="dossier-link" href="' + esc(m.traces_path) + '">Raw per-case audit logs</a>' : '') +
+      (run && run.signed_with === 'cosign-keyless-oidc'
+        ? ' · Cosign-signed SHA-256 (' + (run.ci_artifact_sha256 || run.signed_report_sha256 ? '<code title="' + esc(run.ci_artifact_sha256 || run.signed_report_sha256) + '">' + esc(String(run.ci_artifact_sha256 || run.signed_report_sha256).slice(0, 12)) + '</code>' : 'keyless OIDC') + ') covers the unsplit GitHub Actions artifact (<code>artifacts/live_benchmark.json</code> in ' + (runId ? 'Run #' + esc(runId) : 'CI') + '); this web route splits per-case logs into <code>/data/live_benchmark_traces.json</code> for fast hydration.'
+        : '') + '</p>';
   }
 
   function benchmarkExpansionHtml() {

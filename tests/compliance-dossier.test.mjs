@@ -284,7 +284,7 @@ test('dossier badge shows Tier 1B keyless OIDC live and never claims external Ti
   assert.doesNotMatch(html, /TIER 2 · OIDC\/COSIGN ATTESTED/);
   assert.doesNotMatch(html, /TIER 2 · EXTERNALLY ATTESTED/);
   assert.match(html, /<strong>Reference Provenance:<\/strong> self-maintained reference pipeline signed with keyless OIDC/);
-  assert.match(html, /Tier 2 \(External Learner Attestation\)/);
+  assert.match(html, /Tier 2 — Pinned Private-Oracle Provenance \(Tamper-Evident Blind Grading\)/);
   assert.doesNotMatch(html, /Tier 2 OIDC\/Cosign certification is not live/);
   assert.doesNotMatch(html, /That runner is not live/);
 
