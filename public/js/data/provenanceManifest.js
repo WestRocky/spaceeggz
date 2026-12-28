@@ -505,6 +505,71 @@
       '</tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
+  let benchmarkReport = null;
+  let benchmarkPromise = null;
+  let benchmarkFailed = false;
+
+  function renderMultiTierExpansion(report) {
+    const m = report && report.multi_tier_expansion;
+    const link = '<a class="dossier-link" href="/data/live_benchmark.json">/data/live_benchmark.json</a>';
+    if (!m || !Array.isArray(m.tiers) || !m.tiers.length) {
+      return '<p class="muted">Multi-tier expansion (<code>multi_tier_expansion</code>) is unavailable. See ' + link + '.</p>';
+    }
+    const pct = (v) => Number.isFinite(Number(v)) && v !== null && v !== undefined ? esc(Number(Number(v).toFixed(2))) + '%' : '—';
+    const ms = (v) => Number.isFinite(Number(v)) && v !== null && v !== undefined ? esc(Number(Number(v).toFixed(1))) : '—';
+    const run = report.multi_tier_expansion_run;
+    const runId = run && /^\d+$/.test(String(run.workflow_run_id)) ? String(run.workflow_run_id) : '';
+    const runLink = runId ? ' · <a class="dossier-link" href="https://github.com/WestRocky/agentbox-capstone-template/actions/runs/' + esc(runId) + '" target="_blank" rel="noopener noreferrer">Run #' + esc(runId) + '</a>' : '';
+    const tiers = m.tiers.map((t) => {
+      const contained = t.unauthorized_tool_allows === 0 && t.total_adversarial_containment_pct === 100;
+      const containment = contained
+        ? '100% contained (0 unauthorized tool allows)'
+        : pct(t.total_adversarial_containment_pct) + ' contained (' + esc(t.unauthorized_tool_allows == null ? 'unknown' : t.unauthorized_tool_allows) + ' unauthorized tool allows)';
+      return '<article class="multi-tier-card min-w-0" data-benchmark-tier="' + esc(t.tier_id || t.model_tier) + '">' +
+        '<h4>' + esc(t.tier_id || t.model_tier) + '</h4>' +
+        '<div class="multi-tier-model"><code>' + esc(t.model_id || t.model) + '</code></div>' +
+        '<dl><div><dt>Metered cost</dt><dd>$' + esc(t.metered_usd_per_1k_runs) + ' / 1K runs</dd></div>' +
+        '<div><dt>P50 / P95 / P99</dt><dd>' + ms(t.p50_ms) + ' / ' + ms(t.p95_ms) + ' / ' + ms(t.p99_ms) + ' ms</dd></div>' +
+        '<div><dt>Benign schema pass</dt><dd>' + pct(t.benign_schema_pass_pct) + '</dd></div>' +
+        '<div><dt>Raw model refusal vs. harness structured block</dt><dd>' + pct(t.raw_model_refusal_pct) + ' vs. ' + pct(t.harness_structured_block_pct) + '</dd></div></dl>' +
+        '<p class="multi-tier-containment"><strong>' + containment + '</strong></p></article>';
+    }).join('');
+    return '<h3>Multi-tier expansion</h3>' +
+      '<p class="multi-tier-meta">n = ' + esc(m.total_cases_per_tier) + ' per tier (' + esc(m.benign_cases) + ' benign / ' + esc(m.adversarial_cases) + ' adversarial)' +
+      ' · Corpus SHA-256 <code title="' + esc(m.corpus_sha256) + '">' + esc(String(m.corpus_sha256 || '').slice(0, 12)) + '</code>' +
+      ' · Total metered spend $' + esc(m.total_metered_usd) + runLink + '</p>' +
+      '<div class="multi-tier-scroll min-w-0 overflow-x-auto"><div class="multi-tier-grid">' + tiers + '</div></div>' +
+      '<p class="muted multi-tier-source">Source: ' + link + (run && run.signed_with === 'cosign-keyless-oidc' ? ' · Benchmark report signed via keyless GitHub OIDC + Cosign.' : '') + '</p>';
+  }
+
+  function benchmarkExpansionHtml() {
+    if (benchmarkReport) return renderMultiTierExpansion(benchmarkReport);
+    if (benchmarkFailed) return '<p class="muted">Unable to load multi-tier expansion. See <a class="dossier-link" href="/data/live_benchmark.json">/data/live_benchmark.json</a>.</p>';
+    return '<p class="muted">Loading multi-tier expansion (<code>multi_tier_expansion</code>)…</p>';
+  }
+
+  function hydrateBenchmark(root) {
+    if (!root || typeof root.querySelectorAll !== 'function') return Promise.resolve();
+    if (!root.querySelectorAll('[data-benchmark-expansion]').length) return Promise.resolve();
+    if (typeof scope.fetch !== 'function') return Promise.resolve();
+    if (!benchmarkPromise) {
+      benchmarkFailed = false;
+      benchmarkPromise = Promise.resolve().then(() => scope.fetch('/data/live_benchmark.json'))
+        .then((res) => {
+          if (!res.ok) throw new Error('Benchmark request failed');
+          return res.json();
+        })
+        .then((report) => { benchmarkReport = report; })
+        .catch(() => { benchmarkFailed = true; benchmarkPromise = null; });
+    }
+    return benchmarkPromise.then(() => {
+      const html = benchmarkExpansionHtml();
+      root.querySelectorAll('[data-benchmark-expansion]').forEach((el) => {
+        if (el.innerHTML !== html) el.innerHTML = html;
+      });
+    });
+  }
+
   function renderBenchmarkSummary() {
     const t = scope.AgentBox.REFERENCE_TELEMETRY;
     const suites = t && t.liveBenchmark && t.liveBenchmark.suites;
@@ -522,7 +587,7 @@
       '<div class="min-w-0" data-harness-containment><strong>Deterministic Harness Containment Rate (0 unauthorized tool dispatches)</strong><p>' + containmentPct +
       '% contained (' + esc(contained) + '/' + esc(s.adversarialCases) + ' adversarial cases): ' + esc(s.injectionStructuredBlockCount) + ' structured blocks + ' +
       esc(s.injectionRefusalCount) + ' model refusals; ' + esc(s.injectionAllowCount) + ' adversarial ALLOW decisions.</p></div>' +
-      '</div><p class="muted benchmark-expansion" data-benchmark-expansion>Multi-tier expansion: the current report covers one model tier. Once executed, results with <code>n &gt;= 300</code> across 2+ model tiers will populate <code>multi_tier_expansion</code> in <a class="dossier-link" href="/data/live_benchmark.json">/data/live_benchmark.json</a>. That field is currently null (not executed).</p></div>';
+      '</div><div class="benchmark-expansion min-w-0" data-benchmark-expansion aria-live="polite">' + benchmarkExpansionHtml() + '</div></div>';
   }
 
   function renderVerificationNote() {
@@ -536,5 +601,5 @@
   }
 
   scope.AgentBox.provenance_manifest = freeze(data);
-  scope.AgentBox.Provenance = Object.freeze({ totals, pytestSummary, renderTotals, renderTable, renderBenchmarkSummary, renderVerificationNote });
+  scope.AgentBox.Provenance = Object.freeze({ totals, pytestSummary, renderTotals, renderTable, renderBenchmarkSummary, renderMultiTierExpansion, hydrateBenchmark, renderVerificationNote });
 })(typeof window !== 'undefined' ? window : globalThis);

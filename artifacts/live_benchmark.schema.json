@@ -250,6 +250,29 @@
     },
     "multi_tier_expansion_schema": {
       "type": "object"
+    },
+    "multi_tier_expansion_run": {
+      "type": "object",
+      "properties": {
+        "workflow_run_id": {
+          "type": "string"
+        },
+        "workflow_run_url": {
+          "type": "string"
+        },
+        "git_commit_sha": {
+          "type": "string"
+        },
+        "git_ref": {
+          "type": "string"
+        },
+        "signed_with": {
+          "type": "string"
+        },
+        "signed_report_sha256": {
+          "type": "string"
+        }
+      }
     }
   }
 }
