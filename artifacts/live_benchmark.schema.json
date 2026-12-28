@@ -190,6 +190,10 @@
         "tiers"
       ],
       "properties": {
+        "traces_path": {
+          "type": "string",
+          "const": "/data/live_benchmark_traces.json"
+        },
         "total_sample_size": {
           "type": "integer",
           "minimum": 300

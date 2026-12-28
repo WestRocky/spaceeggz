@@ -177,7 +177,7 @@ test('Command HQ CTAs dynamically follow getRoomGateState(01) across 0/3, 2/3, a
 
   solveRoom(AgentBox, 'room-00', 3);
   AgentBox.App.navigate('dashboard');
-  assert.ok(mainEl.innerHTML.includes('data-open-room="room-01" data-hq-hero-room-cta>Start Lab 1<'));
+  assert.ok(mainEl.innerHTML.includes('data-open-room="room-01" data-hq-hero-room-cta>Start Room 01<'));
   assert.ok(mainEl.innerHTML.includes('data-open-room="room-01" data-hq-postmortem-room-cta>Enter Room 01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers →<'));
 });
 

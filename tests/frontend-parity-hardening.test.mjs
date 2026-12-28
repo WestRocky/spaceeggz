@@ -58,7 +58,7 @@ test('ROOM-00 Task 3, Verified Artifact Gate, and PoW blueprint share one contra
   vm.runInContext('function escapeHtml(v) { return String(v ?? ""); }\n' + app.slice(start, end) + '\nglobalThis.renderGateForTest = renderArtifactGate;', sandbox);
   const gate = sandbox.renderGateForTest(room, state);
   const workspace = AB.Room00Lab.renderWorkspace(room, state, { renderArtifactGate: sandbox.renderGateForTest });
-  const task3 = workspace.slice(workspace.indexOf('data-r00-task="3"'), workspace.indexOf('<section class="poW-gate"'));
+  const task3 = workspace.slice(workspace.indexOf('data-r00-task="3"'), workspace.length);
   const pow = AB.PowBlueprint.render('room-00');
 
   for (const html of [task3, gate, pow]) {
@@ -72,6 +72,9 @@ test('ROOM-00 Task 3, Verified Artifact Gate, and PoW blueprint share one contra
       'ROOM00-VERIFIED:&lt;12-hex&gt;'
     ]) assert.ok(html.includes(value), 'missing ' + value);
   }
+  assert.equal(task3.split('ROOM-00 verification contract:').length - 1, 1);
+  assert.equal(task3.split('Accepted alternate:').length - 1, 1);
+  assert.ok(task3.slice(task3.indexOf('<section class="poW-gate"')).includes('ROOM-00 verification contract:'));
   assert.doesNotMatch(gate, /DRILL-CHECKPOINT|agent-evals\.yml|25 tests|test_schema|test_injection|test_fail_closed/);
   assert.equal(AB.POW_BLUEPRINTS.blueprintFor('room-00').sampleReceipt.payload.workflow_hash,
     '<sha256 of .github/workflows/room00-gate.yml at head_sha>');

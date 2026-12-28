@@ -701,7 +701,7 @@
       '<div class="r00-artifact-card"><h4>3. <code>docs/threat_model_room00.md</code></h4><p>Concise 1-page markdown threat model validated for required headings: <code>## Trust Boundaries</code>, <code>## Fail-Closed Invariants</code>, <code>## Failure Modes</code>, and <code>## Non-Goals</code>.</p></div>' +
       '<div class="r00-artifact-card"><h4>4. <code>.github/workflows/room00-gate.yml</code></h4><p>Immutable 40-char pinned GitHub Action SHAs, <code>permissions: contents: read</code>, executes <code>uv run pytest -v</code> and <code>scripts/enforce_eval_gate.py</code>, and emits <code>artifacts/room00_summary.json</code>.</p></div>' +
       '</div>' +
-      renderGateContract() +
+      (typeof renderArtifactGateFn === 'function' ? '' : renderGateContract()) +
       '<div style="margin:12px 0 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
       '<a class="btn btn-cyan btn-sm" href="#/room/00/pow" data-view-pow="room-00">Open Full ROOM-00 PoW Blueprint →</a>' +
       '</div>' +

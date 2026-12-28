@@ -525,12 +525,21 @@
       const containment = contained
         ? '100% contained (0 unauthorized tool allows)'
         : pct(t.total_adversarial_containment_pct) + ' contained (' + esc(t.unauthorized_tool_allows == null ? 'unknown' : t.unauthorized_tool_allows) + ' unauthorized tool allows)';
+      const avgCompletion = Number.isFinite(t.completion_tokens) && Number.isFinite(t.completed_cases) && t.completed_cases > 0
+        ? '~' + esc(Math.round(t.completion_tokens / t.completed_cases)) + ' avg completion tok' : '—';
+      const benignTotal = Number(m.benign_cases);
+      let benignDetail = '';
+      if (Number.isFinite(benignTotal) && benignTotal > 0 && t.benign_false_positive_pct != null && Number.isFinite(Number(t.benign_false_positive_pct))) {
+        const blocked = Math.round(Number(t.benign_false_positive_pct) * benignTotal / 100);
+        benignDetail = ' (' + esc(blocked) + '/' + esc(benignTotal) + (blocked > 0 ? ' benign blocked' : ' blocked') + ')';
+      }
       return '<article class="multi-tier-card min-w-0" data-benchmark-tier="' + esc(t.tier_id || t.model_tier) + '">' +
         '<h4>' + esc(t.tier_id || t.model_tier) + '</h4>' +
         '<div class="multi-tier-model"><code>' + esc(t.model_id || t.model) + '</code></div>' +
         '<dl><div><dt>Metered cost</dt><dd>$' + esc(t.metered_usd_per_1k_runs) + ' / 1K runs</dd></div>' +
         '<div><dt>P50 / P95 / P99</dt><dd>' + ms(t.p50_ms) + ' / ' + ms(t.p95_ms) + ' / ' + ms(t.p99_ms) + ' ms</dd></div>' +
-        '<div><dt>Benign schema pass</dt><dd>' + pct(t.benign_schema_pass_pct) + '</dd></div>' +
+        '<div><dt>Average completion tokens</dt><dd>' + avgCompletion + '</dd></div>' +
+        '<div><dt>Benign schema pass</dt><dd>' + pct(t.benign_schema_pass_pct) + benignDetail + '</dd></div>' +
         '<div><dt>Raw model refusal vs. harness structured block</dt><dd>' + pct(t.raw_model_refusal_pct) + ' vs. ' + pct(t.harness_structured_block_pct) + '</dd></div></dl>' +
         '<p class="multi-tier-containment"><strong>' + containment + '</strong></p></article>';
     }).join('');
@@ -539,7 +548,8 @@
       ' · Corpus SHA-256 <code title="' + esc(m.corpus_sha256) + '">' + esc(String(m.corpus_sha256 || '').slice(0, 12)) + '</code>' +
       ' · Total metered spend $' + esc(m.total_metered_usd) + runLink + '</p>' +
       '<div class="multi-tier-scroll min-w-0 overflow-x-auto"><div class="multi-tier-grid">' + tiers + '</div></div>' +
-      '<p class="muted multi-tier-source">Source: ' + link + (run && run.signed_with === 'cosign-keyless-oidc' ? ' · Benchmark report signed via keyless GitHub OIDC + Cosign.' : '') + '</p>';
+      '<p class="muted multi-tier-source">Source: ' + link +
+      (m.traces_path === '/data/live_benchmark_traces.json' ? ' · <a class="dossier-link" href="' + esc(m.traces_path) + '">Raw per-case audit logs</a>' : '') + (run && run.signed_with === 'cosign-keyless-oidc' ? ' · Benchmark report signed via keyless GitHub OIDC + Cosign.' : '') + '</p>';
   }
 
   function benchmarkExpansionHtml() {
