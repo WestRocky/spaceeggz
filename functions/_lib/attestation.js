@@ -857,3 +857,88 @@ export async function persistTier2Attestation(db, {
 
   return publicTier2Summary(row);
 }
+
+
+/**
+ * Dispatches WestRocky/spaceeggz-grader/.github/workflows/grade-submission.yml
+ * pinned to an immutable v2.x tag using env.GRADER_DISPATCH_TOKEN exclusively.
+ * Never falls back to any read-only API token.
+ */
+export async function dispatchGraderV2Workflow(
+  { dispatch_id, candidate_repo, candidate_sha, grader_tag },
+  env = {},
+  fetchImpl = fetch
+) {
+  const token = String(env?.GRADER_DISPATCH_TOKEN || '').trim();
+  if (!token) {
+    return {
+      ok: false,
+      status: 503,
+      error_code: 'missing_dispatch_token',
+      error: 'GRADER_DISPATCH_TOKEN is not configured (fail-closed).'
+    };
+  }
+  const tag = String(grader_tag || env?.GRADER_V2_TAG || 'v2.0.0').trim();
+  if (!/^v2\.[0-9]+\.[0-9]+$/.test(tag)) {
+    return {
+      ok: false,
+      status: 500,
+      error_code: 'invalid_grader_tag',
+      error: 'GRADER_V2_TAG must be a pinned v2.x.y release tag.'
+    };
+  }
+
+  const endpoint = `https://api.github.com/repos/${GRADER_REPO}/actions/workflows/grade-submission.yml/dispatches`;
+  let response;
+  try {
+    response = await fetchImpl(endpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+        'User-Agent': 'spaceeggz-tier2-v2-dispatcher',
+        'X-GitHub-Api-Version': '2022-11-28'
+      },
+      body: JSON.stringify({
+        ref: tag,
+        inputs: {
+          dispatch_id: String(dispatch_id),
+          candidate_repo: String(candidate_repo),
+          candidate_sha: String(candidate_sha)
+        }
+      })
+    });
+  } catch {
+    return {
+      ok: false,
+      status: 502,
+      error_code: 'github_dispatch_network_error',
+      error: 'Unable to reach GitHub Actions workflow dispatch API.'
+    };
+  }
+
+  if (response.status === 204) {
+    return {
+      ok: true,
+      status: 204,
+      grader_tag: tag
+    };
+  }
+
+  if (response.status === 401 || response.status === 403) {
+    return {
+      ok: false,
+      status: 502,
+      error_code: `github_dispatch_http_${response.status}`,
+      error: `GitHub workflow dispatch rejected credentials (HTTP ${response.status}).`
+    };
+  }
+
+  return {
+    ok: false,
+    status: 502,
+    error_code: `github_dispatch_http_${response.status}`,
+    error: `GitHub workflow dispatch returned HTTP ${response.status}.`
+  };
+}

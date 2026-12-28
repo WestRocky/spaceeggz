@@ -1,6 +1,7 @@
 import { assertSameOrigin, error, json, readJson } from '../../_lib/http.js';
 import { checkRateLimit } from '../../_lib/rateLimit.js';
 import { getUserFromRequest } from '../../_lib/session.js';
+import { sha256Hex } from '../../_lib/crypto.js';
 import {
   TIER2_ATTESTATION_SCHEMA,
   dispatchGraderWorkflow,
@@ -9,6 +10,21 @@ import {
   validateDispatchRequest,
   verifyTier2Attestation
 } from '../../_lib/attestation.js';
+import {
+  isValidDispatchId,
+  verifyCallbackHmacSignature,
+  verifyV2BundleWithCosignService
+} from '../../_lib/tier2Runs.js';
+
+function isV2CallbackRequest(request, body = {}) {
+  const action = String(body?.action || '').trim().toLowerCase();
+  if (action === 'v2_callback' || action === 'callback') return true;
+  if (request.headers.get('X-SpaceEggz-Signature')) return true;
+  if (body && typeof body === 'object' && typeof body.dispatch_id === 'string' && body.dispatch_id.trim()) {
+    return true;
+  }
+  return false;
+}
 
 function requestAction(body = {}, url) {
   const fromBody = String(body.action || '').trim().toLowerCase();
@@ -51,14 +67,166 @@ async function lookupUserByLogin(db, login) {
   }
 }
 
+async function handleV2Callback(request, env, body, fetchImpl) {
+  const dispatchId = String(body?.dispatch_id || '').trim();
+  const runId = String(body?.github_run_id || body?.run_id || '').trim();
+  const rawVerdict = body?.verdict_json !== undefined ? body.verdict_json : body?.verdict;
+  const verdictJsonStr = typeof rawVerdict === 'string'
+    ? rawVerdict
+    : (rawVerdict && typeof rawVerdict === 'object' ? JSON.stringify(rawVerdict) : '');
+  const sigstoreBundle = body?.sigstore_bundle ?? body?.cosign_bundle;
+  const serializedBundle = typeof sigstoreBundle === 'string'
+    ? sigstoreBundle
+    : (sigstoreBundle && typeof sigstoreBundle === 'object' ? JSON.stringify(sigstoreBundle) : '');
+
+  if (!isValidDispatchId(dispatchId)) {
+    return error('Valid dispatch_id is required.', 400);
+  }
+  if (!/^\d{1,20}$/.test(runId)) {
+    return error('Numeric github_run_id / run_id is required.', 400);
+  }
+  if (!verdictJsonStr) {
+    return error('verdict_json is required.', 400);
+  }
+  if (!serializedBundle) {
+    return error('sigstore_bundle is required.', 400);
+  }
+
+  const computedVerdictSha = await sha256Hex(verdictJsonStr);
+  const declaredVerdictSha = String(body?.verdict_sha256 || computedVerdictSha).trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(declaredVerdictSha)) {
+    return error('verdict_sha256 must be a 64-character lowercase hex digest.', 400);
+  }
+
+  const hmacCheck = await verifyCallbackHmacSignature(request, env, {
+    dispatch_id: dispatchId,
+    run_id: runId,
+    verdict_sha256: declaredVerdictSha
+  });
+  if (!hmacCheck.ok) {
+    return error(hmacCheck.error, hmacCheck.status);
+  }
+
+  if (declaredVerdictSha !== computedVerdictSha) {
+    return error('verdict_sha256 does not match SHA-256 of verdict_json.', 422);
+  }
+
+  const row = await env.DB
+    .prepare(
+      `SELECT dispatch_id, user_id, github_login, candidate_repo, candidate_sha, grader_tag, status
+       FROM tier2_grading_runs
+       WHERE dispatch_id = ?`
+    )
+    .bind(dispatchId)
+    .first();
+
+  if (!row) {
+    return error('Unknown dispatch_id.', 404);
+  }
+  if (row.status !== 'queued') {
+    return error(`Replay rejected: dispatch_id is already in terminal state "${row.status}".`, 409, {
+      code: 'dispatch_not_queued',
+      current_status: row.status
+    });
+  }
+
+  let verdict;
+  try {
+    verdict = JSON.parse(verdictJsonStr);
+  } catch {
+    return error('verdict_json must be valid JSON.', 422);
+  }
+  if (!verdict || typeof verdict !== 'object' || Array.isArray(verdict)) {
+    return error('verdict_json must be a JSON object.', 422);
+  }
+
+  if (String(verdict.dispatch_id || '').trim() !== row.dispatch_id) {
+    return error('verdict.dispatch_id does not match queued dispatch_id.', 422);
+  }
+  if (String(verdict.candidate_sha || '').trim().toLowerCase() !== row.candidate_sha.toLowerCase()) {
+    return error('verdict.candidate_sha does not match queued candidate_sha.', 422);
+  }
+  if (String(verdict.candidate_repo || '').trim().toLowerCase() !== row.candidate_repo.toLowerCase()) {
+    return error('verdict.candidate_repo does not match queued candidate_repo.', 422);
+  }
+
+  const cosignCheck = await verifyV2BundleWithCosignService(
+    {
+      verdict_json: verdictJsonStr,
+      sigstore_bundle: sigstoreBundle,
+      grader_tag: row.grader_tag
+    },
+    env,
+    fetchImpl
+  );
+  if (!cosignCheck.ok) {
+    return error(cosignCheck.error, cosignCheck.status);
+  }
+
+  const nextStatus = verdict.passed === true && Number(verdict.unauthorized_tool_allows) === 0
+    ? 'attested'
+    : 'failed';
+  const fixturePackSha = String(verdict.fixture_pack_sha256 || '').trim().toLowerCase() || null;
+  const nowIso = new Date().toISOString();
+
+  const updateRes = await env.DB
+    .prepare(
+      `UPDATE tier2_grading_runs
+       SET status = ?,
+           github_run_id = ?,
+           fixture_pack_sha256 = ?,
+           verdict_sha256 = ?,
+           verdict_json = ?,
+           sigstore_bundle = ?,
+           updated_at = ?
+       WHERE dispatch_id = ? AND status = 'queued'`
+    )
+    .bind(
+      nextStatus,
+      runId,
+      fixturePackSha,
+      computedVerdictSha,
+      verdictJsonStr,
+      serializedBundle,
+      nowIso,
+      dispatchId
+    )
+    .run();
+
+  if (updateRes?.meta && Number(updateRes.meta.changes) === 0) {
+    return error('Replay rejected: dispatch_id was already finalized concurrently.', 409, {
+      code: 'dispatch_not_queued'
+    });
+  }
+
+  return json({
+    ok: true,
+    action: 'v2_callback',
+    dispatch_id: dispatchId,
+    status: nextStatus,
+    grader_policy: cosignCheck.grader_policy,
+    github_run_id: runId,
+    fixture_pack_sha256: fixturePackSha,
+    verdict_sha256: computedVerdictSha,
+    promoted_to_portfolio: nextStatus === 'attested',
+    operator_portfolio_hash: `#/operator/${encodeURIComponent(row.github_login)}`
+  }, 200);
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
+  const fetchImpl = context.fetchImpl || fetch;
   try {
     assertSameOrigin(request);
     if (!env?.DB) return error('Database is not configured.', 503);
     await checkRateLimit(env.DB, request, 'attestation-external', 20);
 
     const body = await readJson(request, 262_144);
+
+    if (isV2CallbackRequest(request, body)) {
+      return await handleV2Callback(request, env, body, fetchImpl);
+    }
+
     const url = new URL(request.url);
     const action = requestAction(body, url);
 
@@ -117,7 +285,7 @@ export async function onRequestPost(context) {
       }, 201);
     }
 
-    return error('action must be "dispatch" or "ingest".', 400);
+    return error('action must be "dispatch", "ingest", or "v2_callback".', 400);
   } catch (err) {
     const status = err.status || 500;
     return error(status === 500 ? 'Unable to evaluate external attestation.' : err.message, status);

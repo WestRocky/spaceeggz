@@ -1,4 +1,5 @@
 import { loadCapstone } from './capstone.js';
+import { loadAttestedV2RunsForOperator } from './tier2Runs.js';
 import { rankForXp, ROOMS, isCatalogQuestionSolved } from './playbookCatalog.js';
 import { verifySignedReceipt } from './verifyArtifact.js';
 import {
@@ -145,10 +146,17 @@ export async function loadPublicOperatorProfile(db, userRow, env = {}) {
   const verifiedCount = artifacts.filter((row) => row.status === 'VERIFIED (CI + SHA)').length;
   const github = githubHandle(profile.githubHandle || userRow.github_login);
   const rank = rankForXp(progress.xp);
-  const tier2Attestations = await loadTier2Attestations(db, {
-    userId: userRow.id,
-    githubLogin: github || userRow.github_login || ''
-  });
+  const [legacyTier2Attestations, attestedV2Runs] = await Promise.all([
+    loadTier2Attestations(db, {
+      userId: userRow.id,
+      githubLogin: github || userRow.github_login || ''
+    }),
+    loadAttestedV2RunsForOperator(db, {
+      userId: userRow.id,
+      githubLogin: github || userRow.github_login || ''
+    })
+  ]);
+  const tier2Attestations = [...attestedV2Runs, ...legacyTier2Attestations];
   const standing = credentialStanding({
     tier2Attestations,
     tier1Verified: verifiedCount > 0

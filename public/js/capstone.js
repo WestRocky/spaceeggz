@@ -638,21 +638,97 @@ window.AgentBox.Capstone = (function () {
           `).join('')}
         </div>
       </section>
-      <section class="panel" id="capstone-tier2-workflow" data-tier2-submission-flow>
+      <section class="panel" id="capstone-tier2-workflow" data-tier2-submission-flow data-tier2-v2-panel>
         <div class="panel-header">
           <div>
-            <div class="eyebrow">TIER 2 // BLIND-GRADER WORKFLOW</div>
+            <div class="eyebrow">TIER 2 // BLIND-GRADER v2.0.0 CONTROL PANEL</div>
             <h3>How to Trigger Tier 2 Blind Grading</h3>
           </div>
-          <span class="tag tag-green">PINNED ORACLE</span>
+          <span class="tag tag-green">OPEN-RUNNER v2.0.0</span>
         </div>
-        <ol class="muted" style="margin:8px 0 0;padding-left:20px;line-height:1.6;">
-          <li><strong>Public repository prerequisites:</strong> Publish your fork/clone of <code>WestRocky/agentbox-capstone-template</code> with a green deterministic <code>pytest</code> suite (<code>scripts/enforce_eval_gate.py</code>) and a passing Tier 1B keyless GitHub OIDC + Sigstore Cosign attestation bundle.</li>
-          <li><strong>Pin an immutable commit SHA or release tag:</strong> Record the exact 40-character commit SHA (or immutable release tag) to be graded. Mutable branch refs are rejected fail-closed.</li>
-          <li><strong>Dispatch <code>WestRocky/spaceeggz-grader</code>:</strong> Sign in with your linked GitHub account and submit a Tier 2 dispatch request via <code>POST /api/attestation/external</code> (<code>action: "dispatch"</code>, <code>room_id</code>, <code>candidate_repo</code>, <code>candidate_commit_sha</code>), which triggers <code>WestRocky/spaceeggz-grader/.github/workflows/blind-grade.yml@refs/heads/main</code> against the private pinned oracle digest (<code>@sha256:bbbd77db…</code>, <code>v1.0.0</code>).</li>
-          <li><strong>Verify signed verdict artifacts offline:</strong> The workflow emits <code>blind_grade_verdict.json</code> and <code>blind_grade_verdict.sigstore.json</code>. Any external reviewer can verify the verdict offline with <code>cosign verify-blob</code> pinned to <code>--certificate-identity https://github.com/WestRocky/spaceeggz-grader/.github/workflows/blind-grade.yml@refs/heads/main</code> and <code>--certificate-oidc-issuer https://token.actions.githubusercontent.com</code>.</li>
-        </ol>
-      </section>
+
+        <div class="tier2-v2-spec-card" data-tier2-v2-spec>
+          <div class="tier2-v2-spec-grid">
+            <div>
+              <div class="eyebrow">AUDITED OPEN RUNNER</div>
+              <p class="mono"><code>WestRocky/spaceeggz-grader@v2.0.0</code></p>
+            </div>
+            <div>
+              <div class="eyebrow">FIXTURE PACK COMMITMENT (509 CASES)</div>
+              <p class="mono tier2-v2-hash"><code data-fixture-pack-sha256>14e2139ff7be538aad5d6cbad1d7cf256f36b1c4facb4e212c3ca1eb31f7ebc4</code></p>
+            </div>
+          </div>
+          <p class="muted tier2-v2-isolation-summary">
+            <strong>Two-Job OIDC Isolation:</strong> Job 1 (<code>grade</code>) runs untrusted candidate code inside an ephemeral container (<code>--network=none</code>, <code>--read-only</code>, <code>--cap-drop=ALL</code>) with <code>permissions: {}</code> (zero OIDC token, zero write tokens). Job 2 (<code>attest-and-callback</code>) never touches candidate code, mints a GitHub OIDC token, signs <code>blind_grade_verdict.json</code> with <code>cosign sign-blob</code> to emit <code>blind_grade_verdict.sigstore.json</code>, and posts an HMAC-verified callback to SpaceEggz.
+          </p>
+          <div class="tier2-v2-cli-box">
+            <div class="tier2-v2-cli-head">
+              <span class="eyebrow">OFFLINE VERIFICATION (COSIGN)</span>
+              <button type="button" class="btn btn-sm" id="tier2-v2-copy-cosign-btn" data-copy-cosign>Copy cosign verify-blob</button>
+            </div>
+            <pre class="mono tier2-v2-pre"><code id="tier2-v2-cosign-cmd">cosign verify-blob --bundle blind_grade_verdict.sigstore.json --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/WestRocky/spaceeggz-grader/.github/workflows/grade-submission.yml@refs/tags/v2.0.0 blind_grade_verdict.json</code></pre>
+          </div>
+        </div>
+
+        <div id="tier2-v2-auth-gate" class="tier2-v2-auth-gate" data-tier2-v2-logged-out>
+          <p class="muted">Sign in with your GitHub account to pre-flight a public repository, dispatch up to 3 blind-grading runs per 24 hours, and promote Cosign-attested verdicts to your public operator portfolio.</p>
+          <a href="/api/auth/github/start" class="btn btn-cyan" id="tier2-v2-github-signin-cta" data-tier2-github-cta>Sign in with GitHub to Dispatch Tier 2 Run</a>
+        </div>
+
+        <div id="tier2-v2-operator-panel" class="tier2-v2-operator-panel" data-tier2-v2-signed-in hidden>
+          <div class="tier2-v2-operator-bar">
+            <span class="muted">Authenticated GitHub Operator: <strong id="tier2-v2-operator-login" class="mono">@—</strong></span>
+            <a id="tier2-v2-portfolio-link" class="dossier-link" href="#/operator/reference">View Public Portfolio →</a>
+          </div>
+          <div class="tier2-v2-form-grid">
+            <label class="capstone-form">Public Repository (<code>owner/repo</code>)
+              <input class="text-input" id="tier2-v2-repo-input" maxlength="160" placeholder="e.g., WestRocky/agentbox-operator-001" autocomplete="off" />
+            </label>
+            <label class="capstone-form">Pinned 40-Char Commit SHA
+              <input class="text-input mono" id="tier2-v2-sha-input" maxlength="40" placeholder="40-character lowercase hex commit SHA" autocomplete="off" />
+            </label>
+          </div>
+          <div class="tier2-v2-actions">
+            <button type="button" class="btn" id="tier2-v2-preflight-btn">Run Pre-Flight Check</button>
+            <button type="button" class="btn btn-cyan" id="tier2-v2-dispatch-btn" data-tier2-dispatch-btn>Dispatch Blind Grade (3/3 remaining today)</button>
+          </div>
+          <p id="tier2-v2-status-msg" class="poW-gate-status" aria-live="polite"></p>
+
+          <div class="tier2-v2-runs-wrap">
+            <div class="panel-header" style="margin-bottom:8px;">
+              <h4>Live Run Status &amp; History</h4>
+              <span class="tag tag-cyan" id="tier2-v2-quota-badge">3/3 remaining today</span>
+            </div>
+            <div class="tier2-v2-table-scroll">
+              <table class="tier2-v2-runs-table" id="tier2-v2-runs-table">
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Repository &amp; SHA</th>
+                    <th>Grader &amp; Run</th>
+                    <th>Artifacts &amp; Verification</th>
+                  </tr>
+                </thead>
+                <tbody id="tier2-v2-runs-tbody">
+                  <tr><td colspan="4" class="muted">No Tier 2 v2.0.0 runs dispatched yet. Run Pre-Flight Check to validate your public repo and commit SHA.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <details class="tier2-api-disclosure" data-tier2-api-reference>
+          <summary>API / CLI Reference (Power Users)</summary>
+          <div class="tier2-api-disclosure-body muted">
+            <p>Authenticated endpoints used by this control panel:</p>
+            <ul>
+              <li><code>POST /api/capstone/preflight</code> — validates public repo reachability, commit SHA existence, and GitHub ownership without spending daily quota.</li>
+              <li><code>POST /api/capstone/dispatch</code> — enforces 3 runs / 24h D1 quota and dispatches <code>WestRocky/spaceeggz-grader/.github/workflows/grade-submission.yml@refs/tags/v2.0.0</code>.</li>
+              <li><code>GET /api/capstone/runs</code> &amp; <code>GET /api/capstone/runs/:dispatch_id</code> — owner-scoped run status, artifacts, and offline Cosign verification commands.</li>
+              <li><code>POST /api/attestation/external</code> — HMAC-SHA256 authenticated callback receiver (<code>X-SpaceEggz-Signature</code>) verified via <code>spaceeggz-cosign-verifier</code> (<code>grader_policy === "v2"</code>).</li>
+            </ul>
+          </div>
+        </details>      </section>
         <div class="capstone-stage-nav">
           <button type="button" class="btn" data-capstone-goto="charter">← 2. Project Charter (17)</button>
           <button type="button" class="btn btn-cyan" data-capstone-goto="export">Continue to 4. Export &amp; Review →</button>
@@ -835,6 +911,231 @@ window.AgentBox.Capstone = (function () {
         }
       }
     });
+
+    // Stage 3 — Tier 2 v2.0.0 Authenticated Dispatch Control Panel
+    let tier2PollTimer = null;
+    const tier2DefaultCosign =
+      'cosign verify-blob --bundle blind_grade_verdict.sigstore.json --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/WestRocky/spaceeggz-grader/.github/workflows/grade-submission.yml@refs/tags/v2.0.0 blind_grade_verdict.json';
+
+    function downloadTextArtifact(filename, text) {
+      const blob = new Blob([String(text || '')], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function statusStageLabel(status) {
+      if (status === 'queued') return '<span class="tag tag-amber">Queued → Signing</span>';
+      if (status === 'attested') return '<span class="tag tag-green">Cosign Attested</span>';
+      if (status === 'failed') return '<span class="tag tag-red">Failed Thresholds</span>';
+      return '<span class="tag">Rejected</span>';
+    }
+
+    function renderTier2Quota(quota) {
+      const rem = Number.isFinite(Number(quota?.remaining_today)) ? Number(quota.remaining_today) : 3;
+      const lim = Number.isFinite(Number(quota?.daily_limit)) ? Number(quota.daily_limit) : 3;
+      const dispatchBtn = root.querySelector('#tier2-v2-dispatch-btn');
+      const badge = root.querySelector('#tier2-v2-quota-badge');
+      if (dispatchBtn) {
+        dispatchBtn.textContent = `Dispatch Blind Grade (${rem}/${lim} remaining today)`;
+        dispatchBtn.disabled = rem <= 0;
+      }
+      if (badge) {
+        badge.textContent = `${rem}/${lim} remaining today`;
+      }
+    }
+
+    function renderTier2Runs(runs, githubLogin) {
+      const tbody = root.querySelector('#tier2-v2-runs-tbody');
+      if (!tbody) return;
+      if (!Array.isArray(runs) || !runs.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="muted">No Tier 2 v2.0.0 runs dispatched yet. Run Pre-Flight Check to validate your public repo and commit SHA.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = runs.map((r) => {
+        const shortSha = escapeHtml(String(r.candidate_sha || '').slice(0, 12));
+        const runLink = r.github_run_url
+          ? `<a class="dossier-link" href="${escapeHtml(r.github_run_url)}" target="_blank" rel="noopener noreferrer">Run #${escapeHtml(r.github_run_id)}</a>`
+          : '<span class="muted">Awaiting runner…</span>';
+        const portfolioHref = escapeHtml(r.operator_portfolio_hash || `#/operator/${encodeURIComponent(githubLogin || 'reference')}`);
+        const dlButtons = [];
+        if (r.verdict_json) {
+          dlButtons.push(`<button type="button" class="btn btn-sm" data-dl-verdict="${escapeHtml(r.dispatch_id)}">verdict.json</button>`);
+        }
+        if (r.sigstore_bundle) {
+          dlButtons.push(`<button type="button" class="btn btn-sm" data-dl-bundle="${escapeHtml(r.dispatch_id)}">.sigstore.json</button>`);
+        }
+        dlButtons.push(`<button type="button" class="btn btn-sm" data-copy-run-cosign="${escapeHtml(r.dispatch_id)}">Copy cosign</button>`);
+        if (r.status === 'attested') {
+          dlButtons.push(`<a class="dossier-link" href="${portfolioHref}">Portfolio →</a>`);
+        }
+        return `<tr data-dispatch-row="${escapeHtml(r.dispatch_id)}">
+          <td>${statusStageLabel(r.status)}</td>
+          <td class="mono"><div>${escapeHtml(r.candidate_repo)}</div><div class="muted">${shortSha}</div></td>
+          <td class="mono"><div>${escapeHtml(r.grader_tag || 'v2.0.0')}</div><div>${runLink}</div></td>
+          <td><div class="tier2-v2-row-actions">${dlButtons.join(' ')}</div></td>
+        </tr>`;
+      }).join('');
+
+      const byId = new Map(runs.map((r) => [r.dispatch_id, r]));
+      tbody.querySelectorAll('[data-dl-verdict]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = byId.get(btn.dataset.dlVerdict);
+          if (item && item.verdict_json) downloadTextArtifact('blind_grade_verdict.json', item.verdict_json);
+        });
+      });
+      tbody.querySelectorAll('[data-dl-bundle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = byId.get(btn.dataset.dlBundle);
+          if (item && item.sigstore_bundle) downloadTextArtifact('blind_grade_verdict.sigstore.json', item.sigstore_bundle);
+        });
+      });
+      tbody.querySelectorAll('[data-copy-run-cosign]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const item = byId.get(btn.dataset.copyRunCosign);
+          const cmd = (item && item.cosign_verify_command) || tier2DefaultCosign;
+          const ok = await copyText(cmd);
+          btn.textContent = ok ? 'Copied' : 'Copy failed';
+          setTimeout(() => { btn.textContent = 'Copy cosign'; }, 1500);
+        });
+      });
+    }
+
+    function scheduleTier2Poll(runs) {
+      if (tier2PollTimer) {
+        clearTimeout(tier2PollTimer);
+        tier2PollTimer = null;
+      }
+      const queued = (Array.isArray(runs) ? runs : []).find((r) => r.status === 'queued');
+      if (!queued) return;
+      tier2PollTimer = setTimeout(async () => {
+        if (!document.body.contains(root)) return;
+        try {
+          const res = await fetch(`/api/capstone/runs/${encodeURIComponent(queued.dispatch_id)}`, {
+            credentials: 'same-origin'
+          });
+          if (res.ok) {
+            await loadTier2DispatchPanel();
+          }
+        } catch (_) {
+          // stop polling silently on network error
+        }
+      }, 6000);
+    }
+
+    async function loadTier2DispatchPanel() {
+      const authGate = root.querySelector('#tier2-v2-auth-gate');
+      const opPanel = root.querySelector('#tier2-v2-operator-panel');
+      const loginEl = root.querySelector('#tier2-v2-operator-login');
+      const portfolioEl = root.querySelector('#tier2-v2-portfolio-link');
+      if (!authGate || !opPanel) return;
+
+      try {
+        const res = await fetch('/api/capstone/runs', { credentials: 'same-origin' });
+        if (!res.ok) {
+          authGate.hidden = false;
+          opPanel.hidden = true;
+          return;
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!data || !data.github_linked || !data.github_login) {
+          authGate.hidden = false;
+          opPanel.hidden = true;
+          return;
+        }
+        authGate.hidden = true;
+        opPanel.hidden = false;
+        if (loginEl) loginEl.textContent = `@${data.github_login}`;
+        if (portfolioEl) portfolioEl.href = `#/operator/${encodeURIComponent(data.github_login)}`;
+        renderTier2Quota(data.quota);
+        renderTier2Runs(data.runs || [], data.github_login);
+        scheduleTier2Poll(data.runs || []);
+      } catch (_) {
+        authGate.hidden = false;
+        opPanel.hidden = true;
+      }
+    }
+
+    root.querySelector('#tier2-v2-copy-cosign-btn')?.addEventListener('click', async (event) => {
+      const btn = event.currentTarget;
+      const cmdEl = root.querySelector('#tier2-v2-cosign-cmd');
+      const ok = await copyText((cmdEl && cmdEl.textContent) || tier2DefaultCosign);
+      const orig = btn.textContent;
+      btn.textContent = ok ? 'Copied' : 'Copy failed';
+      setTimeout(() => { btn.textContent = orig; }, 1600);
+    });
+
+    root.querySelector('#tier2-v2-preflight-btn')?.addEventListener('click', async () => {
+      const repoInput = root.querySelector('#tier2-v2-repo-input');
+      const shaInput = root.querySelector('#tier2-v2-sha-input');
+      const statusEl = root.querySelector('#tier2-v2-status-msg');
+      const candidate_repo = String(repoInput?.value || '').trim();
+      const candidate_sha = String(shaInput?.value || '').trim().toLowerCase();
+      if (statusEl) {
+        statusEl.dataset.state = '';
+        statusEl.textContent = 'Running pre-flight reachability & ownership check…';
+      }
+      try {
+        const res = await fetch('/api/capstone/preflight', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ candidate_repo, candidate_sha })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Pre-flight check failed.');
+        if (data.quota) renderTier2Quota(data.quota);
+        if (statusEl) {
+          statusEl.dataset.state = 'verified';
+          statusEl.textContent = `Pre-flight passed: ${data.preflight?.candidate_repo || candidate_repo} @ ${candidate_sha.slice(0, 12)} is public and ownership-verified (${data.preflight?.ownership_method || 'repo_owner'}). Quota not consumed.`;
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.dataset.state = 'error';
+          statusEl.textContent = err.message || 'Pre-flight check failed.';
+        }
+      }
+    });
+
+    root.querySelector('#tier2-v2-dispatch-btn')?.addEventListener('click', async () => {
+      const repoInput = root.querySelector('#tier2-v2-repo-input');
+      const shaInput = root.querySelector('#tier2-v2-sha-input');
+      const statusEl = root.querySelector('#tier2-v2-status-msg');
+      const candidate_repo = String(repoInput?.value || '').trim();
+      const candidate_sha = String(shaInput?.value || '').trim().toLowerCase();
+      if (statusEl) {
+        statusEl.dataset.state = '';
+        statusEl.textContent = 'Dispatching Tier 2 v2.0.0 blind grader workflow…';
+      }
+      try {
+        const res = await fetch('/api/capstone/dispatch', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ candidate_repo, candidate_sha })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Dispatch failed.');
+        if (data.quota) renderTier2Quota(data.quota);
+        if (statusEl) {
+          statusEl.dataset.state = 'verified';
+          statusEl.textContent = `Dispatched run ${data.dispatch_id} (${data.grader_tag || 'v2.0.0'}). Polling live status…`;
+        }
+        await loadTier2DispatchPanel();
+      } catch (err) {
+        if (statusEl) {
+          statusEl.dataset.state = 'error';
+          statusEl.textContent = err.message || 'Dispatch failed.';
+        }
+      }
+    });
+
+    loadTier2DispatchPanel();
 
     root.querySelector('#capstone-review-btn')?.addEventListener('click', () => {
       window.AgentBox.Sound.play('click');

@@ -6462,3 +6462,137 @@ body.modal-open {
   .live-benchmark-card .live-benchmark-six-col th:nth-child(6),
   .live-benchmark-card .live-benchmark-six-col td:nth-child(6) { width: 12%; }
 }
+
+
+/* ==========================================================================
+   Stage 3 — Tier 2 v2.0.0 Authenticated Dispatch Control Panel
+   ========================================================================== */
+.tier2-v2-spec-card {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  border-radius: 10px;
+  background: rgba(8, 13, 24, 0.55);
+}
+.tier2-v2-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.tier2-v2-hash code,
+.tier2-v2-spec-card code {
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+.tier2-v2-isolation-summary {
+  margin: 8px 0 12px;
+  line-height: 1.55;
+}
+.tier2-v2-cli-box {
+  margin-top: 8px;
+}
+.tier2-v2-cli-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.tier2-v2-pre {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.45);
+  overflow-x: auto;
+  max-width: 100%;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.tier2-v2-auth-gate {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px dashed var(--border-subtle, rgba(255, 255, 255, 0.18));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.tier2-v2-operator-panel {
+  margin-top: 14px;
+}
+.tier2-v2-operator-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tier2-v2-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.tier2-v2-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.tier2-v2-runs-wrap {
+  margin-top: 16px;
+}
+.tier2-v2-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.tier2-v2-runs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.tier2-v2-runs-table th,
+.tier2-v2-runs-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  vertical-align: top;
+  word-break: break-word;
+}
+.tier2-v2-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.tier2-api-disclosure {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+}
+.tier2-api-disclosure summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.tier2-api-disclosure-body {
+  margin-top: 8px;
+  line-height: 1.55;
+}
+.tier2-api-disclosure-body ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+@media (max-width: 640px) {
+  .tier2-v2-spec-grid,
+  .tier2-v2-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
