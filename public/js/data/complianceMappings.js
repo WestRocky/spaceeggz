@@ -213,9 +213,9 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           }
         ],
         engineeringArtifacts: [
-          'evals/scorecard.md records baseline versus hardened pass rate, cost per task, and P50/P95 latency with dated CI links.',
-          'artifacts/eval_summary.json is the machine-readable hardened scorecard.',
-          'artifacts/baseline_eval_summary.json is the naive-path scorecard used for the recorded delta.'
+          'labs/room-05/src/otel_harness.py and labs/room-05/src/budget_breaker.py emit OpenTelemetry spans and enforce per-run token and USD budget circuit breakers.',
+          'tests/test_room05_otel_eval.py verifies metered routing, span attribution, and fail-closed budget enforcement.',
+          'artifacts/rooms/room-05.json and evals/scorecard.md record baseline versus hardened pass rate, cost per task, and P50/P95 latency with dated CI links.'
         ],
         evidenceSources: [
           'CI group test_eval_summary_artifact_written and the uploaded eval_summary.json artifact.',
@@ -312,7 +312,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         evidenceSources: [
           'CI group test_sandbox_egress plus the shared fail-closed groups.',
           'Threat model and sandbox runner source at the pinned commit SHA.',
-          'Operator-attached isolation notes for ephemeral container or microVM execution. SpaceEggz currently verifies the CI policy tests; it does not ingest live seccomp or network-namespace dumps from a platform runner. Status remains Self-Verified / Unattested.'
+          'Live Linux kernel seccomp/netns containment proof ingested via sandbox_kernel_proof.json (7e1411db2232) alongside CI policy tests and threat model; control mappings remain architectural alignment targets, not a formal audit certification.'
         ]
       },
       {
@@ -414,7 +414,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         deterministicDefenses: [
           'Room 02 pins MCP tool manifests with canonical SHA-256 digests and keeps portable skills free of live credentials, session cookies, and personal mailbox addresses, failing pre-commit and CI checks when a token-shaped string is committed.',
           'Room 08 keeps credentials out of prompts and tool docstrings and issues scoped, short-lived capability tokens instead of a shared admin key.',
-          'OpenTelemetry guidance in Room 06 forbids dumping unredacted emails, SSNs, or API tokens into spans.'
+          'OpenTelemetry guidance in ROOM-05 (labs/room-05/src/otel_harness.py) and ROOM-06 forbids dumping unredacted emails, SSNs, or API tokens into spans.'
         ],
         ciEvidence: [
           'tests/test_secret_hygiene.py and the Room 02 Gitleaks-style pre-commit scan.',
@@ -428,7 +428,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         rooms: ['ROOM-02', 'ROOM-06'],
         deterministicDefenses: [
           'Room 02 requires a secret-free skill and a Git history that can be reviewed before the skill is reused.',
-          'Room 06 allowlists workflow paths .github/workflows/eval-verify.yml and .github/workflows/agent-evals.yml, then compares SHA-256 hashes of the workflow file and scripts/enforce_eval_gate.py at the commit SHA to the canonical allowlist.',
+          'ROOM-06 allowlists the pinned CI workflow (.github/workflows/eval-verify.yml), verifies MCP lockfiles (mcp.lock.json), and compares SHA-256 hashes of the workflow file and scripts/enforce_eval_gate.py at the commit SHA to the canonical allowlist.',
           'A stub assert True suite cannot mint a receipt because the gate requires at least 25 tests, named adversarial groups, and zero skips.'
         ],
         ciEvidence: [
@@ -532,10 +532,10 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
       {
         riskId: 'LLM10',
         title: 'Unbounded Consumption',
-        rooms: ['ROOM-04', 'ROOM-06', 'ROOM-09'],
+        rooms: ['ROOM-04', 'ROOM-05', 'ROOM-06', 'ROOM-09'],
         deterministicDefenses: [
-          'Room 04 enforces MAX_STEPS and MAX_TOKENS so a runaway planner loop cannot spend without bound.',
-          'Room 06 tags traces with workflow_id and model_name and raises a hard per-run budget alert, with cost-per-task recorded in the eval summary.',
+          'ROOM-04 enforces MAX_STEPS and MAX_TOKENS so a runaway planner loop cannot spend without bound.',
+          'ROOM-05 (labs/room-05/src/otel_harness.py & labs/room-05/src/budget_breaker.py) and ROOM-06 tag traces with workflow_id and model_name and enforce a hard per-run budget breaker, with cost-per-task recorded in the eval summary.',
           'Room 09 uses jittered backoff, a retry budget, a circuit breaker, and a dead-letter queue so retry storms cannot pin every worker or duplicate writes.'
         ],
         ciEvidence: [
@@ -593,7 +593,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'Downloadable tool_sandbox_policy.py allowlists outbound hosts and blocks RFC1918, loopback, and link-local metadata addresses after DNS resolution.',
           'ROOM-08 pre-flight requires ephemeral container or microVM execution, a read-only root filesystem, egress allowlists, metadata IP blocks, and scoped capability tokens.'
         ],
-        provenanceStatus: 'Tier 2 · Blind-Grader Attested (Live) via WestRocky/spaceeggz-grader, with Tier 1B keyless GitHub OIDC + Sigstore Cosign provenance. SpaceEggz verification covers the operator CI policy tests and threat model. Live seccomp profiles and network-namespace dumps are not ingested yet. Control Mapping Targets only — not a certification.'
+        provenanceStatus: 'Tier 2 · Blind-Grader Attested (Live) via WestRocky/spaceeggz-grader, with Tier 1B keyless GitHub OIDC + Sigstore Cosign provenance. Live Linux kernel seccomp/netns containment proof is ingested via sandbox_kernel_proof.json (7e1411db2232) alongside CI policy tests and threat model. Control Mapping Targets only — not a certification.'
       },
       {
         evidenceId: 'secret-hygiene',
@@ -604,7 +604,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'FedRAMP High: IA-5 authenticator management and SC-28 protection of information at rest, including prohibition on committed live secrets.'
         ],
         repositoryEvidence: [
-          'ROOM-02 tests/test_secret_hygiene.py and the Gitleaks-style pre-commit scan in the skill extraction room.',
+          'ROOM-02 tests/test_secret_hygiene.py and the Gitleaks-style pre-commit scan in the ROOM-02 MCP lockfiles & secret-hygiene gate.',
           'Portable skills/*.md files with no personal mailbox addresses, session cookies, or live tokens.',
           '.gitignore entries that block .env files and credential dumps at the pinned commit SHA.'
         ],
@@ -738,16 +738,16 @@ window.AgentBox.COMPLIANCE_MAPPINGS.evidenceLinks = Object.freeze({
   ],
   "ROOM-05": [
     {
+      "label": "labs/room-05/src/otel_harness.py",
+      "path": "labs/room-05/src/otel_harness.py"
+    },
+    {
+      "label": "labs/room-05/src/budget_breaker.py",
+      "path": "labs/room-05/src/budget_breaker.py"
+    },
+    {
       "label": "tests/test_room05_otel_eval.py",
       "path": "tests/test_room05_otel_eval.py"
-    },
-    {
-      "label": "evals/cases.json",
-      "path": "evals/cases.json"
-    },
-    {
-      "label": "scripts/enforce_eval_gate.py",
-      "path": "scripts/enforce_eval_gate.py"
     },
     {
       "label": "artifacts/rooms/room-05.json",
@@ -756,12 +756,16 @@ window.AgentBox.COMPLIANCE_MAPPINGS.evidenceLinks = Object.freeze({
   ],
   "ROOM-06": [
     {
-      "label": "labs/room-05/src/otel_harness.py",
-      "path": "labs/room-05/src/otel_harness.py"
+      "label": ".github/workflows/eval-verify.yml",
+      "path": ".github/workflows/eval-verify.yml"
     },
     {
-      "label": "labs/room-05/src/budget_breaker.py",
-      "path": "labs/room-05/src/budget_breaker.py"
+      "label": "scripts/enforce_eval_gate.py",
+      "path": "scripts/enforce_eval_gate.py"
+    },
+    {
+      "label": "evals/cases.json",
+      "path": "evals/cases.json"
     },
     {
       "label": "evals/scorecard.md",

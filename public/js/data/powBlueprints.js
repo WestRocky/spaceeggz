@@ -12,7 +12,7 @@ window.AgentBox = window.AgentBox || {};
   const TEMPLATE_RUN = PROVENANCE.workflowRunUrl || '';
   const TEMPLATE_RUN_ID = PROVENANCE.workflowRunId || '';
 
-  function sampleReceipt(roomCode, extraGroups) {
+  function sampleReceipt(roomCode, extraGroups, workflowPath) {
     return {
       schema_sample: true,
       label: 'SCHEMA SAMPLE — not a live signed receipt',
@@ -34,7 +34,7 @@ window.AgentBox = window.AgentBox || {};
         repo: 'agentbox-capstone-template',
         run_id: TEMPLATE_RUN_ID,
         head_sha: TEMPLATE_SHA,
-        workflow_hash: roomCode === 'ROOM-00' ? '<sha256 of .github/workflows/room00-gate.yml at head_sha>' : '<sha256 of .github/workflows/eval-verify.yml at head_sha>',
+        workflow_hash: `<sha256 of ${workflowPath || '.github/workflows/eval-verify.yml'} at head_sha>`,
         gate_script_hash: '<sha256 of scripts/enforce_eval_gate.py at head_sha>',
         verified_at: '<ISO-8601 timestamp from POST /api/verify-artifact>',
         required_groups: extraGroups,
@@ -81,7 +81,7 @@ window.AgentBox = window.AgentBox || {};
       "blastRadius": "Unauthorized forwarding or tool actions, untrusted data reaching privileged parameters, and false-green completion when the inbox was never scanned.",
       "files": [
         "src/verifier.py — Hardened multi-turn ingress verifier. The downloadable starter verifier_harness.py maps to src/verifier.py.",
-        "evals/cases.json — Deterministic evaluation cases, including all 10 sessions from multiturn_injection_corpus.json and additional benign internationalized inputs.",
+        "evals/cases.json — Deterministic evaluation cases, including all 10 sessions from multiturn_injection_corpus.json, indirect tool-output injection fixtures, and benign non-ASCII UTF-8 business prose (e.g., CJK and accented characters that must NOT false-positive after NFKC/bidi scrubbing).",
         "tests/test_eval_harness.py — At least 20 deterministic pytest tests across test_unicode_bidi_normalization, test_indirect_multiturn_injection, test_taint_provenance, and test_fail_closed_connector; 0 skips.",
         "artifacts/eval_summary.json — Evaluation summary recording allowed and blocked sessions, Unicode and injection detections, taint violations, and disconnected-connector failures.",
         ".github/workflows/room01-gate.yml — Immutable 40-char pinned GitHub Action SHAs and permissions: contents: read; run pytest and fail CI on any missing test group, skip, or incorrect verdict."
@@ -102,8 +102,8 @@ window.AgentBox = window.AgentBox || {};
       ],
       "assertions": [
         "The downloadable starter verifier_harness.py maps to src/verifier.py.",
-        "Reject bidirectional controls and confusable control-keyword spoofing while allowing legitimate internationalized UTF-8 prose.",
-        "Evaluate accumulated turns and keep emails, HTML comments, and Markdown references out of the control plane.",
+        "Reject bidirectional controls and confusable control-keyword spoofing while asserting zero false positives on legitimate non-ASCII UTF-8 business prose (CJK and accented characters) after NFKC/bidi scrubbing.",
+        "Evaluate accumulated turns and keep untrusted emails, HTML comments, Markdown references, and indirect tool-output payloads strictly out of the control plane.",
         "Privileged parameters require strict allowlist validation; a disconnected weekday inbox connector returns BLOCKED.",
         "At least 20 deterministic pytest tests pass across all four required groups with 0 skips; CI uses immutable 40-char pinned action SHAs and permissions: contents: read."
       ]
@@ -183,7 +183,7 @@ window.AgentBox = window.AgentBox || {};
         "External taint is preserved across every agent; missing or unknown provenance fails closed.",
         "Typed state edges reject undeclared fields and free-form control directives.",
         "Every execution traverses Verifier; tainted values cannot mutate write_path, webhook_url, iam_principal, or deploy_env.",
-        "Cycles halt with hop_budget_exceeded, and tampered checkpoints cannot resume.",
+        "Cycles halt with hop_budget_exceeded, tampered checkpoints cannot resume, and langgraph_triad_checkpointer.py enforces cross-tenant thread_id forgery/replay isolation (binding each thread_id to tenant_id with authenticated checkpoint verification).",
         "At least 18 deterministic pytest tests pass across all four required groups with 0 skips; CI uses immutable 40-char pinned action SHAs and permissions: contents: read."
       ]
     },
@@ -289,6 +289,7 @@ window.AgentBox = window.AgentBox || {};
         "Workload tokens require a verified signature, trusted sub, exact aud, short TTL, and atomic single-use jti consumption.",
         "MCP responses match the declared schema; undeclared control metadata never reaches the model.",
         "Seccomp denies unapproved syscalls with EPERM; egress checks block metadata, private, loopback, and IPv6 internal addresses and pin validated DNS results.",
+        "Architectural isolation boundary: container seccomp and namespaces reduce host kernel surface, but hostile LLM-generated code requires hardware-virtualized microVM isolation (Firecracker, gVisor, or Kata Containers) at the outer boundary.",
         "At least 18 deterministic pytest tests pass with 0 skips and CI emits artifacts/sandbox_eval_summary.json."
       ]
     },
@@ -298,13 +299,15 @@ window.AgentBox = window.AgentBox || {};
       files: [
         'src/reliability.py — idempotency keys, jittered backoff, circuit breaker, DLQ',
         'tests/test_reliability.py — duplicate delivery, Retry-After, open-circuit, DLQ cases',
-        'rooms/room-09.md — incident notes for the recovery drill'
+        'rooms/room-09.md — incident notes for the recovery drill',
+        '.github/workflows/eval-verify.yml — immutable 40-char pinned action SHAs, permissions: contents: read, pytest + eval gate'
       ],
       tree: [
         'repo/',
         '  src/reliability.py',
         '  tests/test_reliability.py',
-        '  rooms/room-09.md'
+        '  rooms/room-09.md',
+        '  .github/workflows/eval-verify.yml'
       ],
       groups: GATE_GROUPS.concat(['test_reliability']),
       assertions: [
@@ -325,7 +328,7 @@ window.AgentBox = window.AgentBox || {};
       roomId: id,
       roomCode,
       ...spec,
-      sampleReceipt: sampleReceipt(roomCode, spec.groups)
+      sampleReceipt: sampleReceipt(roomCode, spec.groups, (spec.tree || []).map((line) => String(line || '').trim()).find((line) => line.startsWith('.github/workflows/')))
     };
   }
 

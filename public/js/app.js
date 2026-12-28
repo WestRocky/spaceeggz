@@ -1519,7 +1519,7 @@ window.AgentBox.App = (function () {
           <h2>Disclaimer of Warranties</h2>
           <p>SpaceEggz is provided <strong>"AS IS"</strong> and <strong>"AS AVAILABLE"</strong>, without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, or non-infringement.</p>
           <h2>Limitation of Liability</h2>
-          <p>To the maximum extent permitted by law, Space Eggz LLC, its maintainers, and contributors are not liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of data, profits, or revenue arising from your use of the site or labs.</p>
+          <p>To the maximum extent permitted by law, Space Eggz LLC, its maintainers, and contributors are not liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of data, profits, or revenue arising from your use of the site or rooms.</p>
           <h2>Governing Law</h2>
           <p>These terms are governed by the laws of the <strong>${escapeHtml(TERMS_GOVERNING_LAW)}</strong>, without regard to conflict-of-law principles.</p>
           <div class="hero-actions">
