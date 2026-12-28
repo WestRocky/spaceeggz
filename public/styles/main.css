@@ -6197,3 +6197,64 @@ body.modal-open {
 @media (min-width: 901px) {
   .trust-boundary-grid:has(> .trust-boundary-reviewer) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Structured benchmark latency and reference evaluation target wrapping */
+@media (min-width: 901px) {
+  .showcase-metric[data-telemetry="live_model_structured_agentic"] {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .showcase-metric[data-telemetry="live_model_structured_agentic"] .showcase-value {
+    white-space: nowrap;
+    text-align: left;
+    max-width: 100%;
+  }
+}
+.operator-eval .table-scroll.operator-eval-scroll table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+.operator-eval .table-scroll.operator-eval-scroll th,
+.operator-eval .table-scroll.operator-eval-scroll td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-overflow: clip;
+}
+.operator-eval .table-scroll.operator-eval-scroll td.operator-eval-target {
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+@media (max-width: 640px) {
+  .operator-eval .table-scroll.operator-eval-scroll th,
+  .operator-eval .table-scroll.operator-eval-scroll td {
+    padding: 6px 4px;
+    font-size: 11px;
+  }
+  .operator-eval > .table-scroll-hint {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .showcase-metric[data-telemetry="live_model_structured_agentic"] {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .showcase-metric[data-telemetry="live_model_structured_agentic"] .showcase-value {
+    white-space: normal;
+    text-align: left;
+    max-width: 100%;
+  }
+}
+@media (max-width: 640px) {
+  .operator-eval .table-scroll.operator-eval-scroll th:nth-child(1) { width: 27%; }
+  .operator-eval .table-scroll.operator-eval-scroll th:nth-child(2),
+  .operator-eval .table-scroll.operator-eval-scroll th:nth-child(3) { width: 19%; }
+  .operator-eval .table-scroll.operator-eval-scroll th:nth-child(4) { width: 35%; }
+}

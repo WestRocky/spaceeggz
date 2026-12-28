@@ -442,7 +442,7 @@ window.AgentBox.App = (function () {
     const heroRoomTarget = room01Locked ? 'room-00' : 'room-01';
     const heroRoomLabel = room01Locked
       ? (room01Gate.completed === 0 ? 'Start Room 00' : `Continue Room 00 (${room01Gate.completed}/${room01Gate.total})`)
-      : (room01Gate.completed > 0 ? 'Continue Room 01' : 'Start Lab 1');
+      : (room01Gate.completed > 0 ? 'Continue Room 01' : 'Start Room 01');
     const postmortemRoomTarget = room01Locked ? 'room-00' : 'room-01';
     const postmortemRoomLabel = room01Locked
       ? `Complete Room 00 (${room01Gate.completed}/${room01Gate.total}) to unlock Room 01 →`
@@ -698,14 +698,14 @@ window.AgentBox.App = (function () {
         <div class="panel-header">
           <div>
             <div class="eyebrow">ENGINEERING PREREQUISITES</div>
-            <h2>Required before the labs count as hiring evidence</h2>
+            <h2>Required before the rooms count as hiring evidence</h2>
           </div>
           <span class="tag tag-amber">NOT A WEEKEND CHECKLIST</span>
         </div>
         <p class="prereq-inline" data-prereq-inline>
           <span>Python 3.12+</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>Git &amp; GitHub Actions</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>JSON Schema / Pydantic</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>CLI debugging</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>basic REST/LLM API error handling</span>
         </p>
-        <p class="muted">Labs assume you can write tests, read a failing CI log, and debug a schema or HTTP error without a no-code shortcut.</p>
+        <p class="muted">Rooms assume you can write tests, read a failing CI log, and debug a schema or HTTP error without a no-code shortcut.</p>
       </section>
     `;
   }
@@ -1317,11 +1317,11 @@ window.AgentBox.App = (function () {
     const faqs = [
       {
         q: 'Who should NOT start here?',
-        a: 'This is not a weekend checklist. Do not start here if you cannot yet write Python 3.12+, use Git and GitHub Actions, validate JSON Schema / Pydantic, debug from a CLI, or handle basic REST/LLM API errors. Labs assume you can write tests, read a failing CI log, and debug a schema or HTTP error without a no-code shortcut.'
+        a: 'This is not a weekend checklist. Do not start here if you cannot yet write Python 3.12+, use Git and GitHub Actions, validate JSON Schema / Pydantic, debug from a CLI, or handle basic REST/LLM API errors. Rooms assume you can write tests, read a failing CI log, and debug a schema or HTTP error without a no-code shortcut.'
       },
       {
         q: 'Is SpaceEggz free?',
-        a: 'Yes. The SpaceEggz labs on spaceeggz.com are free to use. GitHub and the optional AI assistants have their own free plans if you choose to use them.'
+        a: 'Yes. The SpaceEggz rooms on spaceeggz.com are free to use. GitHub and the optional AI assistants have their own free plans if you choose to use them.'
       },
       {
         q: 'What is Proof of Work and why connect GitHub?',
@@ -1336,8 +1336,8 @@ window.AgentBox.App = (function () {
         a: 'No. Sync marks completed tasks as verified and never publishes the secret DRILL-CHECKPOINT strings. Your public repo shows progress, not the answers.'
       },
       {
-        q: 'Do I need my own AI bot to do the labs?',
-        a: 'No. Any free assistant works alongside the labs, including Grok at grok.com, ChatGPT, Claude, or Gemini. If you want a private setup, you can use local Ollama instead.'
+        q: 'Do I need my own AI bot to do the rooms?',
+        a: 'No. Any free assistant works alongside the rooms, including Grok at grok.com, ChatGPT, Claude, or Gemini. If you want a private setup, you can use local Ollama instead.'
       },
       {
         q: 'Where is my progress saved?',
@@ -1368,7 +1368,7 @@ window.AgentBox.App = (function () {
           <div>
             <h2>Sign in</h2>
             <p>Create a free account so your progress can follow you. Open <strong>Sign In</strong> and choose <strong>Create Account</strong> to register with email and password, then sign in to sync your progress to the cloud.${githubOAuthCopy('You can also use <strong>Sign in with GitHub</strong>.')} GitHub PoW is a separate step for verifying your GitHub username and repository.</p>
-            <p class="muted">Guests can still try the labs. Guest progress stays in this browser until you sign in.</p>
+            <p class="muted">Guests can still try the rooms. Guest progress stays in this browser until you sign in.</p>
             <div class="hero-actions">
               ${(() => {
                 const user = window.AgentBox.Auth && window.AgentBox.Auth.getUser && window.AgentBox.Auth.getUser();
@@ -1389,7 +1389,7 @@ window.AgentBox.App = (function () {
             <ul class="start-plain-list">
               <li><strong>Tasks</strong> ask you to audit forensic JSONL traces and code for security failures. Submit the local verifier digest <code>ROOMXX-VERIFIED:&lt;12-hex&gt;</code> to record a local checkpoint, and submit a passing GitHub Actions CI run to verify your repository.</li>
               <li><strong>Hints</strong> are optional. Use one if you are stuck.</li>
-              <li><strong>The lab workspace</strong> is a safe practice pane. Change the controls, run the check, and read the result.</li>
+              <li><strong>The room workspace</strong> is a safe practice pane. Change the controls, run the check, and read the result.</li>
               <li><strong>Local verifier checks</strong> confirm your work offline. Run the room's local verifier and submit its deterministic digest, <code>ROOMXX-VERIFIED:&lt;12-hex&gt;</code>. A correct check marks the task complete locally.</li>
             </ul>
             <div class="hero-actions">
@@ -1421,13 +1421,13 @@ window.AgentBox.App = (function () {
           <div class="start-step-num">4</div>
           <div>
             <h2>Don't have your own AI bot?</h2>
-            <p>You do not need one. Signed-in members can use the built-in <strong>Study Bot</strong> button in the corner. You can also use any free browser assistant next to the labs:</p>
+            <p>You do not need one. Signed-in members can use the built-in <strong>Study Bot</strong> button in the corner. You can also use any free browser assistant next to the rooms:</p>
             <ul class="start-plain-list">
               <li><a href="https://grok.com" target="_blank" rel="noopener noreferrer">Grok</a> at grok.com</li>
               <li>ChatGPT, Claude, or Gemini in the browser</li>
               <li><a href="https://ollama.com" target="_blank" rel="noopener noreferrer">Ollama</a> if you want a private local setup</li>
             </ul>
-            <p class="muted">The labs themselves run in SpaceEggz. An assistant is optional help, not a requirement.</p>
+            <p class="muted">The rooms themselves run in SpaceEggz. An assistant is optional help, not a requirement.</p>
           </div>
         </li>
       </ol>
@@ -1514,7 +1514,7 @@ window.AgentBox.App = (function () {
             <li>Do not run security or adversarial testing techniques from these labs against systems you do not own or lack explicit written authorization to test.</li>
           </ul>
           <h2>Accounts &amp; Termination</h2>
-          <p>Accounts are optional and may be suspended or terminated if used to abuse platform rate limits, submit forged attestations, or violate these terms. You may stop using the service and revoke GitHub OAuth access at any time.</p>
+          <p>Accounts are optional and may be suspended or terminated if used to abuse platform rate limits, submit forged attestations, or violate these terms. You may stop using the service at any time. You can delete your account and associated Cloudflare D1 progress at any time via <strong>Local state → Delete Account &amp; Cloud Data</strong>, and revoke GitHub OAuth access where enabled.</p>
           <h2>Attestation &amp; Control-Mapping Disclaimers</h2>
           <p>Self-hosted GitHub Actions receipts remain <strong>Tier 1 · Self-Verified / Unattested</strong> unless a Tier 2 external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>) verifies them. <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation. Regulatory tables (including NIST AI RMF, OWASP LLM Top 10, FedRAMP, and CMMC mappings) are <strong>Control Mapping &amp; Architectural Alignment Targets only — not a certification</strong> or formal audit opinion.</p>
           <h2>Disclaimer of Warranties</h2>
