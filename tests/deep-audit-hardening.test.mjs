@@ -141,3 +141,51 @@ test('Sign In modal includes Forgot password? control and inline recovery guidan
   assert.equal(html.includes('Start free'), false);
   assert.equal(html.includes('FREE HANDS-ON LABS'), false);
 });
+
+test('public/_redirects does not rewrite /.well-known/security.txt to SPA index.html', () => {
+  const redirects = read('public/_redirects');
+  assert.doesNotMatch(redirects, /^\/\*\s+\/index\.html/m, 'No catch-all SPA rewrite shadowing /.well-known/security.txt');
+  assert.doesNotMatch(redirects, /security\.txt/i);
+});
+
+test('#/field-manual eliminates gethostbyname SSRF, unsalted PII sha256, mutable Docker tags, naive Retry-After, and invalid stdlib logging', () => {
+  const codex = read('public/js/data/codexEntries.js');
+  assert.equal(codex.includes('socket.gethostbyname'), false, 'must not use socket.gethostbyname');
+  assert.doesNotMatch(codex, /scrub_span_attributes[\s\S]{0,220}k:\s*hashlib\.sha256\(/, 'must not use unsalted hashlib.sha256 for PII');
+  assert.equal(codex.includes('agent-sandbox:pinned'), false, 'must not use mutable :pinned tag');
+  assert.ok(codex.includes('socket.getaddrinfo'), 'must resolve IPv4 and IPv6 via getaddrinfo');
+  assert.ok(codex.includes('ipv4_mapped'), 'must check IPv4-mapped IPv6 addresses');
+  assert.ok(codex.includes('allow_redirects=False'), 'must disable unvalidated redirects');
+  assert.ok(codex.includes('hmac.new(kms_key'), 'must use keyed HMAC with KMS key for PII correlation');
+  assert.ok(codex.includes('@sha256:'), 'must pin container image by immutable digest');
+  assert.ok(codex.includes('parsedate_to_datetime'), 'must parse RFC 7231 HTTP-date Retry-After');
+  assert.ok(codex.includes('502') && codex.includes('503') && codex.includes('504'), 'must cover 502/503/504 transient statuses');
+  assert.doesNotMatch(codex, /log\.warning\([^)]*error=type\(exc\)/, 'must not pass non-stdlib error= kwarg to log.warning');
+  assert.ok(codex.includes('extra={\\"error\\": type(exc).__name__}'), 'must pass valid stdlib extra={} to log.warning');
+});
+
+test('#/operator/reference aligns OpenTelemetry FedRAMP citation to ROOM-05 and removes skill extraction lab wording', () => {
+  const mappings = read('public/js/data/complianceMappings.js');
+  assert.equal(mappings.includes('skill extraction lab'), false);
+  assert.equal(mappings.includes('Room 06 OpenTelemetry or Langfuse spans'), false);
+  assert.ok(mappings.includes('ROOM-05 (labs/room-05/src/otel_harness.py & budget_breaker.py) OpenTelemetry or Langfuse spans'));
+});
+
+test('#/command-hq contains zero personal Gmail input and zero FREE HANDS-ON LABS strings', () => {
+  const app = read('public/js/app.js');
+  const html = read('public/index.html');
+  assert.equal(app.includes('personal Gmail input'), false);
+  assert.equal(app.includes('FREE HANDS-ON LABS'), false);
+  assert.equal(html.includes('FREE HANDS-ON LABS'), false);
+  assert.equal(app.includes('SpaceEggz labs, reference harnesses'), false);
+});
+
+test('#/capstone Stage 3 documents How to Trigger Tier 2 Blind Grading workflow and offline cosign verification', () => {
+  const cap = read('public/js/capstone.js');
+  assert.ok(cap.includes('How to Trigger Tier 2 Blind Grading'));
+  assert.ok(cap.includes('/api/attestation/external'));
+  assert.ok(cap.includes('blind_grade_verdict.json'));
+  assert.ok(cap.includes('blind_grade_verdict.sigstore.json'));
+  assert.ok(cap.includes('cosign verify-blob'));
+  assert.equal(cap.includes('docker pull ghcr.io/westrocky/spaceeggz-grader'), false);
+});
