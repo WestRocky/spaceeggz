@@ -3,10 +3,17 @@
  *
  * Cryptographic verification is delegated to the pinned `cosign` binary.
  * This process never implements Sigstore, Fulcio, or Rekor itself.
+ *
+ * Dual-generation OIDC identity policy (strict fail-closed):
+ *   - OIDC Issuer (both generations): https://token.actions.githubusercontent.com
+ *   - Legacy v1.0.0 policy ("v1"): exact pinned workflow identities for archived
+ *     v1.0.0 attestations (e.g. sha256:bbbd77db… / Run #52185962686).
+ *   - Open-runner v2.x policy ("v2"): exact tag-pinned grade-submission.yml regex:
+ *     ^https://github\.com/WestRocky/spaceeggz-grader/\.github/workflows/grade-submission\.yml@refs/tags/v2\.[0-9]+\.[0-9]+$
  */
 
 import { execFile } from 'node:child_process';
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual, X509Certificate } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
@@ -15,12 +22,29 @@ import { fileURLToPath } from 'node:url';
 
 export const SERVICE_NAME = 'spaceeggz-cosign-verifier';
 export const OIDC_ISSUER = 'https://token.actions.githubusercontent.com';
-export const CERTIFICATE_IDENTITY_REGEXP =
-  '^https://github\\.com/WestRocky/spaceeggz-grader/\\.github/workflows/.*$';
+
+export const V2_IDENTITY_REGEXP =
+  '^https://github\\.com/WestRocky/spaceeggz-grader/\\.github/workflows/grade-submission\\.yml@refs/tags/v2\\.[0-9]+\\.[0-9]+$';
+
+// Backwards-compatible alias now strictly pinned to v2.x open-runner tag releases.
+export const CERTIFICATE_IDENTITY_REGEXP = V2_IDENTITY_REGEXP;
+
+export const BLIND_GRADE_IDENTITY =
+  'https://github.com/WestRocky/spaceeggz-grader/.github/workflows/blind-grade.yml@refs/heads/main';
+
+export const LEGACY_TIER2_ATTEST_IDENTITY =
+  'https://github.com/WestRocky/spaceeggz-grader/.github/workflows/tier2-attest.yml@refs/heads/main';
+
+export const LEGACY_V1_IDENTITIES = Object.freeze([
+  BLIND_GRADE_IDENTITY,
+  LEGACY_TIER2_ATTEST_IDENTITY
+]);
+
 export const COSIGN_TIMEOUT_MS = 15_000;
 export const MAX_BODY_BYTES = 1_048_576;
 
-const IDENTITY_RE = new RegExp(CERTIFICATE_IDENTITY_REGEXP);
+const V2_IDENTITY_RE = new RegExp(V2_IDENTITY_REGEXP);
+const LEGACY_V1_SET = new Set(LEGACY_V1_IDENTITIES);
 const VERIFY_PATHS = new Set(['/', '/verify']);
 
 function json(res, status, body) {
@@ -68,6 +92,64 @@ function serializeBundle(bundle) {
   return '';
 }
 
+function parseBundleObject(bundle) {
+  if (bundle && typeof bundle === 'object') return bundle;
+  if (typeof bundle === 'string') {
+    try {
+      return JSON.parse(bundle);
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+/**
+ * Best-effort extraction of the Fulcio X.509 URI SAN from a Sigstore bundle.
+ * Used only to surface the exact verified OIDC subject in the JSON response;
+ * cryptographic enforcement is always performed by the pinned `cosign` CLI.
+ */
+export function extractBundleCertificateSubject(bundle) {
+  const parsed = parseBundleObject(bundle);
+  if (!parsed || typeof parsed !== 'object') return null;
+  const vm = parsed.verificationMaterial;
+  const rawBytes =
+    vm?.certificate?.rawBytes ||
+    vm?.x509CertificateChain?.certificates?.[0]?.rawBytes;
+  if (typeof rawBytes !== 'string' || !rawBytes.trim()) return null;
+  try {
+    const der = Buffer.from(rawBytes, 'base64');
+    const cert = new X509Certificate(der);
+    const san = String(cert.subjectAltName || '');
+    const match = san.match(/URI:([^,\s]+)/);
+    return match ? match[1].trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Classifies a candidate certificate_identity against the dual-generation policy.
+ * Returns { ok: true, grader_policy: 'v1' | 'v2', exactIdentity } or { ok: false, reason }.
+ */
+export function classifyCertificateIdentity(identity) {
+  const trimmed = trim(identity);
+  if (!trimmed) {
+    return { ok: false, reason: 'certificate_identity is empty' };
+  }
+  if (V2_IDENTITY_RE.test(trimmed)) {
+    return { ok: true, grader_policy: 'v2', exactIdentity: trimmed };
+  }
+  if (LEGACY_V1_SET.has(trimmed)) {
+    return { ok: true, grader_policy: 'v1', exactIdentity: trimmed };
+  }
+  return {
+    ok: false,
+    reason:
+      'certificate_identity rejected by fail-closed policy (must match v2.x grade-submission.yml tag release or archived v1.0.0 identity)'
+  };
+}
+
 function sortKeys(value) {
   if (Array.isArray(value)) return value.map(sortKeys);
   if (value && typeof value === 'object') {
@@ -84,13 +166,10 @@ export function canonicalAttestationPayload(attestation) {
   return `${JSON.stringify(sortKeys(attestation), null, 2)}\n`;
 }
 
-export const BLIND_GRADE_IDENTITY =
-  'https://github.com/WestRocky/spaceeggz-grader/.github/workflows/blind-grade.yml@refs/heads/main';
-
-export function cosignVerifyBlobArgs({ bundlePath, payloadPath, certificateIdentity }) {
+export function cosignVerifyBlobArgs({ bundlePath, payloadPath, certificateIdentity, identityRegexp }) {
   const identityArgs = certificateIdentity
     ? ['--certificate-identity', certificateIdentity]
-    : ['--certificate-identity-regexp', CERTIFICATE_IDENTITY_REGEXP];
+    : ['--certificate-identity-regexp', identityRegexp || V2_IDENTITY_REGEXP];
   return [
     'verify-blob',
     '--bundle',
@@ -157,15 +236,44 @@ function runCosign(bin, args, timeoutMs) {
 export async function verifyRequest(body, options = {}) {
   const apiIssuer = trim(body?.certificate_oidc_issuer);
   if (apiIssuer && apiIssuer !== OIDC_ISSUER) {
-    return fail(422, 'certificate_oidc_issuer must be https://token.actions.githubusercontent.com');
+    return fail(403, 'certificate_oidc_issuer must be https://token.actions.githubusercontent.com');
   }
 
-  const identity = trim(body?.certificate_identity);
-  if (identity && identity !== BLIND_GRADE_IDENTITY && !IDENTITY_RE.test(identity)) {
-    return fail(422, 'certificate_identity is not pinned to WestRocky/spaceeggz-grader workflows');
+  const requiredPolicy = trim(body?.required_policy || body?.grader_policy).toLowerCase();
+  if (requiredPolicy && requiredPolicy !== 'v1' && requiredPolicy !== 'v2') {
+    return fail(422, 'required_policy must be "v1" or "v2"');
   }
-  // Any explicit certificate_identity is pinned exactly. Omitting it keeps the legacy regexp.
-  const exactIdentity = identity;
+
+  const explicitIdentity = trim(body?.certificate_identity);
+  const extractedSubject = extractBundleCertificateSubject(body?.bundle);
+
+  let graderPolicy = 'v2';
+  let exactIdentity = '';
+  let identityRegexp = V2_IDENTITY_REGEXP;
+
+  if (explicitIdentity) {
+    const classified = classifyCertificateIdentity(explicitIdentity);
+    if (!classified.ok) {
+      return fail(403, classified.reason);
+    }
+    graderPolicy = classified.grader_policy;
+    exactIdentity = classified.exactIdentity;
+    identityRegexp = '';
+  } else if (extractedSubject) {
+    const classified = classifyCertificateIdentity(extractedSubject);
+    if (!classified.ok) {
+      return fail(403, classified.reason);
+    }
+    graderPolicy = classified.grader_policy;
+    exactIdentity = classified.exactIdentity;
+    identityRegexp = '';
+  } else if (requiredPolicy === 'v1') {
+    return fail(403, 'explicit archived v1.0.0 certificate_identity is required for v1 policy');
+  }
+
+  if (requiredPolicy && graderPolicy !== requiredPolicy) {
+    return fail(403, `certificate_identity matched policy "${graderPolicy}" but "${requiredPolicy}" is required`);
+  }
 
   const serializedBundle = serializeBundle(body?.bundle);
   if (!serializedBundle) {
@@ -189,6 +297,8 @@ export async function verifyRequest(body, options = {}) {
     return fail(422, 'attestation payload is required');
   }
 
+  const verifiedSha256 = sha256Hex(payload);
+
   const bin = trim(options.cosignBin || process.env.COSIGN_BIN) || 'cosign';
   const timeoutMs = Number(options.timeoutMs || process.env.COSIGN_TIMEOUT_MS) || COSIGN_TIMEOUT_MS;
   let workDir = '';
@@ -198,14 +308,34 @@ export async function verifyRequest(body, options = {}) {
     const payloadPath = path.join(workDir, 'attestation.json');
     await writeFile(bundlePath, serializedBundle, 'utf8');
     await writeFile(payloadPath, payload, 'utf8');
-    const result = await runCosign(bin, cosignVerifyBlobArgs({ bundlePath, payloadPath, certificateIdentity: exactIdentity }), timeoutMs);
+    const result = await runCosign(
+      bin,
+      cosignVerifyBlobArgs({
+        bundlePath,
+        payloadPath,
+        certificateIdentity: exactIdentity || undefined,
+        identityRegexp: identityRegexp || undefined
+      }),
+      timeoutMs
+    );
     if (!result.ok) {
       if (result.missing) return fail(422, 'cosign binary is not available');
       if (result.timedOut) return fail(422, 'cosign verify-blob timed out');
       const detail = trim(result.stderr || result.stdout) || 'cosign verify-blob failed';
       return fail(422, detail.slice(0, 500));
     }
-    return { status: 200, body: { verified: true } };
+    const verifiedSubject = exactIdentity || extractedSubject || V2_IDENTITY_REGEXP;
+    return {
+      status: 200,
+      body: {
+        verified: true,
+        grader_policy: graderPolicy,
+        oidc_subject: verifiedSubject,
+        certificate_identity: verifiedSubject,
+        certificate_oidc_issuer: OIDC_ISSUER,
+        verified_sha256: verifiedSha256
+      }
+    };
   } catch (err) {
     return fail(422, trim(err && err.message) || 'cosign verification failed');
   } finally {
@@ -218,7 +348,7 @@ export async function verifyRequest(body, options = {}) {
 export async function handleRequest(req, res, options = {}) {
   const url = new URL(req.url || '/', 'http://127.0.0.1');
   if (req.method === 'GET' && url.pathname === '/healthz') {
-    json(res, 200, { ok: true, service: SERVICE_NAME });
+    json(res, 200, { ok: true, service: SERVICE_NAME, policies: ['v1', 'v2'] });
     return;
   }
 
