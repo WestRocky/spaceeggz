@@ -1635,6 +1635,7 @@ window.AgentBox.App = (function () {
 
     refreshHud();
     bindViewEvents(main);
+    if (window.AgentBox.Provenance && window.AgentBox.Provenance.hydrateBenchmark) window.AgentBox.Provenance.hydrateBenchmark(main);
     if (currentView === 'foundations' && window.AgentBox.Foundations) window.AgentBox.Foundations.bind(main);
   }
 

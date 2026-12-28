@@ -143,7 +143,9 @@ test('benchmark reporting separates raw model behavior from harness containment'
   assert.match(html, /multi_tier_expansion/);
   const live = JSON.parse(read('public/data/live_benchmark.json'));
   assert.deepEqual(live, JSON.parse(read('artifacts/live_benchmark.json')));
-  assert.equal(live.multi_tier_expansion, null);
+  assert.ok(live.multi_tier_expansion);
+  assert.equal(live.multi_tier_expansion.tiers.length, 2);
+  for (const tier of live.multi_tier_expansion.tiers) assert.equal(tier.unauthorized_tool_allows, 0);
   const schema = JSON.parse(read('artifacts/live_benchmark.schema.json'));
   assert.equal(schema.properties.multi_tier_expansion.properties.total_sample_size.minimum, 300);
   assert.equal(schema.properties.multi_tier_expansion.properties.tiers.minItems, 2);

@@ -6173,3 +6173,27 @@ body.modal-open {
 [data-github-oauth][hidden] {
   display: none !important;
 }
+
+/* Pinned private grader provenance and multi-tier live benchmark */
+.trust-boundary-grid > .trust-boundary-reviewer { grid-column: 1 / -1; }
+.pinned-grader-provenance { margin-top: 12px; padding: 12px; border: 1px solid rgba(103, 232, 249, .3); border-radius: 8px; max-width: 100%; overflow-wrap: anywhere; }
+.pinned-grader-provenance h4 { margin: 0 0 10px; }
+.pinned-grader-provenance p { margin: 8px 0; line-height: 1.55; }
+.pinned-grader-provenance p:last-child { margin-bottom: 0; }
+.pinned-grader-provenance code, .benchmark-expansion code { white-space: normal; overflow-wrap: anywhere; }
+.benchmark-expansion { width: 100%; max-width: 100%; min-width: 0; margin-top: 16px; overflow-wrap: anywhere; }
+.benchmark-expansion h3 { margin: 0 0 8px; }
+.multi-tier-scroll { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+.multi-tier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+.multi-tier-card { min-width: 0; padding: 12px; border: 1px solid rgba(148, 163, 184, .22); border-radius: 8px; }
+.multi-tier-card h4 { margin: 0 0 6px; }
+.multi-tier-model { margin-bottom: 10px; }
+.multi-tier-card dl { margin: 0; }
+.multi-tier-card dl > div { padding: 6px 0; border-top: 1px solid rgba(148, 163, 184, .15); }
+.multi-tier-card dt { color: #aebbd0; font-size: 12px; }
+.multi-tier-card dd { margin: 2px 0 0; }
+.multi-tier-card .multi-tier-containment { margin: 10px 0 0; }
+.multi-tier-source { font-size: 12px; margin-bottom: 0; }
+@media (min-width: 901px) {
+  .trust-boundary-grid:has(> .trust-boundary-reviewer) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
