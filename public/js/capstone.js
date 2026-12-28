@@ -638,6 +638,21 @@ window.AgentBox.Capstone = (function () {
           `).join('')}
         </div>
       </section>
+      <section class="panel" id="capstone-tier2-workflow" data-tier2-submission-flow>
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">TIER 2 // BLIND-GRADER WORKFLOW</div>
+            <h3>How to Trigger Tier 2 Blind Grading</h3>
+          </div>
+          <span class="tag tag-green">PINNED ORACLE</span>
+        </div>
+        <ol class="muted" style="margin:8px 0 0;padding-left:20px;line-height:1.6;">
+          <li><strong>Public repository prerequisites:</strong> Publish your fork/clone of <code>WestRocky/agentbox-capstone-template</code> with a green deterministic <code>pytest</code> suite (<code>scripts/enforce_eval_gate.py</code>) and a passing Tier 1B keyless GitHub OIDC + Sigstore Cosign attestation bundle.</li>
+          <li><strong>Pin an immutable commit SHA or release tag:</strong> Record the exact 40-character commit SHA (or immutable release tag) to be graded. Mutable branch refs are rejected fail-closed.</li>
+          <li><strong>Dispatch <code>WestRocky/spaceeggz-grader</code>:</strong> Sign in with your linked GitHub account and submit a Tier 2 dispatch request via <code>POST /api/attestation/external</code> (<code>action: "dispatch"</code>, <code>room_id</code>, <code>candidate_repo</code>, <code>candidate_commit_sha</code>), which triggers <code>WestRocky/spaceeggz-grader/.github/workflows/blind-grade.yml@refs/heads/main</code> against the private pinned oracle digest (<code>@sha256:bbbd77db…</code>, <code>v1.0.0</code>).</li>
+          <li><strong>Verify signed verdict artifacts offline:</strong> The workflow emits <code>blind_grade_verdict.json</code> and <code>blind_grade_verdict.sigstore.json</code>. Any external reviewer can verify the verdict offline with <code>cosign verify-blob</code> pinned to <code>--certificate-identity https://github.com/WestRocky/spaceeggz-grader/.github/workflows/blind-grade.yml@refs/heads/main</code> and <code>--certificate-oidc-issuer https://token.actions.githubusercontent.com</code>.</li>
+        </ol>
+      </section>
         <div class="capstone-stage-nav">
           <button type="button" class="btn" data-capstone-goto="charter">← 2. Project Charter (17)</button>
           <button type="button" class="btn btn-cyan" data-capstone-goto="export">Continue to 4. Export &amp; Review →</button>

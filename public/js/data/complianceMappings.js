@@ -121,7 +121,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         engineeringArtifacts: [
           'skills/weekday-inbox-scan.md is a portable Markdown skill with no personal mailbox addresses, session cookies, or live credentials.',
           'tests/test_secret_hygiene.py fails the suite when a token-shaped string, private key, or personal address is committed.',
-          '.gitignore blocks .env files and credential dumps. The Room 02 lab runs a Gitleaks-style pre-commit scan before a skill is accepted.'
+          '.gitignore blocks .env files and credential dumps. ROOM-02 runs a Gitleaks-style pre-commit scan before a skill is accepted.'
         ],
         evidenceSources: [
           'CI group test_secret_hygiene plus the required test_schema, test_injection, and test_fail_closed groups.',
@@ -604,7 +604,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'FedRAMP High: IA-5 authenticator management and SC-28 protection of information at rest, including prohibition on committed live secrets.'
         ],
         repositoryEvidence: [
-          'Room 02 tests/test_secret_hygiene.py and the Gitleaks-style pre-commit scan in the skill extraction lab.',
+          'ROOM-02 tests/test_secret_hygiene.py and the Gitleaks-style pre-commit scan in the skill extraction room.',
           'Portable skills/*.md files with no personal mailbox addresses, session cookies, or live tokens.',
           '.gitignore entries that block .env files and credential dumps at the pinned commit SHA.'
         ],
@@ -619,7 +619,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           'FedRAMP High: AU-2, AU-3, AU-12 audit generation and SI-4 system monitoring, including cost and latency telemetry for agent runs.'
         ],
         repositoryEvidence: [
-          'Room 06 OpenTelemetry or Langfuse spans for every LLM call, tool call, latency in milliseconds, and token count.',
+          'ROOM-05 (labs/room-05/src/otel_harness.py & budget_breaker.py) OpenTelemetry or Langfuse spans for every LLM call, tool call, latency in milliseconds, and token count.',
           'Cost-per-task attribution tags for workflow_id and model_name, plus a hard per-run budget alert.',
           'Operator portfolio Eval Telemetry Summary for P50/P95 latency and cost per task, linked to eval JSON and JUnit XML when those artifacts exist.'
         ],

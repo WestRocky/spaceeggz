@@ -35,7 +35,7 @@ window.AgentBox.CODEX_ENTRIES = [
     title: 'Fail-Open Exception Handling',
     rule: 'Fail-closed default: except Exception: return Verdict(status="BLOCKED", reason=type(e).__name__).',
     badPattern: 'except Exception: return {"approved": True}',
-    goodPattern: "try:\n    return policy_verifier.check(action_payload)\nexcept Exception as exc:\n    log.warning(\"verifier_failed\", error=type(exc).__name__)\n    return Verdict(status=\"BLOCKED\", reason=f\"verifier_{type(exc).__name__}\")",
+    goodPattern: "try:\n    return policy_verifier.check(action_payload)\nexcept Exception as exc:\n    log.warning(\"verifier_failed: %s\", type(exc).__name__, extra={\"error\": type(exc).__name__})\n    return Verdict(status=\"BLOCKED\", reason=f\"verifier_{type(exc).__name__}\")",
     failureMode: 'Silent policy bypasses whenever a verifier API times out or returns malformed JSON.'
   },
   {
@@ -112,7 +112,7 @@ window.AgentBox.CODEX_ENTRIES = [
     title: 'Host-Level Shell/Python Execution',
     rule: 'Baseline container hardening (--pids-limit=64, non-root UID, --cap-drop=ALL, no-new-privileges, --read-only, noexec/nosuid tmpfs, --network=none, CPU/memory caps). Shared-kernel Docker is a baseline control only: executing untrusted LLM-generated code in high-assurance or multi-tenant environments requires microVM / kernel-level isolation (Firecracker, gVisor, or Kata Containers).',
     badPattern: 'subprocess.run(llm_generated_cmd, shell=True) on the app server.',
-    goodPattern: "# Baseline container (use Firecracker, gVisor, or Kata Containers for untrusted multi-tenant code)\ndocker run --rm --network=none --read-only --user 65532:65532 --pids-limit=64 \\\n  --cap-drop=ALL --security-opt=no-new-privileges \\\n  --security-opt=seccomp=profiles/tool-sandbox.json \\\n  --memory=256m --cpus=0.5 --tmpfs /tmp:rw,noexec,nosuid,size=64m \\\n  agent-sandbox:pinned python3 /work/run_tool.py",
+    goodPattern: "# Baseline container (use Firecracker, gVisor, or Kata Containers for untrusted multi-tenant code)\ndocker run --rm --network=none --read-only --user 65532:65532 --pids-limit=64 \\\n  --cap-drop=ALL --security-opt=no-new-privileges \\\n  --security-opt=seccomp=profiles/tool-sandbox.json \\\n  --memory=256m --cpus=0.5 --tmpfs /tmp:rw,noexec,nosuid,size=64m \\\n  ghcr.io/org/agent-sandbox@sha256:4f8a9c2e1b7d3065a81e2c4f9b0d6a7e3c5f1a8b2d4e6f9a0c1b2d3e4f5a6b7c python3 /work/run_tool.py",
     failureMode: 'Remote Code Execution (RCE) and lateral movement from a single prompt injection.'
   },
   {
@@ -121,9 +121,9 @@ window.AgentBox.CODEX_ENTRIES = [
     room: 'ROOM-08',
     roomId: 'room-08',
     title: 'Unrestricted Outbound Egress',
-    rule: 'Strict domain allowlist, block RFC1918/loopback/cloud metadata IPs (169.254.169.254).',
+    rule: 'Strict HTTPS + domain allowlist, resolve IPv4/IPv6 via getaddrinfo (including IPv4-mapped IPv6), pin the validated IP at the transport layer with allow_redirects=False to prevent DNS-rebinding TOCTOU, and enforce egress at an out-of-band network boundary (Envoy, Cilium, or dedicated egress proxy) in multi-tenant production.',
     badPattern: "Letting an agent's HTTP tool fetch arbitrary URLs supplied by the model.",
-    goodPattern: "def assert_safe_egress(url: str, allowlist: set[str]) -> str:\n    host = urlparse(url).hostname or \"\"\n    if host not in allowlist: raise PermissionError(\"domain_not_allowed\")\n    ip = ipaddress.ip_address(socket.gethostbyname(host))\n    if ip.is_private or ip.is_loopback or ip.is_link_local:\n        raise PermissionError(f\"blocked_resolved_ip:{ip}\")",
+    goodPattern: "# Production multi-tenant systems must enforce egress at Envoy/Cilium/egress-proxy.\ndef safe_https_get(url: str, allowlist: set[str]):\n    p = urlparse(url)\n    if p.scheme != \"https\" or p.hostname not in allowlist:\n        raise PermissionError(\"disallowed_scheme_or_host\")\n    addrs = socket.getaddrinfo(p.hostname, p.port or 443, type=socket.SOCK_STREAM)\n    pinned = None\n    for _, _, _, _, sa in addrs:\n        ip = ipaddress.ip_address(sa[0])\n        check = ip.ipv4_mapped or ip  # catches ::ffff:169.254.169.254\n        if (check.is_private or check.is_loopback or check.is_link_local\n                or check.is_multicast or check.is_reserved or check.is_unspecified):\n            raise PermissionError(f\"blocked_ip:{ip}\")\n        pinned = pinned or str(ip)\n    # Pin validated IP at transport (preserve TLS SNI + Host header) & disable redirects\n    return pinned_tls_client.get(url, pinned_ip=pinned, sni=p.hostname, allow_redirects=False)",
     failureMode: 'Server-Side Request Forgery (SSRF) and blind data exfiltration.'
   },
   {
@@ -156,7 +156,7 @@ window.AgentBox.CODEX_ENTRIES = [
     title: 'Logging Raw User Payloads in Traces',
     rule: 'PII scrubbing/hashing at the tracer exporter while retaining structural metadata and hashes.',
     badPattern: 'Dumping full unredacted emails, SSNs, or API tokens into OpenTelemetry spans.',
-    goodPattern: "def scrub_span_attributes(attrs: dict[str, str]) -> dict[str, str]:\n    return {\n        k: hashlib.sha256(v.encode()).hexdigest()[:16] if k in PII_KEYS else REDACT_RE.sub(\"[REDACTED]\", v)\n        for k, v in attrs.items()\n    }",
+    goodPattern: "# Use irreversible [REDACTED] unless cross-span correlation is required; never unsalted SHA-256.\ndef scrub_span_attributes(attrs: dict[str, str], kms_key: bytes) -> dict[str, str]:\n    return {\n        k: hmac.new(kms_key, v.encode(), hashlib.sha256).hexdigest()[:16] if k in PII_KEYS\n           else REDACT_RE.sub(\"[REDACTED]\", v)\n        for k, v in attrs.items()\n    }",
     failureMode: 'Turning your observability stack into a secondary breach target.'
   },
   {
@@ -209,9 +209,9 @@ window.AgentBox.CODEX_ENTRIES = [
     room: 'ROOM-09',
     roomId: 'room-09',
     title: 'Immediate Tight-Loop Retries on HTTP 429',
-    rule: 'Exponential backoff with full jitter, respecting Retry-After headers and max retry budgets.',
+    rule: 'Exponential backoff with full jitter across 429/502/503/504, parsing RFC 7231 Retry-After (delta-seconds or HTTP-date) with a strict upper-bound sleep cap and max retry budget.',
     badPattern: 'Retrying rate-limited API calls immediately in a for loop.',
-    goodPattern: "for attempt in range(MAX_RETRIES):  # MAX_RETRIES = 4\n    resp = client.post(url, json=body)\n    if resp.status_code != 429: return resp\n    wait = float(resp.headers.get(\"Retry-After\", 0)) or random.uniform(0, min(16, 2 ** attempt))\n    time.sleep(wait)",
+    goodPattern: "RETRYABLE = {429, 502, 503, 504}\nMAX_WAIT_S = 30.0\ndef parse_retry_after(hdr: str | None) -> float | None:\n    if not hdr: return None\n    try: return max(0.0, float(hdr))\n    except ValueError:\n        dt = email.utils.parsedate_to_datetime(hdr)\n        return max(0.0, dt.timestamp() - time.time())\nfor attempt in range(MAX_RETRIES):  # MAX_RETRIES = 4\n    resp = client.post(url, json=body)\n    if resp.status_code not in RETRYABLE: return resp\n    ra = parse_retry_after(resp.headers.get(\"Retry-After\"))\n    wait = min(MAX_WAIT_S, ra if ra is not None else random.uniform(0, min(16, 2 ** attempt)))\n    time.sleep(wait)",
     failureMode: 'Self-inflicted retry storms that amplify outages.'
   },
   {

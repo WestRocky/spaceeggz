@@ -1505,12 +1505,12 @@ window.AgentBox.App = (function () {
           </div>
           <p class="mono muted"><strong>Effective Date:</strong> December 27, 2026 · <strong>Operator:</strong> Space Eggz LLC (Colorado, USA) · <strong>Open-Source License:</strong> MIT License (for repository code).</p>
           <h2>Open-Source License &amp; Scope</h2>
-          <p>SpaceEggz labs, reference harnesses, and public documentation are open-source under the MIT License for educational and engineering evaluation purposes.</p>
+          <p>SpaceEggz rooms, reference harnesses, and public documentation are open-source under the MIT License for educational and engineering evaluation purposes.</p>
           <h2>Acceptable Use</h2>
           <ul class="start-plain-list">
             <li>Do not abuse, bypass, or flood Cloudflare Workers AI / Study Bot rate limits or authentication endpoints.</li>
             <li>Do not falsify, forge, or misrepresent Proof of Work receipts, commit SHAs, or external attestations.</li>
-            <li>Do not run security or adversarial testing techniques from these labs against systems you do not own or lack explicit written authorization to test.</li>
+            <li>Do not run security or adversarial testing techniques from these rooms against systems you do not own or lack explicit written authorization to test.</li>
           </ul>
           <h2>Accounts &amp; Termination</h2>
           <p>Accounts are optional and may be suspended or terminated if used to abuse platform rate limits, submit forged attestations, or violate these terms. You may stop using the service at any time. You can delete your account and associated Cloudflare D1 progress at any time via <strong>Local state → Delete Account &amp; Cloud Data</strong>, and revoke GitHub OAuth access where enabled.</p>
