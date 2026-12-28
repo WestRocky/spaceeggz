@@ -36,7 +36,7 @@ window.AgentBox.App = (function () {
 
   // Optional private privacy-request inbox. Leave empty until configured;
   // when non-empty, #/privacy renders a private mailto link automatically.
-  const PRIVACY_CONTACT_EMAIL = '';
+  const PRIVACY_CONTACT_EMAIL = 'privacy@spaceeggz.com';
   // Governing law jurisdiction for #/terms (adjust here if needed).
   const TERMS_GOVERNING_LAW = 'State of Colorado, United States';
 
@@ -441,8 +441,8 @@ window.AgentBox.App = (function () {
     const room01Locked = room01Gate.status === 'LOCKED';
     const heroRoomTarget = room01Locked ? 'room-00' : 'room-01';
     const heroRoomLabel = room01Locked
-      ? (room01Gate.completed === 0 ? 'Start Room 00' : `Continue Room 00 (${room01Gate.completed}/${room01Gate.total})`)
-      : (room01Gate.completed > 0 ? 'Continue Room 01' : 'Start Room 01');
+      ? (room01Gate.completed === 0 ? 'Enter Room 00 →' : `Continue Room 00 (${room01Gate.completed}/${room01Gate.total}) →`)
+      : (room01Gate.completed > 0 ? 'Continue Room 01 →' : 'Enter Room 01 →');
     const postmortemRoomTarget = room01Locked ? 'room-00' : 'room-01';
     const postmortemRoomLabel = room01Locked
       ? `Complete Room 00 (${room01Gate.completed}/${room01Gate.total}) to unlock Room 01 →`
@@ -451,17 +451,16 @@ window.AgentBox.App = (function () {
     return `
       <section class="hero-banner">
         <div class="hero-copy">
-          <div class="eyebrow">FREE HANDS-ON LABS</div>
+          <div class="eyebrow">FREE HANDS-ON ROOMS</div>
           <h1>Learn to build AI agents that fail safely.</h1>
           <p>
-            Free, hands-on labs for fail-closed verifiers, secret hygiene, cryptographic approval gates,
+            Free, hands-on rooms for fail-closed verifiers, secret hygiene, cryptographic approval gates,
             LangGraph routing, and metered eval telemetry. A pre-flight Python and Git primer is included
             for motivated builders; the 10-room crucible enforces production security-engineering standards
             with CI-verified proof of work.
           </p>
           <div class="hero-actions">
-            <button type="button" class="btn btn-primary" data-nav="start">Start free</button>
-            <button type="button" class="btn btn-cyan" data-open-room="${heroRoomTarget}" data-hq-hero-room-cta>${heroRoomLabel}</button>
+            <button type="button" class="btn btn-primary" data-open-room="${heroRoomTarget}" data-hq-hero-room-cta>${heroRoomLabel}</button>
             <button type="button" class="btn btn-sm" data-open-dossier="${publicDossierHandle()}">View example portfolio</button>
           </div>
           <a class="hero-start-link" href="#/start-here">New to SpaceEggz? Start the 4-step orientation →</a>
@@ -488,7 +487,7 @@ window.AgentBox.App = (function () {
       <section class="panel postmortem-card" data-postmortem-card>
         <div class="panel-header">
           <div>
-            <div class="eyebrow">FAILURE POST-MORTEM // SILENT-SKIP CONNECTOR BUG</div>
+            <div class="eyebrow">FAILURE POST-MORTEM // SILENT-SKIP UPSTREAM CONNECTOR BUG</div>
             <h3>Architectural post-mortem</h3>
           </div>
           <span class="tag tag-amber">FAIL-CLOSED</span>
@@ -496,19 +495,19 @@ window.AgentBox.App = (function () {
         <dl class="postmortem-grid">
           <div>
             <dt>Root Cause</dt>
-            <dd>Unhandled connector disconnect silently skipped the personal Gmail input instead of halting.</dd>
+            <dd>An enterprise upstream ingestion connector returned HTTP <code>401</code>/<code>503</code> or timed out on a degraded/revoked OAuth or API token, and the wrapper coerced the transport fault into <code>items: []</code>—conflating a failed connector with an empty queue.</dd>
           </div>
           <div>
-            <dt>Blast Radius</dt>
-            <dd>Unscanned inbox window with false-green status report and zero operator alert.</dd>
+            <dt>Detection Gap &amp; Blast Radius Boundary</dt>
+            <dd>Unscanned ingestion window with a false-green health report and zero operator alert; high-severity upstream events went unprocessed while downstream summaries reported normal completion.</dd>
           </div>
           <div>
-            <dt>Fail-Closed Fix</dt>
-            <dd>Mandatory input-account assertion + explicit <code>BLOCKED</code> stop state before any summary runs.</dd>
+            <dt>Fail-Closed Invariant</dt>
+            <dd>Explicitly separate <code>CONNECTOR_UNREACHABLE</code> / auth-transport faults (<code>status == "BLOCKED"</code>, immediate fail-closed halt + operator alert) from a verified zero-record poll (<code>status == "OK_EMPTY"</code> backed by an authenticated cursor receipt).</dd>
           </div>
           <div>
             <dt>Regression Test</dt>
-            <dd>Automated disconnect-simulation eval asserting <code>status == "BLOCKED"</code> on missing/empty source feeds.</dd>
+            <dd>Deterministic disconnect-simulation eval injecting HTTP <code>401</code>, <code>503</code>, and socket timeouts, asserting <code>status == "BLOCKED"</code> (<code>CONNECTOR_UNREACHABLE</code>) while permitting <code>status == "OK_EMPTY"</code> only with a valid authenticated cursor receipt.</dd>
           </div>
         </dl>
         <button type="button" class="btn btn-primary btn-sm" data-open-room="${postmortemRoomTarget}" data-hq-postmortem-room-cta>${postmortemRoomLabel}</button>
@@ -518,10 +517,10 @@ window.AgentBox.App = (function () {
         <div>
           <div class="eyebrow">CONTINUE // EXPLORE OR AUDIT</div>
           <h2>Inspect the Proof of Work or Start the 10-Room Learning Path</h2>
-          <p class="muted">Review CI-verified artifacts, live-model benchmarks, and control mappings in the Example portfolio, or work through all 10 fail-closed engineering labs in the Learning Path.</p>
+          <p class="muted">Review CI-verified artifacts, live-model benchmarks, and control mappings in the Example portfolio, or work through all 10 fail-closed engineering rooms in the Learning Path.</p>
         </div>
         <div class="hero-actions hq-continue-actions">
-          <button type="button" class="btn btn-primary" data-nav="start">Start free →</button>
+          <button type="button" class="btn btn-primary" data-nav="start">Start Here Orientation →</button>
           <button type="button" class="btn btn-cyan" data-nav="rooms">Learning Path (10 Rooms) →</button>
           <button type="button" class="btn" data-open-dossier="${publicDossierHandle()}">Example portfolio</button>
           <button type="button" class="btn" id="dash-open-attackbox"><kbd>\`</kbd> Open QuickNav</button>
@@ -553,7 +552,7 @@ window.AgentBox.App = (function () {
     return `
       <div class="page-header">
         <div>
-          <div class="eyebrow">ENGINEERING LABS // ${DATA.rooms.length} ROOMS</div>
+          <div class="eyebrow">ENGINEERING CRUCIBLE // ${DATA.rooms.length} ROOMS</div>
           <h1>Mastery Learning Path</h1>
           <p class="mono lp-effort-summary" data-lp-effort-summary style="margin:6px 0 0;font-size:12.5px;color:var(--neon-cyan);">
             <strong>10 Sequential Rooms · ~65–80h verifiable repo engineering + Capstone</strong>
@@ -619,7 +618,7 @@ window.AgentBox.App = (function () {
               <div class="room-card-actions">
                 ${isLocked
                   ? `<button type="button" class="btn btn-sm room-locked-btn" disabled aria-disabled="true" data-room-locked-cta="${r.id}">LOCKED · Complete ${escapeHtml(prevCode)} (${gate.remaining}/${gate.total} remaining)</button>
-                     <span class="btn btn-sm room-pow-disabled" aria-disabled="true" data-pow-locked="${r.id}">PoW unavailable until unlocked</span>`
+                     <a class="btn btn-sm btn-cyan" data-view-pow="${escapeHtml(r.id)}" data-pow-reviewer-preview="${escapeHtml(r.id)}" href="${escapeHtml(powHref(r.id))}">Reviewer Preview (Read-Only) →</a>`
                   : `<button type="button" class="btn btn-sm btn-primary" data-open-room="${r.id}">Enter Room</button>
                      ${renderPowButton(r)}`
                 }
@@ -1421,7 +1420,7 @@ window.AgentBox.App = (function () {
           <div class="start-step-num">4</div>
           <div>
             <h2>Don't have your own AI bot?</h2>
-            <p>You do not need one. Signed-in members can use the built-in <strong>Study Bot</strong> button in the corner. You can also use any free browser assistant next to the rooms:</p>
+            <p>You do not need one. Guests can try guided <strong>Study Bot</strong> walkthroughs immediately using the button in the corner, and signed-in members get full interactive queries. You can also use any free browser assistant next to the rooms:</p>
             <ul class="start-plain-list">
               <li><a href="https://grok.com" target="_blank" rel="noopener noreferrer">Grok</a> at grok.com</li>
               <li>ChatGPT, Claude, or Gemini in the browser</li>
@@ -1459,7 +1458,7 @@ window.AgentBox.App = (function () {
   function renderGovernancePage(kind) {
     if (kind === 'privacy') {
       const privateContactLine = PRIVACY_CONTACT_EMAIL
-        ? `<li><strong>Private Privacy Requests:</strong> Email <a class="dossier-link" href="mailto:${escapeHtml(PRIVACY_CONTACT_EMAIL)}">${escapeHtml(PRIVACY_CONTACT_EMAIL)}</a> from the address associated with your account to request account or D1 record deletion.</li>`
+        ? `<li><strong>Unauthenticated Privacy Requests (Colorado Privacy Act / GDPR / CCPA):</strong> Email <a class="dossier-link" href="mailto:${escapeHtml(PRIVACY_CONTACT_EMAIL)}">${escapeHtml(PRIVACY_CONTACT_EMAIL)}</a> to submit data access, export, or deletion requests without signing in. Security disclosures are governed by <a class="dossier-link" href="/.well-known/security.txt">/.well-known/security.txt</a>.</li>`
         : '';
       return `
         <section class="panel governance-page" data-governance-page="privacy">
@@ -1542,9 +1541,11 @@ window.AgentBox.App = (function () {
         </div>
         <p class="mono muted"><strong>Platform Operator:</strong> Space Eggz LLC, operating SpaceEggz. The source repositories are hosted under the <code>WestRocky</code> GitHub namespace.</p>
         <h2>Private Security Disclosures</h2>
-        <p><strong>Do not report security vulnerabilities in public GitHub Issues.</strong> Report suspected vulnerabilities privately through GitHub Private Vulnerability Reporting (Security Advisories):</p>
+        <p><strong>Do not report security vulnerabilities in public GitHub Issues.</strong> Report suspected vulnerabilities privately through GitHub Private Vulnerability Reporting (Security Advisories) or via the out-of-band fallback below. Target initial acknowledgment SLA: <strong>72 hours</strong>.</p>
         <ul class="start-plain-list">
-          <li><strong>Private Security Advisory:</strong> <a class="dossier-link" href="https://github.com/WestRocky/spaceeggz/security/advisories/new" target="_blank" rel="noopener noreferrer">github.com/WestRocky/spaceeggz/security/advisories/new</a></li>
+          <li><strong>Private Security Advisory (Preferred):</strong> <a class="dossier-link" href="https://github.com/WestRocky/spaceeggz/security/advisories/new" target="_blank" rel="noopener noreferrer">github.com/WestRocky/spaceeggz/security/advisories/new</a></li>
+          <li><strong>Out-of-Band Email Fallback (No GitHub Account Required):</strong> <a class="dossier-link" href="mailto:security@spaceeggz.com">security@spaceeggz.com</a></li>
+          <li><strong>RFC 9116 Disclosure Metadata:</strong> <a class="dossier-link" href="/.well-known/security.txt">/.well-known/security.txt</a></li>
           <li><strong>Security Policy &amp; Scope:</strong> <a class="dossier-link" href="https://github.com/WestRocky/spaceeggz/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a></li>
         </ul>
         <h2>Public Bug Reports &amp; Engineering Questions</h2>
@@ -2164,21 +2165,12 @@ window.AgentBox.App = (function () {
 
   function openPow(roomId) {
     const target = roomId || 'room-00';
-    const gate = checkRoomGate(target);
-    if (gate.status === 'LOCKED') {
-      gateLockBanner = buildGateLockMessage(target, gate);
-      currentView = 'rooms';
-      closeMobileNav();
-      if (window.location.hash !== '#/learning-path') {
-        history.replaceState(null, '', '#/learning-path');
-      }
-      render();
-      scrollViewToTop();
-      return;
-    }
     gateLockBanner = null;
     powRoomId = target;
-    activeRoomId = powRoomId;
+    const gate = checkRoomGate(target);
+    if (gate.status !== 'LOCKED') {
+      activeRoomId = powRoomId;
+    }
     currentView = 'pow';
     closeMobileNav();
     writeHash();
@@ -2194,7 +2186,17 @@ window.AgentBox.App = (function () {
       gateLockBanner = 'Unknown room route. Choose an unlocked room on the Learning Path to continue sequentially.';
       currentView = 'rooms';
       redirectedLocked = true;
-    } else if ((parsed.view === 'pow' || parsed.view === 'room') && parsed.roomId) {
+    } else if (parsed.view === 'pow' && parsed.roomId) {
+      // Read-only Proof-of-Work specifications are always inspectable by reviewers;
+      // learner task execution and room workspaces remain sequentially gated below.
+      gateLockBanner = null;
+      powRoomId = parsed.roomId;
+      const gate = checkRoomGate(parsed.roomId);
+      if (gate.status !== 'LOCKED') {
+        activeRoomId = parsed.roomId;
+      }
+      currentView = 'pow';
+    } else if (parsed.view === 'room' && parsed.roomId) {
       const gate = checkRoomGate(parsed.roomId);
       if (gate.status === 'LOCKED') {
         gateLockBanner = buildGateLockMessage(parsed.roomId, gate);
@@ -2202,14 +2204,8 @@ window.AgentBox.App = (function () {
         redirectedLocked = true;
       } else {
         gateLockBanner = null;
-        if (parsed.view === 'pow') {
-          powRoomId = parsed.roomId;
-          activeRoomId = parsed.roomId;
-          currentView = 'pow';
-        } else {
-          activeRoomId = parsed.roomId;
-          currentView = 'room';
-        }
+        activeRoomId = parsed.roomId;
+        currentView = 'room';
       }
     } else if (parsed.view === 'operator') {
       gateLockBanner = null;

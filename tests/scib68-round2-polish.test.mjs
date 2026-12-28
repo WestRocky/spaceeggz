@@ -144,7 +144,7 @@ test('Fix 3: cosign verify-blob is collapsed on #/operator/reference and open on
   assert.match(refHtml, /data-cosign-state="live"/);
   assert.doesNotMatch(refHtml, /<details class="planned-tier2-spec"\s+open/);
   assert.match(refHtml, /Live Keyless OIDC \/ Sigstore Cosign Provenance/);
-  assert.match(refHtml, /Tier 2 \(External Learner Attestation\)/);
+  assert.match(refHtml, /Tier 2 — Pinned Private-Oracle Provenance \(Tamper-Evident Blind Grading\)/);
 
   const attested = {
     ...AgentBox.OperatorProfile.referenceDossier(),

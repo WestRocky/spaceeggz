@@ -117,9 +117,9 @@ test('reference portfolio separates self-maintained provenance from external lea
   assert.ok(html.includes('Self-maintained reference pipeline · External learners graded independently by WestRocky/spaceeggz-grader'));
   assert.doesNotMatch(html, /TIER 2 · BLIND-GRADER ATTESTED \(LIVE\)/);
   assert.match(html, /Trust Boundary &amp; Independent Verification/);
-  assert.match(html, /Tier 1 \(Self-Hosted CI Provenance\)/);
-  assert.match(html, /Tier 2 \(External Learner Attestation\)/);
-  assert.match(html, /Zero-Trust Reviewer Reproducibility/);
+  assert.match(html, /Tier 1B — Zero Trust in <code>WestRocky<\/code> \(Public Artifact Verification\)/);
+  assert.match(html, /Tier 2 — Pinned Private-Oracle Provenance \(Tamper-Evident Blind Grading\)/);
+  assert.doesNotMatch(html, /Zero-Trust Reviewer Reproducibility \(No Trust in <code>WestRocky<\/code> Required\)/);
   const command = html.match(/<pre[^>]*data-independent-verify-command[^>]*><code>([\s\S]*?)<\/code><\/pre>/);
   assert.ok(command);
   const text = command[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&');

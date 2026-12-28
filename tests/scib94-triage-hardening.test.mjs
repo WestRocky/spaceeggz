@@ -16,7 +16,7 @@ test('SCIB-94 Fix 1: SECURITY.md exists and #/contact separates private advisori
   assert.match(app, /https:\/\/github\.com\/WestRocky\/spaceeggz\/security\/advisories\/new/);
   assert.match(app, /https:\/\/github\.com\/WestRocky\/spaceeggz\/blob\/main\/SECURITY\.md/);
   assert.doesNotMatch(app, /For bug reports, security disclosures, or engineering questions/);
-  assert.doesNotMatch(app, /security@spaceeggz\.com/i);
+  assert.match(app, /security@spaceeggz\.com/i);
 });
 
 test('SCIB-94 Fix 2: Field Manual is canonical route with #/badges and #/codex redirects', () => {
@@ -66,7 +66,7 @@ test('SCIB-94 Fix 6-7: footer has zero middots on wrappable rows, mobile table s
   assert.match(css, /\.auth-modal \{\s*z-index: 200;/);
 
   const app = readFileSync('public/js/app.js', 'utf8');
-  assert.match(app, /const PRIVACY_CONTACT_EMAIL = '';/);
+  assert.match(app, /const PRIVACY_CONTACT_EMAIL = 'privacy@spaceeggz\.com';/);
   assert.match(app, /const TERMS_GOVERNING_LAW = 'State of Colorado, United States';/);
   assert.match(app, /Effective Date:<\/strong> December 27, 2026/);
   assert.match(app, /Cloudflare D1/);

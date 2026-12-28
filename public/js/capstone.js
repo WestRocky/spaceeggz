@@ -341,7 +341,7 @@ window.AgentBox.Capstone = (function () {
         <div>
           <div class="eyebrow">PERSONAL CAPSTONE // PORTFOLIO TRACK</div>
           <h2>Turn finished rooms into your own project</h2>
-          <p class="muted">The Capstone turns the labs you complete into a unique, recruiter-ready project. Start with a real everyday problem, then design, test, and publish it beside your Proof of Work rooms.</p>
+          <p class="muted">The Capstone turns the rooms you complete into a unique, recruiter-ready project. Start with a real everyday problem, then design, test, and publish it beside your Proof of Work rooms.</p>
         </div>
         <button type="button" class="btn btn-cyan" data-nav="capstone">Open Capstone Track</button>
       </section>
@@ -656,7 +656,7 @@ window.AgentBox.Capstone = (function () {
         <p class="muted">These fields feed the Senior Review Prompt, the Markdown engineering brief, and your public operator profile.</p>
         <form id="capstone-profile-form" class="capstone-form">
           <label>Operator Name
-            <input class="text-input" data-capstone-profile="operatorName" maxlength="80" placeholder="e.g., Lab Operator" value="${escapeHtml(state.profile.operatorName)}" />
+            <input class="text-input" data-capstone-profile="operatorName" maxlength="80" placeholder="e.g., Operator Handle" value="${escapeHtml(state.profile.operatorName)}" />
           </label>
           <label>Verified CI Run or Trace URL (optional)
             <input class="text-input" data-capstone-profile="liveDemoUrl" maxlength="300" placeholder="https://github.com/your-github-handle/agentbox-capstone-template/actions/runs/123456789" value="${escapeHtml(state.profile.liveDemoUrl)}" />

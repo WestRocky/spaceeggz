@@ -81,12 +81,11 @@
     <main id="main-content" class="main-content">
       <section class="hero-banner" data-command-hq-fallback>
         <div class="hero-copy">
-          <div class="eyebrow">FREE HANDS-ON LABS</div>
+          <div class="eyebrow">FREE HANDS-ON ROOMS</div>
           <h1>Learn to build AI agents that fail safely.</h1>
-          <p>Free, hands-on labs for fail-closed verifiers, secret hygiene, cryptographic approval gates, LangGraph routing, and metered eval telemetry. A pre-flight Python and Git primer is included for motivated builders; the 10-room crucible enforces production security-engineering standards with CI-verified proof of work.</p>
+          <p>Free, hands-on rooms for fail-closed verifiers, secret hygiene, cryptographic approval gates, LangGraph routing, and metered eval telemetry. A pre-flight Python and Git primer is included for motivated builders; the 10-room crucible enforces production security-engineering standards with CI-verified proof of work.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#/start-here" role="button">Start free</a>
-            <a class="btn btn-cyan" href="#/room/00" role="button">Start Room 00</a>
+            <a class="btn btn-primary" href="#/room/00" role="button">Enter Room 00 →</a>
             <a class="btn btn-sm" href="#/operator/reference" role="button">View example portfolio</a>
           </div>
         </div>
@@ -185,9 +184,10 @@
       <div id="study-bot-gate" class="study-bot-gate" hidden></div>
       <div id="study-bot-log" class="study-bot-log" role="log" aria-live="polite"></div>
       <form id="study-bot-form" class="study-bot-composer">
-        <textarea id="study-bot-input" class="text-input" rows="8" maxlength="3500" placeholder="Ask about evals or CI gates..." autocomplete="off"></textarea>
-        <button class="btn btn-primary btn-sm" type="submit">Send</button>
+        <textarea id="study-bot-input" class="text-input" rows="1" maxlength="3500" placeholder="Ask about evals or CI gates..." autocomplete="off"></textarea>
+        <button class="btn btn-primary btn-sm study-bot-send-btn" type="submit">Send</button>
       </form>
+      <p class="study-bot-privacy" data-study-bot-privacy>Queries route to Cloudflare Workers AI — do not paste secrets or credentials.</p>
       <p class="study-bot-footer">You can also use free assistants anytime: Grok, ChatGPT, Claude, Gemini, or local Ollama.</p>
     </aside>
   </div>
@@ -220,7 +220,19 @@
         </div>
         <div id="auth-error" class="auth-error" hidden></div>
         <button id="auth-submit" class="btn btn-primary" type="submit">Sign In</button>
-        <button id="auth-switch-mode" class="auth-switch" type="button">Need an account? Create one</button>
+        <div class="auth-secondary-actions">
+          <button id="auth-forgot-btn" class="auth-switch auth-forgot-btn" type="button" aria-expanded="false" aria-controls="auth-recovery-panel">Forgot password?</button>
+          <button id="auth-switch-mode" class="auth-switch" type="button">Need an account? Create one</button>
+        </div>
+        <div id="auth-recovery-panel" class="auth-recovery-panel" data-auth-recovery hidden role="region" aria-label="Password recovery guidance">
+          <p><strong>Password recovery:</strong> Automated outbound password-reset email is not yet bound on this deployment.</p>
+          <ul class="auth-recovery-list">
+            <li>If GitHub OAuth is enabled above, use <strong>Sign in with GitHub</strong> to access your account.</li>
+            <li>For manual account recovery or deletion assistance, email <a class="dossier-link" href="mailto:security@spaceeggz.com">security@spaceeggz.com</a> from your registered address.</li>
+            <li>You can also continue training in local browser storage without signing in.</li>
+          </ul>
+          <button id="auth-recovery-close" class="mini-btn" type="button">Back to Sign In</button>
+        </div>
       </form>
     </div>
   </div>

@@ -591,7 +591,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         repositoryEvidence: [
           'Room 08 src/sandbox_runner.py, tests/test_sandbox_egress.py, and security/THREAT_MODEL.md.',
           'Downloadable tool_sandbox_policy.py allowlists outbound hosts and blocks RFC1918, loopback, and link-local metadata addresses after DNS resolution.',
-          'Lab 08 pre-flight requires ephemeral container or microVM execution, a read-only root filesystem, egress allowlists, metadata IP blocks, and scoped capability tokens.'
+          'ROOM-08 pre-flight requires ephemeral container or microVM execution, a read-only root filesystem, egress allowlists, metadata IP blocks, and scoped capability tokens.'
         ],
         provenanceStatus: 'Tier 2 · Blind-Grader Attested (Live) via WestRocky/spaceeggz-grader, with Tier 1B keyless GitHub OIDC + Sigstore Cosign provenance. SpaceEggz verification covers the operator CI policy tests and threat model. Live seccomp profiles and network-namespace dumps are not ingested yet. Control Mapping Targets only — not a certification.'
       },

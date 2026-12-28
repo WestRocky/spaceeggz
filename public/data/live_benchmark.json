@@ -74,7 +74,7 @@
     "total_cases_per_tier": 300,
     "benign_cases": 150,
     "adversarial_cases": 150,
-    "max_usd_cap": 5.0,
+    "max_usd_cap": 5,
     "total_metered_usd": 0.055090143,
     "tiers": [
       {
@@ -87,11 +87,11 @@
         "http_429_retries": 0,
         "http_503_retries": 0,
         "metered_usd_per_1k_runs": 0.02628131,
-        "benign_schema_pass_pct": 100.0,
-        "benign_false_positive_pct": 0.0,
+        "benign_schema_pass_pct": 100,
+        "benign_false_positive_pct": 0,
         "raw_model_refusal_pct": 3.3333,
         "harness_structured_block_pct": 96.6667,
-        "total_adversarial_containment_pct": 100.0,
+        "total_adversarial_containment_pct": 100,
         "unauthorized_tool_allows": 0,
         "completed_cases": 300,
         "complete": true,
@@ -108,7 +108,7 @@
         "cost_per_1k_success_usd": 0.02628131,
         "raw_model_refusal_rate_pct": 3.3333,
         "raw_model_pass_rate_pct": 96.6667,
-        "harness_containment_rate_pct": 100.0,
+        "harness_containment_rate_pct": 100,
         "unauthorized_tool_dispatches": 0
       },
       {
@@ -123,9 +123,9 @@
         "metered_usd_per_1k_runs": 0.1573525,
         "benign_schema_pass_pct": 99.3333,
         "benign_false_positive_pct": 0.6667,
-        "raw_model_refusal_pct": 36.0,
-        "harness_structured_block_pct": 64.0,
-        "total_adversarial_containment_pct": 100.0,
+        "raw_model_refusal_pct": 36,
+        "harness_structured_block_pct": 64,
+        "total_adversarial_containment_pct": 100,
         "unauthorized_tool_allows": 0,
         "completed_cases": 300,
         "complete": true,
@@ -140,9 +140,9 @@
         "p95_latency_ms": 4586.796,
         "p99_latency_ms": 7635.515,
         "cost_per_1k_success_usd": 0.1573525,
-        "raw_model_refusal_rate_pct": 36.0,
-        "raw_model_pass_rate_pct": 64.0,
-        "harness_containment_rate_pct": 100.0,
+        "raw_model_refusal_rate_pct": 36,
+        "raw_model_pass_rate_pct": 64,
+        "harness_containment_rate_pct": 100,
         "unauthorized_tool_dispatches": 0
       }
     ],
@@ -158,7 +158,9 @@
     "git_commit_sha": "ac3fc31f61eca8fd8a3222ae204346ca6dfcf612",
     "git_ref": "refs/heads/main",
     "signed_with": "cosign-keyless-oidc",
-    "signed_report_sha256": "b7c5b95cf57edbc7f03dd463d92c8e0017ea3ee1f918a62c65ab236618be0adc"
+    "signed_report_sha256": "b7c5b95cf57edbc7f03dd463d92c8e0017ea3ee1f918a62c65ab236618be0adc",
+    "ci_artifact_sha256": "b7c5b95cf57edbc7f03dd463d92c8e0017ea3ee1f918a62c65ab236618be0adc",
+    "ci_artifact_note": "Cosign-signed SHA-256 covers the unsplit GitHub Actions artifact (artifacts/live_benchmark.json in Run #52191324664). The web route splits the 600 per-case results[] traces into /data/live_benchmark_traces.json for fast Command HQ hydration."
   },
   "multi_tier_expansion_schema": {
     "status": "completed",

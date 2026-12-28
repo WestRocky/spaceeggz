@@ -134,9 +134,10 @@ test('hash router guard blocks locked room & PoW routes via replaceState and re-
   assert.ok(replacedHashes.includes('#/learning-path'));
   assert.ok(mainEl.innerHTML.includes('ROOM-04 is locked. Complete ROOM-03 (0/3 done — 3/3 remaining) to continue sequentially.'));
 
+  // Read-only Reviewer Preview allows inspecting locked PoW blueprints while room workspace stays locked
   AgentBox.App.openPow('room-01');
-  assert.equal(locationObj.hash, '#/learning-path');
-  assert.ok(mainEl.innerHTML.includes('ROOM-01 is locked. Complete ROOM-00 (0/3 done — 3/3 remaining)'));
+  assert.equal(locationObj.hash, '#/room/01/pow');
+  assert.ok(mainEl.innerHTML.includes('data-pow-readonly-banner="room-01"'));
 
   solveRoom(AgentBox, 'room-00', 3);
   AgentBox.App.openRoom('room-01');
@@ -153,8 +154,9 @@ test('Learning Path locked cards render disabled CTA, dimmed PoW label, and stat
   AgentBox.App.navigate('rooms');
   const html = mainEl.innerHTML;
   assert.ok(html.includes('LOCKED · Complete ROOM-00 (3/3 remaining)'));
-  assert.ok(html.includes('data-pow-locked="room-01"'));
-  assert.ok(html.includes('PoW unavailable until unlocked'));
+  assert.ok(html.includes('data-pow-reviewer-preview="room-01"'));
+  assert.ok(html.includes('Reviewer Preview (Read-Only) →'));
+  assert.equal(html.includes('PoW unavailable until unlocked'), false);
   assert.ok(html.includes('<details class="room-syllabus-drawer" data-locked-syllabus="room-01">'));
   assert.ok(html.includes('<summary>Prerequisites &amp; Syllabus</summary>'));
   const start = html.indexOf('<details class="room-syllabus-drawer" data-locked-syllabus="room-01">');
@@ -167,17 +169,17 @@ test('Command HQ CTAs dynamically follow getRoomGateState(01) across 0/3, 2/3, a
   const { AgentBox, mainEl } = createSandbox('#/command-hq');
 
   AgentBox.App.navigate('dashboard');
-  assert.ok(mainEl.innerHTML.includes('data-open-room="room-00" data-hq-hero-room-cta>Start Room 00<'));
+  assert.ok(mainEl.innerHTML.includes('data-open-room="room-00" data-hq-hero-room-cta>Enter Room 00 →<'));
   assert.ok(mainEl.innerHTML.includes('data-open-room="room-00" data-hq-postmortem-room-cta>Complete Room 00 (0/3) to unlock Room 01 →<'));
 
   solveRoom(AgentBox, 'room-00', 2);
   AgentBox.App.navigate('dashboard');
-  assert.ok(mainEl.innerHTML.includes('data-open-room="room-00" data-hq-hero-room-cta>Continue Room 00 (2/3)<'));
+  assert.ok(mainEl.innerHTML.includes('data-open-room="room-00" data-hq-hero-room-cta>Continue Room 00 (2/3) →<'));
   assert.ok(mainEl.innerHTML.includes('data-open-room="room-00" data-hq-postmortem-room-cta>Complete Room 00 (2/3) to unlock Room 01 →<'));
 
   solveRoom(AgentBox, 'room-00', 3);
   AgentBox.App.navigate('dashboard');
-  assert.ok(mainEl.innerHTML.includes('data-open-room="room-01" data-hq-hero-room-cta>Start Room 01<'));
+  assert.ok(mainEl.innerHTML.includes('data-open-room="room-01" data-hq-hero-room-cta>Enter Room 01 →<'));
   assert.ok(mainEl.innerHTML.includes('data-open-room="room-01" data-hq-postmortem-room-cta>Enter Room 01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers →<'));
 });
 
