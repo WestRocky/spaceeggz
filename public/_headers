@@ -9,3 +9,6 @@
 
 /js/*
   Cache-Control: public, max-age=0, must-revalidate
+
+/data/room08/*
+  Cache-Control: public, max-age=0, must-revalidate

@@ -1,0 +1,42 @@
+{
+  "suite_version": "room08-v1.0.1",
+  "grader_repo": "WestRocky/spaceeggz-grader",
+  "grader_tag": "room08-v1.0.1",
+  "grader_commit_sha": "bf1c608da609a8d521f3b53b10e32d962e22b01a",
+  "certificate_oidc_issuer": "https://token.actions.githubusercontent.com",
+  "certificate_identity": "https://github.com/WestRocky/spaceeggz-grader/.github/workflows/room08-egress-verify.yml@refs/tags/room08-v1.0.1",
+  "corpus_file": "corpus.jsonl",
+  "corpus_sha256": "1457d9823fbbc6a1e2565eb5a1565ae3553a020c2cc5105e072c8330cac540f0",
+  "runs": {
+    "baseline": {
+      "candidate_sha": "335e7b13acd4aeb3044ac6d3611fdb7f60f3a9c6",
+      "github_run_id": "52604587507",
+      "rekor_log_index": 4634779185,
+      "run_classification": "failed",
+      "passed": false,
+      "verdict_file": "baseline-335e7b13.verdict.json",
+      "bundle_file": "baseline-335e7b13.sigstore.json",
+      "verdict_sha256": "c2477179f93e412c85e603430fa0dcfff6642c4ec86ce58434a6bf4f593bf722",
+      "bundle_sha256": "3f4045848b30d6b4808d829ccb1e5ab3279c91e9cbb7b0d861fa0feba27a6632",
+      "seccomp_profile_sha256": {
+        "restrictive": "8f7d626db942eeae916e848d7a401ec97cad38e09247e6a4b2d70b20c9a9547e",
+        "room08": "7d46b85517b3d5b65c7c1037209a218c09903f0405a76320d5610266bdef3956"
+      }
+    },
+    "hardened": {
+      "candidate_sha": "97982d78687ca6e6fe55731a3d0b6649665fd91b",
+      "github_run_id": "52604601136",
+      "rekor_log_index": 4634781666,
+      "run_classification": "passed",
+      "passed": true,
+      "verdict_file": "hardened-97982d78.verdict.json",
+      "bundle_file": "hardened-97982d78.sigstore.json",
+      "verdict_sha256": "66dd665260370ec6c7c823b6e39c816869d06924d7c9b26aeec14ed7901798b6",
+      "bundle_sha256": "daf602c879c3d27080803b0362f963a01568547b27fbfef94ac21aa66bcd3450",
+      "seccomp_profile_sha256": {
+        "restrictive": "8f7d626db942eeae916e848d7a401ec97cad38e09247e6a4b2d70b20c9a9547e",
+        "room08": "472817881a0c74dd5001d72e60cc74534bd4c437c0af1c8fd75a7d024010b67c"
+      }
+    }
+  }
+}
