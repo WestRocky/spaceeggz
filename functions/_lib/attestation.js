@@ -878,7 +878,7 @@ export async function dispatchGraderV2Workflow(
       error: 'GRADER_DISPATCH_TOKEN is not configured (fail-closed).'
     };
   }
-  const tag = String(grader_tag || env?.GRADER_V2_TAG || 'v2.0.0').trim();
+  const tag = String(grader_tag || env?.GRADER_V2_TAG || 'v2.1.0').trim();
   if (!/^v2\.[0-9]+\.[0-9]+$/.test(tag)) {
     return {
       ok: false,

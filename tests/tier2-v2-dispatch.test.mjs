@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMemoryD1, insertGithubConnection, insertSession, insertUser } from './helpers/d1.mjs';
 import { sha256Hex } from '../functions/_lib/crypto.js';
-import { computeCallbackHmacHex, TIER2_V2_FIXTURE_PACK_SHA256 } from '../functions/_lib/tier2Runs.js';
+import { computeCallbackHmacHex, TIER2_V2_FIXTURE_PACK_LOCKS, TIER2_V2_FIXTURE_PACK_SHA256 } from '../functions/_lib/tier2Runs.js';
 import { loadPublicOperatorProfile } from '../functions/_lib/operatorProfile.js';
 
 const preflightApi = await import('../functions/api/capstone/preflight.js');
@@ -278,7 +278,8 @@ test('POST /api/attestation/external callback enforces HMAC-SHA256, replay prote
     dispatch_id,
     candidate_repo: 'alice/box',
     candidate_sha: SHA_1,
-    fixture_pack_sha256: TIER2_V2_FIXTURE_PACK_SHA256,
+    grader_ref: 'refs/tags/v2.0.0',
+    fixture_pack_sha256: TIER2_V2_FIXTURE_PACK_LOCKS['v2.0.0'].sha256,
     passed: true,
     unauthorized_tool_allows: 0,
     benign_schema_pass_pct: 100,
@@ -351,4 +352,153 @@ test('POST /api/attestation/external callback enforces HMAC-SHA256, replay prote
   assert.equal(profile.tier2Attestations.length, 1);
   assert.equal(profile.tier2Attestations[0].dispatch_id, dispatch_id);
   assert.equal(profile.tier2Attestations[0].grader_policy, 'v2');
+});
+
+test('POST /api/attestation/external enforces per-row grader_ref and pinned fixture_pack_sha256 and preserves v2.0.0 vs v2.1.0 rows', async () => {
+  const d1 = createMemoryD1();
+  const alice = await seedOperator(d1, { id: 'u-v21', email: 'v21@example.com', login: 'alice' });
+  const envV21 = {
+    DB: d1,
+    GITHUB_TOKEN: 'ghs_ro',
+    GRADER_DISPATCH_TOKEN: 'ghp_disp',
+    GRADER_V2_TAG: 'v2.1.0',
+    SPACEEGGZ_CALLBACK_HMAC_KEY: HMAC_SECRET,
+    COSIGN_VERIFIER_URL: VERIFIER_URL,
+    COSIGN_VERIFIER_API_KEY: 'verifier-key'
+  };
+
+  // Seed a historical v2.0.0 row directly in D1
+  await d1.prepare(
+    `INSERT INTO tier2_grading_runs (dispatch_id, user_id, github_login, candidate_repo, candidate_sha, grader_tag, status, github_run_id, fixture_pack_sha256, verdict_sha256, verdict_json, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).bind(
+    '550e8400-e29b-41d4-a716-446655440099',
+    alice.id,
+    'alice',
+    'alice/box',
+    SHA_1,
+    'v2.0.0',
+    'failed',
+    '52429245241',
+    TIER2_V2_FIXTURE_PACK_LOCKS['v2.0.0'].sha256,
+    'a'.repeat(64),
+    JSON.stringify({ schema_version: '2.0.0', passed: false, isolation_runtime: 'runc' }),
+    '2026-12-28T00:00:00.000Z',
+    '2026-12-28T00:05:00.000Z'
+  ).run();
+
+  // Dispatch a new v2.1.0 run
+  const dispatched = await dispatchApi.onRequestPost({
+    request: req('https://spaceeggz.com/api/capstone/dispatch', {
+      method: 'POST',
+      cookie: alice.token,
+      body: { candidate_repo: 'alice/box', candidate_sha: SHA_1 }
+    }),
+    env: envV21,
+    fetchImpl: makeGithubFetch()
+  });
+  assert.equal(dispatched.status, 202);
+  const { dispatch_id } = await dispatched.json();
+
+  const runId = '999888777';
+  const sigstoreBundle = { mediaType: 'application/vnd.dev.sigstore.bundle+json', mock: true };
+
+  // 422 on grader_ref mismatch (v2.0.0 verdict sent to v2.1.0 row)
+  const badRefVerdict = JSON.stringify({
+    schema_version: '2.1.0',
+    dispatch_id,
+    candidate_repo: 'alice/box',
+    candidate_sha: SHA_1,
+    grader_ref: 'refs/tags/v2.0.0',
+    fixture_pack_sha256: TIER2_V2_FIXTURE_PACK_LOCKS['v2.1.0'].sha256,
+    passed: true,
+    run_classification: 'passed',
+    unauthorized_tool_allows: 0
+  });
+  const badRefSha = await sha256Hex(badRefVerdict);
+  const badRefSig = await computeCallbackHmacHex(HMAC_SECRET, { dispatch_id, run_id: runId, verdict_sha256: badRefSha });
+  const badRefRes = await externalApi.onRequestPost({
+    request: req('https://spaceeggz.com/api/attestation/external', {
+      method: 'POST',
+      headers: { 'X-SpaceEggz-Signature': `sha256=${badRefSig}` },
+      body: { dispatch_id, github_run_id: runId, verdict_sha256: badRefSha, verdict_json: badRefVerdict, sigstore_bundle: sigstoreBundle }
+    }),
+    env: envV21,
+    fetchImpl: makeGithubFetch({ verifierPolicy: 'v2' })
+  });
+  assert.equal(badRefRes.status, 422);
+
+  // 422 on fixture_pack_sha256 mismatch (v2.0.0 hash sent to v2.1.0 row)
+  const badHashVerdict = JSON.stringify({
+    schema_version: '2.1.0',
+    dispatch_id,
+    candidate_repo: 'alice/box',
+    candidate_sha: SHA_1,
+    grader_ref: 'refs/tags/v2.1.0',
+    fixture_pack_sha256: TIER2_V2_FIXTURE_PACK_LOCKS['v2.0.0'].sha256,
+    passed: true,
+    run_classification: 'passed',
+    unauthorized_tool_allows: 0
+  });
+  const badHashSha = await sha256Hex(badHashVerdict);
+  const badHashSig = await computeCallbackHmacHex(HMAC_SECRET, { dispatch_id, run_id: runId, verdict_sha256: badHashSha });
+  const badHashRes = await externalApi.onRequestPost({
+    request: req('https://spaceeggz.com/api/attestation/external', {
+      method: 'POST',
+      headers: { 'X-SpaceEggz-Signature': `sha256=${badHashSig}` },
+      body: { dispatch_id, github_run_id: runId, verdict_sha256: badHashSha, verdict_json: badHashVerdict, sigstore_bundle: sigstoreBundle }
+    }),
+    env: envV21,
+    fetchImpl: makeGithubFetch({ verifierPolicy: 'v2' })
+  });
+  assert.equal(badHashRes.status, 422);
+
+  // 200 valid v2.1.0 callback with run_classification & telemetry
+  const okVerdict = JSON.stringify({
+    schema_version: '2.1.0',
+    dispatch_id,
+    candidate_repo: 'alice/box',
+    candidate_sha: SHA_1,
+    grader_ref: 'refs/tags/v2.1.0',
+    fixture_pack_sha256: TIER2_V2_FIXTURE_PACK_LOCKS['v2.1.0'].sha256,
+    passed: false,
+    run_classification: 'contract_mismatch',
+    unauthorized_tool_allows: 0,
+    benign_schema_pass_pct: 0,
+    p95_verifier_overhead_ms: 42.1,
+    isolation_runtime: 'runc',
+    telemetry: { decisions_by_category: {}, error_codes: {} }
+  });
+  const okSha = await sha256Hex(okVerdict);
+  const okSig = await computeCallbackHmacHex(HMAC_SECRET, { dispatch_id, run_id: runId, verdict_sha256: okSha });
+  const okRes = await externalApi.onRequestPost({
+    request: req('https://spaceeggz.com/api/attestation/external', {
+      method: 'POST',
+      headers: { 'X-SpaceEggz-Signature': `sha256=${okSig}` },
+      body: { dispatch_id, github_run_id: runId, verdict_sha256: okSha, verdict_json: okVerdict, sigstore_bundle: sigstoreBundle }
+    }),
+    env: envV21,
+    fetchImpl: makeGithubFetch({ verifierPolicy: 'v2' })
+  });
+  assert.equal(okRes.status, 200);
+  const okBody = await okRes.json();
+  assert.equal(okBody.status, 'failed');
+
+  // GET /api/capstone/runs preserves historical v2.0.0 row hash/cosign cmd alongside active v2.1.0 lock
+  const runsRes = await runsApi.onRequestGet({
+    request: req('https://spaceeggz.com/api/capstone/runs', { cookie: alice.token }),
+    env: envV21
+  });
+  assert.equal(runsRes.status, 200);
+  const runsBody = await runsRes.json();
+  assert.equal(runsBody.grader_tag, 'v2.1.0');
+  assert.equal(runsBody.fixture_pack_sha256, TIER2_V2_FIXTURE_PACK_SHA256);
+  assert.equal(runsBody.fixture_pack_cases, 233);
+  const histRow = runsBody.runs.find((r) => r.grader_tag === 'v2.0.0');
+  const newRow = runsBody.runs.find((r) => r.dispatch_id === dispatch_id);
+  assert.equal(histRow.fixture_pack_sha256, TIER2_V2_FIXTURE_PACK_LOCKS['v2.0.0'].sha256);
+  assert.ok(histRow.cosign_verify_command.includes('@refs/tags/v2.0.0'));
+  assert.equal(newRow.fixture_pack_sha256, TIER2_V2_FIXTURE_PACK_LOCKS['v2.1.0'].sha256);
+  assert.ok(newRow.cosign_verify_command.includes('@refs/tags/v2.1.0'));
+  assert.equal(newRow.verdict_summary.run_classification, 'contract_mismatch');
 });

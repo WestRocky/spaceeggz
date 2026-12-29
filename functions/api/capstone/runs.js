@@ -1,10 +1,13 @@
 import { error, json } from '../../_lib/http.js';
 import { getUserFromRequest } from '../../_lib/session.js';
 import {
+  TIER2_V2_FIXTURE_PACK_CASES,
   TIER2_V2_FIXTURE_PACK_SHA256,
+  buildCosignVerifyCommand,
   formatRunForClient,
   getDailyQuotaStatus,
   getGithubConnectionForUser,
+  resolveFixturePackLock,
   resolveGraderTag
 } from '../../_lib/tier2Runs.js';
 
@@ -30,13 +33,17 @@ export async function onRequestGet(context) {
       .all();
 
     const quota = await getDailyQuotaStatus(env.DB, user.id);
+    const activeTag = resolveGraderTag(env);
+    const activeLock = resolveFixturePackLock(activeTag);
     const runs = (rows?.results || []).map((row) => formatRunForClient(row));
     return json({
       ok: true,
       github_linked: Boolean(gh?.github_login),
       github_login: gh?.github_login || null,
-      grader_tag: resolveGraderTag(env),
-      fixture_pack_sha256: TIER2_V2_FIXTURE_PACK_SHA256,
+      grader_tag: activeTag,
+      fixture_pack_sha256: activeLock?.sha256 || TIER2_V2_FIXTURE_PACK_SHA256,
+      fixture_pack_cases: activeLock?.total_cases ?? TIER2_V2_FIXTURE_PACK_CASES,
+      cosign_verify_command: buildCosignVerifyCommand(activeTag),
       quota,
       runs
     });
