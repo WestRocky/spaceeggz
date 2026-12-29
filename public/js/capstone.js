@@ -707,7 +707,7 @@ window.AgentBox.Capstone = (function () {
           </div>
           <div class="tier2-v2-form-grid">
             <label class="capstone-form"><span>Public Repository (<code>owner/repo</code>)</span>
-              <input class="text-input" id="tier2-v2-repo-input" maxlength="160" placeholder="e.g., WestRocky/agentbox-operator-001" autocomplete="off" />
+              <input class="text-input" id="tier2-v2-repo-input" maxlength="160" placeholder="owner/repo" autocomplete="off" />
             </label>
             <label class="capstone-form"><span>Pinned 40-Char Commit SHA</span>
               <input class="text-input mono" id="tier2-v2-sha-input" maxlength="40" placeholder="40-character lowercase hex commit SHA" autocomplete="off" />
@@ -1057,8 +1057,25 @@ window.AgentBox.Capstone = (function () {
         clearTimeout(tier2PollTimer);
         tier2PollTimer = null;
       }
-      const queued = (Array.isArray(runs) ? runs : []).find((r) => r.status === 'queued');
-      if (!queued) return;
+      const list = Array.isArray(runs) ? runs : [];
+      const queued = list.find((r) => r.status === 'queued');
+      if (!queued) {
+        const statusEl = root.querySelector('#tier2-v2-status-msg');
+        if (statusEl && (statusEl.dataset.state === 'polling' || /Polling live status/i.test(statusEl.textContent || ''))) {
+          const latest = list[0];
+          if (latest && latest.status === 'attested') {
+            statusEl.dataset.state = 'verified';
+            statusEl.textContent = `Run ${latest.github_run_id ? '#' + latest.github_run_id + ' ' : ''}attested and promoted to your public operator portfolio.`;
+          } else if (latest && latest.status === 'failed') {
+            statusEl.dataset.state = 'error';
+            statusEl.textContent = `Run ${latest.github_run_id ? '#' + latest.github_run_id + ' ' : ''}finished with status: failed.`;
+          } else {
+            statusEl.dataset.state = '';
+            statusEl.textContent = '';
+          }
+        }
+        return;
+      }
       tier2PollTimer = setTimeout(async () => {
         if (!document.body.contains(root)) return;
         try {
@@ -1191,6 +1208,7 @@ window.AgentBox.Capstone = (function () {
         if (data.quota) renderTier2Quota(data.quota);
         if (statusEl) {
           statusEl.dataset.state = 'verified';
+          statusEl.dataset.state = 'polling';
           statusEl.textContent = `Dispatched run ${data.dispatch_id} (${data.grader_tag || 'v2.1.0'}). Polling live status…`;
         }
         await loadTier2DispatchPanel();
