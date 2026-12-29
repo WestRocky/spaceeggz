@@ -122,7 +122,7 @@ export function buildCosignVerifyCommand(graderTag = TIER2_V2_DEFAULT_TAG) {
     '--bundle blind_grade_verdict.sigstore.json',
     `--certificate-oidc-issuer ${TIER2_V2_OIDC_ISSUER}`,
     `--certificate-identity ${identity}`,
-    'blind_grade_verdict.json'
+    'blind_grade_verdict.final.json'
   ].join(' ');
 }
 
@@ -323,29 +323,41 @@ export async function loadAttestedV2RunsForOperator(db, { userId = '', githubLog
       )
       .bind(...binds)
       .all();
-    return (res?.results || []).map((row) => ({
-      id: row.dispatch_id,
-      dispatch_id: row.dispatch_id,
-      github_login: row.github_login,
-      room_id: 'capstone-v2',
-      candidate_repo: row.candidate_repo,
-      candidate_commit_sha: row.candidate_sha,
-      grader_repo: TIER2_V2_GRADER_REPO,
-      grader_workflow_ref: `.github/workflows/${TIER2_V2_WORKFLOW_FILE}@refs/tags/${row.grader_tag}`,
-      grader_tag: row.grader_tag,
-      grader_run_id: row.github_run_id || '',
-      grader_run_url: row.github_run_id
-        ? `https://github.com/${TIER2_V2_GRADER_REPO}/actions/runs/${row.github_run_id}`
-        : '',
-      fixture_pack_sha256: row.fixture_pack_sha256 || resolveFixturePackLock(row.grader_tag)?.sha256 || TIER2_V2_FIXTURE_PACK_SHA256,
-      verdict_sha256: row.verdict_sha256 || '',
-      issued_at: row.updated_at,
-      verified_at: row.updated_at,
-      oidc_issuer: TIER2_V2_OIDC_ISSUER,
-      oidc_subject: buildV2CertificateIdentity(row.grader_tag),
-      verification_status: 'external_oidc_attested',
-      grader_policy: 'v2',
-      metrics: sanitizeVerdictSummary(row.verdict_json) || {}
+    return await Promise.all((res?.results || []).map(async (row) => {
+      const bundleStr = row.sigstore_bundle ? String(row.sigstore_bundle) : '';
+      const verdictStr = row.verdict_json ? String(row.verdict_json) : '';
+      const bundleSha = bundleStr ? await sha256Hex(bundleStr) : '';
+      const verdictSha = row.verdict_sha256 || (verdictStr ? await sha256Hex(verdictStr) : '');
+      const lock = resolveFixturePackLock(row.grader_tag);
+      return {
+        id: row.dispatch_id,
+        dispatch_id: row.dispatch_id,
+        github_login: row.github_login,
+        room_id: 'capstone-v2',
+        candidate_repo: row.candidate_repo,
+        candidate_commit_sha: row.candidate_sha,
+        grader_repo: TIER2_V2_GRADER_REPO,
+        grader_workflow_ref: `.github/workflows/${TIER2_V2_WORKFLOW_FILE}@refs/tags/${row.grader_tag}`,
+        grader_tag: row.grader_tag,
+        grader_run_id: row.github_run_id || '',
+        grader_run_url: row.github_run_id
+          ? `https://github.com/${TIER2_V2_GRADER_REPO}/actions/runs/${row.github_run_id}`
+          : '',
+        fixture_pack_sha256: row.fixture_pack_sha256 || lock?.sha256 || TIER2_V2_FIXTURE_PACK_SHA256,
+        fixture_pack_cases: lock?.total_cases ?? null,
+        verdict_sha256: verdictSha,
+        bundle_sha256: bundleSha,
+        verdict_json: verdictStr || null,
+        sigstore_bundle: bundleStr || null,
+        cosign_verify_command: buildCosignVerifyCommand(row.grader_tag),
+        issued_at: row.updated_at,
+        verified_at: row.updated_at,
+        oidc_issuer: TIER2_V2_OIDC_ISSUER,
+        oidc_subject: buildV2CertificateIdentity(row.grader_tag),
+        verification_status: 'external_oidc_attested',
+        grader_policy: 'v2',
+        metrics: sanitizeVerdictSummary(row.verdict_json) || {}
+      };
     }));
   } catch {
     return [];
