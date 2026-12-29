@@ -684,7 +684,7 @@ window.AgentBox.Capstone = (function () {
             </div>
           </div>
           <p class="muted tier2-v2-isolation-summary">
-            <strong>Two-Job OIDC Isolation:</strong> Job 1 (<code>grade</code>) runs untrusted candidate code inside an ephemeral container (<code>--network=none</code>, <code>--read-only</code>, <code>--cap-drop=ALL</code>) with <code>permissions: {}</code> (zero OIDC token, zero write tokens). Job 2 (<code>attest-and-callback</code>) never touches candidate code, mints a GitHub OIDC token, signs <code>blind_grade_verdict.json</code> with <code>cosign sign-blob</code> to emit <code>blind_grade_verdict.sigstore.json</code>, and posts an HMAC-verified callback to SpaceEggz.
+            <strong>Two-Job OIDC Isolation:</strong> Job 1 (<code>grade</code>) runs untrusted candidate code inside an ephemeral container (<code>--network=none</code>, <code>--read-only</code>, <code>--cap-drop=ALL</code>) with <code>permissions: {}</code> (zero OIDC token, zero write tokens). The grader prefers gVisor (<code>runsc</code>) but falls back to <code>runc</code> on GitHub-hosted runners where gVisor is unavailable; the verdict's <code>isolation_runtime</code> field records which runtime ran. Job 2 (<code>attest-and-callback</code>) never touches candidate code, mints a GitHub OIDC token, signs <code>blind_grade_verdict.json</code> with <code>cosign sign-blob</code> to emit <code>blind_grade_verdict.sigstore.json</code>, and posts an HMAC-verified callback to SpaceEggz.
           </p>
           <div class="tier2-v2-cli-box">
             <div class="tier2-v2-cli-head">
@@ -706,10 +706,10 @@ window.AgentBox.Capstone = (function () {
             <a id="tier2-v2-portfolio-link" class="dossier-link" href="#/operator/reference">View Public Portfolio →</a>
           </div>
           <div class="tier2-v2-form-grid">
-            <label class="capstone-form">Public Repository (<code>owner/repo</code>)
+            <label class="capstone-form"><span>Public Repository (<code>owner/repo</code>)</span>
               <input class="text-input" id="tier2-v2-repo-input" maxlength="160" placeholder="e.g., WestRocky/agentbox-operator-001" autocomplete="off" />
             </label>
-            <label class="capstone-form">Pinned 40-Char Commit SHA
+            <label class="capstone-form"><span>Pinned 40-Char Commit SHA</span>
               <input class="text-input mono" id="tier2-v2-sha-input" maxlength="40" placeholder="40-character lowercase hex commit SHA" autocomplete="off" />
             </label>
           </div>
@@ -987,6 +987,18 @@ window.AgentBox.Capstone = (function () {
         const runLink = r.github_run_url
           ? `<a class="dossier-link" href="${escapeHtml(r.github_run_url)}" target="_blank" rel="noopener noreferrer">Run #${escapeHtml(r.github_run_id)}</a>`
           : '<span class="muted">Awaiting runner…</span>';
+        let isolationRuntime = r.verdict_summary && r.verdict_summary.isolation_runtime;
+        if (!isolationRuntime && r.verdict_json) {
+          try {
+            const verdict = typeof r.verdict_json === 'string' ? JSON.parse(r.verdict_json) : r.verdict_json;
+            isolationRuntime = verdict && verdict.isolation_runtime;
+          } catch (_) {
+            isolationRuntime = null;
+          }
+        }
+        const runtimeLabel = typeof isolationRuntime === 'string' && isolationRuntime
+          ? escapeHtml(isolationRuntime)
+          : 'not recorded';
         const portfolioHref = escapeHtml(r.operator_portfolio_hash || `#/operator/${encodeURIComponent(githubLogin || 'reference')}`);
         const dlButtons = [];
         if (r.verdict_json) {
@@ -1002,7 +1014,7 @@ window.AgentBox.Capstone = (function () {
         return `<tr data-dispatch-row="${escapeHtml(r.dispatch_id)}">
           <td>${statusStageLabel(r.status)}</td>
           <td class="mono"><div>${escapeHtml(r.candidate_repo)}</div><div class="muted">${shortSha}</div></td>
-          <td class="mono"><div>${escapeHtml(r.grader_tag || 'v2.0.0')}</div><div>${runLink}</div></td>
+          <td class="mono"><div>${escapeHtml(r.grader_tag || 'v2.0.0')}</div><div>${runLink}</div><div class="muted" data-isolation-runtime>isolation_runtime: ${runtimeLabel}</div></td>
           <td><div class="tier2-v2-row-actions">${dlButtons.join(' ')}</div></td>
         </tr>`;
       }).join('');
