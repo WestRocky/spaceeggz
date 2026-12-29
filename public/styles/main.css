@@ -6525,6 +6525,10 @@ body.modal-open {
 .tier2-v2-operator-panel {
   margin-top: 14px;
 }
+.tier2-v2-auth-gate[hidden],
+.tier2-v2-operator-panel[hidden] {
+  display: none;
+}
 .tier2-v2-operator-bar {
   display: flex;
   flex-wrap: wrap;
@@ -6538,6 +6542,14 @@ body.modal-open {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 12px;
+}
+.tier2-v2-form-grid > label.capstone-form {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: 6px;
+}
+.tier2-v2-form-grid > label.capstone-form > input {
+  align-self: end;
 }
 .tier2-v2-actions {
   display: flex;
