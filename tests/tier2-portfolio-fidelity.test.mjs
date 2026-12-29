@@ -93,6 +93,7 @@ test('loadAttestedV2RunsForOperator computes bundle_sha256 and exposes verdict/b
   assert.equal(rows[0].verdict_json, SAMPLE_VERDICT);
   assert.equal(rows[0].sigstore_bundle, SAMPLE_BUNDLE);
   assert.ok(rows[0].cosign_verify_command.includes('@refs/tags/v2.1.0'));
+  assert.ok(rows[0].cosign_verify_command.includes('blind_grade_verdict.final.json'));
   assert.equal(rows[0].fixture_pack_cases, 233);
 });
 
@@ -121,7 +122,7 @@ test('OperatorProfile renders rich Tier 2 v2.1.0 card without unrecorded/unlinke
       bundle_sha256: expectedBundleSha,
       verdict_json: SAMPLE_VERDICT,
       sigstore_bundle: SAMPLE_BUNDLE,
-      cosign_verify_command: 'cosign verify-blob --bundle blind_grade_verdict.sigstore.json --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/WestRocky/spaceeggz-grader/.github/workflows/grade-submission.yml@refs/tags/v2.1.0 blind_grade_verdict.json',
+      cosign_verify_command: 'cosign verify-blob --bundle blind_grade_verdict.sigstore.json --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/WestRocky/spaceeggz-grader/.github/workflows/grade-submission.yml@refs/tags/v2.1.0 blind_grade_verdict.final.json',
       oidc_issuer: 'https://token.actions.githubusercontent.com',
       oidc_subject: 'https://github.com/WestRocky/spaceeggz-grader/.github/workflows/grade-submission.yml@refs/tags/v2.1.0',
       verification_status: 'external_oidc_attested',
@@ -148,6 +149,7 @@ test('OperatorProfile renders rich Tier 2 v2.1.0 card without unrecorded/unlinke
   assert.ok(html.includes('data-tier2-dl-bundle'));
   assert.ok(html.includes('data-tier2-copy-cosign'));
   assert.ok(html.includes('@refs/tags/v2.1.0'));
+  assert.ok(html.includes('blind_grade_verdict.final.json'));
   assert.ok(html.includes('Room 08'));
 });
 

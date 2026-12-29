@@ -691,7 +691,7 @@ window.AgentBox.Capstone = (function () {
               <span class="eyebrow">OFFLINE VERIFICATION (COSIGN)</span>
               <button type="button" class="btn btn-sm" id="tier2-v2-copy-cosign-btn" data-copy-cosign>Copy cosign verify-blob</button>
             </div>
-            <pre class="mono tier2-v2-pre"><code id="tier2-v2-cosign-cmd">cosign verify-blob --bundle blind_grade_verdict.sigstore.json --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/WestRocky/spaceeggz-grader/.github/workflows/grade-submission.yml@refs/tags/v2.1.0 blind_grade_verdict.json</code></pre>
+            <pre class="mono tier2-v2-pre"><code id="tier2-v2-cosign-cmd">cosign verify-blob --bundle blind_grade_verdict.sigstore.json --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/WestRocky/spaceeggz-grader/.github/workflows/grade-submission.yml@refs/tags/v2.1.0 blind_grade_verdict.final.json</code></pre>
           </div>
         </div>
 
@@ -940,7 +940,7 @@ window.AgentBox.Capstone = (function () {
     // Stage 3 — Tier 2 v2.0.0 Authenticated Dispatch Control Panel
     let tier2PollTimer = null;
     let tier2DefaultCosign =
-      'cosign verify-blob --bundle blind_grade_verdict.sigstore.json --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/WestRocky/spaceeggz-grader/.github/workflows/grade-submission.yml@refs/tags/v2.1.0 blind_grade_verdict.json';
+      'cosign verify-blob --bundle blind_grade_verdict.sigstore.json --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/WestRocky/spaceeggz-grader/.github/workflows/grade-submission.yml@refs/tags/v2.1.0 blind_grade_verdict.final.json';
 
     function downloadTextArtifact(filename, text) {
       const blob = new Blob([String(text || '')], { type: 'application/json;charset=utf-8' });
@@ -1032,7 +1032,7 @@ window.AgentBox.Capstone = (function () {
       tbody.querySelectorAll('[data-dl-verdict]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const item = byId.get(btn.dataset.dlVerdict);
-          if (item && item.verdict_json) downloadTextArtifact('blind_grade_verdict.json', item.verdict_json);
+          if (item && item.verdict_json) downloadTextArtifact('blind_grade_verdict.final.json', item.verdict_json);
         });
       });
       tbody.querySelectorAll('[data-dl-bundle]').forEach((btn) => {

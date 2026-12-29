@@ -122,7 +122,7 @@ export function buildCosignVerifyCommand(graderTag = TIER2_V2_DEFAULT_TAG) {
     '--bundle blind_grade_verdict.sigstore.json',
     `--certificate-oidc-issuer ${TIER2_V2_OIDC_ISSUER}`,
     `--certificate-identity ${identity}`,
-    'blind_grade_verdict.json'
+    'blind_grade_verdict.final.json'
   ].join(' ');
 }
 

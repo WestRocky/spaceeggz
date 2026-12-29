@@ -558,7 +558,7 @@ window.AgentBox.OperatorProfile = (function () {
       '--bundle blind_grade_verdict.sigstore.json',
       `--certificate-oidc-issuer ${issuer}`,
       `--certificate-identity ${identity}`,
-      'blind_grade_verdict.json'
+      'blind_grade_verdict.final.json'
     ].join(' ');
   }
 
@@ -657,7 +657,7 @@ window.AgentBox.OperatorProfile = (function () {
           <div class="tier2-meta-row"><span class="tier2-meta-key">OIDC workflow identity</span><code class="tier2-url-code">${escapeHtml(identity)}</code></div>
         </div>
         <div class="tier2-card-actions">
-          ${record.verdict_json ? `<button type="button" class="btn btn-sm" data-tier2-dl-verdict="${escapeHtml(recordKey)}">Download verdict.json</button>` : ''}
+          ${record.verdict_json ? `<button type="button" class="btn btn-sm" data-tier2-dl-verdict="${escapeHtml(recordKey)}">Download blind_grade_verdict.final.json</button>` : ''}
           ${record.sigstore_bundle ? `<button type="button" class="btn btn-sm" data-tier2-dl-bundle="${escapeHtml(recordKey)}">Download .sigstore.json</button>` : ''}
           <button type="button" class="btn btn-sm btn-cyan" data-tier2-copy-cosign="${escapeHtml(recordKey)}">Copy cosign verify-blob</button>
         </div>
@@ -1257,7 +1257,7 @@ window.AgentBox.OperatorProfile = (function () {
     scope.querySelectorAll('[data-tier2-dl-verdict]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const entry = tier2ArtifactStore.get(btn.getAttribute('data-tier2-dl-verdict') || '');
-        if (entry && entry.verdict_json) downloadTier2Artifact('blind_grade_verdict.json', entry.verdict_json);
+        if (entry && entry.verdict_json) downloadTier2Artifact('blind_grade_verdict.final.json', entry.verdict_json);
       });
     });
     scope.querySelectorAll('[data-tier2-dl-bundle]').forEach((btn) => {
