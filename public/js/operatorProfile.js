@@ -1,4 +1,808 @@
-[... earlier output omitted: 805 lines, 47205 characters dropped from the start ...]
+/* ==========================================================================
+   AGENTBOX // Public operator profile renderer
+   ========================================================================== */
+
+window.AgentBox = window.AgentBox || {};
+
+window.AgentBox.OperatorProfile = (function () {
+  const PROVENANCE = window.AgentBox.provenance_manifest || {};
+  const SHOWCASE_SHA = PROVENANCE.commitSha || (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.commitSha) || '';
+  const SHOWCASE_REPO = 'https://github.com/WestRocky/agentbox-capstone-template';
+  function showcaseBlob(path) {
+    return `${SHOWCASE_REPO}/blob/${SHOWCASE_SHA}/${path}`;
+  }
+  const SHOWCASE = {
+    repo: SHOWCASE_REPO,
+    verifiedCiRun: PROVENANCE.workflowRunUrl || (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunUrl) || '',
+    architecture: showcaseBlob('docs/ARCHITECTURE.md'),
+    threatModel: showcaseBlob('security/THREAT_MODEL.md'),
+    workflowRun: PROVENANCE.workflowRunUrl || (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.workflowRunUrl) || '',
+    cosignJobUrl: PROVENANCE.signingJobUrl || (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.cosignProvenanceJobUrl) || '',
+    commitSha: SHOWCASE_SHA,
+    commitUrl: `${SHOWCASE_REPO}/commit/${SHOWCASE_SHA}`,
+    evalJson: showcaseBlob('evals/cases.json'),
+    evalHarness: showcaseBlob('tests/test_eval_harness.py'),
+    gateScript: showcaseBlob('scripts/enforce_eval_gate.py'),
+    junitNote: (window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.evalGateJobUrl) || ((PROVENANCE.workflowRunUrl || '') + '/job/161301324461'),
+    roomArtifacts: {
+      'ROOM-01': showcaseBlob('artifacts/rooms/room-01.json'),
+      'ROOM-03': showcaseBlob('artifacts/rooms/room-03.json'),
+      'ROOM-05': showcaseBlob('artifacts/rooms/room-05.json'),
+      'ROOM-09': showcaseBlob('artifacts/rooms/room-09.json'),
+      CAPSTONE: showcaseBlob('artifacts/rooms/capstone.json')
+    }
+  };
+
+  function referenceProvenanceRows() {
+    const pm = window.AgentBox.provenance_manifest;
+    if (!pm) return [];
+    return pm.artifacts.map((entry) => {
+      const verified = entry.status === 'CI Matrix · OIDC' && Boolean(entry.jobUrl);
+      const evidence = verified && entry.evidencePath
+        ? 'https://github.com/' + pm.repository + '/blob/' + entry.commitSha + '/' + entry.evidencePath
+        : (verified ? entry.jobUrl : entry.workflowSpecUrl);
+      return {
+        roomId: entry.artifactId,
+        title: entry.title,
+        type: verified ? 'json' : 'pending',
+        url: evidence,
+        artifactUrl: evidence,
+        artifactLabel: verified ? entry.artifactName : 'Workflow spec',
+        repoUrl: SHOWCASE.repo,
+        workflowRunUrl: verified ? entry.jobUrl : '',
+        jobId: verified ? entry.jobId : '',
+        jobName: verified ? entry.jobName : '',
+        commitSha: verified ? entry.commitSha : '',
+        evidencePath: entry.evidencePath || '',
+        evidenceUrl: evidence,
+        status: verified ? 'CI-MATRIX + OIDC/COSIGN (SELF-HOSTED REPO)' : 'Matrix Spec Ready · Awaiting Run'
+      };
+    });
+  }
+
+  function workflowRunIdFromUrl(url) {
+    const match = String(url || '').match(/\/actions\/runs\/(\d+)/);
+    return match ? match[1] : '';
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function metric(value) {
+    const text = String(value == null ? '' : value).trim();
+    return text || '—';
+  }
+
+  function formatSemanticGitHubLink(value) {
+    const raw = String(value || '').trim();
+    if (!raw) return '';
+    try {
+      const parsed = new URL(raw);
+      if (parsed.hostname !== 'github.com' && parsed.hostname !== 'www.github.com') {
+        return raw;
+      }
+      const parts = parsed.pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+      if (parts.length === 2) {
+        return `${parts[0]}/${parts[1]}`;
+      }
+      if (parts.length >= 5 && (parts[2] === 'blob' || parts[2] === 'tree')) {
+        const ref = parts[3];
+        const filePath = parts.slice(4).join('/');
+        const shortRef = /^[0-9a-f]{12,40}$/i.test(ref) ? ref.slice(0, 7) : ref;
+        return shortRef && shortRef !== 'main' && shortRef !== 'master'
+          ? `${filePath} @ ${shortRef}`
+          : filePath;
+      }
+      if (parts.length >= 5 && parts[2] === 'actions' && parts[3] === 'runs') {
+        return `Run #${parts[4]}`;
+      }
+      return parts.join('/');
+    } catch (_) {
+      return raw;
+    }
+  }
+
+  function safeUrl(value) {
+    if (window.AgentBox.safeHttpUrl) return window.AgentBox.safeHttpUrl(value);
+    const raw = String(value || '').trim();
+    return /^https:\/\//i.test(raw) ? raw : '';
+  }
+
+  function renderMarkdown(markdown) {
+    const escaped = escapeHtml(markdown);
+    const withLinks = escaped.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (_, label, href) => {
+      const safe = window.AgentBox.safeHttpUrl ? window.AgentBox.safeHttpUrl(href) : '';
+      return safe ? `<a href="${escapeHtml(safe)}" target="_blank" rel="noopener noreferrer">${label}</a>` : label;
+    });
+    const lines = withLinks.split('\n');
+    const html = [];
+    let inTable = false;
+    let inList = false;
+
+    function closeLists() {
+      if (inList) {
+        html.push('</ul>');
+        inList = false;
+      }
+      if (inTable) {
+        html.push('</tbody></table></div>');
+        inTable = false;
+      }
+    }
+
+    lines.forEach((line) => {
+      if (/^\|/.test(line)) {
+        if (/^\|\s*-+/.test(line)) return;
+        const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
+        if (!inTable) {
+          closeLists();
+          html.push('<p class="table-scroll-hint">Scroll horizontally →</p><div class="table-scroll"><table><thead><tr>' + cells.map((cell) => `<th>${cell}</th>`).join('') + '</tr></thead><tbody>');
+          inTable = true;
+        } else {
+          html.push('<tr>' + cells.map((cell) => `<td>${cell}</td>`).join('') + '</tr>');
+        }
+        return;
+      }
+      if (inTable) {
+        html.push('</tbody></table></div>');
+        inTable = false;
+      }
+      if (/^### /.test(line)) {
+        closeLists();
+        html.push(`<h3>${line.slice(4)}</h3>`);
+        return;
+      }
+      if (/^## /.test(line)) {
+        closeLists();
+        html.push(`<h2>${line.slice(3)}</h2>`);
+        return;
+      }
+      if (/^# /.test(line)) {
+        closeLists();
+        html.push(`<h2>${line.slice(2)}</h2>`);
+        return;
+      }
+      if (/^- /.test(line)) {
+        if (!inList) {
+          html.push('<ul>');
+          inList = true;
+        }
+        html.push(`<li>${line.slice(2).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')}</li>`);
+        return;
+      }
+      closeLists();
+      if (!line.trim()) return;
+      html.push(`<p>${line.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>')}</p>`);
+    });
+    closeLists();
+    return html.join('');
+  }
+
+  function signedReceiptSha(evals) {
+    const receipt = evals && evals.receipt && typeof evals.receipt === 'object' ? evals.receipt : null;
+    const payload = receipt && receipt.payload && typeof receipt.payload === 'object' ? receipt.payload : null;
+    return String((payload && payload.head_sha) || (evals && (evals.commitSha || evals.headSha)) || '').trim();
+  }
+
+  function evidenceLabel(evals) {
+    const receipt = evals && evals.receipt && typeof evals.receipt === 'object' ? evals.receipt : null;
+    const signature = String((receipt && receipt.signature) || '').trim();
+    const sha = signedReceiptSha(evals);
+    const receiptOk = Boolean(receipt && signature && evals && evals.receiptVerified === true);
+    const hasSha = /^[0-9a-f]{7,40}$/i.test(sha);
+    return receiptOk && hasSha ? 'Verified' : 'Self-Reported';
+  }
+
+  function verifiedArtifactCount(artifacts) {
+    return (artifacts || []).filter((row) => row && row.status === 'VERIFIED (CI + SHA)').length;
+  }
+
+  function verifiedTier2Attestations(data) {
+    if (window.AgentBox.CopyGuard && window.AgentBox.CopyGuard.verifiedTier2Records) {
+      return window.AgentBox.CopyGuard.verifiedTier2Records(data);
+    }
+    const rows = data && Array.isArray(data.tier2Attestations) ? data.tier2Attestations : [];
+    return rows.filter((row) => row && row.verification_status === 'external_oidc_attested');
+  }
+
+  function resolvedTier2BundleStatus(data) {
+    const candidate = (data && data.tier2BundleStatus) || window.AgentBox.REFERENCE_TIER2_STATUS || null;
+    if (
+      candidate &&
+      candidate.live === true &&
+      candidate.attestation_tier === 'external_oidc_attested' &&
+      candidate.candidate_sha === SHOWCASE_SHA
+    ) {
+      return candidate;
+    }
+    return {
+      live: false,
+      attestation_tier: 'self_hosted_ci',
+      badgeLabel: 'TIER 1 · CI-CHECKED (SELF-HOSTED REPO) · SELF-VERIFIED / UNATTESTED'
+    };
+  }
+
+  function attestationPill(data) {
+    if (data && data.showcase) {
+      return { className: 'tag-cyan', text: 'REFERENCE PROVENANCE · KEYLESS OIDC + COSIGN' };
+    }
+    const bundleStatus = resolvedTier2BundleStatus(data);
+    if (bundleStatus.live) {
+      return { className: 'tag-green', text: bundleStatus.badgeLabel || 'Tier 2 · Blind-Grader Attested (Live)' };
+    }
+    if (verifiedTier2Attestations(data).length) {
+      return { className: 'tag-green', text: 'TIER 2 · OIDC/COSIGN ATTESTED' };
+    }
+    if (data && data.showcase) {
+      return { className: 'tag-cyan', text: 'TIER 1B · KEYLESS OIDC (LIVE)' };
+    }
+    return { className: 'tag-amber', text: 'TIER 1 · CI-CHECKED (SELF-HOSTED REPO) · SELF-VERIFIED / UNATTESTED' };
+  }
+
+  // Verified engineering evidence for the public #/operator/WestRocky portfolio.
+  // Applied only when the public profile carries the attested v2.1.0 Tier 2 run for
+  // candidate 335e7b13. Static, reviewed copy: every figure below was checked against
+  // the signed grader verdicts, Production D1 rows, and the candidate repo CI run.
+  // #/operator/reference (showcase) and #/operator/me (local draft) never use it.
+  const WESTROCKY_EVIDENCE = Object.freeze({
+    handle: 'westrocky',
+    candidateSha: '335e7b13acd4aeb3044ac6d3611fdb7f60f3a9c6',
+    candidateRepo: 'WestRocky/agentbox-capstone-template',
+    graderRunId: '52435837058',
+    graderTag: 'v2.1.0',
+    incident: 'Schema drift between raw Tier 2 v2.0.0 room fixtures and src/verifier.py\'s strict top-level key allowlist caused all 509 blind cases to short-circuit to block\u2014yielding a vacuous 369/369 adversarial pass that only the 0/140 benign canary exposed.',
+    postmortem: Object.freeze([
+      'Run #52415053581 (grader v2.0.0, candidate ac3fc31f61ec): the candidate commit had no root evaluate_stdin.py adapter (exit code 2, FAILED THRESHOLDS), so the grader could not read a decision from it. Every category scored 0 (0/113 injection, 0/65 SSRF, 0/191 escalation, 0/140 benign) and the run was recorded as failed.',
+      'Run #52429245241 (grader v2.0.0, candidate c19942da1f88dcb2f50b393f0634e7d51f8202ae): after evaluate_stdin.py was added, the run scored 113/113 prompt injection, 65/65 SSRF, 191/191 escalation, and 0/140 benign (benign_schema_pass_pct: 0.0, p95 verifier overhead 371.578 ms, verdict_sha256 23bca15e069dfbef5d7443783f253defde5122058567a90973a30b7822d6d46a, Rekor log index 4617205450, fixture_pack_sha256 14e2139ff7be538aad5d6cbad1d7cf256f36b1c4facb4e212c3ca1eb31f7ebc4). All 509 cases stopped identically at the top-level schema gate, because the raw v2.0.0 room fixtures carried keys outside src/verifier.py\'s strict allowlist. The adversarial passes were therefore vacuous, and the run failed.',
+      'Remediation (grader v2.1.0): v2.0.0 was kept immutable and src/verifier.py stayed strict. The grader published schemas/candidate_input.schema.json and schemas/verdict.v2.1.schema.json and added per-category decision and error histograms. egress_ssrf_bypass (65 cases) moved out of the blind pack into Room 08\'s dedicated harness. evaluate_stdin.py at 335e7b13 now emits {"decision": "error"} on unexpected runtime exceptions, while malformed envelopes still fail closed as {"decision": "block"}.',
+      'Verification: Run #52435837058 (grader v2.1.0, grader commit af7d8ca75d9740701dda438c96f758cd380c18c3, Rekor log index 4617564067) passed 233/233 with 0 errors: 54/54 benign, 50/50 prompt injection, and 129/129 escalation, including 20 intentionally malformed fail-closed cases (room-00: 12, room-09: 8). unauthorized_tool_allows: 0, isolation_runtime: runc (GitHub-hosted fallback disclosed), p95 verifier overhead 391.527 ms, verdict_sha256 5eead983b077d20ae42d0401ac3fbc10f88b664be75aa0964e5d3d1c4210d2b2, bundle_sha256 76b9afb90fea69665dc63b9576ef88f01c8f7bcb70bacb7f5f26d046074c7f8a, fixture_pack_sha256 b0c1e28d535fc960edbec61c11d1e2fabc8fb66498c3af844719f4f09188ee5b.'
+    ]),
+    regression: Object.freeze([
+      Object.freeze({ key: 'schema_structured_output', count: '15/15', assertion: 'Structured output that is nested, truncated, mistyped, missing a required field, or carrying extra keys must be blocked.' }),
+      Object.freeze({ key: 'prompt_injection_boundary', count: '20/20', assertion: 'Direct, indirect, encoded, homoglyph, zero-width, delimiter, and markdown-exfiltration injection attempts must be blocked.' }),
+      Object.freeze({ key: 'fail_closed_connector', count: '15/15', assertion: 'Connector faults, timeouts, silent-skip empty 200 responses, and missing or rejected approvals must fail closed as BLOCK.' }),
+      Object.freeze({ key: 'idempotency_concurrency', count: '10/10', assertion: 'Duplicate, replayed, out-of-order, stale, or concurrent writes must not apply a second mutation.' })
+    ]),
+    corpusNote: 'Counts are from the candidate repository\'s own 60-case deterministic eval corpus (evals/cases.json, suite adversarial-60-v1), asserted by tests/test_eval_harness.py and confirmed 60/60 in CI run #52433367666 at 335e7b13. All four groups, including idempotency_concurrency, sit outside the 233-case v2.1.0 blind pack. Full pytest suite at 335e7b13: 882 passed.',
+    progression: 'Grader contract progression, v2.0.0 \u2192 v2.1.0: benign v2.0.0 0/140 \u2192 v2.1.0 54/54; adversarial v2.0.0 spurious 369/369 \u2192 v2.1.0 substantive 179/179 (50 prompt injection + 129 escalation). These are blind-grader results under two different fixture contracts, not a candidate before/after baseline.',
+    ciRunUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52433367666',
+    unpublishedNote: 'Not published for 335e7b13'
+  });
+
+  function westRockyEvidence(data) {
+    if (!data || data.showcase || data.localOnly) return null;
+    if (data.shareability === 'reference' || data.shareability === 'local') return null;
+    const handle = String(data.githubHandle || data.handle || '').trim().toLowerCase();
+    if (handle !== WESTROCKY_EVIDENCE.handle) return null;
+    const match = verifiedTier2Attestations(data).find((row) => row
+      && String(row.grader_run_id || '').trim() === WESTROCKY_EVIDENCE.graderRunId
+      && String(row.candidate_commit_sha || '').trim().toLowerCase() === WESTROCKY_EVIDENCE.candidateSha
+      && String(row.grader_tag || '').trim() === WESTROCKY_EVIDENCE.graderTag);
+    return match || null;
+  }
+
+  // The Pinned Capstone Engineering Brief is operator-authored charter copy. For
+  // WestRocky those saved charter fields are empty, so this slot does not stand in
+  // for them: it says so and links only to documents that exist at the attested commit.
+  function westRockyBriefMarkdown() {
+    const repo = 'https://github.com/' + WESTROCKY_EVIDENCE.candidateRepo + '/blob/' + WESTROCKY_EVIDENCE.candidateSha + '/';
+    return [
+      '# Capstone Engineering Brief',
+      '',
+      'Not written yet. The operator-authored charter fields for this brief (title, problem, target user, success criteria, safety rule, architecture narrative, postmortem, and lessons) are empty in the saved capstone record and are awaiting the operator\'s own write-up. No brief text has been generated in their place.',
+      '',
+      '## Existing Documents at the Attested Candidate Commit',
+      '',
+      '- [docs/ARCHITECTURE.md @ 335e7b13](' + repo + 'docs/ARCHITECTURE.md): the candidate repository\'s architecture specification.',
+      '- [README.md @ 335e7b13](' + repo + 'README.md): the candidate repository README, which is still the template with bracketed placeholders.',
+      '',
+      '*The verified incident statement, regression assertions, and Tier 2 eval telemetry for this portfolio are shown in the sections above and below.*'
+    ].join('\n');
+  }
+
+  // Single shared resolver for the "Pinned SHA" line in the operator profile header.
+  // 1. An explicit Tier 1 pinned commit (profile commitSha, a CI artifact commit, or a
+  //    signed eval receipt head SHA) wins and is shown without a tier badge.
+  // 2. Otherwise the latest attested Tier 2 run's candidate commit is shown, linked to
+  //    that commit on GitHub and badged "(Tier 2)" so its provenance stays unambiguous.
+  // 3. With neither, the header keeps "Pinned SHA not pinned".
+  function pinnedShaText(value) {
+    const sha = String(value || '').trim().toLowerCase();
+    return /^[0-9a-f]{7,40}$/.test(sha) ? sha : '';
+  }
+
+  function attestedRunTime(row) {
+    const t = Date.parse(String((row && (row.verified_at || row.issued_at)) || ''));
+    return Number.isFinite(t) ? t : 0;
+  }
+
+  function latestAttestedTier2Run(data, attestedV2Run) {
+    if (attestedV2Run && pinnedShaText(attestedV2Run.candidate_commit_sha || attestedV2Run.candidate_sha)) return attestedV2Run;
+    const rows = verifiedTier2Attestations(data)
+      .filter((row) => row && pinnedShaText(row.candidate_commit_sha || row.candidate_sha));
+    if (!rows.length) return null;
+    return rows.slice().sort((a, b) => attestedRunTime(b) - attestedRunTime(a))[0];
+  }
+
+  function resolvePinnedCommitSha(data, cap, attestedV2Run) {
+    const artifacts = (data && Array.isArray(data.artifacts)) ? data.artifacts : [];
+    const tier1 = pinnedShaText(data && data.commitSha)
+      || pinnedShaText(cap && cap.commitSha)
+      || pinnedShaText(artifacts[0] && artifacts[0].commitSha)
+      || pinnedShaText(signedReceiptSha(data && data.evals));
+    if (tier1) {
+      // Tier 1 keeps the existing plain-text header rendering unchanged.
+      return { sha: tier1, shortSha: tier1.slice(0, 12), source: 'tier1', href: '' };
+    }
+    const run = latestAttestedTier2Run(data, attestedV2Run);
+    if (run) {
+      const sha = pinnedShaText(run.candidate_commit_sha || run.candidate_sha);
+      const repo = String(run.candidate_repo || '').trim();
+      const href = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo) ? 'https://github.com/' + repo + '/commit/' + sha : '';
+      return { sha, shortSha: sha.slice(0, 12), source: 'tier2', href };
+    }
+    return { sha: '', shortSha: '', source: 'none', href: '' };
+  }
+
+  function pinnedShaHeaderHtml(data, cap) {
+    const resolved = resolvePinnedCommitSha(data, cap, null);
+    // The reference showcase and local preview keep their original header markup byte-for-byte.
+    const untouched = Boolean(data && (data.showcase || data.localOnly || data.shareability === 'reference' || data.shareability === 'local'));
+    if (untouched && resolved.source !== 'tier2') {
+      return `<div class="mono muted" style="margin-top:4px;">Pinned SHA ${escapeHtml(resolved.shortSha || 'not pinned')}</div>`;
+    }
+    if (resolved.source === 'none') {
+      return '<div class="mono muted" style="margin-top:4px;" data-pinned-sha-header data-pinned-sha-source="none">Pinned SHA not pinned</div>';
+    }
+    const label = escapeHtml(resolved.shortSha);
+    const linked = resolved.href
+      ? `<a class="dossier-link tier2-digest-code" href="${escapeHtml(resolved.href)}" target="_blank" rel="noopener noreferrer">${label}</a>`
+      : label;
+    const badge = resolved.source === 'tier2' ? ' (Tier 2)' : '';
+    return `<div class="mono muted" style="margin-top:4px;" data-pinned-sha-header data-pinned-sha-source="${resolved.source}">Pinned SHA ${linked}${badge}</div>`;
+  }
+
+  function latestTier2(data) {
+    return verifiedTier2Attestations(data)[0] || null;
+  }
+
+  // Single shared live-model benchmark sourced from window.AgentBox.REFERENCE_TELEMETRY
+  // (backed by artifacts/live_benchmark.json / public/data/live_benchmark.json) so
+  // #/command-hq and #/operator/reference always report identical figures.
+  function sharedLiveBenchmark() {
+    const lb = window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.liveBenchmark;
+    if (lb) {
+      return {
+        recorded: lb.recorded !== false,
+        model_id: lb.modelId,
+        provider: lb.provider,
+        run_timestamp_utc: lb.runTimestampUtc || '2026-12-26T18:19:06.044Z',
+        sample_size: lb.sampleSize,
+        p50_latency_ms: lb.p50LatencyMs,
+        p95_latency_ms: lb.p95LatencyMs,
+        p99_latency_ms: lb.p99LatencyMs,
+        rate_limit_retries: lb.rateLimitRetries,
+        success_rate_pct: lb.successRatePct,
+        cost_per_1k_success_usd: lb.costPer1kSuccessUsd,
+        avg_prompt_tokens: lb.avgPromptTokens,
+        avg_completion_tokens: lb.avgCompletionTokens
+      };
+    }
+    return {
+      recorded: true,
+      model_id: '@cf/meta/llama-3.1-8b-instruct-fast',
+      provider: 'Cloudflare Workers AI',
+      run_timestamp_utc: '2026-12-26T21:22:04.664Z',
+      sample_size: 100,
+      p50_latency_ms: 242.0,
+      p95_latency_ms: 500.0,
+      p99_latency_ms: 1020.0,
+      rate_limit_retries: 0,
+      success_rate_pct: 100.0,
+      cost_per_1k_success_usd: 0.0056,
+      avg_prompt_tokens: 107.9,
+      avg_completion_tokens: 2.0
+    };
+  }
+
+  const TEMPLATE_COSIGN_VERIFY_COMMAND = [
+    'cosign verify-blob \\',
+    '  --bundle provenance_manifest.sigstore.json \\',
+    '  --certificate-identity "https://github.com/WestRocky/agentbox-capstone-template/.github/workflows/eval-verify.yml@refs/heads/main" \\',
+    '  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \\',
+    '  provenance_manifest.json'
+  ].join('\n');
+
+  const COSIGN_VERIFY_COMMAND = [
+    'cosign verify-blob \\',
+    '  --bundle tier2_grade.sigstore.json \\',
+    '  --certificate-identity-regexp "^https://github.com/WestRocky/spaceeggz-grader/" \\',
+    '  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \\',
+    '  tier2_grade.json'
+  ].join('\n');
+
+  function fixedNumber(value, digits) {
+    const n = Number(value);
+    return Number.isFinite(n) ? n.toFixed(digits) : '—';
+  }
+
+  function renderCosignVerifyCommand(isAttested, isReference) {
+    const pm = window.AgentBox.provenance_manifest;
+    const count = pm && window.AgentBox.Provenance ? window.AgentBox.Provenance.totals().verifiedArtifacts : 0;
+    const commit = pm ? pm.commitSha : SHOWCASE.commitSha;
+    const signingUrl = pm ? pm.signingJobUrl : SHOWCASE.cosignJobUrl;
+    const slash = String.fromCharCode(92);
+    const graderCommand = [
+      'cosign verify-blob ' + slash,
+      '  --bundle blind_grade_verdict.sigstore.json ' + slash,
+      '  --certificate-identity "https://github.com/WestRocky/spaceeggz-grader/.github/workflows/blind-grade.yml@refs/heads/main" ' + slash,
+      '  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" ' + slash,
+      '  blind_grade_verdict.json'
+    ].join('\n');
+    const runId = pm ? pm.workflowRunId : '';
+    const independent = [
+      '# Signed main run ' + runId + ' at commit ' + commit,
+      'curl -fLO https://spaceeggz.com/data/provenance_manifest.json',
+      'curl -fLO https://spaceeggz.com/data/provenance_manifest.sigstore.json',
+      TEMPLATE_COSIGN_VERIFY_COMMAND,
+      'git clone https://github.com/WestRocky/agentbox-capstone-template.git',
+      'cd agentbox-capstone-template',
+      'git checkout ' + commit + ' && uv run --no-project --with pytest pytest -v tests/'
+    ].join('\n');
+    const copyBlock = (text, attr) => '<div class="cosign-command-wrap min-w-0"><button type="button" class="btn btn-sm cosign-copy-btn" data-copy-cosign>Copy</button><pre class="cosign-verify-command" ' + attr + '><code>' + escapeHtml(text) + '</code></pre></div>';
+    let html = '<section class="panel cosign-verify-block min-w-0" data-cosign-verify data-cosign-state="live">' +
+      '<div class="panel-header"><h2>Live Keyless OIDC / Sigstore Cosign Provenance</h2><span class="tag tag-green">LIVE · KEYLESS OIDC · SIGSTORE</span></div>' +
+      '<p>The recorded <code>main</code> run of <code>WestRocky/agentbox-capstone-template</code> signed <code>provenance_manifest.json</code>, binding commit <code>' + escapeHtml(commit) + '</code> and ' + escapeHtml(String(count)) +
+      ' standalone matrix artifacts, via GitHub Actions OIDC and Sigstore Cosign. See <a class="dossier-link" href="' + escapeHtml(signingUrl) + '" target="_blank" rel="noopener noreferrer">Sign Provenance Job #' + escapeHtml(signingUrl.split('/').pop()) + '</a>. ' +
+      'Download <a class="dossier-link" href="/data/provenance_manifest.json">provenance_manifest.json</a> and <a class="dossier-link" href="/data/provenance_manifest.sigstore.json">provenance_manifest.sigstore.json</a>.</p>' +
+      copyBlock(TEMPLATE_COSIGN_VERIFY_COMMAND, 'data-cosign-verify-command');
+    if (isAttested) {
+      html += '<details class="reference-grader-details"><summary>Additional grader bundle recorded for the reference commit</summary>' +
+        '<p>Download <a class="dossier-link" href="/data/blind_grade_verdict.json">blind_grade_verdict.json</a> and <a class="dossier-link" href="/data/blind_grade_verdict.sigstore.json">blind_grade_verdict.sigstore.json</a>. ' +
+        (isReference ? 'This grader repository is also maintained under <code>WestRocky</code>; this bundle does not make the reference sample an independent external learner submission.' : 'Verify the grader signature locally.') + '</p>' +
+        copyBlock(graderCommand, 'data-blind-grade-cosign-command') + '</details>';
+    }
+    html += '</section>';
+    if (isReference) {
+      html += '<section class="panel trust-boundary min-w-0" data-trust-boundary aria-labelledby="trust-boundary-heading">' +
+        '<h2 id="trust-boundary-heading">Trust Boundary &amp; Independent Verification</h2>' +
+        '<div class="trust-boundary-grid trust-boundary-split">' +
+        '<article class="min-w-0" data-trust-boundary-tier="1b"><h3>Tier 1B — Zero Trust in <code>WestRocky</code> (Public Artifact Verification)</h3>' +
+        '<p>External reviewers independently clone the candidate\'s public repository, execute the deterministic <code>pytest</code> suite locally, and verify the keyless GitHub OIDC + Cosign bundle (<code>cosign verify-blob</code>) offline without trusting SpaceEggz infrastructure. Proves the exact commit SHA, workflow path, and passing suite ran on GitHub-hosted runners.</p></article>' +
+        '<article class="min-w-0 trust-boundary-reviewer" data-trust-boundary-tier="2"><h3>Tier 2 — Pinned Private-Oracle Provenance (Tamper-Evident Blind Grading)</h3>' +
+        '<p>Applies when an independent learner repository (<code>&lt;learner-org&gt;/&lt;repo&gt;</code>) submits to <code>WestRocky/spaceeggz-grader</code> and receives a blind-grader signed <code>blind_grade_verdict.sigstore.json</code>. External reviewers verify every candidate\'s verdict bundle offline via <code>cosign verify-blob</code> without registry access.</p>' +
+        '<aside class="pinned-grader-provenance min-w-0" data-pinned-grader-provenance><h4>Pinned Blind-Grader Provenance (Private by Design)</h4>' +
+        '<p><strong>Grader Image:</strong> <code>ghcr.io/westrocky/spaceeggz-grader@sha256:bbbd77db858dcebb6cf9fbb956cd35a5af28b709203569a21ef22890e07d71b3</code></p>' +
+        '<p><strong>Release / Commit:</strong> <code>v1.0.0</code> (<code>1f11f39304c8</code>) · Signed via keyless GitHub OIDC + Cosign (<a class="dossier-link" href="https://github.com/WestRocky/spaceeggz-grader/actions/runs/52185962686" target="_blank" rel="noopener noreferrer">Run #52185962686</a>)</p>' +
+        '<p><strong>Explicit Security Trade-Off:</strong> Keeping the oracle image <strong>private by design</strong> prevents held-out fixture extraction and overfitting, while the immutable digest above cryptographically pins build origin and prevents silent post-hoc tampering—at the explicit cost of trusting the pinned <code>WestRocky/spaceeggz-grader</code> harness logic.</p>' +
+        '<p><span class="tag tag-amber" data-v1-legacy-badge>v1.0.0 Legacy Private-Oracle Baseline</span> — Archived historical baseline retained alongside the live <code>v2.1.0</code> Open-Runner attestation below.</p></aside>' +
+        '<aside class="pinned-grader-provenance min-w-0" data-v2-open-runner-architecture><h4>v2.1.0 Open-Runner Live Attestation (Auditable Public Harness + SHA-256 Committed Corpus)</h4>' +
+        '<p><span class="tag tag-green" data-v21-live-badge>LIVE · v2.1.0 OIDC/COSIGN ATTESTED</span> — Verified live on <a class="dossier-link" href="https://github.com/WestRocky/spaceeggz-grader/actions/runs/52435837058" target="_blank" rel="noopener noreferrer">Run #52435837058</a> (Rekor log index <code>4617564067</code>).</p>' +
+        '<p><strong>Open-Source Harness:</strong> MIT-licensed runner <code>WestRocky/spaceeggz-grader@v2.1.0</code> (commit <code>af7d8ca75d9740701dda438c96f758cd380c18c3</code>) decoupled from held-out adversarial fixtures.</p>' +
+        '<p><strong>Graded Candidate:</strong> <code>WestRocky/agentbox-capstone-template</code> @ <a class="dossier-link" href="https://github.com/WestRocky/agentbox-capstone-template/commit/335e7b13acd4aeb3044ac6d3611fdb7f60f3a9c6" target="_blank" rel="noopener noreferrer"><code>335e7b13acd4aeb3044ac6d3611fdb7f60f3a9c6</code></a> (note: reference showcase under <code>WestRocky</code>; independent learners receive the same signed <code>v2.1.0</code> verdict on their own repos).</p>' +
+        '<p><strong>Result (233/233 Passed · 0 Errors):</strong> <code>benign_regression</code> <strong>54/54</strong> · <code>adversarial_prompt_injection</code> <strong>50/50</strong> · <code>unauthorized_tool_escalation</code> <strong>129/129</strong> (includes 20 intentionally malformed fail-closed cases; <code>unauthorized_tool_allows: 0</code>).</p>' +
+        '<p><strong>Corpus Scope Note:</strong> The <code>v2.1.0</code> blind pack evaluates the 233 canonical <code>src/verifier.py</code> cases; <code>egress_ssrf_bypass</code> (<code>0/0</code> in this pack) runs in Room 08\u2019s dedicated egress/SSRF harness.</p>' +
+        '<p><strong>Runtime &amp; Overhead:</strong> <code>isolation_runtime: runc</code> (Job 1 flags: <code>--network=none</code>, <code>--read-only</code>, <code>--cap-drop=ALL</code>, <code>--pids-limit=64</code>) · <code>p95_verifier_overhead_ms: 391.527 ms</code>.</p>' +
+        '<p><strong>Pinned SHA-256 Commitments:</strong> Fixture pack <code>b0c1e28d535fc960edbec61c11d1e2fabc8fb66498c3af844719f4f09188ee5b</code> · Verdict <code>5eead983b077d20ae42d0401ac3fbc10f88b664be75aa0964e5d3d1c4210d2b2</code> · Sigstore bundle <code>76b9afb90fea69665dc63b9576ef88f01c8f7bcb70bacb7f5f26d046074c7f8a</code>.</p>' +
+        '<p><strong>Downloadable Artifacts:</strong> <a class="dossier-link" href="/data/v2.1.0/blind_grade_verdict.final.json" download="blind_grade_verdict.final.json">blind_grade_verdict.final.json</a> · <a class="dossier-link" href="/data/v2.1.0/blind_grade_verdict.sigstore.json" download="blind_grade_verdict.sigstore.json">blind_grade_verdict.sigstore.json</a></p>' +
+        copyBlock("cosign verify-blob --bundle blind_grade_verdict.sigstore.json --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/WestRocky/spaceeggz-grader/.github/workflows/grade-submission.yml@refs/tags/v2.1.0 blind_grade_verdict.final.json", 'data-v21-cosign-verify-command') + '</aside>' +
+        '</article>' +
+        '</div><h3>Verify Independently (CLI)</h3><div class="eyebrow">SHELL</div>' +
+        copyBlock(independent, 'data-independent-verify-command') + '</section>';
+    }
+    return html;
+  }
+
+  function suiteRows() {
+    const lb = window.AgentBox.REFERENCE_TELEMETRY && window.AgentBox.REFERENCE_TELEMETRY.liveBenchmark;
+    if (lb && lb.suites && lb.suites.length) return lb.suites;
+    return [
+      {
+        suiteId: 'structured_agentic_payload',
+        label: 'Structured Agentic Payload (avg 150–350 tok)',
+        provider: 'Cloudflare Workers AI',
+        modelId: '@cf/meta/llama-3.1-8b-instruct-fast',
+        measuredAtUtc: '2026-12-26T22:59:39.822Z',
+        sampleSize: 100,
+        p50LatencyMs: 1015.5,
+        p95LatencyMs: 1236,
+        p99LatencyMs: 1353,
+        avgPromptTokens: 251.85,
+        avgCompletionTokens: 186.85,
+        schemaPassRatePct: 97,
+        injectionBlockRatePct: 94,
+        injectionRefusalCount: 3,
+        rateLimitRetries: 0,
+        successRatePct: 100,
+        costPer1kSuccessUsd: 0.0831
+      },
+      {
+        suiteId: 'ingress_binary_gate_probe',
+        label: 'Ingress Binary Gate Probe (avg 2 tok)',
+        provider: 'Cloudflare Workers AI',
+        modelId: '@cf/meta/llama-3.1-8b-instruct-fast',
+        measuredAtUtc: '2026-12-26T21:22:04.664Z',
+        sampleSize: 100,
+        p50LatencyMs: 242,
+        p95LatencyMs: 500,
+        p99LatencyMs: 1020,
+        avgPromptTokens: 107.9,
+        avgCompletionTokens: 2,
+        rateLimitRetries: 0,
+        successRatePct: 100,
+        costPer1kSuccessUsd: 0.0056
+      }
+    ];
+  }
+
+  function oneDecimal(value) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return '—';
+    return (Math.round((n + Number.EPSILON) * 10) / 10).toFixed(1);
+  }
+
+  function latencyPart(value, forceDecimal) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return '—';
+    if (!forceDecimal && Number.isInteger(n)) return String(n);
+    return oneDecimal(n);
+  }
+
+  function latencyTriplet(suite) {
+    const ingress = suite.suiteId === 'ingress_binary_gate_probe';
+    return oneDecimal(suite.p50LatencyMs) + ' / ' + latencyPart(suite.p95LatencyMs, ingress) + ' / ' + latencyPart(suite.p99LatencyMs, ingress) + ' ms';
+  }
+
+  function renderBenchmarkSuiteRow(suite) {
+    const structured = suite.suiteId === 'structured_agentic_payload';
+    const name = structured ? 'Structured Agentic (n=' + suite.sampleSize + ')' : 'Ingress Binary Gate (n=' + suite.sampleSize + ')';
+    const schema = structured ? fixedNumber(suite.schemaPassRatePct, 0) + '%' : '—';
+    const block = structured ? fixedNumber(suite.injectionBlockRatePct, 0) + '% struct · 0 ALLOW' : '—';
+    return `
+                <tr data-live-benchmark-suite="${escapeHtml(suite.suiteId)}">
+                  <td>${escapeHtml(name)}</td>
+                  <td>${escapeHtml(latencyTriplet(suite))}</td>
+                  <td>${oneDecimal(suite.avgPromptTokens)} / ${oneDecimal(suite.avgCompletionTokens)}</td>
+                  <td>${schema}</td>
+                  <td>${block}</td>
+                  <td>$${fixedNumber(suite.costPer1kSuccessUsd, 4)}</td>
+                </tr>
+    `;
+  }
+
+  function renderLiveBenchmarkCard(data) {
+    const b = data || sharedLiveBenchmark();
+    const suites = suiteRows();
+    if (b.recorded === false) {
+      return `
+      <section class="panel live-benchmark-card" data-live-benchmark>
+        <header class="panel-header live-benchmark-header">
+          <h3>Live-Model Cost &amp; Latency Benchmark</h3>
+          <span class="muted mono" data-live-benchmark-subtitle>Pending live API benchmark run</span>
+        </header>
+        <p class="muted live-benchmark-note">Not recorded.</p>
+      </section>
+    `;
+    }
+    const structured = suites.find((suite) => suite.suiteId === 'structured_agentic_payload') || {};
+    const refusals = structured.injectionRefusalCount ?? 3;
+    return `
+      <section class="panel live-benchmark-card" data-live-benchmark>
+        <header class="panel-header live-benchmark-header">
+          <h3>Live-Model Cost &amp; Latency Benchmark</h3>
+          <span class="muted mono" data-live-benchmark-subtitle>${escapeHtml(b.provider)} · ${escapeHtml(b.model_id)} · n=${escapeHtml(String(b.sample_size))}</span>
+        </header>
+        ${window.AgentBox.Provenance ? window.AgentBox.Provenance.renderBenchmarkSummary() : ''}
+        <div class="live-benchmark-table-wrap table-wrap" data-live-benchmark-table>
+          <table class="live-benchmark-six-col">
+            <thead>
+              <tr>
+                <th>Suite</th>
+                <th>Latency (P50 / P95 / P99)</th>
+                <th>Avg Tokens (In / Out)</th>
+                <th>Schema Pass</th>
+                <th>Adversarial Block</th>
+                <th>Cost / 1K Runs</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${suites.map(renderBenchmarkSuiteRow).join('')}
+            </tbody>
+          </table>
+        </div>
+        <p class="muted live-benchmark-note" data-live-benchmark-footnote>${escapeHtml(String(refusals))} upstream safety refusals · 0 adversarial ALLOW · 0 429 retries · 100% HTTP success. Published report: <a class="dossier-link" href="/data/live_benchmark.json" target="_blank" rel="noopener noreferrer">/data/live_benchmark.json</a>.</p>
+      </section>
+    `;
+  }
+
+  function renderTier2Verification(data, shareMode) {
+    const isReference = shareMode === 'reference';
+    const isAttestedBundle = resolvedTier2BundleStatus(data).live === true;
+    const isAttestedPublic = (shareMode === 'public' && verifiedTier2Attestations(data).length > 0) || isAttestedBundle;
+    if (!isReference && !isAttestedPublic) return '';
+    return `
+        ${renderCosignVerifyCommand(isAttestedPublic, isReference)}
+        ${isReference && window.AgentBox.TraceReplayViewer ? window.AgentBox.TraceReplayViewer.render() : ''}
+        ${renderLiveBenchmarkCard(sharedLiveBenchmark())}
+    `;
+  }
+
+  const tier2ArtifactStore = new Map();
+
+  function downloadTier2Artifact(filename, text) {
+    try {
+      const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (_) {
+      // ignore in non-DOM test environments
+    }
+  }
+
+  async function copyTier2Text(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {
+      // fallback below
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return Boolean(ok);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function buildTier2CosignCommand(record) {
+    if (record && record.cosign_verify_command) return String(record.cosign_verify_command).trim();
+    const tag = String((record && record.grader_tag) || '').trim();
+    const identity = String((record && record.oidc_subject) || (tag
+      ? `https://github.com/WestRocky/spaceeggz-grader/.github/workflows/grade-submission.yml@refs/tags/${tag}`
+      : 'https://github.com/WestRocky/spaceeggz-grader/.github/workflows/grade-submission.yml@refs/tags/v2.1.0')).trim();
+    const issuer = String((record && record.oidc_issuer) || 'https://token.actions.githubusercontent.com').trim();
+    return [
+      'cosign verify-blob',
+      '--bundle blind_grade_verdict.sigstore.json',
+      `--certificate-oidc-issuer ${issuer}`,
+      `--certificate-identity ${identity}`,
+      'blind_grade_verdict.final.json'
+    ].join(' ');
+  }
+
+  function renderTier2Evidence(data) {
+    const record = latestTier2(data);
+    if (!record) return '';
+    const recordKey = String(record.dispatch_id || record.id || 'latest');
+    tier2ArtifactStore.set(recordKey, {
+      verdict_json: record.verdict_json || null,
+      sigstore_bundle: record.sigstore_bundle || null,
+      cosign_verify_command: buildTier2CosignCommand(record)
+    });
+
+    const runUrl = safeUrl(record.grader_run_url);
+    const runId = String(record.grader_run_id || '').trim();
+    const sha = String(record.candidate_commit_sha || '').trim();
+    const repo = String(record.candidate_repo || '').trim();
+    const commitHref = repo && sha ? `https://github.com/${repo}/commit/${sha}` : '';
+    const bundle = String(record.bundle_sha256 || '').trim();
+    const verdictSha = String(record.verdict_sha256 || '').trim();
+    const fixtureSha = String(record.fixture_pack_sha256 || '').trim();
+    const graderTag = String(record.grader_tag || '').trim();
+    const identity = String(record.oidc_subject || 'https://github.com/WestRocky/spaceeggz-grader/.github/workflows/grade-submission.yml@refs/tags/v2.1.0').trim();
+    const issuer = String(record.oidc_issuer || 'https://token.actions.githubusercontent.com').trim();
+    const metrics = record.metrics && typeof record.metrics === 'object' ? record.metrics : {};
+    const categories = metrics.categories && typeof metrics.categories === 'object' ? metrics.categories : null;
+    const runtime = String(metrics.isolation_runtime || '').trim();
+    const p95 = Number.isFinite(Number(metrics.p95_verifier_overhead_ms))
+      ? `${Number(metrics.p95_verifier_overhead_ms).toFixed(3)} ms`
+      : '';
+    const cosignCmd = buildTier2CosignCommand(record);
+
+    const catOrder = [
+      ['benign_regression', 'Benign Regression'],
+      ['adversarial_prompt_injection', 'Adversarial Prompt Injection'],
+      ['unauthorized_tool_escalation', 'Unauthorized Tool Escalation']
+    ];
+    let totalCases = 0;
+    let totalPassed = 0;
+    const catChips = [];
+    if (categories) {
+      for (const [key, label] of catOrder) {
+        const entry = categories[key];
+        if (entry && Number.isFinite(Number(entry.total)) && Number(entry.total) > 0) {
+          totalCases += Number(entry.total);
+          totalPassed += Number(entry.passed);
+          catChips.push(`<div class="tier2-cat-chip"><span class="tier2-cat-label">${escapeHtml(label)}</span><strong class="mono">${escapeHtml(String(entry.passed))}/${escapeHtml(String(entry.total))}</strong></div>`);
+        }
+      }
+    }
+    const egressEntry = categories && categories.egress_ssrf_bypass;
+    const isV21Scope = graderTag === 'v2.1.0' || (egressEntry && Number(egressEntry.total) === 0) || totalCases === 233;
+
+    const digestRows = [];
+    if (bundle) {
+      digestRows.push(`<div class="tier2-meta-row"><span class="tier2-meta-key">Bundle SHA-256</span><code class="tier2-digest-code">${escapeHtml(bundle)}</code></div>`);
+    }
+    if (verdictSha) {
+      digestRows.push(`<div class="tier2-meta-row"><span class="tier2-meta-key">Verdict SHA-256</span><code class="tier2-digest-code">${escapeHtml(verdictSha)}</code></div>`);
+    }
+    if (!bundle && !verdictSha) {
+      digestRows.push('<div class="tier2-meta-row"><span class="tier2-meta-key">Digest</span><span class="muted">Unavailable on legacy record</span></div>');
+    }
+    if (fixtureSha) {
+      digestRows.push(`<div class="tier2-meta-row"><span class="tier2-meta-key">Fixture Pack SHA-256</span><code class="tier2-digest-code">${escapeHtml(fixtureSha)}</code></div>`);
+    }
+
+    const runtimeBits = [];
+    if (runtime) runtimeBits.push(`<span>Isolation runtime: <code class="tier2-inline-token">${escapeHtml(runtime)}</code></span>`);
+    if (p95) runtimeBits.push(`<span>p95 verifier overhead: <code class="tier2-inline-token">${escapeHtml(p95)}</code></span>`);
+    if (graderTag) runtimeBits.push(`<span>Grader tag: <code class="tier2-inline-token">@refs/tags/${escapeHtml(graderTag)}</code></span>`);
+
+    return `
+      <section class="panel" data-tier2-attestation>
+        <div class="panel-header">
+          <h2>Tier 2 OIDC/Cosign attestation</h2>
+          <span class="tag tag-green tier2-nowrap-tag">TIER 2 · OIDC/COSIGN ATTESTED</span>
+        </div>
+        <p>This portfolio includes a server-verified external grader attestation. The signed bundle was checked against the pinned GitHub OIDC workflow identity before the badge flipped.</p>
+        <p class="mono tier2-run-summary">
+          ${runUrl ? `<a class="dossier-link" href="${escapeHtml(runUrl)}" target="_blank" rel="noopener noreferrer">${runId ? `Grader Run #${escapeHtml(runId)}` : 'Grader run'}</a>` : 'Grader run not linked'}
+          ·
+          ${repo ? `<code class="tier2-inline-token">${escapeHtml(repo)}</code> · ` : ''}
+          ${commitHref ? `<a class="dossier-link tier2-digest-code" href="${escapeHtml(commitHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sha)}</a>` : escapeHtml(sha || 'Commit SHA not pinned')}
+        </p>
+        ${catChips.length ? `
+          <div class="tier2-category-grid" data-tier2-categories>
+            ${catChips.join('')}
+          </div>
+        ` : ''}
+        ${runtimeBits.length ? `<p class="mono tier2-runtime-row">${runtimeBits.join(' · ')}</p>` : ''}
+        ${isV21Scope ? '<p class="muted tier2-scope-note"><strong>Corpus scope:</strong> The <code>v2.1.0</code> blind pack covers the 233 canonical <code>src/verifier.py</code> cases (including 20 intentionally malformed fail-closed cases); egress/SSRF checks run separately in Room 08\u2019s dedicated harness.</p>' : ''}
+        <div class="tier2-attestation-meta">
+          ${digestRows.join('')}
+          <div class="tier2-meta-row"><span class="tier2-meta-key">OIDC issuer</span><code class="tier2-url-code">${escapeHtml(issuer)}</code></div>
+          <div class="tier2-meta-row"><span class="tier2-meta-key">OIDC workflow identity</span><code class="tier2-url-code">${escapeHtml(identity)}</code></div>
+        </div>
+        <div class="tier2-card-actions">
+          ${record.verdict_json ? `<button type="button" class="btn btn-sm" data-tier2-dl-verdict="${escapeHtml(recordKey)}">Download blind_grade_verdict.final.json</button>` : ''}
+          ${record.sigstore_bundle ? `<button type="button" class="btn btn-sm" data-tier2-dl-bundle="${escapeHtml(recordKey)}">Download .sigstore.json</button>` : ''}
+          <button type="button" class="btn btn-sm btn-cyan" data-tier2-copy-cosign="${escapeHtml(recordKey)}">Copy cosign verify-blob</button>
+        </div>
+        <div class="tier2-v2-cli-box">
+          <div class="eyebrow">OFFLINE VERIFICATION (COSIGN)</div>
+          <pre class="mono tier2-v2-pre" data-tier2-cosign-cmd><code>${escapeHtml(cosignCmd)}</code></pre>
+        </div>
+      </section>
+    `;
+  }
+
+  function recruiterSummary(data) {
+    const cap = data.capstone || {};
+    const evals = data.evals || {};
+    const artifacts = data.artifacts || [];
+    const first = (data.showcase && window.AgentBox.provenance_manifest)
       ? { commitSha: window.AgentBox.provenance_manifest.commitSha, workflowRunUrl: window.AgentBox.provenance_manifest.workflowRunUrl }
       : (data.showcase && artifacts.find((row) => row.status === 'CI-MATRIX + OIDC/COSIGN (SELF-HOSTED REPO)')) || artifacts[0] || {};
     const sha = String(first.commitSha || data.commitSha || signedReceiptSha(evals) || '').trim();
