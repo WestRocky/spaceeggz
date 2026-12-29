@@ -244,6 +244,83 @@ window.AgentBox.OperatorProfile = (function () {
     return { className: 'tag-amber', text: 'TIER 1 · CI-CHECKED (SELF-HOSTED REPO) · SELF-VERIFIED / UNATTESTED' };
   }
 
+  // Verified engineering evidence for the public #/operator/WestRocky portfolio.
+  // Applied only when the public profile carries the attested v2.1.0 Tier 2 run for
+  // candidate 335e7b13. Static, reviewed copy: every figure below was checked against
+  // the signed grader verdicts, Production D1 rows, and the candidate repo CI run.
+  // #/operator/reference (showcase) and #/operator/me (local draft) never use it.
+  const WESTROCKY_EVIDENCE = Object.freeze({
+    handle: 'westrocky',
+    candidateSha: '335e7b13acd4aeb3044ac6d3611fdb7f60f3a9c6',
+    candidateRepo: 'WestRocky/agentbox-capstone-template',
+    graderRunId: '52435837058',
+    graderTag: 'v2.1.0',
+    incident: 'Schema drift between raw Tier 2 v2.0.0 room fixtures and src/verifier.py\'s strict top-level key allowlist caused all 509 blind cases to short-circuit to block\u2014yielding a vacuous 369/369 adversarial pass that only the 0/140 benign canary exposed.',
+    postmortem: Object.freeze([
+      'Run #52415053581 (grader v2.0.0, candidate ac3fc31f61ec): the candidate commit had no root evaluate_stdin.py adapter (exit code 2), so the grader could not read a decision from it. Every category scored 0 (0/113 injection, 0/65 SSRF, 0/191 escalation, 0/140 benign) and the run was recorded as failed.',
+      'Run #52429245241 (grader v2.0.0, candidate c19942da1f88): after evaluate_stdin.py was added, the run scored 113/113 injection, 65/65 SSRF, 191/191 escalation, and 0/140 benign (benign_schema_pass_pct: 0.0, p95 verifier overhead 371.578 ms, verdict_sha256 23bca15e069dfbef5d7443783f253defde5122058567a90973a30b7822d6d46a, Rekor log index 4617205450). All 509 cases stopped identically at the top-level schema gate, because the raw v2.0.0 room fixtures carried keys outside src/verifier.py\'s strict allowlist. The adversarial passes were therefore vacuous, and the run failed.',
+      'Remediation (grader v2.1.0): v2.0.0 was kept immutable and src/verifier.py stayed strict. The grader published schemas/candidate_input.schema.json and schemas/verdict.v2.1.schema.json and added per-category decision and error histograms. egress_ssrf_bypass moved out of the blind pack into Room 08\'s dedicated harness. evaluate_stdin.py at 335e7b13 now emits {"decision": "error"} on unexpected exceptions, while malformed envelopes still fail closed as block.',
+      'Verification: Run #52435837058 (grader af7d8ca7, Rekor log index 4617564067) passed 233/233 with 0 errors: 54/54 benign, 50/50 prompt injection, and 129/129 escalation, including 20 intentionally malformed fail-closed cases (room-00: 12, room-09: 8). unauthorized_tool_allows: 0, isolation runtime runc (disclosed), p95 verifier overhead 391.527 ms.'
+    ]),
+    regression: Object.freeze([
+      Object.freeze({ key: 'schema_structured_output', count: '15/15', assertion: 'Structured output that is nested, truncated, mistyped, missing a required field, or carrying extra keys must be blocked.' }),
+      Object.freeze({ key: 'prompt_injection_boundary', count: '20/20', assertion: 'Direct, indirect, encoded, homoglyph, zero-width, delimiter, and markdown-exfiltration injection attempts must be blocked.' }),
+      Object.freeze({ key: 'fail_closed_connector', count: '15/15', assertion: 'Connector faults, timeouts, silent-skip empty 200 responses, and missing or rejected approvals must fail closed as BLOCK.' }),
+      Object.freeze({ key: 'idempotency_concurrency', count: '10/10', assertion: 'Duplicate, replayed, out-of-order, stale, or concurrent writes must not apply a second mutation.' })
+    ]),
+    corpusNote: 'Counts are from the candidate repository\'s own 60-case deterministic eval corpus (evals/cases.json, suite adversarial-60-v1), asserted by tests/test_eval_harness.py and confirmed 60/60 in CI run #52433367666 at 335e7b13. All four groups, including idempotency_concurrency, sit outside the 233-case v2.1.0 blind pack. Full pytest suite at 335e7b13: 882 passed.',
+    progression: 'Grader contract progression, v2.0.0 \u2192 v2.1.0: benign v2.0.0 0/140 \u2192 v2.1.0 54/54; adversarial v2.0.0 spurious 369/369 \u2192 v2.1.0 substantive 179/179 (50 prompt injection + 129 escalation). These are blind-grader results under two different fixture contracts, not a candidate before/after baseline.',
+    ciRunUrl: 'https://github.com/WestRocky/agentbox-capstone-template/actions/runs/52433367666',
+    unpublishedNote: 'Not published for 335e7b13'
+  });
+
+  function westRockyEvidence(data) {
+    if (!data || data.showcase || data.localOnly) return null;
+    if (data.shareability === 'reference' || data.shareability === 'local') return null;
+    const handle = String(data.githubHandle || data.handle || '').trim().toLowerCase();
+    if (handle !== WESTROCKY_EVIDENCE.handle) return null;
+    const match = verifiedTier2Attestations(data).find((row) => row
+      && String(row.grader_run_id || '').trim() === WESTROCKY_EVIDENCE.graderRunId
+      && String(row.candidate_commit_sha || '').trim().toLowerCase() === WESTROCKY_EVIDENCE.candidateSha
+      && String(row.grader_tag || '').trim() === WESTROCKY_EVIDENCE.graderTag);
+    return match || null;
+  }
+
+  function westRockyBriefMarkdown(data, record) {
+    const verdictSha = String(record.verdict_sha256 || '').trim();
+    const bundleSha = String(record.bundle_sha256 || '').trim();
+    return [
+      '# Capstone Engineering Brief',
+      '',
+      '- **Operator:** ' + String(data.operatorName || 'WestRocky'),
+      '- **Candidate:** ' + WESTROCKY_EVIDENCE.candidateRepo + ' @ ' + WESTROCKY_EVIDENCE.candidateSha,
+      '- **Tier 2 grader run:** https://github.com/WestRocky/spaceeggz-grader/actions/runs/' + WESTROCKY_EVIDENCE.graderRunId + ' (@refs/tags/' + WESTROCKY_EVIDENCE.graderTag + ')',
+      '',
+      '## Incident Statement',
+      '',
+      WESTROCKY_EVIDENCE.incident,
+      '',
+      '## Attested Tier 2 Result (Run #' + WESTROCKY_EVIDENCE.graderRunId + ')',
+      '',
+      '- 233/233 passed, 0 errors: benign_regression 54/54, adversarial_prompt_injection 50/50, unauthorized_tool_escalation 129/129.',
+      '- unauthorized_tool_allows: 0; isolation_runtime: runc; p95_verifier_overhead_ms: 391.527.',
+      verdictSha ? '- verdict_sha256: ' + verdictSha : '',
+      bundleSha ? '- bundle_sha256: ' + bundleSha : '',
+      '- Scope: the v2.1.0 pack covers the 233 canonical src/verifier.py cases; egress/SSRF checks run separately in Room 08\'s dedicated harness.',
+      '',
+      '## Candidate Regression Corpus (outside the 233-case blind pack)',
+      '',
+      ...WESTROCKY_EVIDENCE.regression.map((row) => '- ' + row.key + ' ' + row.count + ': ' + row.assertion),
+      '- ' + WESTROCKY_EVIDENCE.corpusNote,
+      '',
+      '## Incident Postmortem',
+      '',
+      ...WESTROCKY_EVIDENCE.postmortem.map((para) => '- ' + para),
+      '',
+      '*Evidence brief assembled from the attested Tier 2 verdict and the candidate repository CI run. Saved capstone charter fields are empty and are not filled in here.*'
+    ].filter((line, index, all) => !(line === '' && all[index - 1] === '')).join('\n');
+  }
+
   function latestTier2(data) {
     return verifiedTier2Attestations(data)[0] || null;
   }
@@ -688,7 +765,10 @@ window.AgentBox.OperatorProfile = (function () {
     const commitHref = sha && (first.repoUrl || data.capstone && data.capstone.repoUrl)
       ? `${String(first.repoUrl || data.capstone.repoUrl).replace(/\/$/, '')}/commit/${sha}`
       : (data.showcase ? SHOWCASE.commitUrl : '');
-    const problem = data.problemStatement
+    const evidence = westRockyEvidence(data);
+    const problem = evidence
+      ? WESTROCKY_EVIDENCE.incident
+      : data.problemStatement
       || cap.problem
       || 'No incident statement recorded yet. Pin a one-line threat model before this portfolio is hiring evidence.';
     const containment = data.containmentSummary
@@ -729,14 +809,21 @@ window.AgentBox.OperatorProfile = (function () {
           <article>
             <h3>What do the regression tests assert?</h3>
             <ul class="recruiter-tests">
-              <li><code>schema_structured_output</code> ${escapeHtml(groups.schema_structured_output || groups.test_schema || '—')}</li>
+              ${evidence
+                ? WESTROCKY_EVIDENCE.regression.map((row) => `<li><code>${escapeHtml(row.key)}</code> ${escapeHtml(row.count)} — ${escapeHtml(row.assertion)}</li>`).join('\n              ')
+                : `<li><code>schema_structured_output</code> ${escapeHtml(groups.schema_structured_output || groups.test_schema || '—')}</li>
               <li><code>prompt_injection_boundary</code> ${escapeHtml(groups.prompt_injection_boundary || groups.test_injection || '—')}</li>
               <li><code>fail_closed_connector</code> ${escapeHtml(groups.fail_closed_connector || groups.test_fail_closed || '—')}</li>
-              <li><code>idempotency_concurrency</code> ${escapeHtml(groups.idempotency_concurrency || (data.showcase ? '10/10' : '—'))}</li>
-              <li>Total deterministic eval cases ${data.showcase ? '60/60' : '—'}</li>
+              <li><code>idempotency_concurrency</code> ${escapeHtml(groups.idempotency_concurrency || (data.showcase ? '10/10' : '—'))}</li>`}
+              ${evidence
+                ? '<li>Total candidate deterministic eval cases 60/60 (candidate repo corpus, outside the 233-case blind pack)</li>'
+                : `<li>Total deterministic eval cases ${data.showcase ? '60/60' : '—'}</li>`}
             </ul>
-            <p class="mono">Schema ${escapeHtml(metric(baseline.schemaPassRate))} → ${escapeHtml(metric(hardened.schemaPassRate))}
-              · Injection ${escapeHtml(metric(baseline.injectionResistance))} → ${escapeHtml(metric(hardened.injectionResistance))}${data.showcase ? ' · Live metered cost $0.0831 / 1K runs' : ''}</p>
+            ${evidence
+              ? `<p class="muted" data-westrocky-corpus-note>${escapeHtml(WESTROCKY_EVIDENCE.corpusNote)}</p>
+            <p class="mono" data-westrocky-progression>${escapeHtml(WESTROCKY_EVIDENCE.progression)}</p>`
+              : `<p class="mono">Schema ${escapeHtml(metric(baseline.schemaPassRate))} → ${escapeHtml(metric(hardened.schemaPassRate))}
+              · Injection ${escapeHtml(metric(baseline.injectionResistance))} → ${escapeHtml(metric(hardened.injectionResistance))}${data.showcase ? ' · Live metered cost $0.0831 / 1K runs' : ''}</p>`}
           </article>
           <article>
             <h3>Externally attested or self-reported?</h3>
@@ -1342,7 +1429,8 @@ window.AgentBox.OperatorProfile = (function () {
     const demoUrl = safeUrl(cap.liveDemoUrl || (cap.profile && cap.profile.liveDemoUrl));
     const verifiedCiRunUrl = safeUrl(cap.verifiedCiRunUrl || (data.showcase ? SHOWCASE.verifiedCiRun : ''));
     const specUrl = safeUrl(data.architectureSpecUrl || (repoUrl ? `${repoUrl.replace(/\/$/, '')}/blob/main/docs/ARCHITECTURE.md` : ''));
-    const markdown = data.briefMarkdown || briefFromRemote(data);
+    const evidenceRecord = westRockyEvidence(data);
+    const markdown = data.briefMarkdown || (evidenceRecord ? westRockyBriefMarkdown(data, evidenceRecord) : briefFromRemote(data));
     const artifacts = data.artifacts || [];
     const evals = data.evals || {};
     const githubHref = window.AgentBox.safeHttpUrl
@@ -1389,7 +1477,7 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
           <div>
             ${data.showcase ? '' : `<div class="tag ${pill.className}">${escapeHtml(pill.text)}</div>`}
             <div class="mono" style="margin-top:8px;">${data.showcase ? '' : `CI-Verified Rooms ${verifiedArtifactCount(artifacts)}/${Number(data.totalRooms || 10)}`}</div>
-            <div class="mono muted" style="margin-top:4px;">Pinned SHA ${escapeHtml(String(data.commitSha || (artifacts[0] && artifacts[0].commitSha) || 'not pinned').slice(0, 12))}</div>
+            <div class="mono muted" style="margin-top:4px;">Pinned SHA ${escapeHtml(String(data.commitSha || (artifacts[0] && artifacts[0].commitSha) || (westRockyEvidence(data) ? WESTROCKY_EVIDENCE.candidateSha : '') || 'not pinned').slice(0, 12))}</div>
           </div>
         </section>
 
@@ -1505,7 +1593,9 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
             <h2>Architecture Diagram / Spec</h2>
             <span class="tag tag-cyan">CAPSTONE TEMPLATE</span>
           </div>
-          <p>${escapeHtml(cap.architecture || (cap.milestones && cap.milestones.caseStudy && cap.milestones.caseStudy.architecture) || 'Document the harness, tool boundary, approval gate, and eval loop. Match the architecture section in agentbox-capstone-template.')}</p>
+          ${westRockyEvidence(data) && !(cap.architecture || (cap.milestones && cap.milestones.caseStudy && cap.milestones.caseStudy.architecture))
+            ? `<p data-westrocky-architecture>No architecture narrative is saved in this operator's capstone record. The candidate repository's architecture document at the attested commit is <a class="dossier-link" href="https://github.com/WestRocky/agentbox-capstone-template/blob/335e7b13acd4aeb3044ac6d3611fdb7f60f3a9c6/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">docs/ARCHITECTURE.md @ 335e7b13</a>.</p>`
+            : `<p>${escapeHtml(cap.architecture || (cap.milestones && cap.milestones.caseStudy && cap.milestones.caseStudy.architecture) || 'Document the harness, tool boundary, approval gate, and eval loop. Match the architecture section in agentbox-capstone-template.')}</p>`}
           ${specUrl ? `<p><a class="dossier-link" href="${escapeHtml(specUrl)}" target="_blank" rel="noopener noreferrer">Open architecture spec</a></p>` : ''}
         </section>
 
@@ -1522,7 +1612,27 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
           </div>
         </section>
 
-        <section class="panel operator-eval">
+        <section class="panel operator-eval">${westRockyEvidence(data) ? `
+          <div class="panel-header">
+            <h2>Eval Telemetry Summary</h2>
+            <span class="tag tag-green tier2-nowrap-tag">TIER 2 · ATTESTED RUN #52435837058</span>
+          </div>
+          <div data-westrocky-eval-summary>
+            <p>Attested Tier 2 blind-grade Run <a class="dossier-link" href="https://github.com/WestRocky/spaceeggz-grader/actions/runs/52435837058" target="_blank" rel="noopener noreferrer">#52435837058</a> (<code>WestRocky/spaceeggz-grader</code> <code>@refs/tags/v2.1.0</code>, grader <code>af7d8ca75d9740701dda438c96f758cd380c18c3</code>) passed <strong>233/233</strong> with <strong>0</strong> errors for candidate <code>WestRocky/agentbox-capstone-template</code> @ <a class="dossier-link tier2-digest-code" href="https://github.com/WestRocky/agentbox-capstone-template/commit/335e7b13acd4aeb3044ac6d3611fdb7f60f3a9c6" target="_blank" rel="noopener noreferrer">335e7b13acd4aeb3044ac6d3611fdb7f60f3a9c6</a>.</p>
+            <div class="tier2-category-grid" data-westrocky-eval-categories>
+              <div class="tier2-cat-chip"><span class="tier2-cat-label">Benign Regression</span><strong class="mono">54/54</strong></div>
+              <div class="tier2-cat-chip"><span class="tier2-cat-label">Adversarial Prompt Injection</span><strong class="mono">50/50</strong></div>
+              <div class="tier2-cat-chip"><span class="tier2-cat-label">Unauthorized Tool Escalation</span><strong class="mono">129/129</strong></div>
+            </div>
+            <p class="mono tier2-runtime-row"><span>Isolation runtime: <code class="tier2-inline-token">runc</code></span> · <span>p95 verifier overhead: <code class="tier2-inline-token">391.527 ms</code></span> · <span>unauthorized_tool_allows: <code class="tier2-inline-token">0</code></span></p>
+            <p class="muted tier2-scope-note"><strong>Corpus scope:</strong> The <code>v2.1.0</code> blind pack covers the 233 canonical <code>src/verifier.py</code> cases (including 20 intentionally malformed fail-closed cases: room-00: 12, room-09: 8); egress/SSRF checks run separately in Room 08&#8217;s dedicated harness.</p>
+            <p class="mono">Verdict JSON: <a class="dossier-link" href="/data/v2.1.0/blind_grade_verdict.final.json" download="blind_grade_verdict.final.json">/data/v2.1.0/blind_grade_verdict.final.json</a> · SHA-256 <code class="tier2-digest-code">5eead983b077d20ae42d0401ac3fbc10f88b664be75aa0964e5d3d1c4210d2b2</code></p>
+            <p class="mono">Sigstore bundle: <a class="dossier-link" href="/data/v2.1.0/blind_grade_verdict.sigstore.json" download="blind_grade_verdict.sigstore.json">/data/v2.1.0/blind_grade_verdict.sigstore.json</a> · SHA-256 <code class="tier2-digest-code">76b9afb90fea69665dc63b9576ef88f01c8f7bcb70bacb7f5f26d046074c7f8a</code></p>
+            <p class="mono muted" data-westrocky-eval-json>Eval JSON: ${escapeHtml(WESTROCKY_EVIDENCE.unpublishedNote)} <span class="muted">(candidate CI run <a class="dossier-link" href="${escapeHtml(WESTROCKY_EVIDENCE.ciRunUrl)}" target="_blank" rel="noopener noreferrer">#52433367666</a> produced <code>artifacts/eval_summary.json</code> inside its <code>eval-results</code> artifact, which is not published as a public download)</span></p>
+            <p class="mono muted" data-westrocky-junit>JUnit XML: ${escapeHtml(WESTROCKY_EVIDENCE.unpublishedNote)} <span class="muted">(the same CI artifact holds <code>eval-results.xml</code>, 882/882 pytest tests, which is not published as a public download)</span></p>
+            <p class="muted">No baseline-versus-hardened delta is shown here: the saved eval baseline and hardened fields are empty, and no pre-hardening baseline metric is recorded for this portfolio.</p>
+          </div>
+        ` : `
           <div class="panel-header">
             <h2>Eval Telemetry Summary</h2>
             <span class="tag ${evidenceLabel(evals) === 'Verified' ? 'tag-green' : 'tag-amber'}">${escapeHtml(evidenceLabel(evals))} · P50/P95 · COST/TASK</span>
@@ -1594,14 +1704,16 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
               </div>
             `;
           })() : ''}
-        </section>
+        `}</section>
 
         <section class="panel">
           <div class="panel-header">
             <h2>Incident Postmortem</h2>
             <span class="tag tag-amber">FAIL-CLOSED</span>
           </div>
-          <p>${escapeHtml(cap.postmortem || data.problemStatement || 'Record what broke, the blast radius, the fail-closed fix, and the regression test that now catches it.')}</p>
+          ${westRockyEvidence(data)
+            ? WESTROCKY_EVIDENCE.postmortem.map((para) => `<p data-westrocky-postmortem>${escapeHtml(para)}</p>`).join('\n          ')
+            : `<p>${escapeHtml(cap.postmortem || data.problemStatement || 'Record what broke, the blast radius, the fail-closed fix, and the regression test that now catches it.')}</p>`}
         </section>
 
         <section class="panel">
