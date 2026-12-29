@@ -6692,3 +6692,74 @@ body.modal-open {
     overflow-wrap: break-word;
   }
 }
+
+.room08-companion-panel {
+  max-width: 100%;
+  min-width: 0;
+}
+.room08-scope-badge {
+  white-space: normal;
+  max-width: 100%;
+}
+.room08-scope-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.room08-companion-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.room08-run-card {
+  min-width: 0;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  background: rgba(8, 13, 24, 0.45);
+}
+.room08-run-card-hardened {
+  border-color: rgba(157, 255, 56, 0.38);
+}
+.room08-run-card h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.room08-run-summary,
+.room08-candor,
+.room08-ci-footnote {
+  overflow-wrap: anywhere;
+}
+.room08-category-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.room08-ci-footnote {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.room08-cosign-command,
+.room08-cosign-command code {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 8px;
+  background: #050b16;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.65;
+}
+@media (max-width: 640px) {
+  .room08-companion-grid,
+  .room08-category-grid {
+    grid-template-columns: 1fr;
+  }
+}

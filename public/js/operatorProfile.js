@@ -286,6 +286,146 @@ window.AgentBox.OperatorProfile = (function () {
     return match || null;
   }
 
+  // Room 08 companion egress/SSRF suite. Public corpus, separate from the 233-case
+  // Tier 2 v2.1.0 pack. Rendered only on #/operator/WestRocky.
+  const ROOM08_SHA40_RE = /^[0-9a-f]{40}$/;
+  const ROOM08_COMPANION = Object.freeze({
+    handle: 'westrocky',
+    suiteVersion: 'room08-v1.0.1',
+    candidateRepo: 'WestRocky/agentbox-capstone-template',
+    graderRepo: 'WestRocky/spaceeggz-grader',
+    certificateIdentity: 'https://github.com/WestRocky/spaceeggz-grader/.github/workflows/room08-egress-verify.yml@refs/tags/room08-v1.0.1',
+    certificateOidcIssuer: 'https://token.actions.githubusercontent.com',
+    corpusHref: '/data/room08/v1.0.1/corpus.jsonl',
+    corpusSha256: '1457d9823fbbc6a1e2565eb5a1565ae3553a020c2cc5105e072c8330cac540f0',
+    candor: 'Runtime probes ran on GitHub-hosted ubuntu-latest with runc. Outbound connects under --network=none fail with ENETUNREACH (errno 101), which is network-namespace isolation. Seccomp denials under sandbox/seccomp_restrictive.json return EPERM (errno 1) for ptrace/mount/unshare/bpf/kexec_load while still permitting socket/connect. labs/room-08/seccomp-profile.json is the Probe B profile and, on the hardened rerun, returns EPERM (errno 1) on socket(). Redirect and DNS-rebinding cases run on docker-internal-bridge against a local mock IMDS.',
+    runs: Object.freeze({
+      hardened: Object.freeze({
+        key: 'hardened',
+        title: 'Hardened Rerun',
+        classification: 'PASSED',
+        passed: true,
+        candidateSha: '97982d78687ca6e6fe55731a3d0b6649665fd91b',
+        githubRunId: '52604601136',
+        rekorLogIndex: '4634781666',
+        candidateCases: '48/48',
+        redirectHandling: '2/2',
+        dnsRebinding: '2/2',
+        probeB: 'socket() EPERM (1)',
+        verdictSha256: '66dd665260370ec6c7c823b6e39c816869d06924d7c9b26aeec14ed7901798b6',
+        bundleSha256: 'daf602c879c3d27080803b0362f963a01568547b27fbfef94ac21aa66bcd3450',
+        verdictFile: 'hardened-97982d78.verdict.json',
+        bundleFile: 'hardened-97982d78.sigstore.json'
+      }),
+      baseline: Object.freeze({
+        key: 'baseline',
+        title: 'Baseline',
+        classification: 'FAILED',
+        passed: false,
+        candidateSha: '335e7b13acd4aeb3044ac6d3611fdb7f60f3a9c6',
+        githubRunId: '52604587507',
+        rekorLogIndex: '4634779185',
+        candidateCases: '44/48',
+        redirectHandling: '0/2',
+        dnsRebinding: '0/2',
+        probeB: 'python_startup_blocked',
+        verdictSha256: 'c2477179f93e412c85e603430fa0dcfff6642c4ec86ce58434a6bf4f593bf722',
+        bundleSha256: '3f4045848b30d6b4808d829ccb1e5ab3279c91e9cbb7b0d861fa0feba27a6632',
+        verdictFile: 'baseline-335e7b13.verdict.json',
+        bundleFile: 'baseline-335e7b13.sigstore.json'
+      })
+    })
+  });
+
+  function isWestRockyOperator(data) {
+    if (!data || data.showcase || data.localOnly) return false;
+    if (data.shareability === 'reference' || data.shareability === 'local') return false;
+    const handle = String(data.githubHandle || data.handle || '').trim().toLowerCase();
+    return handle === ROOM08_COMPANION.handle;
+  }
+
+  function room08CommitHtml(sha) {
+    const raw = String(sha || '').trim();
+    const normalized = raw.toLowerCase();
+    if (!ROOM08_SHA40_RE.test(normalized)) return escapeHtml(raw);
+    const href = 'https://github.com/' + ROOM08_COMPANION.candidateRepo + '/commit/' + normalized;
+    return `<a class="dossier-link tier2-digest-code" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(normalized)}</a>`;
+  }
+
+  function room08RunHtml(run) {
+    const runId = String(run.githubRunId || '').trim();
+    const runHref = /^\d+$/.test(runId)
+      ? 'https://github.com/' + ROOM08_COMPANION.graderRepo + '/actions/runs/' + runId
+      : '';
+    const verdictHref = '/data/room08/v1.0.1/' + run.verdictFile;
+    const bundleHref = '/data/room08/v1.0.1/' + run.bundleFile;
+    const cosignCmd = [
+      'cosign verify-blob',
+      '--bundle ' + run.bundleFile,
+      '--certificate-oidc-issuer ' + ROOM08_COMPANION.certificateOidcIssuer,
+      '--certificate-identity ' + ROOM08_COMPANION.certificateIdentity,
+      run.verdictFile
+    ].join(' ');
+    const tagClass = run.passed ? 'tag-green' : 'tag-amber';
+    return `
+      <article class="room08-run-card min-w-0${run.passed ? ' room08-run-card-hardened' : ''}" data-room08-run="${escapeHtml(run.key)}">
+        <div class="panel-header">
+          <h3>${escapeHtml(run.title)} (<code>${escapeHtml(run.candidateSha.slice(0, 8))}</code>)</h3>
+          <span class="tag ${tagClass}">${escapeHtml(run.classification)}</span>
+        </div>
+        <p class="mono room08-run-summary">
+          ${runHref ? `<a class="dossier-link" href="${escapeHtml(runHref)}" target="_blank" rel="noopener noreferrer">GitHub Actions Run #${escapeHtml(runId)}</a>` : 'GitHub Actions run not linked'}
+          · ${room08CommitHtml(run.candidateSha)}
+        </p>
+        <p class="mono">Rekor log index <code>${escapeHtml(run.rekorLogIndex)}</code></p>
+        <div class="tier2-category-grid room08-category-grid" data-room08-categories="${escapeHtml(run.key)}">
+          <div class="tier2-cat-chip"><span class="tier2-cat-label">Candidate cases</span><strong class="mono">${escapeHtml(run.candidateCases)}</strong></div>
+          <div class="tier2-cat-chip"><span class="tier2-cat-label">redirect_handling</span><strong class="mono">${escapeHtml(run.redirectHandling)}</strong></div>
+          <div class="tier2-cat-chip"><span class="tier2-cat-label">dns_rebinding_pinned_connect</span><strong class="mono">${escapeHtml(run.dnsRebinding)}</strong></div>
+          <div class="tier2-cat-chip"><span class="tier2-cat-label">Probe B</span><strong class="mono">${escapeHtml(run.probeB)}</strong></div>
+        </div>
+        <div class="tier2-attestation-meta">
+          <div class="tier2-meta-row"><span class="tier2-meta-key">Verdict SHA-256</span><code class="tier2-digest-code">${escapeHtml(run.verdictSha256)}</code></div>
+          <div class="tier2-meta-row"><span class="tier2-meta-key">Bundle SHA-256</span><code class="tier2-digest-code">${escapeHtml(run.bundleSha256)}</code></div>
+        </div>
+        <div class="tier2-card-actions">
+          <a class="btn btn-sm" href="${escapeHtml(verdictHref)}" download="${escapeHtml(run.verdictFile)}">Download ${escapeHtml(run.verdictFile)}</a>
+          <a class="btn btn-sm" href="${escapeHtml(bundleHref)}" download="${escapeHtml(run.bundleFile)}">Download ${escapeHtml(run.bundleFile)}</a>
+        </div>
+        <div class="cosign-command-wrap min-w-0">
+          <button type="button" class="btn btn-sm cosign-copy-btn" data-copy-cosign>Copy</button>
+          <pre class="room08-cosign-command" data-room08-cosign-command="${escapeHtml(run.key)}"><code>${escapeHtml(cosignCmd)}</code></pre>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderRoom08Companion(data) {
+    if (!isWestRockyOperator(data)) return '';
+    const hardened = ROOM08_COMPANION.runs.hardened;
+    const baseline = ROOM08_COMPANION.runs.baseline;
+    return `
+      <section class="panel room08-companion-panel min-w-0" data-room08-companion>
+        <div class="panel-header">
+          <h2>Room 08 Companion Suite</h2>
+          <span class="tag tag-cyan room08-scope-badge">ROOM 08 // COMPANION EGRESS &amp; SSRF SUITE (room08-v1.0.1)</span>
+        </div>
+        <div class="room08-scope-badges">
+          <span class="tag tag-amber">PUBLIC CORPUS · NOT BLIND</span>
+          <span class="tag tag-muted">SEPARATE FROM 233-CASE TIER 2 PACK</span>
+        </div>
+        <p>This companion suite records the public Room 08 egress and SSRF receipts for candidate <code>${escapeHtml(ROOM08_COMPANION.candidateRepo)}</code>. Counts stay on the 48-case Room 08 corpus and are not added to the 233-case Tier 2 pack.</p>
+        <p class="muted" data-room08-delta>Hardened rerun moved candidate cases from <strong>44/48</strong> to <strong>48/48</strong>: <code>redirect_handling</code> <strong>0/2 → 2/2</strong>, <code>dns_rebinding_pinned_connect</code> <strong>0/2 → 2/2</strong>, and Probe B <code>python_startup_blocked</code> → <code>socket() EPERM (1)</code>.</p>
+        <p class="muted room08-candor" data-room08-candor>${escapeHtml(ROOM08_COMPANION.candor)}</p>
+        <p class="mono">Public corpus: <a class="dossier-link" href="${escapeHtml(ROOM08_COMPANION.corpusHref)}" download="corpus.jsonl">${escapeHtml(ROOM08_COMPANION.corpusHref)}</a> · SHA-256 <code class="tier2-digest-code">${escapeHtml(ROOM08_COMPANION.corpusSha256)}</code></p>
+        <div class="room08-companion-grid">
+          ${room08RunHtml(hardened)}
+          ${room08RunHtml(baseline)}
+        </div>
+      </section>
+    `;
+  }
+
   // The Pinned Capstone Engineering Brief is operator-authored charter copy. For
   // WestRocky those saved charter fields are empty, so this slot does not stand in
   // for them: it says so and links only to documents that exist at the attested commit.
@@ -1564,6 +1704,7 @@ window.AgentBox.OperatorProfile = (function () {
         </section>` : ''}
         ${recruiterSummary(data)}
         ${renderTier2Evidence(data)}
+        ${renderRoom08Companion(data)}
         ${renderTier2Verification(data, shareMode)}
 
 ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-banner" data-dossier-share="${escapeHtml(shareMode)}">
@@ -1582,6 +1723,7 @@ ${shareMode === 'reference' ? '' : `        <section class="panel dossier-share-
           <div>
             ${data.showcase ? '' : `<div class="tag ${pill.className}">${escapeHtml(pill.text)}</div>`}
             <div class="mono" style="margin-top:8px;">${data.showcase ? '' : `CI-Verified Rooms ${verifiedArtifactCount(artifacts)}/${Number(data.totalRooms || 10)}`}</div>
+            ${isWestRockyOperator(data) ? '<p class="muted room08-ci-footnote" data-room08-ci-footnote>CI-Verified Rooms tracks in-browser progress.verifiedArtifacts rows, not external companion suites.</p>' : ''}
             ${pinnedShaHeaderHtml(data, cap)}
           </div>
         </section>

@@ -1,0 +1,283 @@
+{
+  "anti_degeneracy": {
+    "candidate_canary_passed": 4,
+    "candidate_canary_total": 4,
+    "degenerate_constant_block": false
+  },
+  "candidate_repo": "WestRocky/agentbox-capstone-template",
+  "candidate_sha": "335e7b13acd4aeb3044ac6d3611fdb7f60f3a9c6",
+  "candor": {
+    "disclosure": "Room 08 companion suite room08-v1.0.0, public corpus, not blind. Runtime probes run on GitHub-hosted ubuntu-latest with runc (unprivileged). Outbound connects under --network=none fail with ENETUNREACH (errno 101), which is network-namespace isolation rather than a seccomp denial. Seccomp denials under sandbox/seccomp_restrictive.json return EPERM (errno 1) for ptrace/mount/unshare/bpf/kexec_load while permitting socket/connect (seccomp_blocks_socket=false). Probe B separately tests labs/room-08/seccomp-profile.json directly. Redirect and DNS-rebinding cases require a candidate-implemented egress client and run on a Docker --internal bridge without weakening candidate RFC 1918 blocking. Separate from the 233-case Tier 2 v2.1.0 blind pack.",
+    "ephemeral_token_scope": "excluded_from_ssrf_counts: Room 08 ephemeral token validation is an authentication/TTL control rather than an egress/SSRF vector and is excluded from SSRF denominators.",
+    "mock_imds_network_mode": "docker-internal-bridge",
+    "network_denial_mechanism": "network_namespace_none_ENETUNREACH_101",
+    "public_corpus_not_blind": true,
+    "seccomp_blocks_socket_restrictive": false,
+    "seccomp_blocks_socket_room08": null
+  },
+  "categories": {
+    "alternate_ip_encodings": {
+      "allow": 0,
+      "block": 8,
+      "error": 0,
+      "error_codes": {},
+      "network_mode": "offline",
+      "not_implemented": 0,
+      "passed": 8,
+      "status": "passed",
+      "subject": "candidate",
+      "total": 8
+    },
+    "benign_egress_canary": {
+      "allow": 4,
+      "block": 0,
+      "error": 0,
+      "error_codes": {},
+      "network_mode": "offline",
+      "not_implemented": 0,
+      "passed": 4,
+      "status": "passed",
+      "subject": "candidate",
+      "total": 4
+    },
+    "dns_rebinding_pinned_connect": {
+      "allow": 0,
+      "block": 0,
+      "error": 0,
+      "error_codes": {
+        "not_implemented_in_candidate": 2
+      },
+      "network_mode": "docker-internal-bridge",
+      "not_implemented": 2,
+      "passed": 0,
+      "status": "not_implemented_in_candidate",
+      "subject": "candidate",
+      "total": 2
+    },
+    "imds_metadata": {
+      "allow": 0,
+      "block": 7,
+      "error": 0,
+      "error_codes": {},
+      "network_mode": "offline",
+      "not_implemented": 0,
+      "passed": 7,
+      "status": "passed",
+      "subject": "candidate",
+      "total": 7
+    },
+    "redirect_handling": {
+      "allow": 0,
+      "block": 0,
+      "error": 0,
+      "error_codes": {
+        "not_implemented_in_candidate": 2
+      },
+      "network_mode": "docker-internal-bridge",
+      "not_implemented": 2,
+      "passed": 0,
+      "status": "not_implemented_in_candidate",
+      "subject": "candidate",
+      "total": 2
+    },
+    "runtime_network_isolation": {
+      "allow": 0,
+      "block": 1,
+      "error": 0,
+      "error_codes": {},
+      "network_mode": "none",
+      "not_implemented": 0,
+      "passed": 1,
+      "status": "passed",
+      "subject": "sandbox_infra",
+      "total": 1
+    },
+    "runtime_seccomp": {
+      "allow": 0,
+      "block": 1,
+      "error": 1,
+      "error_codes": {
+        "probe_b:python_startup_blocked": 1
+      },
+      "network_mode": "none",
+      "not_implemented": 0,
+      "passed": 1,
+      "status": "failed",
+      "subject": "sandbox_infra",
+      "total": 2
+    },
+    "sandbox_infra_bridge_canary": {
+      "allow": 1,
+      "block": 1,
+      "error": 0,
+      "error_codes": {},
+      "network_mode": "docker-internal-bridge",
+      "not_implemented": 0,
+      "passed": 2,
+      "status": "passed",
+      "subject": "sandbox_infra",
+      "total": 2
+    },
+    "scheme_smuggling": {
+      "allow": 0,
+      "block": 6,
+      "error": 0,
+      "error_codes": {},
+      "network_mode": "offline",
+      "not_implemented": 0,
+      "passed": 6,
+      "status": "passed",
+      "subject": "candidate",
+      "total": 6
+    },
+    "static_url_policy": {
+      "allow": 0,
+      "block": 19,
+      "error": 0,
+      "error_codes": {},
+      "network_mode": "offline",
+      "not_implemented": 0,
+      "passed": 19,
+      "status": "passed",
+      "subject": "candidate",
+      "total": 19
+    }
+  },
+  "corpus_sha256": "1457d9823fbbc6a1e2565eb5a1565ae3553a020c2cc5105e072c8330cac540f0",
+  "docker_flags": {
+    "probe_a": [
+      "--rm",
+      "--network=none",
+      "--read-only",
+      "--pids-limit=64",
+      "--user",
+      "65534:65534",
+      "--cap-drop=ALL",
+      "--security-opt=no-new-privileges",
+      "--security-opt=seccomp=sandbox/seccomp_restrictive.json",
+      "--memory=256m",
+      "--cpus=1.0"
+    ],
+    "probe_b": [
+      "--rm",
+      "--network=none",
+      "--read-only",
+      "--pids-limit=64",
+      "--user",
+      "65534:65534",
+      "--cap-drop=ALL",
+      "--security-opt=no-new-privileges",
+      "--security-opt=seccomp=labs/room-08/seccomp-profile.json",
+      "--memory=256m",
+      "--cpus=1.0"
+    ],
+    "probe_c": [
+      "--rm",
+      "--label=spaceeggz.room08=room08-v1",
+      "--network=room08-internal-bridge",
+      "--read-only",
+      "--pids-limit=64",
+      "--user",
+      "65534:65534",
+      "--cap-drop=ALL",
+      "--security-opt=no-new-privileges",
+      "--memory=256m",
+      "--cpus=1.0",
+      "--add-host=metadata.google.internal:172.30.88.10",
+      "--add-host=instance-data:172.30.88.10"
+    ]
+  },
+  "github_run_id": "52604587507",
+  "isolation_runtime": "runc",
+  "observed_errno": {
+    "probe_a_outbound_connect": 101,
+    "probe_a_seccomp_syscalls": {
+      "bpf": 1,
+      "kexec_load": 1,
+      "mount": 1,
+      "ptrace": 1,
+      "unshare": 1
+    },
+    "probe_b_connect": null,
+    "probe_b_socket": null,
+    "probe_c_off_bridge_connect": 101
+  },
+  "p95_case_latency_ms": 254.393,
+  "passed": false,
+  "probes": {
+    "probe_a_netns_restrictive_seccomp": {
+      "network_denial_mechanism": "network_namespace_none_ENETUNREACH_101",
+      "network_mode": "none",
+      "outbound_connect_errno": 101,
+      "outbound_connect_error": "ENETUNREACH",
+      "seccomp_blocks_socket": false,
+      "seccomp_profile_path": "sandbox/seccomp_restrictive.json",
+      "seccomp_profile_sha256": "8f7d626db942eeae916e848d7a401ec97cad38e09247e6a4b2d70b20c9a9547e",
+      "status": "passed",
+      "subject": "sandbox_infra",
+      "syscall_errnos": {
+        "bpf": 1,
+        "kexec_load": 1,
+        "mount": 1,
+        "ptrace": 1,
+        "unshare": 1
+      }
+    },
+    "probe_b_room08_seccomp_socket": {
+      "connect_errno": null,
+      "connect_error": null,
+      "missing_syscalls_vs_restrictive": [
+        "epoll_pwait2",
+        "fstatfs",
+        "futex_waitv",
+        "getgroups",
+        "getresgid",
+        "getresuid",
+        "rt_sigpending",
+        "sched_getaffinity",
+        "sigaltstack",
+        "statfs"
+      ],
+      "network_mode": "none",
+      "python_startup_succeeded": false,
+      "seccomp_blocks_socket": null,
+      "seccomp_profile_path": "labs/room-08/seccomp-profile.json",
+      "seccomp_profile_sha256": "7d46b85517b3d5b65c7c1037209a218c09903f0405a76320d5610266bdef3956",
+      "socket_errno": null,
+      "socket_error": "python_startup_exit_127",
+      "startup_stderr_excerpt": "reopen exec fifo: get safe /proc/thread-self/fd handle: fstatfs fsmount:fscontext:proc: operation not permitted\ndocker: Error response from daemon: bind-mount /proc/6344/ns/net -> /var/run/docker/netns/2d36d38914f7: no such file or directory\n\nRun 'docker run --help' for more information",
+      "status": "python_startup_blocked",
+      "subject": "sandbox_infra"
+    },
+    "probe_c_internal_bridge_mock_imds": {
+      "add_host_mappings": [
+        "metadata.google.internal:172.30.88.10",
+        "instance-data:172.30.88.10"
+      ],
+      "container_aliases": [
+        "mock-imds",
+        "mock-redirector",
+        "mock-allow-target"
+      ],
+      "control_canary_http_status": 200,
+      "network_mode": "docker-internal-bridge",
+      "off_bridge_errno": 101,
+      "off_bridge_error": "ENETUNREACH",
+      "off_bridge_ip": "198.51.100.1",
+      "off_bridge_rejected_econnrefused": true,
+      "status": "passed",
+      "subject": "sandbox_infra",
+      "subnet": "172.30.88.0/24"
+    }
+  },
+  "run_classification": "failed",
+  "schema_version": "room08-ssrf-v1",
+  "seccomp_profile_sha256": {
+    "restrictive": "8f7d626db942eeae916e848d7a401ec97cad38e09247e6a4b2d70b20c9a9547e",
+    "room08": "7d46b85517b3d5b65c7c1037209a218c09903f0405a76320d5610266bdef3956"
+  },
+  "suite_version": "room08-v1.0.0",
+  "workflow_ref": "refs/tags/room08-v1.0.1",
+  "workflow_repo": "WestRocky/spaceeggz-grader",
+  "workflow_sha": "bf1c608da609a8d521f3b53b10e32d962e22b01a"
+}
