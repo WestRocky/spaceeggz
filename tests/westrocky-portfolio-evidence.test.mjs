@@ -275,3 +275,131 @@ test('WestRocky postmortem carries the full verified digests for all three runs'
     assert.ok(html.includes(needle) || html.includes(needle.replace(/&quot;/g, '"')), needle);
   }
 });
+
+test('latest attested Tier 2 run tie-breaks deterministically regardless of input order', () => {
+  const profile = loadOperatorProfile();
+  const base = westRockyProfile().tier2Attestations[0];
+  const SHA_A = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+  const SHA_B = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+  const SHA_C = 'cccccccccccccccccccccccccccccccccccccccc';
+
+  function headerFor(rows) {
+    const data = westRockyProfile({ handle: 'tie-operator', githubHandle: 'tie-operator' });
+    data.tier2Attestations = rows.map((row) => ({ ...base, verification_status: 'external_oidc_attested', candidate_repo: 'WestRocky/agentbox-capstone-template', ...row }));
+    return pinnedHeader(profile.render(data));
+  }
+
+  // Equal verified_at: higher numeric grader_run_id wins, in both array orders.
+  const sameTime = '2026-12-29T02:50:08.538Z';
+  const low = { candidate_commit_sha: SHA_A, grader_run_id: '9999999999', verified_at: sameTime, dispatch_id: 'zzz', id: 'zzz' };
+  const high = { candidate_commit_sha: SHA_B, grader_run_id: '52435837058', verified_at: sameTime, dispatch_id: 'aaa', id: 'aaa' };
+  for (const rows of [[low, high], [high, low]]) {
+    const header = headerFor(rows);
+    assert.ok(header.includes('>bbbbbbbbbbbb</a> (Tier 2)'), header);
+    assert.doesNotMatch(header, /aaaaaaaaaaaa/);
+  }
+
+  // Numeric comparison is by value, not string length accidents, and github_run_id is a fallback.
+  const byGithub = { candidate_commit_sha: SHA_C, grader_run_id: 'not-a-number', github_run_id: '60000000000', verified_at: sameTime, dispatch_id: 'm', id: 'm' };
+  for (const rows of [[high, byGithub], [byGithub, high]]) {
+    const header = headerFor(rows);
+    assert.ok(header.includes('>cccccccccccc</a> (Tier 2)'), header);
+  }
+
+  // A numeric grader_run_id outranks a missing/non-numeric one at the same timestamp.
+  const noRun = { candidate_commit_sha: SHA_A, grader_run_id: '', github_run_id: '', verified_at: sameTime, dispatch_id: 'zzzz', id: 'zzzz' };
+  for (const rows of [[noRun, low], [low, noRun]]) {
+    const header = headerFor(rows);
+    assert.ok(header.includes('>aaaaaaaaaaaa</a> (Tier 2)'), header);
+  }
+
+  // Equal timestamp and equal run id: dispatch_id / id descending by code units.
+  const tieLow = { candidate_commit_sha: SHA_A, grader_run_id: '52435837058', verified_at: sameTime, dispatch_id: 'dispatch-a', id: 'dispatch-a' };
+  const tieHigh = { candidate_commit_sha: SHA_B, grader_run_id: '52435837058', verified_at: sameTime, dispatch_id: 'dispatch-b', id: 'dispatch-b' };
+  for (const rows of [[tieLow, tieHigh], [tieHigh, tieLow]]) {
+    const header = headerFor(rows);
+    assert.ok(header.includes('>bbbbbbbbbbbb</a> (Tier 2)'), header);
+  }
+  const idOnlyLow = { candidate_commit_sha: SHA_A, grader_run_id: '52435837058', verified_at: sameTime, dispatch_id: '', id: 'id-a' };
+  const idOnlyHigh = { candidate_commit_sha: SHA_C, grader_run_id: '52435837058', verified_at: sameTime, dispatch_id: '', id: 'id-c' };
+  for (const rows of [[idOnlyLow, idOnlyHigh], [idOnlyHigh, idOnlyLow]]) {
+    const header = headerFor(rows);
+    assert.ok(header.includes('>cccccccccccc</a> (Tier 2)'), header);
+  }
+
+  // Missing verified_at sorts after any valid timestamp, even with a larger run id.
+  const missingTime = { candidate_commit_sha: SHA_A, grader_run_id: '99999999999', verified_at: '', issued_at: '', dispatch_id: 'zzz', id: 'zzz' };
+  const validTime = { candidate_commit_sha: SHA_B, grader_run_id: '1', verified_at: '2026-01-01T00:00:00Z', dispatch_id: 'aaa', id: 'aaa' };
+  for (const rows of [[missingTime, validTime], [validTime, missingTime]]) {
+    const header = headerFor(rows);
+    assert.ok(header.includes('>bbbbbbbbbbbb</a> (Tier 2)'), header);
+  }
+
+  // Both timestamps missing: secondary numeric grader_run_id decides.
+  const missingLow = { ...missingTime, candidate_commit_sha: SHA_A, grader_run_id: '100' };
+  const missingHigh = { ...missingTime, candidate_commit_sha: SHA_C, grader_run_id: '200', dispatch_id: 'aaa', id: 'aaa' };
+  for (const rows of [[missingLow, missingHigh], [missingHigh, missingLow]]) {
+    const header = headerFor(rows);
+    assert.ok(header.includes('>cccccccccccc</a> (Tier 2)'), header);
+  }
+
+  const source = readFileSync('public/js/operatorProfile.js', 'utf8');
+  const sorter = source.slice(source.indexOf('function compareAttestedTier2Runs'), source.indexOf('function latestAttestedTier2Run'));
+  assert.doesNotMatch(sorter, /localeCompare/);
+});
+
+test('commit links require a full 40-hex SHA; 7-39 hex prefixes render unlinked', () => {
+  const profile = loadOperatorProfile();
+
+  // Tier 2 full 40-hex, uppercase input: linked, href lowercased, 12-char text.
+  const upper = westRockyProfile();
+  upper.tier2Attestations[0].candidate_commit_sha = '335E7B13ACD4AEB3044AC6D3611FDB7F60F3A9C6';
+  const upperHeader = pinnedHeader(profile.render(upper));
+  assert.ok(upperHeader.includes('href="https://github.com/WestRocky/agentbox-capstone-template/commit/335e7b13acd4aeb3044ac6d3611fdb7f60f3a9c6"'), upperHeader);
+  assert.ok(upperHeader.includes('>335e7b13acd4</a> (Tier 2)'), upperHeader);
+
+  // Tier 2 7-hex prefix: plain text, no /commit/ link, not "not pinned".
+  const shortTier2 = westRockyProfile();
+  shortTier2.tier2Attestations[0].candidate_commit_sha = '335e7b1';
+  const shortHeader = pinnedHeader(profile.render(shortTier2));
+  assert.ok(shortHeader.includes('data-pinned-sha-source="tier2"'), shortHeader);
+  assert.ok(shortHeader.includes('Pinned SHA 335e7b1 (Tier 2)'), shortHeader);
+  assert.doesNotMatch(shortHeader, /<a /);
+  assert.doesNotMatch(shortHeader, /\/commit\//);
+  assert.doesNotMatch(shortHeader, /not pinned/);
+
+  // Tier 2 39-hex prefix is likewise unlinked.
+  const almost = westRockyProfile();
+  almost.tier2Attestations[0].candidate_commit_sha = '335e7b13acd4aeb3044ac6d3611fdb7f60f3a9c';
+  const almostHeader = pinnedHeader(profile.render(almost));
+  assert.ok(almostHeader.includes('335e7b13acd4'), almostHeader);
+  assert.doesNotMatch(almostHeader, /<a /);
+  assert.doesNotMatch(almostHeader, /not pinned/);
+
+  // Legacy Tier 1 7-hex prefix: plain text, not linked, not "not pinned".
+  const shortTier1 = westRockyProfile({ commitSha: 'abc1234' });
+  shortTier1.tier2Attestations = [];
+  const tier1Header = pinnedHeader(profile.render(shortTier1));
+  assert.ok(tier1Header.includes('abc1234'), tier1Header);
+  assert.doesNotMatch(tier1Header, /<a /);
+  assert.doesNotMatch(tier1Header, /not pinned/);
+  assert.doesNotMatch(tier1Header, /\(Tier 2\)/);
+});
+
+test('candidate_repo dot segments are rejected for commit links', () => {
+  const profile = loadOperatorProfile();
+  for (const repo of ['../foo', 'owner/..', './bar', '../..', './.', 'owner/.', './owner']) {
+    const data = westRockyProfile();
+    data.tier2Attestations[0].candidate_repo = repo;
+    const header = pinnedHeader(profile.render(data));
+    assert.ok(header.includes('335e7b13acd4'), repo + ' ' + header);
+    assert.doesNotMatch(header, /<a /, repo + ' ' + header);
+    assert.doesNotMatch(header, /href=/, repo + ' ' + header);
+    assert.doesNotMatch(header, /not pinned/, repo + ' ' + header);
+  }
+  // A normal repo containing dots inside a segment is still allowed.
+  const dotted = westRockyProfile();
+  dotted.tier2Attestations[0].candidate_repo = 'West.Rocky/agentbox.capstone-template';
+  const dottedHeader = pinnedHeader(profile.render(dotted));
+  assert.ok(dottedHeader.includes('href="https://github.com/West.Rocky/agentbox.capstone-template/commit/335e7b13acd4aeb3044ac6d3611fdb7f60f3a9c6"'), dottedHeader);
+});

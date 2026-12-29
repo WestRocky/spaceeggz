@@ -321,12 +321,66 @@ window.AgentBox.OperatorProfile = (function () {
     return Number.isFinite(t) ? t : 0;
   }
 
+  // Digits-only grader run id (grader_run_id, else github_run_id); '' when missing or non-numeric.
+  function attestedRunId(row) {
+    for (const key of ['grader_run_id', 'github_run_id']) {
+      const raw = String((row && row[key]) ?? '').trim();
+      if (/^\d+$/.test(raw)) return raw;
+    }
+    return '';
+  }
+
+  // Descending numeric comparison of two digit strings (BigInt, so length is unbounded).
+  function compareDigitsDesc(a, b) {
+    const x = BigInt(a);
+    const y = BigInt(b);
+    return x === y ? 0 : (y > x ? 1 : -1);
+  }
+
+  // Engine-independent code-unit comparison, descending (never localeCompare).
+  function compareTextDesc(a, b) {
+    return a > b ? -1 : a < b ? 1 : 0;
+  }
+
+  // Deterministic ordering for "latest" attested Tier 2 run:
+  // 1. verified_at descending (missing/invalid timestamps count as 0, after valid ones);
+  // 2. numeric grader_run_id descending (missing/non-numeric ids after numeric ones);
+  // 3. dispatch_id / id descending by code units.
+  function compareAttestedTier2Runs(a, b) {
+    const timeDiff = attestedRunTime(b) - attestedRunTime(a);
+    if (timeDiff !== 0) return timeDiff;
+    const idA = attestedRunId(a);
+    const idB = attestedRunId(b);
+    if (idA && idB) {
+      const byRun = compareDigitsDesc(idA, idB);
+      if (byRun !== 0) return byRun;
+    } else if (idA) {
+      return -1;
+    } else if (idB) {
+      return 1;
+    }
+    const keyA = String((a && (a.dispatch_id || a.id)) || '');
+    const keyB = String((b && (b.dispatch_id || b.id)) || '');
+    return compareTextDesc(keyA, keyB);
+  }
+
   function latestAttestedTier2Run(data, attestedV2Run) {
     if (attestedV2Run && pinnedShaText(attestedV2Run.candidate_commit_sha || attestedV2Run.candidate_sha)) return attestedV2Run;
     const rows = verifiedTier2Attestations(data)
       .filter((row) => row && pinnedShaText(row.candidate_commit_sha || row.candidate_sha));
     if (!rows.length) return null;
-    return rows.slice().sort((a, b) => attestedRunTime(b) - attestedRunTime(a))[0];
+    return rows.slice().sort(compareAttestedTier2Runs)[0];
+  }
+
+  // owner/repo with the existing character allowlist, additionally rejecting the
+  // dot segments "." and ".." in either path position.
+  function safeCandidateRepo(value) {
+    const repo = String(value || '').trim();
+    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) return '';
+    const parts = repo.split('/');
+    if (parts.length !== 2) return '';
+    if (parts.some((part) => part === '.' || part === '..')) return '';
+    return repo;
   }
 
   function resolvePinnedCommitSha(data, cap, attestedV2Run) {
@@ -336,14 +390,19 @@ window.AgentBox.OperatorProfile = (function () {
       || pinnedShaText(artifacts[0] && artifacts[0].commitSha)
       || pinnedShaText(signedReceiptSha(data && data.evals));
     if (tier1) {
-      // Tier 1 keeps the existing plain-text header rendering unchanged.
+      // Tier 1 keeps the existing plain-text header rendering unchanged. A legacy
+      // 7-39 hex prefix is still shown as the pinned SHA (plain text, never linked).
       return { sha: tier1, shortSha: tier1.slice(0, 12), source: 'tier1', href: '' };
     }
     const run = latestAttestedTier2Run(data, attestedV2Run);
     if (run) {
       const sha = pinnedShaText(run.candidate_commit_sha || run.candidate_sha);
-      const repo = String(run.candidate_repo || '').trim();
-      const href = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo) ? 'https://github.com/' + repo + '/commit/' + sha : '';
+      const repo = safeCandidateRepo(run.candidate_repo);
+      // Only a full 40-hex commit on a validated repo becomes a GitHub commit link.
+      // A 7-39 hex prefix is rendered as unlinked plain text.
+      const href = repo && /^[0-9a-f]{40}$/.test(sha)
+        ? 'https://github.com/' + repo + '/commit/' + sha.toLowerCase()
+        : '';
       return { sha, shortSha: sha.slice(0, 12), source: 'tier2', href };
     }
     return { sha: '', shortSha: '', source: 'none', href: '' };
