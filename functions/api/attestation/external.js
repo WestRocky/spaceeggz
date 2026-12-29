@@ -12,6 +12,7 @@ import {
 } from '../../_lib/attestation.js';
 import {
   isValidDispatchId,
+  resolveFixturePackLock,
   verifyCallbackHmacSignature,
   verifyV2BundleWithCosignService
 } from '../../_lib/tier2Runs.js';
@@ -148,6 +149,17 @@ async function handleV2Callback(request, env, body, fetchImpl) {
   }
   if (String(verdict.candidate_repo || '').trim().toLowerCase() !== row.candidate_repo.toLowerCase()) {
     return error('verdict.candidate_repo does not match queued candidate_repo.', 422);
+  }
+
+  const expectedGraderRef = `refs/tags/${row.grader_tag}`;
+  if (verdict.grader_ref !== undefined && String(verdict.grader_ref || '').trim() !== expectedGraderRef) {
+    return error(`verdict.grader_ref does not match queued grader_tag (${expectedGraderRef}).`, 422);
+  }
+
+  const pinnedLock = resolveFixturePackLock(row.grader_tag);
+  const declaredFixtureSha = String(verdict.fixture_pack_sha256 || '').trim().toLowerCase();
+  if (pinnedLock && declaredFixtureSha !== pinnedLock.sha256) {
+    return error(`verdict.fixture_pack_sha256 does not match pinned lock for ${row.grader_tag}.`, 422);
   }
 
   const cosignCheck = await verifyV2BundleWithCosignService(

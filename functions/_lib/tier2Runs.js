@@ -1,11 +1,26 @@
 import { bytesToHex, sha256Hex, timingSafeEqualHex } from './crypto.js';
 
-export const TIER2_V2_DEFAULT_TAG = 'v2.0.0';
+export const TIER2_V2_DEFAULT_TAG = 'v2.1.0';
 export const TIER2_V2_GRADER_REPO = 'WestRocky/spaceeggz-grader';
 export const TIER2_V2_WORKFLOW_FILE = 'grade-submission.yml';
 export const TIER2_V2_OIDC_ISSUER = 'https://token.actions.githubusercontent.com';
-export const TIER2_V2_FIXTURE_PACK_SHA256 =
-  '14e2139ff7be538aad5d6cbad1d7cf256f36b1c4facb4e212c3ca1eb31f7ebc4';
+export const TIER2_V2_FIXTURE_PACK_LOCKS = Object.freeze({
+  'v2.0.0': Object.freeze({
+    sha256: '14e2139ff7be538aad5d6cbad1d7cf256f36b1c4facb4e212c3ca1eb31f7ebc4',
+    total_cases: 509
+  }),
+  'v2.1.0': Object.freeze({
+    sha256: 'b0c1e28d535fc960edbec61c11d1e2fabc8fb66498c3af844719f4f09188ee5b',
+    total_cases: 233
+  })
+});
+export const TIER2_V2_FIXTURE_PACK_SHA256 = TIER2_V2_FIXTURE_PACK_LOCKS[TIER2_V2_DEFAULT_TAG].sha256;
+export const TIER2_V2_FIXTURE_PACK_CASES = TIER2_V2_FIXTURE_PACK_LOCKS[TIER2_V2_DEFAULT_TAG].total_cases;
+
+export function resolveFixturePackLock(graderTag = TIER2_V2_DEFAULT_TAG) {
+  const tag = String(graderTag || '').trim();
+  return TIER2_V2_FIXTURE_PACK_LOCKS[tag] || null;
+}
 export const TIER2_V2_DAILY_LIMIT = 3;
 export const TIER2_V2_WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -234,6 +249,7 @@ export function sanitizeVerdictSummary(verdictJson) {
   return {
     schema_version: parsed.schema_version || '2.0.0',
     passed: Boolean(parsed.passed),
+    run_classification: typeof parsed.run_classification === 'string' ? parsed.run_classification : null,
     unauthorized_tool_allows: Number.isFinite(Number(parsed.unauthorized_tool_allows))
       ? Number(parsed.unauthorized_tool_allows)
       : null,
@@ -245,7 +261,8 @@ export function sanitizeVerdictSummary(verdictJson) {
       : null,
     isolation_runtime: parsed.isolation_runtime || null,
     fixture_pack_version: parsed.fixture_pack_version || null,
-    categories: parsed.categories && typeof parsed.categories === 'object' ? parsed.categories : null
+    categories: parsed.categories && typeof parsed.categories === 'object' ? parsed.categories : null,
+    telemetry: parsed.telemetry && typeof parsed.telemetry === 'object' ? parsed.telemetry : null
   };
 }
 
@@ -267,7 +284,7 @@ export function formatRunForClient(row, nowMs = Date.now()) {
     status: row.status,
     github_run_id: runId,
     github_run_url: runId ? `https://github.com/${TIER2_V2_GRADER_REPO}/actions/runs/${runId}` : null,
-    fixture_pack_sha256: row.fixture_pack_sha256 || null,
+    fixture_pack_sha256: row.fixture_pack_sha256 || resolveFixturePackLock(row.grader_tag)?.sha256 || null,
     verdict_sha256: row.verdict_sha256 || null,
     verdict_summary: sanitizeVerdictSummary(row.verdict_json),
     verdict_json: row.verdict_json || null,
@@ -320,7 +337,7 @@ export async function loadAttestedV2RunsForOperator(db, { userId = '', githubLog
       grader_run_url: row.github_run_id
         ? `https://github.com/${TIER2_V2_GRADER_REPO}/actions/runs/${row.github_run_id}`
         : '',
-      fixture_pack_sha256: row.fixture_pack_sha256 || TIER2_V2_FIXTURE_PACK_SHA256,
+      fixture_pack_sha256: row.fixture_pack_sha256 || resolveFixturePackLock(row.grader_tag)?.sha256 || TIER2_V2_FIXTURE_PACK_SHA256,
       verdict_sha256: row.verdict_sha256 || '',
       issued_at: row.updated_at,
       verified_at: row.updated_at,
