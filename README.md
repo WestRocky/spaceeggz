@@ -179,7 +179,7 @@ Learners then:
 | `POST` | `/api/artifacts/verify` | Verify a GitHub repo URL, Actions run URL, and commit SHA against a passing eval workflow |
 | `POST` | `/api/verify-artifact` | Fail-closed GitHub Artifact Verification Service: ownership, success, event, canonical file hashes, HMAC receipt. Response includes `attestation_tier: self_hosted_ci` (Self-Verified / Unattested). |
 | `POST` | `/api/verify-receipt` | Verify an HMAC-SHA256 artifact receipt before rendering `VERIFIED (CI + SHA)` |
-| `GET`/`POST` | `/api/attestation/external` | Tier 2 external grader contract. `POST` `action=dispatch` starts `.github/workflows/tier2-attest.yml` in the held-out blind grader repository `WestRocky/spaceeggz-grader` (intentionally private, to protect the held-out evaluation fixtures) with `GRADER_DISPATCH_TOKEN`. `POST` `action=ingest` fail-closes unless `TIER2_COSIGN_VERIFY_URL` returns `{ verified: true }`, then persists the attestation. `GET` reads verified records for a handle. |
+| `GET`/`POST` | `/api/attestation/external` | Tier 2 external grader contract. `POST` `action=dispatch` starts `.github/workflows/tier2-attest.yml` in the held-out blind grader repository `WestRocky/spaceeggz-grader` (public, for auditable blind-grader workflows and Room 08 verification; the held-out adversarial fixtures in `WestRocky/spaceeggz-fixtures` and the legacy v1 archive in `WestRocky/spaceeggz-grader-v1-legacy` remain private) with `GRADER_DISPATCH_TOKEN`. `POST` `action=ingest` fail-closes unless `TIER2_COSIGN_VERIFY_URL` returns `{ verified: true }`, then persists the attestation. `GET` reads verified records for a handle. |
 | `GET` | `/api/operator/:handle` | Read-only public operator profile by GitHub login, display name, or `me` |
 
 Passwords are hashed with Web Crypto PBKDF2-SHA-256, a per-user random salt, and 100,000 iterations. Hosted Cloudflare Workers reject PBKDF2 above 100,000 iterations, even though `wrangler pages dev` does not enforce that cap. Sessions use `HttpOnly`, `SameSite=Lax` cookies (`Secure` on HTTPS) backed by hashed tokens in D1.
@@ -200,7 +200,7 @@ Set `EXPECTED_WORKFLOW_SHA256`, `EXPECTED_GATE_SCRIPT_SHA256`, and `VERIFICATION
 Use two separate GitHub fine-grained PATs. Do not combine them:
 
 - `GITHUB_TOKEN` — read-only (`Contents: Read`, `Actions: Read`). Used only by artifact/workflow verification (`functions/_lib/verifyArtifact.js`, `functions/_lib/evalArtifact.js`). Required to download the immutable `eval-results` JSON artifact. Never used for grader dispatch.
-- `GRADER_DISPATCH_TOKEN` — `Actions: Read and write` on `WestRocky/spaceeggz-grader` only (the held-out blind grader repository, intentionally private to protect the held-out evaluation fixtures). Used only by `dispatchGraderWorkflow` in `functions/_lib/attestation.js`. Never used for artifact verification.
+- `GRADER_DISPATCH_TOKEN` — `Actions: Read and write` on `WestRocky/spaceeggz-grader` only (the public held-out blind grader repository). Used only by `dispatchGraderWorkflow` in `functions/_lib/attestation.js`. Never used for artifact verification.
 
 If either secret is missing or GitHub returns `401`/`403`, the affected endpoint fails closed with a non-200 status and never reports a verified/passing state.
 
@@ -211,7 +211,7 @@ Tier 2 is live: the Cosign/Sigstore OIDC-attested blind grader runs through `ser
 Hiring evidence uses two explicit tiers:
 
 1. **Tier 1 — `self_hosted_ci`**: candidate-owned GitHub Actions on a mutable repository. SpaceEggz may check the run and mint an HMAC receipt. The public label is **CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested**.
-2. **Tier 2 — `tier2_oidc_cosign` / `external_oidc_attested`**: locked external grader `WestRocky/spaceeggz-grader` (intentionally private, to protect the held-out evaluation fixtures) signs a JSON attestation with GitHub OIDC + Cosign. SpaceEggz verifies the bundle through `TIER2_COSIGN_VERIFY_URL` and only then stores `verification_status: external_oidc_attested`. Missing or failing verification never upgrades a dossier. The public badge is **TIER 2 · OIDC/COSIGN ATTESTED**.
+2. **Tier 2 — `tier2_oidc_cosign` / `external_oidc_attested`**: locked external grader `WestRocky/spaceeggz-grader` (public, for auditable blind-grader workflows and Room 08 verification) signs a JSON attestation with GitHub OIDC + Cosign. SpaceEggz verifies the bundle through `TIER2_COSIGN_VERIFY_URL` and only then stores `verification_status: external_oidc_attested`. Missing or failing verification never upgrades a dossier. The public badge is **TIER 2 · OIDC/COSIGN ATTESTED**.
 
 The Tier 2 v2.0.0 grader prefers gVisor (`runsc`) for candidate containers but falls back to `runc` on GitHub-hosted runners where gVisor is unavailable. The verdict's `isolation_runtime` field records which runtime ran; a signed verdict does not by itself imply that gVisor was used.
 
