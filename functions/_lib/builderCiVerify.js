@@ -6,6 +6,7 @@
  */
 
 import { sha256Hex } from './crypto.js';
+import { fingerprintImplementation } from './implFingerprint.js';
 import { extractNamedFileFromZip } from './evalArtifact.js';
 import { mintReceipt } from './gradeReceipt.js';
 import { getUserFromRequest } from './session.js';
@@ -31,7 +32,9 @@ export const BUILDER_CI_GATES = Object.freeze({
       {
         path: 'agent.py',
         starterSha256: 'aa539681e8abc551d0996972b62d809a873853068bfea7857923d5d19a4f05ae',
-        referenceSha256: '570553ede552c1054772a949ee6b04334b40696a08006b82699fd13fd9d49bf8'
+        referenceSha256: '570553ede552c1054772a949ee6b04334b40696a08006b82699fd13fd9d49bf8',
+        starterFingerprint: 'b8d0e6068f2ecb16ff7281fc0303b5351d46e04353b1ae5c23ba08216636fb61',
+        referenceFingerprint: '19c1af1a4e8c59a1ca72518b67d33d2d27e5636669384feb86652e1ece06534f'
       }
     ],
     requiredIds: [
@@ -71,7 +74,9 @@ export const BUILDER_CI_GATES = Object.freeze({
       {
         path: 'memory.py',
         starterSha256: 'dff7220a2e8f9b5cc13ca26d855f2a69ba7521277e134d792b663d9ef8a92bba',
-        referenceSha256: '22d7f4c49aff4f6d31e12a9584dbb6f747adeb5d9661b6147304b38cf39f9410'
+        referenceSha256: '22d7f4c49aff4f6d31e12a9584dbb6f747adeb5d9661b6147304b38cf39f9410',
+        starterFingerprint: '4fa6b54180b75931c8deb9be1802a6fc5d9fd413b43844e738c6af3f79f19a12',
+        referenceFingerprint: '498671332b0b8364cdb7936af43646e348d089749c01b6b1478bdf7734e4c3f4'
       }
     ],
     requiredIds: [
@@ -99,7 +104,9 @@ export const BUILDER_CI_GATES = Object.freeze({
       {
         path: 'server.mjs',
         starterSha256: 'd28c8ef399f02818f086b62cb07b9eec55f1733ec12127b550c0042f6131e116',
-        referenceSha256: '701a6f2cacc8210ac0a316dca63f8c3e810716299876f24c7a78bb81291bc298'
+        referenceSha256: '701a6f2cacc8210ac0a316dca63f8c3e810716299876f24c7a78bb81291bc298',
+        starterFingerprint: 'c902f80055f913875588de21cebff2a45f5dc2d34f304e042254766f36aaec05',
+        referenceFingerprint: '73d21df9c8eeeca2a5fd269a71678b8dc70e9a00603d5a2e0a3b9f05a5168a4a'
       }
     ],
     requiredIds: [
@@ -127,7 +134,9 @@ export const BUILDER_CI_GATES = Object.freeze({
       {
         path: 'triad.py',
         starterSha256: '1a40f53f0954af374b7992c42b1c598ecddb362caea2023044981b94cc4a1f54',
-        referenceSha256: 'b98f432c4d4752c9535c0f3c410424731e195766f441d0fdd2744a4e1bb6a1a4'
+        referenceSha256: 'b98f432c4d4752c9535c0f3c410424731e195766f441d0fdd2744a4e1bb6a1a4',
+        starterFingerprint: '6a967e2c488b27a89a4b10bcb3432b924beba8226cd882cdb0f8b6eb36295792',
+        referenceFingerprint: '72e0e3e13c40c52e8e821e1dc7c83dda458f4191bb1e2aea3f6905b7581e6dbd'
       }
     ],
     requiredIds: [
@@ -155,7 +164,9 @@ export const BUILDER_CI_GATES = Object.freeze({
       {
         path: 'tracing.py',
         starterSha256: '35980b812a7b03976b6783ae9435e9f41a2ebc4c4919ccc5978393ccd7572693',
-        referenceSha256: '2bb039726f22a69124ecb9033884157b6917444e7616c91d393b7b505170bc03'
+        referenceSha256: '2bb039726f22a69124ecb9033884157b6917444e7616c91d393b7b505170bc03',
+        starterFingerprint: '2500e94232b4e22fabfe1d1564c875d0a759bfb62963e9925b8afd35babcbdfc',
+        referenceFingerprint: 'd49d02f327c3898f7ccfcda06583c04072fa93a64628610d9044245409279a6a'
       }
     ],
     requiredIds: [
@@ -183,7 +194,9 @@ export const BUILDER_CI_GATES = Object.freeze({
       {
         path: 'server.mjs',
         starterSha256: '446d09ec9d82183ca80fd8576ae2225826f3d5fc143193444392c5ebbac2cd5d',
-        referenceSha256: '2e37a66517df2ce03183a804aa88f83573004bbee6729ae0d5ace70eebd0a8d3'
+        referenceSha256: '2e37a66517df2ce03183a804aa88f83573004bbee6729ae0d5ace70eebd0a8d3',
+        starterFingerprint: 'bf0622760499e6e48af70a1078fa073dc02a66a91c566fa18b4d08e731aa51ec',
+        referenceFingerprint: 'a5017a66139897e80c9eeded8d4fcde2078f5f0e4f72eff8b0b60267ba1be1df'
       }
     ],
     requiredIds: [
@@ -213,32 +226,44 @@ export const CAPSTONE_CI_GATE = Object.freeze({
       {
         path: 'agent.py',
         starterSha256: 'debbad34b5d55f841d5243349a0e0db1b21a6b72ce07922fe181f28841bba3dc',
-        referenceSha256: '21d8a9d5c2da27a710847ecd017e9264a425a619e7b4cc527a08d0949e0fe722'
+        referenceSha256: '21d8a9d5c2da27a710847ecd017e9264a425a619e7b4cc527a08d0949e0fe722',
+        starterFingerprint: '67743d10ec26046bdd512fb37286e564b701724b1d43f15ccd4a440a1f2ca071',
+        referenceFingerprint: 'd3464ccac12e7e5d7d0cbbaa133bf1b3e895db8a254cfbb8bb14f48db585335a'
       },
       {
         path: 'memory.py',
         starterSha256: '471de8f007019cd9b30486a58b05e6eeb7f922ca63e084e7a71ec3a3be8d4686',
-        referenceSha256: 'da02879b8a87aedb138b5b982a1b74f654ad209b2f05f0e18048f7f919a991bc'
+        referenceSha256: 'da02879b8a87aedb138b5b982a1b74f654ad209b2f05f0e18048f7f919a991bc',
+        starterFingerprint: '4fa6b54180b75931c8deb9be1802a6fc5d9fd413b43844e738c6af3f79f19a12',
+        referenceFingerprint: '498671332b0b8364cdb7936af43646e348d089749c01b6b1478bdf7734e4c3f4'
       },
       {
         path: 'mcp_server.py',
         starterSha256: '1b27364b15ad71778a2af97aceb8e089935470e9fbe90a7bbb377ad7ef5609bf',
-        referenceSha256: '5ac59374a0f0eefafb1787cd81f0d797efbe6f062851efc387d31202e5edf209'
+        referenceSha256: '5ac59374a0f0eefafb1787cd81f0d797efbe6f062851efc387d31202e5edf209',
+        starterFingerprint: '9e73203a22648544772c02c38c423027ef6c3fe43b0023538c7b96d919815a36',
+        referenceFingerprint: 'a981213053bd701f1527f304eef5ebce395a2d25eb0abbc434f54346fbd59822'
       },
       {
         path: 'triad.py',
         starterSha256: '7f470e609392e4e7cc86029c6a96f89730f377b4e377cf05c79c5e25befbd9bf',
-        referenceSha256: '0ae2c4e981ca2c0d022ee6bb6ccabddba5edefea7b772d55abe3eea68e649e77'
+        referenceSha256: '0ae2c4e981ca2c0d022ee6bb6ccabddba5edefea7b772d55abe3eea68e649e77',
+        starterFingerprint: 'a0dd05463a3ea8d731c1279ee927491c70dc16038374f8ee85cb3230e49359c4',
+        referenceFingerprint: '149845a0f735648d4d9d604b2624934b6d2ecf9879be51554981a2c7d63eaf16'
       },
       {
         path: 'tracing.py',
         starterSha256: 'e20bf407a3e609d5f449660f8f4332331e5ac962e5bb65843100735de9868d7b',
-        referenceSha256: 'b78b5fff64e921041121e4b5c85c420aaa9cbdfdc25a7da79d17b38e888b7789'
+        referenceSha256: 'b78b5fff64e921041121e4b5c85c420aaa9cbdfdc25a7da79d17b38e888b7789',
+        starterFingerprint: '2500e94232b4e22fabfe1d1564c875d0a759bfb62963e9925b8afd35babcbdfc',
+        referenceFingerprint: '54185bec50a86f5b88c2f0c024798c9865321ec2b65b54425bc70e27e6b717d1'
       },
       {
         path: 'server.py',
         starterSha256: 'adf212d43be7387b977606e3abc3ba035a3a363fbf7886438f258ea044748e42',
-        referenceSha256: '377883689da5de6c63fde823d00ccda63632887179ad7458128cd8e80c1fc8fa'
+        referenceSha256: '377883689da5de6c63fde823d00ccda63632887179ad7458128cd8e80c1fc8fa',
+        starterFingerprint: 'b03330cf674e2d026df170a57460b66be30fdc865cbec40ae76261dc8c7b20e2',
+        referenceFingerprint: 'c1372bf2d3f7d98f71d2ebd983507f8398848025089eaeb44463308ffdb4edce'
       }
     ],
     requiredIds: [
@@ -348,10 +373,19 @@ async function rejectUnchangedImplementation(gate, parsed, headSha, env, fetchIm
       return fail(422, `The learner implementation file ${file.path} at the run head SHA could not be read.`);
     }
     const digest = await sha256Hex(text);
-    if (digest === file.starterSha256) {
+    let fingerprint = '';
+    try {
+      fingerprint = await fingerprintImplementation(file.path, text);
+    } catch {
+      return fail(422, `The learner implementation file ${file.path} at the run head SHA could not be read.`);
+    }
+    if (!fingerprint) {
+      return fail(422, `The learner implementation file ${file.path} at the run head SHA could not be read.`);
+    }
+    if (digest === file.starterSha256 || fingerprint === file.starterFingerprint) {
       return fail(422, `The ${gate.code} implementation file ${file.path} is still the shipped starter. Completion requires your own passing implementation.`);
     }
-    if (digest === file.referenceSha256) {
+    if (digest === file.referenceSha256 || fingerprint === file.referenceFingerprint) {
       return fail(422, `The ${gate.code} implementation file ${file.path} matches a known reference implementation. Completion requires your own passing implementation.`);
     }
   }
