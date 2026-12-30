@@ -70,7 +70,7 @@
     } else if (/^\/beginner\/0[1-3]$/.test(path)) {
       renderPractice(`beginner-0${path.slice(-1)}`);
       main.innerHTML = renderPractice(`beginner-0${path.slice(-1)}`);
-    } else if (/^\/builder\/0[1-3]$/.test(path)) {
+    } else if (/^\/builder\/0[1-8]$/.test(path)) {
       main.innerHTML = renderPractice(`builder-0${path.slice(-1)}`);
     }
     const beginnerLab = main.querySelector('[data-beginner-hands-on]');

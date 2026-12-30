@@ -170,7 +170,7 @@ window.AgentBox.GradeClient = (function () {
     if (!sandbox || typeof sandbox.run !== 'function') {
       return { ok: false, error: 'The lab sandbox is unavailable. The submission was not accepted.' };
     }
-    const ran = await sandbox.run(questionId, code, challengeBody.challenge.payload.bundle, 2000);
+    const ran = await sandbox.run(questionId, code, challengeBody.challenge.payload.bundle, 4000);
     if (!ran || ran.ok !== true) {
       return { ok: false, error: (ran && ran.error) || 'The lab sandbox failed closed.' };
     }

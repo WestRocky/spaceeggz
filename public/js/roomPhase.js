@@ -46,12 +46,14 @@ window.AgentBox = window.AgentBox || {};
   }
 
   function phaseConfigForRoom(room) {
-    if (room && String(room.id || '').startsWith('beginner-')) {
+    if (room && (String(room.id || '').startsWith('beginner-') || String(room.id || '').startsWith('builder-'))) {
+      const builderCi = room.id === 'builder-03';
       return {
-        browserPhaseLabel: 'Beginner practice · Local concept check (Unattested)',
-        browserDisclaimer:
-          'These checks are graded on the server. This room has no CI test file, no Cosign signature, and no hiring evidence.',
-        engineeringPhaseLabel: 'No CI attestation for beginner rooms',
+        browserPhaseLabel: builderCi ? 'Builder practice · Server-graded lab plus verified CI run' : 'Practice · Server-graded concept check (Unattested)',
+        browserDisclaimer: builderCi
+          ? 'The lab is graded on the server. BUILDER-03 completion also requires a verified GitHub Actions run of the learner template. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.'
+          : 'These checks are graded on the server. This room has no Cosign signature and no hiring evidence.',
+        engineeringPhaseLabel: builderCi ? 'Verified practice CI gate' : 'No CI attestation for this practice room',
         requiredGate: null,
         beginner: true
       };
@@ -98,12 +100,12 @@ window.AgentBox = window.AgentBox || {};
       <section class="panel room-phase-pow" data-room-phase-pow="${escapeHtml(room.id)}" data-beginner-no-ci="true">
         <div class="panel-header">
           <div>
-            <div class="eyebrow">BEGINNER // ${escapeHtml(room.code)}</div>
-            <h2 data-engineering-phase-heading>No CI attestation for this room</h2>
+            <div class="eyebrow">${String(room.id || '').startsWith('builder-') ? 'BUILDER' : 'BEGINNER'} // ${escapeHtml(room.code)}</div>
+            <h2 data-engineering-phase-heading>${room.id === 'builder-03' ? 'Verified practice CI gate' : 'No CI attestation for this room'}</h2>
           </div>
           <span class="tag tag-muted">UNATTESTED</span>
         </div>
-        <p class="muted">${escapeHtml(room.disclaimer || 'This lesson is graded on the server.')} It has no CI test file, no Cosign signature, and it does not count toward CI-Verified Rooms.</p>
+        <p class="muted">${escapeHtml(room.disclaimer || 'This lesson is graded on the server.')} ${room.id === 'builder-03' ? 'Verify a passing run of your template. This is not Cosign-attested hiring evidence.' : 'It has no Cosign signature and it does not count toward CI-Verified Rooms.'}</p>
       </section>
     `;
     }

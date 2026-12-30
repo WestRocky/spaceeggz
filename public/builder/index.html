@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Builder Track — SpaceEggz</title>
-  <meta name="description" content="Three builder lessons: multi-tool loops with state, retrieval with citations, and evals that fail closed." />
+  <meta name="description" content="Eight builder lessons: tool loops, hybrid retrieval, fail-closed evals, memory, MCP servers, orchestration, tracing, and deploy." />
   <link rel="canonical" href="https://spaceeggz.com/builder" />
   <meta property="og:title" content="Builder Track — SpaceEggz" />
-  <meta property="og:description" content="Three builder lessons: multi-tool loops with state, retrieval with citations, and evals that fail closed." />
+  <meta property="og:description" content="Eight builder lessons: tool loops, hybrid retrieval, fail-closed evals, memory, MCP servers, orchestration, tracing, and deploy." />
   <meta property="og:url" content="https://spaceeggz.com/builder" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://spaceeggz.com/og-card.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Builder Track — SpaceEggz" />
-  <meta name="twitter:description" content="Three builder lessons: multi-tool loops with state, retrieval with citations, and evals that fail closed." />
+  <meta name="twitter:description" content="Eight builder lessons: tool loops, hybrid retrieval, fail-closed evals, memory, MCP servers, orchestration, tracing, and deploy." />
   <meta name="twitter:image" content="https://spaceeggz.com/og-card.png" />
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -161,8 +161,8 @@
       <section class="panel" data-route-fallback="/builder">
       <div class="eyebrow">TRACK</div>
       <h1>Builder Track</h1>
-      <p>Three builder lessons: multi-tool loops with state, retrieval with citations, and evals that fail closed.</p>
-      <ol class="start-plain-list"><li><a href="/builder/01">BUILDER-01: Multi-Tool Loop With State</a> — A real loop keeps state, calls more than one tool, honors max steps, and handles tool errors.</li><li><a href="/builder/02">BUILDER-02: Retrieval With Citations</a> — Chunk a small corpus, retrieve with BM25, and cite only the chunk ids you retrieved.</li><li><a href="/builder/03">BUILDER-03: Evals That Fail Closed</a> — An eval fails when the agent ignores a tool result or cites a chunk it did not retrieve.</li></ol>
+      <p>Eight builder lessons: tool loops, hybrid retrieval, fail-closed evals, memory, MCP servers, orchestration, tracing, and deploy.</p>
+      <ol class="start-plain-list"><li><a href="/builder/01">BUILDER-01: Multi-Tool Loop With State</a> — A real loop keeps state, calls more than one tool, honors max steps, and handles tool errors.</li><li><a href="/builder/02">BUILDER-02: Hybrid Retrieval With Citations</a> — Chunk a small corpus, compare BM25 with a tiny hashed embedding, rank with a hybrid score, and cite only retrieved chunk ids.</li><li><a href="/builder/03">BUILDER-03: Evals That Fail Closed</a> — An eval fails when the agent ignores a tool result or cites a chunk it did not retrieve.</li><li><a href="/builder/04">BUILDER-04: Agent Memory &amp; Context Compaction</a> — Keep a short-term buffer, compact under a token budget, retrieve long-term facts, and forget stale ones.</li><li><a href="/builder/05">BUILDER-05: Build and Serve an MCP Server</a> — Serve a minimal MCP server: JSON-RPC 2.0 tools/list and tools/call, input schema validation, and errors.</li><li><a href="/builder/06">BUILDER-06: Multi-Agent Orchestration</a> — Orchestrate planner, worker, and reviewer agents with message passing, handoffs, a shared scratchpad, and termination.</li><li><a href="/builder/07">BUILDER-07: Tracing &amp; Cost Tracking</a> — Emit span trees, count tokens, price a run from a table, and raise a budget alarm.</li><li><a href="/builder/08">BUILDER-08: Deploy an Agent as a Service</a> — Deploy an agent behind HTTP with auth, validation, timeouts, retries, idempotency keys, health checks, and structured logs.</li></ol>
       <p><a class="btn btn-primary" href="/builder/01">Enter BUILDER-01 →</a></p>
     </section>
     </main>
@@ -253,8 +253,13 @@
         <button type="button" class="study-bot-starter" data-study-preview="beginner-02-demo">BEGINNER-02: Tool Calling</button>
         <button type="button" class="study-bot-starter" data-study-preview="beginner-03-demo">BEGINNER-03: A Simple Multi-Step Agent</button>
         <button type="button" class="study-bot-starter" data-study-preview="builder-01-demo">BUILDER-01: Multi-Tool Loop With State</button>
-        <button type="button" class="study-bot-starter" data-study-preview="builder-02-demo">BUILDER-02: Retrieval With Citations</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-02-demo">BUILDER-02: Hybrid Retrieval With Citations</button>
         <button type="button" class="study-bot-starter" data-study-preview="builder-03-demo">BUILDER-03: Evals That Fail Closed</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-04-demo">BUILDER-04: Agent Memory &amp; Context Compaction</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-05-demo">BUILDER-05: Build and Serve an MCP Server</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-06-demo">BUILDER-06: Multi-Agent Orchestration</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-07-demo">BUILDER-07: Tracing &amp; Cost Tracking</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-08-demo">BUILDER-08: Deploy an Agent as a Service</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-00-demo">ROOM-00: Fail-Closed Triage &amp; Verifier Contract</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-01-demo">ROOM-01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-02-demo">ROOM-02: MCP Manifest Pinning &amp; Secret Hygiene</button>
@@ -356,7 +361,6 @@
   <script type="module" src="/js/data/rooms.config.js"></script>
   <script defer src="/js/data/playbookData.js"></script>
   <script defer src="/js/state/store.js"></script>
-  <script defer src="/js/beginnerHandsOn.js"></script>
   <script defer src="/js/builderHandsOn.js"></script>
   <script defer src="/js/sitePages.js"></script>
   <script defer src="/js/labSandbox.js"></script>

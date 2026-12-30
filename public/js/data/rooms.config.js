@@ -34,7 +34,7 @@ const TRACKS = [
     route: "/builder",
     homepageChoice: "Ready to build agent loops",
     startRoomId: "builder-01",
-    summary: "Multi-tool loops with state, retrieval with citations, and evals that fail closed."
+    summary: "Multi-tool loops, hybrid retrieval, fail-closed evals, memory, MCP servers, orchestration, tracing, and deploy."
   },
   {
     id: "intermediate",
@@ -180,8 +180,8 @@ const ROOMS = [
     order: 1,
     track: "builder",
     slug: "retrieval-citations",
-    title: "Retrieval With Citations",
-    pillar: "CITED RETRIEVAL",
+    title: "Hybrid Retrieval With Citations",
+    pillar: "HYBRID RETRIEVAL",
     codename: "Cited Chunks",
     icon: "❝",
     difficulty: "Easy",
@@ -191,7 +191,7 @@ const ROOMS = [
     prerequisiteId: "builder-01",
     taskCount: 3,
     labId: "builder-citations",
-    labTitle: "Answer with retrieved chunk ids",
+    labTitle: "Compare BM25, embeddings, and hybrid ranking",
     badgeId: "builder-citations",
     routes: { room: "/builder/02", pow: null },
     quickNav: "open builder-02",
@@ -224,7 +224,151 @@ const ROOMS = [
     quickNav: "open builder-03",
     studyBotWalkthroughs: ["builder-03-evals"],
     digestPrefix: null,
+    starterArtifact: "builder-03-evals",
+    traceReplays: [],
+    ci: {
+      attested: false,
+      workflow: ".github/workflows/builder-03-evals.yml",
+      sourceFiles: ["evals.py", "agent.py"],
+      testFile: "tests/test_agent_evals.py",
+      groups: [],
+      minimumTests: 20,
+      artifact: "eval-results",
+      unavailableReason: "Practice CI gate. Not Cosign-attested hiring evidence."
+    }
+  },
+  {
+    id: "builder-04",
+    code: "BUILDER-04",
+    order: 3,
+    track: "builder",
+    slug: "agent-memory-compaction",
+    title: "Agent Memory & Context Compaction",
+    pillar: "MEMORY",
+    codename: "Memory Pack",
+    icon: "▤",
+    difficulty: "Easy",
+    briefMin: 25,
+    crucibleHours: [0.5, 0.8],
+    practiceMin: [30, 45],
+    prerequisiteId: "builder-03",
+    taskCount: 3,
+    labId: "builder-memory",
+    labTitle: "Keep required facts inside a token budget",
+    badgeId: "builder-memory",
+    routes: { room: "/builder/04", pow: null },
+    quickNav: "open builder-04",
+    studyBotWalkthroughs: ["builder-04-memory"],
+    digestPrefix: null,
     starterArtifact: null,
+    traceReplays: [],
+    ci: { ...BEGINNER_CI }
+  },
+  {
+    id: "builder-05",
+    code: "BUILDER-05",
+    order: 4,
+    track: "builder",
+    slug: "mcp-server",
+    title: "Build and Serve an MCP Server",
+    pillar: "MCP SERVER",
+    codename: "MCP Host",
+    icon: "⌘",
+    difficulty: "Medium",
+    briefMin: 30,
+    crucibleHours: [0.6, 0.9],
+    practiceMin: [35, 50],
+    prerequisiteId: "builder-04",
+    taskCount: 3,
+    labId: "builder-mcp",
+    labTitle: "Implement tools/list and tools/call",
+    badgeId: "builder-mcp",
+    routes: { room: "/builder/05", pow: null },
+    quickNav: "open builder-05",
+    studyBotWalkthroughs: ["builder-05-mcp"],
+    digestPrefix: null,
+    starterArtifact: "builder-05-mcp-server",
+    traceReplays: [],
+    ci: { ...BEGINNER_CI }
+  },
+  {
+    id: "builder-06",
+    code: "BUILDER-06",
+    order: 5,
+    track: "builder",
+    slug: "multi-agent-orchestration",
+    title: "Multi-Agent Orchestration",
+    pillar: "ORCHESTRATION",
+    codename: "Triad Build",
+    icon: "⚙",
+    difficulty: "Medium",
+    briefMin: 30,
+    crucibleHours: [0.6, 0.9],
+    practiceMin: [35, 50],
+    prerequisiteId: "builder-05",
+    taskCount: 3,
+    labId: "builder-orchestration",
+    labTitle: "Run planner, worker, and reviewer handoffs",
+    badgeId: "builder-orchestration",
+    routes: { room: "/builder/06", pow: null },
+    quickNav: "open builder-06",
+    studyBotWalkthroughs: ["builder-06-orchestration"],
+    digestPrefix: null,
+    starterArtifact: null,
+    traceReplays: [],
+    ci: { ...BEGINNER_CI }
+  },
+  {
+    id: "builder-07",
+    code: "BUILDER-07",
+    order: 6,
+    track: "builder",
+    slug: "tracing-cost",
+    title: "Tracing & Cost Tracking",
+    pillar: "TRACING",
+    codename: "Span Ledger",
+    icon: "◎",
+    difficulty: "Medium",
+    briefMin: 30,
+    crucibleHours: [0.6, 0.9],
+    practiceMin: [35, 50],
+    prerequisiteId: "builder-06",
+    taskCount: 3,
+    labId: "builder-tracing",
+    labTitle: "Score traces, cost, and budget alarms",
+    badgeId: "builder-tracing",
+    routes: { room: "/builder/07", pow: null },
+    quickNav: "open builder-07",
+    studyBotWalkthroughs: ["builder-07-tracing"],
+    digestPrefix: null,
+    starterArtifact: null,
+    traceReplays: [],
+    ci: { ...BEGINNER_CI }
+  },
+  {
+    id: "builder-08",
+    code: "BUILDER-08",
+    order: 7,
+    track: "builder",
+    slug: "deploy-agent-service",
+    title: "Deploy an Agent as a Service",
+    pillar: "DEPLOY",
+    codename: "Service Gate",
+    icon: "▣",
+    difficulty: "Medium",
+    briefMin: 30,
+    crucibleHours: [0.7, 1.0],
+    practiceMin: [40, 55],
+    prerequisiteId: "builder-07",
+    taskCount: 3,
+    labId: "builder-deploy",
+    labTitle: "Implement the authenticated request handler",
+    badgeId: "builder-deploy",
+    routes: { room: "/builder/08", pow: null },
+    quickNav: "open builder-08",
+    studyBotWalkthroughs: ["builder-08-deploy"],
+    digestPrefix: null,
+    starterArtifact: "builder-08-deploy",
     traceReplays: [],
     ci: { ...BEGINNER_CI }
   },
@@ -612,6 +756,7 @@ for (const room of ROOMS) {
   } else if (room.track === "builder") {
     const n = String(room.order + 1).padStart(2, "0");
     room.gradedQuestionIds = [`bld${n}-q1`, `bld${n}-q2`, `bld${n}-q3`, `bld${n}-lab`];
+    if (room.id === "builder-03") room.gradedQuestionIds.push("bld03-ci");
   } else {
     const n = String(room.order).padStart(2, "0");
     room.gradedQuestionIds = [`r${n}-t1-audit`, `r${n}-t2-digest`];
@@ -641,16 +786,139 @@ function gradingPlanFor(roomOrId) {
   const room = typeof roomOrId === "string" ? roomById(roomOrId) : roomOrId;
   if (!room) return null;
   const attested = Boolean(room.ci && room.ci.attested);
+  const practiceCi = room.id === "builder-03";
   return {
     roomId: room.id,
     practice: "server",
     practiceLabel: "Server-graded practice",
-    ciGate: attested,
-    ciLabel: attested ? "CI attestation gate" : "No CI attestation gate",
+    ciGate: attested || practiceCi,
+    ciLabel: attested ? "CI attestation gate" : practiceCi ? "Verified practice CI gate" : "No CI attestation gate",
     summary: attested
       ? "Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate."
-      : "Every task in this lesson is server-graded practice. This lesson has no CI attestation gate."
+      : practiceCi
+        ? "The lab is server-graded practice. Lesson completion also requires a verified GitHub Actions run of the learner template. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it."
+        : "Every task in this lesson is server-graded practice. This lesson has no CI attestation gate."
   };
+}
+
+function scriptsForRoute(path) {
+  const route = String(path || "/");
+  const light = route === "/privacy" || route === "/terms" || route === "/about" || route === "/faq" || route === "/glossary" || route === "/contact";
+  if (light) {
+    return [
+      { src: "/js/data/rooms.config.js", module: true },
+      { src: "/js/sitePages.js" },
+      { src: "/js/appLite.js" },
+      { src: "/js/modals.js" },
+      { src: "/js/auth.js" }
+    ];
+  }
+  const practice = route === "/beginner" || route.startsWith("/beginner/") || route === "/builder" || route.startsWith("/builder/") || route === "/placement";
+  if (practice) {
+    const scripts = [
+      { src: "/js/data/rooms.config.js", module: true },
+      { src: "/js/data/playbookData.js" },
+      { src: "/js/state/store.js" }
+    ];
+    if (route.startsWith("/beginner")) scripts.push({ src: "/js/beginnerHandsOn.js" });
+    if (route.startsWith("/builder") || route === "/placement") scripts.push({ src: "/js/builderHandsOn.js" });
+    scripts.push(
+      { src: "/js/sitePages.js" },
+      { src: "/js/labSandbox.js" },
+      { src: "/js/gradeClient.js" },
+      { src: "/js/appLite.js" },
+      { src: "/js/modals.js" },
+      { src: "/js/auth.js" }
+    );
+    return scripts;
+  }
+
+  const scripts = [
+    { src: "/js/data/rooms.config.js", module: true },
+    { src: "/js/roomIdentity.js" },
+    { src: "/js/data/playbookData.js" },
+    { src: "/js/state/store.js" }
+  ];
+  const add = (src) => {
+    if (!scripts.some((item) => item.src === src)) scripts.push({ src });
+  };
+  const finish = () => {
+    add("/js/components/attackBox.js");
+    add("/js/utils/viewMode.js");
+    add("/js/gradeClient.js");
+    add("/js/app.js");
+    add("/js/modals.js");
+    add("/js/auth.js");
+    add("/js/githubPow.js");
+    add("/js/studyBot.js");
+    return scripts;
+  };
+
+  if (route === "/") {
+    add("/js/data/badges.js");
+    add("/js/data/provenanceManifest.js");
+    add("/js/data/referenceTelemetry.js");
+    add("/js/sitePages.js");
+    return finish();
+  }
+  const room = roomByRoute(route);
+  if (room && room.routes.pow === route) {
+    add("/js/data/badges.js");
+    add("/js/data/powBlueprints.js");
+    add("/js/powBlueprint.js");
+    add("/js/roomPhase.js");
+    return finish();
+  }
+  if (room && room.routes.room === route) {
+    add("/js/data/badges.js");
+    add("/js/roomPhase.js");
+    add("/js/labGrade.js");
+    add("/js/pacingGate.js");
+    add("/js/labSandbox.js");
+    add("/js/drillCheckpoint.js");
+    add("/js/copyGuard.js");
+    const lab = labModuleForRoom(room.id);
+    if (lab) add(lab.src);
+    add("/js/labs/labEngine.js");
+    if (room.track !== "beginner" && room.track !== "builder") {
+      add("/js/data/labArtifacts.js");
+      add("/js/data/roomVideos.js");
+      add("/js/data/roomPrimers.js");
+      add("/js/artifacts.js");
+    }
+    return finish();
+  }
+  if (route === "/foundations") {
+    add("/js/data/foundationsData.js");
+    add("/js/foundations.js");
+    return finish();
+  }
+  if (route === "/field-manual") {
+    add("/js/data/codexEntries.js");
+    return finish();
+  }
+  if (route === "/capstone") {
+    add("/js/data/capstoneData.js");
+    add("/js/capstoneHelpers.js");
+    add("/js/capstone.js");
+    return finish();
+  }
+  if (route.startsWith("/operator/")) {
+    add("/js/data/badges.js");
+    add("/js/data/labArtifacts.js");
+    add("/js/data/provenanceManifest.js");
+    add("/js/data/referenceTelemetry.js");
+    add("/js/data/tier2Bundle.js");
+    add("/js/data/complianceMappings.js");
+    add("/js/traceReplayViewer.js");
+    add("/js/capstoneHelpers.js");
+    add("/js/operatorProfile.js");
+    return finish();
+  }
+  add("/js/data/badges.js");
+  add("/js/opsTracker.js");
+  add("/js/sitePages.js");
+  return finish();
 }
 
 function stylesForRoute(path) {
@@ -718,8 +986,10 @@ function routeModulesFor(view, roomId) {
     add("/js/pacingGate.js", "PacingGate");
     const lab = labModuleForRoom(roomId);
     if (lab) add(lab.src, lab.globalName);
-    if (String(roomId).startsWith("beginner-") || String(roomId).startsWith("builder-")) {
+    if (String(roomId).startsWith("beginner-")) {
       add("/js/beginnerHandsOn.js", "BeginnerHandsOn");
+      add("/js/labs/labEngine.js", "Labs");
+    } else if (String(roomId).startsWith("builder-")) {
       add("/js/builderHandsOn.js", "BuilderHandsOn");
       add("/js/labs/labEngine.js", "Labs");
     } else {
@@ -785,14 +1055,39 @@ const ROOM_COPY = {
     buildsOn: ["beginner-03"]
   },
   "builder-02": {
-    summary: "Chunk a small corpus, retrieve with BM25, and cite only the chunk ids you retrieved.",
-    disclaimer: "This builder room teaches chunking and cited retrieval. Hidden queries are graded on the server.",
+    summary: "Chunk a small corpus, compare BM25 with a tiny hashed embedding, rank with a hybrid score, and cite only retrieved chunk ids.",
+    disclaimer: "This builder room teaches hybrid retrieval. Hidden queries are graded on the server.",
     buildsOn: ["builder-01"]
   },
   "builder-03": {
     summary: "An eval fails when the agent ignores a tool result or cites a chunk it did not retrieve.",
-    disclaimer: "This builder room teaches fail-closed agent evals. The lab is graded on the server. An optional pytest CI template is recommended before ROOM-00 and is not required to unlock.",
+    disclaimer: "This builder room teaches fail-closed agent evals. The lab is graded on the server. Lesson completion also requires a verified GitHub Actions run of templates/builder-03-evals with at least 20 cases. ROOM-00 stays reachable without Builder completion.",
     buildsOn: ["builder-02"]
+  },
+  "builder-04": {
+    summary: "Keep a short-term buffer, compact under a token budget, retrieve long-term facts, and forget stale ones.",
+    disclaimer: "This builder room teaches agent memory and compaction. Hidden conversations are graded on the server.",
+    buildsOn: ["builder-03"]
+  },
+  "builder-05": {
+    summary: "Serve a minimal MCP server: JSON-RPC 2.0 tools/list and tools/call, input schema validation, and errors.",
+    disclaimer: "This builder room teaches a minimal MCP server. Hidden JSON-RPC requests are graded on the server.",
+    buildsOn: ["builder-04"]
+  },
+  "builder-06": {
+    summary: "Orchestrate planner, worker, and reviewer agents with message passing, handoffs, a shared scratchpad, and termination.",
+    disclaimer: "This builder room teaches multi-agent orchestration before ROOM-04 attacks taint. Hidden task graphs are graded on the server.",
+    buildsOn: ["builder-05"]
+  },
+  "builder-07": {
+    summary: "Emit span trees, count tokens, price a run from a table, and raise a budget alarm.",
+    disclaimer: "This builder room teaches tracing and cost tracking. Hidden traces are graded on the server.",
+    buildsOn: ["builder-06"]
+  },
+  "builder-08": {
+    summary: "Deploy an agent behind HTTP with auth, validation, timeouts, retries, idempotency keys, health checks, and structured logs.",
+    disclaimer: "This builder room teaches serving an agent. Hidden requests are graded on the server.",
+    buildsOn: ["builder-07"]
   },
   "room-00": {
     summary: "Forensic JSONL trace triage, a strict fail-closed Python verifier contract, and the first CI-gated proof of work.",
@@ -850,7 +1145,7 @@ const SITE_PAGES = [
   { path: "/foundations", title: "Engineering Foundations Primer — SpaceEggz", description: "Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, Git/CI, and a first tool-calling agent loop before ROOM-00.", h1: "Engineering Foundations Primer" },
   { path: "/learning-path", title: "Learning Path — SpaceEggz", description: "Beginner lessons, Foundations Primer, Builder lessons, and ten sequential production rooms from ROOM-00 through ROOM-09.", h1: "Learning Path" },
   { path: "/beginner", title: "Beginner Track — SpaceEggz", description: "Three local beginner lessons: what an agent is, tool calling, and a simple multi-step loop.", h1: "Beginner Track" },
-  { path: "/builder", title: "Builder Track — SpaceEggz", description: "Three builder lessons: multi-tool loops with state, retrieval with citations, and evals that fail closed.", h1: "Builder Track" },
+  { path: "/builder", title: "Builder Track — SpaceEggz", description: "Eight builder lessons: tool loops, hybrid retrieval, fail-closed evals, memory, MCP servers, orchestration, tracing, and deploy.", h1: "Builder Track" },
   { path: "/intermediate", title: "Intermediate Track — SpaceEggz", description: "ROOM-00 through ROOM-03: fail-closed verifiers, injection defenses, secret hygiene, and approval gates.", h1: "Intermediate Track" },
   { path: "/mastery", title: "Mastery Track — SpaceEggz", description: "ROOM-04 through ROOM-09: multi-agent taint, routing, observability, RAG AuthZ, sandboxing, and recovery.", h1: "Mastery Track" },
   { path: "/field-manual", title: "Field Manual — SpaceEggz", description: "SpaceEggz field manual of fail-closed agent engineering patterns.", h1: "Field Manual" },
@@ -868,6 +1163,7 @@ const SITE_PAGES = [
 const ACTION_PINS = {
   checkout: { uses: "actions/checkout@11d5960a326750d5838078e36cf38b85af677262", comment: "v4" },
   setupPython: { uses: "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065", comment: "v5" },
+  setupNode: { uses: "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020", comment: "v4.4.0" },
   uploadArtifact: { uses: "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02", comment: "v4" }
 };
 
@@ -1153,7 +1449,6 @@ function glossaryTerms() {
     { term: "Eval gate", definition: "A CI check that fails the merge when required pytest groups fail, skip, or omit JUnit XML.", rooms: ["room-06"] },
     { term: "Pre-retrieval AuthZ", definition: "Filtering RAG documents by tenant, role, and clearance before similarity scoring.", rooms: ["room-07"] },
     { term: "NHI", definition: "A non-human identity such as a workload token. Effective scope is the intersection of user RBAC, agent policy, and task grant.", rooms: ["room-08"] },
-    { term: "Idempotency key", definition: "A stable key that makes a duplicate mutating request a no-op instead of a second write.", rooms: ["room-09"] },
     { term: "Dead-letter queue", definition: "A holding queue for poison or retry-exhausted messages so workers do not drop them or loop forever.", rooms: ["room-09"] },
     { term: "Proof of Work", definition: "A GitHub Actions run, commit SHA, and inspectable artifacts that a reviewer can audit. Local browser checkpoints are not hiring evidence.", rooms: ["room-00"] },
     { term: "Drill-scale corpus", definition: "The small synthetic fixture packs used in the rooms. They teach the control, not production-scale traffic.", rooms: ["room-00"] },
@@ -1163,7 +1458,15 @@ function glossaryTerms() {
     { term: "Tool calling", definition: "The model proposes a tool name and arguments. The harness validates the call, runs the tool, and returns the observation.", rooms: ["beginner-02"] },
     { term: "Multi-tool state", definition: "A loop that keeps prior tool results, honors a max-step budget, and handles tool errors.", rooms: ["builder-01"] },
     { term: "Cited retrieval", definition: "An answer that cites the chunk ids it retrieved and used, and only those ids.", rooms: ["builder-02"] },
-    { term: "Fail-closed eval", definition: "An eval that fails when the agent ignores a tool result or cites a chunk it did not retrieve.", rooms: ["builder-03"] }
+    { term: "Hybrid retrieval", definition: "Ranking that combines BM25 with a local embedding score so lexical and vector matches both count.", rooms: ["builder-02"] },
+    { term: "Fail-closed eval", definition: "An eval that fails when the agent ignores a tool result or cites a chunk it did not retrieve.", rooms: ["builder-03"] },
+    { term: "Memory", definition: "Facts an agent keeps across turns in a short-term buffer or a long-term store.", rooms: ["builder-04"] },
+    { term: "Compaction", definition: "Summarizing or dropping older context so the packed prompt stays inside a token budget.", rooms: ["builder-04"] },
+    { term: "MCP", definition: "Model Context Protocol. A server lists tools and runs tools/call requests from a client.", rooms: ["builder-05", "room-02"] },
+    { term: "JSON-RPC", definition: "A request object with jsonrpc, method, params, and id. Errors use a numeric code and message.", rooms: ["builder-05"] },
+    { term: "Orchestration", definition: "A planner, worker, and reviewer that pass messages, hand off work, share a scratchpad, and terminate.", rooms: ["builder-06", "room-04"] },
+    { term: "Span", definition: "One timed model or tool call in a trace, with a parent id so the run forms a tree.", rooms: ["builder-07", "room-06"] },
+    { term: "Idempotency key", definition: "A stable key that makes a duplicate mutating request a no-op instead of a second write.", rooms: ["builder-08", "room-09"] }
   ];
   for (const room of ROOMS) {
     terms.push({
@@ -1243,7 +1546,7 @@ function assertRegistry() {
   const intermediateRooms = roomsForTrack("intermediate");
   const masteryRooms = roomsForTrack("mastery");
   if (beginnerRooms.length < 3) errors.push("beginner track needs at least 3 rooms");
-  if (builderRooms.length < 3) errors.push("builder track needs at least 3 rooms");
+  if (builderRooms.length < 8) errors.push("builder track needs at least 8 rooms");
   if (intermediateRooms.length < 1) errors.push("intermediate track is empty");
   if (masteryRooms.length < 1) errors.push("mastery track is empty");
 
@@ -1292,7 +1595,14 @@ function assertRegistry() {
       if (!room.ci || room.ci.attested !== false) {
         errors.push(`${room.id} must set ci.attested to false`);
       }
-      if (room.ci && room.ci.testFile) {
+      if (room.id === "builder-03") {
+        if (!room.ci || room.ci.workflow !== ".github/workflows/builder-03-evals.yml") {
+          errors.push("builder-03 must keep the builder-03-evals.yml practice workflow");
+        }
+        if (!room.ci || room.ci.testFile !== "tests/test_agent_evals.py" || room.ci.minimumTests < 20) {
+          errors.push("builder-03 must keep the practice eval test file and a 20-case minimum");
+        }
+      } else if (room.ci && room.ci.testFile) {
         errors.push(`${room.id} must not invent a CI test file`);
       }
       if (room.digestPrefix) errors.push(`${room.id} must not invent a digest prefix`);
@@ -1428,6 +1738,7 @@ const api = {
   routeModulesFor,
   gradingPlanFor,
   stylesForRoute,
+  scriptsForRoute,
   assertRegistry,
   assertSurfaceCopy
 };
@@ -1464,6 +1775,7 @@ export {
   routeModulesFor,
   gradingPlanFor,
   stylesForRoute,
+  scriptsForRoute,
   assertRegistry,
   assertSurfaceCopy
 };

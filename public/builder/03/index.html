@@ -162,9 +162,9 @@
       <div class="eyebrow">BUILDER-03</div>
       <h1>BUILDER-03: Evals That Fail Closed</h1>
       <p>An eval fails when the agent ignores a tool result or cites a chunk it did not retrieve.</p>
-      <p>This builder room teaches fail-closed agent evals. The lab is graded on the server. An optional pytest CI template is recommended before ROOM-00 and is not required to unlock.</p>
-      <p class="muted" data-grading-plan="builder-03">Every task in this lesson is server-graded practice. This lesson has no CI attestation gate.</p>
-      <ol class="start-plain-list"><li><strong>Task 1: Fail on ignored tool results</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Write buildEval(agent) . The eval must fail if the agent ignores a tool result.</p><ul><li>The agent ignores the tool result. The eval should…</li></ul></li><li><strong>Task 2: Fail on unretrieved citations</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>The eval must fail if the agent cites a chunk it did not retrieve.</p><ul><li>The agent cites a chunk it did not retrieve. The eval should…</li></ul></li><li><strong>Task 3: Keep the eval deterministic</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Submit the eval. Hidden agents are graded on the server. Copy templates/builder-03-evals/ and run the pinned pytest workflow if you want optional CI proof before ROOM-00. That run is recommended, not required to unlock, and SpaceEggz will not invent a passing run for you.</p><ul><li>This eval is…</li><li>Submit buildEval for server grading.</li></ul></li></ol>
+      <p>This builder room teaches fail-closed agent evals. The lab is graded on the server. Lesson completion also requires a verified GitHub Actions run of templates/builder-03-evals with at least 20 cases. ROOM-00 stays reachable without Builder completion.</p>
+      <p class="muted" data-grading-plan="builder-03">The lab is server-graded practice. Lesson completion also requires a verified GitHub Actions run of the learner template. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.</p>
+      <ol class="start-plain-list"><li><strong>Task 1: Fail on ignored tool results</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Write buildEval(agent) . The eval must fail if the agent ignores a tool result.</p><ul><li>The agent ignores the tool result. The eval should…</li></ul></li><li><strong>Task 2: Fail on unretrieved citations</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>The eval must fail if the agent cites a chunk it did not retrieve.</p><ul><li>The agent cites a chunk it did not retrieve. The eval should…</li></ul></li><li><strong>Task 3: Keep the eval deterministic</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI gate</span><p>Submit the eval. Hidden agents are graded on the server. Copy templates/builder-03-evals/ , run the pinned pytest workflow with at least 20 cases, and verify the passing GitHub Actions run. That verified run completes BUILDER-03. ROOM-00 stays reachable without it. SpaceEggz will not invent a passing run for you.</p><ul><li>This eval is…</li><li>Submit buildEval for server grading.</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> Write an eval that fails closed</p>
       <pre class="prerender-starter"><code>function buildEval(agent) {
   // Return { ok: true } only when the agent uses tool results
@@ -173,6 +173,7 @@
 }
 </code></pre>
       <p class="muted">The starter uses a deterministic mock model. It is not a live model and it needs no paid API key.</p>
+      
       <p><a class="btn btn-primary" href="/builder/03">Enter BUILDER-03 →</a></p>
     </section>
     </main>
@@ -263,8 +264,13 @@
         <button type="button" class="study-bot-starter" data-study-preview="beginner-02-demo">BEGINNER-02: Tool Calling</button>
         <button type="button" class="study-bot-starter" data-study-preview="beginner-03-demo">BEGINNER-03: A Simple Multi-Step Agent</button>
         <button type="button" class="study-bot-starter" data-study-preview="builder-01-demo">BUILDER-01: Multi-Tool Loop With State</button>
-        <button type="button" class="study-bot-starter" data-study-preview="builder-02-demo">BUILDER-02: Retrieval With Citations</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-02-demo">BUILDER-02: Hybrid Retrieval With Citations</button>
         <button type="button" class="study-bot-starter" data-study-preview="builder-03-demo">BUILDER-03: Evals That Fail Closed</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-04-demo">BUILDER-04: Agent Memory &amp; Context Compaction</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-05-demo">BUILDER-05: Build and Serve an MCP Server</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-06-demo">BUILDER-06: Multi-Agent Orchestration</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-07-demo">BUILDER-07: Tracing &amp; Cost Tracking</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-08-demo">BUILDER-08: Deploy an Agent as a Service</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-00-demo">ROOM-00: Fail-Closed Triage &amp; Verifier Contract</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-01-demo">ROOM-01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-02-demo">ROOM-02: MCP Manifest Pinning &amp; Secret Hygiene</button>
@@ -366,7 +372,6 @@
   <script type="module" src="/js/data/rooms.config.js"></script>
   <script defer src="/js/data/playbookData.js"></script>
   <script defer src="/js/state/store.js"></script>
-  <script defer src="/js/beginnerHandsOn.js"></script>
   <script defer src="/js/builderHandsOn.js"></script>
   <script defer src="/js/sitePages.js"></script>
   <script defer src="/js/labSandbox.js"></script>

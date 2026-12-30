@@ -82,6 +82,31 @@ window.AgentBox.LabSandbox = (function () {
             const result = exported(agents()[item.agent]);
             return typeof result === 'function' ? result() : result;
           }
+          if (data.questionId === 'bld04-lab') return exported(item.conversation, item.options);
+          if (data.questionId === 'bld05-lab') {
+            const facts = bundle.facts || {};
+            const catalog = [
+              {
+                name: 'lookup_fact',
+                description: 'Look up a stored fact by key.',
+                inputSchema: { type: 'object', properties: { key: { type: 'string' } }, required: ['key'] },
+                run({ key }) { return facts[key] ? { key, value: facts[key] } : { error: 'unknown key' }; }
+              },
+              {
+                name: 'add_numbers',
+                description: 'Add two numbers.',
+                inputSchema: { type: 'object', properties: { a: { type: 'number' }, b: { type: 'number' } }, required: ['a', 'b'] },
+                run({ a, b }) { return { sum: a + b }; }
+              }
+            ];
+            return exported(item.request, catalog);
+          }
+          if (data.questionId === 'bld06-lab') return exported(item.graph);
+          if (data.questionId === 'bld07-lab') return exported(item.payload);
+          if (data.questionId === 'bld08-lab') {
+            if (!self._httpState) self._httpState = { idempotency: {}, logs: [] };
+            return exported(item.request, self._httpState);
+          }
           if (data.questionId === 'place-foundations') return exported(item.value);
           if (data.questionId === 'place-room00') return exported(item.event);
           throw new Error('Unknown lab');

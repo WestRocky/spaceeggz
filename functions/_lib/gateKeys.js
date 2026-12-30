@@ -99,7 +99,22 @@ export const MCQ_KEYS = {
     answerIndex: 1,
     optionCount: 4,
     explanation: 'The eval is a deterministic check over hidden agent behaviors, not a live model score.'
-  }
+  },
+  'bld04-q1': { answerIndex: 1, optionCount: 4, explanation: 'The short-term buffer keeps recent turns. Older turns compact or drop when the budget is tight.' },
+  'bld04-q2': { answerIndex: 2, optionCount: 4, explanation: 'A stale fact is forgotten. The current value stays in long-term memory.' },
+  'bld04-q3': { answerIndex: 0, optionCount: 4, explanation: 'Required facts must survive compaction. Padding turns can drop first.' },
+  'bld05-q1': { answerIndex: 3, optionCount: 4, explanation: 'tools/list returns each tool name, description, and input schema.' },
+  'bld05-q2': { answerIndex: 1, optionCount: 4, explanation: 'Invalid arguments fail schema validation and return a JSON-RPC error.' },
+  'bld05-q3': { answerIndex: 0, optionCount: 4, explanation: 'Every response keeps jsonrpc 2.0 and the request id.' },
+  'bld06-q1': { answerIndex: 2, optionCount: 4, explanation: 'The planner assigns work. Workers write the scratchpad. The reviewer approves or rejects.' },
+  'bld06-q2': { answerIndex: 0, optionCount: 4, explanation: 'A handoff carries the worker output to the reviewer before the next task starts.' },
+  'bld06-q3': { answerIndex: 3, optionCount: 4, explanation: 'The run terminates on completion, rejection, a cycle, or the hop budget.' },
+  'bld07-q1': { answerIndex: 1, optionCount: 4, explanation: 'Each model or tool call is a span with a parent id so the run forms a tree.' },
+  'bld07-q2': { answerIndex: 2, optionCount: 4, explanation: 'Cost uses the price table for prompt and completion tokens, not a guessed character count.' },
+  'bld07-q3': { answerIndex: 0, optionCount: 4, explanation: 'A run over budget raises a budget alarm and is flagged overBudget.' },
+  'bld08-q1': { answerIndex: 3, optionCount: 4, explanation: 'Mutating requests need auth, a validated body, and an idempotency key.' },
+  'bld08-q2': { answerIndex: 1, optionCount: 4, explanation: 'A duplicate idempotency key returns the first result instead of a second write.' },
+  'bld08-q3': { answerIndex: 2, optionCount: 4, explanation: 'Health checks, timeouts, retries, and structured logs stay outside the model.' }
 };
 
 export const CHOICE_KEYS = {
@@ -356,6 +371,12 @@ export function gradedQuestionIds() {
     'bld01-lab',
     'bld02-lab',
     'bld03-lab',
+    'bld03-ci',
+    'bld04-lab',
+    'bld05-lab',
+    'bld06-lab',
+    'bld07-lab',
+    'bld08-lab',
     'place-beginner',
     'place-foundations',
     'place-room00',

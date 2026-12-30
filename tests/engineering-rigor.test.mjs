@@ -30,7 +30,7 @@ function loadPlaybook() {
 test('curriculum has 10 rooms, monotonic difficulty, and realistic lab durations', () => {
   const { DATA } = loadPlaybook();
   const productionRooms = DATA.rooms.filter((room) => String(room.id).startsWith('room-'));
-  assert.equal(DATA.rooms.length, 16);
+  assert.equal(DATA.rooms.length, 21);
   assert.equal(productionRooms.length, 10);
   assert.deepEqual(Array.from(productionRooms.map((room) => room.id)), ROOM_IDS);
   let previous = -1;

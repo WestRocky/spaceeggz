@@ -42,7 +42,14 @@ for (const room of rooms) {
   }
   if (room.track === "beginner" || room.track === "builder") {
     const matrix = project(room, "ci-matrix");
-    if (matrix.attested !== false || matrix.testFile) {
+    if (matrix.attested !== false) {
+      throw new Error(`${room.id} CI matrix must stay unattested`);
+    }
+    if (room.id === "builder-03") {
+      if (matrix.testFile !== "tests/test_agent_evals.py") {
+        throw new Error("builder-03 CI matrix must keep tests/test_agent_evals.py");
+      }
+    } else if (matrix.testFile) {
       throw new Error(`${room.id} CI matrix must stay unattested with no test file`);
     }
   }

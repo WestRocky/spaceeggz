@@ -173,6 +173,17 @@
 }
 </code></pre>
       <p class="muted">The starter uses a deterministic mock model. It is not a live model and it needs no paid API key.</p>
+      <section class="panel" data-ollama-prerender>
+        <p><strong>Optional practice: run against a real model</strong></p>
+        <p class="muted">This mode is practice only. Grading stays on the deterministic mock path, checked on the server. A local model run is not hiring evidence and does not unlock the next lesson.</p>
+        <p>Your browser calls a model on your own machine. SpaceEggz never proxies API keys, and no paid API key is required.</p>
+        <ol class="start-plain-list" data-ollama-instructions>
+          <li>Install Ollama from <a href="https://ollama.com">ollama.com</a>.</li>
+          <li>Pull a small tool-capable model: <code>ollama pull llama3.2</code></li>
+          <li>Allow this site to call your local server. Set <code>OLLAMA_ORIGINS</code> to this page's origin, for example <code>OLLAMA_ORIGINS=https://spaceeggz.com,http://localhost:8788</code>, then restart Ollama.</li>
+          <li>Leave Ollama listening on <code>http://localhost:11434</code>. The practice loop posts to the OpenAI-compatible <code>/v1/chat/completions</code> endpoint with a tool schema.</li>
+        </ol>
+      </section>
       <p><a class="btn btn-primary" href="/builder/01">Enter BUILDER-01 →</a></p>
     </section>
     </main>
@@ -263,8 +274,13 @@
         <button type="button" class="study-bot-starter" data-study-preview="beginner-02-demo">BEGINNER-02: Tool Calling</button>
         <button type="button" class="study-bot-starter" data-study-preview="beginner-03-demo">BEGINNER-03: A Simple Multi-Step Agent</button>
         <button type="button" class="study-bot-starter" data-study-preview="builder-01-demo">BUILDER-01: Multi-Tool Loop With State</button>
-        <button type="button" class="study-bot-starter" data-study-preview="builder-02-demo">BUILDER-02: Retrieval With Citations</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-02-demo">BUILDER-02: Hybrid Retrieval With Citations</button>
         <button type="button" class="study-bot-starter" data-study-preview="builder-03-demo">BUILDER-03: Evals That Fail Closed</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-04-demo">BUILDER-04: Agent Memory &amp; Context Compaction</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-05-demo">BUILDER-05: Build and Serve an MCP Server</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-06-demo">BUILDER-06: Multi-Agent Orchestration</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-07-demo">BUILDER-07: Tracing &amp; Cost Tracking</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-08-demo">BUILDER-08: Deploy an Agent as a Service</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-00-demo">ROOM-00: Fail-Closed Triage &amp; Verifier Contract</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-01-demo">ROOM-01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-02-demo">ROOM-02: MCP Manifest Pinning &amp; Secret Hygiene</button>
@@ -366,7 +382,6 @@
   <script type="module" src="/js/data/rooms.config.js"></script>
   <script defer src="/js/data/playbookData.js"></script>
   <script defer src="/js/state/store.js"></script>
-  <script defer src="/js/beginnerHandsOn.js"></script>
   <script defer src="/js/builderHandsOn.js"></script>
   <script defer src="/js/sitePages.js"></script>
   <script defer src="/js/labSandbox.js"></script>

@@ -983,6 +983,11 @@ window.AgentBox.Labs = (function () {
       case 'builder-state-loop':
       case 'builder-citations':
       case 'builder-evals':
+      case 'builder-memory':
+      case 'builder-mcp':
+      case 'builder-orchestration':
+      case 'builder-tracing':
+      case 'builder-deploy':
         html = window.AgentBox.BuilderHandsOn
           ? window.AgentBox.BuilderHandsOn.render(labId)
           : '<p class="muted">Builder hands-on lab is unavailable.</p>';
@@ -998,8 +1003,8 @@ window.AgentBox.Labs = (function () {
   function beginnerBanner() {
     return `
       <div class="callout callout-info preflight-banner" data-beginner-lab-banner>
-        <strong>BEGINNER PRACTICE</strong> — local concept check in this browser.
-        This room has no CI test file, no Cosign signature, and it is not hiring evidence.
+        <strong>PRACTICE LAB</strong> — server-graded concept check in this browser.
+        This room is not Cosign-attested hiring evidence.
       </div>
     `;
   }

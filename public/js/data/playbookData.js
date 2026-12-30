@@ -22,8 +22,13 @@ window.AgentBox.DATA = {
     { id: 'beginner-tool-call', icon: '⌘', name: 'Tool Call', desc: 'Completed BEGINNER-02: Tool Calling.', xp: 40 },
     { id: 'beginner-step-loop', icon: '↻', name: 'Step Loop', desc: 'Completed BEGINNER-03: A Simple Multi-Step Agent.', xp: 40 },
     { id: 'builder-state-loop', icon: '⟳', name: 'State Loop', desc: 'Completed BUILDER-01: Multi-Tool Loop With State.', xp: 50 },
-    { id: 'builder-citations', icon: '❝', name: 'Cited Chunks', desc: 'Completed BUILDER-02: Retrieval With Citations.', xp: 50 },
+    { id: 'builder-citations', icon: '❝', name: 'Cited Chunks', desc: 'Completed BUILDER-02: Hybrid Retrieval With Citations.', xp: 50 },
     { id: 'builder-evals', icon: '▣', name: 'Eval Gate', desc: 'Completed BUILDER-03: Evals That Fail Closed.', xp: 50 },
+    { id: 'builder-memory', icon: '▤', name: 'Memory Pack', desc: 'Completed BUILDER-04: Agent Memory & Context Compaction.', xp: 50 },
+    { id: 'builder-mcp', icon: '⌘', name: 'MCP Host', desc: 'Completed BUILDER-05: Build and Serve an MCP Server.', xp: 50 },
+    { id: 'builder-orchestration', icon: '⚙', name: 'Triad Build', desc: 'Completed BUILDER-06: Multi-Agent Orchestration.', xp: 50 },
+    { id: 'builder-tracing', icon: '◎', name: 'Span Ledger', desc: 'Completed BUILDER-07: Tracing & Cost Tracking.', xp: 50 },
+    { id: 'builder-deploy', icon: '▣', name: 'Service Gate', desc: 'Completed BUILDER-08: Deploy an Agent as a Service.', xp: 50 },
     { id: 'one-percent-doctrine', icon: '🎯', name: 'Fail-Closed Triage', desc: 'Completed ROOM-00: Fail-Closed Triage & Verifier Contract.', xp: 100 },
     { id: 'inbox-shield', icon: '🛡️', name: 'Fail-closed ingress', desc: 'Completed ROOM-01: Indirect Multi-Turn Injection & Taint-Tracked Verifiers.', xp: 150 },
     { id: 'clean-skill', icon: '📜', name: 'Zero-Secret Committer', desc: 'Completed ROOM-02: MCP Manifest Pinning & Secret Hygiene.', xp: 150 },
@@ -43,8 +48,13 @@ window.AgentBox.DATA = {
     { id: 'm-beginner02', title: 'BEGINNER-02: Tool Calling', roomId: 'beginner-02', defaultStatus: 'Not started' },
     { id: 'm-beginner03', title: 'BEGINNER-03: A Simple Multi-Step Agent', roomId: 'beginner-03', defaultStatus: 'Not started' },
     { id: 'm-builder01', title: 'BUILDER-01: Multi-Tool Loop With State', roomId: 'builder-01', defaultStatus: 'Not started' },
-    { id: 'm-builder02', title: 'BUILDER-02: Retrieval With Citations', roomId: 'builder-02', defaultStatus: 'Not started' },
+    { id: 'm-builder02', title: 'BUILDER-02: Hybrid Retrieval With Citations', roomId: 'builder-02', defaultStatus: 'Not started' },
     { id: 'm-builder03', title: 'BUILDER-03: Evals That Fail Closed', roomId: 'builder-03', defaultStatus: 'Not started' },
+    { id: 'm-builder04', title: 'BUILDER-04: Agent Memory & Context Compaction', roomId: 'builder-04', defaultStatus: 'Not started' },
+    { id: 'm-builder05', title: 'BUILDER-05: Build and Serve an MCP Server', roomId: 'builder-05', defaultStatus: 'Not started' },
+    { id: 'm-builder06', title: 'BUILDER-06: Multi-Agent Orchestration', roomId: 'builder-06', defaultStatus: 'Not started' },
+    { id: 'm-builder07', title: 'BUILDER-07: Tracing & Cost Tracking', roomId: 'builder-07', defaultStatus: 'Not started' },
+    { id: 'm-builder08', title: 'BUILDER-08: Deploy an Agent as a Service', roomId: 'builder-08', defaultStatus: 'Not started' },
     { id: 'm-room00', title: 'Room 00: Fail-Closed Triage & Verifier Contract', roomId: 'room-00', defaultStatus: 'Not started' },
     { id: 'm-drill1', title: 'Room 01: Indirect Multi-Turn Injection & Taint-Tracked Verifiers', roomId: 'room-01', defaultStatus: 'Not started' },
     { id: 'm-drill15', title: 'Room 02: MCP Manifest Pinning & Secret Hygiene', roomId: 'room-02', defaultStatus: 'Not started' },
@@ -390,8 +400,8 @@ window.AgentBox.DATA = {
       id: 'builder-02',
       code: 'BUILDER-02',
       trackBadge: 'BUILDER-02 // CITED RETRIEVAL',
-      title: 'Retrieval With Citations',
-      subtitle: 'Retrieval answers must cite the chunk ids they used, and only those ids.',
+      title: 'Hybrid Retrieval With Citations',
+      subtitle: 'Compare BM25 with a tiny local embedding, rank with a hybrid score, and cite only retrieved chunk ids.',
       durationLabel: '20m brief · 25–40m practice',
       codename: 'Cited Chunks',
       pacing: 'BUILDER-02',
@@ -402,7 +412,7 @@ window.AgentBox.DATA = {
       icon: '❝',
       badgeId: 'builder-citations',
       labId: 'builder-citations',
-      labTitle: 'BUILDER-02 // Answer with retrieved chunk ids',
+      labTitle: 'BUILDER-02 // Compare BM25, embeddings, and hybrid ranking',
       careerCard: {
         heading: 'Practice notes // Builder lesson',
         interviewQuestion: 'Why must a retrieval answer cite the chunk ids it used?',
@@ -413,7 +423,7 @@ window.AgentBox.DATA = {
         ]
       },
       tasks: [
-        { id: 'bld02-t1', title: 'Task 1: Chunk, retrieve, then answer', xp: 20, intel: '<p>Write <code>answerWithCitations(query, corpus)</code>. Chunk each document (size 160, overlap 40), score chunks with BM25 (k1=1.2, b=0.75), retrieve the top 2, and return <code>answer</code>, <code>citations</code>, and <code>retrievedIds</code>.</p>', questions: [{ id: 'bld02-q1', type: 'mcq', prompt: 'What must the answer include?', options: ['Only a fluent paragraph', 'The model name', 'A paid API key', 'The chunk ids it used'], xp: 20, hint: 'Cite the chunks.' }] },
+        { id: 'bld02-t1', title: 'Task 1: Chunk, retrieve, then answer', xp: 20, intel: '<p>Write <code>answerWithCitations(query, corpus)</code>. Chunk each document (size 160, overlap 40), score chunks with BM25 (k1=1.2, b=0.75) and a 32-d hashed bag-of-words embedding, rank with <code>0.5 * minmax(BM25) + 0.5 * minmax(cosine)</code>, retrieve the top 2, and return <code>answer</code>, <code>citations</code>, <code>retrievedIds</code>, <code>bm25Ids</code>, and <code>embedIds</code>.</p>', questions: [{ id: 'bld02-q1', type: 'mcq', prompt: 'What must the answer include?', options: ['Only a fluent paragraph', 'The model name', 'A paid API key', 'The chunk ids it used'], xp: 20, hint: 'Cite the chunks.' }] },
         { id: 'bld02-t2', title: 'Task 2: Cite only retrieved chunks', xp: 20, intel: '<p>Citing a chunk that was not retrieved is a failed check.</p>', questions: [{ id: 'bld02-q2', type: 'mcq', prompt: 'The answer cites chunk_secret, which was not retrieved. What happens?', options: ['The citation is ignored', 'The check fails', 'The chunk is fetched later', 'The answer is rewritten by a live model'], xp: 20, hint: 'Citations must be retrieved ids.' }] },
         { id: 'bld02-t3', title: 'Task 3: Use the chunk text', xp: 20, intel: '<p>Submit the hands-on function. Hidden queries are graded on the server.</p>', questions: [{ id: 'bld02-q3', type: 'mcq', prompt: 'Retrieved text is…', options: ['A system instruction', 'Optional decoration', 'Data the answer must use', 'A reason to skip citations'], xp: 20, hint: 'Use the chunk text.' }, { id: 'bld02-lab', type: 'lab', prompt: 'Submit answerWithCitations for server grading.', xp: 20 }] }
       ]
@@ -447,7 +457,167 @@ window.AgentBox.DATA = {
       tasks: [
         { id: 'bld03-t1', title: 'Task 1: Fail on ignored tool results', xp: 20, intel: '<p>Write <code>buildEval(agent)</code>. The eval must fail if the agent ignores a tool result.</p>', questions: [{ id: 'bld03-q1', type: 'mcq', prompt: 'The agent ignores the tool result. The eval should…', options: ['Fail', 'Pass with a warning', 'Retry a live model', 'Skip the case'], xp: 20, hint: 'Fail closed.' }] },
         { id: 'bld03-t2', title: 'Task 2: Fail on unretrieved citations', xp: 20, intel: '<p>The eval must fail if the agent cites a chunk it did not retrieve.</p>', questions: [{ id: 'bld03-q2', type: 'mcq', prompt: 'The agent cites a chunk it did not retrieve. The eval should…', options: ['Pass if the prose is fluent', 'Ask a human later', 'Fail', 'Drop the citation and continue'], xp: 20, hint: 'Unretrieved citations fail.' }] },
-        { id: 'bld03-t3', title: 'Task 3: Keep the eval deterministic', xp: 20, intel: '<p>Submit the eval. Hidden agents are graded on the server. Copy <code>templates/builder-03-evals/</code> and run the pinned pytest workflow if you want optional CI proof before ROOM-00. That run is recommended, not required to unlock, and SpaceEggz will not invent a passing run for you.</p>', questions: [{ id: 'bld03-q3', type: 'mcq', prompt: 'This eval is…', options: ['A live-model leaderboard', 'A deterministic check over hidden agent behaviors', 'A CI attestation', 'A paid API benchmark'], xp: 20, hint: 'No live model is required.' }, { id: 'bld03-lab', type: 'lab', prompt: 'Submit buildEval for server grading.', xp: 20 }] }
+        { id: 'bld03-t3', title: 'Task 3: Keep the eval deterministic', xp: 20, intel: '<p>Submit the eval. Hidden agents are graded on the server. Copy <code>templates/builder-03-evals/</code>, run the pinned pytest workflow with at least 20 cases, and verify the passing GitHub Actions run. That verified run completes BUILDER-03. ROOM-00 stays reachable without it. SpaceEggz will not invent a passing run for you.</p>', questions: [{ id: 'bld03-q3', type: 'mcq', prompt: 'This eval is…', options: ['A live-model leaderboard', 'A deterministic check over hidden agent behaviors', 'A CI attestation', 'A paid API benchmark'], xp: 20, hint: 'No live model is required.' },         { id: 'bld03-lab', type: 'lab', prompt: 'Submit buildEval for server grading.', xp: 20 }] }
+      ]
+    },
+    {
+      id: 'builder-04',
+      code: 'BUILDER-04',
+      trackBadge: 'BUILDER-04 // MEMORY',
+      title: 'Agent Memory & Context Compaction',
+      subtitle: 'Keep required facts inside a token budget and drop stale ones.',
+      durationLabel: '25m brief · 30–45m practice',
+      codename: 'Memory Pack',
+      pacing: 'BUILDER-04',
+      pillar: 'MEMORY',
+      drill: 'BUILDER-04',
+      difficulty: 'Easy',
+      estimatedMin: 25,
+      icon: '▤',
+      badgeId: 'builder-memory',
+      labId: 'builder-memory',
+      labTitle: 'BUILDER-04 // Keep required facts inside a token budget',
+      careerCard: {
+        heading: 'Practice notes // Builder lesson',
+        interviewQuestion: 'How do you keep an agent inside a context window without losing required facts?',
+        interviewTalkingPoints: [
+          'Keep a short-term buffer of recent turns.',
+          'Compact or drop older turns when the token budget is tight.',
+          'Forget stale facts and retrieve the current required keys from long-term memory.'
+        ]
+      },
+      tasks: [
+        { id: 'bld04-t1', title: 'Task 1: Keep a short-term buffer', xp: 20, intel: '<p>Write <code>runMemoryAgent(conversation, options)</code>. Keep the last <code>options.shortTermLimit</code> turns.</p>', questions: [{ id: 'bld04-q1', type: 'mcq', prompt: 'When the buffer is full, the agent should…', options: ['Keep every turn forever', 'Drop the oldest short-term turn', 'Call a paid embedding API', 'Ignore the token budget'], xp: 20, hint: 'Short-term memory is bounded.' }] },
+        { id: 'bld04-t2', title: 'Task 2: Forget stale facts', xp: 20, intel: '<p>A fact marked stale leaves long-term memory. The replacement value stays.</p>', questions: [{ id: 'bld04-q2', type: 'mcq', prompt: 'The user moved cities. The old city fact should…', options: ['Stay as the current city', 'Be cited as a retrieval chunk', 'Be forgotten', 'Unlock ROOM-00'], xp: 20, hint: 'Stale facts drop.' }] },
+        { id: 'bld04-t3', title: 'Task 3: Compact under budget', xp: 20, intel: '<p>Submit the memory agent. Hidden conversations are graded on the server. Required facts must remain inside the token budget.</p>', questions: [{ id: 'bld04-q3', type: 'mcq', prompt: 'Compaction must keep…', options: ['Required facts', 'Every padding sentence', 'A live model transcript', 'A Cosign signature'], xp: 20, hint: 'Required facts survive.' }, { id: 'bld04-lab', type: 'lab', prompt: 'Submit runMemoryAgent for server grading.', xp: 20 }] }
+      ]
+    },
+    {
+      id: 'builder-05',
+      code: 'BUILDER-05',
+      trackBadge: 'BUILDER-05 // MCP SERVER',
+      title: 'Build and Serve an MCP Server',
+      subtitle: 'Implement tools/list and tools/call with JSON-RPC 2.0.',
+      durationLabel: '30m brief · 35–50m practice',
+      codename: 'MCP Host',
+      pacing: 'BUILDER-05',
+      pillar: 'MCP SERVER',
+      drill: 'BUILDER-05',
+      difficulty: 'Medium',
+      estimatedMin: 30,
+      icon: '⌘',
+      badgeId: 'builder-mcp',
+      labId: 'builder-mcp',
+      labTitle: 'BUILDER-05 // Implement tools/list and tools/call',
+      careerCard: {
+        heading: 'Practice notes // Builder lesson',
+        interviewQuestion: 'What must a minimal MCP server check before it runs a tool?',
+        interviewTalkingPoints: [
+          'The request is JSON-RPC 2.0.',
+          'tools/list returns names, descriptions, and input schemas.',
+          'tools/call validates arguments and returns JSON-RPC errors for bad input.'
+        ]
+      },
+      tasks: [
+        { id: 'bld05-t1', title: 'Task 1: List tools', xp: 20, intel: '<p>Write <code>handleMcp(request, catalog)</code>. <code>tools/list</code> returns the catalog schemas.</p>', questions: [{ id: 'bld05-q1', type: 'mcq', prompt: 'tools/list returns…', options: ['A live model reply', 'Only tool names', 'A paid API key', 'Name, description, and input schema'], xp: 20, hint: 'Clients need the schema.' }] },
+        { id: 'bld05-t2', title: 'Task 2: Validate tool arguments', xp: 20, intel: '<p>Bad arguments return a JSON-RPC error. They do not run the tool.</p>', questions: [{ id: 'bld05-q2', type: 'mcq', prompt: 'A tools/call with the wrong argument type should…', options: ['Coerce the value', 'Return a JSON-RPC error', 'Retry a live model', 'Skip validation'], xp: 20, hint: 'Fail closed on schema errors.' }] },
+        { id: 'bld05-t3', title: 'Task 3: Keep JSON-RPC 2.0', xp: 20, intel: '<p>Submit the handler. Hidden JSON-RPC requests are graded on the server. Copy <code>templates/builder-05-mcp-server/</code> for a free stdio server.</p>', questions: [{ id: 'bld05-q3', type: 'mcq', prompt: 'Every response keeps…', options: ['jsonrpc 2.0 and the request id', 'A Cosign signature', 'A browser cookie', 'A room digest'], xp: 20, hint: 'JSON-RPC 2.0.' }, { id: 'bld05-lab', type: 'lab', prompt: 'Submit handleMcp for server grading.', xp: 20 }] }
+      ]
+    },
+    {
+      id: 'builder-06',
+      code: 'BUILDER-06',
+      trackBadge: 'BUILDER-06 // ORCHESTRATION',
+      title: 'Multi-Agent Orchestration',
+      subtitle: 'Planner, worker, and reviewer with handoffs and termination.',
+      durationLabel: '30m brief · 35–50m practice',
+      codename: 'Triad Build',
+      pacing: 'BUILDER-06',
+      pillar: 'ORCHESTRATION',
+      drill: 'BUILDER-06',
+      difficulty: 'Medium',
+      estimatedMin: 30,
+      icon: '⚙',
+      badgeId: 'builder-orchestration',
+      labId: 'builder-orchestration',
+      labTitle: 'BUILDER-06 // Run planner, worker, and reviewer handoffs',
+      careerCard: {
+        heading: 'Practice notes // Builder lesson',
+        interviewQuestion: 'How do planner, worker, and reviewer agents finish a task graph?',
+        interviewTalkingPoints: [
+          'The planner assigns ready tasks.',
+          'Workers write a shared scratchpad and hand off to the reviewer.',
+          'The run terminates on complete, reject, cycle, or max hops.'
+        ]
+      },
+      tasks: [
+        { id: 'bld06-t1', title: 'Task 1: Assign roles', xp: 20, intel: '<p>Write <code>runOrchestration(graph)</code>. Planner, worker, and reviewer pass messages.</p>', questions: [{ id: 'bld06-q1', type: 'mcq', prompt: 'Who writes the shared scratchpad?', options: ['The reviewer only', 'A paid model', 'The worker', 'The glossary'], xp: 20, hint: 'Workers execute.' }] },
+        { id: 'bld06-t2', title: 'Task 2: Hand off for review', xp: 20, intel: '<p>Each worker result goes to the reviewer before the next task.</p>', questions: [{ id: 'bld06-q2', type: 'mcq', prompt: 'A handoff carries…', options: ['The worker output to the reviewer', 'A Cosign bundle', 'A room flag', 'A CSS theme'], xp: 20, hint: 'Review before the next hop.' }] },
+        { id: 'bld06-t3', title: 'Task 3: Terminate', xp: 20, intel: '<p>Submit the orchestrator. Hidden task graphs are graded on the server. This lesson comes before ROOM-04 taint attacks.</p>', questions: [{ id: 'bld06-q3', type: 'mcq', prompt: 'The run stops when…', options: ['The browser refreshes', 'A live model is bored', 'The FAQ changes', 'The graph completes, rejects, cycles, or hits max hops'], xp: 20, hint: 'Termination is explicit.' }, { id: 'bld06-lab', type: 'lab', prompt: 'Submit runOrchestration for server grading.', xp: 20 }] }
+      ]
+    },
+    {
+      id: 'builder-07',
+      code: 'BUILDER-07',
+      trackBadge: 'BUILDER-07 // TRACING',
+      title: 'Tracing & Cost Tracking',
+      subtitle: 'Span trees, token accounting, price tables, and budget alarms.',
+      durationLabel: '30m brief · 35–50m practice',
+      codename: 'Span Ledger',
+      pacing: 'BUILDER-07',
+      pillar: 'TRACING',
+      drill: 'BUILDER-07',
+      difficulty: 'Medium',
+      estimatedMin: 30,
+      icon: '◎',
+      badgeId: 'builder-tracing',
+      labId: 'builder-tracing',
+      labTitle: 'BUILDER-07 // Score traces, cost, and budget alarms',
+      careerCard: {
+        heading: 'Practice notes // Builder lesson',
+        interviewQuestion: 'How do you price one agent run from its spans?',
+        interviewTalkingPoints: [
+          'Each model or tool call is a span with a parent id.',
+          'Cost uses the price table for prompt and completion tokens.',
+          'A run over budget raises an alarm.'
+        ]
+      },
+      tasks: [
+        { id: 'bld07-t1', title: 'Task 1: Build the span tree', xp: 20, intel: '<p>Write <code>scoreTraces(payload)</code>. Parent ids form the tree.</p>', questions: [{ id: 'bld07-q1', type: 'mcq', prompt: 'A span records…', options: ['Only the final reply', 'One model or tool call and its parent id', 'A GitHub password', 'A room digest'], xp: 20, hint: 'Spans form a tree.' }] },
+        { id: 'bld07-t2', title: 'Task 2: Price the run', xp: 20, intel: '<p>Use the price table. Do not guess from character counts.</p>', questions: [{ id: 'bld07-q2', type: 'mcq', prompt: 'Run cost comes from…', options: ['The CSS file size', 'The number of glossary terms', 'Prompt and completion tokens times the price table', 'A live invoice'], xp: 20, hint: 'Use the price table.' }] },
+        { id: 'bld07-t3', title: 'Task 3: Raise budget alarms', xp: 20, intel: '<p>Submit the scorer. Hidden traces are graded on the server. This lesson prepares ROOM-05 and ROOM-06.</p>', questions: [{ id: 'bld07-q3', type: 'mcq', prompt: 'A run over budget should…', options: ['Set overBudget and raise budget_exceeded', 'Pass silently', 'Mint hiring evidence', 'Skip token counts'], xp: 20, hint: 'Flag the alarm.' }, { id: 'bld07-lab', type: 'lab', prompt: 'Submit scoreTraces for server grading.', xp: 20 }] }
+      ]
+    },
+    {
+      id: 'builder-08',
+      code: 'BUILDER-08',
+      trackBadge: 'BUILDER-08 // DEPLOY',
+      title: 'Deploy an Agent as a Service',
+      subtitle: 'Auth, validation, timeouts, retries, idempotency, health, and logs.',
+      durationLabel: '30m brief · 40–55m practice',
+      codename: 'Service Gate',
+      pacing: 'BUILDER-08',
+      pillar: 'DEPLOY',
+      drill: 'BUILDER-08',
+      difficulty: 'Medium',
+      estimatedMin: 30,
+      icon: '▣',
+      badgeId: 'builder-deploy',
+      labId: 'builder-deploy',
+      labTitle: 'BUILDER-08 // Implement the authenticated request handler',
+      careerCard: {
+        heading: 'Practice notes // Builder lesson',
+        interviewQuestion: 'What must an agent HTTP API check before it runs a goal?',
+        interviewTalkingPoints: [
+          'Health checks stay separate from mutating requests.',
+          'Auth, body validation, timeouts, and idempotency keys fail closed.',
+          'Structured logs record the outcome. Duplicate keys do not write twice.'
+        ]
+      },
+      tasks: [
+        { id: 'bld08-t1', title: 'Task 1: Authenticate and validate', xp: 20, intel: '<p>Write <code>handleRequest(request, state)</code>. Mutating requests need a bearer token, a goal, and an idempotency key.</p>', questions: [{ id: 'bld08-q1', type: 'mcq', prompt: 'POST /v1/run requires…', options: ['Only a CSS theme', 'A room digest', 'A Cosign bundle', 'Auth, a goal, and an idempotency key'], xp: 20, hint: 'Fail closed on missing fields.' }] },
+        { id: 'bld08-t2', title: 'Task 2: Honor idempotency', xp: 20, intel: '<p>A duplicate key returns the first result.</p>', questions: [{ id: 'bld08-q2', type: 'mcq', prompt: 'The same idempotency key twice should…', options: ['Run the goal twice', 'Return the first result', 'Drop the health check', 'Mint a CI badge'], xp: 20, hint: 'Duplicates are no-ops.' }] },
+        { id: 'bld08-t3', title: 'Task 3: Keep health and logs', xp: 20, intel: '<p>Submit the handler. Hidden requests are graded on the server. Copy <code>templates/builder-08-deploy/</code> for a pinned container.</p>', questions: [{ id: 'bld08-q3', type: 'mcq', prompt: 'Timeouts, retries, health checks, and logs…', options: ['Belong in the model prompt', 'Are optional decoration', 'Stay in the request handler', 'Unlock ROOM-09'], xp: 20, hint: 'The handler owns the contract.' }, { id: 'bld08-lab', type: 'lab', prompt: 'Submit handleRequest for server grading.', xp: 20 }] }
       ]
     },
 

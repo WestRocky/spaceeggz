@@ -18,6 +18,7 @@ import {
   publicRoutes,
   rooms,
   roomsForTrack,
+  scriptsForRoute,
   stylesForRoute,
   tracks
 } from "../public/js/data/rooms.config.js";
@@ -81,7 +82,7 @@ const FAQS = [
   ["Who operates SpaceEggz?", "Space Eggz LLC (Colorado, USA) builds and operates spaceeggz.com, the public curriculum repositories, and the attestation model."],
   ["Is SpaceEggz free?", "Yes. The rooms on spaceeggz.com are free to use. GitHub and optional AI assistants have their own plans if you choose to use them."],
   ["What is Proof of Work?", "Proof of Work is a public GitHub Actions run, commit SHA, and inspectable artifacts. Local browser checkpoints are pacing tools, not hiring evidence."],
-  ["Are beginner rooms CI-attested?", "No. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-03 are server-graded practice with no CI test file and no Cosign signature."],
+  ["Are beginner rooms CI-attested?", "No. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-08 are server-graded practice with no Cosign signature. BUILDER-03 also requires a verified GitHub Actions run of the learner template with at least 20 eval cases. That practice gate is not hiring evidence, and ROOM-00 stays reachable without Builder completion."],
   ["Can I skip rooms?", "Read-only previews stay available. Submission and attestation stay sequential. The placement diagnostic recommends a starting point and does not unlock rooms."],
   ["Where is my progress saved?", "Guests keep progress in this browser. Signed-in progress also saves to the SpaceEggz cloud account."],
   ["How do I reset a password?", "Use Forgot password? in Sign In. If outbound email is not bound on this deployment, the form fails closed and you can email security@spaceeggz.com from the registered address."],
@@ -139,10 +140,24 @@ function lessonBody(room) {
   const mockNote = room.track === "beginner" || room.track === "builder"
     ? `<p class="muted">The starter uses a deterministic mock model. It is not a live model and it needs no paid API key.</p>`
     : `<p class="muted">Copy the starter to disk and run the local verifier. Verdicts stay on the server.</p>`;
+  const ollama = room.id === "builder-01" || room.id === "builder-04" || room.id === "builder-06"
+    ? `<section class="panel" data-ollama-prerender>
+        <p><strong>Optional practice: run against a real model</strong></p>
+        <p class="muted">This mode is practice only. Grading stays on the deterministic mock path, checked on the server. A local model run is not hiring evidence and does not unlock the next lesson.</p>
+        <p>Your browser calls a model on your own machine. SpaceEggz never proxies API keys, and no paid API key is required.</p>
+        <ol class="start-plain-list" data-ollama-instructions>
+          <li>Install Ollama from <a href="https://ollama.com">ollama.com</a>.</li>
+          <li>Pull a small tool-capable model: <code>ollama pull llama3.2</code></li>
+          <li>Allow this site to call your local server. Set <code>OLLAMA_ORIGINS</code> to this page's origin, for example <code>OLLAMA_ORIGINS=https://spaceeggz.com,http://localhost:8788</code>, then restart Ollama.</li>
+          <li>Leave Ollama listening on <code>http://localhost:11434</code>. The practice loop posts to the OpenAI-compatible <code>/v1/chat/completions</code> endpoint with a tool schema.</li>
+        </ol>
+      </section>`
+    : "";
   return `<ol class="start-plain-list">${tasks}</ol>
       <p><strong>Hands-on lab:</strong> ${escapeHtml(room.labTitle)}</p>
       ${starter ? `<pre class="prerender-starter"><code>${escapeHtml(starter)}</code></pre>` : ""}
-      ${mockNote}`;
+      ${mockNote}
+      ${ollama}`;
 }
 
 function trackList(trackId) {
@@ -354,37 +369,10 @@ function stylesheetsFor(path) {
 }
 
 function scriptsFor(path) {
-  const light = path === "/privacy" || path === "/terms" || path === "/about" || path === "/faq" || path === "/glossary" || path === "/contact";
-  const practice = path === "/beginner" || path.startsWith("/beginner/") || path === "/builder" || path.startsWith("/builder/") || path === "/placement";
-  if (light) {
-    return `  <script type="module" src="/js/data/rooms.config.js"></script>
-  <script defer src="/js/sitePages.js"></script>
-  <script defer src="/js/appLite.js"></script>
-  <script defer src="/js/modals.js"></script>
-  <script defer src="/js/auth.js"></script>`;
-  }
-  if (practice) {
-    return `  <script type="module" src="/js/data/rooms.config.js"></script>
-  <script defer src="/js/data/playbookData.js"></script>
-  <script defer src="/js/state/store.js"></script>
-  <script defer src="/js/beginnerHandsOn.js"></script>
-  <script defer src="/js/builderHandsOn.js"></script>
-  <script defer src="/js/sitePages.js"></script>
-  <script defer src="/js/labSandbox.js"></script>
-  <script defer src="/js/gradeClient.js"></script>
-  <script defer src="/js/appLite.js"></script>
-  <script defer src="/js/modals.js"></script>
-  <script defer src="/js/auth.js"></script>`;
-  }
-  if (path === "/") return HOME_SCRIPTS;
-  const roomMatch = path.match(/^\/room\/0([0-9])/);
-  const keepRoom = roomMatch ? roomMatch[1] : null;
-  return FULL_SCRIPTS
-    .split("\n")
-    .filter((line) => {
-      const match = line.match(/room0([0-9])Lab\.js/);
-      return !match || match[1] === keepRoom;
-    })
+  return scriptsForRoute(path)
+    .map((item) => item.module
+      ? `  <script type="module" src="${item.src}"></script>`
+      : `  <script defer src="${item.src}"></script>`)
     .join("\n");
 }
 
@@ -477,6 +465,14 @@ function applyMeta(html, meta) {
     /<!-- Scripts \([^)]*\) -->[\s\S]*?(?=\n\n  <div id="local-state-overlay")/,
     `<!-- Scripts (route-split for Cloudflare Pages) -->\n${scriptsFor(meta.path)}\n`
   );
+  out = out.replace(
+    /<div id="study-bot-previews" class="study-bot-previews">[\s\S]*?<div id="study-bot-starters"/,
+    `<div id="study-bot-previews" class="study-bot-previews">
+        <div class="eyebrow">GUEST DEMO WALKTHROUGHS</div>
+        ${rooms.map((room) => `<button type="button" class="study-bot-starter" data-study-preview="${escapeHtml(room.id)}-demo">${escapeHtml(room.code)}: ${escapeHtml(room.title)}</button>`).join("\n        ")}
+      </div>
+      <div id="study-bot-starters"`
+  );
   return out;
 }
 
@@ -544,7 +540,7 @@ const llms = `# SpaceEggz — Fail-Closed AI Agent Engineering
 > SpaceEggz (https://spaceeggz.com) is a free, hands-on AI security-engineering curriculum operated by Space Eggz LLC (GitHub: WestRocky). It teaches builders to engineer AI agents that fail safely through fail-closed verifiers, secret hygiene, cryptographic approval gates, LangGraph routing, and metered eval telemetry—backed by CI-verified proof of work rather than self-reported certificates. Unrelated to any .io or gaming domains.
 
 ## Core Pedagogical Model
-- **${curriculumSplit().sentence}.** ${curriculumLabel()} Beginner and Builder rooms are server-graded practice with no CI attestation. The Foundations Primer and Builder track sit between BEGINNER-03 and ROOM-00.
+- **${curriculumSplit().sentence}.** ${curriculumLabel()} Beginner and Builder rooms are server-graded practice with no Cosign attestation. BUILDER-03 also requires a verified practice CI run. The Foundations Primer and Builder track sit between BEGINNER-03 and ROOM-00. ROOM-00 stays reachable without Builder completion.
 - **Fail-Closed Verification & Harnessed Tool Use:** Eval gates reject skipped, malformed, or unapproved agent actions; approvals, secret hygiene, and sandbox boundaries sit outside the model so prompts cannot bypass them.
 - **Auditable Telemetry & Cryptographic Attestation:** Pass rates, latency, and metered cost are recorded from CI artifacts. Passing runs are attested via keyless GitHub Actions OIDC and Sigstore/Cosign signatures.
 
@@ -558,7 +554,7 @@ const llms = `# SpaceEggz — Fail-Closed AI Agent Engineering
 - [Learning Path](https://spaceeggz.com/learning-path): Beginner Lessons, Foundations Primer, Builder Lessons, and 10 Production Rooms.
 - [Foundations](https://spaceeggz.com/foundations): Engineering Foundations Primer and preflight gate.
 - [Beginner](https://spaceeggz.com/beginner): BEGINNER-01 through BEGINNER-03.
-- [Builder](https://spaceeggz.com/builder): BUILDER-01 through BUILDER-03.
+- [Builder](https://spaceeggz.com/builder): BUILDER-01 through BUILDER-08.
 - [Intermediate](https://spaceeggz.com/intermediate): ROOM-00 through ROOM-03.
 - [Mastery](https://spaceeggz.com/mastery): ROOM-04 through ROOM-09.
 - [Field Manual](https://spaceeggz.com/field-manual): Pattern catalog.
