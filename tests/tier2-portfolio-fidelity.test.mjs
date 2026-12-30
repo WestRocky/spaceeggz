@@ -103,7 +103,7 @@ test('OperatorProfile renders rich Tier 2 v2.1.0 card without unrecorded/unlinke
   const OperatorProfile = loadOperatorProfile();
   const html = OperatorProfile.render({
     handle: 'WestRocky',
-    operatorName: 'Westley Barnes',
+    operatorName: 'Reference Showcase Operator',
     githubHandle: 'WestRocky',
     shareMode: 'public',
     artifacts: [],

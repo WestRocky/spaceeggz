@@ -475,8 +475,11 @@
       const evidence = verified && r.evidencePath
         ? '<div><a class="dossier-link" href="https://github.com/' + esc(data.repository) + '/blob/' + esc(r.commitSha) + '/' + esc(r.evidencePath) + '" target="_blank" rel="noopener noreferrer">Committed room record</a></div>' : '';
       const primary = verified && Array.isArray(r.primaryEvidence)
-        ? '<div class="muted provenance-pill-list" data-primary-evidence="' + esc(r.artifactId) + '">' + r.primaryEvidence.map((entry) =>
-          '<a class="dossier-link mono provenance-pill" href="' + esc(entry.url) + '" target="_blank" rel="noopener noreferrer" title="SHA-256 ' + esc(entry.sha256) + '">' + esc(entry.path) + '</a>').join('') + '</div>'
+        ? '<div class="muted provenance-pill-list" data-primary-evidence="' + esc(r.artifactId) + '">' + r.primaryEvidence.map((entry) => {
+          const historical = r.artifactId === 'ROOM-09' && entry.path === 'tests/test_reliability_hardening.py';
+          const label = historical ? ('Historical run file: ' + entry.path) : entry.path;
+          return '<a class="dossier-link mono provenance-pill" href="' + esc(entry.url) + '" target="_blank" rel="noopener noreferrer" title="SHA-256 ' + esc(entry.sha256) + '">' + esc(label) + '</a>';
+        }).join('') + (r.artifactId === 'ROOM-09' ? '<div class="muted">Historical reference-pipeline run Job #161301325005 used tests/test_reliability_hardening.py. The live learner contract is tests/test_reliability.py.</div>' : '') + '</div>'
         : '';
       const k = verified && r.sandboxKernelProof;
       const kernel = k

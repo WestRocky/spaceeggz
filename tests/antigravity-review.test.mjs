@@ -57,10 +57,10 @@ test('beginner disclaimer and career template copy is room-specific', () => {
   const one = data.rooms.find((room) => room.id === 'beginner-01');
   const two = data.rooms.find((room) => room.id === 'beginner-02');
   const three = data.rooms.find((room) => room.id === 'beginner-03');
-  assert.match(one.careerCard.resumeBullet, /chat turns versus agent loops/);
-  assert.match(two.careerCard.resumeBullet, /typed tool call/);
-  assert.match(three.careerCard.resumeBullet, /three-step agent loop/);
-  assert.notEqual(one.careerCard.resumeBullet, two.careerCard.resumeBullet);
+  assert.equal(one.careerCard.resumeBullet, undefined);
+  assert.equal(two.careerCard.resumeBullet, undefined);
+  assert.equal(three.careerCard.resumeBullet, undefined);
+  assert.match(one.careerCard.heading, /Beginner lesson/);
   assert.equal(rooms.find((room) => room.id === 'beginner-02').disclaimer.includes('tool calling'), true);
   assert.equal(rooms.find((room) => room.id === 'beginner-03').disclaimer.includes('multi-step agent loop'), true);
   assert.equal(one.durationLabel, '15m brief · 20–30m practice');

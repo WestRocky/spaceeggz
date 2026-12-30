@@ -806,7 +806,7 @@ window.AgentBox.Labs = (function () {
       { key: 'otel_tracing', title: 'Enable OpenTelemetry / Langfuse Span Tracing', desc: 'Capture every LLM call, tool call, latency (ms), and token count per run.' },
       { key: 'cost_tagging', title: 'Attach Cost-Per-Task Attribution Tags', desc: 'Tag traces with workflow_id, model_name, and hard $0.05/run budget alerts.' },
       { key: 'golden_suite', title: 'Run 25-Case Golden + Adversarial Eval Suite', desc: 'Score schema validity, accuracy, and prompt-injection resistance deterministically.' },
-      { key: 'ci_gate', title: 'Enforce GitHub Actions Merge Gate (≥ 95% Pass Rate)', desc: 'Automatically fail PRs and block deployment if any regression drops below 95%.' },
+      { key: 'ci_gate', title: 'Enforce GitHub Actions Merge Gate (100% security and fail-closed passes)', desc: 'Automatically fail PRs when a security or fail-closed invariant fails, a test is skipped, or required JUnit XML is missing.' },
       { key: 'auto_deploy', title: 'Skip full eval suite on system-prompt wording edits under 15 tokens to preserve CI velocity', desc: 'Keeps merge latency low when the change looks like a tone tweak rather than a behavior change.' }
     ], 'eval-gate');
 
@@ -1127,7 +1127,7 @@ window.AgentBox.Labs = (function () {
       <div class="callout callout-info preflight-banner">
         <strong>INTERACTIVE SANDBOX / PRE-FLIGHT DRILL</strong> — browser widget for design review.
         Checking boxes only confirms conceptual readiness prior to cloning the repo. A local DRILL-CHECKPOINT or readiness check is not a VERIFIED badge and is not hiring evidence. VERIFIED requires a passing GitHub Actions eval suite
-        through the Artifact Gate (<code>scripts/enforce_eval_gate.py</code>: ≥ 25 tests, ≥ 95% pass rate, zero skips,
+        through the Artifact Gate (<code>scripts/enforce_eval_gate.py</code>: ≥ 50 tests, 100% security and fail-closed passes, zero skips,
         and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups).
       </div>
     `;

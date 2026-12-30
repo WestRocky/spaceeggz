@@ -285,6 +285,60 @@ window.AgentBox.Auth = (function () {
     }
   }
 
+  function setResetStatus(id, message) {
+    const el = $(id);
+    if (!el) return;
+    el.hidden = !message;
+    el.textContent = message || '';
+  }
+
+  async function submitResetRequest(event) {
+    event.preventDefault();
+    const email = $('auth-reset-email')?.value || $('auth-email')?.value || '';
+    const { res, data } = await api('/api/auth/password-reset/request', {
+      method: 'POST',
+      body: JSON.stringify({ email })
+    });
+    if (res.status === 503) {
+      setResetStatus('auth-reset-status', (data && data.error) || 'Password-reset email is not configured on this deployment. Email security@spaceeggz.com from the registered address.');
+      return;
+    }
+    if (!res.ok) {
+      setResetStatus('auth-reset-status', (data && data.error) || 'Unable to start password reset.');
+      return;
+    }
+    setResetStatus('auth-reset-status', (data && data.message) || 'If an account exists for that email, a reset link was sent.');
+  }
+
+  async function submitResetConfirm(event) {
+    event.preventDefault();
+    const token = $('auth-reset-token')?.value || '';
+    const password = $('auth-reset-password')?.value || '';
+    const { res, data } = await api('/api/auth/password-reset/confirm', {
+      method: 'POST',
+      body: JSON.stringify({ token, password })
+    });
+    if (!res.ok) {
+      setResetStatus('auth-reset-confirm-status', (data && data.error) || 'Unable to reset password.');
+      return;
+    }
+    setResetStatus('auth-reset-confirm-status', 'Password updated. Sign in with the new password.');
+    const confirmForm = $('auth-reset-confirm-form');
+    if (confirmForm) confirmForm.hidden = true;
+    setRecoveryOpen(false);
+  }
+
+  function maybeOpenResetFromQuery() {
+    const params = new URLSearchParams(window.location.search || '');
+    const token = params.get('reset');
+    if (!token) return;
+    openModal('login');
+    setRecoveryOpen(true);
+    const confirmForm = $('auth-reset-confirm-form');
+    if (confirmForm) confirmForm.hidden = false;
+    if ($('auth-reset-token')) $('auth-reset-token').value = token;
+  }
+
   function init() {
     $('account-signin-btn')?.addEventListener('click', () => openModal('login'));
     $('account-signout-btn')?.addEventListener('click', () => signOut());
@@ -307,6 +361,9 @@ window.AgentBox.Auth = (function () {
       syncModeUi();
     });
     $('auth-form')?.addEventListener('submit', submitAuth);
+    $('auth-reset-request-form')?.addEventListener('submit', submitResetRequest);
+    $('auth-reset-confirm-form')?.addEventListener('submit', submitResetConfirm);
+    maybeOpenResetFromQuery();
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeModal();
     });

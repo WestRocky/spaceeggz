@@ -61,6 +61,55 @@ function storedZip(name, content) {
   return Buffer.concat([localPart, cd, eocd]);
 }
 
+function storedZipFiles(files) {
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+  for (const file of files) {
+    const data = Buffer.from(file.content);
+    const nameBuf = Buffer.from(file.name);
+    const crc = crc32(data);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(nameBuf.length, 26);
+    const localPart = Buffer.concat([local, nameBuf, data]);
+    locals.push(localPart);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt32LE(crc, 16);
+    central.writeUInt32LE(data.length, 20);
+    central.writeUInt32LE(data.length, 24);
+    central.writeUInt16LE(nameBuf.length, 28);
+    central.writeUInt32LE(offset, 42);
+    centrals.push(Buffer.concat([central, nameBuf]));
+    offset += localPart.length;
+  }
+  const localBlob = Buffer.concat(locals);
+  const cd = Buffer.concat(centrals);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(files.length, 8);
+  eocd.writeUInt16LE(files.length, 10);
+  eocd.writeUInt32LE(cd.length, 12);
+  eocd.writeUInt32LE(localBlob.length, 16);
+  return Buffer.concat([localBlob, cd, eocd]);
+}
+
+function passingCapstoneJunit() {
+  const cases = [];
+  for (let i = 0; i < 50; i += 1) {
+    const group = i % 3 === 0 ? 'test_schema' : i % 3 === 1 ? 'test_injection' : 'test_fail_closed';
+    cases.push(`<testcase name="${group}_case_${i}"/>`);
+  }
+  return `<testsuite tests="50">${cases.join('')}</testsuite>`;
+}
+
 const SAMPLE_SUMMARY = {
   commit_sha: 'ba6533ea01f1f4d092744b94d99c6c5b864ee25f',
   timestamp_utc: '2026-12-25T23:58:38Z',
@@ -133,11 +182,13 @@ test('Phase 1: curated talks are unique across rooms', () => {
   }
 });
 
-test('Phase 2: Rooms 02-09 Task 2 is an Architecture Readiness Gate and checkbox labs mint no flags', () => {
+test('Phase 2: Rooms 06 and 09 Task 2 is an offline Python crucible and checkbox labs mint no flags', () => {
   const AgentBox = loadPlaybook();
-  for (const room of AgentBox.DATA.rooms.filter((item) => String(item.id).startsWith('room-') && !['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-07', 'room-08'].includes(item.id))) {
+  for (const room of AgentBox.DATA.rooms.filter((item) => item.id === 'room-06' || item.id === 'room-09')) {
     const task2 = room.tasks[1];
-    assert.match(task2.title, /Architecture Readiness Gate/);
+    assert.match(task2.title, /Task 2:/);
+    assert.equal(task2.questions[0].type, 'digest');
+    assert.doesNotMatch(task2.title, /Architecture Readiness Gate/);
   }
   const engine = readFileSync('public/js/labs/labEngine.js', 'utf8');
   assert.match(engine, /Checking boxes only confirms conceptual readiness prior to cloning the repo/);
@@ -195,7 +246,10 @@ test('eval summary schema validation and zip extraction fail closed', async () =
 });
 
 test('Phase 4.1: CAPSTONE verification fetches the run artifact and returns read-only metrics', async () => {
-  const zip = storedZip('artifacts/eval_summary.json', JSON.stringify(SAMPLE_SUMMARY));
+  const zip = storedZipFiles([
+    { name: 'eval-results.xml', content: passingCapstoneJunit() },
+    { name: 'artifacts/eval_summary.json', content: JSON.stringify(SAMPLE_SUMMARY) }
+  ]);
   const workflow = 'name: Agent Evals\n';
   const gate = 'print("gate")\n';
   const { createHash } = await import('node:crypto');

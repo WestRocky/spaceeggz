@@ -787,10 +787,10 @@ window.AgentBox.OperatorProfile = (function () {
     if (b.recorded === false) {
       return `
       <section class="panel live-benchmark-card" data-live-benchmark>
-        <header class="panel-header live-benchmark-header">
+        <div class="panel-header live-benchmark-header">
           <h3>Live-Model Cost &amp; Latency Benchmark</h3>
           <span class="muted mono" data-live-benchmark-subtitle>Pending live API benchmark run</span>
-        </header>
+        </div>
         <p class="muted live-benchmark-note">Not recorded.</p>
       </section>
     `;
@@ -799,10 +799,10 @@ window.AgentBox.OperatorProfile = (function () {
     const refusals = structured.injectionRefusalCount ?? 3;
     return `
       <section class="panel live-benchmark-card" data-live-benchmark>
-        <header class="panel-header live-benchmark-header">
+        <div class="panel-header live-benchmark-header">
           <h3>Live-Model Cost &amp; Latency Benchmark</h3>
           <span class="muted mono" data-live-benchmark-subtitle>${escapeHtml(b.provider)} · ${escapeHtml(b.model_id)} · n=${escapeHtml(String(b.sample_size))}</span>
-        </header>
+        </div>
         ${window.AgentBox.Provenance ? window.AgentBox.Provenance.renderBenchmarkSummary() : ''}
         <div class="live-benchmark-table-wrap table-wrap" data-live-benchmark-table>
           <table class="live-benchmark-six-col">
@@ -1369,7 +1369,7 @@ window.AgentBox.OperatorProfile = (function () {
     'tests/test_reliability.py', 'tests/test_room00_policy_gate.py', 'tests/test_room02_git_hygiene.py',
     'tests/test_room05_otel_eval.py', 'tests/test_verifier_attack_classes.py', 'tests/test_verifier_hardening.py',
     'tests/test_ws3_gauntlets.py', 'workflows/langgraph/README.md',
-    'docs/optional-adapters/fail_closed_approval_gate.n8n.json', 'tests/test_approval_gate.py', 'src/mcp_lockfile.py', 'mcp.lock.json', 'tests/test_mcp_lockfile.py', 'tests/test_triad_taint.py', 'src/metered_router.py', 'tests/test_metered_router.py', 'src/observability_gate.py', 'tests/test_observability_gate.py', 'src/rag_retrieval_eval.py', 'tests/test_rag_retrieval_eval.py', 'src/tool_sandbox_policy.py', 'tests/test_tool_sandbox_policy.py', 'sandbox/seccomp_restrictive.json', 'sandbox/probe_containment.py', 'tests/test_reliability_hardening.py'
+    'docs/optional-adapters/fail_closed_approval_gate.n8n.json', 'tests/test_approval_gate.py', 'src/mcp_lockfile.py', 'mcp.lock.json', 'tests/test_mcp_lockfile.py', 'tests/test_triad_taint.py', 'src/metered_router.py', 'tests/test_metered_router.py', 'src/observability_gate.py', 'tests/test_observability_gate.py', 'src/rag_retrieval_eval.py', 'tests/test_rag_retrieval_eval.py', 'src/tool_sandbox_policy.py', 'tests/test_tool_sandbox_policy.py', 'sandbox/seccomp_restrictive.json', 'sandbox/probe_containment.py', 'tests/test_reliability_hardening.py' /* Historical reference-pipeline ROOM-09 file; live learner contract is tests/test_reliability.py */
   ]);
   // Curriculum file names not committed in the template map to the closest real, committed evidence file.
   const EVIDENCE_ALIASES = {

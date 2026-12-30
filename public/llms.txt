@@ -20,6 +20,10 @@
 - [Field Manual](https://spaceeggz.com/field-manual): Pattern catalog.
 - [Capstone](https://spaceeggz.com/capstone): Personal Capstone portfolio track and full-suite verification.
 - [Reference Operator Profile](https://spaceeggz.com/operator/reference): Live benchmark tables and verifiable Cosign-attested run artifacts.
+- [About](https://spaceeggz.com/about): Operator, attestation model, roadmap, and claims the site does not make yet.
+- [FAQ](https://spaceeggz.com/faq): Frequently asked questions.
+- [Glossary](https://spaceeggz.com/glossary): Terms used across the rooms, generated from the registry.
+- [Placement diagnostic](https://spaceeggz.com/placement): Untimed self-assessment that recommends a starting point without unlocking rooms.
 - [BEGINNER-01: What an AI Agent Is](https://spaceeggz.com/beginner/01)
 - [BEGINNER-02: Tool Calling](https://spaceeggz.com/beginner/02)
 - [BEGINNER-03: A Simple Multi-Step Agent](https://spaceeggz.com/beginner/03)

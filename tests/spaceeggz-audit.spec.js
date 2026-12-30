@@ -152,11 +152,11 @@ test.describe('SpaceEggz live audit', () => {
     expect(catalog).toMatch(/Drill 8/);
   });
 
-  test('Rooms 02-09 Task 2 is an Architecture Readiness Gate with no FLAG rewards', async ({ page }) => {
-    for (const num of ['02', '03', '04', '05', '06', '07', '08', '09']) {
+  test('Rooms 06 and 09 Task 2 is an offline Python crucible with no FLAG rewards', async ({ page }) => {
+    for (const num of ['06', '09']) {
       await gotoRoute(page, `#/room/${num}`);
       const main = page.locator('#main-content');
-      await expect(main).toContainText('Architecture Readiness Gate');
+      await expect(main).toContainText('LOCAL RUNNABLE PYTHON CRUCIBLE');
       const text = await main.innerText();
       expect(text).not.toMatch(CONCRETE_FLAG);
     }

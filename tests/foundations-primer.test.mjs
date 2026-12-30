@@ -138,7 +138,7 @@ test('Graduation Gate links to the Pre-Flight starter template without leaking i
     }
   }
   for (const dir of ['public', 'functions', 'artifacts']) walk(dir);
-  assert.deepEqual(references.sort(), ['public/js/foundations.js', 'public/llms.txt']);
+  assert.deepEqual(references.sort(), ['public/js/foundations.js', 'public/js/sitePages.js', 'public/llms.txt']);
 });
 
 function decodeHtml(value) {

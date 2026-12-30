@@ -65,8 +65,11 @@ window.AgentBox.Store = (function () {
 
   function defaultState() {
     const milestones = {};
-    window.AgentBox.DATA.milestones.forEach(m => {
-      milestones[m.id] = m.defaultStatus;
+    const milestoneRows = window.AgentBox.DATA && Array.isArray(window.AgentBox.DATA.milestones)
+      ? window.AgentBox.DATA.milestones
+      : [];
+    milestoneRows.forEach(m => {
+      if (m && m.id) milestones[m.id] = m.defaultStatus;
     });
     return {
       xp: 0,
@@ -130,7 +133,19 @@ window.AgentBox.Store = (function () {
       ['r04-q2', 'r04-t2-digest'],
       ['r4-t2', 'r04-t2-digest'],
       ['r04-q3', 'r04-t3-pow'],
-      ['r4-t3', 'r04-t3-pow']
+      ['r4-t3', 'r04-t3-pow'],
+      ['r6-q1', 'r06-t1-audit'],
+      ['r6-q2', 'r06-t1-audit'],
+      ['r6-q3', 'r06-t2-digest'],
+      ['r06-q1', 'r06-t1-audit'],
+      ['r06-q2', 'r06-t1-audit'],
+      ['r06-q3', 'r06-t2-digest'],
+      ['r9-q1', 'r09-t1-audit'],
+      ['r9-q2', 'r09-t1-audit'],
+      ['r9-q3', 'r09-t2-digest'],
+      ['r09-q1', 'r09-t1-audit'],
+      ['r09-q2', 'r09-t1-audit'],
+      ['r09-q3', 'r09-t2-digest']
     ];
     if (!candidate || typeof candidate !== 'object') return candidate;
     const rawSolved = candidate.solvedQuestions && typeof candidate.solvedQuestions === 'object'
@@ -176,7 +191,7 @@ window.AgentBox.Store = (function () {
     }
 
     // Preserve sequential access for learners who already progressed beyond an upgraded room.
-    [1, 2, 4, 7, 8].forEach((n) => {
+    [1, 2, 4, 6, 7, 8, 9].forEach((n) => {
       const hasLaterProgress = solvedKeys.some((k) => {
         const match = /^r0?([1-9])-(?:q|t)/i.exec(k);
         return match && Number(match[1]) > n;
@@ -216,12 +231,12 @@ window.AgentBox.Store = (function () {
       const migrated = window.AgentBox.DrillCheckpoint && typeof window.AgentBox.DrillCheckpoint.migrateState === 'function'
         ? window.AgentBox.DrillCheckpoint.migrateState(JSON.parse(raw))
         : JSON.parse(raw);
-      const parsed = normalizeRoom00Progress(migrated);
+      const parsed = normalizeRoom00Progress(migrated && typeof migrated === 'object' ? migrated : {});
       const base = defaultState();
       return {
         ...base,
         ...parsed,
-        milestones: { ...base.milestones, ...(parsed.milestones || {}) },
+        milestones: { ...base.milestones, ...((parsed && parsed.milestones) || {}) },
         targetChecks: { ...base.targetChecks, ...(parsed.targetChecks || {}) },
         experiments: Array.isArray(parsed.experiments) ? parsed.experiments : base.experiments,
         verifiedArtifacts: distrustVerifiedArtifacts({ ...base.verifiedArtifacts, ...(parsed.verifiedArtifacts || {}) })

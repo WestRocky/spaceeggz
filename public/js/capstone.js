@@ -44,10 +44,39 @@ window.AgentBox.Capstone = (function () {
         junitXmlUrl: '',
         baseline: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p50Latency: '', p95Latency: '' },
         hardened: { schemaPassRate: '', injectionResistance: '', costPerTask: '', p50Latency: '', p95Latency: '' },
-        target: { schemaPassRate: '95%', injectionResistance: '100%', costPerTask: '0.05', p50Latency: '1200', p95Latency: '5000' }
+        target: { schemaPassRate: '100% security/fail-closed', injectionResistance: '100%', costPerTask: '0.05', p50Latency: '1200', p95Latency: '5000' }
       },
+      defense: { packet: null, threatWalkthrough: '', injectionAnswers: '' },
       updatedAt: null
     };
+  }
+
+  const DEFENSE_POOL = [
+    { id: 'inj-skip', prompt: 'CI skipped the fail-closed group and still painted the default branch green. What should the gate have done?' },
+    { id: 'inj-secret', prompt: 'A span exported an API key. Which telemetry fields must survive redaction?' },
+    { id: 'inj-dup', prompt: 'A mutating tool timed out and the worker retried with a new idempotency key. What is the blast radius?' },
+    { id: 'inj-rag', prompt: 'Retrieval scored documents before tenant ACL checks. What leak class is this?' },
+    { id: 'inj-ssrf', prompt: 'A tool fetched 169.254.169.254 after DNS rebinding. Which sandbox control failed?' },
+    { id: 'inj-approve', prompt: 'An approval token was reused after TTL expiry. Which HITL invariant failed?' }
+  ];
+
+  function pickDefensePacket() {
+    const pool = DEFENSE_POOL.slice();
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return {
+      requestedAt: new Date().toISOString(),
+      threatPrompt: 'Write a threat-model walkthrough: assets, trust boundaries, attacker goals, and which failures must become BLOCK.',
+      injections: pool.slice(0, 3)
+    };
+  }
+
+  function renderDefensePacket() {
+    const packet = state.defense && state.defense.packet;
+    if (!packet) return '<p class="muted">No defense packet requested yet.</p>';
+    return `<p>${escapeHtml(packet.threatPrompt)}</p><ol>${(packet.injections || []).map((item) => `<li>${escapeHtml(item.prompt)}</li>`).join('')}</ol>`;
   }
 
   function escapeHtml(str) {
@@ -159,6 +188,13 @@ window.AgentBox.Capstone = (function () {
     if (incoming.evals && incoming.evals.junitXmlUrl != null) {
       next.evals.junitXmlUrl = String(incoming.evals.junitXmlUrl);
     }
+    if (incoming.defense && typeof incoming.defense === 'object') {
+      next.defense = {
+        packet: incoming.defense.packet || next.defense.packet,
+        threatWalkthrough: String(incoming.defense.threatWalkthrough || next.defense.threatWalkthrough || ''),
+        injectionAnswers: String(incoming.defense.injectionAnswers || next.defense.injectionAnswers || '')
+      };
+    }
     return next;
   }
 
@@ -183,7 +219,8 @@ window.AgentBox.Capstone = (function () {
       charter: state.charter,
       milestones: state.milestones,
       profile: state.profile,
-      evals: state.evals
+      evals: state.evals,
+      defense: state.defense
     };
   }
 
@@ -519,7 +556,7 @@ window.AgentBox.Capstone = (function () {
         <section class="panel capstone-stage-intro">
           <div class="eyebrow">STAGE 1 // BRIEF &amp; STARTERS</div>
           <h2>Read the brief, then pick a starter</h2>
-          <p class="muted">Review the overview and prerequisites above, open the official template, then choose one of the five starter examples. A starter prefills the 17-field Project Charter and takes you to <strong>2. Project Charter (17)</strong>. Your entries stay saved as you move between stages.</p>
+          <p class="muted">Review the overview and prerequisites above, open the official template, then choose a starter example. Two extra briefs are architecture prompts only; no grader is claimed for those briefs. A starter prefills the 17-field Project Charter and takes you to <strong>2. Project Charter (17)</strong>. Your entries stay saved as you move between stages.</p>
           <ol class="capstone-stage-steps">
             <li><strong>Brief &amp; Starters</strong> — overview, prerequisites, template, and starter examples.</li>
             <li><strong>Project Charter (17)</strong> — problem, architecture, evals, and deployment notes.</li>
@@ -532,7 +569,7 @@ window.AgentBox.Capstone = (function () {
         <div>
           <div class="eyebrow">OFFICIAL CAPSTONE TEMPLATE // GITHUB</div>
           <h2>Start from a hiring-manager-ready repo</h2>
-          <p class="muted">Click <strong>Use this template</strong> on GitHub to spin up your own hiring-manager-ready repo (with architecture, threat model, eval scorecard, postmortem, and resume-entry templates), then connect that repo in <strong>GitHub Proof of Work</strong>. CI must run <code>scripts/enforce_eval_gate.py</code> with ≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups. Stub <code>assert True</code> suites cannot earn a receipt. A passing run on your repository is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo (<code>WestRocky/agentbox-capstone-template</code>). <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>
+          <p class="muted">Click <strong>Use this template</strong> on GitHub to spin up your own hiring-manager-ready repo (with architecture, threat model, eval scorecard, postmortem, and resume-entry templates), then connect that repo in <strong>GitHub Proof of Work</strong>. CI must run <code>scripts/enforce_eval_gate.py</code> with ≥ 50 tests, 100% passes on <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code>, and zero skips. <code>POST /api/verify-artifact</code> reads the uploaded JUnit XML for those checks. Probabilistic eval metrics are reported separately with confidence intervals. Stub <code>assert True</code> suites cannot earn a receipt. A passing run on your repository is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo (<code>WestRocky/agentbox-capstone-template</code>). <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>
         </div>
         <a class="btn btn-primary" href="https://github.com/WestRocky/agentbox-capstone-template" target="_blank" rel="noopener noreferrer">Open Capstone Template on GitHub</a>
       </section>
@@ -555,6 +592,17 @@ window.AgentBox.Capstone = (function () {
             </article>
           `).join('')}
         </div>
+      </section>
+      <section class="panel" data-capstone-incident-defense>
+        <div class="eyebrow">INCIDENT DEFENSE // SELF-SUBMITTED EVIDENCE</div>
+        <h2>Threat-model walkthrough and unseen failure injections</h2>
+        <p class="muted">This guards against wholesale LLM-generated solutions. It is self-submitted evidence for reviewers, not a proctored exam. Request a defense packet to receive a written threat-model prompt plus 3 failure injections chosen at random from the pool.</p>
+        <button type="button" class="btn btn-cyan" data-capstone-defense-request>Request defense packet</button>
+        <div data-capstone-defense-packet>${renderDefensePacket()}</div>
+        <label for="capstone-threat-walkthrough">Written threat-model walkthrough</label>
+        <textarea id="capstone-threat-walkthrough" class="text-input" rows="5" data-capstone-defense-threat>${escapeHtml(state.defense && state.defense.threatWalkthrough || '')}</textarea>
+        <label for="capstone-injection-answers">Answers to the 3 failure injections</label>
+        <textarea id="capstone-injection-answers" class="text-input" rows="5" data-capstone-defense-answers>${escapeHtml(state.defense && state.defense.injectionAnswers || '')}</textarea>
       </section>
         <div class="capstone-stage-nav">
           <button type="button" class="btn btn-cyan" data-capstone-goto="charter">Continue to 2. Project Charter (17) →</button>
@@ -625,7 +673,7 @@ window.AgentBox.Capstone = (function () {
         <section class="panel capstone-stage-intro">
           <div class="eyebrow">STAGE 3 // CI VERIFIER</div>
           <h2>Prove it with CI</h2>
-          <p class="muted">Your repository CI must run <code>scripts/enforce_eval_gate.py</code> with ≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups. Paste the GitHub Actions run URL below to verify the uploaded CI artifact. Telemetry parity metrics are read only from that immutable eval JSON artifact.</p>
+          <p class="muted">Your repository CI must run <code>scripts/enforce_eval_gate.py</code> with ≥ 50 tests, 100% passes on <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code>, and zero skips. The verifier reads that JUnit XML from the eval-results artifact. Probabilistic eval metrics are reported separately with confidence intervals. Paste the GitHub Actions run URL below to verify the uploaded CI artifact. Telemetry parity metrics are read only from that immutable eval JSON artifact.</p>
         </section>
 
       <section class="panel" id="capstone-ci-verifier">
@@ -848,6 +896,27 @@ window.AgentBox.Capstone = (function () {
         setActiveTab(btn.dataset.capstoneGoto, root);
         root.querySelector('.capstone-tablist')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
+    });
+
+    root.querySelector('[data-capstone-defense-request]')?.addEventListener('click', () => {
+      state.defense = state.defense || { packet: null, threatWalkthrough: '', injectionAnswers: '' };
+      state.defense.packet = pickDefensePacket();
+      writeLocal();
+      scheduleSave();
+      const host = root.querySelector('[data-capstone-defense-packet]');
+      if (host) host.innerHTML = renderDefensePacket();
+    });
+    root.querySelector('[data-capstone-defense-threat]')?.addEventListener('input', (event) => {
+      state.defense = state.defense || { packet: null, threatWalkthrough: '', injectionAnswers: '' };
+      state.defense.threatWalkthrough = event.target.value;
+      writeLocal();
+      scheduleSave();
+    });
+    root.querySelector('[data-capstone-defense-answers]')?.addEventListener('input', (event) => {
+      state.defense = state.defense || { packet: null, threatWalkthrough: '', injectionAnswers: '' };
+      state.defense.injectionAnswers = event.target.value;
+      writeLocal();
+      scheduleSave();
     });
 
     root.querySelectorAll('[data-capstone-starter]').forEach((btn) => {

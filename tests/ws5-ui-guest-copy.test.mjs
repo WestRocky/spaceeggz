@@ -149,7 +149,7 @@ test('Study Bot guest demo exposes five cached walkthroughs and gates custom Wor
   assert.match(bot, /duplicate-webhook|delivery_id=wh_19aa/);
   assert.match(bot, /DLQ replay/);
   assert.match(bot, /setComposerEnabled\(true\)/);
-  assert.match(bot, /Live custom Workers AI prompts require a signed-in SpaceEggz account/);
+  assert.match(bot, /Custom questions need a signed-in account/);
   assert.match(bot, /gate\.dataset\.guestPrompt = '1'/);
 });
 

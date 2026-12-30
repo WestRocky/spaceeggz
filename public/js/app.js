@@ -141,7 +141,11 @@ window.AgentBox.App = (function () {
     capstone: 'capstone',
     privacy: 'privacy',
     terms: 'terms',
-    contact: 'contact'
+    contact: 'contact',
+    about: 'about',
+    faq: 'faq',
+    glossary: 'glossary',
+    placement: 'placement'
   };
 
   function escapeHtml(str) {
@@ -228,7 +232,11 @@ window.AgentBox.App = (function () {
     if (currentView === 'room') {
       return roomRoute(activeRoomId || 'room-00');
     }
-    if (currentView === 'start' || currentView === 'faq') return '/start-here';
+    if (currentView === 'start') return '/start-here';
+    if (currentView === 'faq') return '/faq';
+    if (currentView === 'about') return '/about';
+    if (currentView === 'glossary') return '/glossary';
+    if (currentView === 'placement') return '/placement';
     if (currentView === 'rooms') {
       if (activeTrack === 'beginner') return '/beginner';
       if (activeTrack === 'intermediate') return '/intermediate';
@@ -368,6 +376,17 @@ window.AgentBox.App = (function () {
     }
   }
 
+  function navIsActive(view) {
+    if (view === 'dashboard') return currentView === 'dashboard';
+    if (view === 'rooms') {
+      return currentView === 'rooms' || currentView === 'room' || currentView === 'pow' || currentView === 'foundations' || currentView === 'start' || currentView === 'placement';
+    }
+    if (view === 'codex') return currentView === 'codex' || currentView === 'glossary';
+    if (view === 'capstone') return currentView === 'capstone';
+    if (view === 'operator') return currentView === 'operator';
+    return view === currentView;
+  }
+
   function refreshHud() {
     const Store = window.AgentBox.Store;
     const st = Store.getState();
@@ -383,12 +402,7 @@ window.AgentBox.App = (function () {
       syncSoundButton(st.soundEnabled);
       document.body?.classList.toggle('dossier-view', currentView === 'operator' || currentView === 'pow');
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        const view = btn.dataset.view;
-        let active = view === currentView;
-        if (currentView === 'operator') active = view === 'operator';
-        else if (currentView === 'room' || currentView === 'pow') active = view === 'rooms';
-        else if (currentView === 'faq') active = view === 'start';
-        btn.classList.toggle('active', active);
+        btn.classList.toggle('active', navIsActive(btn.dataset.view));
       });
       return;
     }
@@ -410,12 +424,7 @@ window.AgentBox.App = (function () {
     document.body?.classList.toggle('dossier-view', currentView === 'operator' || currentView === 'pow');
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
-      const view = btn.dataset.view;
-      let active = view === currentView;
-      if (currentView === 'operator') active = view === 'operator';
-      else if (currentView === 'room' || currentView === 'pow') active = view === 'rooms';
-      else if (currentView === 'faq') active = view === 'start';
-      btn.classList.toggle('active', active);
+      btn.classList.toggle('active', navIsActive(btn.dataset.view));
     });
   }
 
@@ -544,8 +553,14 @@ window.AgentBox.App = (function () {
               </a>
             `;
           }).join('')}
+          <a class="hq-track-card" href="/foundations" data-homepage-choice="foundations" data-foundations-bridge-card>
+            <span class="hq-track-choice">Bridge after Beginner</span>
+            <strong>Foundations Primer</strong>
+            <span class="muted">Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, and Git/CI before ROOM-00.</span>
+            <span class="mono hq-track-start">5 modules · required bridge unless you already know the prerequisites</span>
+          </a>
         </div>
-        <p class="muted" data-foundations-chooser-note>After Beginner, complete the <a href="/foundations">Engineering Foundations Primer</a> before Intermediate ROOM-00 unless you already know Python, pytest, and Git.</p>
+        <p class="muted" data-foundations-chooser-note>After Beginner, complete the <a href="/foundations">Engineering Foundations Primer</a> before Intermediate ROOM-00 unless you already know Python, pytest, and Git. Use the <a href="/placement">placement diagnostic</a> for an untimed recommendation. It does not unlock rooms.</p>
       </section>
     `;
   }
@@ -995,7 +1010,7 @@ window.AgentBox.App = (function () {
         ${room.id === 'room-00' && window.AgentBox.Room00Lab && window.AgentBox.Room00Lab.renderGateContract ? `<p class="poW-gate-copy"><strong>Local reward contract:</strong> The deterministic local verifier digest <code>ROOM00-VERIFIED:&lt;12-hex&gt;</code> is a local pacing checkpoint only. It is not hiring evidence. A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run and the canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code>. <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on <code>WestRocky/agentbox-capstone-template</code>. <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>` + window.AgentBox.Room00Lab.renderGateContract() : ``}
         ${ room.id === 'room-00' && window.AgentBox.Room00Lab && window.AgentBox.Room00Lab.renderGateContract ? '' : `<p class="poW-gate-copy">${(room.tasks.some((t) => t.questions.some((q) => q.type === 'readiness')) || ['room-01', 'room-02', 'room-04', 'room-07', 'room-08'].includes(room.id))
           ? '<strong>Local reward contract:</strong> The Phase 1 Pre-Flight Design Review confirms conceptual readiness only. It does <strong>not</strong> mint <code>DRILL-CHECKPOINT{...}</code> or <code>VERIFIED</code> hiring credentials. Real <code>VERIFIED</code> Proof of Work requires a passing GitHub Actions run executing <code>scripts/enforce_eval_gate.py</code>.'
-          : 'The Interactive Sandbox / Pre-Flight Drill mints a local DRILL-CHECKPOINT only. It is not hiring evidence.'} A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run of <code>.github/workflows/agent-evals.yml</code> or <code>eval-verify.yml</code>, with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips, and <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code> groups). Keyless GitHub OIDC + Sigstore/Cosign provenance is live in <code>WestRocky/agentbox-capstone-template</code> (signing JUnit XML + eval JSON per commit). <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>` }
+          : 'The Interactive Sandbox / Pre-Flight Drill mints a local DRILL-CHECKPOINT only. It is not hiring evidence.'} A passing candidate-owned GitHub Actions run is <strong>Tier 1 — CI-Checked (Self-Hosted Repo) · Self-Verified / Unattested</strong>. <code>POST /api/verify-artifact</code> checks a passing push or pull_request run of the room workflow from the canonical registry (ROOM-09 keeps <code>eval-verify.yml</code>), with canonical hashes for the workflow and <code>scripts/enforce_eval_gate.py</code> (≥ 50 tests, 100% passes on <code>test_schema</code> / <code>test_injection</code> / <code>test_fail_closed</code>, and zero skips; probabilistic eval metrics reported separately with confidence intervals). Keyless GitHub OIDC + Sigstore/Cosign provenance is live in <code>WestRocky/agentbox-capstone-template</code> (signing JUnit XML + eval JSON per commit). <strong>Tier 1B (Live):</strong> keyless GitHub OIDC + Sigstore/Cosign attestation on the self-hosted template repo. <strong>Tier 2 · Blind-Grader Attested (Live):</strong> external blind-grader attestation (<code>WestRocky/spaceeggz-grader</code>).</p>` }
 
         <div class="poW-gate-fields">
           <label>GitHub Actions Workflow Run URL
@@ -1146,8 +1161,12 @@ window.AgentBox.App = (function () {
           ? window.AgentBox.Room08Lab.renderWorkspace(room, st, { renderArtifactGate })
         : (room.id === 'room-03' && window.AgentBox.Room03Lab)
           ? window.AgentBox.Room03Lab.renderWorkspace(room, st, { renderArtifactGate })
-          : (room.id === 'room-05' && window.AgentBox.Room05Lab)
+            : (room.id === 'room-05' && window.AgentBox.Room05Lab)
             ? window.AgentBox.Room05Lab.renderWorkspace(room, st, { renderArtifactGate })
+          : (room.id === 'room-06' && window.AgentBox.Room06Lab)
+            ? window.AgentBox.Room06Lab.renderWorkspace(room, st, { renderArtifactGate })
+          : (room.id === 'room-09' && window.AgentBox.Room09Lab)
+            ? window.AgentBox.Room09Lab.renderWorkspace(room, st, { renderArtifactGate })
             : `
       <div class="room-workspace">
         <!-- LEFT COLUMN: Tasks, Briefings & MCQs -->
@@ -1231,12 +1250,12 @@ window.AgentBox.App = (function () {
       <details class="career-card">
         <summary class="career-card-summary">${escapeHtml(card.heading || 'Career Translation // Proof of Work')}</summary>
         <div class="career-card-body">
-          <div class="career-card-block">
+          ${card.resumeBullet ? `<div class="career-card-block">
             <div class="career-card-label">Resume bullet template</div>
             <p class="muted" style="margin:0 0 8px;">Fill in your own measured failure mode, mitigation, latency/cost delta, and CI link. Do not paste a pre-written claim.</p>
             <p class="career-card-bullet" data-career-bullet>${escapeHtml(card.resumeBullet || '')}</p>
-            ${card.resumeBullet ? '<button type="button" class="btn btn-sm btn-cyan" data-copy-career-bullet>Copy Template</button>' : ''}
-          </div>
+            <button type="button" class="btn btn-sm btn-cyan" data-copy-career-bullet>Copy Template</button>
+          </div>` : '<p class="muted">Beginner lessons do not include resume-bullet templates. Local concept checks are not hiring evidence.</p>'}
           <div class="career-card-block">
             <div class="career-card-label">Interview question</div>
             <p>${escapeHtml(card.interviewQuestion || '')}</p>
@@ -1667,7 +1686,7 @@ window.AgentBox.App = (function () {
           </p>
           ${renderEngineeringPrereqs()}
         </div>
-        <button type="button" class="btn btn-cyan" data-nav="faq">Jump to FAQ</button>
+        <a class="btn btn-cyan" href="/faq">Open FAQ</a>
       </section>
 
       <ol class="start-steps">
@@ -1996,7 +2015,11 @@ window.AgentBox.App = (function () {
     applyPageMeta();
 
     if (currentView === 'dashboard') main.innerHTML = renderDashboard();
-    else if (currentView === 'start' || currentView === 'faq') main.innerHTML = renderStartHere();
+    else if (currentView === 'start') main.innerHTML = renderStartHere();
+    else if (currentView === 'faq') main.innerHTML = window.AgentBox.SitePages ? window.AgentBox.SitePages.renderFaq() : renderStartHere();
+    else if (currentView === 'about') main.innerHTML = window.AgentBox.SitePages ? window.AgentBox.SitePages.renderAbout() : renderNotFound();
+    else if (currentView === 'glossary') main.innerHTML = window.AgentBox.SitePages ? window.AgentBox.SitePages.renderGlossary() : renderNotFound();
+    else if (currentView === 'placement') main.innerHTML = window.AgentBox.SitePages ? window.AgentBox.SitePages.renderPlacement() : renderNotFound();
     else if (currentView === 'rooms') main.innerHTML = renderRoomsCatalog();
     else if (currentView === 'room') main.innerHTML = renderRoomWorkspace();
     else if (currentView === 'tracker') main.innerHTML = renderOpsTracker();
@@ -2026,6 +2049,7 @@ window.AgentBox.App = (function () {
     bindViewEvents(main);
     if (window.AgentBox.Provenance && window.AgentBox.Provenance.hydrateBenchmark) window.AgentBox.Provenance.hydrateBenchmark(main);
     if (currentView === 'foundations' && window.AgentBox.Foundations) window.AgentBox.Foundations.bind(main);
+    if (currentView === 'placement' && window.AgentBox.SitePages) window.AgentBox.SitePages.bind(main);
   }
 
   function bindViewEvents(root) {
@@ -2229,7 +2253,11 @@ window.AgentBox.App = (function () {
         window.AgentBox.Labs.bindEvents(labBody, room.id, rerenderLab);
       }
 
-      const yamlText = () => (DATA.agentEvalsYml || root.querySelector('#agent-evals-yml')?.textContent || '');
+      const yamlText = () => {
+        const registry = window.AgentBox.ROOM_REGISTRY;
+        if (registry && typeof registry.workflowSnippet === 'function') return registry.workflowSnippet('room-06');
+        return DATA.agentEvalsYml || root.querySelector('#agent-evals-yml')?.textContent || '';
+      };
       const artifactById = (id) => (window.AgentBox.LAB_ARTIFACTS && window.AgentBox.LAB_ARTIFACTS[id]) || null;
 
       root.querySelectorAll('[data-copy-artifact]').forEach((btn) => {
@@ -2263,7 +2291,7 @@ window.AgentBox.App = (function () {
           const text = yamlText();
           navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {});
           Sound.play('click');
-          toast('Workflow Copied', '.github/workflows/agent-evals.yml copied to clipboard.');
+          toast('Workflow Copied', '.github/workflows/room06-gate.yml copied to clipboard.');
         });
       });
 
@@ -2273,11 +2301,11 @@ window.AgentBox.App = (function () {
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = 'agent-evals.yml';
+          a.download = 'room06-gate.yml';
           a.click();
           URL.revokeObjectURL(url);
           Sound.play('click');
-          toast('Workflow Downloaded', 'Saved agent-evals.yml for your Proof of Work repo.');
+          toast('Workflow Downloaded', 'Saved room06-gate.yml for your Proof of Work repo.');
         });
       });
 
@@ -2297,6 +2325,12 @@ window.AgentBox.App = (function () {
       }
       if (room.id === 'room-05' && window.AgentBox.Room05Lab && typeof window.AgentBox.Room05Lab.bindWorkspace === 'function') {
         window.AgentBox.Room05Lab.bindWorkspace(root, { Store, Sound, room, render });
+      }
+      if (room.id === 'room-06' && window.AgentBox.Room06Lab && typeof window.AgentBox.Room06Lab.bindWorkspace === 'function') {
+        window.AgentBox.Room06Lab.bindWorkspace(root, { Store, Sound, room, render });
+      }
+      if (room.id === 'room-09' && window.AgentBox.Room09Lab && typeof window.AgentBox.Room09Lab.bindWorkspace === 'function') {
+        window.AgentBox.Room09Lab.bindWorkspace(root, { Store, Sound, room, render });
       }
 
       if (room.id === 'room-02' && window.AgentBox.Room02Lab && typeof window.AgentBox.Room02Lab.bindWorkspace === 'function') {

@@ -78,7 +78,7 @@ test('SCIB-66 Fix 1: each stage holds its own content', () => {
     return html.slice(start, end);
   };
   const starters = panel('starters');
-  assert.equal((starters.match(/data-capstone-starter="/g) || []).length, 5);
+  assert.equal((starters.match(/data-capstone-starter="/g) || []).length, 7);
   assert.match(starters, /Open Capstone Template on GitHub/);
 
   const charter = panel('charter');

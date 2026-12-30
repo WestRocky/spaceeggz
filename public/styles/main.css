@@ -425,9 +425,8 @@ main,
   width: 100%;
   max-width: 1420px;
   margin: 0 auto;
-  padding: 24px max(24px, 11.5rem) 8rem 24px;
+  padding: 24px 24px 8rem;
   padding-bottom: 8rem;
-  padding-right: max(24px, 11.5rem);
   scroll-padding-bottom: 8rem;
 }
 
@@ -1908,7 +1907,7 @@ h3 { font-size: 16px; font-weight: 700; }
 /* Toast Notifications */
 .toast-container {
   position: fixed;
-  top: 72px;
+  top: 96px;
   right: 20px;
   z-index: 80;
   display: flex;
@@ -2103,7 +2102,8 @@ h3 { font-size: 16px; font-weight: 700; }
   padding: 4px 7px;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
-  color: var(--text-muted);
+  color: #d7ece6;
+  background: rgba(20, 241, 201, 0.12);
 }
 
 .sync-indicator[data-status="synced"] {
@@ -2499,7 +2499,7 @@ h3 { font-size: 16px; font-weight: 700; }
   border-radius: 999px;
   border: 1px solid rgba(224, 64, 251, 0.5);
   background: linear-gradient(135deg, rgba(224, 64, 251, 0.22), rgba(255, 46, 151, 0.16), rgba(20, 241, 201, 0.14));
-  color: var(--text-primary);
+  color: #f4fffb;
   font-family: var(--font-mono);
   font-size: 12.5px;
   font-weight: 800;
@@ -2621,6 +2621,7 @@ a.brand {
   text-decoration: none;
 }
 
+fieldset,
 .beginner-lab fieldset,
 .beginner-trace {
   border: 1px solid var(--border-subtle);
@@ -5901,7 +5902,9 @@ button.phase-jump-link:focus-visible {
 .provenance-totals small { flex-basis: 100%; color: #aebbd0; line-height: 1.5; }
 .provenance-table-wrap { width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden; margin: 14px 0; border: 1px solid rgba(148, 163, 184, .25); border-radius: 10px; }
 .provenance-table { width: 100%; min-width: 0; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; }
-.provenance-table th, .provenance-table td { padding: 10px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(148, 163, 184, .18); line-height: 1.45; white-space: normal; overflow-wrap: anywhere; word-break: break-word; hyphens: none; }
+.provenance-table th, .provenance-table td { padding: 10px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(148, 163, 184, .18); line-height: 1.45; white-space: normal; overflow-wrap: break-word; word-break: normal; hyphens: none; }
+.table-scroll, .live-benchmark-table-wrap, .provenance-table-wrap { overflow-x: auto; max-width: 100%; }
+.panel, .hq-track-card, .hero-banner { width: 100%; max-width: 100%; }
 .provenance-table th { white-space: normal; }
 .provenance-table th:nth-child(1), .provenance-table td:nth-child(1) { width: 10%; }
 .provenance-table th:nth-child(2), .provenance-table td:nth-child(2) { width: 19%; }
@@ -6599,7 +6602,7 @@ body.modal-open {
 /* Final audit polish: unclip Live-Model / Multi-tier Benchmark 6-col table at 1280px desktop width */
 @media (min-width: 768px) {
   .live-benchmark-card .live-benchmark-table-wrap {
-    overflow-x: visible;
+    overflow-x: auto;
   }
   .live-benchmark-card .live-benchmark-six-col {
     width: 100%;
