@@ -28,7 +28,7 @@ window.AgentBox.PowBlueprint = (function () {
           <div>
             <div class="eyebrow">PROOF OF WORK BLUEPRINT</div>
             <h1>Room blueprint unavailable</h1>
-            <p class="muted">Open a room from the <a href="#/learning-path">Learning Path</a>.</p>
+            <p class="muted">Open a room from the <a href="/learning-path">Learning Path</a>.</p>
           </div>
         </section>
       `;
@@ -53,9 +53,9 @@ window.AgentBox.PowBlueprint = (function () {
         </section>
     ` : '';
     const primaryAction = isLockedPreview
-      ? `<a class="btn btn-primary" href="#/learning-path">← Back to Learning Path</a>`
-      : `<a class="btn btn-primary" href="#/room/${escapeHtml(num)}">Back to ${escapeHtml(room.code)}</a>
-            <a class="btn btn-cyan" href="#/learning-path">Learning Path</a>`;
+      ? `<a class="btn btn-primary" href="/learning-path">← Back to Learning Path</a>`
+      : `<a class="btn btn-primary" href="/room/${escapeHtml(num)}">Back to ${escapeHtml(room.code)}</a>
+            <a class="btn btn-cyan" href="/learning-path">Learning Path</a>`;
 
     return `
       <article class="pow-blueprint" data-pow-blueprint="${escapeHtml(room.id)}" data-pow-preview-mode="${isLockedPreview ? 'readonly' : 'unlocked'}">
@@ -69,8 +69,8 @@ window.AgentBox.PowBlueprint = (function () {
           </div>
           <div class="hero-actions">
             ${primaryAction}
-            <a class="btn" href="#/capstone">Capstone</a>
-            <a class="btn" href="#/operator/reference">Example portfolio</a>
+            <a class="btn" href="/capstone">Capstone</a>
+            <a class="btn" href="/operator/reference">Example portfolio</a>
           </div>
         </section>
 

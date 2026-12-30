@@ -39,6 +39,13 @@ function element(id = '') {
   };
 }
 
+function routePath(route) {
+  const raw = String(route || '/');
+  if (raw.startsWith('#/')) return raw.slice(1).split('?')[0] || '/';
+  if (raw.startsWith('/')) return raw.split('?')[0] || '/';
+  return '/';
+}
+
 async function load({ configured = false, hash = '#/command-hq' } = {}) {
   const storage = new Map();
   const elements = new Map();
@@ -81,8 +88,17 @@ async function load({ configured = false, hash = '#/command-hq' } = {}) {
   const c = {
     console, URL, URLSearchParams, Date, document, localStorage, sessionStorage: localStorage,
     setTimeout: () => 0, clearTimeout() {},
-    location: { hash, pathname: '/', search: '' },
-    history: { replaceState(_a, _b, url) { if (String(url).startsWith('#')) c.location.hash = url; } },
+    location: { hash: '', pathname: routePath(hash), search: '' },
+    history: {
+      replaceState(_a, _b, url) {
+        c.location.pathname = routePath(url);
+        c.location.hash = '';
+      },
+      pushState(_a, _b, url) {
+        c.location.pathname = routePath(url);
+        c.location.hash = '';
+      }
+    },
     scrollTo() {},
     matchMedia: () => ({ matches: false }),
     addEventListener(type, fn) { (winListeners[type] ||= []).push(fn); },
@@ -126,10 +142,13 @@ async function load({ configured = false, hash = '#/command-hq' } = {}) {
   for (const fn of docListeners.DOMContentLoaded || []) await fn();
   await c.AgentBox.GitHubPow.refresh();
   const hashChange = (next) => {
-    const old = c.location.hash;
-    if (next !== undefined) c.location.hash = next;
-    for (const fn of winListeners.hashchange || []) {
-      fn({ oldURL: 'http://localhost/' + old, newURL: 'http://localhost/' + c.location.hash });
+    const old = c.location.pathname;
+    if (next !== undefined) {
+      c.location.pathname = routePath(next);
+      c.location.hash = '';
+    }
+    for (const fn of winListeners.popstate || []) {
+      fn({ oldURL: 'http://localhost' + old, newURL: 'http://localhost' + c.location.pathname });
     }
   };
   const output = () => get('attackbox-output').children.map((x) => x.textContent).join('\n');
@@ -300,7 +319,7 @@ test('route changes close every modal and clear transient QuickNav output', asyn
   env.hashChange('#/learning-path');
   openAll();
   env.hashChange('#/room/03');
-  assert.equal(env.c.location.hash, '#/learning-path');
+  assert.equal(env.c.location.pathname, '/learning-path');
   assertClosed();
   assert.equal(env.output(), '');
 
@@ -317,14 +336,14 @@ test('route changes close every modal and clear transient QuickNav output', asyn
 
   AB.AttackBox.runCommand('open room-00');
   env.hashChange();
-  assert.equal(env.c.location.hash, '#/room/00');
+  assert.equal(env.c.location.pathname, '/room/00');
   assert.match(env.output(), /Navigated to ROOM-00/);
   assert.doesNotMatch(env.output(), /Locked: ROOM-03/);
 
   AB.AttackBox.runCommand('field-manual');
   env.hashChange();
-  assert.equal(env.c.location.hash, '#/field-manual');
-  assert.match(env.output(), /Navigated to #\/field-manual/);
+  assert.equal(env.c.location.pathname, '/field-manual');
+  assert.match(env.output(), /Navigated to \/field-manual/);
   assert.doesNotMatch(env.output(), /Navigated to ROOM-00/);
 
   env.hashChange('#/capstone');

@@ -448,7 +448,7 @@ window.AgentBox.StudyBot = (function () {
         setToggleExpanded(false);
       }
     });
-    window.addEventListener('hashchange', () => {
+    window.addEventListener('popstate', () => {
       close();
       setToggleExpanded(false);
       setContextLabel();

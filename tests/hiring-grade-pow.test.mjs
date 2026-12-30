@@ -110,7 +110,7 @@ test('View PoW Artifact routes to room-specific blueprints', () => {
     assert.equal(parsed.roomId, `room-${num}`);
   }
   const app = readFileSync('public/js/app.js', 'utf8');
-  assert.match(app, /#\/room\/\$\{num\}\/pow/);
+  assert.match(app, /\/room\/\$\{num\}\/pow/);
   assert.doesNotMatch(app, /data-view-pow="\$\{escapeHtml\(room\.id\)\}" data-nav="operator"/);
 
   const AgentBox = loadBlueprints();
@@ -138,9 +138,9 @@ test('View PoW Artifact routes to room-specific blueprints', () => {
     assert.match(html, /SCHEMA SAMPLE/);
     assert.match(html, /self_hosted_ci/);
     assert.match(html, /external_oidc_attested/);
-    assert.match(html, new RegExp(`#\\/room\\/${roomId.replace('room-', '')}`));
-    assert.match(html, /#\/capstone/);
-    assert.match(html, /#\/operator\/reference/);
+    assert.match(html, new RegExp(`\\/room\\/${roomId.replace('room-', '')}`));
+    assert.match(html, /\/capstone/);
+    assert.match(html, /\/operator\/reference/);
   }
 });
 
@@ -148,7 +148,7 @@ test('Study Bot closes on navigation and offers five guest demo walkthroughs', (
   const bot = readFileSync('public/js/studyBot.js', 'utf8');
   const html = readFileSync('public/index.html', 'utf8');
   const css = readFileSync('public/styles/main.css', 'utf8');
-  assert.match(bot, /hashchange[\s\S]*close\(\)/);
+  assert.match(bot, /popstate[\s\S]*close\(\)/);
   assert.match(bot, /max-width: 960px/);
   assert.match(bot, /room-01-homoglyph/);
   assert.match(bot, /room-05-token-budget/);

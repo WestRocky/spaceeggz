@@ -703,7 +703,7 @@ window.AgentBox.Capstone = (function () {
         <div id="tier2-v2-operator-panel" class="tier2-v2-operator-panel" data-tier2-v2-signed-in hidden>
           <div class="tier2-v2-operator-bar">
             <span class="muted">Authenticated GitHub Operator: <strong id="tier2-v2-operator-login" class="mono">@—</strong></span>
-            <a id="tier2-v2-portfolio-link" class="dossier-link" href="#/operator/reference">View Public Portfolio →</a>
+            <a id="tier2-v2-portfolio-link" class="dossier-link" href="/operator/reference">View Public Portfolio →</a>
           </div>
           <div class="tier2-v2-form-grid">
             <label class="capstone-form"><span>Public Repository (<code>owner/repo</code>)</span>
@@ -1008,7 +1008,8 @@ window.AgentBox.Capstone = (function () {
         const rowPackSha = typeof r.fixture_pack_sha256 === 'string' && r.fixture_pack_sha256
           ? `<div class="muted" data-row-fixture-sha>pack: ${escapeHtml(r.fixture_pack_sha256.slice(0, 12))}…</div>`
           : '';
-        const portfolioHref = escapeHtml(r.operator_portfolio_hash || `#/operator/${encodeURIComponent(githubLogin || 'reference')}`);
+        const rawPortfolioHref = String(r.operator_portfolio_hash || `/operator/${encodeURIComponent(githubLogin || 'reference')}`);
+        const portfolioHref = escapeHtml(rawPortfolioHref.startsWith('#/') ? rawPortfolioHref.slice(1) : rawPortfolioHref);
         const dlButtons = [];
         if (r.verdict_json) {
           dlButtons.push(`<button type="button" class="btn btn-sm" data-dl-verdict="${escapeHtml(r.dispatch_id)}">verdict.json</button>`);
@@ -1114,7 +1115,7 @@ window.AgentBox.Capstone = (function () {
         authGate.hidden = true;
         opPanel.hidden = false;
         if (loginEl) loginEl.textContent = `@${data.github_login}`;
-        if (portfolioEl) portfolioEl.href = `#/operator/${encodeURIComponent(data.github_login)}`;
+        if (portfolioEl) portfolioEl.href = `/operator/${encodeURIComponent(data.github_login)}`;
         if (data.grader_tag) {
           const refEl = root.querySelector('[data-tier2-grader-ref]');
           if (refEl) refEl.textContent = `WestRocky/spaceeggz-grader@${data.grader_tag}`;

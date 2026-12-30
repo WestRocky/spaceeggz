@@ -53,7 +53,8 @@ test('7. Command HQ removes duplicated 10-room Learning Path and keeps direct CT
 });
 
 test('8. Recruiter-facing routes hide practice XP pills and keep Command HQ free of XP/CTF fluff', () => {
-  assert.match(app, /activeHash\.startsWith\('#\/command-hq'\) \|\| activeHash\.startsWith\('#\/capstone'\)/);
+  assert.match(app, /path === '\/command-hq'/);
+  assert.match(app, /path\.startsWith\('\/capstone'\)/);
   const dashBody = app.slice(app.indexOf('function renderDashboard()'), app.indexOf('function renderRoomsCatalog()'));
   assert.doesNotMatch(dashBody, /PRACTICE XP|DRILL-CHECKPOINT\{/);
 });
@@ -61,9 +62,9 @@ test('8. Recruiter-facing routes hide practice XP pills and keep Command HQ free
 test('9. Footer includes Privacy, Terms, Contact, Version/License, and header audio toggle is accessible', () => {
   assert.equal(pkg.version, '1.0.0');
   assert.equal(pkg.license, 'MIT');
-  assert.match(html, /href="#\/privacy">Privacy Policy<\/a>/);
-  assert.match(html, /href="#\/terms">Terms of Service<\/a>/);
-  assert.match(html, /href="#\/contact">Contact & Support<\/a>/);
+  assert.match(html, /href="\/privacy">Privacy Policy<\/a>/);
+  assert.match(html, /href="\/terms">Terms of Service<\/a>/);
+  assert.match(html, /href="\/contact">Contact & Support<\/a>/);
   assert.match(html, /© 2026 Space Eggz LLC<\/span><span class="site-footer-meta-dot"> · <\/span><span class="site-footer-meta-item"><a[^>]*>spaceeggz v1\.0\.0<\/a><\/span><span class="site-footer-meta-dot"> · <\/span><span class="site-footer-meta-item">MIT License/);
   assert.doesNotMatch(html, /id="toggle-sound"/);
   assert.doesNotMatch(css, /body\.dossier-view #toggle-sound \{\s*display: none;/);

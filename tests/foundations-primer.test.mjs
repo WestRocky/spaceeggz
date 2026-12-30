@@ -52,7 +52,7 @@ test('#/foundations and #/primer resolve to the Foundations view and alias to #/
   assert.equal(App.parseHash('#/foundations').view, 'foundations');
   assert.equal(App.parseHash('#/primer').view, 'foundations');
   const app = readFileSync('public/js/app.js', 'utf8');
-  assert.match(app, /if \(currentView === 'foundations'\) return '#\/foundations';/);
+  assert.match(app, /if \(currentView === 'foundations'\) return '\/foundations';/);
 });
 
 test('all 5 modules and the Graduation Gate render objective, deliverable, drill, and self-check', () => {
@@ -68,7 +68,7 @@ test('all 5 modules and the Graduation Gate render objective, deliverable, drill
   assert.match(html, /Graduation Gate: Pre-Flight Check/);
   assert.match(html, /PRE-FLIGHT PREP · NOT HIRING EVIDENCE/);
   assert.match(html, /Ready for the Harness\? Enter ROOM-00 →/);
-  assert.match(html, /href="#\/room\/00"/);
+  assert.match(html, /href="\/room\/00"/);
   assert.match(html, /0 \/ 6 local checks/);
 });
 
@@ -138,7 +138,7 @@ test('Graduation Gate links to the Pre-Flight starter template without leaking i
     }
   }
   for (const dir of ['public', 'functions', 'artifacts']) walk(dir);
-  assert.deepEqual(references, ['public/js/foundations.js']);
+  assert.deepEqual(references.sort(), ['public/js/foundations.js', 'public/llms.txt']);
 });
 
 function decodeHtml(value) {
@@ -345,7 +345,7 @@ test('Foundations preserves local checkbox progress, boundary banner, Graduation
   assert.match(html, /data-foundations-check="p2" checked/);
   assert.match(html, /PRE-FLIGHT PREP · NOT HIRING EVIDENCE/);
   assert.match(html, /<a class="btn btn-cyan" href="https:\/\/github\.com\/WestRocky\/spaceeggz-preflight-gate" target="_blank" rel="noopener noreferrer" data-foundations-preflight>/);
-  assert.match(html, /<a class="btn btn-primary" href="#\/room\/00" data-foundations-room00>Ready for the Harness\? Enter ROOM-00 →<\/a>/);
+  assert.match(html, /<a class="btn btn-primary" href="\/room\/00" data-foundations-room00>Ready for the Harness\? Enter ROOM-00 →<\/a>/);
 
   fake.input.checked = false;
   fake.listeners.get('input')[0]();

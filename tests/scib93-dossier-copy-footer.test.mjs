@@ -26,13 +26,13 @@ test('shared footer splits social/utility, portfolio/legal, and version rows wit
   assert.equal(socialText, 'GitHub X.com YouTube Local state');
   assert.equal(social[1].includes('site-footer-sep'), false, 'social group has no middot separators');
 
-  assert.match(legal[1], /^\s*<a href="#\/operator\/reference">Example portfolio<\/a>/);
+  assert.match(legal[1], /^\s*<a href="\/operator\/reference">Example portfolio<\/a>/);
   const links = [...legal[1].matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)];
   assert.deepEqual(links.map((m) => [m[1], m[2]]), [
-    ['#/operator/reference', 'Example portfolio'],
-    ['#/privacy', 'Privacy Policy'],
-    ['#/terms', 'Terms of Service'],
-    ['#/contact', 'Contact & Support']
+    ['/operator/reference', 'Example portfolio'],
+    ['/privacy', 'Privacy Policy'],
+    ['/terms', 'Terms of Service'],
+    ['/contact', 'Contact & Support']
   ]);
   assert.equal(legal[1].includes('·'), false, 'legal row uses flex gap without literal middots');
   assert.equal(footer.includes('site-footer-sep'), false, 'no middot separator spans in wrappable rows');

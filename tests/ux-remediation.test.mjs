@@ -60,14 +60,14 @@ test('hash routing maps every tab and room 00-09', () => {
   }
 
   const app = readFileSync('public/js/app.js', 'utf8');
-  assert.match(app, /hashchange/);
-  assert.match(app, /#\/command-hq/);
-  assert.match(app, /#\/start-here/);
-  assert.match(app, /#\/learning-path/);
-  assert.match(app, /#\/ops-tracker/);
-  assert.match(app, /#\/field-manual/);
-  assert.match(app, /#\/capstone/);
-  assert.match(app, /#\/room\//);
+  assert.match(app, /popstate/);
+  assert.match(app, /\/command-hq/);
+  assert.match(app, /\/start-here/);
+  assert.match(app, /\/learning-path/);
+  assert.match(app, /\/ops-tracker/);
+  assert.match(app, /\/field-manual/);
+  assert.match(app, /\/capstone/);
+  assert.match(app, /\/room\//);
 });
 
 test('ROOM-01 copy uses scan wording and responsive LAB 01 directions', () => {

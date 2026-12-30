@@ -250,7 +250,7 @@
       '<div class="r00-artifact-card"><h4>3. <code>artifacts/eval_telemetry.json</code> &amp; CI Gate</h4><p>Machine-readable multi-tier eval telemetry emitted by a SHA-pinned GitHub Actions workflow with <code>permissions: contents: read</code>.</p></div>' +
       '</div>' +
       '<div style="margin:12px 0 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
-      '<a class="btn btn-cyan btn-sm" href="#/room/05/pow" data-view-pow="room-05">Open Full ROOM-05 PoW Blueprint →</a>' +
+      '<a class="btn btn-cyan btn-sm" href="/room/05/pow" data-view-pow="room-05">Open Full ROOM-05 PoW Blueprint →</a>' +
       '</div>' +
       (typeof renderArtifactGateFn === 'function' ? renderArtifactGateFn(room, st) : '') +
       '<div class="r00-local-pacing-box">' +

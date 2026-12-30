@@ -12,13 +12,13 @@ window.AgentBox.AttackBox = (function () {
   const toggleBtn = () => document.getElementById('toggle-attackbox');
 
   const ROUTES = {
-    'command-hq': '#/command-hq',
-    'learning-path': '#/learning-path',
-    'start-here': '#/start-here',
-    'foundations': '#/foundations',
-    'field-manual': '#/field-manual',
-    'capstone': '#/capstone',
-    'reference': '#/operator/reference'
+    'command-hq': '/command-hq',
+    'learning-path': '/learning-path',
+    'start-here': '/start-here',
+    'foundations': '/foundations',
+    'field-manual': '/field-manual',
+    'capstone': '/capstone',
+    'reference': '/operator/reference'
   };
 
   let history = [];
@@ -27,6 +27,26 @@ window.AgentBox.AttackBox = (function () {
   let executingCommand = false;
   let resetDuringCommand = false;
   let navigationFeedback = null;
+
+  function currentPath() {
+    const hash = String((window.location && window.location.hash) || '');
+    if (hash.startsWith('#/')) return hash.slice(1).split('?')[0] || '/';
+    return (window.location && window.location.pathname) || '/';
+  }
+
+  function go(path) {
+    if (window.AgentBox.App && typeof window.AgentBox.App.navigateTo === 'function') {
+      window.AgentBox.App.navigateTo(path);
+      return;
+    }
+    const hist = window.history;
+    if (hist && typeof hist.pushState === 'function') hist.pushState(null, '', path);
+    else if (hist && typeof hist.replaceState === 'function') hist.replaceState(null, '', path);
+    if (window.location) {
+      window.location.pathname = path;
+      window.location.hash = '';
+    }
+  }
 
   function println(text, cls = '') {
     const out = outputEl();
@@ -61,7 +81,7 @@ window.AgentBox.AttackBox = (function () {
 
   function resetForRouteChange() {
     const out = outputEl();
-    const keep = !executingCommand && navigationFeedback && navigationFeedback.hash === window.location.hash
+    const keep = !executingCommand && navigationFeedback && navigationFeedback.path === currentPath()
       ? navigationFeedback.lines : [];
     navigationFeedback = null;
     if (executingCommand) resetDuringCommand = true;
@@ -73,7 +93,7 @@ window.AgentBox.AttackBox = (function () {
 
   function runCommand(raw) {
     const out = outputEl();
-    const beforeHash = window.location.hash;
+    const beforePath = currentPath();
     const before = out ? Array.from(out.children || []) : [];
     navigationFeedback = null;
     executingCommand = true;
@@ -82,10 +102,10 @@ window.AgentBox.AttackBox = (function () {
       return executeCommand(raw);
     } finally {
       executingCommand = false;
-      if (out && !resetDuringCommand && window.location.hash !== beforeHash) {
-        // Route shortcuts print before the asynchronous hashchange event.
+      if (out && !resetDuringCommand && currentPath() !== beforePath) {
+        // Route shortcuts print before the asynchronous popstate event.
         navigationFeedback = {
-          hash: window.location.hash,
+          path: currentPath(),
           lines: Array.from(out.children || []).filter((line) => !before.includes(line))
         };
       }
@@ -137,8 +157,8 @@ window.AgentBox.AttackBox = (function () {
             const required = gate.blockedByRoomId
               ? ' Requires ' + (prerequisite ? (prerequisite.code || prerequisite.id) : gate.blockedByRoomId) + ' (' + gate.completed + '/' + gate.total + ' completed).'
               : '';
-            const destination = window.location.hash === '#/learning-path'
-              ? ' Redirected to #/learning-path.'
+            const destination = currentPath() === '/learning-path'
+              ? ' Redirected to /learning-path.'
               : '';
             println('Locked: ' + room.code + '.' + required + destination, 'log-err');
           } else {
@@ -154,7 +174,7 @@ window.AgentBox.AttackBox = (function () {
 
       default:
         if (Object.prototype.hasOwnProperty.call(ROUTES, cmd) && !arg) {
-          window.location.hash = ROUTES[cmd];
+          go(ROUTES[cmd]);
           println(`Navigated to ${ROUTES[cmd]}`, 'log-ok');
         } else {
           println(`Command not found: ${cmd}. Type \`help\` to list commands.`, 'log-err');
@@ -262,7 +282,7 @@ window.AgentBox.AttackBox = (function () {
       }
     });
 
-    window.addEventListener('hashchange', () => close());
+    window.addEventListener('popstate', () => close());
     window.addEventListener('resize', () => {
       if (isNarrowViewport() && isOpen()) close();
     });

@@ -25,7 +25,7 @@ function load() {
       createElement: make,
       addEventListener() {}
     },
-    location: { hash: '#/command-hq' },
+    location: { hash: '', pathname: '/command-hq' },
     addEventListener() {}
   };
   sandbox.window = sandbox;
@@ -140,9 +140,9 @@ test('QuickNav exposes only navigation commands and rejects removed commands', (
   run('open ROOM-00');
   assert.deepEqual(opened, ['room-01', 'room-00']);
   run('field-manual');
-  assert.equal(sandbox.location.hash, '#/field-manual');
+  assert.equal(sandbox.location.pathname, '/field-manual');
   run('constructor');
-  assert.equal(sandbox.location.hash, '#/field-manual');
+  assert.equal(sandbox.location.pathname, '/field-manual');
   run('clear');
   assert.equal(output.children.length, 0);
 });

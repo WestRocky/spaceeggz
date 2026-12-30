@@ -13,9 +13,9 @@ window.AgentBox.App = (function () {
   let difficultyFilter = 'All';
   let codexFilter = 'All';
   const collapsedTasks = {};
-  let applyingHash = false;
+  let applyingRoute = false;
   let renderedRoute = null;
-  let pendingProgrammaticHash = null;
+  let pendingProgrammaticRoute = null;
   let routeCleanupCount = 0;
   let gateLockBanner = null;
 
@@ -93,8 +93,23 @@ window.AgentBox.App = (function () {
     return `DUE ${formatted.toUpperCase()}`;
   }
 
+  function normalizePath(route) {
+    let raw = String(route || '');
+    const hashIdx = raw.indexOf('#');
+    if (hashIdx >= 0) raw = raw.slice(0, hashIdx);
+    const queryIdx = raw.indexOf('?');
+    if (queryIdx >= 0) raw = raw.slice(0, queryIdx);
+    if (raw.startsWith('#')) raw = raw.slice(1);
+    raw = raw.replace(/^\/+/, '').replace(/\/+$/, '');
+    return raw ? `/${raw}` : '/';
+  }
+
   function parseHash(hash) {
-    const path = String(hash || '').replace(/^#\/?/, '').replace(/\/+$/, '');
+    const path = String(hash || '')
+      .replace(/^#/, '')
+      .replace(/^\//, '')
+      .split('?')[0]
+      .replace(/\/+$/, '');
     if (!path) return { view: 'dashboard', roomId: null, handle: null };
     const powMatch = path.match(/^room\/(?:room-)?0([0-9])\/pow$/);
     if (powMatch) return { view: 'pow', roomId: `room-0${powMatch[1]}`, handle: null };
@@ -109,35 +124,115 @@ window.AgentBox.App = (function () {
     return { view: 'dashboard', roomId: null, handle: null };
   }
 
-  function hashForState() {
+  function pathForState() {
     if (currentView === 'pow') {
       const num = String(powRoomId || activeRoomId || 'room-00').replace('room-', '');
-      return `#/room/${num}/pow`;
+      return `/room/${num}/pow`;
     }
     if (currentView === 'room') {
       const num = String(activeRoomId || 'room-00').replace('room-', '');
-      return `#/room/${num}`;
+      return `/room/${num}`;
     }
-    if (currentView === 'start' || currentView === 'faq') return '#/start-here';
-    if (currentView === 'rooms') return '#/learning-path';
-    if (currentView === 'tracker') return '#/ops-tracker';
-    if (currentView === 'codex') return '#/field-manual';
-    if (currentView === 'foundations') return '#/foundations';
-    if (currentView === 'capstone') return '#/capstone';
-    if (currentView === 'operator') return `#/operator/${encodeURIComponent(operatorHandle || 'me')}`;
-    if (currentView === 'privacy') return '#/privacy';
-    if (currentView === 'terms') return '#/terms';
-    if (currentView === 'contact') return '#/contact';
-    return '#/command-hq';
+    if (currentView === 'start' || currentView === 'faq') return '/start-here';
+    if (currentView === 'rooms') return '/learning-path';
+    if (currentView === 'tracker') return '/ops-tracker';
+    if (currentView === 'codex') return '/field-manual';
+    if (currentView === 'foundations') return '/foundations';
+    if (currentView === 'capstone') return '/capstone';
+    if (currentView === 'operator') return `/operator/${encodeURIComponent(operatorHandle || 'me')}`;
+    if (currentView === 'privacy') return '/privacy';
+    if (currentView === 'terms') return '/terms';
+    if (currentView === 'contact') return '/contact';
+    return '/';
+  }
+
+  function hashForState() {
+    return pathForState();
+  }
+
+  function readRoute() {
+    const hash = String((window.location && window.location.hash) || '');
+    if (hash.startsWith('#/')) return hash.slice(1);
+    return (window.location && window.location.pathname) || '/';
+  }
+
+  function currentSearch() {
+    return String((window.location && window.location.search) || '');
+  }
+
+  function historyApi() {
+    return window.history || (typeof history !== 'undefined' ? history : null);
+  }
+
+  function applyHistoryUrl(url, replace) {
+    const hist = historyApi();
+    if (!hist) return;
+    if (!replace && typeof hist.pushState === 'function') {
+      hist.pushState(null, '', url);
+      return;
+    }
+    if (typeof hist.replaceState === 'function') hist.replaceState(null, '', url);
+    else if (typeof hist.pushState === 'function') hist.pushState(null, '', url);
+  }
+
+  function writeRoute() {
+    if (applyingRoute) return;
+    const next = pathForState();
+    const current = normalizePath(readRoute());
+    if (current !== next || String(window.location.hash || '').startsWith('#/')) {
+      pendingProgrammaticRoute = next;
+      applyHistoryUrl(next + currentSearch(), false);
+    }
   }
 
   function writeHash() {
-    if (applyingHash) return;
-    const next = hashForState();
-    if (window.location.hash !== next) {
-      pendingProgrammaticHash = next;
-      window.location.hash = next;
-    }
+    writeRoute();
+  }
+
+  function redirectLegacyHash() {
+    const hash = String((window.location && window.location.hash) || '');
+    if (!hash.startsWith('#/')) return false;
+    const rest = hash.slice(1);
+    const q = rest.indexOf('?');
+    const path = q === -1 ? rest : rest.slice(0, q);
+    const hashQuery = q === -1 ? '' : rest.slice(q);
+    const search = hashQuery || currentSearch();
+    applyHistoryUrl(path + search, true);
+    return true;
+  }
+
+  function isRecruiterPath(route) {
+    const path = normalizePath(route).toLowerCase();
+    return path === '/' ||
+      path === '/command-hq' ||
+      path.startsWith('/capstone') ||
+      path.startsWith('/privacy') ||
+      path.startsWith('/terms') ||
+      path.startsWith('/contact') ||
+      (path.startsWith('/operator/') && !path.startsWith('/operator/me'));
+  }
+
+  function isStaticPassthrough(pathname) {
+    const path = String(pathname || '');
+    return path.startsWith('/api/') ||
+      path.startsWith('/data/') ||
+      path.startsWith('/js/') ||
+      path.startsWith('/styles/') ||
+      path.startsWith('/.well-known/') ||
+      path === '/llms.txt' ||
+      path === '/sitemap.xml' ||
+      path === '/favicon.ico' ||
+      path === '/favicon.svg' ||
+      path === '/favicon.png';
+  }
+
+  function navigateTo(path, options = {}) {
+    const raw = String(path || '/');
+    const clean = raw.startsWith('#/') ? raw.slice(1) : raw;
+    const next = clean.startsWith('/') ? clean : `/${clean}`;
+    pendingProgrammaticRoute = normalizePath(next);
+    applyHistoryUrl(next, !!options.replace);
+    applyRoute();
   }
 
   function closeMobileNav() {
@@ -180,8 +275,8 @@ window.AgentBox.App = (function () {
     applyViewMode();
     document.body?.classList.toggle('route-learning-path', currentView === 'rooms');
     document.body?.classList.toggle('route-ops-tracker', currentView === 'tracker');
-    const activeHash = String(window.location.hash || hashForState() || '').toLowerCase();
-    const isRecruiterRoute = !activeHash || activeHash === '#' || activeHash === '#/' || activeHash.startsWith('#/command-hq') || activeHash.startsWith('#/capstone') || activeHash.startsWith('#/privacy') || activeHash.startsWith('#/terms') || activeHash.startsWith('#/contact') || (activeHash.startsWith('#/operator/') && !activeHash.startsWith('#/operator/me'));
+    const activePath = normalizePath(readRoute() || pathForState());
+    const isRecruiterRoute = isRecruiterPath(activePath);
     const showPracticePills = isSignedIn() && currentViewMode() !== 'dossier' && !isRecruiterRoute;
     if (!showPracticePills) {
       syncSoundButton(st.soundEnabled);
@@ -233,12 +328,12 @@ window.AgentBox.App = (function () {
 
   function currentViewMode() {
     const getViewMode = window.AgentBox.getViewMode;
-    const hash = window.location.hash || hashForState();
-    if (typeof getViewMode === 'function') return getViewMode(hash);
-    const normalized = String(hash || '').toLowerCase();
+    const route = readRoute() || pathForState();
+    if (typeof getViewMode === 'function') return getViewMode(route);
+    const normalized = normalizePath(route).toLowerCase();
     if (
-      normalized.startsWith('#/operator/reference') ||
-      (normalized.startsWith('#/operator/') && !normalized.startsWith('#/operator/me'))
+      normalized.startsWith('/operator/reference') ||
+      (normalized.startsWith('/operator/') && !normalized.startsWith('/operator/me'))
     ) {
       return 'dossier';
     }
@@ -253,8 +348,8 @@ window.AgentBox.App = (function () {
     const mode = currentViewMode();
     const dossier = mode === 'dossier';
     const authenticated = isSignedIn();
-    const activeHash = String(window.location.hash || hashForState() || '').toLowerCase();
-    const recruiterRoute = !activeHash || activeHash === '#' || activeHash === '#/' || activeHash.startsWith('#/command-hq') || activeHash.startsWith('#/capstone') || activeHash.startsWith('#/privacy') || activeHash.startsWith('#/terms') || activeHash.startsWith('#/contact') || (activeHash.startsWith('#/operator/') && !activeHash.startsWith('#/operator/me'));
+    const activePath = normalizePath(readRoute() || pathForState());
+    const recruiterRoute = isRecruiterPath(activePath);
     const hidePracticePills = dossier || recruiterRoute || !authenticated;
     if (document.body) {
       document.body.dataset.viewMode = mode;
@@ -312,7 +407,7 @@ window.AgentBox.App = (function () {
 
   function powHref(roomId) {
     const num = String(roomId || 'room-00').replace('room-', '');
-    return `#/room/${num}/pow`;
+    return `/room/${num}/pow`;
   }
 
   function renderPowButton(room) {
@@ -463,11 +558,11 @@ window.AgentBox.App = (function () {
             <button type="button" class="btn btn-primary" data-open-room="${heroRoomTarget}" data-hq-hero-room-cta>${heroRoomLabel}</button>
             <button type="button" class="btn btn-sm" data-open-dossier="${publicDossierHandle()}">View example portfolio</button>
           </div>
-          <a class="hero-start-link" href="#/start-here">New to SpaceEggz? Start the 4-step orientation →</a>
+          <a class="hero-start-link" href="/start-here">New to SpaceEggz? Start the 4-step orientation →</a>
           <section class="panel hq-prereq-strip" data-hq-prereq-strip>
             <span class="mono">PREREQUISITES:</span> Python 3.12+ · Git &amp; GitHub Actions · JSON Schema / Pydantic · basic REST/LLM API error handling · CLI debugging
-            <a class="dossier-link" href="#/start-here">Full checklist on Start Here →</a>
-            <a class="dossier-link" href="#/foundations" data-foundations-offramp>Missing any of these? Complete the Engineering Foundations Primer →</a>
+            <a class="dossier-link" href="/start-here">Full checklist on Start Here →</a>
+            <a class="dossier-link" href="/foundations" data-foundations-offramp>Missing any of these? Complete the Engineering Foundations Primer →</a>
           </section>
           <section class="hq-arch-summary" data-hq-arch-summary>
             <div class="eyebrow">ARCHITECTURAL SUMMARY</div>
@@ -1230,7 +1325,7 @@ window.AgentBox.App = (function () {
                 <pre>${escapeHtml(entry.goodPattern)}</pre>
               </div>
             </div>
-            <a class="codex-room-link" href="#/room/${escapeHtml(String(entry.roomId || '').replace('room-', ''))}">${escapeHtml(entry.room)}</a>
+            <a class="codex-room-link" href="/room/${escapeHtml(String(entry.roomId || '').replace('room-', ''))}">${escapeHtml(entry.room)}</a>
           </article>
         `).join('')}
       </div>
@@ -1486,9 +1581,9 @@ window.AgentBox.App = (function () {
             ${privateContactLine}
           </ul>
           <div class="hero-actions">
-            <a class="btn btn-sm btn-cyan" href="#/command-hq">← Back to Command HQ</a>
-            <a class="btn btn-sm" href="#/terms">Terms of Service</a>
-            <a class="btn btn-sm" href="#/contact">Contact &amp; Support</a>
+            <a class="btn btn-sm btn-cyan" href="/command-hq">← Back to Command HQ</a>
+            <a class="btn btn-sm" href="/terms">Terms of Service</a>
+            <a class="btn btn-sm" href="/contact">Contact &amp; Support</a>
           </div>
         </section>
       `;
@@ -1523,9 +1618,9 @@ window.AgentBox.App = (function () {
           <h2>Governing Law</h2>
           <p>These terms are governed by the laws of the <strong>${escapeHtml(TERMS_GOVERNING_LAW)}</strong>, without regard to conflict-of-law principles.</p>
           <div class="hero-actions">
-            <a class="btn btn-sm btn-cyan" href="#/command-hq">← Back to Command HQ</a>
-            <a class="btn btn-sm" href="#/privacy">Privacy Policy</a>
-            <a class="btn btn-sm" href="#/contact">Contact &amp; Support</a>
+            <a class="btn btn-sm btn-cyan" href="/command-hq">← Back to Command HQ</a>
+            <a class="btn btn-sm" href="/privacy">Privacy Policy</a>
+            <a class="btn btn-sm" href="/contact">Contact &amp; Support</a>
           </div>
         </section>
       `;
@@ -1556,9 +1651,9 @@ window.AgentBox.App = (function () {
           <li><strong>Maintainer Profile:</strong> <a class="dossier-link" href="https://github.com/WestRocky" target="_blank" rel="noopener noreferrer">github.com/WestRocky</a> · <a class="dossier-link" href="https://x.com/west7lol" target="_blank" rel="noopener noreferrer">@west7lol</a></li>
         </ul>
         <div class="hero-actions">
-          <a class="btn btn-sm btn-cyan" href="#/command-hq">← Back to Command HQ</a>
-          <a class="btn btn-sm" href="#/privacy">Privacy Policy</a>
-          <a class="btn btn-sm" href="#/terms">Terms of Service</a>
+          <a class="btn btn-sm btn-cyan" href="/command-hq">← Back to Command HQ</a>
+          <a class="btn btn-sm" href="/privacy">Privacy Policy</a>
+          <a class="btn btn-sm" href="/terms">Terms of Service</a>
         </div>
       </section>
     `;
@@ -1585,17 +1680,44 @@ window.AgentBox.App = (function () {
     }
   }
 
-  function onHashChange(event) {
+  function onPopState(event) {
     const before = routeCleanupCount;
-    const pending = pendingProgrammaticHash;
-    pendingProgrammaticHash = null;
-    applyHash();
+    const pending = pendingProgrammaticRoute;
+    pendingProgrammaticRoute = null;
+    applyRoute();
     if (routeCleanupCount !== before) return;
     // Programmatic navigation already cleaned up during its synchronous render.
-    if (pending !== null && pending === window.location.hash) return;
+    if (pending !== null && pending === normalizePath(readRoute())) return;
     if (event && event.oldURL && event.newURL && event.oldURL === event.newURL) return;
-    // A different hash can still resolve to the same view, such as a locked-room redirect.
+    // A different path can still resolve to the same view, such as a locked-room redirect.
     cleanupTransientRouteUi();
+  }
+
+  function onHashChange() {
+    if (redirectLegacyHash()) applyRoute();
+  }
+
+  function onDocumentClick(event) {
+    if (event.defaultPrevented) return;
+    if (event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target && event.target.closest ? event.target.closest('a') : null;
+    if (!link) return;
+    if (link.target === '_blank' || link.hasAttribute('download')) return;
+    const href = link.getAttribute('href');
+    if (!href) return;
+    if (href.startsWith('#') && !href.startsWith('#/')) return;
+    let url;
+    try {
+      url = new URL(link.href, window.location.origin);
+    } catch (_) {
+      return;
+    }
+    if (url.origin !== window.location.origin) return;
+    if (isStaticPassthrough(url.pathname)) return;
+    event.preventDefault();
+    const next = (href.startsWith('#/') ? href.slice(1) : (url.pathname + url.search));
+    navigateTo(next);
   }
 
   function render() {
@@ -2123,7 +2245,7 @@ window.AgentBox.App = (function () {
     currentView = view;
     if (view === 'operator') operatorHandle = publicDossierHandle();
     closeMobileNav();
-    writeHash();
+    writeRoute();
     render();
     if (view !== 'faq') scrollViewToTop();
   }
@@ -2133,7 +2255,7 @@ window.AgentBox.App = (function () {
     operatorHandle = handle || 'me';
     currentView = 'operator';
     closeMobileNav();
-    writeHash();
+    writeRoute();
     render();
     scrollViewToTop();
     if (operatorHandle && operatorHandle !== 'me' && operatorHandle !== 'reference') {
@@ -2147,8 +2269,8 @@ window.AgentBox.App = (function () {
       gateLockBanner = buildGateLockMessage(roomId, gate);
       currentView = 'rooms';
       closeMobileNav();
-      if (window.location.hash !== '#/learning-path') {
-        history.replaceState(null, '', '#/learning-path');
+      if (normalizePath(readRoute()) !== '/learning-path') {
+        applyHistoryUrl('/learning-path' + currentSearch(), true);
       }
       render();
       scrollViewToTop();
@@ -2158,7 +2280,7 @@ window.AgentBox.App = (function () {
     activeRoomId = roomId;
     currentView = 'room';
     closeMobileNav();
-    writeHash();
+    writeRoute();
     render();
     scrollViewToTop();
   }
@@ -2173,14 +2295,15 @@ window.AgentBox.App = (function () {
     }
     currentView = 'pow';
     closeMobileNav();
-    writeHash();
+    writeRoute();
     render();
     scrollViewToTop();
   }
 
-  function applyHash() {
-    const parsed = parseHash(window.location.hash);
-    applyingHash = true;
+  function applyRoute() {
+    redirectLegacyHash();
+    const parsed = parseHash(readRoute());
+    applyingRoute = true;
     let redirectedLocked = false;
     if (parsed.view === 'room-invalid') {
       gateLockBanner = 'Unknown room route. Choose an unlocked room on the Learning Path to continue sequentially.';
@@ -2217,12 +2340,12 @@ window.AgentBox.App = (function () {
     }
     closeMobileNav();
     window.AgentBox.AttackBox && window.AgentBox.AttackBox.close && window.AgentBox.AttackBox.close();
-    const canonical = hashForState();
-    if (redirectedLocked || window.location.hash !== canonical) {
-      history.replaceState(null, '', canonical);
+    const canonical = pathForState();
+    if (redirectedLocked || normalizePath(readRoute()) !== canonical) {
+      applyHistoryUrl(canonical + currentSearch(), true);
     }
     render();
-    applyingHash = false;
+    applyingRoute = false;
     if (parsed.view === 'operator' && operatorHandle && operatorHandle !== 'me' && operatorHandle !== 'reference') {
       loadRemoteOperator(operatorHandle);
     }
@@ -2356,21 +2479,18 @@ window.AgentBox.App = (function () {
       }
     });
 
+    window.addEventListener('popstate', onPopState);
     window.addEventListener('hashchange', onHashChange);
+    document.addEventListener('click', onDocumentClick);
     window.AgentBox.AttackBox.init();
 
     hydrateLocalReceipts();
-
-    if (!window.location.hash) {
-      history.replaceState(null, '', '#/command-hq');
-      render();
-    } else {
-      applyHash();
-    }
+    redirectLegacyHash();
+    applyRoute();
   }
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { navigate, openRoom, openPow, openOperator, refreshHud, toast, render, getStudyContext, parseHash, hashForState, formatDueTag, hydrateLocalReceipts, getViewMode: (hash) => (window.AgentBox.getViewMode ? window.AgentBox.getViewMode(hash) : currentViewMode()), currentViewMode };
+  return { navigate, navigateTo, openRoom, openPow, openOperator, refreshHud, toast, render, getStudyContext, parseHash, hashForState, pathForState, formatDueTag, hydrateLocalReceipts, getViewMode: (hash) => (window.AgentBox.getViewMode ? window.AgentBox.getViewMode(hash) : currentViewMode()), currentViewMode };
 })();
 

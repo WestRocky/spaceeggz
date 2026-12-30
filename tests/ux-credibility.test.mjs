@@ -55,7 +55,7 @@ test('Command HQ keeps one View example portfolio CTA and an above-fold Start He
   const matches = app.match(/View example portfolio/g) || [];
   assert.equal(matches.length, 1);
   assert.match(app, /New to SpaceEggz\? Start the 4-step orientation →/);
-  assert.match(app, /href="#\/start-here"/);
+  assert.match(app, /href="\/start-here"/);
   assert.match(app, /data-open-dossier="\$\{publicDossierHandle\(\)\}"/);
   assert.match(app, /return isSignedIn\(\) \? 'me' : 'reference'/);
   assert.match(app, /Start Here/);

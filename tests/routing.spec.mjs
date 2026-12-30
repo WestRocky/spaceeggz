@@ -1,0 +1,223 @@
+import { test, expect } from '@playwright/test';
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { join, extname, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const publicRoot = fileURLToPath(new URL('../public', import.meta.url));
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.jsonl': 'application/jsonl; charset=utf-8'
+};
+
+function loadPlaybook() {
+  const sandbox = { window: { AgentBox: {} } };
+  vm.createContext(sandbox);
+  vm.runInContext(readFileSync(join(publicRoot, 'js/data/playbookData.js'), 'utf8'), sandbox);
+  return sandbox.window.AgentBox.DATA;
+}
+
+function solvedAllQuestions() {
+  const data = loadPlaybook();
+  const solvedQuestions = {};
+  for (const room of data.rooms) {
+    for (const task of room.tasks) {
+      for (const question of task.questions) solvedQuestions[question.id] = true;
+    }
+  }
+  return solvedQuestions;
+}
+
+function startSpaServer() {
+  const server = createServer((req, res) => {
+    const url = new URL(req.url || '/', 'http://127.0.0.1');
+    const pathname = decodeURIComponent(url.pathname);
+
+    if (pathname.startsWith('/api/')) {
+      if (pathname === '/api/auth/me') {
+        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ user: null }));
+        return;
+      }
+      if (pathname === '/api/github/status') {
+        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ configured: false, signedIn: false, linked: false, repos: [] }));
+        return;
+      }
+      if (pathname.startsWith('/api/operator/')) {
+        const handle = decodeURIComponent(pathname.slice('/api/operator/'.length));
+        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({
+          operator: {
+            operatorName: handle,
+            githubHandle: handle,
+            rank: 'Unverified',
+            verifiedRooms: 0,
+            totalRooms: 10,
+            artifacts: [],
+            capstone: {},
+            evals: {},
+            contact: { github: `https://github.com/${handle}` }
+          }
+        }));
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, user: null, configured: false }));
+      return;
+    }
+
+    const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+    const candidate = normalize(join(publicRoot, relative));
+    if (!candidate.startsWith(publicRoot)) {
+      res.writeHead(400);
+      res.end('Bad request');
+      return;
+    }
+
+    if (existsSync(candidate) && statSync(candidate).isFile()) {
+      const body = readFileSync(candidate);
+      res.writeHead(200, { 'content-type': types[extname(candidate)] || 'application/octet-stream' });
+      res.end(body);
+      return;
+    }
+
+    const looksLikeFile = extname(pathname) !== '';
+    if (looksLikeFile) {
+      res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+      res.end('Not found');
+      return;
+    }
+
+    const html = readFileSync(join(publicRoot, 'index.html'));
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end(html);
+  });
+
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      resolve({ server, base: `http://127.0.0.1:${port}` });
+    });
+  });
+}
+
+let spa;
+
+test.beforeAll(async () => {
+  spa = await startSpaServer();
+});
+
+test.afterAll(async () => {
+  await new Promise((resolve) => spa.server.close(resolve));
+});
+
+async function attachDiagnostics(page) {
+  const consoleErrors = [];
+  const failedAssets = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') consoleErrors.push(msg.text());
+  });
+  page.on('pageerror', (err) => consoleErrors.push(err.message));
+  page.on('requestfailed', (req) => {
+    failedAssets.push(`${req.failure()?.errorText || 'failed'} ${req.url()}`);
+  });
+  page.on('response', (res) => {
+    const url = new URL(res.url());
+    if (url.origin !== spa.base) return;
+    if (res.status() >= 400) {
+      failedAssets.push(`${res.status()} ${url.pathname}`);
+    }
+  });
+  return { consoleErrors, failedAssets };
+}
+
+const DIRECT_ROUTES = [
+  { path: '/', heading: /Learn to build AI agents that fail safely/i },
+  { path: '/start-here', heading: /Start Here/i },
+  { path: '/foundations', heading: /Engineering Foundations Primer/i },
+  { path: '/capstone', heading: /Build a production agent project as you learn/i },
+  { path: '/operator/reference', heading: /Example portfolio|Reference Showcase|SpaceEggz/i },
+  { path: '/operator/WestRocky', heading: /WestRocky|Operator/i },
+  { path: '/room/08', heading: /ROOM-08|Room 08|Sandbox/i }
+];
+
+test.describe('History API routing', () => {
+  test('direct clean-route loads return 200 and render the expected view', async ({ page }) => {
+    await page.addInitScript((solvedQuestions) => {
+      localStorage.setItem('agentbox_2027_playbook_v1', JSON.stringify({ solvedQuestions }));
+    }, solvedAllQuestions());
+
+    for (const route of DIRECT_ROUTES) {
+      const diagnostics = await attachDiagnostics(page);
+      const response = await page.goto(spa.base + route.path, { waitUntil: 'networkidle' });
+      expect(response?.status(), route.path).toBe(200);
+      await expect(page.locator('#main-content')).toBeVisible();
+      await expect(page.locator('#main-content')).toContainText(route.heading);
+      expect(diagnostics.consoleErrors, `${route.path} console`).toEqual([]);
+      expect(diagnostics.failedAssets, `${route.path} assets`).toEqual([]);
+    }
+  });
+
+  test('legacy hash URLs normalize to clean paths and bare anchors stay put', async ({ page }) => {
+    const diagnostics = await attachDiagnostics(page);
+    await page.goto(spa.base + '/#/capstone', { waitUntil: 'networkidle' });
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/capstone');
+    expect(new URL(page.url()).hash).toBe('');
+    await expect(page.locator('#main-content')).toContainText(/Build a production agent project as you learn/i);
+
+    await page.goto(spa.base + '/start-here#faq', { waitUntil: 'networkidle' });
+    expect(new URL(page.url()).pathname).toBe('/start-here');
+    expect(new URL(page.url()).hash).toBe('#faq');
+    expect(diagnostics.consoleErrors).toEqual([]);
+  });
+
+  test('internal navigation uses History API and back/forward restore views', async ({ page }) => {
+    const diagnostics = await attachDiagnostics(page);
+    await page.goto(spa.base + '/', { waitUntil: 'domcontentloaded' });
+    await page.locator('a.hero-start-link').waitFor({ state: 'visible' });
+    const startUrl = page.url();
+
+    await page.locator('a.hero-start-link').click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/start-here');
+    expect(page.url()).not.toBe(startUrl);
+    await expect(page.locator('#main-content')).toContainText(/Start Here/i);
+
+    await page.locator('#toggle-attackbox').click();
+    await page.locator('#attackbox-drawer a[href="/foundations"]').click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/foundations');
+    await expect(page.locator('#main-content')).toContainText(/Engineering Foundations Primer/i);
+
+    await page.goBack();
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/start-here');
+    await expect(page.locator('#main-content')).toContainText(/Start Here/i);
+
+    await page.goForward();
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/foundations');
+    await expect(page.locator('#main-content')).toContainText(/Engineering Foundations Primer/i);
+    expect(diagnostics.consoleErrors).toEqual([]);
+  });
+
+  test('static manifests are served directly with non-HTML content types', async ({ request }) => {
+    const llms = await request.get(spa.base + '/llms.txt');
+    expect(llms.status()).toBe(200);
+    expect(llms.headers()['content-type'] || '').toMatch(/text\/plain/);
+    expect(await llms.text()).toContain('SpaceEggz');
+    expect(await llms.text()).not.toContain('<!DOCTYPE html>');
+
+    const sitemap = await request.get(spa.base + '/sitemap.xml');
+    expect(sitemap.status()).toBe(200);
+    expect(sitemap.headers()['content-type'] || '').toMatch(/application\/xml|text\/xml/);
+    expect(await sitemap.text()).toContain('<urlset');
+    expect(await sitemap.text()).not.toContain('<!DOCTYPE html>');
+  });
+});

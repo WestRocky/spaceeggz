@@ -260,8 +260,8 @@ test('sequential room locks, Field Manual redirects, and Foundations remain inta
   const app = read('public/js/app.js');
   assert.match(app, /'field-manual': 'codex'/);
   assert.match(app, /codex: 'codex'/);
-  assert.match(app, /if \(currentView === 'codex'\) return '#\/field-manual'/);
-  assert.match(app, /history\.replaceState/);
+  assert.match(app, /if \(currentView === 'codex'\) return '\/field-manual'/);
+  assert.match(app, /replaceState/);
   assert.match(app, /data-locked-syllabus=/);
   const foundations = read('public/js/foundations.js') + read('public/js/data/foundationsData.js');
   for (let p = 1; p <= 5; p++) assert.match(foundations, new RegExp('P' + p + '\\b'));

@@ -286,7 +286,7 @@
       renderCodeBlock('r07-workflow-dir', 'SHELL — Create workflow directory', 'mkdir -p .github/workflows', 'SHELL') +
       renderCodeBlock('r07-file-workflow', 'FILE — .github/workflows/room07-gate.yml', WORKFLOW, 'FILE', '.github/workflows/room07-gate.yml') +
       '<div style="margin:12px 0 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
-      '<a class="btn btn-cyan btn-sm" href="#/room/07/pow" data-view-pow="room-07">Open Full ROOM-07 PoW Blueprint →</a></div>' +
+      '<a class="btn btn-cyan btn-sm" href="/room/07/pow" data-view-pow="room-07">Open Full ROOM-07 PoW Blueprint →</a></div>' +
       (typeof renderArtifactGateFn === 'function' ? renderArtifactGateFn(room, st) : '') +
       '<div class="r00-local-pacing-box"><p class="muted" style="margin:0 0 8px;font-size:12.5px;"><strong>Guest / Local Pacing Mode:</strong> Confirm Task 3 locally to unlock <code>ROOM-08</code> in this browser while preparing your GitHub Actions run. This does <strong>not</strong> mint a CI-verified receipt on your Operator portfolio.</p>' +
       '<button type="button" class="btn btn-sm ' + (solved ? '' : 'btn-primary') + '" data-r07-task3-local-check' + (solved ? ' disabled' : '') + '>' +

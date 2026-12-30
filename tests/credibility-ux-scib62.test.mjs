@@ -61,13 +61,13 @@ test('Fix 2: top-nav Dossier resolves to reference for guests and me when signed
 test('Fix 2: reference dossier shows local-draft link for guests only; local draft links back', () => {
   const guest = loadProfile();
   const reference = guest.render(guest.referenceDossier());
-  assert.match(reference, /<div class="dossier-mode-banner" data-dossier-mode="reference">\s*<span>Viewing Reference Showcase<\/span>\s*<a href="#\/operator\/me" class="dossier-mode-link">Open My Local Draft &rarr;<\/a>/);
+  assert.match(reference, /<div class="dossier-mode-banner" data-dossier-mode="reference">\s*<span>Viewing Reference Showcase<\/span>\s*<a href="\/operator\/me" class="dossier-mode-link">Open My Local Draft &rarr;<\/a>/);
 
   const signed = loadProfile({ signedIn: true });
   assert.doesNotMatch(signed.render(signed.referenceDossier()), /dossier-mode-banner/);
 
   const local = guest.render(guest.localDossier());
-  assert.match(local, /<div class="dossier-mode-banner" data-dossier-mode="local">\s*<span>Local browser draft \(not shareable\)<\/span>\s*<a href="#\/operator\/reference" class="dossier-mode-link">View Example portfolio &rarr;<\/a>/);
+  assert.match(local, /<div class="dossier-mode-banner" data-dossier-mode="local">\s*<span>Local browser draft \(not shareable\)<\/span>\s*<a href="\/operator\/reference" class="dossier-mode-link">View Example portfolio &rarr;<\/a>/);
 
   assert.match(css, /\.dossier-mode-banner \{/);
   assert.match(css, /\.dossier-mode-link \{/);

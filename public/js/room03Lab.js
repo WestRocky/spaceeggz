@@ -266,7 +266,7 @@
       '<div class="r00-artifact-card"><h4>3. <code>.github/workflows/room03-gate.yml</code></h4><p>Immutable 40-char pinned GitHub Action SHAs, <code>permissions: contents: read</code>, running <code>uv run pytest -v</code> and <code>scripts/enforce_eval_gate.py</code>.</p></div>' +
       '</div>' +
       '<div style="margin:12px 0 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
-      '<a class="btn btn-cyan btn-sm" href="#/room/03/pow" data-view-pow="room-03">Open Full ROOM-03 PoW Blueprint →</a>' +
+      '<a class="btn btn-cyan btn-sm" href="/room/03/pow" data-view-pow="room-03">Open Full ROOM-03 PoW Blueprint →</a>' +
       '</div>' +
       (typeof renderArtifactGateFn === 'function' ? renderArtifactGateFn(room, st) : '') +
       '<div class="r00-local-pacing-box">' +

@@ -27,12 +27,12 @@ test('SCIB-94 Fix 2: Field Manual is canonical route with #/badges and #/codex r
   assert.equal((qn.match(/Field Manual/g) || []).length, 1);
   assert.equal(qn.includes('Badges'), false);
   assert.equal(qn.includes('Codex'), false);
-  assert.match(qn, /href="#\/field-manual"/);
+  assert.match(qn, /href="\/field-manual"/);
 
   assert.match(app, /'field-manual': 'codex'/);
   assert.match(app, /badges: 'codex'/);
   assert.match(app, /codex: 'codex'/);
-  assert.match(app, /if \(currentView === 'codex'\) return '#\/field-manual';/);
+  assert.match(app, /if \(currentView === 'codex'\) return '\/field-manual';/);
   assert.match(app, /<h1>Field Manual<\/h1>/);
   assert.match(app, /The Field Manual stays readable without an account\./);
 });
