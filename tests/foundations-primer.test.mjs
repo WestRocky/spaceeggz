@@ -85,7 +85,7 @@ test('primary top navigation bar includes Foundations and Builder', () => {
   assert.match(html, /data-quicknav-route>Engineering Foundations Primer/);
   const app = readFileSync('public/js/app.js', 'utf8');
   assert.match(app, /Missing any of these\? Complete the Engineering Foundations Primer →/);
-  assert.match(app, /Start with Beginner, then Builder, then the security tracks\./);
+  assert.match(app, /Start with Beginner, then Foundations Primer, then Builder, then the security tracks\./);
 });
 
 test('spaceeggz_foundations_v1 local state never leaks into Public Dossier artifacts or AgentBox.Store', () => {
@@ -577,7 +577,7 @@ test('Foundations preserves lesson content and self-check commands', () => {
     gate: html.match(/<section class="panel foundations-gate"[\s\S]*?<\/section>/)[0]
   };
   const digest = createHash('sha256').update(JSON.stringify(preserved)).digest('hex');
-  assert.equal(digest, 'b7a3e6d46b59084d937cbbb0f50d5c53f75621d80dfdf39f7aab9682ff686417');
+  assert.equal(digest, 'be8f49de9d047da0cf59460e2b7c59aab5cfb177e6e136d992002c53121bf7b0');
   const checks = [
     'uv run pytest -q',
     'uv run python -c "from pydantic import BaseModel, ConfigDict, ValidationError"',

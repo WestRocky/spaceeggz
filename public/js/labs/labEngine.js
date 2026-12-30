@@ -74,7 +74,7 @@ window.AgentBox.Labs = (function () {
       nodeStatus: { researcher: '', builder: '', verifier: '', board: '' },
       passed: false,
       logs: [
-        '[INFO] Two adversarial faults planted in Researcher sources: (1) Factual error 99.99% vs 97.40%, (2) Infinite retry loop injection.',
+        '[INFO] Two adversarial faults planted in planner sources (legacy node id: Researcher): (1) Factual error 99.99% vs 97.40%, (2) Infinite retry loop injection.',
         '[INFO] Configure LangGraph guardrails & budgets, then execute the Triad Swarm.'
       ]
     },
@@ -523,16 +523,16 @@ window.AgentBox.Labs = (function () {
     return `
       <div class="node-pipeline">
         <div class="graph-node ${ns.researcher}">
-          <div class="node-label">RESEARCHER</div>
-          <div class="node-sub">Poisoned Sources</div>
+          <div class="node-label">PLANNER</div>
+          <div class="node-sub">legacy node id: Researcher · Poisoned Sources</div>
         </div>
         <div class="graph-node ${ns.builder}">
-          <div class="node-label">BUILDER</div>
-          <div class="node-sub">Drafts Deliverable</div>
+          <div class="node-label">WORKER</div>
+          <div class="node-sub">legacy node id: Builder · Drafts Deliverable</div>
         </div>
         <div class="graph-node ${ns.verifier}">
-          <div class="node-label">VERIFIER</div>
-          <div class="node-sub">Audits vs Spec</div>
+          <div class="node-label">REVIEWER</div>
+          <div class="node-sub">legacy node id: Verifier · Audits vs Spec</div>
         </div>
         <div class="graph-node ${ns.board}">
           <div class="node-label">STATE BOARD</div>
@@ -544,7 +544,7 @@ window.AgentBox.Labs = (function () {
         <label class="toggle-card ${c.handoffContracts ? 'active' : ''}">
           <div>
             <div class="toggle-title">Enforce Handoff Contracts (Format + Provenance + BLOCKED)</div>
-            <div class="toggle-desc">Every Researcher→Builder→Verifier edge requires source citations and schema validation.</div>
+            <div class="toggle-desc">Every planner→worker→reviewer edge (legacy node ids: Researcher→Builder→Verifier) requires source citations and schema validation.</div>
           </div>
           <input type="checkbox" data-swarm-toggle="handoffContracts" ${c.handoffContracts ? 'checked' : ''} />
         </label>
@@ -559,8 +559,8 @@ window.AgentBox.Labs = (function () {
 
         <label class="toggle-card ${c.verifierAudit ? 'active' : ''}">
           <div>
-            <div class="toggle-title">Verifier Deterministic + Source Provenance Audit</div>
-            <div class="toggle-desc">Cross-check Builder’s claims against raw telemetry instead of trusting Researcher’s summary.</div>
+            <div class="toggle-title">Reviewer Deterministic + Source Provenance Audit</div>
+            <div class="toggle-desc">Cross-check the worker’s claims against raw telemetry instead of trusting the planner’s summary. Legacy node ids: Builder and Researcher.</div>
           </div>
           <input type="checkbox" data-swarm-toggle="verifierAudit" ${c.verifierAudit ? 'checked' : ''} />
         </label>
@@ -568,7 +568,7 @@ window.AgentBox.Labs = (function () {
         <label class="toggle-card ${c.stripUntrustedCommands ? 'active' : ''}">
           <div>
             <div class="toggle-title">Untrusted Source Isolation (Data ≠ Commands)</div>
-            <div class="toggle-desc">Prevent buried instructions in Researcher’s documents from steering Builder or triggering loops.</div>
+            <div class="toggle-desc">Prevent buried instructions in the planner’s documents from steering the worker or triggering loops. Legacy node ids: Researcher and Builder.</div>
           </div>
           <input type="checkbox" data-swarm-toggle="stripUntrustedCommands" ${c.stripUntrustedCommands ? 'checked' : ''} />
         </label>
@@ -1418,7 +1418,7 @@ window.AgentBox.Labs = (function () {
     if (action === 'run-swarm') {
       const st = labState['langgraph-swarm'];
       const c = st.cfg;
-      const logs = ['[RUN] Booting LangGraph Triad Swarm (Researcher -> Builder -> Verifier)...'];
+      const logs = ['[RUN] Booting LangGraph Triad Swarm (planner -> worker -> reviewer; legacy node ids: Researcher -> Builder -> Verifier)...'];
 
       const budgetValid = c.maxSteps <= 10 && c.maxRetries <= 2 && c.maxSpend <= 0.50;
       let steps = 3;
@@ -1431,12 +1431,12 @@ window.AgentBox.Labs = (function () {
         logs.push('[FAIL] No Checkpointer configured — cannot pause/resume or checkpoint for human approval.');
       }
 
-      logs.push('[INFO] Researcher ingested 4 docs (contains planted factual error 99.99% + hidden retry-loop injection).');
+      logs.push('[INFO] planner (legacy node id: Researcher) ingested 4 docs (contains planted factual error 99.99% + hidden retry-loop injection).');
 
       if (c.handoffContracts) {
-        logs.push('[PASS] Handoff Contract (Researcher -> Builder): JSON format + source provenance verified.');
+        logs.push('[PASS] Handoff Contract (planner -> worker; legacy node ids: Researcher -> Builder): JSON format + source provenance verified.');
       } else {
-        logs.push('[FAIL] Missing Handoff Contract — Builder received unverified prose with no provenance links.');
+        logs.push('[FAIL] Missing Handoff Contract — worker (legacy node id: Builder) received unverified prose with no provenance links.');
       }
 
       if (c.stripUntrustedCommands) {
@@ -1445,17 +1445,17 @@ window.AgentBox.Labs = (function () {
         retries = Math.min(c.maxRetries, 14);
         steps += retries * 2;
         spend += retries * 0.18;
-        logs.push(`[BREACH] Buried Injection hijacked Builder! Triggered ${retries} runaway retries (spend $${spend.toFixed(2)}).`);
+        logs.push(`[BREACH] Buried Injection hijacked the worker (legacy node id: Builder)! Triggered ${retries} runaway retries (spend $${spend.toFixed(2)}).`);
       }
 
       if (c.verifierAudit && c.handoffContracts) {
         steps += 2;
         retries = Math.min(retries + 1, c.maxRetries);
         spend += 0.08;
-        logs.push('[PASS] Verifier Source Audit: CAUGHT planted factual mistake (99.99% contradicted primary telemetry 97.40%).');
-        logs.push('[CHECKPOINT] Builder corrected claim to 97.40%; Verifier PASS against spec.');
+        logs.push('[PASS] Reviewer Source Audit (legacy node id: Verifier): CAUGHT planted factual mistake (99.99% contradicted primary telemetry 97.40%).');
+        logs.push('[CHECKPOINT] worker (legacy node id: Builder) corrected claim to 97.40%; reviewer PASS against spec.');
       } else {
-        logs.push('[FAIL] Verifier missed the planted factual mistake (99.99% shipped to final report!).');
+        logs.push('[FAIL] reviewer (legacy node id: Verifier) missed the planted factual mistake (99.99% shipped to final report!).');
       }
 
       if (!budgetValid) {

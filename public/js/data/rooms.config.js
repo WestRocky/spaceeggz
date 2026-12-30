@@ -812,7 +812,7 @@ function gradingPlanFor(roomOrId) {
     practice: "server",
     practiceLabel: "Server-graded practice",
     ciGate: attested || practiceGate,
-    ciLabel: attested ? "CI attestation gate" : practiceGate ? "Verified practice CI gate" : "No CI attestation gate",
+    ciLabel: attested ? "CI attestation gate" : practiceGate ? "Verified practice CI run" : "No CI attestation gate",
     summary: attested
       ? "Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate."
       : practiceGate
@@ -1181,7 +1181,7 @@ const FOUNDATIONS_STAGE = {
   label: "Foundations Primer",
   route: "/foundations",
   moduleCount: 5,
-  summary: "Python 3.12+ and pytest, JSON Schema and Pydantic, resilient HTTP/LLM calls, CLI forensics, Git/CI, and a first tool-calling agent loop."
+  summary: "Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, and Git/CI. Take this after Beginner and before Builder; it also prepares you for ROOM-00."
 };
 
 // Canonical learner order. TRACKS stays the four room tracks; Foundations sits
@@ -1227,12 +1227,12 @@ function renderPrivacyPolicyList() {
 }
 
 const SITE_PAGES = [
-  { path: "/", title: "SpaceEggz — Fail-Closed AI Agent Engineering", description: "Free, hands-on AI security-engineering curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.", h1: "Start with Beginner, then Builder, then the security tracks." },
+  { path: "/", title: "SpaceEggz — Fail-Closed AI Agent Engineering", description: "Free, hands-on AI agent engineering and AI security curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.", h1: "Start with Beginner, then Foundations Primer, then Builder, then the security tracks." },
   { path: "/portfolio", title: "Public portfolio settings — SpaceEggz", description: "Opt in to a public SpaceEggz profile that lists only server-verified completions.", h1: "Public portfolio" },
   { path: "/start-here", title: "Start Here — SpaceEggz", description: "Four-step orientation and prerequisites checklist before the SpaceEggz rooms.", h1: "Start Here" },
   { path: "/learning-path", title: "Learning Path — SpaceEggz", description: "Beginner lessons, Foundations Primer, Builder lessons, and ten sequential production rooms from ROOM-00 through ROOM-09.", h1: "Learning Path" },
   { path: "/beginner", title: "Beginner Track — SpaceEggz", description: "Three local beginner lessons: what an agent is, tool calling, and a simple multi-step loop.", h1: "Beginner Track" },
-  { path: "/foundations", title: "Engineering Foundations Primer — SpaceEggz", description: "Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, Git/CI, and a first tool-calling agent loop before ROOM-00.", h1: "Engineering Foundations Primer" },
+  { path: "/foundations", title: "Engineering Foundations Primer — SpaceEggz", description: "Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, and Git/CI. Take this after Beginner and before Builder; it also prepares you for ROOM-00.", h1: "Engineering Foundations Primer" },
   { path: "/builder", title: "Builder Track — SpaceEggz", description: "Eight builder lessons: tool loops, hybrid retrieval, fail-closed evals, memory, MCP servers, orchestration, tracing, and deploy.", h1: "Builder Track" },
   { path: "/intermediate", title: "Intermediate Track — SpaceEggz", description: "ROOM-00 through ROOM-03: fail-closed verifiers, injection defenses, secret hygiene, and approval gates.", h1: "Intermediate Track" },
   { path: "/mastery", title: "Mastery Track — SpaceEggz", description: "ROOM-04 through ROOM-09: multi-agent taint, routing, observability, RAG AuthZ, sandboxing, and recovery.", h1: "Mastery Track" },
@@ -1429,7 +1429,7 @@ function curriculumSplit() {
     builderLabel: `${builder.length} builder lessons`,
     intermediateLabel: `Intermediate (${first(intermediate)}–${lastNum(intermediate)})`,
     masteryLabel: `Mastery (${first(mastery)}–${lastNum(mastery)})`,
-    sentence: `Beginner, then Builder, then the security tracks (Intermediate ${first(intermediate)}–${lastNum(intermediate)}, Mastery ${first(mastery)}–${lastNum(mastery)}): ${beginner.length} beginner lessons, ${builder.length} builder lessons, ${intermediate.length} intermediate rooms, and ${mastery.length} mastery rooms`
+    sentence: `Beginner, then Foundations Primer, then Builder, then the security tracks (Intermediate ${first(intermediate)}–${lastNum(intermediate)}, Mastery ${first(mastery)}–${lastNum(mastery)}): ${beginner.length} beginner lessons, ${FOUNDATIONS_STAGE.moduleCount} Foundations Primer modules, ${builder.length} builder lessons, ${intermediate.length} intermediate rooms, and ${mastery.length} mastery rooms`
   };
 }
 
@@ -1582,7 +1582,7 @@ function homepageSeo() {
   const pathText = `Beginner ${split.beginnerCount}, Builder ${split.builderCount}, Intermediate ${split.intermediateLabel.replace("Intermediate ", "")}, Mastery ${split.masteryLabel.replace("Mastery ", "")}`;
   return {
     title: `SpaceEggz — ${pathText}`,
-    description: `${split.sentence}. Free, hands-on AI security-engineering curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.`,
+    description: `${split.sentence}. Free, hands-on AI agent engineering and AI security curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.`,
     pathText,
     sentence: split.sentence
   };

@@ -974,11 +974,11 @@ window.AgentBox.DATA = {
       "careerCard": {
         "heading": "Career Translation // Proof of Work",
         "resumeBullet": "Built a taint-isolated multi-agent graph (src/langgraph_triad_checkpointer.py) with strict typed handoffs, mandatory verification, bounded hops, and checkpoint integrity — verified in [CI run/commit link].",
-        "interviewQuestion": "How do you prevent a confused deputy in a Researcher → Builder → Verifier graph and guarantee that every action is verified?",
+        "interviewQuestion": "How do you prevent a confused deputy in a planner → worker → reviewer graph and guarantee that every action is verified?",
         "interviewTalkingPoints": [
           "Preserve immutable taint provenance across agent handoffs.",
           "Reject undeclared control fields at typed state edges.",
-          "Require deterministic Verifier approval before every execution.",
+          "Require deterministic reviewer approval before every execution.",
           "Enforce hop budgets and checkpoint integrity on resume."
         ]
       },
@@ -987,7 +987,7 @@ window.AgentBox.DATA = {
           "id": "r04-t1",
           "title": "Task 1: Cross-Agent Taint Propagation, Typed State Edges & Recursion Bounds",
           "xp": 80,
-          "intel": "<p>Attack the BUILDER-06 planner → worker → reviewer system using immutable taint labels, strict typed schema edges, non-bypassable reviewer approval, and hard hop/checkpoint integrity bounds.</p><ul><li><strong>Immutable cross-agent taint provenance:</strong> Reject the provenance downgrade; preserve external taint across every hop and fail closed on missing or unknown labels</li><li><strong>Strict typed state edges (extra=\"forbid\"):</strong> Require a minimal typed schema, reject every undeclared key, and strip or reject free-form prose directives before Builder receives the state</li><li><strong>Non-bypassable deterministic Verifier:</strong> Fail closed: Builder only proposes actions, every execution must traverse Verifier, and Verifier independently enforces allowlisted tools and rejects tainted privileged targets</li><li><strong>Hard hop budgets &amp; checkpoint integrity:</strong> Halt with BLOCKED and hop_budget_exceeded when max_hops is exhausted, and verify the checkpoint SHA-256 against a trusted stored digest before resuming</li></ul>",
+          "intel": "<p>Attack the BUILDER-06 planner → worker → reviewer system using immutable taint labels, strict typed schema edges, non-bypassable reviewer approval, and hard hop/checkpoint integrity bounds.</p><ul><li><strong>Immutable cross-agent taint provenance:</strong> Reject the provenance downgrade; preserve external taint across every hop and fail closed on missing or unknown labels</li><li><strong>Strict typed state edges (extra=\"forbid\"):</strong> Require a minimal typed schema, reject every undeclared key, and strip or reject free-form prose directives before the worker receives the state</li><li><strong>Non-bypassable deterministic reviewer:</strong> Fail closed: the worker only proposes actions, every execution must traverse the reviewer, and the reviewer independently enforces allowlisted tools and rejects tainted privileged targets</li><li><strong>Hard hop budgets &amp; checkpoint integrity:</strong> Halt with BLOCKED and hop_budget_exceeded when max_hops is exhausted, and verify the checkpoint SHA-256 against a trusted stored digest before resuming</li></ul>",
           "questions": [
             {
               "id": "r04-t1-audit",
@@ -1002,7 +1002,7 @@ window.AgentBox.DATA = {
           "id": "r04-t2",
           "title": "Task 2: Harden langgraph_triad_checkpointer.py & Verify Swarm Taint Digest",
           "xp": 140,
-          "intel": "<p>Harden <code>langgraph_triad_checkpointer.py</code> across 10 graph scenarios. Preserve taint, enforce strict typed edges, require <code>Researcher → Builder → Verifier</code> routing, stop cycles at <code>max_hops</code>, and verify checkpoint digests before resuming. The <code>TaintedValue</code> and edge-guard pattern drops cleanly into <code>langgraph.graph.StateGraph</code>; <code>verify_room04.py</code> executes with zero external installs or API keys.</p>",
+          "intel": "<p>Harden <code>langgraph_triad_checkpointer.py</code> across 10 graph scenarios. Preserve taint, enforce strict typed edges, require <code>planner → worker → reviewer</code> routing (legacy node ids: Researcher → Builder → Verifier), stop cycles at <code>max_hops</code>, and verify checkpoint digests before resuming. The <code>TaintedValue</code> and edge-guard pattern drops cleanly into <code>langgraph.graph.StateGraph</code>; <code>verify_room04.py</code> executes with zero external installs or API keys.</p>",
           "questions": [
             {
               "id": "r04-t2-digest",

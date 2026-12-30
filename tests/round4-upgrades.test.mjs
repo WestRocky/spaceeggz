@@ -29,7 +29,7 @@ test('homepage and lesson HTML no longer leak ROOM-00 event answers or local-che
 
 test('homepage stays on the learning path and does not eagerly load room, operator, or capstone bundles', () => {
   const html = readFileSync('public/index.html', 'utf8');
-  assert.match(html, /Start with Beginner, then Builder, then the security tracks/);
+  assert.match(html, /Start with Beginner, then Foundations Primer, then Builder, then the security tracks/);
   assert.doesNotMatch(html, /operatorProfile\.js/);
   assert.doesNotMatch(html, /capstone\.js/);
   assert.doesNotMatch(html, /room00Lab\.js/);
@@ -55,8 +55,8 @@ test('BUILDER-03 template pins Actions and fails closed', () => {
     assert.match(ref.split('@')[1] || '', /^[0-9a-f]{40}$/);
   }
   const suite = readFileSync('templates/builder-03-evals/tests/test_agent_evals.py', 'utf8');
-  assert.match(suite, /ignored tool result/);
-  assert.match(suite, /cited unretrieved chunk/);
+  assert.match(suite, /eval_02_ignored_tool_result_fails/);
+  assert.match(suite, /eval_04_unretrieved_citation_fails/);
   const tests = [...suite.matchAll(/^def test_/gm)];
   assert.ok(tests.length >= 20, `expected at least 20 eval cases, got ${tests.length}`);
 });

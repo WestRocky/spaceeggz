@@ -159,7 +159,20 @@
 
     <!-- Main Dynamic Workspace -->
     <main id="main-content" class="main-content">
-      <section class="panel" data-route-fallback="/capstone"><div class="eyebrow">SPACEEGGZ</div><h1>Build a production agent project as you learn</h1><p>Build a production agent project beside the SpaceEggz Proof of Work rooms.</p><p><a class="btn btn-primary" href="/beginner/01">Enter BEGINNER-01 →</a></p></section>
+      <section class="panel" data-route-fallback="/capstone">
+      <div class="eyebrow">CAPSTONE</div>
+      <h1>Build a production agent project as you learn</h1>
+      <p>Ship a production agent project with Python 3.12+, Git &amp; GitHub Actions, JSON Schema / Pydantic, CLI debugging, and basic REST/LLM API error handling. Design, test, and prove the system in CI as you finish the rooms.</p>
+      <h2>Four stages</h2>
+      <ol class="start-plain-list"><li><strong>Capstone Charter</strong> — Problem, user, success criteria, and safety boundary.</li><li><strong>Tools &amp; Harness Design</strong> — Inputs, tools or data sources, and where human approval sits.</li><li><strong>Guardrails &amp; Eval Suite</strong> — Test cases, edge cases, and how you measure accuracy and safety.</li><li><strong>Failure-Mode Postmortem</strong> — What broke in testing and how you fixed it.</li></ol>
+      <h2>Starter options</h2>
+      <ul class="start-plain-list"><li><strong>Inbox &amp; Support Triage Helper</strong> (Everyday Ops): Sorts incoming maintenance or support requests by urgency, drafts replies for human approval, and never sends automatically.</li><li><strong>Home Network &amp; Log Watchdog</strong> (Network Security): Summarizes suspicious login attempts or unknown devices from a log file into a plain-English morning brief.</li><li><strong>Receipt &amp; Invoice Sanity Checker</strong> (SMB / Finance): Reads monthly vendor bills, flags duplicates or surprise price jumps, and exports a clean summary.</li><li><strong>Study &amp; Research Synthesizer</strong> (Learning / Career): Turns messy notes, articles, or job descriptions into a structured study plan and practice quiz.</li><li><strong>Meeting &amp; Task Follow-Up Tracker</strong> (Office / Team Productivity): Extracts action items, owners, and deadlines from meeting notes and flags anything overdue.</li><li><strong>Air-Gapped Document Triage</strong> (Public-sector brief): Brief only: triage classified-style documents with RBAC and a cryptographic audit chain. No grader is claimed for this starter.</li><li><strong>Incident-Response Containment Agent</strong> (Incident response brief): Brief only: contain an incident with blast-radius caps. No grader is claimed for this starter.</li></ul>
+      <h2>CI requirements</h2>
+      <p>CI must run <code>scripts/enforce_eval_gate.py</code> with at least 50 tests, 100% passes on test_schema, test_injection, test_fail_closed, and zero skips. Probabilistic eval metrics such as schema pass rate on live-model cases are reported separately with confidence intervals. They do not relax the 100% security and fail-closed invariant gate.</p>
+      <h2>Tier 1 and Tier 2</h2>
+      <p>A passing self-hosted run is Tier 1 · Self-Verified / Unattested. Tier 2 is a Cosign/OIDC bundle from the public grader repository when that attestation exists. SpaceEggz does not invent a signed bundle. Completions are not hiring evidence or certifications. Control Mapping Targets only — not a certification.</p>
+      <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
+    </section>
     </main>
 
     <footer class="site-footer" role="contentinfo">

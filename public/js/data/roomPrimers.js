@@ -84,12 +84,12 @@ window.AgentBox.ROOM_PRIMERS = {
   <summary>04 // Orientation &amp; Analogy — Multi-Agent Taint Provenance &amp; Swarm Routing</summary>
   <div class="room-primer-body">
     <p class="primer-label">Simple Mental Model</p>
-    <p class="primer-analogy">Contain indirect payloads inside a Researcher → Builder → Verifier state graph using immutable taint labels, strict typed schema edges, non-bypassable Verifier approval, and hard hop/checkpoint integrity bounds.</p>
+    <p class="primer-analogy">Contain indirect payloads inside a planner → worker → reviewer state graph using immutable taint labels, strict typed schema edges, non-bypassable reviewer approval, and hard hop/checkpoint integrity bounds. Legacy node ids remain Researcher, Builder, and Verifier so existing digests stay valid.</p>
     <p class="primer-label">Field Glossary</p>
     <ul class="primer-glossary">
       <li><strong>Immutable cross-agent taint provenance:</strong> Reject the provenance downgrade; preserve external taint across every hop and fail closed on missing or unknown labels</li>
-      <li><strong>Strict typed state edges (extra="forbid"):</strong> Require a minimal typed schema, reject every undeclared key, and strip or reject free-form prose directives before Builder receives the state</li>
-      <li><strong>Non-bypassable deterministic Verifier:</strong> Fail closed: Builder only proposes actions, every execution must traverse Verifier, and Verifier independently enforces allowlisted tools and rejects tainted privileged targets</li>
+      <li><strong>Strict typed state edges (extra="forbid"):</strong> Require a minimal typed schema, reject every undeclared key, and strip or reject free-form prose directives before the worker receives the state</li>
+      <li><strong>Non-bypassable deterministic reviewer:</strong> Fail closed: the worker only proposes actions, every execution must traverse the reviewer, and the reviewer independently enforces allowlisted tools and rejects tainted privileged targets</li>
       <li><strong>Hard hop budgets &amp; checkpoint integrity:</strong> Halt with BLOCKED and hop_budget_exceeded when max_hops is exhausted, and verify the checkpoint SHA-256 against a trusted stored digest before resuming</li>
     </ul>
   </div>

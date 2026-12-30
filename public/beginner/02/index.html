@@ -166,6 +166,9 @@
       <p>The model proposes a tool name and arguments. The harness validates that call, runs the tool, and returns the result.</p>
       <p>This beginner room teaches tool calling. Quizzes and the lab are graded on the server.</p>
       <p class="muted" data-grading-plan="beginner-02">Every task in this lesson is server-graded practice. This lesson has no CI attestation gate.</p>
+      
+      
+      
       <ol class="start-plain-list"><li><strong>Task 1: Separate proposal from execution</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Tool calling is a contract. The model emits a structured proposal such as {&quot;name&quot;:&quot;lookup_order&quot;,&quot;arguments&quot;:{&quot;order_id&quot;:&quot;A19&quot;}} . Your harness decides whether that proposal is allowed. If the name is unknown, or the arguments are the wrong type, reject the call. Do not guess a nearby tool and do not run free-form text as code.</p><ul><li>Who should execute a tool after the model proposes it?</li></ul></li><li><strong>Task 2: Write a harness that validates and runs one tool</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Open the hands-on lab and complete runToolCall . The harness must reject unknown tools and bad arguments, then return the tool result. The quiz below is only a check after the build.</p><ul><li>The user asks, &quot;What is the status of order A19?&quot; Which tool call is the honest match?</li></ul></li><li><strong>Task 3: Return the tool result to the loop</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>After the tool runs, the result is an observation. The next model turn should see that observation. Hiding the result, or treating a tool error as success, breaks the loop.</p><ul><li>The lookup tool returns {&quot;status&quot;:&quot;shipped&quot;} . What should the agent do next?</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> Write a tool-call harness</p>
       <pre class="prerender-starter"><code>function runToolCall(proposal, tools) {
@@ -177,7 +180,8 @@
 </code></pre>
       <p class="muted">The starter uses a deterministic mock model. It is not a live model and it needs no paid API key.</p>
       
-      <p><a class="btn btn-primary" href="/beginner/02">Enter BEGINNER-02 →</a></p>
+      
+      <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
     </section>
     </main>
 

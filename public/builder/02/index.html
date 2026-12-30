@@ -166,6 +166,9 @@
       <p>Chunk a small corpus, compare BM25 with a tiny hashed embedding, rank with a hybrid score, and cite only retrieved chunk ids.</p>
       <p>This builder room teaches hybrid retrieval. Hidden queries are graded on the server.</p>
       <p class="muted" data-grading-plan="builder-02">Every task in this lesson is server-graded practice. This lesson has no CI attestation gate.</p>
+      
+      
+      
       <ol class="start-plain-list"><li><strong>Task 1: Chunk, retrieve, then answer</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Write answerWithCitations(query, corpus) . Chunk each document (size 160, overlap 40), score chunks with BM25 (k1=1.2, b=0.75) and a 32-d hashed bag-of-words embedding, rank with 0.5 * minmax(BM25) + 0.5 * minmax(cosine) , retrieve the top 2, and return answer , citations , retrievedIds , bm25Ids , and embedIds .</p><ul><li>What must the answer include?</li></ul></li><li><strong>Task 2: Cite only retrieved chunks</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Citing a chunk that was not retrieved is a failed check.</p><ul><li>The answer cites chunk_secret, which was not retrieved. What happens?</li></ul></li><li><strong>Task 3: Use the chunk text</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Submit the hands-on function. Hidden queries are graded on the server.</p><ul><li>Retrieved text is…</li><li>Submit answerWithCitations for server grading.</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> Compare BM25, embeddings, and hybrid ranking</p>
       <pre class="prerender-starter"><code>function answerWithCitations(query, corpus) {
@@ -178,7 +181,8 @@
 </code></pre>
       <p class="muted">The starter uses a deterministic mock model. It is not a live model and it needs no paid API key.</p>
       
-      <p><a class="btn btn-primary" href="/builder/02">Enter BUILDER-02 →</a></p>
+      
+      <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
     </section>
     </main>
 

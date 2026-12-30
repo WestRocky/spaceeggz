@@ -75,6 +75,13 @@ const ROUTES = [
   '/terms',
   '/command-hq',
   '/u/reference',
+  '/start-here',
+  '/learning-path',
+  '/foundations',
+  '/capstone',
+  '/field-manual',
+  '/contact',
+  '/operator/reference',
   ...rooms.map((room) => room.routes.room)
 ];
 

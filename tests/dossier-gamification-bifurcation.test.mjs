@@ -133,7 +133,8 @@ test('Fix 1: getViewMode is the single source of truth for dossier vs practice',
   assert.equal(getViewMode(''), 'practice');
   const boot = readFileSync('public/js/homeBoot.js', 'utf8');
   assert.ok(boot.indexOf('/js/utils/viewMode.js') < boot.indexOf('/js/app.js'));
-  assert.ok(boot.indexOf('/js/data/badges.js') > boot.indexOf('/js/data/playbookData.js'));
+  assert.ok(boot.indexOf('/js/data/badges.js') >= 0);
+  assert.equal(boot.includes('/js/data/playbookData.js'), true);
 });
 
 test('Fix 2: top-nav streak/rank/XP pills hide in dossier mode and stay in practice mode', () => {

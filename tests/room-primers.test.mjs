@@ -79,7 +79,7 @@ const EXPECTED = {
   'room-04': {
     "summary": "04 // Orientation &amp; Analogy — Multi-Agent Taint Provenance &amp; Swarm Routing",
     "mentalModel": "Simple Mental Model",
-    "analogy": "Contain indirect payloads inside a Researcher → Builder → Verifier state graph using immutable taint labels, strict typed schema edges, non-bypassable Verifier approval, and hard hop/checkpoint integrity bounds.",
+    "analogy": "Contain indirect payloads inside a planner → worker → reviewer state graph using immutable taint labels, strict typed schema edges, non-bypassable reviewer approval, and hard hop/checkpoint integrity bounds. Legacy node ids remain Researcher, Builder, and Verifier so existing digests stay valid.",
     "glossary": [
         [
             "Immutable cross-agent taint provenance:",
@@ -87,11 +87,11 @@ const EXPECTED = {
         ],
         [
             "Strict typed state edges (extra=\"forbid\"):",
-            "Require a minimal typed schema, reject every undeclared key, and strip or reject free-form prose directives before Builder receives the state"
+            "Require a minimal typed schema, reject every undeclared key, and strip or reject free-form prose directives before the worker receives the state"
         ],
         [
-            "Non-bypassable deterministic Verifier:",
-            "Fail closed: Builder only proposes actions, every execution must traverse Verifier, and Verifier independently enforces allowlisted tools and rejects tainted privileged targets"
+            "Non-bypassable deterministic reviewer:",
+            "Fail closed: the worker only proposes actions, every execution must traverse the reviewer, and the reviewer independently enforces allowlisted tools and rejects tainted privileged targets"
         ],
         [
             "Hard hop budgets &amp; checkpoint integrity:",

@@ -5,7 +5,7 @@
       "id": "p1",
       "code": "P1",
       "title": "Python 3.12+ & pytest Discipline",
-      "objective": "Get fluent with a typed Python 3.12+ project and a pytest suite before ROOM-00.",
+      "objective": "Get fluent with a typed Python 3.12+ project and a pytest suite after Beginner and before Builder. This also prepares you for ROOM-00.",
       "deliverable": "Initialize a project with uv, write typed functions, and build a 10-test pytest suite using pytest.raises and fixtures.",
       "drill": "Deliberately trigger TypeError, ImportError, and assertion mismatches; read multi-frame stack traces bottom-up without an AI shortcut.",
       "command": "uv run pytest -q"

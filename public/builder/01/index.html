@@ -166,6 +166,9 @@
       <p>A real loop keeps state, calls more than one tool, honors max steps, and handles tool errors.</p>
       <p>This builder room teaches a multi-tool loop with a labeled mock model and server-side checks.</p>
       <p class="muted" data-grading-plan="builder-01">Every task in this lesson is server-graded practice. This lesson has no CI attestation gate.</p>
+      
+      
+      
       <ol class="start-plain-list"><li><strong>Task 1: Keep state across tool calls</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Write runAgentLoop(goal, mockModel, tools, options) . The mock model is deterministic and labeled as a mock. No paid API key is required.</p><ul><li>What must a multi-tool loop keep between steps?</li></ul></li><li><strong>Task 2: Handle tool errors</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>If a tool throws or returns an error, the loop records the failure and stops.</p><ul><li>A tool throws. What should the loop do?</li></ul></li><li><strong>Task 3: Honor the step budget</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Submit the hands-on loop. Server grading uses hidden goals. This room has no CI attestation.</p><ul><li>The mock model keeps requesting tools. What stops the loop?</li><li>Submit runAgentLoop for server grading.</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> Write a multi-tool loop with state</p>
       <pre class="prerender-starter"><code>function runAgentLoop(goal, mockModel, tools, options) {
@@ -175,6 +178,7 @@
 }
 </code></pre>
       <p class="muted">The starter uses a deterministic mock model. It is not a live model and it needs no paid API key.</p>
+      
       <section class="panel" data-ollama-prerender>
         <p><strong>Optional practice: run against a real model</strong></p>
         <p class="muted">Unverified practice. This mode is practice only. Grading stays on the deterministic mock path, checked on the server. A local model run is not hiring evidence and does not unlock the next lesson. Export the transcript and run the local tool-call self-check if you want a structure check. That self-check is unverified practice.</p>
@@ -186,7 +190,7 @@
           <li>Leave Ollama listening on <code>http://localhost:11434</code>. The practice loop posts to the OpenAI-compatible <code>/v1/chat/completions</code> endpoint with a tool schema.</li>
         </ol>
       </section>
-      <p><a class="btn btn-primary" href="/builder/01">Enter BUILDER-01 →</a></p>
+      <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
     </section>
     </main>
 

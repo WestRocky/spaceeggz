@@ -26,7 +26,8 @@ import {
   scriptsForRoute,
   stylesForRoute,
   navViewForPath,
-  tracks
+  tracks,
+  capstoneGate
 } from "../public/js/data/rooms.config.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -46,13 +47,26 @@ function loadBrowserModule(rel) {
 const playbook = loadBrowserModule("public/js/data/playbookData.js").DATA;
 const beginnerLabs = loadBrowserModule("public/js/beginnerHandsOn.js").BeginnerHandsOn;
 const builderLabs = loadBrowserModule("public/js/builderHandsOn.js").BuilderHandsOn;
+const foundationsModules = loadBrowserModule("public/js/data/foundationsData.js").FoundationsData.MODULES;
+const capstone = loadBrowserModule("public/js/data/capstoneData.js").CAPSTONE;
+const codexEntries = loadBrowserModule("public/js/data/codexEntries.js").CODEX_ENTRIES;
 
 function playbookRoom(id) {
   return ((playbook && playbook.rooms) || []).find((room) => room.id === id) || null;
 }
 
+function decodeEntities(value) {
+  return String(value || "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
 function stripTags(html) {
-  return String(html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return decodeEntities(String(html || "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 }
 
 function starterFor(room) {
@@ -117,24 +131,82 @@ function firstRoomFor(path) {
 
 function fallbackButton(path) {
   if (path === "/placement") {
-    return `<p><a class="btn btn-primary" href="/placement">Open placement diagnostic →</a></p>`;
+    return `<p><a class="btn btn-primary" href="/beginner/01">Open BEGINNER-01 →</a></p>`;
   }
   if (path === "/portfolio") {
-    return `<p><a class="btn btn-primary" href="/portfolio">Open public portfolio settings →</a></p>`;
+    return `<p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>`;
   }
   if (path === "/foundations") {
-    return `<p><a class="btn btn-primary" href="/foundations">Open Foundations Primer →</a></p>`;
+    return `<p><a class="btn btn-primary" href="/builder">Continue to Builder →</a></p>`;
   }
   if (path === "/learning-path") {
-    return `<p><a class="btn btn-primary" href="/learning-path">Open Learning Path →</a></p>`;
+    return `<p><a class="btn btn-primary" href="/beginner/01">Open BEGINNER-01 →</a></p>`;
   }
   if (path === "/start-here") {
-    return `<p><a class="btn btn-primary" href="/start-here">Open Start Here →</a></p>`;
+    return `<p><a class="btn btn-primary" href="/beginner/01">Open BEGINNER-01 →</a></p>`;
+  }
+  if (path === "/capstone") {
+    return `<p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>`;
+  }
+  if (path === "/field-manual") {
+    return `<p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>`;
+  }
+  if (path === "/contact") {
+    return `<p><a class="btn btn-primary" href="/faq">Read the FAQ →</a></p>`;
+  }
+  if (path === "/operator/reference") {
+    return `<p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>`;
   }
   const room = firstRoomFor(path);
   if (!room) return "";
-  const href = room.routes.pow === path ? room.routes.pow : room.routes.room;
+  const href = room.routes.pow === path ? room.routes.room : room.routes.room;
+  if (href === path) {
+    return `<p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>`;
+  }
   return `<p><a class="btn btn-primary" href="${escapeHtml(href)}">Enter ${escapeHtml(room.code)} →</a></p>`;
+}
+
+function builderTemplateFolder(room) {
+  const folders = {
+    "builder-03": "templates/builder-03-evals/",
+    "builder-04": "templates/builder-04-memory/",
+    "builder-05": "templates/builder-05-mcp-server/",
+    "builder-06": "templates/builder-06-orchestration/",
+    "builder-07": "templates/builder-07-tracing/",
+    "builder-08": "templates/builder-08-deploy/"
+  };
+  return folders[room.id] || "";
+}
+
+function builderChecklistHtml(room) {
+  const folder = builderTemplateFolder(room);
+  if (!folder) return "";
+  const href = `https://github.com/WestRocky/spaceeggz/tree/main/${folder.replace(/\/$/, "")}`;
+  return `<section class="panel" data-builder-completion-checklist="${escapeHtml(room.id)}">
+        <div class="eyebrow">HOW TO COMPLETE ${escapeHtml(room.code)}</div>
+        <ol class="start-plain-list">
+          <li data-check-step="questions">Answer the lesson checks. Status: not recorded in this static view.</li>
+          <li data-check-step="lab">Pass the server-graded browser lab. Status: not recorded in this static view.</li>
+          <li data-check-step="ci">Verify a GitHub Actions run of the lesson template. Status: not recorded in this static view.</li>
+        </ol>
+        <p><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Open ${escapeHtml(folder)} on GitHub</a></p>
+      </section>`;
+}
+
+function room04RoleMapHtml() {
+  return `<section class="panel" data-room04-role-map>
+        <div class="eyebrow">ROLE NAMES</div>
+        <h2>planner → worker → reviewer</h2>
+        <p>ROOM-04 uses the same BUILDER-06 roles. Some graded files still store the original node ids so existing digests and submissions stay valid.</p>
+        <table>
+          <thead><tr><th>Canonical role</th><th>Legacy node id</th></tr></thead>
+          <tbody>
+            <tr><td>planner</td><td>Researcher</td></tr>
+            <tr><td>worker</td><td>Builder</td></tr>
+            <tr><td>reviewer</td><td>Verifier</td></tr>
+          </tbody>
+        </table>
+      </section>`;
 }
 
 function lessonBody(room) {
@@ -142,9 +214,9 @@ function lessonBody(room) {
   const plan = gradingPlanFor(room);
   const tasks = ((content && content.tasks) || []).map((task, idx, list) => {
     const prompts = (task.questions || []).map((question) => `<li>${escapeHtml(stripTags(question.prompt || question.id))}</li>`).join("");
-    const ciTask = plan && plan.ciGate && idx === list.length - 1;
-    const label = plan ? (ciTask ? plan.ciLabel : plan.practiceLabel) : "";
-    return `<li><strong>${escapeHtml(task.title)}</strong>${label ? ` <span class="tag ${ciTask ? "tag-cyan" : "tag-muted"}" data-task-grade-kind="${ciTask ? "ci" : "server"}">${escapeHtml(label)}</span>` : ""}${task.intel ? `<p>${escapeHtml(stripTags(task.intel))}</p>` : ""}${prompts ? `<ul>${prompts}</ul>` : ""}</li>`;
+    const attestedCiTask = plan && plan.ciGate && plan.ciLabel === "CI attestation gate" && idx === list.length - 1;
+    const label = plan ? (attestedCiTask ? plan.ciLabel : plan.practiceLabel) : "";
+    return `<li><strong>${escapeHtml(task.title)}</strong>${label ? ` <span class="tag ${attestedCiTask ? "tag-cyan" : "tag-muted"}" data-task-grade-kind="${attestedCiTask ? "ci" : "server"}">${escapeHtml(label)}</span>` : ""}${task.intel ? `<p>${escapeHtml(stripTags(task.intel))}</p>` : ""}${prompts ? `<ul>${prompts}</ul>` : ""}</li>`;
   }).join("");
   const starter = starterFor(room);
   const mockNote = room.track === "beginner" || room.track === "builder"
@@ -163,10 +235,21 @@ function lessonBody(room) {
         </ol>
       </section>`
     : "";
-  return `<ol class="start-plain-list">${tasks}</ol>
+  const folder = builderTemplateFolder(room);
+  const ciPanel = folder
+    ? `<section class="panel" data-builder-eval-template>
+        <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
+        <p>Lesson completion requires a verified GitHub Actions run of <a href="https://github.com/WestRocky/spaceeggz/tree/main/${escapeHtml(folder.replace(/\/$/, ""))}">${escapeHtml(folder)}</a>. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
+      </section>`
+    : "";
+  return `${room.id === "room-00" ? `<section class="panel" data-room00-builder-notice><p><strong>Builder track recommended.</strong> Finish BUILDER-01 through BUILDER-08 first unless you already build agents. ROOM-00 stays open. <a href="/builder">Open the Builder track →</a></p></section>` : ""}
+      ${room.id === "room-04" ? room04RoleMapHtml() : ""}
+      ${builderChecklistHtml(room)}
+      <ol class="start-plain-list">${tasks}</ol>
       <p><strong>Hands-on lab:</strong> ${escapeHtml(room.labTitle)}</p>
       ${starter ? `<pre class="prerender-starter"><code>${escapeHtml(starter)}</code></pre>` : ""}
       ${mockNote}
+      ${ciPanel}
       ${ollama}`;
 }
 
@@ -318,6 +401,110 @@ function fallbackHtml(meta) {
       ${fallbackButton(path)}
     </section>`;
   }
+  if (path === "/start-here") {
+    return `<section class="panel" data-route-fallback="/start-here">
+      <div class="eyebrow">OPERATOR ORIENTATION</div>
+      <h1>Start Here</h1>
+      <p>Follow these four steps to get oriented. Completions are practice records, not hiring evidence or certifications.</p>
+      <section class="panel engineering-prereqs" data-engineering-prereqs>
+        <h2>Recommended engineering prerequisites</h2>
+        <p>Python 3.12+, Git and GitHub Actions, JSON Schema / Pydantic, CLI debugging, and basic REST/LLM API error handling.</p>
+        <p class="muted">These prerequisites are recommended. They are not a certification requirement. Control Mapping Targets only — not a certification.</p>
+      </section>
+      <ol class="start-steps">
+        <li class="panel start-step"><div class="start-step-num">1</div><div><h2>Sign in</h2><p>Create a free account so progress can follow you. Guests can still try the lessons. Guest progress stays in this browser until you sign in.</p></div></li>
+        <li class="panel start-step"><div class="start-step-num">2</div><div><h2>Open your first lesson</h2><p>New learners start at <a href="/beginner/01">BEGINNER-01</a>, then the <a href="/foundations">Foundations Primer</a>, <a href="/builder">Builder</a>, <a href="/intermediate">Intermediate</a>, and <a href="/mastery">Mastery</a>. Experienced learners can go to <a href="/room/00">ROOM-00</a>. The <a href="/placement">placement diagnostic</a> only recommends a starting point and does not unlock rooms.</p></div></li>
+        <li class="panel start-step"><div class="start-step-num">3</div><div><h2>Save Proof of Work to GitHub</h2><p>When you want a public record of finished production rooms, sign in, create one SpaceEggz portfolio repository, install the SpaceEggz GitHub App on only that repo, then open GitHub PoW and sync. Local checkpoints are not hiring evidence.</p></div></li>
+        <li class="panel start-step"><div class="start-step-num">4</div><div><h2>Optional assistants</h2><p>You do not need your own AI bot. Study Bot is optional help. You can also use Grok, ChatGPT, Claude, Gemini, or local Ollama next to the lessons.</p></div></li>
+      </ol>
+      ${fallbackButton(path)}
+    </section>`;
+  }
+  if (path === "/learning-path") {
+    const sections = learningPathOrder.map((id) => {
+      if (id === "foundations") {
+        return `<section class="track-section" data-track-section="foundations"><h2>${escapeHtml(foundationsStage.label)}</h2><p>${escapeHtml(foundationsStage.summary)}</p><p><a href="/foundations">Open Foundations Primer</a></p></section>`;
+      }
+      const track = tracks.find((item) => item.id === id);
+      return `<section class="track-section" data-track-section="${escapeHtml(id)}"><h2>${escapeHtml(track.label)}</h2><p>${escapeHtml(track.summary)}</p>${trackList(id)}</section>`;
+    }).join("");
+    return `<section class="panel" data-route-fallback="/learning-path">
+      <div class="eyebrow">LEARNING PATH</div>
+      <h1>Learning Path</h1>
+      <p>${escapeHtml(curriculumLabel())}</p>
+      <p>Beginner rooms and BUILDER-01 through BUILDER-02 stay unlocked for practice and have no CI attestation. BUILDER-03 through BUILDER-08 require verified practice CI runs, which are not Cosign attestations. After BEGINNER-03, complete the Engineering Foundations Primer and Builder track before ROOM-00 unless you already know the prerequisites. ROOM-01 through ROOM-09 stay locked for submission until the previous production room is complete. Locked rooms remain available as read-only previews.</p>
+      ${sections}
+      ${fallbackButton(path)}
+    </section>`;
+  }
+  if (path === "/foundations") {
+    const modules = (foundationsModules || []).map((mod) => `<article class="panel"><h2>${escapeHtml(mod.code)}: ${escapeHtml(mod.title)}</h2><p><strong>Objective:</strong> ${escapeHtml(mod.objective)}</p><p><strong>Deliverable:</strong> ${escapeHtml(mod.deliverable)}</p></article>`).join("");
+    return `<section class="panel" data-route-fallback="/foundations">
+      <div class="eyebrow">ENGINEERING FOUNDATIONS PRIMER</div>
+      <h1>Engineering Foundations Primer</h1>
+      <p>${escapeHtml(foundationsStage.summary)}</p>
+      <p>This primer is recommended unless you already know the prerequisites. It is ungraded preparation and does not unlock rooms.</p>
+      ${modules}
+      ${fallbackButton(path)}
+    </section>`;
+  }
+  if (path === "/capstone") {
+    const stages = ((capstone && capstone.milestones) || []).slice(0, 4).map((stage) => `<li><strong>${escapeHtml(stage.title)}</strong> — ${escapeHtml(stage.summary)}</li>`).join("");
+    const starters = ((capstone && capstone.starters) || []).map((item) => `<li><strong>${escapeHtml(item.title)}</strong> (${escapeHtml(item.domain)}): ${escapeHtml(item.blurb)}</li>`).join("");
+    return `<section class="panel" data-route-fallback="/capstone">
+      <div class="eyebrow">CAPSTONE</div>
+      <h1>${escapeHtml(meta.h1)}</h1>
+      <p>${escapeHtml((capstone && capstone.intro) || meta.description)}</p>
+      <h2>Four stages</h2>
+      <ol class="start-plain-list">${stages}</ol>
+      <h2>Starter options</h2>
+      <ul class="start-plain-list">${starters}</ul>
+      <h2>CI requirements</h2>
+      <p>CI must run <code>scripts/enforce_eval_gate.py</code> with at least ${capstoneGate.minimumTests} tests, 100% passes on ${capstoneGate.requiredGroups.join(", ")}, and zero skips. ${escapeHtml(capstoneGate.probabilisticNote)}</p>
+      <h2>Tier 1 and Tier 2</h2>
+      <p>A passing self-hosted run is Tier 1 · Self-Verified / Unattested. Tier 2 is a Cosign/OIDC bundle from the public grader repository when that attestation exists. SpaceEggz does not invent a signed bundle. Completions are not hiring evidence or certifications. Control Mapping Targets only — not a certification.</p>
+      ${fallbackButton(path)}
+    </section>`;
+  }
+  if (path === "/field-manual") {
+    const entries = (codexEntries || []).map((entry) => `<article class="panel"><h2>${escapeHtml(entry.title)}</h2><p>${escapeHtml(entry.rule)}</p><p class="muted">${escapeHtml(entry.failureMode)}</p></article>`).join("");
+    return `<section class="panel" data-route-fallback="/field-manual">
+      <div class="eyebrow">FIELD MANUAL</div>
+      <h1>Field Manual</h1>
+      <p>Public fail-closed patterns used across the rooms. These notes are study material, not hiring evidence.</p>
+      ${entries}
+      ${fallbackButton(path)}
+    </section>`;
+  }
+  if (path === "/contact") {
+    return `<section class="panel" data-route-fallback="/contact">
+      <div class="eyebrow">CONTACT</div>
+      <h1>Contact &amp; Support</h1>
+      <p>Space Eggz LLC (Colorado, USA) operates SpaceEggz. Security reports go to <a href="mailto:security@spaceeggz.com">security@spaceeggz.com</a>. Privacy requests go to <a href="mailto:privacy@spaceeggz.com">privacy@spaceeggz.com</a>.</p>
+      <p>See also <a href="/.well-known/security.txt">/.well-known/security.txt</a>, the <a href="/privacy">Privacy Policy</a>, and the <a href="/faq">FAQ</a>.</p>
+      ${fallbackButton(path)}
+    </section>`;
+  }
+  if (path === "/operator/reference") {
+    return `<section class="panel" data-route-fallback="/operator/reference">
+      <div class="eyebrow">EXAMPLE PORTFOLIO</div>
+      <h1>Example portfolio</h1>
+      <p>This is a labeled example operator portfolio, not a learner submission and not a certification. It shows the shape of inspectable CI artifacts, benchmark tables, and honest Tier 1 / Tier 2 disclosures.</p>
+      <p>Tier 1 is a candidate-owned GitHub Actions run. Tier 2 is a Cosign/OIDC bundle from the public grader repository when that attestation exists. Control Mapping Targets only — not a certification.</p>
+      <p><a href="/about">Read the attestation model</a></p>
+      ${fallbackButton(path)}
+    </section>`;
+  }
+  if (path.endsWith("/pow")) {
+    const room = rooms.find((item) => item.routes.pow === path);
+    return `<section class="panel" data-route-fallback="${escapeHtml(path)}">
+      <div class="eyebrow">${escapeHtml((room && room.code) || "PROOF OF WORK")}</div>
+      <h1>${escapeHtml(meta.h1)}</h1>
+      <p>${escapeHtml(meta.description)}</p>
+      <p>Proof of Work is a public GitHub Actions run, commit SHA, and inspectable artifacts. Local browser checkpoints are not hiring evidence.</p>
+      ${room ? `<p><a class="btn btn-primary" href="${escapeHtml(room.routes.room)}">Open ${escapeHtml(room.code)} →</a></p>` : fallbackButton(path)}
+    </section>`;
+  }
   return `<section class="panel" data-route-fallback="${escapeHtml(path)}"><div class="eyebrow">SPACEEGGZ</div><h1>${escapeHtml(meta.h1)}</h1><p>${escapeHtml(meta.description)}</p>${fallbackButton(path)}</section>`;
 }
 
@@ -467,7 +654,7 @@ function applyMeta(html, meta) {
       `<div class="hero-copy">
           <div class="eyebrow">FREE HANDS-ON ROOMS</div>
           <h1>${escapeHtml(meta.h1)}</h1>
-          <p>Start with ${escapeHtml(split.sentence)}. A pre-flight Python and Git primer sits between Beginner and Builder.</p>`
+          <p>Start with ${escapeHtml(split.sentence)}. Foundations Primer comes after Beginner and before Builder.</p>`
     );
   }
   if (meta.path !== "/") {
@@ -510,8 +697,8 @@ function homepageChooserHtml() {
       return `          <a class="hq-track-card" href="/foundations" data-homepage-choice="foundations" data-foundations-bridge-card>
             <span class="hq-track-choice">Bridge after Beginner</span>
             <strong>Foundations Primer</strong>
-            <span class="muted">Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, and Git/CI before ROOM-00.</span>
-            <span class="mono hq-track-start">${foundationsStage.moduleCount} modules · required bridge unless you already know the prerequisites</span>
+            <span class="muted">Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, and Git/CI. Take this after Beginner and before Builder; it also prepares you for ROOM-00.</span>
+            <span class="mono hq-track-start">${foundationsStage.moduleCount} modules · recommended unless you already know the prerequisites</span>
           </a>`;
     }
     const track = tracks.find((item) => item.id === id);
@@ -600,7 +787,7 @@ writeFileSync(
 
 const llms = `# SpaceEggz — Fail-Closed AI Agent Engineering
 
-> SpaceEggz (https://spaceeggz.com) is a free, hands-on AI security-engineering curriculum operated by Space Eggz LLC (GitHub: WestRocky). It teaches builders to engineer AI agents that fail safely through fail-closed verifiers, secret hygiene, cryptographic approval gates, LangGraph routing, and metered eval telemetry—backed by CI-verified proof of work rather than self-reported certificates. Unrelated to any .io or gaming domains.
+> SpaceEggz (https://spaceeggz.com) is a free, hands-on AI agent engineering and AI security curriculum operated by Space Eggz LLC (GitHub: WestRocky). It teaches builders to engineer AI agents that fail safely through fail-closed verifiers, secret hygiene, cryptographic approval gates, LangGraph routing, and metered eval telemetry—backed by CI-verified proof of work rather than self-reported certificates. Unrelated to any .io or gaming domains.
 
 ## Core Pedagogical Model
 - **${curriculumSplit().sentence}.** ${curriculumLabel()} Beginner and Builder rooms are server-graded practice with no Cosign attestation. BUILDER-03 through BUILDER-08 also require a verified practice CI run. The Foundations Primer and Builder track sit between BEGINNER-03 and ROOM-00. ROOM-00 stays reachable without Builder completion.
