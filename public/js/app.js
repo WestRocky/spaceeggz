@@ -755,11 +755,10 @@ window.AgentBox.App = (function () {
       <section class="hero-banner">
         <div class="hero-copy">
           <div class="eyebrow">FREE HANDS-ON ROOMS</div>
-          <h1>Learn to build AI agents that fail safely.</h1>
+          <h1>Start with Beginner, then Builder, then the security tracks.</h1>
           <p>
-            Free, hands-on rooms for fail-closed verifiers, secret hygiene, cryptographic approval gates,
-            LangGraph routing, and metered eval telemetry. Start with ${escapeHtml(split.sentence)}.
-            A pre-flight Python and Git primer sits between Beginner and Builder. ROOM-00 starts the security track.
+            Start with ${escapeHtml(split.sentence)}.
+            A pre-flight Python and Git primer sits between Beginner and Builder.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="${escapeHtml(roomRoute(heroRoomTarget))}" data-open-room="${heroRoomTarget}" data-hq-hero-room-cta>${heroRoomLabel}</a>
@@ -776,8 +775,8 @@ window.AgentBox.App = (function () {
             <div class="eyebrow">ARCHITECTURAL SUMMARY</div>
             <ul>
               <li><strong>Fail-closed verification.</strong> Eval gates reject skipped, malformed, or unapproved agent actions instead of letting them pass.</li>
-              <li><strong>Harnessed tool use.</strong> Approvals, secret hygiene, and sandbox boundaries sit outside the model so a prompt cannot bypass them.</li>
-              <li><strong>Auditable telemetry.</strong> Pass rate, latency, and cost are recorded from CI artifacts so a reviewer can reproduce the result.</li>
+              <li><strong>Harnessed tool use.</strong> Approvals, secret hygiene, cryptographic approval gates, and sandbox boundaries sit outside the model so a prompt cannot bypass them.</li>
+              <li><strong>Auditable telemetry.</strong> Pass rate, latency, metered eval telemetry, and cost are recorded from CI artifacts so a reviewer can reproduce the result.</li>
             </ul>
           </section>
         </div>
@@ -1173,6 +1172,12 @@ window.AgentBox.App = (function () {
               ${room.due ? `<span class="tag tag-muted">${formatDueTag(room.due)}</span>` : ''}
             </div>
             <h1 style="margin-top:3px;">${escapeHtml(registryTitle(room, 'learning-path'))}</h1>
+            ${(() => {
+              const plan = registryApi() && typeof registryApi().gradingPlanFor === 'function'
+                ? registryApi().gradingPlanFor(room.id)
+                : null;
+              return plan ? `<p class="muted" data-grading-plan="${escapeHtml(room.id)}">${escapeHtml(plan.summary)}</p>` : '';
+            })()}
             ${['room-01', 'room-02', 'room-04', 'room-07', 'room-08'].includes(room.id) ? '<p class="mono muted" data-room-lab-focus style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;">' + escapeHtml(room.labTitle) + '</p><p class="muted" data-room-core-concept style="margin:6px 0 0;font-size:13px;overflow-wrap:anywhere;">' + escapeHtml(room.subtitle) + '</p>' : ''}
             
           </div>
@@ -1248,6 +1253,14 @@ window.AgentBox.App = (function () {
                     <span>${task.title}</span>
                   </span>
                   <span class="tag practice-xp-muted ${taskSolved ? 'tag-green' : 'tag-muted'}">${taskSolved ? 'COMPLETED' : `OPEN`}</span>
+                  ${(() => {
+                    const plan = registryApi() && typeof registryApi().gradingPlanFor === 'function'
+                      ? registryApi().gradingPlanFor(room.id)
+                      : null;
+                    if (!plan) return '';
+                    const ciTask = plan.ciGate && idx === room.tasks.length - 1;
+                    return `<span class="tag ${ciTask ? 'tag-cyan' : 'tag-muted'}" data-task-grade-kind="${ciTask ? 'ci' : 'server'}">${ciTask ? plan.ciLabel : plan.practiceLabel}</span>`;
+                  })()}
                 </button>
                 <div class="task-body ${isCollapsed ? 'collapsed' : ''}">
                   <div class="intel-prose">${task.intel}</div>
@@ -2088,6 +2101,25 @@ window.AgentBox.App = (function () {
     return currentRouteModules().every((item) => moduleGlobalReady(item.globalName));
   }
 
+  function currentRouteStylesReady() {
+    const registry = registryApi();
+    if (!registry || typeof registry.stylesForRoute !== 'function') return true;
+    return registry.stylesForRoute(pathForState()).every((href) => document.querySelector(`link[rel="stylesheet"][href="${href}"]`));
+  }
+
+  function loadClassicStyles(href) {
+    const existing = document.querySelector(`link[rel="stylesheet"][href="${href}"]`);
+    if (existing) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
+      link.onload = () => resolve();
+      link.onerror = () => reject(new Error(`Failed to load ${href}`));
+      document.head.appendChild(link);
+    });
+  }
+
   function loadClassicScript(src) {
     if (loadedScripts[src]) return loadedScripts[src];
     loadedScripts[src] = new Promise((resolve, reject) => {
@@ -2118,6 +2150,13 @@ window.AgentBox.App = (function () {
   }
 
   async function ensureCurrentRouteModules() {
+    const registry = registryApi();
+    const path = pathForState();
+    if (registry && typeof registry.stylesForRoute === 'function') {
+      for (const href of registry.stylesForRoute(path)) {
+        await loadClassicStyles(href);
+      }
+    }
     const modules = currentRouteModules();
     for (const item of modules) {
       if (moduleGlobalReady(item.globalName)) continue;
@@ -2160,7 +2199,7 @@ window.AgentBox.App = (function () {
       refreshHud();
       return;
     }
-    if (!currentRouteModulesReady()) {
+    if (!currentRouteModulesReady() || !currentRouteStylesReady()) {
       main.innerHTML = renderLabLoadState('pending');
       refreshHud();
       if (!moduleLoadInFlight) {

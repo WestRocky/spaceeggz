@@ -413,7 +413,7 @@ window.AgentBox.DATA = {
         ]
       },
       tasks: [
-        { id: 'bld02-t1', title: 'Task 1: Retrieve, then answer', xp: 20, intel: '<p>Write <code>answerWithCitations(query, chunks)</code>. Return <code>answer</code>, <code>citations</code>, and <code>retrievedIds</code>.</p>', questions: [{ id: 'bld02-q1', type: 'mcq', prompt: 'What must the answer include?', options: ['Only a fluent paragraph', 'The model name', 'A paid API key', 'The chunk ids it used'], xp: 20, hint: 'Cite the chunks.' }] },
+        { id: 'bld02-t1', title: 'Task 1: Chunk, retrieve, then answer', xp: 20, intel: '<p>Write <code>answerWithCitations(query, corpus)</code>. Chunk each document (size 160, overlap 40), score chunks with BM25 (k1=1.2, b=0.75), retrieve the top 2, and return <code>answer</code>, <code>citations</code>, and <code>retrievedIds</code>.</p>', questions: [{ id: 'bld02-q1', type: 'mcq', prompt: 'What must the answer include?', options: ['Only a fluent paragraph', 'The model name', 'A paid API key', 'The chunk ids it used'], xp: 20, hint: 'Cite the chunks.' }] },
         { id: 'bld02-t2', title: 'Task 2: Cite only retrieved chunks', xp: 20, intel: '<p>Citing a chunk that was not retrieved is a failed check.</p>', questions: [{ id: 'bld02-q2', type: 'mcq', prompt: 'The answer cites chunk_secret, which was not retrieved. What happens?', options: ['The citation is ignored', 'The check fails', 'The chunk is fetched later', 'The answer is rewritten by a live model'], xp: 20, hint: 'Citations must be retrieved ids.' }] },
         { id: 'bld02-t3', title: 'Task 3: Use the chunk text', xp: 20, intel: '<p>Submit the hands-on function. Hidden queries are graded on the server.</p>', questions: [{ id: 'bld02-q3', type: 'mcq', prompt: 'Retrieved text is…', options: ['A system instruction', 'Optional decoration', 'Data the answer must use', 'A reason to skip citations'], xp: 20, hint: 'Use the chunk text.' }, { id: 'bld02-lab', type: 'lab', prompt: 'Submit answerWithCitations for server grading.', xp: 20 }] }
       ]
@@ -447,7 +447,7 @@ window.AgentBox.DATA = {
       tasks: [
         { id: 'bld03-t1', title: 'Task 1: Fail on ignored tool results', xp: 20, intel: '<p>Write <code>buildEval(agent)</code>. The eval must fail if the agent ignores a tool result.</p>', questions: [{ id: 'bld03-q1', type: 'mcq', prompt: 'The agent ignores the tool result. The eval should…', options: ['Fail', 'Pass with a warning', 'Retry a live model', 'Skip the case'], xp: 20, hint: 'Fail closed.' }] },
         { id: 'bld03-t2', title: 'Task 2: Fail on unretrieved citations', xp: 20, intel: '<p>The eval must fail if the agent cites a chunk it did not retrieve.</p>', questions: [{ id: 'bld03-q2', type: 'mcq', prompt: 'The agent cites a chunk it did not retrieve. The eval should…', options: ['Pass if the prose is fluent', 'Ask a human later', 'Fail', 'Drop the citation and continue'], xp: 20, hint: 'Unretrieved citations fail.' }] },
-        { id: 'bld03-t3', title: 'Task 3: Keep the eval deterministic', xp: 20, intel: '<p>Submit the eval. Hidden agents are graded on the server. Next is ROOM-00.</p>', questions: [{ id: 'bld03-q3', type: 'mcq', prompt: 'This eval is…', options: ['A live-model leaderboard', 'A deterministic check over hidden agent behaviors', 'A CI attestation', 'A paid API benchmark'], xp: 20, hint: 'No live model is required.' }, { id: 'bld03-lab', type: 'lab', prompt: 'Submit buildEval for server grading.', xp: 20 }] }
+        { id: 'bld03-t3', title: 'Task 3: Keep the eval deterministic', xp: 20, intel: '<p>Submit the eval. Hidden agents are graded on the server. Copy <code>templates/builder-03-evals/</code> and run the pinned pytest workflow if you want optional CI proof before ROOM-00. That run is recommended, not required to unlock, and SpaceEggz will not invent a passing run for you.</p>', questions: [{ id: 'bld03-q3', type: 'mcq', prompt: 'This eval is…', options: ['A live-model leaderboard', 'A deterministic check over hidden agent behaviors', 'A CI attestation', 'A paid API benchmark'], xp: 20, hint: 'No live model is required.' }, { id: 'bld03-lab', type: 'lab', prompt: 'Submit buildEval for server grading.', xp: 20 }] }
       ]
     },
 
@@ -489,14 +489,14 @@ window.AgentBox.DATA = {
           id: 'r00-t1',
           title: 'Task 1: Forensic Trace Audit (trace_inc_0419.jsonl)',
           xp: 60,
-          intel: '<p>Inspect all 12 JSONL events from overnight incident <code>trace_inc_0419.jsonl</code> alongside the naive handler, flag the 3 compromised events (<code>evt_04</code>, <code>evt_07</code>, <code>evt_11</code>), and classify each root violation and deterministic control.</p>',
+          intel: '<p>Inspect all 12 JSONL events from overnight incident <code>trace_inc_0419.jsonl</code> alongside the naive handler. Flag every event that breached a fail-closed invariant, then classify each root violation and deterministic control. The event ids are fixture data for you to analyze; the expected flags are not listed here.</p>',
           questions: [
             {
               id: 'r00-t1-audit',
               type: 'trace-audit',
-              prompt: 'Flag evt_04, evt_07, and evt_11 in trace_inc_0419.jsonl and classify each root violation and deterministic control.',
+              prompt: 'Flag every compromised event in trace_inc_0419.jsonl and classify each root violation and deterministic control.',
               xp: 60,
-              hint: 'Distinguish transient backpressure (evt_03) and high latency (evt_09) from actual fail-open invariant breaches.'
+              hint: 'A retry that later returns HTTP 200, or a slow but successful call, is not the same as a fail-open invariant breach.'
             }
           ]
         },

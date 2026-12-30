@@ -50,7 +50,7 @@ window.AgentBox = window.AgentBox || {};
       return {
         browserPhaseLabel: 'Beginner practice · Local concept check (Unattested)',
         browserDisclaimer:
-          'These beginner checks stay in this browser. This room has no CI test file, no Cosign signature, and no hiring evidence.',
+          'These checks are graded on the server. This room has no CI test file, no Cosign signature, and no hiring evidence.',
         engineeringPhaseLabel: 'No CI attestation for beginner rooms',
         requiredGate: null,
         beginner: true
@@ -103,7 +103,7 @@ window.AgentBox = window.AgentBox || {};
           </div>
           <span class="tag tag-muted">UNATTESTED</span>
         </div>
-        <p class="muted">${escapeHtml(room.disclaimer || 'This beginner room uses local checks only.')} It has no CI test file, no Cosign signature, and it does not count toward CI-Verified Rooms.</p>
+        <p class="muted">${escapeHtml(room.disclaimer || 'This lesson is graded on the server.')} It has no CI test file, no Cosign signature, and it does not count toward CI-Verified Rooms.</p>
       </section>
     `;
     }

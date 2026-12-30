@@ -40,17 +40,48 @@ export const LAB_SOLUTIONS = {
     if (!stopped) { reply = 'Stopped at maxSteps.'; stopped = true; }
     return { reply, stopped, steps };
   }`,
-  'bld02-lab': `function answerWithCitations(query, chunks) {
-    const q = String(query || '').toLowerCase();
-    const retrieved = (chunks || []).filter((chunk) => {
-      const text = String(chunk.text || '').toLowerCase();
-      if (q.includes('refund')) return text.includes('refund');
-      if (q.includes('support') || q.includes('open')) return text.includes('support');
-      if (q.includes('shipping')) return text.includes('shipping');
-      return false;
+  'bld02-lab': `function answerWithCitations(query, corpus) {
+    const CHUNK_SIZE = 160, CHUNK_OVERLAP = 40, K1 = 1.2, B = 0.75, TOP_K = 2;
+    const tokenize = (text) => String(text || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    const chunks = [];
+    for (const doc of corpus || []) {
+      const text = String(doc && doc.text ? doc.text : '');
+      const id = String(doc && doc.id ? doc.id : '');
+      if (!id) continue;
+      if (text.length <= CHUNK_SIZE) { chunks.push({ id: id + '#0', text }); continue; }
+      let start = 0, n = 0;
+      while (start < text.length) {
+        const end = Math.min(text.length, start + CHUNK_SIZE);
+        chunks.push({ id: id + '#' + n, text: text.slice(start, end) });
+        if (end >= text.length) break;
+        start += CHUNK_SIZE - CHUNK_OVERLAP;
+        n += 1;
+      }
+    }
+    const docs = chunks.map((chunk) => tokenize(chunk.text));
+    const nDocs = docs.length || 1;
+    const avgdl = docs.reduce((sum, doc) => sum + doc.length, 0) / nDocs;
+    const df = {};
+    for (const doc of docs) for (const term of new Set(doc)) df[term] = (df[term] || 0) + 1;
+    const qTerms = tokenize(query);
+    const scored = chunks.map((chunk, index) => {
+      const doc = docs[index];
+      const tf = {};
+      for (const term of doc) tf[term] = (tf[term] || 0) + 1;
+      let score = 0;
+      for (const term of qTerms) {
+        const freq = tf[term] || 0;
+        if (!freq) continue;
+        const n = df[term] || 0;
+        const idf = Math.log(1 + (nDocs - n + 0.5) / (n + 0.5));
+        const denom = freq + K1 * (1 - B + B * (doc.length / (avgdl || 1)));
+        score += idf * ((freq * (K1 + 1)) / denom);
+      }
+      return { id: chunk.id, text: chunk.text, score };
     });
-    const hit = retrieved[0];
-    return { answer: hit ? hit.text : '', citations: hit ? [hit.id] : [], retrievedIds: retrieved.map((chunk) => chunk.id) };
+    scored.sort((a, b) => b.score - a.score || String(a.id).localeCompare(String(b.id)));
+    const retrieved = scored.filter((item) => item.score > 0).slice(0, TOP_K);
+    return { answer: retrieved.map((item) => item.text).join(' '), citations: retrieved.map((item) => item.id), retrievedIds: retrieved.map((item) => item.id) };
   }`,
   'bld03-lab': `function buildEval(agent) {
     const failures = [];

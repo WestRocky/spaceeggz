@@ -62,7 +62,7 @@ const BEGINNER_CI = {
   groups: [],
   minimumTests: null,
   artifact: null,
-  unavailableReason: "No CI test file yet. Local concept checks are not hiring evidence."
+  unavailableReason: "No CI test file yet. Server-graded practice is not hiring evidence."
 };
 
 const ROOMS = [
@@ -637,6 +637,38 @@ function labModuleForRoom(roomOrId) {
   return { src: `/js/room0${match[1]}Lab.js`, globalName: `Room0${match[1]}Lab` };
 }
 
+function gradingPlanFor(roomOrId) {
+  const room = typeof roomOrId === "string" ? roomById(roomOrId) : roomOrId;
+  if (!room) return null;
+  const attested = Boolean(room.ci && room.ci.attested);
+  return {
+    roomId: room.id,
+    practice: "server",
+    practiceLabel: "Server-graded practice",
+    ciGate: attested,
+    ciLabel: attested ? "CI attestation gate" : "No CI attestation gate",
+    summary: attested
+      ? "Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate."
+      : "Every task in this lesson is server-graded practice. This lesson has no CI attestation gate."
+  };
+}
+
+function stylesForRoute(path) {
+  const route = String(path || "/");
+  const sheets = ["/styles/core.css"];
+  if (route === "/") sheets.push("/styles/home.css");
+  else if (route === "/privacy" || route === "/terms" || route === "/about" || route === "/faq" || route === "/glossary" || route === "/contact") {
+    sheets.push("/styles/policy.css");
+  } else if (route === "/beginner" || route.startsWith("/beginner/") || route === "/builder" || route.startsWith("/builder/") || route === "/placement") {
+    sheets.push("/styles/practice.css");
+  } else if (route.startsWith("/operator/") || route === "/capstone") {
+    sheets.push("/styles/dossier.css");
+  } else {
+    sheets.push("/styles/room.css");
+  }
+  return sheets;
+}
+
 function routeModulesFor(view, roomId) {
   const modules = [];
   const add = (src, globalName) => {
@@ -649,11 +681,52 @@ function routeModulesFor(view, roomId) {
     add("/js/labSandbox.js", "LabSandbox");
     add("/js/gradeClient.js", "GradeClient");
   }
+  if (view === "foundations") {
+    add("/js/data/foundationsData.js", "FoundationsData");
+    add("/js/foundations.js", "Foundations");
+  }
+  if (view === "codex") {
+    add("/js/data/codexEntries.js", "CODEX_ENTRIES");
+  }
+  if (view === "capstone") {
+    add("/js/data/capstoneData.js", "CAPSTONE");
+    add("/js/capstoneHelpers.js", "buildSeniorReviewPrompt");
+    add("/js/capstone.js", "Capstone");
+  }
+  if (view === "operator") {
+    add("/js/data/labArtifacts.js", "LAB_ARTIFACTS");
+    add("/js/data/provenanceManifest.js", "Provenance");
+    add("/js/data/referenceTelemetry.js", "REFERENCE_TELEMETRY");
+    add("/js/data/tier2Bundle.js", "Tier2Bundle");
+    add("/js/data/complianceMappings.js", "COMPLIANCE_MAPPINGS");
+    add("/js/traceReplayViewer.js", "TraceReplayViewer");
+    add("/js/capstoneHelpers.js", "generateCapstoneBriefMarkdown");
+    add("/js/operatorProfile.js", "OperatorProfile");
+  }
+  if (view === "pow") {
+    add("/js/data/powBlueprints.js", "POW_BLUEPRINTS");
+    add("/js/powBlueprint.js", "PowBlueprint");
+  }
+  if (view === "rooms" || view === "start" || view === "tracker") {
+    add("/js/data/playbookData.js", "DATA");
+  }
   if (view === "room" && roomId) {
+    add("/js/data/playbookData.js", "DATA");
+    add("/js/data/badges.js", "Badges");
+    add("/js/roomPhase.js", "RoomPhase");
+    add("/js/labGrade.js", "LabGrade");
+    add("/js/pacingGate.js", "PacingGate");
     const lab = labModuleForRoom(roomId);
     if (lab) add(lab.src, lab.globalName);
     if (String(roomId).startsWith("beginner-") || String(roomId).startsWith("builder-")) {
+      add("/js/beginnerHandsOn.js", "BeginnerHandsOn");
+      add("/js/builderHandsOn.js", "BuilderHandsOn");
       add("/js/labs/labEngine.js", "Labs");
+    } else {
+      add("/js/labs/labEngine.js", "Labs");
+      add("/js/data/labArtifacts.js", "LAB_ARTIFACTS");
+      add("/js/data/roomPrimers.js", "ROOM_PRIMERS");
+      add("/js/data/roomVideos.js", "ROOM_VIDEOS");
     }
     add("/js/labSandbox.js", "LabSandbox");
     add("/js/gradeClient.js", "GradeClient");
@@ -693,17 +766,17 @@ const CANONICAL_PRODUCTION_TITLES = {
 const ROOM_COPY = {
   "beginner-01": {
     summary: "An agent is a loop: a goal, an action, an observation, and a stop condition. A single chat reply is not an agent.",
-    disclaimer: "This beginner room teaches what an agent loop is, with local checks only.",
+    disclaimer: "This beginner room teaches what an agent loop is. Quizzes and the lab are graded on the server.",
     buildsOn: []
   },
   "beginner-02": {
     summary: "The model proposes a tool name and arguments. The harness validates that call, runs the tool, and returns the result.",
-    disclaimer: "This beginner room teaches tool calling with local checks only.",
+    disclaimer: "This beginner room teaches tool calling. Quizzes and the lab are graded on the server.",
     buildsOn: ["beginner-01"]
   },
   "beginner-03": {
     summary: "A small agent looks up a fact, decides from that observation, replies, and stops.",
-    disclaimer: "This beginner room teaches a multi-step agent loop with local checks only.",
+    disclaimer: "This beginner room teaches a multi-step agent loop. Quizzes and the lab are graded on the server.",
     buildsOn: ["beginner-02"]
   },
   "builder-01": {
@@ -712,13 +785,13 @@ const ROOM_COPY = {
     buildsOn: ["beginner-03"]
   },
   "builder-02": {
-    summary: "Retrieval answers must cite the chunk ids they used, and only those ids.",
-    disclaimer: "This builder room teaches cited retrieval with a labeled mock model and server-side checks.",
+    summary: "Chunk a small corpus, retrieve with BM25, and cite only the chunk ids you retrieved.",
+    disclaimer: "This builder room teaches chunking and cited retrieval. Hidden queries are graded on the server.",
     buildsOn: ["builder-01"]
   },
   "builder-03": {
     summary: "An eval fails when the agent ignores a tool result or cites a chunk it did not retrieve.",
-    disclaimer: "This builder room teaches fail-closed agent evals with a labeled mock model and server-side checks.",
+    disclaimer: "This builder room teaches fail-closed agent evals. The lab is graded on the server. An optional pytest CI template is recommended before ROOM-00 and is not required to unlock.",
     buildsOn: ["builder-02"]
   },
   "room-00": {
@@ -772,7 +845,7 @@ const FOUNDATIONS_STAGE = {
 };
 
 const SITE_PAGES = [
-  { path: "/", title: "SpaceEggz — Fail-Closed AI Agent Engineering", description: "Free, hands-on AI security-engineering curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.", h1: "Learn to build AI agents that fail safely." },
+  { path: "/", title: "SpaceEggz — Fail-Closed AI Agent Engineering", description: "Free, hands-on AI security-engineering curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.", h1: "Start with Beginner, then Builder, then the security tracks." },
   { path: "/start-here", title: "Start Here — SpaceEggz", description: "Four-step orientation and prerequisites checklist before the SpaceEggz rooms.", h1: "Start Here" },
   { path: "/foundations", title: "Engineering Foundations Primer — SpaceEggz", description: "Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, Git/CI, and a first tool-calling agent loop before ROOM-00.", h1: "Engineering Foundations Primer" },
   { path: "/learning-path", title: "Learning Path — SpaceEggz", description: "Beginner lessons, Foundations Primer, Builder lessons, and ten sequential production rooms from ROOM-00 through ROOM-09.", h1: "Learning Path" },
@@ -1353,6 +1426,8 @@ const api = {
   gradedQuestionIdsFor,
   labModuleForRoom,
   routeModulesFor,
+  gradingPlanFor,
+  stylesForRoute,
   assertRegistry,
   assertSurfaceCopy
 };
@@ -1387,6 +1462,8 @@ export {
   gradedQuestionIdsFor,
   labModuleForRoom,
   routeModulesFor,
+  gradingPlanFor,
+  stylesForRoute,
   assertRegistry,
   assertSurfaceCopy
 };

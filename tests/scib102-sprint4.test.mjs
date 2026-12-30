@@ -104,10 +104,12 @@ test('Command HQ and reference portfolio share canonical test and assertion tota
   const index = read('public/index.html');
   const manifest = index.indexOf('/js/data/provenanceManifest.js');
   assert.ok(manifest >= 0);
-  for (const file of ['/js/data/referenceTelemetry.js', '/js/operatorProfile.js', '/js/app.js']) {
+  for (const file of ['/js/data/referenceTelemetry.js', '/js/app.js']) {
     assert.ok(manifest < index.indexOf('src="' + file + '"'), file);
   }
-  assert.ok(index.indexOf('/js/traceReplayViewer.js') < index.indexOf('src="/js/operatorProfile.js"'));
+  assert.equal(index.includes('/js/operatorProfile.js'), false);
+  const operator = read('public/operator/reference/index.html');
+  assert.ok(operator.indexOf('/js/traceReplayViewer.js') < operator.indexOf('src="/js/operatorProfile.js"'));
 });
 
 test('reference portfolio separates self-maintained provenance from external learner attestation', () => {

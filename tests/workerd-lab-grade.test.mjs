@@ -94,7 +94,7 @@ function runSolution(questionId, code, bundle) {
       };
       return exported(item.goal, mockModel, tools, { maxSteps: item.maxSteps });
     }
-    if (questionId === 'bld02-lab') return exported(item.query, bundle.chunks);
+    if (questionId === 'bld02-lab') return exported(item.query, bundle.corpus);
     if (questionId === 'bld03-lab') {
       const result = exported(agents[item.agent]);
       return typeof result === 'function' ? result() : result;
