@@ -36,7 +36,6 @@ export const SPA_ROUTES = [
   "/room/08/pow",
   "/room/09",
   "/room/09/pow",
-  "/command-hq",
   "/rooms",
   "/ops-tracker",
   "/tracker",

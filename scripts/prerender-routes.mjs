@@ -122,7 +122,6 @@ const notFoundMeta = {
 writeFileSync(resolve(publicRoot, "404.html"), applyMeta(template, notFoundMeta));
 
 const aliasRoutes = [
-  "/command-hq",
   "/rooms",
   "/ops-tracker",
   "/tracker",
