@@ -1,0 +1,53 @@
+name: Live Crawler & Route Audit
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: "Target base URL to audit"
+        required: false
+        default: "https://spaceeggz.com"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crawler-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Verify audit script permissions
+        run: chmod +x ./audit_crawlers.sh
+
+      - name: Wait for Cloudflare Pages propagation
+        if: github.event_name == 'push'
+        run: sleep 60
+
+      - name: Run fail-closed crawler audit (with bounded retries)
+        env:
+          TARGET_URL: ${{ inputs.target_url || 'https://spaceeggz.com' }}
+        run: |
+          MAX_ATTEMPTS=3
+          for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
+            echo "=== Audit attempt ${attempt}/${MAX_ATTEMPTS} against ${TARGET_URL} ==="
+            if ./audit_crawlers.sh "${TARGET_URL}"; then
+              exit 0
+            fi
+            if [ "$attempt" -lt "$MAX_ATTEMPTS" ]; then
+              echo "Audit failed; waiting 20s for edge propagation before retry..."
+              sleep 20
+            fi
+          done
+          echo "Crawler audit failed after ${MAX_ATTEMPTS} attempts."
+          exit 1
