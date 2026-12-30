@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BEGINNER-01: What an AI Agent Is — SpaceEggz</title>
   <meta name="description" content="An agent is a loop: a goal, an action, an observation, and a stop condition. A single chat reply is not an agent." />
   <link rel="canonical" href="https://spaceeggz.com/beginner/01" />
@@ -20,6 +20,8 @@
   <link rel="icon" href="/favicon.png" type="image/png" sizes="128x128" />
   <link rel="stylesheet" href="/styles/core.css" />
   <link rel="stylesheet" href="/styles/practice.css" />
+  <link rel="stylesheet" href="/styles/room.css" />
+  <link rel="stylesheet" href="/styles/mobile.css" />
   <script>
     (function () {
       var hash = window.location.hash || '';
@@ -108,7 +110,7 @@
           <a class="nav-btn" data-view="rooms" href="/learning-path">
             <span class="nav-icon">⬡</span> Learning Path
           </a>
-          <a class="nav-btn active" data-view="beginner" href="/beginner">
+          <a class="nav-btn active" data-view="beginner" aria-current="page" href="/beginner">
             <span class="nav-icon">◎</span> Beginner
           </a>
           <a class="nav-btn" data-view="foundations" href="/foundations">

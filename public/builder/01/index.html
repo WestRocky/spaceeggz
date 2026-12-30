@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BUILDER-01: Multi-Tool Loop With State — SpaceEggz</title>
   <meta name="description" content="A real loop keeps state, calls more than one tool, honors max steps, and handles tool errors." />
   <link rel="canonical" href="https://spaceeggz.com/builder/01" />
@@ -20,6 +20,8 @@
   <link rel="icon" href="/favicon.png" type="image/png" sizes="128x128" />
   <link rel="stylesheet" href="/styles/core.css" />
   <link rel="stylesheet" href="/styles/practice.css" />
+  <link rel="stylesheet" href="/styles/room.css" />
+  <link rel="stylesheet" href="/styles/mobile.css" />
   <script>
     (function () {
       var hash = window.location.hash || '';
@@ -114,7 +116,7 @@
           <a class="nav-btn" data-view="foundations" href="/foundations">
             <span class="nav-icon">▤</span> Foundations
           </a>
-          <a class="nav-btn active" data-view="builder" href="/builder">
+          <a class="nav-btn active" data-view="builder" aria-current="page" href="/builder">
             <span class="nav-icon">⟳</span> Builder
           </a>
           <a class="nav-btn" data-view="intermediate" href="/intermediate">

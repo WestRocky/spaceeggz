@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ROOM-03: Durable Cryptographic HITL Approval Gates — SpaceEggz</title>
   <meta name="description" content="Bind high-impact actions to HMAC/Ed25519-signed approval challenges with TTLs and single-use nonces." />
   <link rel="canonical" href="https://spaceeggz.com/room/03" />
@@ -20,6 +20,7 @@
   <link rel="icon" href="/favicon.png" type="image/png" sizes="128x128" />
   <link rel="stylesheet" href="/styles/core.css" />
   <link rel="stylesheet" href="/styles/room.css" />
+  <link rel="stylesheet" href="/styles/mobile.css" />
   <script>
     (function () {
       var hash = window.location.hash || '';
@@ -117,7 +118,7 @@
           <a class="nav-btn" data-view="builder" href="/builder">
             <span class="nav-icon">⟳</span> Builder
           </a>
-          <a class="nav-btn active" data-view="intermediate" href="/intermediate">
+          <a class="nav-btn active" data-view="intermediate" aria-current="page" href="/intermediate">
             <span class="nav-icon">◇</span> Intermediate
           </a>
           <a class="nav-btn" data-view="mastery" href="/mastery">

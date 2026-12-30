@@ -71,7 +71,7 @@ html, body {
     linear-gradient(180deg, #050d10 0%, #081418 48%, #050d10 100%);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.55;
   min-height: 100vh;
   overflow-x: hidden;

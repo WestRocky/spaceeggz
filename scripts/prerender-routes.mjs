@@ -23,6 +23,7 @@ import {
   roomsForTrack,
   scriptsForRoute,
   stylesForRoute,
+  navViewForPath,
   tracks
 } from "../public/js/data/rooms.config.js";
 
@@ -402,8 +403,23 @@ function scriptsFor(path) {
     .join("\n");
 }
 
+function applyNavState(html, path) {
+  const active = navViewForPath(path);
+  return html.replace(/<a class="([^"]*)" data-view="([^"]+)"([^>]*)>/g, (full, className, view, rest) => {
+    if (!/\bnav-btn\b/.test(className)) return full;
+    const classes = className.replace(/\bactive\b/g, "").replace(/\s+/g, " ").trim();
+    const on = active === view;
+    const attrs = rest.replace(/\saria-current="[^"]*"/g, "");
+    return `<a class="${on ? `${classes} active` : classes}" data-view="${view}"${on ? ' aria-current="page"' : ""}${attrs}>`;
+  });
+}
+
 function applyMeta(html, meta) {
   let out = html;
+  out = out.replace(
+    /<meta name="viewport" content="[^"]*" \/>/,
+    `<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />`
+  );
   out = out.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(meta.title)}</title>`);
   out = out.replace(
     /<meta name="description" content="[^"]*" \/>/,
@@ -464,28 +480,8 @@ function applyMeta(html, meta) {
       /<section class="hero-banner" data-command-hq-fallback>[\s\S]*?<\/section>/,
       fallbackHtml(meta)
     );
-    const learning = meta.path === "/learning-path" || meta.path === "/start-here" || meta.path === "/placement";
-    out = out.replace('class="nav-btn active" data-view="dashboard"', 'class="nav-btn" data-view="dashboard"');
-    if (meta.path === "/beginner" || meta.path.startsWith("/beginner/")) {
-      out = out.replace('class="nav-btn" data-view="beginner"', 'class="nav-btn active" data-view="beginner"');
-    } else if (meta.path === "/builder" || meta.path.startsWith("/builder/")) {
-      out = out.replace('class="nav-btn" data-view="builder"', 'class="nav-btn active" data-view="builder"');
-    } else if (meta.path === "/foundations") {
-      out = out.replace('class="nav-btn" data-view="foundations"', 'class="nav-btn active" data-view="foundations"');
-    } else if (meta.path === "/intermediate" || /^\/room\/0[0-3]/.test(meta.path)) {
-      out = out.replace('class="nav-btn" data-view="intermediate"', 'class="nav-btn active" data-view="intermediate"');
-    } else if (meta.path === "/mastery" || /^\/room\/0[4-9]/.test(meta.path)) {
-      out = out.replace('class="nav-btn" data-view="mastery"', 'class="nav-btn active" data-view="mastery"');
-    } else if (learning) {
-      out = out.replace('class="nav-btn" data-view="rooms"', 'class="nav-btn active" data-view="rooms"');
-    } else if (meta.path === "/field-manual" || meta.path === "/glossary") {
-      out = out.replace('class="nav-btn" data-view="codex"', 'class="nav-btn active" data-view="codex"');
-    } else if (meta.path === "/capstone") {
-      out = out.replace('class="nav-btn nav-btn-capstone" data-view="capstone"', 'class="nav-btn nav-btn-capstone active" data-view="capstone"');
-    } else if (meta.path.startsWith("/operator/")) {
-      out = out.replace('class="nav-btn nav-btn-dossier" data-view="operator"', 'class="nav-btn nav-btn-dossier active" data-view="operator"');
-    }
   }
+  out = applyNavState(out, meta.path);
   out = out.replace(
     /(?:  <link rel="stylesheet" href="\/styles\/[^"]+" \/>\n)+/,
     `${stylesheetsFor(meta.path)}\n`

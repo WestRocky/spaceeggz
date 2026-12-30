@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Example portfolio — SpaceEggz</title>
   <meta name="description" content="Reference operator portfolio with live benchmark tables and inspectable CI artifacts." />
   <link rel="canonical" href="https://spaceeggz.com/operator/reference" />
@@ -20,6 +20,7 @@
   <link rel="icon" href="/favicon.png" type="image/png" sizes="128x128" />
   <link rel="stylesheet" href="/styles/core.css" />
   <link rel="stylesheet" href="/styles/dossier.css" />
+  <link rel="stylesheet" href="/styles/mobile.css" />
   <script>
     (function () {
       var hash = window.location.hash || '';
@@ -129,7 +130,7 @@
           <a class="nav-btn nav-btn-capstone" data-view="capstone" href="/capstone">
             <span class="nav-icon">▣</span> Capstone
           </a>
-          <a class="nav-btn nav-btn-dossier active" data-view="operator" href="/operator/reference">
+          <a class="nav-btn nav-btn-dossier active" data-view="operator" aria-current="page" href="/operator/reference">
             <span class="nav-icon">▤</span> Example portfolio
           </a>
         </nav>

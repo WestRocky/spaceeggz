@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Engineering Foundations Primer — SpaceEggz</title>
   <meta name="description" content="Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, Git/CI, and a first tool-calling agent loop before ROOM-00." />
   <link rel="canonical" href="https://spaceeggz.com/foundations" />
@@ -20,6 +20,7 @@
   <link rel="icon" href="/favicon.png" type="image/png" sizes="128x128" />
   <link rel="stylesheet" href="/styles/core.css" />
   <link rel="stylesheet" href="/styles/room.css" />
+  <link rel="stylesheet" href="/styles/mobile.css" />
   <script>
     (function () {
       var hash = window.location.hash || '';
@@ -111,7 +112,7 @@
           <a class="nav-btn" data-view="beginner" href="/beginner">
             <span class="nav-icon">◎</span> Beginner
           </a>
-          <a class="nav-btn active" data-view="foundations" href="/foundations">
+          <a class="nav-btn active" data-view="foundations" aria-current="page" href="/foundations">
             <span class="nav-icon">▤</span> Foundations
           </a>
           <a class="nav-btn" data-view="builder" href="/builder">

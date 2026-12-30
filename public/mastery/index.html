@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Mastery Track — SpaceEggz</title>
   <meta name="description" content="ROOM-04 through ROOM-09: multi-agent taint, routing, observability, RAG AuthZ, sandboxing, and recovery." />
   <link rel="canonical" href="https://spaceeggz.com/mastery" />
@@ -20,6 +20,7 @@
   <link rel="icon" href="/favicon.png" type="image/png" sizes="128x128" />
   <link rel="stylesheet" href="/styles/core.css" />
   <link rel="stylesheet" href="/styles/room.css" />
+  <link rel="stylesheet" href="/styles/mobile.css" />
   <script>
     (function () {
       var hash = window.location.hash || '';
@@ -120,7 +121,7 @@
           <a class="nav-btn" data-view="intermediate" href="/intermediate">
             <span class="nav-icon">◇</span> Intermediate
           </a>
-          <a class="nav-btn active" data-view="mastery" href="/mastery">
+          <a class="nav-btn active" data-view="mastery" aria-current="page" href="/mastery">
             <span class="nav-icon">▣</span> Mastery
           </a>
           <a class="nav-btn" data-view="codex" href="/field-manual">

@@ -950,12 +950,36 @@ function stylesForRoute(path) {
     sheets.push("/styles/policy.css");
   } else if (route === "/beginner" || route.startsWith("/beginner/") || route === "/builder" || route.startsWith("/builder/") || route === "/placement" || route === "/portfolio") {
     sheets.push("/styles/practice.css");
+    if (/^\/(beginner|builder)\/0[1-9]$/.test(route)) sheets.push("/styles/room.css");
   } else if (route.startsWith("/operator/") || route === "/capstone") {
     sheets.push("/styles/dossier.css");
   } else {
     sheets.push("/styles/room.css");
   }
+  sheets.push("/styles/mobile.css");
   return sheets;
+}
+
+function navViewForPath(path) {
+  let route = String(path || "/");
+  const hashIdx = route.indexOf("#");
+  if (hashIdx >= 0) route = route.slice(0, hashIdx);
+  const queryIdx = route.indexOf("?");
+  if (queryIdx >= 0) route = route.slice(0, queryIdx);
+  route = route.replace(/\/+$/, "") || "/";
+  if (!route.startsWith("/")) route = `/${route}`;
+  if (route === "/" || route === "/command-hq") return "dashboard";
+  if (route === "/learning-path" || route === "/rooms") return "rooms";
+  if (route === "/beginner" || route.startsWith("/beginner/")) return "beginner";
+  if (route === "/foundations" || route === "/primer") return "foundations";
+  if (route === "/builder" || route.startsWith("/builder/")) return "builder";
+  if (route === "/intermediate" || /^\/room\/0[0-3](?:\/pow)?$/.test(route)) return "intermediate";
+  if (route === "/mastery" || /^\/room\/0[4-9](?:\/pow)?$/.test(route)) return "mastery";
+  if (route === "/field-manual" || route === "/glossary" || route === "/codex" || route === "/badges") return "codex";
+  if (route === "/capstone") return "capstone";
+  if (route.startsWith("/operator/")) return "operator";
+  if (route === "/start-here" || route === "/placement") return "rooms";
+  return null;
 }
 
 function routeModulesFor(view, roomId) {
@@ -1820,6 +1844,7 @@ const api = {
   gradingPlanFor,
   stylesForRoute,
   scriptsForRoute,
+  navViewForPath,
   assertRegistry,
   assertSurfaceCopy
 };
@@ -1861,6 +1886,7 @@ export {
   gradingPlanFor,
   stylesForRoute,
   scriptsForRoute,
+  navViewForPath,
   assertRegistry,
   assertSurfaceCopy
 };
