@@ -32,12 +32,12 @@ test('beginner labs stay interactive and hide answers until submit or hint', () 
   const steps = Labs.render('beginner-step-loop');
 
   assert.match(agent, /classifyTrace/);
-  assert.match(agent, /Run self-check/);
+  assert.match(agent, /Submit for grading/);
   assert.match(agent, /deterministic mock model/);
   assert.doesNotMatch(agent, /Trace A is a chat turn/);
 
   assert.match(tools, /runToolCall/);
-  assert.match(tools, /Run self-check/);
+  assert.match(tools, /Submit for grading/);
   assert.doesNotMatch(tools, /The matching proposal is/);
 
   assert.match(steps, /runAgentLoop/);

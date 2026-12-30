@@ -207,9 +207,18 @@ window.AgentBox.Store = (function () {
       }
     });
 
+    const rawVerified = candidate.verifiedSolves && typeof candidate.verifiedSolves === 'object'
+      ? { ...candidate.verifiedSolves }
+      : {};
+    LEGACY_KEY_MAPS.forEach(([legacyKey, nextKey]) => {
+      if (rawVerified[legacyKey]) rawVerified[nextKey] = true;
+      if (Object.prototype.hasOwnProperty.call(rawVerified, legacyKey)) delete rawVerified[legacyKey];
+    });
+
     return {
       ...candidate,
       solvedQuestions: rawSolved,
+      verifiedSolves: rawVerified,
       revealedHints: rawHints
     };
   }
@@ -310,6 +319,9 @@ window.AgentBox.Store = (function () {
     if (/^beginner-0[1-9]$/.test(raw)) return raw;
     const beginner = raw.match(/^beginner-?0([1-9])$/);
     if (beginner) return `beginner-0${beginner[1]}`;
+    if (/^builder-0[1-9]$/.test(raw)) return raw;
+    const builder = raw.match(/^builder-?0([1-9])$/);
+    if (builder) return `builder-0${builder[1]}`;
     const match = raw.match(/^(?:room-)?0([0-9])$/);
     return match ? `room-0${match[1]}` : null;
   }
@@ -356,6 +368,30 @@ window.AgentBox.Store = (function () {
     return { solved, total, pct: total ? Math.round((solved / total) * 100) : 0, complete: total > 0 && solved === total };
   }
 
+  function roomHasVerifiedAttestation(room, progress) {
+    const artifacts = (progress && progress.verifiedArtifacts) || state.verifiedArtifacts || {};
+    const saved = room && artifacts[room.id];
+    return Boolean(saved && saved.receipt && saved.receipt.signature && saved.receiptVerified === true);
+  }
+
+  function getVerifiedRoomProgressForState(room, progress) {
+    if (!room) return { solved: 0, total: 0, pct: 0, complete: false };
+    if (roomHasVerifiedAttestation(room, progress)) {
+      const total = ((room.tasks || []).reduce((sum, task) => sum + ((task.questions || []).length), 0)) || 3;
+      return { solved: total, total, pct: 100, complete: true };
+    }
+    const verified = (progress && progress.verifiedSolves) || state.verifiedSolves || {};
+    let total = 0;
+    let solved = 0;
+    (room.tasks || []).forEach((task) => {
+      (task.questions || []).forEach((question) => {
+        total += 1;
+        if (verified[question.id]) solved += 1;
+      });
+    });
+    return { solved, total, pct: total ? Math.round((solved / total) * 100) : 0, complete: total > 0 && solved === total };
+  }
+
   function getRoomProgress(room) {
     return getRoomProgressForState(room, state);
   }
@@ -369,8 +405,8 @@ window.AgentBox.Store = (function () {
     if (!normalized || !room) {
       return { status: 'LOCKED', blockedByRoomId: null, completed: 0, total: 3, remaining: 3 };
     }
-    const own = getRoomProgressForState(room, progress);
-    if (normalized.startsWith('beginner-')) {
+    const own = getVerifiedRoomProgressForState(room, progress);
+    if (normalized.startsWith('beginner-') || normalized.startsWith('builder-')) {
       const completed = own.solved;
       const total = own.total;
       const remaining = Math.max(0, total - completed);
@@ -397,7 +433,7 @@ window.AgentBox.Store = (function () {
     const num = parseInt(normalized.slice(-2), 10);
     const prevId = `room-0${num - 1}`;
     const prevRoom = rooms.find(r => r.id === prevId);
-    const prev = getRoomProgressForState(prevRoom, progress);
+    const prev = getVerifiedRoomProgressForState(prevRoom, progress);
     if (!(prev.total > 0 && prev.solved >= prev.total)) {
       const completed = prev.solved;
       const total = prev.total;
@@ -474,9 +510,12 @@ window.AgentBox.Store = (function () {
 
   function applyVerifiedSolves(verified) {
     const incoming = verified && typeof verified === 'object' ? verified : {};
-    state.verifiedSolves = { ...(state.verifiedSolves || {}), ...incoming };
+    state.verifiedSolves = {};
     Object.keys(incoming).forEach((id) => {
-      if (incoming[id]) state.solvedQuestions[id] = true;
+      if (incoming[id]) {
+        state.verifiedSolves[id] = true;
+        state.solvedQuestions[id] = true;
+      }
     });
     save();
   }
@@ -707,6 +746,7 @@ window.AgentBox.Store = (function () {
     reloadFromStorage,
     getRoomProgress,
     getRoomGateState,
+    getVerifiedRoomProgressForState,
     getOverallProgress,
     getRankInfo,
     awardBadge,

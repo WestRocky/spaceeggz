@@ -50,7 +50,11 @@ function startSpaServer() {
     if (pathname.startsWith('/api/')) {
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       if (pathname === '/api/grade') {
-        res.end(JSON.stringify({ ok: true, correct: false, explanation: 'Mock grader rejected the digest.', verifiedSolves: {} }));
+        res.end(JSON.stringify({ ok: true, correct: false, explanation: 'Mock grader rejected the digest.', verifiedSolves: {}, receiptsAvailable: true }));
+        return;
+      }
+      if (pathname === '/api/grade/verify') {
+        res.end(JSON.stringify({ ok: true, verifiedSolves: {} }));
         return;
       }
       res.end(JSON.stringify({ ok: true, user: null, configured: false }));
@@ -196,11 +200,26 @@ test.afterAll(async () => {
 
 for (let roomNumber = 0; roomNumber <= 9; roomNumber += 1) {
   const code = String(roomNumber).padStart(2, '0');
-  test(`ROOM-${code} lab buttons have handlers and Task 3 unlocks the next room`, async ({ page, context }) => {
+  test(`ROOM-${code} lab buttons have handlers and Task 3 alone does not unlock the next room`, async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.addInitScript((solvedQuestions) => {
-      localStorage.setItem('agentbox_2027_playbook_v1', JSON.stringify({ solvedQuestions }));
+      localStorage.setItem('agentbox_2027_playbook_v1', JSON.stringify({ solvedQuestions, verifiedSolves: solvedQuestions }));
     }, fixtureForRoom(roomNumber));
+    await page.route('**/api/grade', async (route) => {
+      if (route.request().method() === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ verifiedSolves: fixtureForRoom(roomNumber), receiptsAvailable: true })
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, correct: false, explanation: 'Mock grader.', receiptsAvailable: true })
+      });
+    });
 
     const response = await page.goto(`${spa.base}/room/${code}`, { waitUntil: 'networkidle' });
     expect(response?.status()).toBe(200);
@@ -217,29 +236,67 @@ for (let roomNumber = 0; roomNumber <= 9; roomNumber += 1) {
       const button = page.locator('.r00-workspace button, .lab-artifact-panel button').nth(index);
       if (!(await button.isVisible()) || (await button.isDisabled())) continue;
       const label = ((await button.innerText()) || '').trim();
-      if (/Confirm Task 3/i.test(label)) continue;
+      if (/Confirm Task 3|verified unlock status/i.test(label)) continue;
       await assertHasHandler(page, button);
       await clickAndAssertEffect(page, button);
     }
 
-    const task3 = page.locator('.r00-workspace button', { hasText: 'Confirm Task 3 Local Pacing Checkpoint' });
+    const task3 = page.locator('.r00-workspace button', { hasText: /verified unlock status/i });
     await expect(task3).toBeVisible();
     await assertHasHandler(page, task3);
     await task3.click();
-    await expect(page.locator('.r00-workspace button', { hasText: /Task 3 Recorded/ })).toBeVisible();
 
     const roomId = `room-${code}`;
     const gate = await page.evaluate((id) => window.AgentBox.Store.getRoomGateState(id), roomId);
-    expect(gate.status).toBe('COMPLETE');
+    expect(gate.status).not.toBe('COMPLETE');
 
     if (roomNumber < 9) {
       const next = String(roomNumber + 1).padStart(2, '0');
       const nextGate = await page.evaluate((id) => window.AgentBox.Store.getRoomGateState(id), `room-${next}`);
+      expect(nextGate.status).toBe('LOCKED');
+    }
+  });
+
+  test(`ROOM-${code} unlocks the next room after verified grades`, async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const verifiedSolves = {};
+    const data = loadPlaybook();
+    for (const room of data.rooms) {
+      const match = String(room.id || '').match(/^room-(\d\d)$/);
+      if (!match) continue;
+      if (Number(match[1]) <= roomNumber) {
+        for (const task of room.tasks) {
+          for (const question of task.questions) verifiedSolves[question.id] = true;
+        }
+      }
+    }
+    await page.addInitScript((payload) => {
+      localStorage.setItem('agentbox_2027_playbook_v1', JSON.stringify(payload));
+    }, { solvedQuestions: verifiedSolves, verifiedSolves });
+    await page.route('**/api/grade', async (route) => {
+      if (route.request().method() === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ verifiedSolves, receiptsAvailable: true })
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, correct: false, explanation: 'Mock grader.', receiptsAvailable: true })
+      });
+    });
+
+    const response = await page.goto(`${spa.base}/room/${code}`, { waitUntil: 'networkidle' });
+    expect(response?.status()).toBe(200);
+    const gate = await page.evaluate((id) => window.AgentBox.Store.getRoomGateState(id), `room-${code}`);
+    expect(gate.status).toBe('COMPLETE');
+    if (roomNumber < 9) {
+      const next = String(roomNumber + 1).padStart(2, '0');
+      const nextGate = await page.evaluate((id) => window.AgentBox.Store.getRoomGateState(id), `room-${next}`);
       expect(nextGate.status).not.toBe('LOCKED');
-      await page.locator(`a[data-open-room="room-${next}"]`).first().click();
-      await expect(page).toHaveURL(new RegExp(`/room/${next}`));
-      await expect(page.locator('[data-room-preview-banner]')).toHaveCount(0);
-      await expect(page.locator('.r00-workspace')).toBeVisible();
     }
   });
 }

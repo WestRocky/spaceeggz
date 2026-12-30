@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mintReceipt, verifyReceipt, verifyReceiptList } from '../functions/_lib/gradeReceipt.js';
+import { MCQ_KEYS } from '../functions/_lib/gateKeys.js';
+
+const grade = await import('../functions/api/grade.js');
+const verify = await import('../functions/api/grade/verify.js');
+
+function jsonRequest(path, body) {
+  return new Request(`https://spaceeggz.com${path}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: 'https://spaceeggz.com',
+      'CF-Connecting-IP': '203.0.113.81'
+    },
+    body: JSON.stringify(body)
+  });
+}
+
+test('guest receipts mint only when the secret is present and reject forgeries', async () => {
+  const env = { GRADE_RECEIPT_SECRET: 'local-test-receipt-secret' };
+  const receipt = await mintReceipt(env, 'b01-q1');
+  assert.equal(receipt.payload.questionId, 'b01-q1');
+  const ok = await verifyReceipt(env, receipt);
+  assert.equal(ok.ok, true);
+
+  const forged = await verifyReceipt(env, { ...receipt, signature: 'ab'.repeat(32) });
+  assert.equal(forged.ok, false);
+
+  const missingSecret = await verifyReceiptList({}, [receipt]);
+  assert.equal(missingSecret.ok, false);
+  assert.deepEqual(missingSecret.verifiedSolves, {});
+});
+
+test('grade returns a receipt when the secret is set and omits it when the secret is missing', async () => {
+  const right = await grade.onRequestPost({
+    request: jsonRequest('/api/grade', {
+      questionId: 'b01-q1',
+      kind: 'mcq',
+      selectedIndex: MCQ_KEYS['b01-q1'].answerIndex
+    }),
+    env: { GRADE_RECEIPT_SECRET: 'local-test-receipt-secret' }
+  });
+  const body = await right.json();
+  assert.equal(body.correct, true);
+  assert.equal(typeof body.receipt.signature, 'string');
+
+  const verified = await verify.onRequestPost({
+    request: jsonRequest('/api/grade/verify', { receipts: [body.receipt] }),
+    env: { GRADE_RECEIPT_SECRET: 'local-test-receipt-secret' }
+  });
+  assert.equal(verified.status, 200);
+  assert.equal((await verified.json()).verifiedSolves['b01-q1'], true);
+
+  const noSecret = await grade.onRequestPost({
+    request: jsonRequest('/api/grade', {
+      questionId: 'b01-q1',
+      kind: 'mcq',
+      selectedIndex: MCQ_KEYS['b01-q1'].answerIndex
+    }),
+    env: {}
+  });
+  const noSecretBody = await noSecret.json();
+  assert.equal(noSecretBody.correct, true);
+  assert.equal(noSecretBody.receipt, undefined);
+
+  const closed = await verify.onRequestPost({
+    request: jsonRequest('/api/grade/verify', { receipts: [body.receipt] }),
+    env: {}
+  });
+  assert.equal(closed.status, 503);
+});

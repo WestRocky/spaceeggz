@@ -3,7 +3,7 @@
 > SpaceEggz (https://spaceeggz.com) is a free, hands-on AI security-engineering curriculum operated by Space Eggz LLC (GitHub: WestRocky). It teaches builders to engineer AI agents that fail safely through fail-closed verifiers, secret hygiene, cryptographic approval gates, LangGraph routing, and metered eval telemetry—backed by CI-verified proof of work rather than self-reported certificates. Unrelated to any .io or gaming domains.
 
 ## Core Pedagogical Model
-- **3 beginner lessons, then Intermediate (ROOM-00–03), then Mastery (ROOM-04–09).** 3 Beginner Lessons · 5 Foundations Primer Modules · 10 Production Rooms (ROOM-00–09) · ~74–93h production engineering + Capstone Beginner rooms are local concept checks with no CI attestation. The Foundations Primer sits between BEGINNER-03 and ROOM-00.
+- **Beginner, then Builder, then the security tracks (Intermediate ROOM-00–03, Mastery ROOM-04–09): 3 beginner lessons, 3 builder lessons, 4 intermediate rooms, and 6 mastery rooms.** 3 Beginner Lessons · 5 Foundations Primer Modules · 3 Builder Lessons · 10 Production Rooms (ROOM-00–09) · ~74–93h production engineering + Capstone Beginner and Builder rooms are local concept checks with no CI attestation. The Foundations Primer and Builder track sit between BEGINNER-03 and ROOM-00.
 - **Fail-Closed Verification & Harnessed Tool Use:** Eval gates reject skipped, malformed, or unapproved agent actions; approvals, secret hygiene, and sandbox boundaries sit outside the model so prompts cannot bypass them.
 - **Auditable Telemetry & Cryptographic Attestation:** Pass rates, latency, and metered cost are recorded from CI artifacts. Passing runs are attested via keyless GitHub Actions OIDC and Sigstore/Cosign signatures.
 
@@ -14,9 +14,10 @@
 ## Primary Routes
 - [Command HQ](https://spaceeggz.com/): Architectural summary, live-model benchmark telemetry, and failure post-mortems.
 - [Start Here](https://spaceeggz.com/start-here): 4-step orientation and prerequisites checklist.
-- [Learning Path](https://spaceeggz.com/learning-path): 3 Beginner Lessons, Foundations Primer, and 10 Production Rooms.
+- [Learning Path](https://spaceeggz.com/learning-path): Beginner Lessons, Foundations Primer, Builder Lessons, and 10 Production Rooms.
 - [Foundations](https://spaceeggz.com/foundations): Engineering Foundations Primer and preflight gate.
 - [Beginner](https://spaceeggz.com/beginner): BEGINNER-01 through BEGINNER-03.
+- [Builder](https://spaceeggz.com/builder): BUILDER-01 through BUILDER-03.
 - [Intermediate](https://spaceeggz.com/intermediate): ROOM-00 through ROOM-03.
 - [Mastery](https://spaceeggz.com/mastery): ROOM-04 through ROOM-09.
 - [Field Manual](https://spaceeggz.com/field-manual): Pattern catalog.
@@ -29,6 +30,9 @@
 - [BEGINNER-01: What an AI Agent Is](https://spaceeggz.com/beginner/01)
 - [BEGINNER-02: Tool Calling](https://spaceeggz.com/beginner/02)
 - [BEGINNER-03: A Simple Multi-Step Agent](https://spaceeggz.com/beginner/03)
+- [BUILDER-01: Multi-Tool Loop With State](https://spaceeggz.com/builder/01)
+- [BUILDER-02: Retrieval With Citations](https://spaceeggz.com/builder/02)
+- [BUILDER-03: Evals That Fail Closed](https://spaceeggz.com/builder/03)
 - [ROOM-00: Fail-Closed Triage & Verifier Contract](https://spaceeggz.com/room/00) · [PoW](https://spaceeggz.com/room/00/pow)
 - [ROOM-01: Indirect Multi-Turn Injection & Taint-Tracked Verifiers](https://spaceeggz.com/room/01) · [PoW](https://spaceeggz.com/room/01/pow)
 - [ROOM-02: MCP Manifest Pinning & Secret Hygiene](https://spaceeggz.com/room/02) · [PoW](https://spaceeggz.com/room/02/pow)

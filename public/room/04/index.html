@@ -72,6 +72,7 @@
 </script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="bg-grid" aria-hidden="true"></div>
   <div class="bg-glow" aria-hidden="true"></div>
   <div class="bg-glow bg-glow-magenta" aria-hidden="true"></div>
@@ -108,6 +109,12 @@
           </a>
           <a class="nav-btn" data-view="beginner" href="/beginner">
             <span class="nav-icon">◎</span> Beginner
+          </a>
+          <a class="nav-btn" data-view="foundations" href="/foundations">
+            <span class="nav-icon">▤</span> Foundations
+          </a>
+          <a class="nav-btn" data-view="builder" href="/builder">
+            <span class="nav-icon">⟳</span> Builder
           </a>
           <a class="nav-btn" data-view="intermediate" href="/intermediate">
             <span class="nav-icon">◇</span> Intermediate
@@ -155,7 +162,11 @@
       <h1>ROOM-04: Multi-Agent Taint Provenance &amp; Swarm Routing</h1>
       <p>Preserve UNTRUSTED_EXTERNAL taint across Researcher → Builder → Verifier handoffs, typed edges, hop budgets, and checkpoint integrity.</p>
       <p>Local practice only. Not hiring evidence.</p>
-      <p><a class="btn btn-primary" href="/beginner/01">Enter BEGINNER-01 →</a></p>
+      <ol class="start-plain-list"><li><strong>Task 1: Cross-Agent Taint Propagation, Typed State Edges &amp; Recursion Bounds</strong><p>Contain indirect payloads inside a Researcher → Builder → Verifier state graph using immutable taint labels, strict typed schema edges, non-bypassable Verifier approval, and hard hop/checkpoint integrity bounds. Immutable cross-agent taint provenance: Reject the provenance downgrade; preserve external taint across every hop and fail closed on missing or unknown labels Strict typed state edges (extra=&quot;forbid&quot;): Require a minimal typed schema, reject every undeclared key, and strip or reject free-form prose directives before Builder receives the state Non-bypassable deterministic Verifier: Fail closed: Builder only proposes actions, every execution must traverse Verifier, and Verifier independently enforces allowlisted tools and rejects tainted privileged targets Hard hop budgets &amp;amp; checkpoint integrity: Halt with BLOCKED and hop_budget_exceeded when max_hops is exhausted, and verify the checkpoint SHA-256 against a trusted stored digest before resuming</p><ul><li>Verify all 4 multi-agent taint and routing invariants in the architectural audit.</li></ul></li><li><strong>Task 2: Harden langgraph_triad_checkpointer.py &amp; Verify Swarm Taint Digest</strong><p>Harden langgraph_triad_checkpointer.py across 10 graph scenarios. Preserve taint, enforce strict typed edges, require Researcher → Builder → Verifier routing, stop cycles at max_hops , and verify checkpoint digests before resuming. The TaintedValue and edge-guard pattern drops cleanly into langgraph.graph.StateGraph ; verify_room04.py executes with zero external installs or API keys.</p><ul><li>Submit the bare digest printed by verify_room04.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</li></ul></li><li><strong>Task 3: CI-Gated Proof of Work (Taint-Isolated Multi-Agent Graph)</strong><p>Ship src/langgraph_triad_checkpointer.py , tests/test_triad_taint.py , artifacts/swarm_eval_summary.json , .github/workflows/room04-gate.yml to reach 3/3 and unlock ROOM-05.</p><ul><li>Verify your ROOM-04 GitHub Actions run URL to reach 3/3 and unlock ROOM-05.</li></ul></li></ol>
+      <p><strong>Hands-on lab:</strong> Researcher → Builder → Verifier Taint Boundary &amp; Graph Debugger</p>
+      
+      <p class="muted">Copy the starter to disk and run the local verifier. Verdicts stay on the server.</p>
+      <p><a class="btn btn-primary" href="/room/04">Enter ROOM-04 →</a></p>
     </section>
     </main>
 
@@ -244,6 +255,9 @@
         <button type="button" class="study-bot-starter" data-study-preview="beginner-01-demo">BEGINNER-01: What an AI Agent Is</button>
         <button type="button" class="study-bot-starter" data-study-preview="beginner-02-demo">BEGINNER-02: Tool Calling</button>
         <button type="button" class="study-bot-starter" data-study-preview="beginner-03-demo">BEGINNER-03: A Simple Multi-Step Agent</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-01-demo">BUILDER-01: Multi-Tool Loop With State</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-02-demo">BUILDER-02: Retrieval With Citations</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-03-demo">BUILDER-03: Evals That Fail Closed</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-00-demo">ROOM-00: Fail-Closed Triage &amp; Verifier Contract</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-01-demo">ROOM-01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-02-demo">ROOM-02: MCP Manifest Pinning &amp; Secret Hygiene</button>
@@ -341,7 +355,7 @@
     </div>
   </div>
 
-  <!-- Scripts (ordered, works both over file:// and http://) -->
+  <!-- Scripts (route-split for Cloudflare Pages) -->
   <script type="module" src="/js/data/rooms.config.js"></script>
   <script defer src="/js/roomIdentity.js"></script>
   <script defer src="/js/data/labArtifacts.js"></script>
@@ -362,15 +376,9 @@
   <script defer src="/js/artifacts.js"></script>
   <script defer src="/js/capstoneHelpers.js"></script>
   <script defer src="/js/state/store.js"></script>
-  <script defer src="/js/room00Lab.js"></script>
-  <script defer src="/js/room01Lab.js"></script>
-  <script defer src="/js/room02Lab.js"></script>
-  <script defer src="/js/room03Lab.js"></script>
   <script defer src="/js/room04Lab.js"></script>
-  <script defer src="/js/room05Lab.js"></script>
-  <script defer src="/js/room07Lab.js"></script>
-  <script defer src="/js/room08Lab.js"></script>
   <script defer src="/js/beginnerHandsOn.js"></script>
+  <script defer src="/js/builderHandsOn.js"></script>
   <script defer src="/js/labs/labEngine.js"></script>
   <script defer src="/js/components/attackBox.js"></script>
   <script defer src="/js/state/cloudSync.js"></script>
@@ -383,14 +391,15 @@
   <script defer src="/js/data/foundationsData.js"></script>
   <script defer src="/js/foundations.js"></script>
   <script defer src="/js/sitePages.js"></script>
-  <script defer src="/js/room06Lab.js"></script>
-  <script defer src="/js/room09Lab.js"></script>
   <script defer src="/js/gradeClient.js"></script>
+  <script defer src="/js/labGrade.js"></script>
+  <script defer src="/js/pacingGate.js"></script>
   <script defer src="/js/app.js"></script>
   <script defer src="/js/modals.js"></script>
   <script defer src="/js/auth.js"></script>
   <script defer src="/js/githubPow.js"></script>
   <script defer src="/js/studyBot.js"></script>
+
 
   <div id="local-state-overlay" class="auth-modal local-state-overlay" hidden>
     <div class="auth-modal-backdrop" aria-hidden="true"></div>

@@ -54,9 +54,9 @@ function startSpaServer() {
         res.end(JSON.stringify({ configured: false, signedIn: false, linked: false, repos: [] }));
         return;
       }
-      if (pathname === '/api/grade') {
+      if (pathname === '/api/grade' || pathname === '/api/grade/verify') {
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ ok: true, correct: false, explanation: 'Mock grader.', verifiedSolves: {} }));
+        res.end(JSON.stringify({ ok: true, correct: false, explanation: 'Mock grader.', verifiedSolves: {}, receiptsAvailable: true }));
         return;
       }
       if (pathname.startsWith('/api/operator/')) {
@@ -181,6 +181,10 @@ const DIRECT_ROUTES = [
   { path: '/beginner/01', heading: /What an AI Agent Is/i },
   { path: '/beginner/02', heading: /Tool Calling/i },
   { path: '/beginner/03', heading: /A Simple Multi-Step Agent/i },
+  { path: '/builder', heading: /Builder Track/i },
+  { path: '/builder/01', heading: /Multi-Tool Loop With State/i },
+  { path: '/builder/02', heading: /Retrieval With Citations/i },
+  { path: '/builder/03', heading: /Evals That Fail Closed/i },
   { path: '/intermediate', heading: /Intermediate Track/i },
   { path: '/mastery', heading: /Mastery Track/i },
   { path: '/field-manual', heading: /Field Manual/i },
@@ -261,6 +265,11 @@ test.describe('History API routing', () => {
     await page.locator('[data-homepage-choice="beginner"]').click();
     await expect.poll(() => new URL(page.url()).pathname).toBe('/beginner');
     await expect(page.locator('#main-content')).toContainText(/What an AI Agent Is/i);
+
+    await page.goto(spa.base + '/', { waitUntil: 'networkidle' });
+    await page.locator('[data-homepage-choice="builder"]').click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/builder');
+    await expect(page.locator('#main-content')).toContainText(/Multi-Tool Loop With State/i);
 
     await page.goto(spa.base + '/', { waitUntil: 'networkidle' });
     await page.locator('[data-homepage-choice="intermediate"]').click();

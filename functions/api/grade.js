@@ -1,5 +1,6 @@
 import { assertSameOrigin, error, json, readJson } from '../_lib/http.js';
 import { gradeSubmission, gradedQuestionIds } from '../_lib/gateKeys.js';
+import { mintReceipt, receiptSecret } from '../_lib/gradeReceipt.js';
 import { checkRateLimit } from '../_lib/rateLimit.js';
 import { getUserFromRequest } from '../_lib/session.js';
 
@@ -20,9 +21,9 @@ async function recordVerifiedSolve(env, request, questionId) {
 export async function onRequestGet(context) {
   const { request, env } = context;
   try {
-    if (!env.DB) return json({ verifiedSolves: {} });
+    if (!env.DB) return json({ verifiedSolves: {}, receiptsAvailable: Boolean(receiptSecret(env)) });
     const user = await getUserFromRequest(env.DB, request);
-    if (!user) return json({ verifiedSolves: {} });
+    if (!user) return json({ verifiedSolves: {}, receiptsAvailable: Boolean(receiptSecret(env)) });
     const rows = await env.DB.prepare(
       'SELECT question_id FROM gate_results WHERE user_id = ?'
     )
@@ -32,7 +33,7 @@ export async function onRequestGet(context) {
     for (const row of rows.results || []) {
       if (row && row.question_id) verifiedSolves[row.question_id] = true;
     }
-    return json({ verifiedSolves });
+    return json({ verifiedSolves, receiptsAvailable: Boolean(receiptSecret(env)) });
   } catch {
     return error('Unable to load verified results.', 500);
   }
@@ -45,26 +46,35 @@ export async function onRequestPost(context) {
     if (env.DB) {
       await checkRateLimit(env.DB, request, 'grade', 40);
     }
-    const body = await readJson(request, 8_192);
+    const body = await readJson(request, 16_384);
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return error('Request body must be a JSON object.', 400);
     }
     const graded = gradeSubmission(body);
     if (!graded.ok) return error(graded.error, 400);
 
+    const questionId = String(body.questionId || '').trim();
     if (graded.correct) {
       try {
-        await recordVerifiedSolve(env, request, String(body.questionId || '').trim());
+        await recordVerifiedSolve(env, request, questionId);
       } catch {
         return error('Unable to record the verified result.', 500);
       }
     }
 
-    return json({
+    const payload = {
       ok: true,
       correct: graded.correct,
-      explanation: graded.explanation
-    });
+      explanation: graded.explanation,
+      receiptsAvailable: Boolean(receiptSecret(env))
+    };
+
+    if (graded.correct) {
+      const receipt = await mintReceipt(env, questionId);
+      if (receipt) payload.receipt = receipt;
+    }
+
+    return json(payload);
   } catch (err) {
     const status = err.status || 500;
     return error(status === 500 ? 'Unable to grade the submission.' : err.message, status);

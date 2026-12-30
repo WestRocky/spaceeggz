@@ -980,9 +980,16 @@ window.AgentBox.Labs = (function () {
           ? window.AgentBox.BeginnerHandsOn.render(labId)
           : '<p class="muted">Beginner hands-on lab is unavailable.</p>';
         break;
+      case 'builder-state-loop':
+      case 'builder-citations':
+      case 'builder-evals':
+        html = window.AgentBox.BuilderHandsOn
+          ? window.AgentBox.BuilderHandsOn.render(labId)
+          : '<p class="muted">Builder hands-on lab is unavailable.</p>';
+        break;
       default: break;
     }
-    if (String(labId || '').startsWith('beginner-')) {
+    if (String(labId || '').startsWith('beginner-') || String(labId || '').startsWith('builder-')) {
       return beginnerBanner() + html;
     }
     return preflightBanner() + html;
@@ -1036,8 +1043,8 @@ window.AgentBox.Labs = (function () {
           <button type="button" class="btn btn-sm" data-lab-action="hint-beginner-agent-loop">Show hint</button>
         </div>
         ${beginnerFeedback(st, {
-          hint: 'Hint: a chat turn answers once and waits. An agent loop acts, observes a result, and decides again.',
-          pass: 'Correct. Trace A is a chat turn. Trace B is an agent loop because it acted, observed a tool result, and decided again.'
+          hint: 'Hint: look at whether the system acted and observed a result before it decided again.',
+          pass: 'Server grading accepted the classification.'
         }, 'Not yet. Classify both traces from whether the system acted and observed a result.')}
       </div>
     `;
@@ -1069,8 +1076,8 @@ window.AgentBox.Labs = (function () {
           <button type="button" class="btn btn-sm" data-lab-action="hint-beginner-tool-call">Show hint</button>
         </div>
         ${beginnerFeedback(st, {
-          hint: 'Hint: weather questions use get_weather with a city. Order status uses lookup_order with an order id. A refund request uses refund_order with that same order id.',
-          pass: 'Correct. Weather → get_weather({ city: "Denver" }). Order status → lookup_order({ order_id: "A19" }). Refund → refund_order({ order_id: "A19" }).'
+          hint: 'Hint: match each request to the tool whose arguments fit the question.',
+          pass: 'Server grading accepted the tool matches.'
         }, 'Not yet. Match each request to the tool whose arguments fit the question.')}
       </div>
     `;
@@ -1101,8 +1108,8 @@ window.AgentBox.Labs = (function () {
           <button type="button" class="btn btn-sm" data-lab-action="hint-beginner-step-loop">Show hint</button>
         </div>
         ${beginnerFeedback(st, {
-          hint: 'Hint: look up the order first, decide from that observation, then reply and stop.',
-          pass: 'Correct. Look up order A19, decide from the observation, then reply and stop.'
+          hint: 'Hint: the agent needs the lookup result before it decides or replies.',
+          pass: 'Server grading accepted the step order.'
         }, 'Not yet. The agent must look up the order before it decides or replies.')}
       </div>
     `;
@@ -1125,9 +1132,18 @@ window.AgentBox.Labs = (function () {
     if (action === 'submit-beginner-agent-loop') {
       const st = labState['beginner-agent-loop'];
       st.submitted = true;
-      st.passed = st.traceA === 'chat' && st.traceB === 'agent';
-      sound && sound.play(st.passed ? 'success' : 'error');
-      rerender();
+      const grader = window.AgentBox.GradeClient;
+      Promise.resolve(grader && grader.grade
+        ? grader.grade({ questionId: 'b01-trace', kind: 'widget', answers: { traceA: st.traceA, traceB: st.traceB } })
+        : { ok: false })
+        .then(async (graded) => {
+          st.passed = Boolean(graded && graded.ok && graded.correct);
+          if (st.passed && grader && typeof grader.acceptVerifiedSolve === 'function') {
+            st.passed = await grader.acceptVerifiedSolve('b01-trace');
+          }
+          sound && sound.play(st.passed ? 'success' : 'error');
+          rerender();
+        });
       return;
     }
     if (action === 'hint-beginner-agent-loop') {
@@ -1138,9 +1154,18 @@ window.AgentBox.Labs = (function () {
     if (action === 'submit-beginner-tool-call') {
       const st = labState['beginner-tool-call'];
       st.submitted = true;
-      st.passed = st.weather === 'get_weather' && st.order === 'lookup_order' && st.refund === 'refund_order';
-      sound && sound.play(st.passed ? 'success' : 'error');
-      rerender();
+      const grader = window.AgentBox.GradeClient;
+      Promise.resolve(grader && grader.grade
+        ? grader.grade({ questionId: 'b02-tools', kind: 'widget', answers: { weather: st.weather, order: st.order, refund: st.refund } })
+        : { ok: false })
+        .then(async (graded) => {
+          st.passed = Boolean(graded && graded.ok && graded.correct);
+          if (st.passed && grader && typeof grader.acceptVerifiedSolve === 'function') {
+            st.passed = await grader.acceptVerifiedSolve('b02-tools');
+          }
+          sound && sound.play(st.passed ? 'success' : 'error');
+          rerender();
+        });
       return;
     }
     if (action === 'hint-beginner-tool-call') {
@@ -1151,9 +1176,18 @@ window.AgentBox.Labs = (function () {
     if (action === 'submit-beginner-step-loop') {
       const st = labState['beginner-step-loop'];
       st.submitted = true;
-      st.passed = st.order.join(',') === 'lookup,decide,reply';
-      sound && sound.play(st.passed ? 'success' : 'error');
-      rerender();
+      const grader = window.AgentBox.GradeClient;
+      Promise.resolve(grader && grader.grade
+        ? grader.grade({ questionId: 'b03-steps', kind: 'widget', answers: { order: st.order } })
+        : { ok: false })
+        .then(async (graded) => {
+          st.passed = Boolean(graded && graded.ok && graded.correct);
+          if (st.passed && grader && typeof grader.acceptVerifiedSolve === 'function') {
+            st.passed = await grader.acceptVerifiedSolve('b03-steps');
+          }
+          sound && sound.play(st.passed ? 'success' : 'error');
+          rerender();
+        });
       return;
     }
     if (action === 'hint-beginner-step-loop') {
@@ -1646,6 +1680,10 @@ window.AgentBox.Labs = (function () {
     const beginnerLab = container && container.querySelector('[data-beginner-hands-on]');
     if (beginnerLab && window.AgentBox.BeginnerHandsOn) {
       window.AgentBox.BeginnerHandsOn.bind(container, beginnerLab.dataset.beginnerHandsOn, rerender);
+    }
+    const builderLab = container && container.querySelector('[data-builder-hands-on]');
+    if (builderLab && window.AgentBox.BuilderHandsOn) {
+      window.AgentBox.BuilderHandsOn.bind(container, builderLab.dataset.builderHandsOn, rerender);
     }
     // Gap Matcher selects
     container.querySelectorAll('[data-gap-match]').forEach(el => {

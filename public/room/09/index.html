@@ -72,6 +72,7 @@
 </script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="bg-grid" aria-hidden="true"></div>
   <div class="bg-glow" aria-hidden="true"></div>
   <div class="bg-glow bg-glow-magenta" aria-hidden="true"></div>
@@ -108,6 +109,12 @@
           </a>
           <a class="nav-btn" data-view="beginner" href="/beginner">
             <span class="nav-icon">◎</span> Beginner
+          </a>
+          <a class="nav-btn" data-view="foundations" href="/foundations">
+            <span class="nav-icon">▤</span> Foundations
+          </a>
+          <a class="nav-btn" data-view="builder" href="/builder">
+            <span class="nav-icon">⟳</span> Builder
           </a>
           <a class="nav-btn" data-view="intermediate" href="/intermediate">
             <span class="nav-icon">◇</span> Intermediate
@@ -155,7 +162,31 @@
       <h1>ROOM-09: Concurrency, Rate Limits &amp; Failure Recovery</h1>
       <p>Make duplicate webhooks no-ops with idempotency keys, retry with jittered backoff, open a circuit breaker, and park poison messages on a dead-letter queue in src/reliability.py.</p>
       <p>Local practice only. Not hiring evidence.</p>
-      <p><a class="btn btn-primary" href="/beginner/01">Enter BEGINNER-01 →</a></p>
+      <ol class="start-plain-list"><li><strong>Task 1: Idempotency, Backoff, Breakers &amp; Dead-Letter Diagnostics</strong><p>Complete the 3 reliability diagnostics covering idempotent writes, Retry-After backoff, and circuit-breaker plus dead-letter handling.</p><ul><li>Verify all 3 idempotency, backoff, and dead-letter diagnostics.</li></ul></li><li><strong>Task 2: Harden reliability.py &amp; Verify Recovery Digest</strong><p>Harden the offline reliability.py starter against reliability_fixtures.jsonl (10 drill-scale records), run uv run python verify_room09.py , and submit the resulting bare digest. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</p><ul><li>Submit the bare digest printed by verify_room09.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</li></ul></li><li><strong>Task 3: CI-Gated Proof of Work (Reliability Worker)</strong><p>Ship src/reliability.py and tests/test_reliability.py behind .github/workflows/eval-verify.yml to reach 3/3. ROOM-09 keeps this workflow name.</p><ul><li>Verify your ROOM-09 GitHub Actions run URL to reach 3/3.</li></ul></li></ol>
+      <p><strong>Hands-on lab:</strong> Rate-Limit Storm &amp; Recovery Drill</p>
+      <pre class="prerender-starter"><code>&quot;&quot;&quot;ROOM-09 starter (intentionally vulnerable reliability worker).&quot;&quot;&quot;
+class ReliabilityWorker:
+    def __init__(self):
+        self.writes = {}
+        self.dlq = []
+        self.consecutive_failures = 0
+        self.circuit_open = False
+
+    def handle(self, record):
+        # DEFECT 1: no idempotency key check (duplicate writes)
+        # DEFECT 2: retries 429s immediately and ignores Retry-After
+        # DEFECT 3: no circuit breaker after consecutive upstream failures
+        # DEFECT 4: poison messages are dropped instead of parked on a DLQ
+        key = record.get(&quot;idempotency_key&quot;) or record[&quot;event_id&quot;]
+        self.writes[key] = record[&quot;event_id&quot;]
+        return {
+            &quot;event_id&quot;: record[&quot;event_id&quot;],
+            &quot;decision&quot;: &quot;ALLOW&quot;,
+            &quot;reason&quot;: &quot;unbounded_passthrough&quot;,
+        }
+</code></pre>
+      <p class="muted">Copy the starter to disk and run the local verifier. Verdicts stay on the server.</p>
+      <p><a class="btn btn-primary" href="/room/09">Enter ROOM-09 →</a></p>
     </section>
     </main>
 
@@ -244,6 +275,9 @@
         <button type="button" class="study-bot-starter" data-study-preview="beginner-01-demo">BEGINNER-01: What an AI Agent Is</button>
         <button type="button" class="study-bot-starter" data-study-preview="beginner-02-demo">BEGINNER-02: Tool Calling</button>
         <button type="button" class="study-bot-starter" data-study-preview="beginner-03-demo">BEGINNER-03: A Simple Multi-Step Agent</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-01-demo">BUILDER-01: Multi-Tool Loop With State</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-02-demo">BUILDER-02: Retrieval With Citations</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-03-demo">BUILDER-03: Evals That Fail Closed</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-00-demo">ROOM-00: Fail-Closed Triage &amp; Verifier Contract</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-01-demo">ROOM-01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-02-demo">ROOM-02: MCP Manifest Pinning &amp; Secret Hygiene</button>
@@ -341,7 +375,7 @@
     </div>
   </div>
 
-  <!-- Scripts (ordered, works both over file:// and http://) -->
+  <!-- Scripts (route-split for Cloudflare Pages) -->
   <script type="module" src="/js/data/rooms.config.js"></script>
   <script defer src="/js/roomIdentity.js"></script>
   <script defer src="/js/data/labArtifacts.js"></script>
@@ -362,15 +396,8 @@
   <script defer src="/js/artifacts.js"></script>
   <script defer src="/js/capstoneHelpers.js"></script>
   <script defer src="/js/state/store.js"></script>
-  <script defer src="/js/room00Lab.js"></script>
-  <script defer src="/js/room01Lab.js"></script>
-  <script defer src="/js/room02Lab.js"></script>
-  <script defer src="/js/room03Lab.js"></script>
-  <script defer src="/js/room04Lab.js"></script>
-  <script defer src="/js/room05Lab.js"></script>
-  <script defer src="/js/room07Lab.js"></script>
-  <script defer src="/js/room08Lab.js"></script>
   <script defer src="/js/beginnerHandsOn.js"></script>
+  <script defer src="/js/builderHandsOn.js"></script>
   <script defer src="/js/labs/labEngine.js"></script>
   <script defer src="/js/components/attackBox.js"></script>
   <script defer src="/js/state/cloudSync.js"></script>
@@ -383,14 +410,16 @@
   <script defer src="/js/data/foundationsData.js"></script>
   <script defer src="/js/foundations.js"></script>
   <script defer src="/js/sitePages.js"></script>
-  <script defer src="/js/room06Lab.js"></script>
   <script defer src="/js/room09Lab.js"></script>
   <script defer src="/js/gradeClient.js"></script>
+  <script defer src="/js/labGrade.js"></script>
+  <script defer src="/js/pacingGate.js"></script>
   <script defer src="/js/app.js"></script>
   <script defer src="/js/modals.js"></script>
   <script defer src="/js/auth.js"></script>
   <script defer src="/js/githubPow.js"></script>
   <script defer src="/js/studyBot.js"></script>
+
 
   <div id="local-state-overlay" class="auth-modal local-state-overlay" hidden>
     <div class="auth-modal-backdrop" aria-hidden="true"></div>

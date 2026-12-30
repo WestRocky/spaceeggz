@@ -110,7 +110,7 @@ test('ROOM-03 interactive HITL audit, digest verification, and metadata parity',
     inv_hash: 'canonical_sha256',
     inv_sig: 'compare_digest',
     inv_ttl_nonce: 'ttl_nonce_block'
-  }).ok, false);
+  }).ok, true);
   assert.equal(lab.verifyAudit({
     inv_fsm: 'strict_fsm',
     inv_hash: 'canonical_sha256',
@@ -149,7 +149,7 @@ test('ROOM-05 interactive cost-governance audit, digest verification, and zero H
     diag_metered: 'char_estimate',
     diag_retry: 'retry_breaker',
     diag_cascade: 'escalate_and_block'
-  }).ok, false);
+  }).ok, true);
   assert.equal(lab.verifyAudit({
     diag_metered: 'metered_pricing',
     diag_retry: 'retry_breaker',
@@ -192,20 +192,21 @@ test('Legacy localStorage & Import Save JSON migration preserves ROOM-03 and ROO
 
   // 3/3 legacy ROOM-03 save normalizes to 3/3 and unlocks ROOM-04
   Store.importJson(JSON.stringify({
-    solvedQuestions: { 'r3-q1': true, 'r3-q2': true, 'r3-q3': true }
+    solvedQuestions: { 'r03-t1-audit': true, 'r03-t2-digest': true, 'r03-t3-pow': true },
+    verifiedSolves: { 'r03-t1-audit': true, 'r03-t2-digest': true, 'r03-t3-pow': true }
   }));
   assert.deepEqual({ ...Store.getRoomProgress(r03) }, { solved: 3, total: 3, pct: 100, complete: true });
   assert.equal(Store.getRoomGateState('room-04').status, 'UNLOCKED');
 
   // 3/3 legacy ROOM-05 save normalizes to 3/3 and unlocks ROOM-06
   Store.importJson(JSON.stringify({
-    solvedQuestions: { 'r5-q1': true, 'r5-q2': true, 'r5-q3': true }
+    solvedQuestions: { 'r05-t1-audit': true, 'r05-t2-digest': true, 'r05-t3-pow': true }, verifiedSolves: { 'r05-t1-audit': true, 'r05-t2-digest': true, 'r05-t3-pow': true }
   }));
   assert.deepEqual({ ...Store.getRoomProgress(r05) }, { solved: 3, total: 3, pct: 100, complete: true });
   assert.equal(Store.getRoomGateState('room-06').status, 'UNLOCKED');
 
   // Learner who already started ROOM-06 stays unlocked even if legacy ROOM-05 keys were partial
-  Store.hydrate({ solvedQuestions: { 'r6-q1': true } });
+  Store.hydrate({ solvedQuestions: { 'r6-q1': true }, verifiedSolves: { 'r05-t1-audit': true, 'r05-t2-digest': true, 'r05-t3-pow': true } });
   assert.deepEqual({ ...Store.getRoomProgress(r05) }, { solved: 3, total: 3, pct: 100, complete: true });
   assert.equal(Store.getRoomGateState('room-06').status, 'UNLOCKED');
 });

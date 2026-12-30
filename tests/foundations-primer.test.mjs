@@ -72,10 +72,11 @@ test('all 5 modules and the Graduation Gate render objective, deliverable, drill
   assert.match(html, /0 \/ 6 local checks/);
 });
 
-test('primary top navigation bar does not include Foundations', () => {
+test('primary top navigation bar includes Foundations and Builder', () => {
   const html = readFileSync('public/index.html', 'utf8');
   const nav = html.match(/<nav id="primary-nav"[\s\S]*?<\/nav>/)[0];
-  assert.doesNotMatch(nav, /Foundations|foundations|primer/);
+  assert.match(nav, /Foundations/);
+  assert.match(nav, /Builder/);
   assert.match(nav, /Command HQ/);
   assert.match(nav, /Learning Path/);
   assert.match(nav, /Field Manual/);

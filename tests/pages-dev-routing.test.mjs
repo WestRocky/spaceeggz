@@ -132,4 +132,25 @@ test('wrangler pages dev serves assets, sitemap routes, redirects, API, and real
   assert.equal(graded.correct, true);
   assert.equal(typeof graded.explanation, 'string');
   assert.equal('answerIndex' in graded, false);
+
+  const verifyMissing = await fetch(base + '/api/grade/verify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: base },
+    body: JSON.stringify({ receipts: [{ payload: { v: 1, questionId: 'b01-q1', correct: true, iat: 'x' }, signature: '00' }] })
+  });
+  if (graded.receiptsAvailable) {
+    assert.equal(typeof graded.receipt.signature, 'string');
+    const verified = await fetch(base + '/api/grade/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: base },
+      body: JSON.stringify({ receipts: [graded.receipt] })
+    });
+    assert.equal(verified.status, 200);
+    assert.equal((await verified.json()).verifiedSolves['b01-q1'], true);
+    assert.equal(verifyMissing.status, 200);
+    assert.deepEqual((await verifyMissing.json()).verifiedSolves, {});
+  } else {
+    assert.equal(graded.receipt, undefined);
+    assert.equal(verifyMissing.status, 503);
+  }
 });

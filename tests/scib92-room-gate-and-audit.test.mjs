@@ -91,8 +91,10 @@ function solveRoom(AgentBox, roomId, count = 3) {
   const qs = room.tasks.flatMap((t) => t.questions);
   const st = AgentBox.Store.exportState();
   st.solvedQuestions = st.solvedQuestions || {};
+  st.verifiedSolves = st.verifiedSolves || {};
   for (let i = 0; i < count; i++) {
     st.solvedQuestions[qs[i].id] = true;
+    st.verifiedSolves[qs[i].id] = true;
   }
   AgentBox.Store.hydrate(st);
 }

@@ -72,6 +72,7 @@
 </script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="bg-grid" aria-hidden="true"></div>
   <div class="bg-glow" aria-hidden="true"></div>
   <div class="bg-glow bg-glow-magenta" aria-hidden="true"></div>
@@ -108,6 +109,12 @@
           </a>
           <a class="nav-btn active" data-view="beginner" href="/beginner">
             <span class="nav-icon">◎</span> Beginner
+          </a>
+          <a class="nav-btn" data-view="foundations" href="/foundations">
+            <span class="nav-icon">▤</span> Foundations
+          </a>
+          <a class="nav-btn" data-view="builder" href="/builder">
+            <span class="nav-icon">⟳</span> Builder
           </a>
           <a class="nav-btn" data-view="intermediate" href="/intermediate">
             <span class="nav-icon">◇</span> Intermediate
@@ -155,6 +162,15 @@
       <h1>BEGINNER-03: A Simple Multi-Step Agent</h1>
       <p>A small agent looks up a fact, decides from that observation, replies, and stops.</p>
       <p>This beginner room teaches a multi-step agent loop with local checks only.</p>
+      <ol class="start-plain-list"><li><strong>Task 1: Write a minimal agent loop</strong><p>Open the hands-on lab and write runAgentLoop : one tool, one observation, and one stop condition. A deterministic mock model is labeled as a mock. The quiz below is only a check after the build.</p><ul><li>What is the correct first step for &quot;Can I refund order A19?&quot;</li></ul></li><li><strong>Task 2: Use the observation, then stop</strong><p>After the lookup returns status: delivered_40_days_ago , the decision step can refuse the refund. The reply step should state that decision. Then the loop stops. Confirm this in the hands-on loop, then use the quiz as a check.</p><ul><li>The lookup says the order was delivered 40 days ago, and refunds are allowed only within 30 days. What should the agent do?</li></ul></li><li><strong>Task 3: Check the loop you wrote</strong><p>You now have the beginner loop: goal, tool call, observation, decision, stop. Next is the Engineering Foundations Primer, then Intermediate ROOM-00. This beginner room still has no CI test file and no attestation. The quiz below checks the loop, not site navigation.</p><ul><li>What must a minimal agent loop include?</li></ul></li></ol>
+      <p><strong>Hands-on lab:</strong> Write a minimal agent loop</p>
+      <pre class="prerender-starter"><code>function runAgentLoop(goal, mockModel, tools) {
+  // mockModel is a deterministic mock, not a live paid model.
+  // Call one tool, read one observation, then stop.
+  return { reply: &quot;&quot;, stopped: false, observation: null };
+}
+</code></pre>
+      <p class="muted">The starter uses a deterministic mock model. It is not a live model and it needs no paid API key.</p>
       <p><a class="btn btn-primary" href="/beginner/03">Enter BEGINNER-03 →</a></p>
     </section>
     </main>
@@ -244,6 +260,9 @@
         <button type="button" class="study-bot-starter" data-study-preview="beginner-01-demo">BEGINNER-01: What an AI Agent Is</button>
         <button type="button" class="study-bot-starter" data-study-preview="beginner-02-demo">BEGINNER-02: Tool Calling</button>
         <button type="button" class="study-bot-starter" data-study-preview="beginner-03-demo">BEGINNER-03: A Simple Multi-Step Agent</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-01-demo">BUILDER-01: Multi-Tool Loop With State</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-02-demo">BUILDER-02: Retrieval With Citations</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-03-demo">BUILDER-03: Evals That Fail Closed</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-00-demo">ROOM-00: Fail-Closed Triage &amp; Verifier Contract</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-01-demo">ROOM-01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-02-demo">ROOM-02: MCP Manifest Pinning &amp; Secret Hygiene</button>
@@ -341,56 +360,18 @@
     </div>
   </div>
 
-  <!-- Scripts (ordered, works both over file:// and http://) -->
+  <!-- Scripts (route-split for Cloudflare Pages) -->
   <script type="module" src="/js/data/rooms.config.js"></script>
-  <script defer src="/js/roomIdentity.js"></script>
-  <script defer src="/js/data/labArtifacts.js"></script>
-  <script defer src="/js/data/provenanceManifest.js"></script>
-  <script defer src="/js/data/referenceTelemetry.js"></script>
-  <script defer src="/js/data/tier2Bundle.js"></script>
-  <script defer src="/js/drillCheckpoint.js"></script>
-  <script defer src="/js/copyGuard.js"></script>
   <script defer src="/js/data/playbookData.js"></script>
-  <script defer src="/js/data/badges.js"></script>
-  <script defer src="/js/data/roomVideos.js"></script>
-  <script defer src="/js/data/roomPrimers.js"></script>
-  <script defer src="/js/data/capstoneData.js"></script>
-  <script defer src="/js/data/codexEntries.js"></script>
-  <script defer src="/js/data/powBlueprints.js"></script>
-  <script defer src="/js/data/complianceMappings.js"></script>
-  <script defer src="/js/opsTracker.js"></script>
-  <script defer src="/js/artifacts.js"></script>
-  <script defer src="/js/capstoneHelpers.js"></script>
   <script defer src="/js/state/store.js"></script>
-  <script defer src="/js/room00Lab.js"></script>
-  <script defer src="/js/room01Lab.js"></script>
-  <script defer src="/js/room02Lab.js"></script>
-  <script defer src="/js/room03Lab.js"></script>
-  <script defer src="/js/room04Lab.js"></script>
-  <script defer src="/js/room05Lab.js"></script>
-  <script defer src="/js/room07Lab.js"></script>
-  <script defer src="/js/room08Lab.js"></script>
   <script defer src="/js/beginnerHandsOn.js"></script>
-  <script defer src="/js/labs/labEngine.js"></script>
-  <script defer src="/js/components/attackBox.js"></script>
-  <script defer src="/js/state/cloudSync.js"></script>
-  <script defer src="/js/capstone.js"></script>
-  <script defer src="/js/traceReplayViewer.js"></script>
-  <script defer src="/js/operatorProfile.js"></script>
-  <script defer src="/js/powBlueprint.js"></script>
-  <script defer src="/js/roomPhase.js"></script>
-  <script defer src="/js/utils/viewMode.js"></script>
-  <script defer src="/js/data/foundationsData.js"></script>
-  <script defer src="/js/foundations.js"></script>
+  <script defer src="/js/builderHandsOn.js"></script>
   <script defer src="/js/sitePages.js"></script>
-  <script defer src="/js/room06Lab.js"></script>
-  <script defer src="/js/room09Lab.js"></script>
   <script defer src="/js/gradeClient.js"></script>
-  <script defer src="/js/app.js"></script>
+  <script defer src="/js/appLite.js"></script>
   <script defer src="/js/modals.js"></script>
   <script defer src="/js/auth.js"></script>
-  <script defer src="/js/githubPow.js"></script>
-  <script defer src="/js/studyBot.js"></script>
+
 
   <div id="local-state-overlay" class="auth-modal local-state-overlay" hidden>
     <div class="auth-modal-backdrop" aria-hidden="true"></div>

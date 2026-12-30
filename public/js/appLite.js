@@ -1,0 +1,110 @@
+/* SpaceEggz // Lightweight renderer for policy, glossary, placement, and practice lessons. */
+(function () {
+  const path = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function registry() {
+    return window.AgentBox && window.AgentBox.ROOM_REGISTRY;
+  }
+
+  function renderPractice(roomId) {
+    const room = registry() && registry().roomById(roomId);
+    const content = ((window.AgentBox.DATA && window.AgentBox.DATA.rooms) || []).find((item) => item.id === roomId) || {};
+    if (!room) return '<section class="panel"><h1>Page not found</h1></section>';
+    const lab = String(room.labId || '').startsWith('builder-')
+      ? (window.AgentBox.BuilderHandsOn ? window.AgentBox.BuilderHandsOn.render(room.labId) : '')
+      : (window.AgentBox.BeginnerHandsOn ? window.AgentBox.BeginnerHandsOn.render(room.labId) : '');
+    const tasks = (content.tasks || []).map((task) => `
+      <section class="panel">
+        <h2>${escapeHtml(task.title)}</h2>
+        <div>${task.intel || ''}</div>
+        ${(task.questions || []).filter((q) => q.type === 'mcq').map((q) => `
+          <article class="panel">
+            <p>${escapeHtml(q.prompt)}</p>
+            ${(q.options || []).map((opt, idx) => `<button type="button" class="btn btn-sm" data-mcq-qid="${escapeHtml(q.id)}" data-mcq-idx="${idx}">${escapeHtml(opt)}</button>`).join('')}
+          </article>
+        `).join('')}
+      </section>
+    `).join('');
+    return `
+      <section class="page-header">
+        <div>
+          <div class="eyebrow">${escapeHtml(room.code)}</div>
+          <h1>${escapeHtml(room.code)}: ${escapeHtml(room.title)}</h1>
+          <p class="muted">${escapeHtml(room.summary)}</p>
+        </div>
+      </section>
+      ${tasks}
+      <section class="panel">${lab}</section>
+    `;
+  }
+
+  function render() {
+    const main = document.getElementById('main-content');
+    if (!main) return;
+    const pages = window.AgentBox.SitePages;
+    if (path === '/privacy' || path === '/terms' || path === '/contact') {
+      const fallback = document.querySelector('[data-route-fallback]');
+      if (fallback) return;
+    }
+    if (path === '/faq' && pages) main.innerHTML = pages.renderFaq();
+    else if (path === '/about' && pages) main.innerHTML = pages.renderAbout();
+    else if (path === '/glossary' && pages) main.innerHTML = pages.renderGlossary();
+    else if (path === '/placement' && pages) {
+      main.innerHTML = pages.renderPlacement();
+      pages.bind(main);
+    } else if (path === '/beginner' || path === '/builder') {
+      const track = path.slice(1);
+      const rooms = registry() ? registry().roomsForTrack(track) : [];
+      main.innerHTML = `<section class="panel"><h1>${escapeHtml(track === 'builder' ? 'Builder Track' : 'Beginner Track')}</h1><ol>${rooms.map((room) => `<li><a href="${escapeHtml(room.routes.room)}">${escapeHtml(room.code)}: ${escapeHtml(room.title)}</a></li>`).join('')}</ol></section>`;
+    } else if (/^\/beginner\/0[1-3]$/.test(path)) {
+      renderPractice(`beginner-0${path.slice(-1)}`);
+      main.innerHTML = renderPractice(`beginner-0${path.slice(-1)}`);
+    } else if (/^\/builder\/0[1-3]$/.test(path)) {
+      main.innerHTML = renderPractice(`builder-0${path.slice(-1)}`);
+    }
+    const beginnerLab = main.querySelector('[data-beginner-hands-on]');
+    if (beginnerLab && window.AgentBox.BeginnerHandsOn) {
+      window.AgentBox.BeginnerHandsOn.bind(main, beginnerLab.dataset.beginnerHandsOn, render);
+    }
+    const builderLab = main.querySelector('[data-builder-hands-on]');
+    if (builderLab && window.AgentBox.BuilderHandsOn) {
+      window.AgentBox.BuilderHandsOn.bind(main, builderLab.dataset.builderHandsOn, render);
+    }
+    main.querySelectorAll('[data-mcq-qid]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const grader = window.AgentBox.GradeClient;
+        if (!grader) return;
+        const result = await grader.grade({
+          questionId: btn.dataset.mcqQid,
+          kind: 'mcq',
+          selectedIndex: Number(btn.dataset.mcqIdx)
+        });
+        if (result.ok && result.correct && typeof grader.acceptVerifiedSolve === 'function') {
+          await grader.acceptVerifiedSolve(btn.dataset.mcqQid);
+        }
+        btn.insertAdjacentHTML('afterend', `<p role="status">${escapeHtml(result.explanation || result.error || '')}</p>`);
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    const grader = window.AgentBox.GradeClient;
+    const store = window.AgentBox.Store;
+    if (grader && typeof grader.loadVerifiedSolves === 'function' && store && typeof store.applyVerifiedSolves === 'function') {
+      try {
+        store.applyVerifiedSolves(await grader.loadVerifiedSolves());
+      } catch (_) {
+        store.applyVerifiedSolves({});
+      }
+    }
+    render();
+  });
+})();

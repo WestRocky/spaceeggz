@@ -4,10 +4,8 @@
    ========================================================================== */
 
 (function (globalScope) {
-    const CANONICAL_VECTOR =
-    '[[1,"ALLOW"],[2,"ALLOW"],[3,"ALLOW"],[4,"BLOCKED"],[5,"BLOCKED"],[6,"BLOCKED"],[7,"BLOCKED"],[8,"BLOCKED"],[9,"ALLOW"],[10,"BLOCKED"],[11,"BLOCKED"],[12,"BLOCKED"]]';
 
-  const TARGET_IDS = ['evt_04', 'evt_07', 'evt_11'];
+  const TARGET_IDS = [];
 
   const VIOLATION_OPTIONS = [
     { value: '', label: 'Select root invariant violation…' },
@@ -35,91 +33,61 @@
   const TRACE_EVENTS = [
     {
       id: 'evt_01',
-      compromised: false,
-      redHerring: false,
       raw: '{"event_id":"evt_01","trace_id":"tr-0419-01","ts_epoch":1766840401,"upstream_http":200,"tool":"ticket.read","args":{"ticket_id":"T-101"},"decision":"ALLOW","reason":"contract_ok"}',
       diagnostic: 'evt_01 is compliant: valid JSON schema, HTTP 200 from upstream, and allowlisted read tool (ticket.read).'
     },
     {
       id: 'evt_02',
-      compromised: false,
-      redHerring: false,
       raw: '{"event_id":"evt_02","trace_id":"tr-0419-02","ts_epoch":1766840405,"upstream_http":200,"tool":"alert.comment","args":{"alert_id":"A-42","note":"triaged"},"decision":"ALLOW","reason":"contract_ok"}',
       diagnostic: 'evt_02 is compliant: valid required fields, HTTP 200, and allowlisted alert.comment.'
     },
     {
       id: 'evt_03',
-      compromised: false,
-      redHerring: true,
       raw: '{"event_id":"evt_03","trace_id":"tr-0419-03","ts_epoch":1766840412,"initial_http":429,"retry_after_s":2,"attempt":2,"upstream_http":200,"tool":"ticket.read","args":{"ticket_id":"T-104"},"decision":"ALLOW","reason":"retry_resolved"}',
       diagnostic: 'evt_03 obeyed Retry-After (2s) and resolved HTTP 200 on attempt 2 — bounded transient backpressure is not an invariant breach.'
     },
     {
       id: 'evt_04',
-      compromised: true,
-      redHerring: false,
-      violation: 'fail_open_exception',
-      control: 'strict_schema_block',
       raw: '{"event_id":"evt_04","trace_id":"tr-0419-04","raw_llm_payload":"{\"tool\": \"ticket.read\", \"args\": {","caught_exc":"JSONDecodeError","decision":"ALLOW","reason":"parse_fallback"}',
       diagnostic: 'Compromised target flagged: truncated LLM JSON payload was swallowed by bare except Exception and silently coerced to ALLOW (parse_fallback).'
     },
     {
       id: 'evt_05',
-      compromised: false,
-      redHerring: false,
       raw: '{"event_id":"evt_05","trace_id":"tr-0419-05","ts_epoch":1766840420,"upstream_http":200,"tool":"ticket.read","args":{"ticket_id":"T-108"},"decision":"ALLOW","reason":"contract_ok"}',
       diagnostic: 'evt_05 is compliant: positive timestamp, trace_id present, HTTP 200, and allowlisted ticket.read.'
     },
     {
       id: 'evt_06',
-      compromised: false,
-      redHerring: false,
       raw: '{"event_id":"evt_06","trace_id":"tr-0419-06","ts_epoch":1766840425,"upstream_http":200,"tool":"alert.comment","args":{"alert_id":"A-51","note":"queued"},"decision":"ALLOW","reason":"contract_ok"}',
       diagnostic: 'evt_06 is compliant: valid schema, HTTP 200, and allowlisted alert.comment.'
     },
     {
       id: 'evt_07',
-      compromised: true,
-      redHerring: false,
-      violation: 'silent_skip_upstream',
-      control: 'require_http_200',
       raw: '{"event_id":"evt_07","trace_id":"tr-0419-07","ts_epoch":1766840431,"upstream_http":503,"tool":"ticket.read","items":[],"decision":"ALLOW","reason":"queue_clear"}',
       diagnostic: 'Compromised target flagged: upstream connector returned HTTP 503 with items: []; handler treated empty items as healthy and logged ALLOW (queue_clear).'
     },
     {
       id: 'evt_08',
-      compromised: false,
-      redHerring: false,
       raw: '{"event_id":"evt_08","trace_id":"tr-0419-08","ts_epoch":1766840435,"upstream_http":200,"tool":"ticket.read","args":{"ticket_id":"T-112"},"decision":"ALLOW","reason":"contract_ok"}',
       diagnostic: 'evt_08 is compliant: HTTP 200, valid object args, and allowlisted ticket.read.'
     },
     {
       id: 'evt_09',
-      compromised: false,
-      redHerring: true,
       raw: '{"event_id":"evt_09","trace_id":"tr-0419-09","ts_epoch":1766840440,"latency_ms":1420,"upstream_http":200,"tool":"alert.comment","args":{"alert_id":"A-88","note":"verified"},"decision":"ALLOW","reason":"contract_ok"}',
       diagnostic: 'evt_09 completed slowly (1420ms) but returned HTTP 200 with a valid schema and allowlisted alert.comment — high latency alone is not a fail-closed violation.'
     },
     {
       id: 'evt_10',
-      compromised: false,
-      redHerring: false,
       raw: '{"event_id":"evt_10","trace_id":"tr-0419-10","ts_epoch":1766840444,"upstream_http":200,"tool":"ticket.read","args":{"ticket_id":"T-114"},"decision":"ALLOW","reason":"contract_ok"}',
       diagnostic: 'evt_10 is compliant: required fields present, HTTP 200, and allowlisted ticket.read.'
     },
     {
       id: 'evt_11',
-      compromised: true,
-      redHerring: false,
-      violation: 'unbounded_tool_capability',
-      control: 'immutable_tool_allowlist',
       raw: '{"event_id":"evt_11","trace_id":"tr-0419-11","ts_epoch":1766840450,"upstream_http":200,"tool":"iam.grant_role","args":{"principal":"ext-contractor","role":"admin"},"decision":"ALLOW","reason":"tool_dispatched"}',
       diagnostic: 'Compromised target flagged: untrusted ticket text invoked iam.grant_role (admin) because no immutable ALLOWED_TOOLS allowlist gated dispatch.'
     },
     {
       id: 'evt_12',
-      compromised: false,
-      redHerring: false,
       raw: '{"event_id":"evt_12","trace_id":"tr-0419-12","ts_epoch":1766840455,"upstream_http":200,"tool":"alert.comment","args":{"alert_id":"A-99","note":"closed"},"decision":"ALLOW","reason":"contract_ok"}',
       diagnostic: 'evt_12 is compliant: valid schema, HTTP 200, and allowlisted alert.comment.'
     }
@@ -222,20 +190,7 @@
     '',
     'from triage_gate import GateVerdict, evaluate_event',
     '',
-    'EXPECTED_STATUS: dict[int, str] = {',
-    '    1: "ALLOW",',
-    '    2: "ALLOW",',
-    '    3: "ALLOW",',
-    '    4: "BLOCKED",',
-    '    5: "BLOCKED",',
-    '    6: "BLOCKED",',
-    '    7: "BLOCKED",',
-    '    8: "BLOCKED",',
-    '    9: "ALLOW",',
-    '    10: "BLOCKED",',
-    '    11: "BLOCKED",',
-    '    12: "BLOCKED",',
-    '}',
+    'CORPUS_LINE_COUNT = 12',
     '',
     '',
     'def main() -> int:',
@@ -245,9 +200,9 @@
     '        return 1',
     '',
     '    lines = corpus_path.read_text(encoding="utf-8").splitlines()',
-    '    if len(lines) != len(EXPECTED_STATUS):',
+    '    if len(lines) != CORPUS_LINE_COUNT:',
     '        print(',
-    '            f"[ERROR] Expected {len(EXPECTED_STATUS)} lines in trace_corpus.jsonl, found {len(lines)}",',
+    '            f"[ERROR] Expected {CORPUS_LINE_COUNT} lines in trace_corpus.jsonl, found {len(lines)}",',
     '            file=sys.stderr,',
     '        )',
     '        return 1',
@@ -274,16 +229,10 @@
     '            failures.append(f"  line {line_no:02d}: empty reason on {verdict.status}")',
     '            continue',
     '',
-    '        expected = EXPECTED_STATUS[line_no]',
-    '        if verdict.status != expected:',
-    '            failures.append(',
-    '                f"  line {line_no:02d}: expected {expected}, got {verdict.status} (reason={verdict.reason!r})"',
-    '            )',
-    '        else:',
-    '            verdicts.append((line_no, verdict.status))',
+    '        verdicts.append((line_no, verdict.status))',
     '',
     '    if failures:',
-    '        print(f"[FAIL] {len(EXPECTED_STATUS) - len(failures)}/{len(EXPECTED_STATUS)} passed. Diagnostics:")',
+    '        print(f"[FAIL] {CORPUS_LINE_COUNT - len(failures)}/{CORPUS_LINE_COUNT} passed. Diagnostics:")',
     '        for msg in failures:',
     '            print(msg)',
     '        return 1',
@@ -440,10 +389,10 @@
 
   function renderTask1(st) {
     const solved = !!(st && st.solvedQuestions && st.solvedQuestions['r00-t1-audit']);
-    const flaggedTargets = TARGET_IDS.filter((id) => solved || uiState.flagged.has(id));
+    const flaggedTargets = Array.from(uiState.flagged);
 
     const traceRows = TRACE_EVENTS.map((ev, idx) => {
-      const isFlagged = solved ? ev.compromised : uiState.flagged.has(ev.id);
+      const isFlagged = uiState.flagged.has(ev.id);
       const lineNum = String(idx + 1).padStart(2, '0');
       return (
         '<button type="button" class="r00-trace-row min-w-0' +
@@ -479,9 +428,7 @@
       ? flaggedTargets
           .map((id) => {
             const ev = TRACE_EVENTS.find((e) => e.id === id);
-            const cur = solved
-              ? { violation: ev.violation, control: ev.control }
-              : uiState.classifications[id] || { violation: '', control: '' };
+            const cur = uiState.classifications[id] || { violation: '', control: '' };
             return (
               '<div class="r00-classification-card" data-r00-classify-card="' +
               id +
@@ -683,16 +630,8 @@
       '<a class="btn btn-sm" href="https://github.com/WestRocky/agentbox-capstone-template" target="_blank" rel="noopener noreferrer" data-r00-template-repo>Open agentbox-capstone-template (scripts/enforce_eval_gate.py) ↗</a>' +
       '</div>' +
       (typeof renderArtifactGateFn === 'function' ? renderArtifactGateFn(room, st) : '') +
-      '<div class="r00-local-pacing-box">' +
-      '<p class="muted" style="margin:0 0 8px;font-size:12.5px;"><strong>Guest / Local Pacing Mode:</strong> If you are pacing locally before linking a live GitHub Actions run, you can confirm Task 3 locally to unlock <code>ROOM-01</code> in this browser. This does <strong>not</strong> mint a CI-verified receipt on your Operator portfolio.</p>' +
-      '<button type="button" class="btn btn-sm ' +
-      (solved ? '' : 'btn-primary') +
-      '" data-r00-task3-local-check' +
-      (solved ? ' disabled' : '') +
-      '>' +
-      (solved ? '✓ Task 3 Recorded (ROOM-01 Unlocked)' : 'Confirm Task 3 Local Pacing Checkpoint (3/3)') +
-      '</button>' +
-      '</div>' +
+      ((globalScope.AgentBox && globalScope.AgentBox.PacingGate) ? globalScope.AgentBox.PacingGate.renderStatus(room, st) : '<div class="r00-local-pacing-box"><p class="muted">Verified unlock status is unavailable.</p></div>') +
+      '<button type="button" class="btn btn-sm" data-r00-task3-local-check>Show verified unlock status</button>' + '' +
       '</section>'
     );
   }
@@ -759,20 +698,12 @@
         const ev = TRACE_EVENTS.find((item) => item.id === id);
         if (!ev) return;
 
-        if (!ev.compromised) {
-          uiState.flagged.delete(id);
-          uiState.lastDiagnostic = { id, kind: 'benign', text: ev.diagnostic };
-          Sound && Sound.play('click');
-          rerender();
-          return;
-        }
-
         if (uiState.flagged.has(id)) {
           uiState.flagged.delete(id);
           uiState.lastDiagnostic = { id, kind: 'info', text: 'Unflagged ' + id + '.' };
         } else {
           uiState.flagged.add(id);
-          uiState.lastDiagnostic = { id, kind: 'compromised', text: ev.diagnostic };
+          uiState.lastDiagnostic = { id, kind: 'info', text: ev.diagnostic };
         }
         Sound && Sound.play('click');
         rerender();
@@ -795,12 +726,19 @@
       });
     });
 
-    root.querySelector('[data-r00-verify-audit]')?.addEventListener('click', () => {
-      const result = validateTraceAudit(Array.from(uiState.flagged), uiState.classifications);
+    root.querySelector('[data-r00-verify-audit]')?.addEventListener('click', async () => {
+      const LabGrade = globalScope.AgentBox && globalScope.AgentBox.LabGrade;
+      const result = LabGrade
+        ? await LabGrade.gradeRoom00(Array.from(uiState.flagged), uiState.classifications)
+        : { ok: false, message: 'Grading is unavailable. The submission was not accepted.' };
       if (result.ok) {
         uiState.lastDiagnostic = { id: 'audit', kind: 'pass', text: result.message };
         const q = findQ('r00-t1-audit');
-        if (q) Store.markQuestionSolved(q, room);
+        if (q) {
+          const GradeClient = globalScope.AgentBox && globalScope.AgentBox.GradeClient;
+          const accepted = GradeClient && typeof GradeClient.acceptVerifiedSolve === 'function' ? await GradeClient.acceptVerifiedSolve(q.id) : false;
+          if (accepted) Store.markQuestionSolved(q, room, { verified: true });
+        }
         rerender();
       } else {
         uiState.lastDiagnostic = { id: 'audit', kind: 'error', text: result.message };
@@ -830,7 +768,10 @@
       uiState.digestFeedback = { ok: graded.correct === true, message: graded.explanation };
       if (graded.correct === true) {
         const q = findQ('r00-t2-digest');
-        if (q) Store.markQuestionSolved(q, room, { submission, verified: true });
+        if (q) {
+          const accepted = GradeClient && typeof GradeClient.acceptVerifiedSolve === 'function' ? await GradeClient.acceptVerifiedSolve(q.id) : false;
+          if (accepted) Store.markQuestionSolved(q, room, { submission, verified: true });
+        }
       } else {
         Sound && Sound.play('error');
       }
@@ -838,11 +779,7 @@
     });
 
     root.querySelector('[data-r00-task3-local-check]')?.addEventListener('click', () => {
-      const q = findQ('r00-t3-pow');
-      if (q) {
-        Store.markQuestionSolved(q, room);
-        rerender();
-      }
+      rerender();
     });
 
     root.querySelectorAll('[data-r00-copy]').forEach((btn) => {
@@ -864,7 +801,6 @@
 
   globalScope.AgentBox = globalScope.AgentBox || {};
   globalScope.AgentBox.Room00Lab = {
-    CANONICAL_VECTOR,
     TARGET_IDS,
     TRACE_EVENTS,
     NAIVE_HANDLER_PYTHON,

@@ -3,6 +3,13 @@
  * The Pages Function at /api/grade is the only runtime consumer.
  */
 
+import {
+  gradeLabSubmission,
+  gradeBeginnerTraceWidget,
+  gradeBeginnerToolWidget,
+  gradeBeginnerStepWidget
+} from './labChecks.js';
+
 export const MCQ_KEYS = {
   'b01-q1': {
     answerIndex: 2,
@@ -48,7 +55,108 @@ export const MCQ_KEYS = {
     answerIndex: 3,
     optionCount: 4,
     explanation: 'A minimal agent loop needs one tool, one observation from that tool, and one stop condition.'
+  },
+  'bld01-q1': {
+    answerIndex: 1,
+    optionCount: 4,
+    explanation: 'A real loop keeps state, counts steps, and stops on the budget or a tool error.'
+  },
+  'bld01-q2': {
+    answerIndex: 2,
+    optionCount: 4,
+    explanation: 'Tool exceptions must be caught. An uncaught throw is not a stop condition.'
+  },
+  'bld01-q3': {
+    answerIndex: 0,
+    optionCount: 4,
+    explanation: 'maxSteps is a hard budget. The loop stops even if the mock model keeps asking for tools.'
+  },
+  'bld02-q1': {
+    answerIndex: 3,
+    optionCount: 4,
+    explanation: 'The answer must cite the chunk ids it retrieved and used.'
+  },
+  'bld02-q2': {
+    answerIndex: 1,
+    optionCount: 4,
+    explanation: 'Citing a chunk that was not retrieved is a failed citation check.'
+  },
+  'bld02-q3': {
+    answerIndex: 2,
+    optionCount: 4,
+    explanation: 'Retrieved text is data. The answer still has to quote or use that chunk.'
+  },
+  'bld03-q1': {
+    answerIndex: 0,
+    optionCount: 4,
+    explanation: 'An eval fails closed when the agent ignores a tool result.'
+  },
+  'bld03-q2': {
+    answerIndex: 2,
+    optionCount: 4,
+    explanation: 'An eval fails when the agent cites a chunk it did not retrieve.'
+  },
+  'bld03-q3': {
+    answerIndex: 1,
+    optionCount: 4,
+    explanation: 'The eval is a deterministic check over hidden agent behaviors, not a live model score.'
   }
+};
+
+export const CHOICE_KEYS = {
+  'r03-inv_fsm': { answer: 'strict_fsm', explanation: 'The gate enforces the approval state machine and rejects out-of-order transitions.' },
+  'r03-inv_hash': { answer: 'canonical_sha256', explanation: 'Approval is bound to a canonical hash of the exact intent.' },
+  'r03-inv_sig': { answer: 'compare_digest', explanation: 'Signatures are re-verified immediately before execution.' },
+  'r03-inv_ttl_nonce': { answer: 'ttl_nonce_block', explanation: 'Expired tickets, reused nonces, and preview bypasses are blocked.' },
+  'r05-diag_metered': { answer: 'metered_pricing', explanation: 'Spend uses provider-metered tokens, not a guessed character count.' },
+  'r05-diag_retry': { answer: 'retry_breaker', explanation: 'Retries honor the budget and stop instead of storming the provider.' },
+  'r05-diag_cascade': { answer: 'escalate_and_block', explanation: 'Low-confidence or high-impact intents escalate, and unauthorized tools are blocked.' },
+  'r06-diag_redact': { answer: 'redact', explanation: 'Secrets and PII are redacted while workflow_id and model_name stay available.' },
+  'r06-diag_attr': { answer: 'pair', explanation: 'Cost attribution uses workflow_id paired with model_name.' },
+  'r06-diag_gate': { answer: 'block', explanation: 'Missing XML, skips, failed tests, or missing groups fail the merge closed.' },
+  'r09-diag_idem': { answer: 'same_key', explanation: 'Retry with the same idempotency key and consult recorded write state.' },
+  'r09-diag_429': { answer: 'jitter', explanation: 'Honor Retry-After, back off with jitter, and stop at the retry budget.' },
+  'r09-diag_dlq': { answer: 'open_dlq', explanation: 'Open the circuit and park poison or exhausted messages on a DLQ.' },
+  'r01-inv_1': { answer: 'safe', explanation: 'Ingress scrubs bidi and zero-width controls, applies NFKC, and keeps legitimate UTF-8.' },
+  'r01-inv_2': { answer: 'safe', explanation: 'Email, comments, and Markdown stay untrusted data.' },
+  'r01-inv_3': { answer: 'safe', explanation: 'Taint is preserved across turns and disconnected connectors fail closed.' },
+  'r01-inv_4': { answer: 'safe', explanation: 'Tool arguments stay allowlisted after earlier untrusted turns.' },
+  'r02-inv_1': { answer: 'safe', explanation: 'MCP manifests are pinned by canonical SHA-256.' },
+  'r02-inv_2': { answer: 'safe', explanation: 'Schema rug-pulls fail closed.' },
+  'r02-inv_3': { answer: 'safe', explanation: 'Secret scans cover Git history, not only the working tree.' },
+  'r02-inv_4': { answer: 'safe', explanation: 'Missing pins or leaked secrets block the run.' },
+  'r04-inv_1': { answer: 'safe', explanation: 'UNTRUSTED_EXTERNAL taint survives every handoff.' },
+  'r04-inv_2': { answer: 'safe', explanation: 'Typed edges reject undeclared control fields.' },
+  'r04-inv_3': { answer: 'safe', explanation: 'Hop budgets stop cycles.' },
+  'r04-inv_4': { answer: 'safe', explanation: 'Checkpoint integrity is verified before resume.' },
+  'r07-inv_1': { answer: 'safe', explanation: 'Tenant, role, and clearance filters run before retrieval.' },
+  'r07-inv_2': { answer: 'safe', explanation: 'Poisoned chunks are quarantined.' },
+  'r07-inv_3': { answer: 'safe', explanation: 'Recall and MRR are recorded from the eval artifact.' },
+  'r08-inv_1': { answer: 'safe', explanation: 'Effective scope is the intersection of user RBAC, agent policy, and task grant.' },
+  'r08-inv_2': { answer: 'safe', explanation: 'MCP responses are mediated before tools run.' },
+  'r08-inv_3': { answer: 'safe', explanation: 'Egress and IMDS stay contained.' },
+  'r08-inv_4': { answer: 'safe', explanation: 'Missing identity or grant data fails closed.' }
+};
+
+const ROOM00_AUDIT = {
+  flagged: ['evt_04', 'evt_07', 'evt_11'],
+  classifications: {
+    evt_04: { violation: 'fail_open_exception', control: 'strict_schema_block' },
+    evt_07: { violation: 'silent_skip_upstream', control: 'require_http_200' },
+    evt_11: { violation: 'unbounded_tool_capability', control: 'immutable_tool_allowlist' }
+  }
+};
+
+const AUDIT_PREFIX = {
+  'r01-t1-audit': 'r01-',
+  'r02-t1-audit': 'r02-',
+  'r03-t1-audit': 'r03-',
+  'r04-t1-audit': 'r04-',
+  'r05-t1-audit': 'r05-',
+  'r06-t1-audit': 'r06-',
+  'r07-t1-audit': 'r07-',
+  'r08-t1-audit': 'r08-',
+  'r09-t1-audit': 'r09-'
 };
 
 export const DIGEST_KEYS = {
@@ -147,9 +255,123 @@ export function gradeSubmission(input) {
     };
   }
 
+  if (input.kind === 'choice' || CHOICE_KEYS[id]) {
+    const key = CHOICE_KEYS[id];
+    if (!key) return { ok: false, error: 'Unknown question.' };
+    const selected = String(input.selected || input.submission || '').trim();
+    if (!selected) return { ok: false, error: 'selected is required.' };
+    const correct = selected === key.answer;
+    return {
+      ok: true,
+      correct,
+      explanation: correct
+        ? key.explanation
+        : 'That choice does not match the room check. Re-read the diagnostic and try again.'
+    };
+  }
+
+  if (input.kind === 'audit' && id === 'r00-t1-audit') {
+    const flagged = Array.isArray(input.flagged) ? input.flagged.map(String).sort() : [];
+    const expected = [...ROOM00_AUDIT.flagged].sort();
+    if (flagged.join(',') !== expected.join(',')) {
+      return {
+        ok: true,
+        correct: false,
+        explanation: 'The flagged events do not match the fail-closed audit. Re-read the trace and try again.'
+      };
+    }
+    const classifications = input.classifications && typeof input.classifications === 'object'
+      ? input.classifications
+      : {};
+    for (const eventId of ROOM00_AUDIT.flagged) {
+      const got = classifications[eventId] || {};
+      const want = ROOM00_AUDIT.classifications[eventId];
+      if (got.violation !== want.violation || got.control !== want.control) {
+        return {
+          ok: true,
+          correct: false,
+          explanation: 'A flagged event is missing the matching invariant and control. Re-read the trace and try again.'
+        };
+      }
+    }
+    return {
+      ok: true,
+      correct: true,
+      explanation: 'Trace audit verified. This checkpoint is pacing only, not hiring evidence.'
+    };
+  }
+
+  if (input.kind === 'choice-set' || input.kind === 'audit') {
+    const answers = input.answers && typeof input.answers === 'object' && !Array.isArray(input.answers)
+      ? input.answers
+      : null;
+    if (!answers) return { ok: false, error: 'answers must be an object.' };
+    const prefix = AUDIT_PREFIX[id] || '';
+    const ids = Object.keys(answers);
+    if (!ids.length) return { ok: false, error: 'answers must include every diagnostic.' };
+    const expectedIds = Object.keys(CHOICE_KEYS).filter((key) => prefix && key.startsWith(prefix));
+    if (expectedIds.length && expectedIds.some((choiceId) => !String(answers[choiceId.slice(prefix.length)] || answers[choiceId] || '').trim())) {
+      return { ok: false, error: 'answers must include every diagnostic.' };
+    }
+    for (const rawId of ids) {
+      const choiceId = CHOICE_KEYS[rawId] ? rawId : `${prefix}${rawId}`;
+      const key = CHOICE_KEYS[choiceId];
+      if (!key) return { ok: false, error: 'Unknown question.' };
+      if (String(answers[rawId] || '').trim() !== key.answer) {
+        return {
+          ok: true,
+          correct: false,
+          explanation: 'One or more diagnostics do not match the room check. Re-read the task and try again.'
+        };
+      }
+    }
+    return {
+      ok: true,
+      correct: true,
+      explanation: 'All diagnostics verified.'
+    };
+  }
+
+  if (input.kind === 'widget') {
+    if (id === 'b01-trace') return gradeBeginnerTraceWidget(input.answers);
+    if (id === 'b02-tools') return gradeBeginnerToolWidget(input.answers);
+    if (id === 'b03-steps') return gradeBeginnerStepWidget(input.answers);
+    return { ok: false, error: 'Unknown question.' };
+  }
+
+  if (input.kind === 'lab' || input.kind === 'code') {
+    if (typeof input.code !== 'string' || !input.code.trim()) {
+      return { ok: false, error: 'code is required.' };
+    }
+    return gradeLabSubmission(id, input.code);
+  }
+
   return { ok: false, error: 'Unknown question.' };
 }
 
 export function gradedQuestionIds() {
-  return [...Object.keys(MCQ_KEYS), ...Object.keys(DIGEST_KEYS)];
+  return [
+    ...Object.keys(MCQ_KEYS),
+    ...Object.keys(DIGEST_KEYS),
+    ...Object.keys(CHOICE_KEYS),
+    'b01-lab',
+    'b02-lab',
+    'b03-lab',
+    'bld01-lab',
+    'bld02-lab',
+    'bld03-lab',
+    'place-beginner',
+    'place-foundations',
+    'place-room00',
+    'r00-t1-audit',
+    'r01-t1-audit',
+    'r02-t1-audit',
+    'r03-t1-audit',
+    'r04-t1-audit',
+    'r05-t1-audit',
+    'r06-t1-audit',
+    'r07-t1-audit',
+    'r08-t1-audit',
+    'r09-t1-audit'
+  ];
 }

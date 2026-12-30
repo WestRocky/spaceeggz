@@ -28,5 +28,8 @@ jobs:
       - name: Reject public answer keys
         run: node --test tests/no-answer-keys.test.mjs
 
+      - name: Reject public expected-value literals
+        run: node --test tests/no-answer-keys.test.mjs
+
       - name: Check prerender drift
         run: node scripts/check-prerender-drift.mjs

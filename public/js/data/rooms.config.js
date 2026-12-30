@@ -29,6 +29,14 @@ const TRACKS = [
     summary: "What an agent is, how tool calling works, and a simple multi-step loop."
   },
   {
+    id: "builder",
+    label: "Builder",
+    route: "/builder",
+    homepageChoice: "Ready to build agent loops",
+    startRoomId: "builder-01",
+    summary: "Multi-tool loops with state, retrieval with citations, and evals that fail closed."
+  },
+  {
     id: "intermediate",
     label: "Intermediate",
     route: "/intermediate",
@@ -134,6 +142,87 @@ const ROOMS = [
     routes: { room: "/beginner/03", pow: null },
     quickNav: "open beginner-03",
     studyBotWalkthroughs: ["beginner-03-step-loop"],
+    digestPrefix: null,
+    starterArtifact: null,
+    traceReplays: [],
+    ci: { ...BEGINNER_CI }
+  },
+  {
+    id: "builder-01",
+    code: "BUILDER-01",
+    order: 0,
+    track: "builder",
+    slug: "multi-tool-loop",
+    title: "Multi-Tool Loop With State",
+    pillar: "TOOL LOOP",
+    codename: "State Loop",
+    icon: "⟳",
+    difficulty: "Easy",
+    briefMin: 20,
+    crucibleHours: [0.4, 0.6],
+    practiceMin: [25, 40],
+    prerequisiteId: "beginner-03",
+    taskCount: 3,
+    labId: "builder-state-loop",
+    labTitle: "Write a multi-tool loop with state",
+    badgeId: "builder-state-loop",
+    routes: { room: "/builder/01", pow: null },
+    quickNav: "open builder-01",
+    studyBotWalkthroughs: ["builder-01-state-loop"],
+    digestPrefix: null,
+    starterArtifact: null,
+    traceReplays: [],
+    ci: { ...BEGINNER_CI }
+  },
+  {
+    id: "builder-02",
+    code: "BUILDER-02",
+    order: 1,
+    track: "builder",
+    slug: "retrieval-citations",
+    title: "Retrieval With Citations",
+    pillar: "CITED RETRIEVAL",
+    codename: "Cited Chunks",
+    icon: "❝",
+    difficulty: "Easy",
+    briefMin: 20,
+    crucibleHours: [0.4, 0.6],
+    practiceMin: [25, 40],
+    prerequisiteId: "builder-01",
+    taskCount: 3,
+    labId: "builder-citations",
+    labTitle: "Answer with retrieved chunk ids",
+    badgeId: "builder-citations",
+    routes: { room: "/builder/02", pow: null },
+    quickNav: "open builder-02",
+    studyBotWalkthroughs: ["builder-02-citations"],
+    digestPrefix: null,
+    starterArtifact: null,
+    traceReplays: [],
+    ci: { ...BEGINNER_CI }
+  },
+  {
+    id: "builder-03",
+    code: "BUILDER-03",
+    order: 2,
+    track: "builder",
+    slug: "fail-closed-evals",
+    title: "Evals That Fail Closed",
+    pillar: "AGENT EVALS",
+    codename: "Eval Gate",
+    icon: "▣",
+    difficulty: "Easy",
+    briefMin: 25,
+    crucibleHours: [0.4, 0.6],
+    practiceMin: [25, 40],
+    prerequisiteId: "builder-02",
+    taskCount: 3,
+    labId: "builder-evals",
+    labTitle: "Write an eval that fails closed",
+    badgeId: "builder-evals",
+    routes: { room: "/builder/03", pow: null },
+    quickNav: "open builder-03",
+    studyBotWalkthroughs: ["builder-03-evals"],
     digestPrefix: null,
     starterArtifact: null,
     traceReplays: [],
@@ -561,6 +650,21 @@ const ROOM_COPY = {
     disclaimer: "This beginner room teaches a multi-step agent loop with local checks only.",
     buildsOn: ["beginner-02"]
   },
+  "builder-01": {
+    summary: "A real loop keeps state, calls more than one tool, honors max steps, and handles tool errors.",
+    disclaimer: "This builder room teaches a multi-tool loop with a labeled mock model and server-side checks.",
+    buildsOn: ["beginner-03"]
+  },
+  "builder-02": {
+    summary: "Retrieval answers must cite the chunk ids they used, and only those ids.",
+    disclaimer: "This builder room teaches cited retrieval with a labeled mock model and server-side checks.",
+    buildsOn: ["builder-01"]
+  },
+  "builder-03": {
+    summary: "An eval fails when the agent ignores a tool result or cites a chunk it did not retrieve.",
+    disclaimer: "This builder room teaches fail-closed agent evals with a labeled mock model and server-side checks.",
+    buildsOn: ["builder-02"]
+  },
   "room-00": {
     summary: "Forensic JSONL trace triage, a strict fail-closed Python verifier contract, and the first CI-gated proof of work.",
     buildsOn: []
@@ -615,8 +719,9 @@ const SITE_PAGES = [
   { path: "/", title: "SpaceEggz — Fail-Closed AI Agent Engineering", description: "Free, hands-on AI security-engineering curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.", h1: "Learn to build AI agents that fail safely." },
   { path: "/start-here", title: "Start Here — SpaceEggz", description: "Four-step orientation and prerequisites checklist before the SpaceEggz rooms.", h1: "Start Here" },
   { path: "/foundations", title: "Engineering Foundations Primer — SpaceEggz", description: "Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, Git/CI, and a first tool-calling agent loop before ROOM-00.", h1: "Engineering Foundations Primer" },
-  { path: "/learning-path", title: "Learning Path — SpaceEggz", description: "Beginner lessons, Foundations Primer, and ten sequential production rooms from ROOM-00 through ROOM-09.", h1: "Learning Path" },
+  { path: "/learning-path", title: "Learning Path — SpaceEggz", description: "Beginner lessons, Foundations Primer, Builder lessons, and ten sequential production rooms from ROOM-00 through ROOM-09.", h1: "Learning Path" },
   { path: "/beginner", title: "Beginner Track — SpaceEggz", description: "Three local beginner lessons: what an agent is, tool calling, and a simple multi-step loop.", h1: "Beginner Track" },
+  { path: "/builder", title: "Builder Track — SpaceEggz", description: "Three builder lessons: multi-tool loops with state, retrieval with citations, and evals that fail closed.", h1: "Builder Track" },
   { path: "/intermediate", title: "Intermediate Track — SpaceEggz", description: "ROOM-00 through ROOM-03: fail-closed verifiers, injection defenses, secret hygiene, and approval gates.", h1: "Intermediate Track" },
   { path: "/mastery", title: "Mastery Track — SpaceEggz", description: "ROOM-04 through ROOM-09: multi-agent taint, routing, observability, RAG AuthZ, sandboxing, and recovery.", h1: "Mastery Track" },
   { path: "/field-manual", title: "Field Manual — SpaceEggz", description: "SpaceEggz field manual of fail-closed agent engineering patterns.", h1: "Field Manual" },
@@ -646,7 +751,7 @@ const CAPSTONE_GATE = {
 };
 
 function durationLabelFor(room) {
-  if (room.track === "beginner") {
+  if (room.track === "beginner" || room.track === "builder") {
     const practice = room.practiceMin || [20, 30];
     return `${room.briefMin}m brief · ${practice[0]}–${practice[1]}m practice`;
   }
@@ -764,7 +869,7 @@ function project(roomOrId, surface) {
 }
 
 function productionRooms() {
-  return ROOMS.filter((room) => room.track !== "beginner");
+  return ROOMS.filter((room) => room.track === "intermediate" || room.track === "mastery");
 }
 
 function curriculumHours() {
@@ -789,23 +894,28 @@ function curriculumHours() {
 function curriculumLabel() {
   const hours = curriculumHours();
   const total = hours.productionTotalHours;
-  return `3 Beginner Lessons · ${FOUNDATIONS_STAGE.moduleCount} Foundations Primer Modules · 10 Production Rooms (ROOM-00–09) · ~${total[0]}–${total[1]}h production engineering + Capstone`;
+  const beginner = roomsForTrack("beginner").length;
+  const builder = roomsForTrack("builder").length;
+  return `${beginner} Beginner Lessons · ${FOUNDATIONS_STAGE.moduleCount} Foundations Primer Modules · ${builder} Builder Lessons · 10 Production Rooms (ROOM-00–09) · ~${total[0]}–${total[1]}h production engineering + Capstone`;
 }
 
 function curriculumSplit() {
   const beginner = roomsForTrack("beginner");
+  const builder = roomsForTrack("builder");
   const intermediate = roomsForTrack("intermediate");
   const mastery = roomsForTrack("mastery");
   const first = (list) => (list[0] && list[0].code) || "";
   const lastNum = (list) => String((list[list.length - 1] && list[list.length - 1].code) || "").replace("ROOM-", "");
   return {
     beginnerCount: beginner.length,
+    builderCount: builder.length,
     intermediateCount: intermediate.length,
     masteryCount: mastery.length,
     beginnerLabel: `${beginner.length} beginner lessons`,
+    builderLabel: `${builder.length} builder lessons`,
     intermediateLabel: `Intermediate (${first(intermediate)}–${lastNum(intermediate)})`,
     masteryLabel: `Mastery (${first(mastery)}–${lastNum(mastery)})`,
-    sentence: `${beginner.length} beginner lessons, then Intermediate (${first(intermediate)}–${lastNum(intermediate)}), then Mastery (${first(mastery)}–${lastNum(mastery)})`
+    sentence: `Beginner, then Builder, then the security tracks (Intermediate ${first(intermediate)}–${lastNum(intermediate)}, Mastery ${first(mastery)}–${lastNum(mastery)}): ${beginner.length} beginner lessons, ${builder.length} builder lessons, ${intermediate.length} intermediate rooms, and ${mastery.length} mastery rooms`
   };
 }
 
@@ -916,10 +1026,15 @@ function glossaryTerms() {
     { term: "NHI", definition: "A non-human identity such as a workload token. Effective scope is the intersection of user RBAC, agent policy, and task grant.", rooms: ["room-08"] },
     { term: "Idempotency key", definition: "A stable key that makes a duplicate mutating request a no-op instead of a second write.", rooms: ["room-09"] },
     { term: "Dead-letter queue", definition: "A holding queue for poison or retry-exhausted messages so workers do not drop them or loop forever.", rooms: ["room-09"] },
-    { term: "Proof of Work", definition: "A GitHub Actions run, commit SHA, and inspectable artifacts that a reviewer can audit. Local browser checkpoints are not hiring evidence.", rooms: [] },
-    { term: "Drill-scale corpus", definition: "The small synthetic fixture packs used in the rooms. They teach the control, not production-scale traffic.", rooms: [] },
-    { term: "Sequential lock", definition: "ROOM-01 through ROOM-09 stay locked for submission and attestation until the previous production room is 3/3. Read-only previews remain available.", rooms: [] },
-    { term: "Control Mapping Targets", definition: "Regulatory alignment notes on the operator dossier. Control Mapping Targets only — not a certification.", rooms: [] }
+    { term: "Proof of Work", definition: "A GitHub Actions run, commit SHA, and inspectable artifacts that a reviewer can audit. Local browser checkpoints are not hiring evidence.", rooms: ["room-00"] },
+    { term: "Drill-scale corpus", definition: "The small synthetic fixture packs used in the rooms. They teach the control, not production-scale traffic.", rooms: ["room-00"] },
+    { term: "Sequential lock", definition: "ROOM-01 through ROOM-09 stay locked for submission and attestation until the previous production room has server-verified grades or a verified CI attestation. Read-only previews remain available.", rooms: ["room-01"] },
+    { term: "Control Mapping Targets", definition: "Regulatory alignment notes on the operator dossier. Control Mapping Targets only — not a certification.", rooms: ["room-00"] },
+    { term: "Agent loop", definition: "A goal, an action, an observation, and a stop condition. A single chat reply is not an agent.", rooms: ["beginner-01"] },
+    { term: "Tool calling", definition: "The model proposes a tool name and arguments. The harness validates the call, runs the tool, and returns the observation.", rooms: ["beginner-02"] },
+    { term: "Multi-tool state", definition: "A loop that keeps prior tool results, honors a max-step budget, and handles tool errors.", rooms: ["builder-01"] },
+    { term: "Cited retrieval", definition: "An answer that cites the chunk ids it retrieved and used, and only those ids.", rooms: ["builder-02"] },
+    { term: "Fail-closed eval", definition: "An eval that fails when the agent ignores a tool result or cites a chunk it did not retrieve.", rooms: ["builder-03"] }
   ];
   for (const room of ROOMS) {
     terms.push({
@@ -984,7 +1099,7 @@ function assertRegistry() {
   const slugs = new Set();
   const routes = new Set();
 
-  if (TRACKS.length !== 3) errors.push("registry must define beginner, intermediate, and mastery tracks");
+  if (TRACKS.length !== 4) errors.push("registry must define beginner, builder, intermediate, and mastery tracks");
   for (const track of TRACKS) {
     if (!trackById[track.id]) errors.push(`missing track ${track.id}`);
     const start = byId[track.startRoomId];
@@ -995,9 +1110,11 @@ function assertRegistry() {
   }
 
   const beginnerRooms = roomsForTrack("beginner");
+  const builderRooms = roomsForTrack("builder");
   const intermediateRooms = roomsForTrack("intermediate");
   const masteryRooms = roomsForTrack("mastery");
   if (beginnerRooms.length < 3) errors.push("beginner track needs at least 3 rooms");
+  if (builderRooms.length < 3) errors.push("builder track needs at least 3 rooms");
   if (intermediateRooms.length < 1) errors.push("intermediate track is empty");
   if (masteryRooms.length < 1) errors.push("mastery track is empty");
 
@@ -1018,7 +1135,7 @@ function assertRegistry() {
     if (!room.labTitle) errors.push(`${room.id} missing labTitle`);
     if (!room.summary) errors.push(`${room.id} missing summary`);
     if (!room.durationLabel) errors.push(`${room.id} missing durationLabel`);
-    if (room.track === "beginner" && !room.disclaimer) errors.push(`${room.id} missing beginner disclaimer`);
+    if ((room.track === "beginner" || room.track === "builder") && !room.disclaimer) errors.push(`${room.id} missing beginner or builder disclaimer`);
     if (!room.slug) errors.push(`${room.id} missing slug`);
     if (!trackById[room.track]) errors.push(`${room.id} has unknown track ${room.track}`);
     if (!room.routes || !room.routes.room) errors.push(`${room.id} missing room route`);
@@ -1033,11 +1150,14 @@ function assertRegistry() {
       }
     }
 
-    if (room.track === "beginner") {
-      if (!/^beginner-0[1-9]$/.test(room.id)) errors.push(`${room.id} beginner id must be beginner-0N`);
-      if (!/^BEGINNER-0[1-9]$/.test(room.code)) errors.push(`${room.id} beginner code must be BEGINNER-0N`);
-      if (room.routes.room !== `/beginner/0${room.order + 1}`) {
-        errors.push(`${room.id} beginner route must be /beginner/0${room.order + 1}`);
+    if (room.track === "beginner" || room.track === "builder") {
+      const prefix = room.track;
+      const codePrefix = prefix.toUpperCase();
+      const routePrefix = `/${prefix}`;
+      if (!new RegExp(`^${prefix}-0[1-9]$`).test(room.id)) errors.push(`${room.id} ${prefix} id must be ${prefix}-0N`);
+      if (!new RegExp(`^${codePrefix}-0[1-9]$`).test(room.code)) errors.push(`${room.id} ${prefix} code must be ${codePrefix}-0N`);
+      if (room.routes.room !== `${routePrefix}/0${room.order + 1}`) {
+        errors.push(`${room.id} ${prefix} route must be ${routePrefix}/0${room.order + 1}`);
       }
       if (room.routes.pow) errors.push(`${room.id} must not invent a PoW route`);
       if (!room.ci || room.ci.attested !== false) {
@@ -1047,11 +1167,17 @@ function assertRegistry() {
         errors.push(`${room.id} must not invent a CI test file`);
       }
       if (room.digestPrefix) errors.push(`${room.id} must not invent a digest prefix`);
-      if (room.order === 0 && room.prerequisiteId !== null) {
+      if (room.track === "beginner" && room.order === 0 && room.prerequisiteId !== null) {
         errors.push("beginner-01 must not have a prerequisite");
       }
-      if (room.order > 0 && room.prerequisiteId !== beginnerRooms[room.order - 1].id) {
+      if (room.track === "beginner" && room.order > 0 && room.prerequisiteId !== beginnerRooms[room.order - 1].id) {
         errors.push(`${room.id} prerequisite must stay inside the beginner track`);
+      }
+      if (room.track === "builder" && room.order === 0 && room.prerequisiteId !== "beginner-03") {
+        errors.push("builder-01 prerequisite must be beginner-03");
+      }
+      if (room.track === "builder" && room.order > 0 && room.prerequisiteId !== builderRooms[room.order - 1].id) {
+        errors.push(`${room.id} prerequisite must stay inside the builder track`);
       }
       if (String(room.prerequisiteId || "").startsWith("room-")) {
         errors.push(`${room.id} must not be locked behind a production room`);

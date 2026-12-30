@@ -14,7 +14,7 @@ window.AgentBox.SitePages = (function () {
     { q: 'Who operates SpaceEggz?', a: 'Space Eggz LLC (Colorado, USA) builds and operates spaceeggz.com, the public curriculum repositories, and the attestation model.' },
     { q: 'Is SpaceEggz free?', a: 'Yes. The rooms on spaceeggz.com are free to use. GitHub and optional AI assistants have their own plans if you choose to use them.' },
     { q: 'What is Proof of Work?', a: 'Proof of Work is a public GitHub Actions run, commit SHA, and inspectable artifacts. Local browser checkpoints are pacing tools, not hiring evidence.' },
-    { q: 'Are beginner rooms CI-attested?', a: 'No. BEGINNER-01 through BEGINNER-03 are local concept checks with no CI test file and no Cosign signature.' },
+    { q: 'Are beginner rooms CI-attested?', a: 'No. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-03 are local concept checks with no CI test file and no Cosign signature.' },
     { q: 'Can I skip rooms?', a: 'Read-only previews stay available. Submission and attestation stay sequential. The placement diagnostic recommends a starting point and does not unlock rooms.' },
     { q: 'Where is my progress saved?', a: 'Guests keep progress in this browser. Signed-in progress also saves to the SpaceEggz cloud account.' },
     { q: 'How do I reset a password?', a: 'Use Forgot password? in Sign In. If outbound email is not bound on this deployment, the form fails closed and you can email security@spaceeggz.com from the registered address.' },
@@ -54,14 +54,17 @@ window.AgentBox.SitePages = (function () {
         <div>
           <div class="eyebrow">GLOSSARY // REGISTRY TERMS</div>
           <h1>Glossary</h1>
-          <p class="muted">Terms used across the beginner lessons, Foundations Primer, and ROOM-00 through ROOM-09. Room titles come from the canonical registry.</p>
+          <p class="muted">Terms used across the beginner lessons, Builder lessons, Foundations Primer, and ROOM-00 through ROOM-09. Room titles come from the canonical registry.</p>
         </div>
       </section>
       <dl class="glossary-list" data-glossary>
         ${terms.map((item) => `
           <div class="panel glossary-item">
             <dt>${escapeHtml(item.term)}</dt>
-            <dd>${escapeHtml(item.definition)}${item.route ? ` <a href="${escapeHtml(item.route)}">Open room</a>` : ''}</dd>
+            <dd>${escapeHtml(item.definition)}${(item.rooms || []).map((roomId) => {
+              const room = registry && registry.roomById ? registry.roomById(roomId) : null;
+              return room ? ` <a href="${escapeHtml(room.routes.room)}">${escapeHtml(room.code)}</a>` : '';
+            }).join('')}${item.route && !(item.rooms || []).length ? ` <a href="${escapeHtml(item.route)}">Open room</a>` : ''}</dd>
           </div>
         `).join('')}
       </dl>
@@ -118,19 +121,31 @@ window.AgentBox.SitePages = (function () {
     `;
   }
 
-  const QUESTIONS = [
-    { id: 'py', prompt: 'Can you write Python 3.12+, run pytest, and read a failing CI log without a no-code shortcut?', yes: 2 },
-    { id: 'agent', prompt: 'Can you already explain the difference between a chat turn and an agent loop?', yes: 1 },
-    { id: 'tools', prompt: 'Have you already built a tool-calling loop with schema checks?', yes: 1 },
-    { id: 'failclosed', prompt: 'Have you already shipped a fail-closed verifier with pytest coverage?', yes: 2 },
-    { id: 'prod', prompt: 'Have you already built multi-agent routing, RAG AuthZ, or sandboxing controls?', yes: 2 }
+  const TASKS = [
+    {
+      id: 'place-beginner',
+      title: 'Beginner / Builder task',
+      prompt: 'Write classifyTrace(trace). Hidden traces are graded on the server.',
+      starter: 'function classifyTrace(trace) {\n  return "chat";\n}\n'
+    },
+    {
+      id: 'place-foundations',
+      title: 'Foundations task',
+      prompt: 'Write parsePort(value). Return the integer port, or null when the value is not a valid TCP port.',
+      starter: 'function parsePort(value) {\n  return null;\n}\n'
+    },
+    {
+      id: 'place-room00',
+      title: 'ROOM-00 task',
+      prompt: 'Write classifyEvent(event). Missing, unknown, or incomplete events must fail closed.',
+      starter: 'function classifyEvent(event) {\n  return { status: "BLOCKED", reason: "not implemented" };\n}\n'
+    }
   ];
 
-  function recommend(answers) {
-    const score = QUESTIONS.reduce((sum, q) => sum + (answers[q.id] === 'yes' ? q.yes : 0), 0);
-    if (answers.py !== 'yes' && answers.agent !== 'yes') return { id: 'beginner', href: '/beginner', label: 'Beginner' };
-    if (answers.py !== 'yes') return { id: 'foundations', href: '/foundations', label: 'Foundations' };
-    if (score >= 7 && answers.prod === 'yes') return { id: 'room-04', href: '/room/04', label: 'ROOM-04 (read-only until earlier rooms are submitted in order)' };
+  function recommend(results) {
+    if (!results['place-beginner']) return { id: 'beginner', href: '/beginner', label: 'Beginner' };
+    if (!results['place-foundations']) return { id: 'foundations', href: '/foundations', label: 'Foundations' };
+    if (!results['place-room00']) return { id: 'builder', href: '/builder', label: 'Builder' };
     return { id: 'room-00', href: '/room/00', label: 'ROOM-00' };
   }
 
@@ -138,20 +153,20 @@ window.AgentBox.SitePages = (function () {
     return `
       <section class="page-header">
         <div>
-          <div class="eyebrow">PLACEMENT // UNTIMED SELF-ASSESSMENT</div>
+          <div class="eyebrow">PLACEMENT // UNTIMED PRACTICAL TASKS</div>
           <h1>Placement diagnostic</h1>
-          <p class="muted">This is an honest, untimed self-assessment. It recommends Beginner, Foundations, ROOM-00, or ROOM-04. It does not unlock rooms or skip sequential submission locks.</p>
+          <p class="muted">Complete three short tasks. Each task is graded on the server. This diagnostic recommends Beginner, Foundations, Builder, or ROOM-00. It does not unlock rooms or skip sequential submission locks.</p>
         </div>
       </section>
       <form class="panel" data-placement-form>
-        ${QUESTIONS.map((q) => `
+        ${TASKS.map((task) => `
           <fieldset class="placement-question">
-            <legend>${escapeHtml(q.prompt)}</legend>
-            <label><input type="radio" name="${escapeHtml(q.id)}" value="yes" /> Yes</label>
-            <label><input type="radio" name="${escapeHtml(q.id)}" value="no" /> Not yet</label>
+            <legend>${escapeHtml(task.title)}</legend>
+            <p>${escapeHtml(task.prompt)}</p>
+            <textarea class="text-input beginner-code" name="${escapeHtml(task.id)}" rows="6" spellcheck="false">${escapeHtml(task.starter)}</textarea>
           </fieldset>
         `).join('')}
-        <button type="submit" class="btn btn-primary">See recommended starting point</button>
+        <button type="submit" class="btn btn-primary">Grade tasks and recommend a starting point</button>
         <div data-placement-result hidden></div>
       </form>
     `;
@@ -160,26 +175,32 @@ window.AgentBox.SitePages = (function () {
   function bind(root) {
     const form = root && root.querySelector('[data-placement-form]');
     if (!form) return;
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const answers = {};
-      QUESTIONS.forEach((q) => {
-        const picked = form.querySelector(`input[name="${q.id}"]:checked`);
-        answers[q.id] = picked ? picked.value : '';
-      });
-      if (QUESTIONS.some((q) => !answers[q.id])) {
-        const box = form.querySelector('[data-placement-result]');
+      const grader = window.AgentBox.GradeClient;
+      const box = form.querySelector('[data-placement-result]');
+      if (!grader || typeof grader.gradeLab !== 'function') {
         box.hidden = false;
-        box.innerHTML = '<p>Answer every question. This diagnostic is untimed and does not unlock rooms.</p>';
+        box.innerHTML = '<p>Grading is unavailable. The diagnostic did not recommend a starting point.</p>';
         return;
       }
-      const rec = recommend(answers);
+      const results = {};
+      for (const task of TASKS) {
+        const area = form.querySelector(`textarea[name="${task.id}"]`);
+        const graded = await grader.gradeLab(task.id, area ? area.value : '');
+        if (!graded.ok) {
+          box.hidden = false;
+          box.innerHTML = '<p>Grading is unavailable. The diagnostic did not recommend a starting point.</p>';
+          return;
+        }
+        results[task.id] = graded.correct === true;
+      }
+      const rec = recommend(results);
       try { localStorage.setItem('spaceeggz-placement-recommendation', JSON.stringify(rec)); } catch (_) {}
-      const box = form.querySelector('[data-placement-result]');
       box.hidden = false;
-      box.innerHTML = `<p><strong>Recommended starting point:</strong> ${escapeHtml(rec.label)}. <a href="${escapeHtml(rec.href)}">Open ${escapeHtml(rec.label)}</a>.</p><p class="muted">Submission and attestation stay sequential. ROOM-01 through ROOM-09 remain locked until the previous production room is 3/3. Read-only previews stay available.</p>`;
+      box.innerHTML = `<p><strong>Recommended starting point:</strong> ${escapeHtml(rec.label)}. <a href="${escapeHtml(rec.href)}">Open ${escapeHtml(rec.label)}</a>.</p><p class="muted">This recommendation does not unlock rooms. Submission and attestation stay sequential. ROOM-01 through ROOM-09 remain locked until the previous production room has verified grades. Read-only previews stay available.</p>`;
     });
   }
 
-  return { renderFaq, renderGlossary, renderAbout, renderPlacement, bind, FAQS, recommend };
+  return { renderFaq, renderGlossary, renderAbout, renderPlacement, bind, FAQS, recommend, TASKS };
 })();

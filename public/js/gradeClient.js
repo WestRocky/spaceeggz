@@ -2,6 +2,33 @@
 window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.GradeClient = (function () {
+  const RECEIPT_KEY = 'spaceeggz-grade-receipts';
+
+  function readReceipts() {
+    try {
+      const raw = localStorage.getItem(RECEIPT_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function writeReceipts(receipts) {
+    try {
+      localStorage.setItem(RECEIPT_KEY, JSON.stringify(receipts));
+    } catch (_) {}
+  }
+
+  function storeReceipt(receipt) {
+    if (!receipt || !receipt.payload || !receipt.signature) return;
+    const questionId = String(receipt.payload.questionId || '');
+    if (!questionId) return;
+    const next = readReceipts().filter((item) => !(item && item.payload && item.payload.questionId === questionId));
+    next.push(receipt);
+    writeReceipts(next);
+  }
+
   async function grade(payload) {
     let res;
     try {
@@ -26,29 +53,66 @@ window.AgentBox.GradeClient = (function () {
         error: (data && data.error) || 'Grading is unavailable. The submission was not accepted.'
       };
     }
+    if (data.correct === true && data.receipt) storeReceipt(data.receipt);
     return {
       ok: true,
       correct: data.correct,
-      explanation: String(data.explanation || '')
+      explanation: String(data.explanation || ''),
+      receipt: data.receipt || null,
+      receiptsAvailable: data.receiptsAvailable === true
     };
   }
 
   async function loadVerifiedSolves() {
+    const verified = {};
     try {
       const res = await fetch('/api/grade', { credentials: 'same-origin' });
-      if (!res.ok) return {};
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.verifiedSolves && typeof data.verifiedSolves === 'object') {
+          Object.assign(verified, data.verifiedSolves);
+        }
+      }
+    } catch (_) {}
+
+    const receipts = readReceipts();
+    if (!receipts.length) return verified;
+    try {
+      const res = await fetch('/api/grade/verify', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ receipts })
+      });
+      if (!res.ok) return verified;
       const data = await res.json();
-      return data && data.verifiedSolves && typeof data.verifiedSolves === 'object'
-        ? data.verifiedSolves
-        : {};
-    } catch (_) {
-      return {};
+      if (data && data.verifiedSolves && typeof data.verifiedSolves === 'object') {
+        Object.assign(verified, data.verifiedSolves);
+      }
+    } catch (_) {}
+    return verified;
+  }
+
+  async function acceptVerifiedSolve(questionId) {
+    const verified = await loadVerifiedSolves();
+    const store = window.AgentBox && window.AgentBox.Store;
+    if (store && typeof store.applyVerifiedSolves === 'function') {
+      store.applyVerifiedSolves(verified);
     }
+    return Boolean(verified && verified[questionId]);
   }
 
   async function gradeDigest(questionId, submission) {
     return grade({ questionId, kind: 'digest', submission });
   }
 
-  return { grade, gradeDigest, loadVerifiedSolves };
+  async function gradeChoiceSet(questionId, answers) {
+    return grade({ questionId, kind: 'choice-set', answers });
+  }
+
+  async function gradeLab(questionId, code) {
+    return grade({ questionId, kind: 'lab', code });
+  }
+
+  return { grade, gradeDigest, gradeChoiceSet, gradeLab, loadVerifiedSolves, acceptVerifiedSolve, readReceipts };
 })();
