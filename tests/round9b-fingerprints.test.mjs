@@ -277,6 +277,76 @@ test('a genuinely different correct implementation passes mocked verification', 
   }
 });
 
+function shebangVariants(text) {
+  return {
+    lineComment: `// copied\n${text}`,
+    blockComment: `/* copied */\n${text}`,
+    blankLine: `\n${text}`,
+    leadingSpace: ` ${text}`
+  };
+}
+
+function reindentPython(text, unit) {
+  return text.replace(/^( {4})+/gm, (lead) => unit.repeat(lead.length / 4));
+}
+
+function moveStatementOutOfBlock(text) {
+  const lines = text.split('\n');
+  for (let i = 1; i < lines.length; i += 1) {
+    const current = lines[i].match(/^( +)(\S.*)$/);
+    const previous = lines[i - 1].match(/^( *)(\S.*)$/);
+    if (!current || !previous) continue;
+    if (!previous[2].endsWith(':')) continue;
+    if (current[1].length >= previous[1].length + 4) {
+      lines[i] = `${previous[1]}${current[2]}`;
+      return lines.join('\n');
+    }
+  }
+  throw new Error('no nested statement found to move out of its block');
+}
+
+test('BUILDER-05 shebang copies stay rejected after a leading comment, blank line, or space', async () => {
+  const lesson = LESSONS.find((item) => item.lessonId === 'builder-05');
+  for (const kind of ['starter', 'reference']) {
+    const originals = baselineFiles(lesson, kind);
+    for (const [variantName, variantText] of Object.entries(shebangVariants(originals['server.mjs']))) {
+      const result = await verify(lesson.gate, { ...originals, 'server.mjs': variantText });
+      assert.equal(result.status, 422, `builder-05 ${kind} ${variantName}`);
+      assert.match(result.error, kind === 'starter' ? /shipped starter/ : /known reference/);
+    }
+  }
+});
+
+test('Python reference copies reindented with 2 spaces, 4 spaces, or tabs stay rejected', async () => {
+  for (const lesson of LESSONS) {
+    const originals = baselineFiles(lesson, 'reference');
+    for (const file of lesson.gate.implementationFiles) {
+      if (!file.path.endsWith('.py')) continue;
+      for (const [variantName, unit] of [['twoSpaces', '  '], ['fourSpaces', '    '], ['tabs', '\t']]) {
+        const files = { ...originals, [file.path]: reindentPython(originals[file.path], unit) };
+        const result = await verify(lesson.gate, files);
+        assert.equal(result.status, 422, `${lesson.lessonId} ${file.path} ${variantName}`);
+        assert.match(result.error, /known reference/);
+      }
+    }
+  }
+});
+
+test('moving one Python statement out of a block does not match the reference fingerprint', async () => {
+  for (const lesson of LESSONS) {
+    for (const file of lesson.gate.implementationFiles) {
+      if (!file.path.endsWith('.py')) continue;
+      const reference = referenceText(lesson.files[file.path]);
+      const moved = moveStatementOutOfBlock(reference);
+      assert.notEqual(
+        await fingerprintImplementation(file.path, moved),
+        file.referenceFingerprint,
+        `${lesson.lessonId} ${file.path} un-nested variant collided`
+      );
+    }
+  }
+});
+
 test('unreadable or unscannable implementation files fail closed', async () => {
   const gate = BUILDER_CI_GATES['builder-05'];
   const unread = await verifyBuilderCiRun(

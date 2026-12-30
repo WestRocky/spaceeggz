@@ -79,3 +79,29 @@ test('JavaScript normalization treats CRLF, tabs, blank lines, BOM, comments, an
 test('unterminated JavaScript block comments fail closed', () => {
   assert.throws(() => normalizeImplementation('server.mjs', 'const x = 1; /* open'));
 });
+
+test('JavaScript shebang is dropped after leading comments, blank lines, or spaces', async () => {
+  const source = '#!/usr/bin/env node\nexport const ready = true;\n';
+  const variants = [
+    '// copied\n' + source,
+    '/* copied */\n' + source,
+    '\n' + source,
+    ' #!/usr/bin/env node\nexport const ready = true;\n'
+  ];
+  const baseline = await fingerprintImplementation('server.mjs', source);
+  for (const variant of variants) {
+    assert.equal(await fingerprintImplementation('server.mjs', variant), baseline);
+  }
+  assert.equal(normalizeImplementation('server.mjs', source).includes('#!'), false);
+});
+
+test('Python fingerprints keep nesting depth while ignoring indent unit', async () => {
+  const four = 'def run():\n    if ready:\n        return 1\n    return 2\n';
+  const two = 'def run():\n  if ready:\n    return 1\n  return 2\n';
+  const tabs = 'def run():\n\tif ready:\n\t\treturn 1\n\treturn 2\n';
+  const moved = 'def run():\n    if ready:\n        return 1\n        return 2\n';
+  const baseline = await fingerprintImplementation('memory.py', four);
+  assert.equal(await fingerprintImplementation('memory.py', two), baseline);
+  assert.equal(await fingerprintImplementation('memory.py', tabs), baseline);
+  assert.notEqual(await fingerprintImplementation('memory.py', moved), baseline);
+});

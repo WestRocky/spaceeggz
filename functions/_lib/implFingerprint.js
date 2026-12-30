@@ -229,9 +229,6 @@ function stripJsComments(source, options = {}) {
     prev = { type, value };
     out += raw;
   };
-  if (source.startsWith('#!')) {
-    while (i < source.length && source[i] !== '\n' && source[i] !== '\r') i += 1;
-  }
   while (i < source.length) {
     const ch = source[i];
     if (options.stopAtBrace && ch === '}' && brace === 1) {
@@ -303,6 +300,142 @@ function stripJsComments(source, options = {}) {
   }
   if (options.stopAtBrace) return { ok: false, text: '', consumed: source.length };
   return { ok: true, text: out, consumed: source.length };
+}
+
+function dropShebangLines(source) {
+  return String(source || '')
+    .split('\n')
+    .filter((line) => !/^[ \t\f\v]*#!/.test(line))
+    .join('\n');
+}
+
+function indentWidth(lead) {
+  let col = 0;
+  for (const ch of lead) {
+    if (ch === '\t') col += 8 - (col % 8);
+    else col += 1;
+  }
+  return col;
+}
+
+function scanPythonCode(line, startInString) {
+  let i = 0;
+  let inString = startInString;
+  let bracket = 0;
+  let lastNonWs = '';
+  while (i < line.length) {
+    if (inString) {
+      const closer = inString.closer;
+      if (line.startsWith(closer, i)) {
+        i += closer.length;
+        inString = null;
+        lastNonWs = '"';
+        continue;
+      }
+      if (line[i] === '\\' && !inString.raw) {
+        i += 2;
+        continue;
+      }
+      if (line[i] === '\\' && inString.raw) {
+        i += line[i + 1] ? 2 : 1;
+        continue;
+      }
+      i += 1;
+      continue;
+    }
+    const prefixLen = pythonPrefixLength(line, i);
+    if (line[i] === '"' || line[i] === "'" || prefixLen) {
+      const quoteIndex = i + prefixLen;
+      const quote = line[quoteIndex];
+      if (quote === '"' || quote === "'") {
+        const triple = line.slice(quoteIndex, quoteIndex + 3) === quote + quote + quote;
+        inString = {
+          closer: triple ? quote + quote + quote : quote,
+          raw: /[rR]/.test(line.slice(i, quoteIndex)),
+          triple
+        };
+        i = quoteIndex + inString.closer.length;
+        lastNonWs = '"';
+        continue;
+      }
+    }
+    const ch = line[i];
+    if (ch === '(' || ch === '[' || ch === '{') bracket += 1;
+    if (ch === ')' || ch === ']' || ch === '}') bracket -= 1;
+    if (ch !== ' ' && ch !== '\t' && ch !== '\f' && ch !== '\v') lastNonWs = ch;
+    i += 1;
+  }
+  return {
+    inString: inString && inString.triple ? inString : null,
+    bracket,
+    continued: lastNonWs === '\\'
+  };
+}
+
+function collapsePythonLine(line) {
+  const text = String(line || '');
+  let out = '';
+  let i = 0;
+  let pendingSpace = false;
+  let started = false;
+  const emit = (value) => {
+    if (pendingSpace && started) out += ' ';
+    pendingSpace = false;
+    started = true;
+    out += value;
+  };
+  while (i < text.length) {
+    const ch = text[i];
+    const str = (ch === '"' || ch === "'" || pythonPrefixLength(text, i)) ? readPythonString(text, i) : null;
+    if (str) {
+      emit(str.text);
+      i = str.end;
+      continue;
+    }
+    if (ch === ' ' || ch === '\t' || ch === '\f' || ch === '\v') {
+      if (started) pendingSpace = true;
+      i += 1;
+      continue;
+    }
+    emit(ch);
+    i += 1;
+  }
+  return out;
+}
+
+function collapsePython(source) {
+  const text = stripBom(source).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const rawLines = text.split('\n');
+  const lines = [];
+  const stack = [0];
+  let inString = null;
+  let bracket = 0;
+  let continued = false;
+  for (const rawLine of rawLines) {
+    const startsInString = Boolean(inString);
+    const leadMatch = rawLine.match(/^[ \t\f\v]*/);
+    const lead = leadMatch ? leadMatch[0] : '';
+    const body = rawLine.slice(lead.length);
+    const meta = scanPythonCode(rawLine, inString);
+    const ignoreDepth = startsInString || continued || bracket > 0;
+    let depth = stack.length - 1;
+    if (!ignoreDepth && body) {
+      const width = indentWidth(lead);
+      if (width > stack[stack.length - 1]) stack.push(width);
+      while (stack.length > 1 && width < stack[stack.length - 1]) stack.pop();
+      if (width !== stack[stack.length - 1]) stack.push(width);
+      depth = stack.length - 1;
+    }
+    const collapsed = startsInString ? rawLine : collapsePythonLine(body);
+    if (collapsed.trim() || startsInString) {
+      lines.push(`${'\u001e'.repeat(depth)}${collapsed}`);
+    }
+    inString = meta.inString;
+    bracket += meta.bracket;
+    if (bracket < 0) bracket = 0;
+    continued = meta.continued;
+  }
+  return lines.join('\n');
 }
 
 function collapseNormalized(source, language) {
@@ -432,13 +565,13 @@ export function normalizeImplementation(filePath, source) {
   }
   const raw = stripBom(String(source || '')).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   if (language === 'python') {
-    return collapseNormalized(stripPythonCommentsAndDocstrings(raw), 'python');
+    return collapsePython(dropShebangLines(stripPythonCommentsAndDocstrings(raw)));
   }
   const stripped = stripJsComments(raw);
   if (!stripped.ok) {
     throw new Error('javascript implementation could not be scanned');
   }
-  return collapseNormalized(stripped.text, 'javascript');
+  return collapseNormalized(dropShebangLines(stripped.text), 'javascript');
 }
 
 export async function fingerprintImplementation(filePath, source) {
