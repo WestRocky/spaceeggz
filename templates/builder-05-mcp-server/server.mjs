@@ -1,97 +1,18 @@
 #!/usr/bin/env node
 /**
- * Minimal MCP stdio server. JSON-RPC 2.0, tools/list and tools/call.
+ * STARTER: BUILDER-05 MCP stdio server. Implement handleMessage.
+ * JSON-RPC framing below is scaffolding. A fresh copy of this file fails the
+ * required tests. Completion requires your own passing implementation.
  * No paid API key is required.
  */
 
-const TOOLS = [
-  {
-    name: "lookup_fact",
-    description: "Look up a stored fact by key.",
-    inputSchema: {
-      type: "object",
-      properties: { key: { type: "string" } },
-      required: ["key"]
-    }
-  },
-  {
-    name: "add_numbers",
-    description: "Add two numbers.",
-    inputSchema: {
-      type: "object",
-      properties: { a: { type: "number" }, b: { type: "number" } },
-      required: ["a", "b"]
-    }
-  }
-];
-
-const FACTS = { denver: "open", boulder: "held" };
-
-function error(id, code, message) {
-  return { jsonrpc: "2.0", id: id ?? null, error: { code, message } };
-}
-
-function validate(schema, args) {
-  if (!args || typeof args !== "object" || Array.isArray(args)) return "arguments must be an object";
-  for (const key of schema.required || []) {
-    if (!(key in args)) return `missing ${key}`;
-  }
-  for (const [key, value] of Object.entries(args)) {
-    const spec = (schema.properties || {})[key];
-    if (!spec) return `unexpected ${key}`;
-    if (spec.type === "string" && typeof value !== "string") return `${key} must be a string`;
-    if (spec.type === "number" && typeof value !== "number") return `${key} must be a number`;
-  }
-  return null;
-}
-
 export function handleMessage(message) {
-  if (!message || typeof message !== "object" || Array.isArray(message)) {
-    return error(null, -32600, "Invalid Request");
-  }
-  if (message.jsonrpc !== "2.0" || typeof message.method !== "string") {
-    return error(message.id, -32600, "Invalid Request");
-  }
-  if (message.method === "initialize") {
-    return {
-      jsonrpc: "2.0",
-      id: message.id,
-      result: {
-        protocolVersion: "2024-11-05",
-        capabilities: { tools: {} },
-        serverInfo: { name: "spaceeggz-builder-05", version: "1.0.0" }
-      }
-    };
-  }
-  if (message.method === "notifications/initialized") return null;
-  if (message.method === "tools/list") {
-    return { jsonrpc: "2.0", id: message.id, result: { tools: TOOLS } };
-  }
-  if (message.method === "tools/call") {
-    const params = message.params && typeof message.params === "object" ? message.params : null;
-    if (!params || typeof params.name !== "string") return error(message.id, -32602, "Invalid params");
-    const tool = TOOLS.find((item) => item.name === params.name);
-    if (!tool) return error(message.id, -32601, "Unknown tool");
-    const invalid = validate(tool.inputSchema, params.arguments);
-    if (invalid) return error(message.id, -32602, invalid);
-    let payload;
-    if (tool.name === "lookup_fact") {
-      payload = FACTS[params.arguments.key]
-        ? { key: params.arguments.key, value: FACTS[params.arguments.key] }
-        : { error: "unknown key" };
-    } else {
-      payload = { sum: params.arguments.a + params.arguments.b };
-    }
-    return {
-      jsonrpc: "2.0",
-      id: message.id,
-      result: {
-        content: [{ type: "text", text: JSON.stringify(payload) }],
-        isError: Boolean(payload.error)
-      }
-    };
-  }
-  return error(message.id, -32601, "Method not found");
+  /**
+   * Handle one JSON-RPC 2.0 MCP message.
+   * Contract: initialize, tools/list, tools/call, input schema validation,
+   * and fail-closed errors for unknown methods or tools.
+   */
+  throw new Error("STARTER: implement handleMessage");
 }
 
 function writeMessage(message) {
@@ -122,10 +43,19 @@ function startStdio() {
       try {
         parsed = JSON.parse(raw);
       } catch {
-        writeMessage(error(null, -32700, "Parse error"));
+        writeMessage({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } });
         continue;
       }
-      const response = handleMessage(parsed);
+      let response;
+      try {
+        response = handleMessage(parsed);
+      } catch (err) {
+        response = {
+          jsonrpc: "2.0",
+          id: parsed && parsed.id != null ? parsed.id : null,
+          error: { code: -32603, message: String(err && err.message ? err.message : err) }
+        };
+      }
       if (response) writeMessage(response);
     }
   });

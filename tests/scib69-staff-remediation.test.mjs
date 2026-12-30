@@ -100,7 +100,7 @@ test('Tone & De-Gamification: Study Bot placeholder, Capstone heading/pill, Room
   assert.match(indexHtml, /placeholder="Ask about evals or CI gates\.\.\."/);
   assert.doesNotMatch(indexHtml, /Ask a beginner question/);
 
-  assert.match(capstoneJs, /<h2>Reference Architecture Tracks<\/h2>/);
+  assert.match(capstoneJs, /<h2>Design-doc prompts \(optional framing only\)<\/h2>/);
   assert.doesNotMatch(capstoneJs, /Beginner starter examples/);
 
   const domains = (AB.CAPSTONE.starters || []).map((s) => s.domain);

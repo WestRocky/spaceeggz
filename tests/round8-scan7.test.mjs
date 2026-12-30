@@ -88,6 +88,11 @@ function mockCapstoneFetch({
     if (href.includes('/contents/.github/workflows/capstone-build.yml')) {
       return new Response(JSON.stringify(githubContents(workflowText)), { status: 200 });
     }
+    for (const file of ['agent.py', 'memory.py', 'mcp_server.py', 'triad.py', 'tracing.py', 'server.py']) {
+      if (href.includes(`/contents/${file}`)) {
+        return new Response(JSON.stringify(githubContents(`learner ${file} implementation\n`)), { status: 200 });
+      }
+    }
     if (href.includes('/actions/runs/77/artifacts')) {
       return new Response(JSON.stringify({ artifacts }), { status: 200 });
     }
@@ -278,7 +283,7 @@ test('capstone CI verification rejects missing artifact, skip, modified workflow
 
 test('capstone template tests pass locally and the workflow hash is pinned', () => {
   const py = spawnSync('python3', ['-m', 'pytest', '-q', 'templates/capstone/tests/test_capstone.py'], { encoding: 'utf8' });
-  assert.equal(py.status, 0, py.stdout + py.stderr);
+  assert.notEqual(py.status, 0, 'unchanged capstone starter must fail');
   const digest = spawnSync('python3', ['-c', 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())', CAPSTONE_CI_GATE.templatePath], { encoding: 'utf8' });
   assert.equal(digest.stdout.trim(), CAPSTONE_CI_GATE.workflowSha256);
   const workflow = readFileSync(CAPSTONE_CI_GATE.templatePath, 'utf8');

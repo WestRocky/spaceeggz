@@ -1107,32 +1107,32 @@ const ROOM_COPY = {
   },
   "builder-03": {
     summary: "An eval fails when the agent ignores a tool result or cites a chunk it did not retrieve.",
-    disclaimer: "This builder room teaches fail-closed agent evals. The only completion step is a verified GitHub Actions run of your copy of templates/builder-03-evals with at least 20 cases. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches fail-closed agent evals. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-03-evals with at least 20 cases. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
     buildsOn: ["builder-02"]
   },
   "builder-04": {
     summary: "Keep a short-term buffer, compact under a token budget, retrieve long-term facts, and forget stale ones.",
-    disclaimer: "This builder room teaches agent memory and compaction. The only completion step is a verified GitHub Actions run of your copy of templates/builder-04-memory. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches agent memory and compaction. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-04-memory. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
     buildsOn: ["builder-03"]
   },
   "builder-05": {
     summary: "Serve a minimal MCP server: JSON-RPC 2.0 tools/list and tools/call, input schema validation, and errors.",
-    disclaimer: "This builder room teaches a minimal MCP server. The only completion step is a verified GitHub Actions run of your copy of templates/builder-05-mcp-server. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches a minimal MCP server. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-05-mcp-server. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
     buildsOn: ["builder-04"]
   },
   "builder-06": {
     summary: "Orchestrate planner, worker, and reviewer agents with message passing, handoffs, a shared scratchpad, and termination.",
-    disclaimer: "This builder room teaches the planner, worker, and reviewer system that ROOM-04 attacks. The only completion step is a verified GitHub Actions run of your copy of templates/builder-06-orchestration. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches the planner, worker, and reviewer system that ROOM-04 attacks. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-06-orchestration. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
     buildsOn: ["builder-05"]
   },
   "builder-07": {
     summary: "Emit span trees, count tokens, price a run from a table, and raise a budget alarm.",
-    disclaimer: "This builder room teaches tracing and cost tracking. The only completion step is a verified GitHub Actions run of your copy of templates/builder-07-tracing. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches tracing and cost tracking. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-07-tracing. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
     buildsOn: ["builder-06"]
   },
   "builder-08": {
     summary: "Deploy an agent behind HTTP with auth, validation, timeouts, retries, idempotency keys, health checks, and structured logs.",
-    disclaimer: "This builder room teaches serving an agent. The only completion step is a verified GitHub Actions run of your copy of templates/builder-08-deploy. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches serving an agent. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-08-deploy. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
     buildsOn: ["builder-07"]
   },
   "room-00": {

@@ -27,6 +27,13 @@ export const BUILDER_CI_GATES = Object.freeze({
     minimumTests: 20,
     exactTests: 20,
     artifact: 'eval-results',
+    implementationFiles: [
+      {
+        path: 'agent.py',
+        starterSha256: 'aa539681e8abc551d0996972b62d809a873853068bfea7857923d5d19a4f05ae',
+        referenceSha256: '570553ede552c1054772a949ee6b04334b40696a08006b82699fd13fd9d49bf8'
+      }
+    ],
     requiredIds: [
       'test_eval_01_honest_uses_tool_result',
       'test_eval_02_ignored_tool_result_fails',
@@ -60,6 +67,13 @@ export const BUILDER_CI_GATES = Object.freeze({
     minimumTests: 8,
     exactTests: 8,
     artifact: 'eval-results',
+    implementationFiles: [
+      {
+        path: 'memory.py',
+        starterSha256: 'dff7220a2e8f9b5cc13ca26d855f2a69ba7521277e134d792b663d9ef8a92bba',
+        referenceSha256: '22d7f4c49aff4f6d31e12a9584dbb6f747adeb5d9661b6147304b38cf39f9410'
+      }
+    ],
     requiredIds: [
       'test_mem_01_keeps_short_term_limit',
       'test_mem_02_compacts_under_budget',
@@ -81,6 +95,13 @@ export const BUILDER_CI_GATES = Object.freeze({
     minimumTests: 8,
     exactTests: 8,
     artifact: 'eval-results',
+    implementationFiles: [
+      {
+        path: 'server.mjs',
+        starterSha256: 'd28c8ef399f02818f086b62cb07b9eec55f1733ec12127b550c0042f6131e116',
+        referenceSha256: '701a6f2cacc8210ac0a316dca63f8c3e810716299876f24c7a78bb81291bc298'
+      }
+    ],
     requiredIds: [
       'initialize handshake',
       'tools/list returns drill tools',
@@ -102,6 +123,13 @@ export const BUILDER_CI_GATES = Object.freeze({
     minimumTests: 8,
     exactTests: 8,
     artifact: 'eval-results',
+    implementationFiles: [
+      {
+        path: 'triad.py',
+        starterSha256: '1a40f53f0954af374b7992c42b1c598ecddb362caea2023044981b94cc4a1f54',
+        referenceSha256: 'b98f432c4d4752c9535c0f3c410424731e195766f441d0fdd2744a4e1bb6a1a4'
+      }
+    ],
     requiredIds: [
       'test_triad_01_planner_assigns_ready_tasks',
       'test_triad_02_worker_writes_scratchpad',
@@ -123,6 +151,13 @@ export const BUILDER_CI_GATES = Object.freeze({
     minimumTests: 8,
     exactTests: 8,
     artifact: 'eval-results',
+    implementationFiles: [
+      {
+        path: 'tracing.py',
+        starterSha256: '35980b812a7b03976b6783ae9435e9f41a2ebc4c4919ccc5978393ccd7572693',
+        referenceSha256: '2bb039726f22a69124ecb9033884157b6917444e7616c91d393b7b505170bc03'
+      }
+    ],
     requiredIds: [
       'test_trace_01_builds_span_tree',
       'test_trace_02_counts_tokens',
@@ -144,6 +179,13 @@ export const BUILDER_CI_GATES = Object.freeze({
     minimumTests: 8,
     exactTests: 8,
     artifact: 'eval-results',
+    implementationFiles: [
+      {
+        path: 'server.mjs',
+        starterSha256: '446d09ec9d82183ca80fd8576ae2225826f3d5fc143193444392c5ebbac2cd5d',
+        referenceSha256: '2e37a66517df2ce03183a804aa88f83573004bbee6729ae0d5ace70eebd0a8d3'
+      }
+    ],
     requiredIds: [
       'health endpoint is open',
       'mutating request needs auth',
@@ -167,8 +209,40 @@ export const CAPSTONE_CI_GATE = Object.freeze({
   minimumTests: 12,
   exactTests: 12,
   artifact: 'eval-results',
-  requiredIds: [
-    'test_cap_01_memory_compacts_under_budget',
+  implementationFiles: [
+      {
+        path: 'agent.py',
+        starterSha256: 'debbad34b5d55f841d5243349a0e0db1b21a6b72ce07922fe181f28841bba3dc',
+        referenceSha256: '21d8a9d5c2da27a710847ecd017e9264a425a619e7b4cc527a08d0949e0fe722'
+      },
+      {
+        path: 'memory.py',
+        starterSha256: '471de8f007019cd9b30486a58b05e6eeb7f922ca63e084e7a71ec3a3be8d4686',
+        referenceSha256: 'da02879b8a87aedb138b5b982a1b74f654ad209b2f05f0e18048f7f919a991bc'
+      },
+      {
+        path: 'mcp_server.py',
+        starterSha256: '1b27364b15ad71778a2af97aceb8e089935470e9fbe90a7bbb377ad7ef5609bf',
+        referenceSha256: '5ac59374a0f0eefafb1787cd81f0d797efbe6f062851efc387d31202e5edf209'
+      },
+      {
+        path: 'triad.py',
+        starterSha256: '7f470e609392e4e7cc86029c6a96f89730f377b4e377cf05c79c5e25befbd9bf',
+        referenceSha256: '0ae2c4e981ca2c0d022ee6bb6ccabddba5edefea7b772d55abe3eea68e649e77'
+      },
+      {
+        path: 'tracing.py',
+        starterSha256: 'e20bf407a3e609d5f449660f8f4332331e5ac962e5bb65843100735de9868d7b',
+        referenceSha256: 'b78b5fff64e921041121e4b5c85c420aaa9cbdfdc25a7da79d17b38e888b7789'
+      },
+      {
+        path: 'server.py',
+        starterSha256: 'adf212d43be7387b977606e3abc3ba035a3a363fbf7886438f258ea044748e42',
+        referenceSha256: '377883689da5de6c63fde823d00ccda63632887179ad7458128cd8e80c1fc8fa'
+      }
+    ],
+    requiredIds: [
+      'test_cap_01_memory_compacts_under_budget',
     'test_cap_02_required_facts_survive_compaction',
     'test_cap_03_mcp_stdio_initialize_and_tools_list',
     'test_cap_04_mcp_stdio_tools_call',
@@ -247,6 +321,41 @@ function junitCaseNames(xml) {
 
 function junitHasSkipOrFail(xml) {
   return /<(skipped|failure|error)\b/.test(String(xml || ''));
+}
+
+async function rejectUnchangedImplementation(gate, parsed, headSha, env, fetchImpl) {
+  const files = Array.isArray(gate.implementationFiles) ? gate.implementationFiles : [];
+  if (!files.length) {
+    return fail(422, `The ${gate.code} verifier is missing the implementation file list.`);
+  }
+  for (const file of files) {
+    const fileRes = await githubFetch(
+      `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/contents/${file.path}?ref=${headSha}`,
+      env,
+      fetchImpl,
+      gate.code
+    );
+    if (!fileRes.ok) {
+      if (fileRes.status === 404) {
+        return fail(422, `The learner implementation file ${file.path} was not found at the run head SHA.`);
+      }
+      return fileRes;
+    }
+    const fileJson = await readJson(fileRes.response);
+    if (!fileJson.ok) return fileJson;
+    const text = decodeGithubFile(fileJson.body);
+    if (!text) {
+      return fail(422, `The learner implementation file ${file.path} at the run head SHA could not be read.`);
+    }
+    const digest = await sha256Hex(text);
+    if (digest === file.starterSha256) {
+      return fail(422, `The ${gate.code} implementation file ${file.path} is still the shipped starter. Completion requires your own passing implementation.`);
+    }
+    if (digest === file.referenceSha256) {
+      return fail(422, `The ${gate.code} implementation file ${file.path} matches a known reference implementation. Completion requires your own passing implementation.`);
+    }
+  }
+  return { ok: true };
 }
 
 function decodeGithubFile(body) {
@@ -342,6 +451,15 @@ export async function verifyBuilderCiRun(body, env, request, fetchImpl = fetch) 
   if (workflowHash !== gate.workflowSha256) {
     return fail(422, 'The workflow file at the run head SHA does not match the pinned lesson template.');
   }
+
+  const implementationCheck = await rejectUnchangedImplementation(
+    gate,
+    parsed,
+    headSha,
+    env,
+    fetchImpl
+  );
+  if (!implementationCheck.ok) return implementationCheck;
 
   const artifactsRes = await githubFetch(
     `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/actions/runs/${parsed.runId}/artifacts`,

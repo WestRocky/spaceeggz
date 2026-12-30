@@ -6987,3 +6987,34 @@ body.modal-open {
   font-size: 12px;
   color: var(--text-secondary);
 }
+
+.capstone-verified-primary {
+  margin: 18px 0;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--border-strong, rgba(20, 241, 201, 0.48));
+  border-radius: var(--radius-md, 10px);
+  background: linear-gradient(180deg, rgba(20, 241, 201, 0.12), rgba(8, 20, 24, 0.96));
+  box-shadow: 0 0 0 1px rgba(20, 241, 201, 0.18);
+}
+
+.capstone-verified-primary h2 {
+  font-size: 1.45rem;
+}
+
+.verified-run-fields {
+  display: grid;
+  gap: 8px 16px;
+  margin: 12px 0;
+}
+
+.verified-run-fields dt {
+  font-weight: 700;
+}
+
+.verified-run-fields dd {
+  margin: 0 0 8px;
+}
+
+.capstone-design-doc-prompts {
+  margin-top: 18px;
+}

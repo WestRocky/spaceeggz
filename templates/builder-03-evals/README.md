@@ -1,6 +1,6 @@
-# BUILDER-03 eval template
+# BUILDER-03 eval starter
 
-This folder is a free, copy-paste starter for the BUILDER-03 lesson. It does not require a paid API key.
+This folder is a free starter for the BUILDER-03 lesson. It does not require a paid API key. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation.
 
 ## What the suite checks
 
@@ -28,8 +28,8 @@ A passing local run is practice. It is not hiring evidence.
 ## Use it
 
 1. Copy this folder into a new public GitHub repository.
-2. Keep `.github/workflows/builder-03-evals.yml`. Every Action is pinned to a 40-character commit SHA, and the workflow uses `contents: read`.
+2. Implement `agent.py`. Keep `.github/workflows/builder-03-evals.yml`. Every Action is pinned to a 40-character commit SHA, and the workflow uses `contents: read`.
 3. Push to `main` and open the Actions run.
-4. Paste that run URL on the BUILDER-03 lesson and verify it. SpaceEggz checks the public repo, workflow path, success conclusion, recent run, required test IDs, the JUnit artifact, and the exact test count. Missing or invalid `GITHUB_TOKEN` fails closed.
+4. Paste that run URL on the BUILDER-03 lesson and verify it. SpaceEggz checks the public repo, workflow path, success conclusion, recent run, required test IDs, the JUnit artifact, the exact test count, and that the implementation is not the shipped starter or a known reference. Missing or invalid `GITHUB_TOKEN` fails closed.
 
 The only BUILDER-03 completion step is this verified run. Concept checks and the server-graded browser lab are optional practice. ROOM-00 stays reachable without Builder completion.

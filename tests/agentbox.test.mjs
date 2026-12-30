@@ -144,7 +144,8 @@ test('Capstone track exposes beginner charter, starters, and milestones', () => 
   assert.match(app, /currentView === 'capstone'/);
   assert.match(app, /Capstone\.renderCallout/);
   assert.match(capstone, /Principal-Level Self-Audit Rubric/);
-  assert.match(capstone, /Use as Inspiration \/ Prefill Example/);
+  assert.match(capstone, /Use as design-doc framing/);
+  assert.match(capstone, /Design-doc prompt only\. The verified build is/);
   assert.match(capstone, /Sign in to cloud-save/);
   assert.match(capstone, /Open Capstone Template on GitHub/);
   assert.match(capstone, /https:\/\/github\.com\/WestRocky\/agentbox-capstone-template/);

@@ -1,6 +1,8 @@
-# SpaceEggz verified capstone template
+# SpaceEggz capstone starter
 
-Copy this folder into one public GitHub repository. The suite combines:
+Copy this folder into one public GitHub repository. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation.
+
+The suite combines:
 
 - memory with compaction
 - one MCP tool over stdio

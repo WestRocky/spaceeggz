@@ -542,10 +542,10 @@ window.AgentBox.Capstone = (function () {
         </div>
       </section>
 
-      <section class="panel" data-capstone-verified-build>
+      <section class="panel capstone-verified-primary" data-capstone-verified-build>
         <div class="eyebrow">VERIFIED BUILD</div>
         <h2>Capstone — verified build</h2>
-        <p>Copy <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/capstone" target="_blank" rel="noopener noreferrer">templates/capstone</a> into one public repository. Combine memory with compaction, at least one MCP tool with a stdio conformance test, a planner/worker/reviewer triad, tracing with cost output, and a container that serves <code>/health</code> and <code>/v1/run</code>. Keep the required-test manifest and the pinned workflow that uploads the <code>eval-results</code> JUnit artifact.</p>
+        <p>Copy <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/capstone" target="_blank" rel="noopener noreferrer">templates/capstone</a> into one public repository. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation. Combine memory with compaction, at least one MCP tool with a stdio conformance test, a planner/worker/reviewer triad, tracing with cost output, and a container that serves <code>/health</code> and <code>/v1/run</code>. Keep the required-test manifest and the pinned workflow that uploads the <code>eval-results</code> JUnit artifact.</p>
         <p class="muted">BUILDER-08 and ROOM-00 through ROOM-09 are recommended first. They are not a hard lock, the same way ROOM-00 treats the Builder track. The writing stages below stay the design-doc part of this capstone. A verified run issues a non-certifying completion record. Control Mapping Targets only — not a certification.</p>
         <label class="beginner-code-label" for="capstone-ci-url">Passing CI run URL</label>
         <input id="capstone-ci-url" class="text-input" data-capstone-ci-url type="url" placeholder="https://github.com/you/repo/actions/runs/..." />
@@ -553,6 +553,20 @@ window.AgentBox.Capstone = (function () {
           <button type="button" class="btn btn-primary btn-sm" data-capstone-ci-verify>Verify capstone run</button>
         </div>
         <p class="muted" data-capstone-ci-note></p>
+      </section>
+
+      <section class="panel" data-verified-run-looks-like="capstone">
+        <h2>What a verified run looks like</h2>
+        <p>No public example run is published yet. The verifier checks the fields below. SpaceEggz does not invent a run URL, run ID, digest, or sample output.</p>
+        <dl class="verified-run-fields">
+          <dt>Repository</dt><dd>The repository must be public.</dd>
+          <dt>Workflow hash</dt><dd>The pinned lesson workflow at the run <code>head_sha</code> must match the template hash.</dd>
+          <dt>Artifact</dt><dd>The <code>eval-results</code> JUnit artifact must be present and readable.</dd>
+          <dt>Required test IDs</dt><dd>The artifact must include the exact required test IDs from the lesson manifest.</dd>
+          <dt>Skips and failures</dt><dd>The artifact must report zero skips and zero failures.</dd>
+          <dt>Run status</dt><dd>The run must be a recent successful run of the pinned workflow.</dd>
+        </dl>
+        <p>After success, the learner sees a non-certifying <strong>Capstone — verified build</strong> record. That record is not a certification. Control Mapping Targets only — not a certification.</p>
       </section>
 
       <section class="panel capstone-save-banner">
@@ -567,9 +581,9 @@ window.AgentBox.Capstone = (function () {
 
       ${panelOpen('starters')}
         <section class="panel capstone-stage-intro">
-          <div class="eyebrow">STAGE 1 // BRIEF &amp; STARTERS</div>
-          <h2>Read the brief, then pick a starter</h2>
-          <p class="muted">Review the overview and prerequisites above, open the official template, then choose a starter example. Two extra briefs are architecture prompts only; no grader is claimed for those briefs. A starter prefills the 17-field Project Charter and takes you to <strong>2. Project Charter (17)</strong>. Your entries stay saved as you move between stages.</p>
+          <div class="eyebrow">STAGE 1 // DESIGN-DOC PROMPTS</div>
+          <h2>Design-doc prompts (optional framing only)</h2>
+          <p class="muted">These prompts only frame the design doc. Design-doc prompt only. The verified build is <code>templates/capstone</code>. A prompt can prefill the 17-field Project Charter and take you to <strong>2. Project Charter (17)</strong>. Your entries stay saved as you move between stages.</p>
           <ol class="capstone-stage-steps">
             <li><strong>Brief &amp; Starters</strong> — overview, prerequisites, template, and starter examples.</li>
             <li><strong>Project Charter (17)</strong> — problem, architecture, evals, and deployment notes.</li>
@@ -589,19 +603,20 @@ window.AgentBox.Capstone = (function () {
       <section class="panel">
         <div class="panel-header">
           <div>
-            <div class="eyebrow">ZERO BLANK PAGE</div>
-            <h2>Reference Architecture Tracks</h2>
+            <div class="eyebrow">OPTIONAL FRAMING ONLY</div>
+            <h2>Design-doc prompts (optional framing only)</h2>
           </div>
           <span class="tag tag-amber">CLICK TO PREFILL</span>
         </div>
-        <p class="muted" style="margin-top:0;">Use one as inspiration, then tweak the charter so the project is yours.</p>
-        <div class="capstone-starters">
+        <p class="muted" style="margin-top:0;">Use one as design-doc framing, then tweak the charter so the project is yours. These prompts are not the verified build.</p>
+        <div class="capstone-starters" data-design-doc-prompts>
           ${DATA().starters.map((starter) => `
             <article class="capstone-starter-card ${state.starterId === starter.id ? 'active' : ''}">
               <div class="tag tag-cyan">${escapeHtml(starter.domain)}</div>
               <h3>${escapeHtml(starter.title)}</h3>
               <p>${escapeHtml(starter.blurb)}</p>
-              <button type="button" class="btn btn-sm btn-primary" data-capstone-starter="${starter.id}">Use as Inspiration / Prefill Example</button>
+              <p class="muted" data-design-doc-prompt-label>Design-doc prompt only. The verified build is <code>templates/capstone</code>.</p>
+              <button type="button" class="btn btn-sm" data-capstone-starter="${starter.id}">Use as design-doc framing</button>
             </article>
           `).join('')}
         </div>
