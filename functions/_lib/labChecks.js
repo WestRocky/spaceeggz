@@ -296,7 +296,9 @@ export function buildLabCases(questionId, seed) {
   if (questionId === 'b01-lab' || questionId === 'place-beginner') {
     const traces = [];
     for (let i = 0; i < 5; i += 1) {
-      const agent = rand() > 0.5;
+      // Keep both classes in every challenge so a constant "chat" or "agent"
+      // answer cannot pass by chance.
+      const agent = i === 0 ? true : i === 1 ? false : rand() > 0.5;
       traces.push(agent
         ? {
             user: `Case ${token(rand, 'U')}`,

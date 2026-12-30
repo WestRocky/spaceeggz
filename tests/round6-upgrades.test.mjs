@@ -148,6 +148,16 @@ test('placement memory, MCP, and tracing tasks grade reference solutions', () =>
   }
 });
 
+test('beginner classify challenges always mix agent and chat traces', () => {
+  for (const questionId of ['b01-lab', 'place-beginner']) {
+    for (let i = 0; i < 200; i += 1) {
+      const expected = expectedLabOutputs(questionId, buildLabCases(questionId, `${questionId}-mix-${i}`));
+      assert.equal(expected.includes('agent'), true, `${questionId} seed ${i} missing agent`);
+      assert.equal(expected.includes('chat'), true, `${questionId} seed ${i} missing chat`);
+    }
+  }
+});
+
 test('builder CI verification fail-closes and never uses the dispatch token', async () => {
   for (const lessonId of ['builder-03', 'builder-04', 'builder-05', 'builder-06', 'builder-07', 'builder-08']) {
     const missing = await verifyBuilderCiRun(
