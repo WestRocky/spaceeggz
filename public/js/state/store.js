@@ -374,21 +374,37 @@ window.AgentBox.Store = (function () {
     return Boolean(saved && saved.receipt && saved.receipt.signature && saved.receiptVerified === true);
   }
 
+  function gradedQuestionIdsForRoom(room) {
+    const registry = window.AgentBox && window.AgentBox.ROOM_REGISTRY;
+    if (registry && typeof registry.gradedQuestionIdsFor === 'function') {
+      const ids = registry.gradedQuestionIdsFor(room && room.id);
+      if (ids.length) return ids;
+    }
+    const ids = [];
+    (room && room.tasks ? room.tasks : []).forEach((task) => {
+      (task.questions || []).forEach((question) => {
+        if (question && question.id && question.type !== 'pow') ids.push(question.id);
+      });
+    });
+    if (room && String(room.id || '').startsWith('beginner-')) {
+      ids.push(String(room.id).replace('beginner-', 'b') + '-lab');
+    }
+    return ids;
+  }
+
   function getVerifiedRoomProgressForState(room, progress) {
     if (!room) return { solved: 0, total: 0, pct: 0, complete: false };
+    const required = gradedQuestionIdsForRoom(room);
     if (roomHasVerifiedAttestation(room, progress)) {
-      const total = ((room.tasks || []).reduce((sum, task) => sum + ((task.questions || []).length), 0)) || 3;
+      const total = required.length || 2;
       return { solved: total, total, pct: 100, complete: true };
     }
     const verified = (progress && progress.verifiedSolves) || state.verifiedSolves || {};
-    let total = 0;
     let solved = 0;
-    (room.tasks || []).forEach((task) => {
-      (task.questions || []).forEach((question) => {
-        total += 1;
-        if (verified[question.id]) solved += 1;
-      });
+    required.forEach((id) => {
+      if (verified[id]) solved += 1;
     });
+    const total = required.length;
     return { solved, total, pct: total ? Math.round((solved / total) * 100) : 0, complete: total > 0 && solved === total };
   }
 

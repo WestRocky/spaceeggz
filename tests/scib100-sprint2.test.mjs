@@ -193,7 +193,7 @@ for (const [r, e] of Object.entries(EXPECTED)) {
     const partial = { ...through(AB, n - 1), ['r' + n + '-q1']: true, ['r' + n + '-q2']: true };
     AB.Store.hydrate({ solvedQuestions: partial, verifiedSolves: partial });
     assert.deepEqual(progress(AB, r), { solved: 2, total: 3, pct: 67, complete: false });
-    assert.equal(AB.Store.getRoomGateState('room-' + next).status, 'LOCKED');
+    assert.equal(AB.Store.getRoomGateState('room-' + next).status, 'UNLOCKED');
 
     const full = { ...partial, ['r' + n + '-q3']: true, ...Object.fromEntries(ids(r).map((id) => [id, true])) };
     AB.Store.importJson(JSON.stringify({ solvedQuestions: full, verifiedSolves: full }));
@@ -223,12 +223,12 @@ test('ROOM-01 through ROOM-09 remain strictly sequential at 3/3', () => {
   for (let n = 0; n < 9; n++) {
     const solved = through(AB, n);
     const current = productionRooms[n];
-    const lastQuestion = current.tasks.at(-1).questions.at(-1).id;
-    delete solved[lastQuestion];
+    const gradedMissing = current.tasks[1].questions[0].id;
+    delete solved[gradedMissing];
     AB.Store.hydrate({ solvedQuestions: solved, verifiedSolves: solved });
     const next = productionRooms[n + 1].id;
-    assert.equal(AB.Store.getRoomGateState(next).status, 'LOCKED', next + ' with 2/3');
-    solved[lastQuestion] = true;
+    assert.equal(AB.Store.getRoomGateState(next).status, 'LOCKED', next + ' with a graded task missing');
+    solved[gradedMissing] = true;
     AB.Store.hydrate({ solvedQuestions: solved, verifiedSolves: solved });
     assert.equal(AB.Store.getRoomGateState(next).status, 'UNLOCKED', next + ' with 3/3');
   }

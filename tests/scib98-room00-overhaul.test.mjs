@@ -121,7 +121,7 @@ test('Legacy localStorage migration normalizes 0/3, 2/3, 3/3 saves and Import Sa
     const r00 = AB.Store.getRoomGateState('00');
     const r01 = AB.Store.getRoomGateState('01');
     assert.equal(r00.completed, 0);
-    assert.equal(r00.total, 3);
+    assert.equal(r00.total, 2);
     assert.equal(r01.status, 'LOCKED');
   }
 
@@ -139,7 +139,8 @@ test('Legacy localStorage migration normalizes 0/3, 2/3, 3/3 saves and Import Sa
     assert.equal(st.solvedQuestions['r00-t2-digest'], true);
     assert.equal(st.solvedQuestions['r00-t3-pow'], undefined);
     assert.equal(AB.Store.getRoomGateState('00').completed, 2);
-    assert.equal(AB.Store.getRoomGateState('01').status, 'LOCKED');
+    assert.equal(AB.Store.getRoomGateState('00').status, 'COMPLETE');
+    assert.equal(AB.Store.getRoomGateState('01').status, 'UNLOCKED');
 
     const again = AB.Store.normalizeRoom00Progress(st);
     assert.deepEqual(again.solvedQuestions, st.solvedQuestions);
@@ -153,7 +154,7 @@ test('Legacy localStorage migration normalizes 0/3, 2/3, 3/3 saves and Import Sa
       })
     });
     assert.equal(AB.Store.getRoomGateState('00').status, 'COMPLETE');
-    assert.equal(AB.Store.getRoomGateState('00').completed, 3);
+    assert.equal(AB.Store.getRoomGateState('00').completed, 2);
     assert.equal(AB.Store.getRoomGateState('01').status, 'UNLOCKED');
   }
 
@@ -164,7 +165,7 @@ test('Legacy localStorage migration normalizes 0/3, 2/3, 3/3 saves and Import Sa
       solvedQuestions: { 'r00-t1-audit': true, 'r00-t2-digest': true, 'r00-t3-pow': true },
       verifiedSolves: { 'r00-t1-audit': true, 'r00-t2-digest': true, 'r00-t3-pow': true }
     }));
-    assert.equal(AB.Store.getRoomGateState('00').completed, 3);
+    assert.equal(AB.Store.getRoomGateState('00').completed, 2);
     assert.equal(AB.Store.getRoomGateState('01').status, 'UNLOCKED');
   }
 
@@ -175,7 +176,7 @@ test('Legacy localStorage migration normalizes 0/3, 2/3, 3/3 saves and Import Sa
         verifiedSolves: { 'r00-t1-audit': true, 'r00-t2-digest': true, 'r00-t3-pow': true }
       })
     });
-    assert.equal(AB.Store.getRoomGateState('00').completed, 3);
+    assert.equal(AB.Store.getRoomGateState('00').completed, 2);
     assert.equal(AB.Store.getRoomGateState('01').status, 'UNLOCKED');
   }
 });

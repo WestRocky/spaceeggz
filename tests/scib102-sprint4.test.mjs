@@ -250,11 +250,11 @@ test('sequential room locks, Field Manual redirects, and Foundations remain inta
   const productionRooms = AB.DATA.rooms.filter((room) => String(room.id).startsWith('room-'));
   for (let n = 0; n < 9; n++) {
     const questions = productionRooms[n].tasks.flatMap((t) => t.questions);
-    questions.slice(0, -1).forEach((q) => { solved[q.id] = true; });
+    questions.filter((q) => q.type !== 'pow' && q.id !== questions.find((item) => item.type === 'digest').id).forEach((q) => { solved[q.id] = true; });
     AB.Store.hydrate({ solvedQuestions: { ...solved }, verifiedSolves: { ...solved } });
     const next = productionRooms[n + 1].id;
     assert.equal(AB.Store.getRoomGateState(next).status, 'LOCKED');
-    solved[questions.at(-1).id] = true;
+    solved[questions.find((item) => item.type === 'digest').id] = true;
     AB.Store.hydrate({ solvedQuestions: { ...solved }, verifiedSolves: { ...solved } });
     assert.equal(AB.Store.getRoomGateState(next).status, 'UNLOCKED');
   }

@@ -87,7 +87,7 @@ test('QuickNav reports the actual lock and redirect for blocked rooms', () => {
 
   const blocked = run('open room-03');
   assert.equal(c.location.pathname, '/room/03');
-  assert.match(blocked, /Read-only preview: ROOM-03\. Requires ROOM-02 \(0\/3 completed\)\. Submission stays locked\./);
+  assert.match(blocked, /Read-only preview: ROOM-03\. Requires ROOM-02 \(0\/2 completed\)\. Submission stays locked\./);
   assert.doesNotMatch(blocked, /Navigated to ROOM-03/);
 
   const allowed = run('open room-00');

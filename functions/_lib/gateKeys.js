@@ -4,7 +4,6 @@
  */
 
 import {
-  gradeLabSubmission,
   gradeBeginnerTraceWidget,
   gradeBeginnerToolWidget,
   gradeBeginnerStepWidget
@@ -138,7 +137,7 @@ export const CHOICE_KEYS = {
   'r08-inv_4': { answer: 'safe', explanation: 'Missing identity or grant data fails closed.' }
 };
 
-const ROOM00_AUDIT = {
+export const ROOM00_AUDIT = {
   flagged: ['evt_04', 'evt_07', 'evt_11'],
   classifications: {
     evt_04: { violation: 'fail_open_exception', control: 'strict_schema_block' },
@@ -340,10 +339,7 @@ export function gradeSubmission(input) {
   }
 
   if (input.kind === 'lab' || input.kind === 'code') {
-    if (typeof input.code !== 'string' || !input.code.trim()) {
-      return { ok: false, error: 'code is required.' };
-    }
-    return gradeLabSubmission(id, input.code);
+    return { ok: false, error: 'Lab submissions require a challenge token and outputs.' };
   }
 
   return { ok: false, error: 'Unknown question.' };

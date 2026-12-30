@@ -32,8 +32,7 @@ function fixtureForRoom(roomNumber) {
     const n = Number(match[1]);
     for (const task of room.tasks) {
       for (const question of task.questions) {
-        if (n < roomNumber) solvedQuestions[question.id] = true;
-        if (n === roomNumber && !String(question.id).endsWith('-t3-pow')) {
+        if (n < roomNumber && !String(question.id).endsWith('-t3-pow')) {
           solvedQuestions[question.id] = true;
         }
       }
@@ -266,7 +265,9 @@ for (let roomNumber = 0; roomNumber <= 9; roomNumber += 1) {
       if (!match) continue;
       if (Number(match[1]) <= roomNumber) {
         for (const task of room.tasks) {
-          for (const question of task.questions) verifiedSolves[question.id] = true;
+          for (const question of task.questions) {
+            if (!String(question.id).endsWith('-t3-pow')) verifiedSolves[question.id] = true;
+          }
         }
       }
     }

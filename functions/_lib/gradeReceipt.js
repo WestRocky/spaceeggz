@@ -79,6 +79,13 @@ export async function verifyReceipt(env, receipt) {
   }
   const questionId = String(payload.questionId || '').trim();
   if (!questionId) return { ok: false, error: 'Receipt is missing a question id.' };
+  const issuedAt = Date.parse(payload.iat);
+  if (!Number.isFinite(issuedAt)) {
+    return { ok: false, error: 'Receipt timestamp is invalid.' };
+  }
+  if (issuedAt > Date.now() + 60_000) {
+    return { ok: false, error: 'Receipt timestamp is in the future.' };
+  }
   const expected = await hmacHex(secret, canonicalPayload(payload));
   if (!timingSafeEqualHex(expected, signature)) {
     return { ok: false, error: 'Receipt signature is invalid.' };

@@ -3,10 +3,15 @@ window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.PacingGate = (function () {
   function questionIds(room) {
+    const registry = window.AgentBox && window.AgentBox.ROOM_REGISTRY;
+    if (registry && typeof registry.gradedQuestionIdsFor === 'function' && room) {
+      const ids = registry.gradedQuestionIdsFor(room.id);
+      if (ids.length) return ids;
+    }
     const ids = [];
     (room && room.tasks ? room.tasks : []).forEach((task) => {
       (task.questions || []).forEach((question) => {
-        if (question && question.id) ids.push(question.id);
+        if (question && question.id && question.type !== 'pow') ids.push(question.id);
       });
     });
     return ids;

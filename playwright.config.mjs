@@ -2,8 +2,8 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: /(routing|lab-buttons)\.spec\.mjs/,
-  timeout: 60000,
+  testMatch: /(routing|lab-buttons|lab-unlock-workerd)\.spec\.mjs/,
+  timeout: 120000,
   fullyParallel: false,
   reporter: [['list']],
   use: {

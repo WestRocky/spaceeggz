@@ -314,6 +314,7 @@ const FULL_SCRIPTS = `  <script type="module" src="/js/data/rooms.config.js"></s
   <script defer src="/js/sitePages.js"></script>
   <script defer src="/js/room06Lab.js"></script>
   <script defer src="/js/room09Lab.js"></script>
+  <script defer src="/js/labSandbox.js"></script>
   <script defer src="/js/gradeClient.js"></script>
   <script defer src="/js/labGrade.js"></script>
   <script defer src="/js/pacingGate.js"></script>
@@ -340,6 +341,7 @@ function scriptsFor(path) {
   <script defer src="/js/beginnerHandsOn.js"></script>
   <script defer src="/js/builderHandsOn.js"></script>
   <script defer src="/js/sitePages.js"></script>
+  <script defer src="/js/labSandbox.js"></script>
   <script defer src="/js/gradeClient.js"></script>
   <script defer src="/js/appLite.js"></script>
   <script defer src="/js/modals.js"></script>

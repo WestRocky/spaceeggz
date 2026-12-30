@@ -31,5 +31,8 @@ jobs:
       - name: Reject public expected-value literals
         run: node --test tests/no-answer-keys.test.mjs
 
+      - name: Reject eval and new Function under functions/
+        run: node --test tests/no-eval-functions.test.mjs
+
       - name: Check prerender drift
         run: node scripts/check-prerender-drift.mjs

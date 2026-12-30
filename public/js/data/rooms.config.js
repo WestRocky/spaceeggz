@@ -605,6 +605,24 @@ const ROOMS = [
   }
 ];
 
+for (const room of ROOMS) {
+  if (room.track === "beginner") {
+    const n = String(room.order + 1).padStart(2, "0");
+    room.gradedQuestionIds = [`b${n}-q1`, `b${n}-q2`, `b${n}-q3`, `b${n}-lab`];
+  } else if (room.track === "builder") {
+    const n = String(room.order + 1).padStart(2, "0");
+    room.gradedQuestionIds = [`bld${n}-q1`, `bld${n}-q2`, `bld${n}-q3`, `bld${n}-lab`];
+  } else {
+    const n = String(room.order).padStart(2, "0");
+    room.gradedQuestionIds = [`r${n}-t1-audit`, `r${n}-t2-digest`];
+  }
+}
+
+function gradedQuestionIdsFor(roomOrId) {
+  const room = typeof roomOrId === "string" ? roomById(roomOrId) : roomOrId;
+  return room && Array.isArray(room.gradedQuestionIds) ? room.gradedQuestionIds.slice() : [];
+}
+
 /** Strings that must never be rendered as that room's title. */
 const FORBIDDEN_TITLES = {
   "room-01": ["Secret Hygiene & Pre-Commit Redaction"],
@@ -1294,6 +1312,7 @@ const api = {
   capstoneGate: CAPSTONE_GATE,
   workflowSnippet,
   glossaryTerms,
+  gradedQuestionIdsFor,
   assertRegistry,
   assertSurfaceCopy
 };
@@ -1325,6 +1344,7 @@ export {
   CAPSTONE_GATE as capstoneGate,
   workflowSnippet,
   glossaryTerms,
+  gradedQuestionIdsFor,
   assertRegistry,
   assertSurfaceCopy
 };

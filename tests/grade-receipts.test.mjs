@@ -31,6 +31,13 @@ test('guest receipts mint only when the secret is present and reject forgeries',
   const missingSecret = await verifyReceiptList({}, [receipt]);
   assert.equal(missingSecret.ok, false);
   assert.deepEqual(missingSecret.verifiedSolves, {});
+
+  const future = {
+    payload: { ...receipt.payload, iat: new Date(Date.now() + 10 * 60 * 1000).toISOString() },
+    signature: receipt.signature
+  };
+  const futureCheck = await verifyReceipt(env, future);
+  assert.equal(futureCheck.ok, false);
 });
 
 test('grade returns a receipt when the secret is set and omits it when the secret is missing', async () => {
