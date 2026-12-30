@@ -1,16 +1,32 @@
 /**
- * Normalized fingerprints for Builder/capstone implementation files.
- * Python and JS/MJS are scanned in JS. The Worker never executes learner code.
+ * Token-stream fingerprints for Builder/capstone implementation files.
+ * Python and JS/MJS are tokenized in JS. The Worker never executes learner code.
  */
 
 import { sha256Hex } from './crypto.js';
 
-const PY_PREFIX_RE = /^(?:[rR][fFbB]|[fFbBuU][rR]|[rRuUbBfF])/;
+const MAX_SOURCE_CHARS = 512_000;
+const MAX_TOKENS = 500_000;
+const MAX_MS = 1000;
 const ZERO_WIDTH = new Set(['\u200B', '\u200C', '\u200D', '\u2060']);
+const PY_PREFIXES = new Set(['r', 'b', 'u', 'f', 'rb', 'br', 'fr', 'rf']);
+const PY_OPS = [
+  '**=', '//=', '>>=', '<<=', '...',
+  '==', '!=', '<=', '>=', ':=', '->', '**', '//', '>>', '<<',
+  '+', '-', '*', '/', '%', '@', '&', '|', '^', '~', '<', '>',
+  '(', ')', '[', ']', '{', '}', ',', ':', '.', ';', '=', '@'
+];
 
 export function stripBom(text) {
   const value = String(text || '');
   return value.charCodeAt(0) === 0xfeff ? value.slice(1) : value;
+}
+
+export function languageForPath(filePath) {
+  const path = String(filePath || '').toLowerCase();
+  if (path.endsWith('.py')) return 'python';
+  if (path.endsWith('.mjs') || path.endsWith('.js')) return 'javascript';
+  return '';
 }
 
 function isZeroWidth(ch) {
@@ -31,42 +47,43 @@ function isHorizontalSpace(ch) {
   return Boolean(ch) && !isLineBreak(ch) && isUnicodeSpace(ch);
 }
 
-function normalizeNewlines(text) {
-  return String(text || '')
-    .replace(/\r\n/g, '\n')
-    .replace(/\r/g, '\n')
-    .replace(/\u2028|\u2029/g, '\n');
-}
-
-export function languageForPath(filePath) {
-  const path = String(filePath || '').toLowerCase();
-  if (path.endsWith('.py')) return 'python';
-  if (path.endsWith('.mjs') || path.endsWith('.js')) return 'javascript';
-  return '';
-}
-
 function isIdentStart(ch) {
-  return /[A-Za-z_$]/.test(ch);
+  return /[A-Za-z_]/.test(ch) || (ch && ch.charCodeAt(0) > 127 && !isUnicodeSpace(ch));
 }
 
 function isIdentPart(ch) {
-  return /[A-Za-z0-9_$]/.test(ch);
+  return /[A-Za-z0-9_]/.test(ch) || (ch && ch.charCodeAt(0) > 127 && !isUnicodeSpace(ch));
 }
 
 function isDigit(ch) {
   return ch >= '0' && ch <= '9';
 }
 
+function normalizeNewlines(text) {
+  return stripBom(String(text || ''))
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .replace(/\u2028|\u2029/g, '\n');
+}
+
+function checkBudget(started, tokens) {
+  if (tokens.length > MAX_TOKENS) throw new Error('implementation token limit exceeded');
+  if (Date.now() - started > MAX_MS) throw new Error('implementation tokenize timed out');
+}
+
+function serializeTokens(tokens) {
+  return tokens.map((token) => `${token.type}\t${token.value.length}\t${token.value}`).join('\n');
+}
+
 function pythonPrefixLength(source, index) {
-  const slice = source.slice(index, index + 3);
-  const two = slice.slice(0, 2);
-  if (PY_PREFIX_RE.test(two) && (source[index + 2] === '"' || source[index + 2] === "'")) {
-    return 2;
-  }
-  if (/^[rRuUbBfF]$/.test(source[index] || '') && (source[index + 1] === '"' || source[index + 1] === "'")) {
-    return 1;
-  }
-  return 0;
+  let end = index;
+  while (end < source.length && end - index < 2 && /[A-Za-z]/.test(source[end])) end += 1;
+  if (end === index) return 0;
+  const prefix = source.slice(index, end).toLowerCase();
+  if (!PY_PREFIXES.has(prefix)) return 0;
+  const quote = source[end];
+  if (quote !== '"' && quote !== "'") return 0;
+  return end - index;
 }
 
 function readPythonString(source, index) {
@@ -76,276 +93,44 @@ function readPythonString(source, index) {
   if (quote !== '"' && quote !== "'") return null;
   const triple = source.slice(quoteIndex, quoteIndex + 3) === quote + quote + quote;
   const closer = triple ? quote + quote + quote : quote;
-  const raw = /[rR]/.test(source.slice(index, quoteIndex));
+  const raw = /r/i.test(source.slice(index, quoteIndex));
   let i = quoteIndex + closer.length;
   while (i < source.length) {
     if (source.startsWith(closer, i)) {
       return { end: i + closer.length, text: source.slice(index, i + closer.length) };
     }
-    if (source[i] === '\\' && !raw) {
-      i += 2;
-      continue;
-    }
-    if (source[i] === '\\' && raw) {
+    if (source[i] === '\\') {
       i += source[i + 1] ? 2 : 1;
       continue;
     }
-    if (!triple && (source[i] === '\n' || source[i] === '\r')) return null;
+    if (!triple && source[i] === '\n') return null;
     i += 1;
   }
-  return null;
+  throw new Error('unterminated python string');
 }
 
-function skipWsLookahead(source, index) {
+function readPythonNumber(source, index) {
   let i = index;
-  while (i < source.length && isHorizontalSpace(source[i])) {
+  if (source[i] === '0' && /[xXbBoO]/.test(source[i + 1] || '')) {
+    i += 2;
+    while (i < source.length && /[0-9A-Fa-f_]/.test(source[i])) i += 1;
+    return source.slice(index, i);
+  }
+  while (i < source.length && /[0-9_]/.test(source[i])) i += 1;
+  if (source[i] === '.' && isDigit(source[i + 1])) {
     i += 1;
+    while (i < source.length && /[0-9_]/.test(source[i])) i += 1;
   }
-  return i;
-}
-
-function pythonDocstringFollows(source, index) {
-  let i = skipWsLookahead(source, index);
-  if (source[i] === ';') i = skipWsLookahead(source, i + 1);
-  return i >= source.length || source[i] === '\n' || source[i] === '\r' || source[i] === '#';
-}
-
-function stripPythonCommentsAndDocstrings(source) {
-  let out = '';
-  let i = 0;
-  let stmtStart = true;
-  let lastNonWs = '';
-  while (i < source.length) {
-    const ch = source[i];
-    if (isZeroWidth(ch) || ch === '\uFEFF') {
-      i += 1;
-      continue;
+  if (source[i] === 'e' || source[i] === 'E') {
+    let j = i + 1;
+    if (source[j] === '+' || source[j] === '-') j += 1;
+    if (isDigit(source[j])) {
+      i = j + 1;
+      while (i < source.length && /[0-9_]/.test(source[i])) i += 1;
     }
-    if (isHorizontalSpace(ch)) {
-      out += ' ';
-      i += 1;
-      continue;
-    }
-    if (isLineBreak(ch)) {
-      out += '\n';
-      stmtStart = true;
-      lastNonWs = '\n';
-      i += ch === '\r' && source[i + 1] === '\n' ? 2 : 1;
-      continue;
-    }
-    if (ch === '#') {
-      while (i < source.length && !isLineBreak(source[i])) i += 1;
-      continue;
-    }
-    const stringLit = (ch === '"' || ch === "'" || pythonPrefixLength(source, i))
-      ? readPythonString(source, i)
-      : null;
-    if (stringLit) {
-      const docstring = stmtStart && (lastNonWs === '' || lastNonWs === '\n' || lastNonWs === '\r' || lastNonWs === ':' || lastNonWs === ';')
-        && pythonDocstringFollows(source, stringLit.end);
-      if (!docstring) out += stringLit.text;
-      i = stringLit.end;
-      stmtStart = false;
-      lastNonWs = '"';
-      continue;
-    }
-    if (ch === ':' || ch === ';') {
-      out += ch;
-      stmtStart = true;
-      lastNonWs = ch;
-      i += 1;
-      continue;
-    }
-    out += ch;
-    stmtStart = false;
-    lastNonWs = ch;
-    i += 1;
   }
-  return out;
-}
-
-function jsAllowsRegex(prev) {
-  if (!prev) return true;
-  if (prev.type === 'number' || prev.type === 'string' || prev.type === 'regex' || prev.type === 'template') {
-    return false;
-  }
-  if (prev.type === 'name') {
-    return /^(?:return|case|throw|else|do|typeof|void|delete|new|in|instanceof|of|await|yield)$/.test(prev.value);
-  }
-  if (prev.type === 'punct') {
-    return !/^[)\]}]$/.test(prev.value) && prev.value !== '++' && prev.value !== '--';
-  }
-  return true;
-}
-
-function readJsString(source, index, quote) {
-  let i = index + 1;
-  while (i < source.length) {
-    const ch = source[i];
-    if (ch === '\\') {
-      i += 2;
-      continue;
-    }
-    if (ch === quote) return { end: i + 1, text: source.slice(index, i + 1) };
-    if (ch === '\n' || ch === '\r') return null;
-    i += 1;
-  }
-  return null;
-}
-
-function readJsTemplate(source, index) {
-  let i = index + 1;
-  let text = '`';
-  while (i < source.length) {
-    const ch = source[i];
-    if (ch === '\\') {
-      text += source.slice(i, i + 2);
-      i += 2;
-      continue;
-    }
-    if (ch === '`') {
-      text += '`';
-      return { end: i + 1, text };
-    }
-    if (ch === '$' && source[i + 1] === '{') {
-      const expr = readJsExpression(source, i + 2);
-      if (!expr) return null;
-      text += '${' + expr.text + '}';
-      i = expr.end;
-      continue;
-    }
-    text += ch;
-    i += 1;
-  }
-  return null;
-}
-
-function readJsRegex(source, index) {
-  let i = index + 1;
-  let inClass = false;
-  while (i < source.length) {
-    const ch = source[i];
-    if (ch === '\\') {
-      i += 2;
-      continue;
-    }
-    if (ch === '\n' || ch === '\r') return null;
-    if (ch === '[') inClass = true;
-    else if (ch === ']' && inClass) inClass = false;
-    else if (ch === '/' && !inClass) {
-      i += 1;
-      while (i < source.length && /[A-Za-z]/.test(source[i])) i += 1;
-      return { end: i, text: source.slice(index, i) };
-    }
-    i += 1;
-  }
-  return null;
-}
-
-function readJsExpression(source, index) {
-  const stripped = stripJsComments(source.slice(index), { stopAtBrace: true });
-  if (!stripped.ok) return null;
-  return { end: index + stripped.consumed, text: stripped.text };
-}
-
-function stripJsComments(source, options = {}) {
-  let out = '';
-  let i = 0;
-  let prev = null;
-  let brace = options.stopAtBrace ? 1 : 0;
-  const tokens = [];
-  const push = (type, value, raw) => {
-    tokens.push({ type, value });
-    prev = { type, value };
-    out += raw;
-  };
-  while (i < source.length) {
-    const ch = source[i];
-    if (options.stopAtBrace && ch === '}' && brace === 1) {
-      return { ok: true, text: out, consumed: i + 1 };
-    }
-    if (isZeroWidth(ch) || ch === '\uFEFF') {
-      i += 1;
-      continue;
-    }
-    if (isHorizontalSpace(ch)) {
-      out += ' ';
-      i += 1;
-      continue;
-    }
-    if (isLineBreak(ch)) {
-      out += '\n';
-      i += ch === '\r' && source[i + 1] === '\n' ? 2 : 1;
-      continue;
-    }
-    if (ch === '/' && source[i + 1] === '/') {
-      i += 2;
-      while (i < source.length && !isLineBreak(source[i])) i += 1;
-      continue;
-    }
-    if (ch === '/' && source[i + 1] === '*') {
-      i += 2;
-      while (i < source.length && !(source[i] === '*' && source[i + 1] === '/')) i += 1;
-      if (i >= source.length) return { ok: false, text: '', consumed: source.length };
-      i += 2;
-      out += ' ';
-      continue;
-    }
-    if (ch === '"' || ch === "'") {
-      const str = readJsString(source, i, ch);
-      if (!str) return { ok: false, text: '', consumed: source.length };
-      push('string', str.text, str.text);
-      i = str.end;
-      continue;
-    }
-    if (ch === '`') {
-      const tmpl = readJsTemplate(source, i);
-      if (!tmpl) return { ok: false, text: '', consumed: source.length };
-      push('template', tmpl.text, tmpl.text);
-      i = tmpl.end;
-      continue;
-    }
-    if (ch === '/' && jsAllowsRegex(prev)) {
-      const regex = readJsRegex(source, i);
-      if (!regex) return { ok: false, text: '', consumed: source.length };
-      push('regex', regex.text, regex.text);
-      i = regex.end;
-      continue;
-    }
-    if (isIdentStart(ch)) {
-      let j = i + 1;
-      while (j < source.length && isIdentPart(source[j])) j += 1;
-      const name = source.slice(i, j);
-      push('name', name, name);
-      i = j;
-      continue;
-    }
-    if (isDigit(ch) || (ch === '.' && isDigit(source[i + 1]))) {
-      let j = i + 1;
-      while (j < source.length && /[A-Za-z0-9_.]/.test(source[j])) j += 1;
-      const number = source.slice(i, j);
-      push('number', number, number);
-      i = j;
-      continue;
-    }
-    if (ch === '{') brace += 1;
-    if (ch === '}') brace -= 1;
-    const two = source.slice(i, i + 2);
-    const punct = /^(?:===|!==|>>>|<<=|>>=|\*\*|&&|\|\||\?\?|==|!=|<=|>=|\+\+|--|=>|\?\.|\.\.\.)/.test(source.slice(i))
-      ? source.slice(i).match(/^(?:===|!==|>>>|<<=|>>=|\*\*|&&|\|\||\?\?|==|!=|<=|>=|\+\+|--|=>|\?\.|\.\.\.)/)[0]
-      : (two === '//' || two === '/*' ? ch : ch);
-    push('punct', punct, punct);
-    i += punct.length;
-  }
-  if (options.stopAtBrace) return { ok: false, text: '', consumed: source.length };
-  return { ok: true, text: out, consumed: source.length };
-}
-
-function dropShebangLines(source) {
-  return String(source || '')
-    .split('\n')
-    .filter((line) => !/^[ \t\f\v\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000\uFEFF\u200B\u200C\u200D\u2060]*#!/.test(line))
-    .join('\n');
+  if (source[i] === 'j' || source[i] === 'J') i += 1;
+  return source.slice(index, i);
 }
 
 function indentWidth(lead) {
@@ -359,354 +144,335 @@ function indentWidth(lead) {
 }
 
 function trimFileWhitespace(source) {
-  return String(source || '').replace(/^[\s\uFEFF\u200B\u200C\u200D\u2060]+/, '').replace(/[\s\uFEFF\u200B\u200C\u200D\u2060]+$/, '');
+  return String(source || '')
+    .replace(/^[\s\uFEFF\u200B\u200C\u200D\u2060]+/, '')
+    .replace(/[\s\uFEFF\u200B\u200C\u200D\u2060]+$/, '');
 }
 
-function scanPythonCode(line, startInString) {
+function tokenizePython(source) {
+  const text = normalizeNewlines(source);
+  if (text.length > MAX_SOURCE_CHARS) throw new Error('implementation source too large');
+  const started = Date.now();
+  const tokens = [];
+  const indents = [0];
   let i = 0;
-  let inString = startInString;
   let bracket = 0;
-  let lastNonWs = '';
-  while (i < line.length) {
-    if (inString) {
-      const closer = inString.closer;
-      if (line.startsWith(closer, i)) {
-        i += closer.length;
-        inString = null;
-        lastNonWs = '"';
-        continue;
-      }
-      if (line[i] === '\\' && !inString.raw) {
-        i += 2;
-        continue;
-      }
-      if (line[i] === '\\' && inString.raw) {
-        i += line[i + 1] ? 2 : 1;
-        continue;
-      }
-      i += 1;
-      continue;
-    }
-    const prefixLen = pythonPrefixLength(line, i);
-    if (line[i] === '"' || line[i] === "'" || prefixLen) {
-      const quoteIndex = i + prefixLen;
-      const quote = line[quoteIndex];
-      if (quote === '"' || quote === "'") {
-        const triple = line.slice(quoteIndex, quoteIndex + 3) === quote + quote + quote;
-        inString = {
-          closer: triple ? quote + quote + quote : quote,
-          raw: /[rR]/.test(line.slice(i, quoteIndex)),
-          triple
-        };
-        i = quoteIndex + inString.closer.length;
-        lastNonWs = '"';
-        continue;
-      }
-    }
-    const ch = line[i];
-    if (ch === '(' || ch === '[' || ch === '{') bracket += 1;
-    if (ch === ')' || ch === ']' || ch === '}') bracket -= 1;
-    if (!isUnicodeSpace(ch)) lastNonWs = ch;
-    i += 1;
-  }
-  return {
-    inString: inString && inString.triple ? inString : null,
-    bracket,
-    continued: lastNonWs === '\\'
-  };
-}
-
-function collapsePythonLine(line) {
-  const text = String(line || '');
-  let out = '';
-  let i = 0;
-  let pendingSpace = false;
-  let started = false;
-  const emit = (value) => {
-    if (pendingSpace && started) out += ' ';
-    pendingSpace = false;
-    started = true;
-    out += value;
-  };
-  while (i < text.length) {
-    const ch = text[i];
-    const str = (ch === '"' || ch === "'" || pythonPrefixLength(text, i)) ? readPythonString(text, i) : null;
-    if (str) {
-      emit(str.text);
-      i = str.end;
-      continue;
-    }
-    if (isZeroWidth(ch) || ch === '\uFEFF') {
-      i += 1;
-      continue;
-    }
-    if (isHorizontalSpace(ch)) {
-      if (started) pendingSpace = true;
-      i += 1;
-      continue;
-    }
-    emit(ch);
-    i += 1;
-  }
-  return out;
-}
-
-function joinPythonContinuations(source) {
-  const rawLines = String(source || '').split('\n');
-  const joined = [];
-  let pending = '';
-  let inString = null;
-  for (const rawLine of rawLines) {
-    const line = pending ? `${pending} ${rawLine.replace(/^[ \t\f\v\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000\uFEFF\u200B\u200C\u200D\u2060]*/, '')}` : rawLine;
-    const meta = scanPythonCode(line, inString);
-    inString = meta.inString;
-    if (meta.continued && !inString) {
-      pending = line.replace(/\\[ \t\f\v\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000\uFEFF\u200B\u200C\u200D\u2060]*$/, '');
-      continue;
-    }
-    pending = '';
-    joined.push(line);
-  }
-  if (pending) joined.push(pending);
-  return joined.join('\n');
-}
-
-function splitPythonSemicolons(source) {
-  const rawLines = String(source || '').split('\n');
-  const out = [];
-  let inString = null;
-  for (const rawLine of rawLines) {
-    const leadMatch = rawLine.match(/^[ \t\f\v\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000\uFEFF\u200B\u200C\u200D\u2060]*/);
-    const lead = leadMatch ? leadMatch[0] : '';
-    const parts = [];
-    let current = '';
-    let i = 0;
-    let bracket = 0;
-    let lineString = inString;
-    while (i < rawLine.length) {
-      if (lineString) {
-        const closer = lineString.closer;
-        if (rawLine.startsWith(closer, i)) {
-          current += closer;
-          i += closer.length;
-          lineString = null;
-          continue;
-        }
-        current += rawLine[i];
-        i += 1;
-        continue;
-      }
-      const prefixLen = pythonPrefixLength(rawLine, i);
-      if (rawLine[i] === '"' || rawLine[i] === "'" || prefixLen) {
-        const str = readPythonString(rawLine, i);
-        if (str) {
-          current += str.text;
-          i = str.end;
-          continue;
-        }
-      }
-      const ch = rawLine[i];
-      if (ch === '(' || ch === '[' || ch === '{') bracket += 1;
-      if (ch === ')' || ch === ']' || ch === '}') bracket -= 1;
-      if (ch === ';' && bracket <= 0) {
-        if (current.trim()) parts.push(current);
-        current = lead;
-        i += 1;
-        while (i < rawLine.length && isHorizontalSpace(rawLine[i])) i += 1;
-        continue;
-      }
-      current += ch;
-      i += 1;
-    }
-    const meta = scanPythonCode(rawLine, inString);
-    inString = meta.inString;
-    if (current.trim()) parts.push(current);
-    if (!parts.length) out.push(rawLine);
-    else out.push(...parts);
-  }
-  return out.join('\n');
-}
-
-function collapsePython(source) {
-  const text = splitPythonSemicolons(joinPythonContinuations(normalizeNewlines(source)));
-  const rawLines = text.split('\n');
-  const lines = [];
-  const stack = [0];
-  let inString = null;
-  let bracket = 0;
+  let atLineStart = true;
   let continued = false;
   let anchored = false;
-  for (const rawLine of rawLines) {
-    const startsInString = Boolean(inString);
-    const leadMatch = rawLine.match(/^[ \t\f\v\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000\uFEFF\u200B\u200C\u200D\u2060]*/);
-    const lead = leadMatch ? leadMatch[0] : '';
-    const body = rawLine.slice(lead.length);
-    const meta = scanPythonCode(rawLine, inString);
-    const ignoreDepth = startsInString || continued || bracket > 0;
-    let depth = stack.length - 1;
-    if (!ignoreDepth && body.trim()) {
-      const width = indentWidth(lead);
-      if (!anchored) {
-        stack[0] = width;
-        anchored = true;
-        depth = 0;
-      } else {
-        if (width > stack[stack.length - 1]) stack.push(width);
-        while (stack.length > 1 && width < stack[stack.length - 1]) stack.pop();
-        if (width !== stack[stack.length - 1]) stack.push(width);
-        depth = stack.length - 1;
-      }
-    }
-    const collapsed = startsInString ? rawLine : collapsePythonLine(body);
-    if (collapsed.trim() || startsInString) {
-      lines.push(`${'\u001e'.repeat(depth)}${collapsed}`);
-    }
-    inString = meta.inString;
-    bracket += meta.bracket;
-    if (bracket < 0) bracket = 0;
-    continued = meta.continued;
-  }
-  return lines.join('\n');
-}
+  let stmtStart = true;
+  let expectSuite = false;
+  let pendingDocstring = true;
 
-function collapseNormalized(source, language) {
-  const text = normalizeNewlines(stripBom(source));
-  const lines = [];
-  let line = '';
-  let i = 0;
-  let atLineStart = true;
-  let lineIndented = false;
-  let pendingSpace = false;
-  let prev = null;
-
-  const startContent = () => {
-    if (!atLineStart) return;
-    if (lineIndented) line += ' ';
-    atLineStart = false;
-    pendingSpace = false;
-  };
-
-  const emitCodeSpace = () => {
-    if (atLineStart) return;
-    pendingSpace = true;
-  };
-
-  const emitText = (value, token) => {
-    startContent();
-    if (pendingSpace) {
-      line += ' ';
-      pendingSpace = false;
-    }
-    line += value;
-    if (token) prev = token;
-  };
-
-  const finishLine = () => {
-    if (line.trim()) lines.push(line);
-    line = '';
-    atLineStart = true;
-    lineIndented = false;
-    pendingSpace = false;
-  };
-
-  const emitLiteral = (value, token) => {
-    const normalized = value.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-    const parts = normalized.split('\n');
-    emitText(parts[0], token);
-    for (let p = 1; p < parts.length; p += 1) {
-      lines.push(line);
-      line = parts[p];
-      atLineStart = false;
-      pendingSpace = false;
-      lineIndented = false;
-    }
-    if (parts.length > 1 && parts[parts.length - 1] === '') {
-      atLineStart = true;
-    }
-  };
-
-  const readString = (index) => {
-    if (language === 'python') return readPythonString(text, index);
-    const ch = text[index];
-    if (ch === '"' || ch === "'") return readJsString(text, index, ch);
-    if (ch === '`') return readJsTemplate(text, index);
-    return null;
+  const push = (type, value, start, end) => {
+    tokens.push({ type, value, start, end });
+    checkBudget(started, tokens);
   };
 
   while (i < text.length) {
-    const ch = text[i];
-    if (ch === '\n') {
-      finishLine();
-      i += 1;
-      continue;
-    }
-    if (isZeroWidth(ch) || (ch === '\uFEFF' && language === 'javascript')) {
-      i += 1;
-      continue;
-    }
-    if (atLineStart && isHorizontalSpace(ch)) {
-      lineIndented = true;
-      i += 1;
-      continue;
-    }
-    const str = (ch === '"' || ch === "'" || ch === '`' || (language === 'python' && pythonPrefixLength(text, i)))
-      ? readString(i)
-      : null;
-    if (str) {
-      emitLiteral(str.text, { type: 'string', value: str.text });
-      i = str.end;
-      continue;
-    }
-    if (language === 'javascript' && ch === '/' && jsAllowsRegex(prev)) {
-      const regex = readJsRegex(text, i);
-      if (regex) {
-        emitLiteral(regex.text, { type: 'regex', value: regex.text });
-        i = regex.end;
+    if (atLineStart && bracket === 0 && !continued) {
+      const lineStart = i;
+      let lead = '';
+      while (i < text.length && isHorizontalSpace(text[i])) {
+        lead += text[i];
+        i += 1;
+      }
+      if (i >= text.length) break;
+      if (text[i] === '\n' || text[i] === '#') {
+        if (text[i] === '#') while (i < text.length && text[i] !== '\n') i += 1;
+        if (text[i] === '\n') i += 1;
         continue;
       }
+      const width = anchored ? indentWidth(lead) : 0;
+      if (!anchored) {
+        anchored = true;
+      } else if (width > indents[indents.length - 1]) {
+        indents.push(width);
+        push('INDENT', '', lineStart, i);
+      } else {
+        while (indents.length > 1 && width < indents[indents.length - 1]) {
+          indents.pop();
+          push('DEDENT', '', lineStart, i);
+        }
+        if (width !== indents[indents.length - 1]) {
+          throw new Error('inconsistent python indentation');
+        }
+      }
+      atLineStart = false;
+      stmtStart = true;
+      if (expectSuite) {
+        pendingDocstring = true;
+        expectSuite = false;
+      }
+      continue;
     }
-    if (isHorizontalSpace(ch)) {
-      emitCodeSpace();
+
+    const ch = text[i];
+    if (ch === '\n') {
+      if (bracket === 0 && !continued) {
+        push('NEWLINE', '\n', i, i + 1);
+        atLineStart = true;
+        stmtStart = true;
+      }
+      continued = false;
       i += 1;
+      continue;
+    }
+    if (isUnicodeSpace(ch)) {
+      i += 1;
+      continue;
+    }
+    if (ch === '#') {
+      while (i < text.length && text[i] !== '\n') i += 1;
+      continue;
+    }
+    if (ch === '\\' && text[i + 1] === '\n') {
+      continued = true;
+      i += 2;
+      continue;
+    }
+    const stringLit = (ch === '"' || ch === "'" || pythonPrefixLength(text, i))
+      ? readPythonString(text, i)
+      : null;
+    if (stringLit) {
+      const only = stmtStart && pendingDocstring;
+      let look = stringLit.end;
+      while (look < text.length && isHorizontalSpace(text[look])) look += 1;
+      const stmtOnly = look >= text.length || text[look] === '\n' || text[look] === '#' || text[look] === ';';
+      if (only && stmtOnly) {
+        i = look;
+        if (text[i] === '#') while (i < text.length && text[i] !== '\n') i += 1;
+        if (text[i] === '\n') i += 1;
+        atLineStart = true;
+        stmtStart = true;
+        pendingDocstring = false;
+        continue;
+      }
+      push('STRING', stringLit.text, i, stringLit.end);
+      i = stringLit.end;
+      stmtStart = false;
+      pendingDocstring = false;
       continue;
     }
     if (isIdentStart(ch)) {
       let j = i + 1;
       while (j < text.length && isIdentPart(text[j])) j += 1;
       const name = text.slice(i, j);
-      emitText(name, { type: 'name', value: name });
+      push('NAME', name, i, j);
+      if (name === 'def' || name === 'class') expectSuite = false;
+      i = j;
+      stmtStart = false;
+      pendingDocstring = false;
+      continue;
+    }
+    if (isDigit(ch) || (ch === '.' && isDigit(text[i + 1]))) {
+      const number = readPythonNumber(text, i);
+      if (!number) throw new Error('invalid python number');
+      push('NUMBER', number, i, i + number.length);
+      i += number.length;
+      stmtStart = false;
+      pendingDocstring = false;
+      continue;
+    }
+    const op = PY_OPS.find((item) => text.startsWith(item, i));
+    if (!op) throw new Error('invalid python token');
+    push('OP', op, i, i + op.length);
+    if (op === '(' || op === '[' || op === '{') bracket += 1;
+    if (op === ')' || op === ']' || op === '}') bracket = Math.max(0, bracket - 1);
+    if (op === ':') {
+      const prev = tokens[tokens.length - 2];
+      if (prev && prev.type === 'NAME' && (prev.value === 'def' || prev.value === 'class')) expectSuite = true;
+      else {
+        let k = tokens.length - 2;
+        while (k >= 0 && tokens[k].type !== 'NEWLINE' && tokens[k].type !== 'INDENT') {
+          if (tokens[k].type === 'NAME' && (tokens[k].value === 'def' || tokens[k].value === 'class')) {
+            expectSuite = true;
+            break;
+          }
+          k -= 1;
+        }
+      }
+      stmtStart = true;
+    } else if (op === ';') {
+      stmtStart = true;
+      pendingDocstring = false;
+    } else {
+      stmtStart = false;
+      pendingDocstring = false;
+    }
+    i += op.length;
+  }
+  if (bracket !== 0) throw new Error('unbalanced python brackets');
+  if (tokens.length && tokens[tokens.length - 1].type !== 'NEWLINE') {
+    push('NEWLINE', '\n', text.length, text.length);
+  }
+  while (indents.length > 1) {
+    indents.pop();
+    push('DEDENT', '', text.length, text.length);
+  }
+  return tokens.filter((token) => token.type !== 'NL' && token.type !== 'COMMENT');
+}
+
+function jsAllowsRegex(prev) {
+  if (!prev) return true;
+  if (prev.type === 'NUMBER' || prev.type === 'STRING' || prev.type === 'REGEX' || prev.type === 'TEMPLATE') {
+    return false;
+  }
+  if (prev.type === 'NAME') {
+    return /^(?:return|case|throw|else|do|typeof|void|delete|new|in|instanceof|of|await|yield)$/.test(prev.value);
+  }
+  if (prev.type === 'OP') {
+    return !/^[)\]}]$/.test(prev.value) && prev.value !== '++' && prev.value !== '--';
+  }
+  return true;
+}
+
+function readJsString(source, index, quote) {
+  let i = index + 1;
+  while (i < source.length) {
+    if (source[i] === '\\') {
+      i += 2;
+      continue;
+    }
+    if (source[i] === quote) return { end: i + 1, text: source.slice(index, i + 1) };
+    if (source[i] === '\n') throw new Error('unterminated javascript string');
+    i += 1;
+  }
+  throw new Error('unterminated javascript string');
+}
+
+function readJsRegex(source, index) {
+  let i = index + 1;
+  let inClass = false;
+  while (i < source.length) {
+    const ch = source[i];
+    if (ch === '\\') {
+      i += 2;
+      continue;
+    }
+    if (ch === '\n') throw new Error('unterminated javascript regex');
+    if (ch === '[') inClass = true;
+    else if (ch === ']' && inClass) inClass = false;
+    else if (ch === '/' && !inClass) {
+      i += 1;
+      while (i < source.length && /[A-Za-z]/.test(source[i])) i += 1;
+      return { end: i, text: source.slice(index, i) };
+    }
+    i += 1;
+  }
+  throw new Error('unterminated javascript regex');
+}
+
+function readJsTemplate(source, index) {
+  let i = index + 1;
+  let text = '`';
+  let depth = 0;
+  while (i < source.length) {
+    const ch = source[i];
+    if (ch === '\\') {
+      text += source.slice(i, Math.min(source.length, i + 2));
+      i += 2;
+      continue;
+    }
+    if (ch === '`' && depth === 0) {
+      text += '`';
+      return { end: i + 1, text };
+    }
+    if (ch === '$' && source[i + 1] === '{') {
+      depth += 1;
+      text += '${';
+      i += 2;
+      continue;
+    }
+    if (ch === '{' && depth > 0) depth += 1;
+    if (ch === '}' && depth > 0) depth -= 1;
+    text += ch;
+    i += 1;
+  }
+  throw new Error('unterminated javascript template');
+}
+
+function tokenizeJavascript(source) {
+  const text = normalizeNewlines(source);
+  if (text.length > MAX_SOURCE_CHARS) throw new Error('implementation source too large');
+  const started = Date.now();
+  const tokens = [];
+  let i = 0;
+  const push = (type, value, start, end) => {
+    tokens.push({ type, value, start, end });
+    checkBudget(started, tokens);
+  };
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '\n' || isUnicodeSpace(ch)) {
+      i += 1;
+      continue;
+    }
+    if (ch === '#' && text[i + 1] === '!' && (i === 0 || text[i - 1] === '\n' || isUnicodeSpace(text[i - 1]))) {
+      while (i < text.length && text[i] !== '\n') i += 1;
+      continue;
+    }
+    if (ch === '/' && text[i + 1] === '/') {
+      i += 2;
+      while (i < text.length && text[i] !== '\n') i += 1;
+      continue;
+    }
+    if (ch === '/' && text[i + 1] === '*') {
+      i += 2;
+      while (i < text.length && !(text[i] === '*' && text[i + 1] === '/')) i += 1;
+      if (i >= text.length) throw new Error('unterminated javascript comment');
+      i += 2;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      const str = readJsString(text, i, ch);
+      push('STRING', str.text, i, str.end);
+      i = str.end;
+      continue;
+    }
+    if (ch === '`') {
+      const tmpl = readJsTemplate(text, i);
+      push('TEMPLATE', tmpl.text, i, tmpl.end);
+      i = tmpl.end;
+      continue;
+    }
+    const prev = tokens[tokens.length - 1] || null;
+    if (ch === '/' && jsAllowsRegex(prev)) {
+      const regex = readJsRegex(text, i);
+      push('REGEX', regex.text, i, regex.end);
+      i = regex.end;
+      continue;
+    }
+    if (isIdentStart(ch) || ch === '$') {
+      let j = i + 1;
+      while (j < text.length && (isIdentPart(text[j]) || text[j] === '$')) j += 1;
+      push('NAME', text.slice(i, j), i, j);
       i = j;
       continue;
     }
     if (isDigit(ch) || (ch === '.' && isDigit(text[i + 1]))) {
       let j = i + 1;
       while (j < text.length && /[A-Za-z0-9_.]/.test(text[j])) j += 1;
-      const number = text.slice(i, j);
-      emitText(number, { type: 'number', value: number });
+      push('NUMBER', text.slice(i, j), i, j);
       i = j;
       continue;
     }
-    emitText(ch, { type: 'punct', value: ch });
-    i += 1;
+    const punct = text.slice(i).match(/^(?:===|!==|>>>|<<=|>>=|\*\*|&&|\|\||\?\?|==|!=|<=|>=|\+\+|--|=>|\?\.|\.\.\.)/);
+    const value = punct ? punct[0] : ch;
+    push('OP', value, i, i + value.length);
+    i += value.length;
   }
-  finishLine();
-  return lines.join('\n');
+  return tokens;
+}
+
+export function tokenizeImplementation(filePath, source) {
+  const language = languageForPath(filePath);
+  if (!language) throw new Error('unsupported implementation file type');
+  return language === 'python' ? tokenizePython(source) : tokenizeJavascript(source);
 }
 
 export function normalizeImplementation(filePath, source) {
-  const language = languageForPath(filePath);
-  if (!language) {
-    throw new Error('unsupported implementation file type');
-  }
-  const raw = normalizeNewlines(stripBom(String(source || '')));
-  if (language === 'python') {
-    return collapsePython(trimFileWhitespace(dropShebangLines(stripPythonCommentsAndDocstrings(raw))));
-  }
-  const stripped = stripJsComments(raw);
-  if (!stripped.ok) {
-    throw new Error('javascript implementation could not be scanned');
-  }
-  return collapseNormalized(trimFileWhitespace(dropShebangLines(stripped.text)), 'javascript');
+  return serializeTokens(tokenizeImplementation(filePath, source));
 }
 
 export async function fingerprintImplementation(filePath, source) {

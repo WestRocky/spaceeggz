@@ -338,8 +338,14 @@ test('moving one Python statement out of a block does not match the reference fi
       if (!file.path.endsWith('.py')) continue;
       const reference = referenceText(lesson.files[file.path]);
       const moved = moveStatementOutOfBlock(reference);
+      let movedFingerprint = '';
+      try {
+        movedFingerprint = await fingerprintImplementation(file.path, moved);
+      } catch {
+        movedFingerprint = '';
+      }
       assert.notEqual(
-        await fingerprintImplementation(file.path, moved),
+        movedFingerprint,
         file.referenceFingerprint,
         `${lesson.lessonId} ${file.path} un-nested variant collided`
       );

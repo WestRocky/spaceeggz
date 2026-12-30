@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { fingerprintImplementation } from '../functions/_lib/implFingerprint.js';
+import { fingerprintImplementation, tokenizeImplementation } from '../functions/_lib/implFingerprint.js';
 
 const REFERENCE_COMMIT = 'd3aa85e90cb3c0dc870fb86c561c876cc21d1fb4';
 const SEED = 0x9b120026;
@@ -136,6 +136,56 @@ test('seeded cosmetic fuzz never changes starter or reference fingerprints', asy
           await fingerprintImplementation(filePath, noisy),
           baseline,
           `${diskPath} ${kind} iteration ${i}`
+        );
+      }
+    }
+  }
+});
+
+function insertTokenGaps(text, filePath, rng) {
+  const tokens = tokenizeImplementation(filePath, text).filter((token) => (
+    Number.isInteger(token.start) && token.end > token.start && !['INDENT', 'DEDENT', 'NEWLINE'].includes(token.type)
+  ));
+  if (tokens.length < 2) return text;
+  const python = filePath.endsWith('.py');
+  let next = text;
+  const inserts = 1 + Math.floor(rng() * 3);
+  const chosen = [];
+  for (let i = 0; i < inserts; i += 1) {
+    const index = 1 + Math.floor(rng() * (tokens.length - 1));
+    const at = tokens[index - 1].end;
+    if (at > 0 && text[at - 1] !== '\n' && text[at] !== '\n') chosen.push(at);
+  }
+  chosen.sort((a, b) => b - a);
+  const horizontal = UNICODE_SPACES.filter((ch) => ch !== '\u2028' && ch !== '\u2029' && ch !== '\n' && ch !== '\r');
+  for (const at of chosen) {
+    const space = pick(rng, horizontal);
+    const comment = python ? '' : (rng() < 0.5 ? '/* gap */' : '');
+    next = `${next.slice(0, at)}${space}${comment}${next.slice(at)}`;
+  }
+  if (python) {
+    next = next.replace('\n', '\n# gap\n');
+  } else if (rng() < 0.5) {
+    next = next.replace('\n', '\n// gap\n');
+  }
+  return next;
+}
+
+test('seeded token-gap fuzz never changes starter or reference fingerprints', async () => {
+  const rng = mulberry32(SEED ^ 0x51f15e);
+  for (const [filePath, diskPath] of FILES) {
+    const sources = [
+      ['starter', readFileSync(diskPath, 'utf8')],
+      ['reference', referenceText(diskPath)]
+    ];
+    for (const [kind, source] of sources) {
+      const baseline = await fingerprintImplementation(filePath, source);
+      for (let i = 0; i < 500; i += 1) {
+        const noisy = insertTokenGaps(source, filePath, rng);
+        assert.equal(
+          await fingerprintImplementation(filePath, noisy),
+          baseline,
+          `${diskPath} ${kind} gap iteration ${i}`
         );
       }
     }

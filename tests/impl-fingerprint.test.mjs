@@ -16,8 +16,9 @@ test('Python normalization strips comments and docstrings but keeps hash marks i
   assert.equal(normalized.includes('module doc'), false);
   assert.equal(normalized.includes('inner doc'), false);
   assert.equal(normalized.includes('trailing comment'), false);
-  assert.match(normalized, /VALUE = "# keep"/);
-  assert.match(normalized, /return VALUE/);
+  assert.match(normalized, /STRING\t8\t"# keep"/);
+  assert.match(normalized, /NAME\t6\treturn/);
+  assert.match(normalized, /NAME\t5\tVALUE/);
 });
 
 test('Python normalization treats CRLF, tabs, blank lines, BOM, and a missing final newline as the same file', async () => {
@@ -55,7 +56,9 @@ test('JavaScript normalization strips comments without eating strings, templates
   assert.match(normalized, /\/\* keep \*\//);
   assert.match(normalized, /\/\/ still/);
   assert.match(normalized, /\/Content-Length:\\s\*\(\\d\+\)\/i/);
-  assert.match(normalized, /total \/ 2/);
+  assert.match(normalized, /NAME\t5\ttotal/);
+  assert.match(normalized, /OP\t1\t\//);
+  assert.match(normalized, /NUMBER\t1\t2/);
 });
 
 test('JavaScript normalization treats CRLF, tabs, blank lines, BOM, comments, and newline variants as the same file', async () => {
@@ -105,6 +108,28 @@ test('leading Unicode whitespace does not change JS or Python fingerprints', asy
     assert.equal(await fingerprintImplementation('server.mjs', prefix + js), jsBase);
     assert.equal(await fingerprintImplementation('memory.py', prefix + py), pyBase);
   }
+});
+
+test('Python or-empty-string spacing is not treated as a string prefix', async () => {
+  const spaced = 'key = str(fact.get("key") or "")\n';
+  const tabbed = 'key = str(fact.get("key") or\t"")\n';
+  const formfeed = 'key = str(fact.get("key") or\f"")\n';
+  const baseline = await fingerprintImplementation('memory.py', spaced);
+  assert.equal(await fingerprintImplementation('memory.py', tabbed), baseline);
+  assert.equal(await fingerprintImplementation('memory.py', formfeed), baseline);
+});
+
+test('tokenizer fails closed on oversized, unterminated, and deep input within the time budget', async () => {
+  const big = `ready = True\n${'x = 1\n'.repeat(40_000)}`;
+  assert.ok(big.length > 200_000);
+  const started = Date.now();
+  await fingerprintImplementation('memory.py', big);
+  assert.ok(Date.now() - started < 1000, '200KB fingerprint exceeded the time budget');
+  assert.throws(() => normalizeImplementation('memory.py', 'value = "unterminated\n'));
+  const deep = `${'('.repeat(400)}1${')'.repeat(400)}\n`;
+  const deepStarted = Date.now();
+  await fingerprintImplementation('memory.py', deep);
+  assert.ok(Date.now() - deepStarted < 1000, 'deep brackets exceeded the time budget');
 });
 
 test('Python fingerprints keep nesting depth while ignoring indent unit', async () => {
