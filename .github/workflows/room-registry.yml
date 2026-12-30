@@ -21,3 +21,6 @@ jobs:
 
       - name: Check learner-facing surfaces
         run: node scripts/check-room-registry.mjs .
+
+      - name: Reject published personal name under public/
+        run: node --test tests/no-personal-name.test.mjs
