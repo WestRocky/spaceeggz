@@ -75,6 +75,218 @@ function serializeTokens(tokens) {
   return tokens.map((token) => `${token.type}\t${token.value.length}\t${token.value}`).join('\n');
 }
 
+function canonicalJson(value) {
+  return JSON.stringify(value);
+}
+
+function decodePythonEscapes(body, raw) {
+  if (raw) return body;
+  let out = '';
+  for (let i = 0; i < body.length; i += 1) {
+    if (body[i] !== '\\') {
+      out += body[i];
+      continue;
+    }
+    const next = body[i + 1];
+    if (next == null) {
+      out += '\\';
+      break;
+    }
+    const simple = { n: '\n', t: '\t', r: '\r', a: '\x07', b: '\b', f: '\f', v: '\v', '\\': '\\', "'": "'", '"': '"', '\n': '' };
+    if (Object.prototype.hasOwnProperty.call(simple, next)) {
+      out += simple[next];
+      i += 1;
+      continue;
+    }
+    if (next === 'x' && /[0-9A-Fa-f]{2}/.test(body.slice(i + 2, i + 4))) {
+      out += String.fromCharCode(parseInt(body.slice(i + 2, i + 4), 16));
+      i += 3;
+      continue;
+    }
+    if (next === 'u' && /[0-9A-Fa-f]{4}/.test(body.slice(i + 2, i + 6))) {
+      out += String.fromCharCode(parseInt(body.slice(i + 2, i + 6), 16));
+      i += 5;
+      continue;
+    }
+    if (next === 'U' && /[0-9A-Fa-f]{8}/.test(body.slice(i + 2, i + 10))) {
+      out += String.fromCodePoint(parseInt(body.slice(i + 2, i + 10), 16));
+      i += 9;
+      continue;
+    }
+    if (/[0-7]/.test(next)) {
+      const oct = body.slice(i + 1).match(/^[0-7]{1,3}/)[0];
+      out += String.fromCharCode(parseInt(oct, 8));
+      i += oct.length;
+      continue;
+    }
+    out += next;
+    i += 1;
+  }
+  return out;
+}
+
+function parsePythonStringLiteral(text) {
+  const prefixLen = pythonPrefixLength(text, 0);
+  const prefix = text.slice(0, prefixLen).toLowerCase().replace(/u/g, '');
+  const quoteIndex = prefixLen;
+  const quote = text[quoteIndex];
+  const triple = text.slice(quoteIndex, quoteIndex + 3) === quote + quote + quote;
+  const closer = triple ? quote + quote + quote : quote;
+  const body = text.slice(quoteIndex + closer.length, text.length - closer.length);
+  return {
+    prefix,
+    raw: prefix.includes('r'),
+    bytes: prefix.includes('b'),
+    fstring: prefix.includes('f'),
+    body
+  };
+}
+
+function canonicalPythonString(text) {
+  const parsed = parsePythonStringLiteral(text);
+  if (parsed.fstring) {
+    return canonicalJson({ k: 'f', p: parsed.raw ? 'fr' : 'f', v: parsed.body });
+  }
+  if (parsed.raw) {
+    return canonicalJson({ k: parsed.bytes ? 'br' : 'r', v: parsed.body });
+  }
+  const value = decodePythonEscapes(parsed.body, false);
+  return canonicalJson({ k: parsed.bytes ? 'b' : 's', v: value });
+}
+
+function canonicalPythonNumber(text) {
+  const cleaned = text.replace(/_/g, '');
+  if (/[jJ]$/.test(cleaned)) {
+    const real = cleaned.slice(0, -1);
+    return canonicalJson({ k: 'imag', v: String(Number(real)) });
+  }
+  if (/^0[xX]/.test(cleaned)) return canonicalJson({ k: 'int', v: BigInt(cleaned).toString() });
+  if (/^0[oO]/.test(cleaned)) return canonicalJson({ k: 'int', v: BigInt(cleaned).toString() });
+  if (/^0[bB]/.test(cleaned)) return canonicalJson({ k: 'int', v: BigInt(cleaned).toString() });
+  if (/[.eE]/.test(cleaned)) return canonicalJson({ k: 'float', v: String(Number(cleaned)) });
+  return canonicalJson({ k: 'int', v: BigInt(cleaned).toString() });
+}
+
+function decodeJsStringBody(body) {
+  let out = '';
+  for (let i = 0; i < body.length; i += 1) {
+    if (body[i] !== '\\') {
+      out += body[i];
+      continue;
+    }
+    const next = body[i + 1];
+    if (next == null) break;
+    const simple = { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', '\\': '\\', "'": "'", '"': '"', '`': '`', $: '$', '\n': '' };
+    if (Object.prototype.hasOwnProperty.call(simple, next)) {
+      out += simple[next];
+      i += 1;
+      continue;
+    }
+    if (next === 'x' && /[0-9A-Fa-f]{2}/.test(body.slice(i + 2, i + 4))) {
+      out += String.fromCharCode(parseInt(body.slice(i + 2, i + 4), 16));
+      i += 3;
+      continue;
+    }
+    if (next === 'u' && body[i + 2] === '{' ) {
+      const close = body.indexOf('}', i + 3);
+      if (close !== -1) {
+        out += String.fromCodePoint(parseInt(body.slice(i + 3, close), 16));
+        i = close;
+        continue;
+      }
+    }
+    if (next === 'u' && /[0-9A-Fa-f]{4}/.test(body.slice(i + 2, i + 6))) {
+      out += String.fromCharCode(parseInt(body.slice(i + 2, i + 6), 16));
+      i += 5;
+      continue;
+    }
+    out += next;
+    i += 1;
+  }
+  return out;
+}
+
+function canonicalJsString(text) {
+  return canonicalJson({ k: 's', v: decodeJsStringBody(text.slice(1, -1)) });
+}
+
+function canonicalJsTemplate(text) {
+  const body = text.slice(1, -1);
+  if (!body.includes('${')) return canonicalJson({ k: 's', v: decodeJsStringBody(body) });
+  return canonicalJson({ k: 't', v: body });
+}
+
+function canonicalJsNumber(text) {
+  const cleaned = text.replace(/_/g, '');
+  if (/^0[xX]/.test(cleaned) || /^0[oO]/.test(cleaned) || /^0[bB]/.test(cleaned)) {
+    return canonicalJson({ k: 'n', v: String(Number(cleaned)) });
+  }
+  return canonicalJson({ k: 'n', v: String(Number(cleaned)) });
+}
+
+function mergePythonStrings(tokens) {
+  const out = [];
+  for (const token of tokens) {
+    const prev = out[out.length - 1];
+    if (token.type === 'STRING' && prev && prev.type === 'STRING') {
+      const left = JSON.parse(prev.value);
+      const right = JSON.parse(token.value);
+      if (left.k === 'f' || right.k === 'f') {
+        const leftText = left.k === 'f' ? left.v : String(left.v).replace(/\{/g, '{{').replace(/\}/g, '}}');
+        const rightText = right.k === 'f' ? right.v : String(right.v).replace(/\{/g, '{{').replace(/\}/g, '}}');
+        prev.value = canonicalJson({ k: 'f', p: 'f', v: leftText + rightText });
+      } else if ((left.k === 'b' || left.k === 'br') === (right.k === 'b' || right.k === 'br')) {
+        const leftVal = left.k === 'r' || left.k === 'br' ? left.v : left.v;
+        const rightVal = right.k === 'r' || right.k === 'br' ? right.v : right.v;
+        const bytes = left.k === 'b' || left.k === 'br';
+        prev.value = canonicalJson({ k: bytes ? 'b' : 's', v: leftVal + rightVal });
+      } else {
+        out.push({ ...token });
+        continue;
+      }
+      prev.end = token.end;
+      continue;
+    }
+    out.push({ ...token });
+  }
+  return out;
+}
+
+function dropJsOptionalSemis(tokens, source) {
+  return tokens.filter((token, index) => {
+    if (!(token.type === 'OP' && token.value === ';')) return true;
+    const next = tokens[index + 1];
+    if (!next) return false;
+    if (next.type === 'OP' && next.value === '}') return false;
+    const between = source.slice(token.end, next.start);
+    return !between.includes('\n');
+  });
+}
+
+function canonicalizeTokens(tokens, language, source) {
+  const mapped = tokens.map((token) => {
+    if (token.type === 'STRING' && language === 'python') {
+      return { ...token, value: canonicalPythonString(token.value) };
+    }
+    if (token.type === 'NUMBER' && language === 'python') {
+      return { ...token, value: canonicalPythonNumber(token.value) };
+    }
+    if (token.type === 'STRING' && language === 'javascript') {
+      return { ...token, value: canonicalJsString(token.value) };
+    }
+    if (token.type === 'TEMPLATE' && language === 'javascript') {
+      const value = canonicalJsTemplate(token.value);
+      return { ...token, type: value.startsWith('{"k":"s"') ? 'STRING' : 'TEMPLATE', value };
+    }
+    if (token.type === 'NUMBER' && language === 'javascript') {
+      return { ...token, value: canonicalJsNumber(token.value) };
+    }
+    return { ...token };
+  });
+  if (language === 'python') return mergePythonStrings(mapped);
+  return dropJsOptionalSemis(mapped, source);
+}
+
 function pythonPrefixLength(source, index) {
   let end = index;
   while (end < source.length && end - index < 2 && /[A-Za-z]/.test(source[end])) end += 1;
@@ -468,7 +680,8 @@ function tokenizeJavascript(source) {
 export function tokenizeImplementation(filePath, source) {
   const language = languageForPath(filePath);
   if (!language) throw new Error('unsupported implementation file type');
-  return language === 'python' ? tokenizePython(source) : tokenizeJavascript(source);
+  const raw = language === 'python' ? tokenizePython(source) : tokenizeJavascript(source);
+  return canonicalizeTokens(raw, language, normalizeNewlines(source));
 }
 
 export function normalizeImplementation(filePath, source) {

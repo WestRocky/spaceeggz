@@ -192,6 +192,79 @@ test('seeded token-gap fuzz never changes starter or reference fingerprints', as
   }
 });
 
+function rewriteLiterals(text, filePath, rng) {
+  const tokens = tokenizeImplementation(filePath, text).filter((token) => (
+    Number.isInteger(token.start) && token.end > token.start && (token.type === 'STRING' || token.type === 'NUMBER' || (token.type === 'OP' && token.value === ';'))
+  ));
+  if (!tokens.length) return text;
+  const python = filePath.endsWith('.py');
+  let next = text;
+  const chosen = tokens[Math.floor(rng() * tokens.length)];
+  const raw = text.slice(chosen.start, chosen.end);
+  let replacement = raw;
+  if (chosen.type === 'OP' && chosen.value === ';') {
+    replacement = rng() < 0.5 ? '' : ';';
+  } else if (chosen.type === 'NUMBER') {
+    const cleaned = raw.replace(/_/g, '');
+    if (/^\d+$/.test(cleaned)) {
+      const value = Number(cleaned);
+      replacement = rng() < 0.5 ? `0x${value.toString(16)}` : cleaned.replace(/\B(?=(\d{3})+(?!\d))/g, '_');
+    }
+  } else if (python) {
+    const prefixMatch = raw.match(/^([A-Za-z]{0,2})(['"])/);
+    if (prefixMatch) {
+      const prefix = prefixMatch[1];
+      const quote = prefixMatch[2];
+      if (rng() < 0.5 && prefix) replacement = prefix.toUpperCase() + raw.slice(prefix.length);
+      else if (!raw.includes(quote === '"' ? "'" : '"') && !raw.startsWith(prefix + quote + quote + quote)) {
+        const other = quote === '"' ? "'" : '"';
+        replacement = prefix + other + raw.slice(prefix.length + 1, -1) + other;
+      }
+    }
+  } else if ((raw.startsWith('"') || raw.startsWith("'")) && !raw.includes(raw[0] === '"' ? "'" : '"')) {
+    const other = raw[0] === '"' ? "'" : '"';
+    replacement = other + raw.slice(1, -1) + other;
+  } else if (raw.startsWith('`') && !raw.includes('${')) {
+    replacement = `"${raw.slice(1, -1)}"`;
+  }
+  if (replacement !== raw) next = `${next.slice(0, chosen.start)}${replacement}${next.slice(chosen.end)}`;
+  if (python && rng() < 0.4) {
+    const strings = tokenizeImplementation(filePath, next).filter((token) => token.type === 'STRING' && token.end > token.start);
+    const split = strings.find((token) => {
+      const piece = next.slice(token.start, token.end);
+      return /^['"][^'"]{2,}['"]$/.test(piece);
+    });
+    if (split) {
+      const piece = next.slice(split.start, split.end);
+      const mid = 1 + Math.floor((piece.length - 2) / 2);
+      const rewritten = `${piece.slice(0, mid + 1)}${piece[0]} ${piece[0]}${piece.slice(mid + 1)}`;
+      next = `${next.slice(0, split.start)}${rewritten}${next.slice(split.end)}`;
+    }
+  }
+  return next;
+}
+
+test('seeded literal-rewrite fuzz never changes starter or reference fingerprints', async () => {
+  const rng = mulberry32(SEED ^ 0x11e7a1);
+  for (const [filePath, diskPath] of FILES) {
+    const sources = [
+      ['starter', readFileSync(diskPath, 'utf8')],
+      ['reference', referenceText(diskPath)]
+    ];
+    for (const [kind, source] of sources) {
+      const baseline = await fingerprintImplementation(filePath, source);
+      for (let i = 0; i < 200; i += 1) {
+        const rewritten = cosmeticNoise(rewriteLiterals(source, filePath, rng), filePath, rng);
+        assert.equal(
+          await fingerprintImplementation(filePath, rewritten),
+          baseline,
+          `${diskPath} ${kind} literal iteration ${i}`
+        );
+      }
+    }
+  }
+});
+
 test('seeded token-level fuzz changes starter and reference fingerprints', async () => {
   for (const [filePath, diskPath] of FILES) {
     for (const source of [readFileSync(diskPath, 'utf8'), referenceText(diskPath)]) {

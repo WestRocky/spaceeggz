@@ -16,7 +16,7 @@ test('Python normalization strips comments and docstrings but keeps hash marks i
   assert.equal(normalized.includes('module doc'), false);
   assert.equal(normalized.includes('inner doc'), false);
   assert.equal(normalized.includes('trailing comment'), false);
-  assert.match(normalized, /STRING\t8\t"# keep"/);
+  assert.match(normalized, /# keep/);
   assert.match(normalized, /NAME\t6\treturn/);
   assert.match(normalized, /NAME\t5\tVALUE/);
 });
@@ -58,7 +58,7 @@ test('JavaScript normalization strips comments without eating strings, templates
   assert.match(normalized, /\/Content-Length:\\s\*\(\\d\+\)\/i/);
   assert.match(normalized, /NAME\t5\ttotal/);
   assert.match(normalized, /OP\t1\t\//);
-  assert.match(normalized, /NUMBER\t1\t2/);
+  assert.match(normalized, /"k":"n"/);
 });
 
 test('JavaScript normalization treats CRLF, tabs, blank lines, BOM, comments, and newline variants as the same file', async () => {
@@ -130,6 +130,36 @@ test('tokenizer fails closed on oversized, unterminated, and deep input within t
   const deepStarted = Date.now();
   await fingerprintImplementation('memory.py', deep);
   assert.ok(Date.now() - deepStarted < 1000, 'deep brackets exceeded the time budget');
+});
+
+test('Python literal rewrites keep the same fingerprint', async () => {
+  const source = 'value = f"a"\ncount = 1000\ntext = "hi"\n';
+  const variants = [
+    'value = F"a"\ncount = 1000\ntext = "hi"\n',
+    'value = f\'a\'\ncount = 1_000\ntext = \'hi\'\n',
+    'value = f"a"\ncount = 0x3e8\ntext = "\\x68\\x69"\n',
+    'value = f"a"\ncount = 1000\ntext = "h" "i"\n',
+    'value = f"""a"""\ncount = 1000\ntext = \'\'\'hi\'\'\'\n'
+  ];
+  const baseline = await fingerprintImplementation('agent.py', source);
+  for (const variant of variants) {
+    assert.equal(await fingerprintImplementation('agent.py', variant), baseline, variant);
+  }
+  assert.notEqual(await fingerprintImplementation('agent.py', 'value = f"a"\ncount = 1000.0\ntext = "hi"\n'), baseline);
+});
+
+test('JavaScript literal rewrites and optional semicolons keep the same fingerprint', async () => {
+  const source = 'const text = "hi";\nconst count = 1000;\n';
+  const variants = [
+    "const text = 'hi';\nconst count = 1_000;\n",
+    'const text = `hi`;\nconst count = 0x3e8;\n',
+    'const text = "\\x68\\x69"\nconst count = 1000\n',
+    'const text = "hi"\nconst count = 1000\n'
+  ];
+  const baseline = await fingerprintImplementation('server.mjs', source);
+  for (const variant of variants) {
+    assert.equal(await fingerprintImplementation('server.mjs', variant), baseline, variant);
+  }
 });
 
 test('Python fingerprints keep nesting depth while ignoring indent unit', async () => {

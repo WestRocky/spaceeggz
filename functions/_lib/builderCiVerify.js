@@ -33,8 +33,8 @@ export const BUILDER_CI_GATES = Object.freeze({
         path: 'agent.py',
         starterSha256: 'aa539681e8abc551d0996972b62d809a873853068bfea7857923d5d19a4f05ae',
         referenceSha256: '570553ede552c1054772a949ee6b04334b40696a08006b82699fd13fd9d49bf8',
-        starterFingerprint: '61cc2d00eb662a33c9ab7a9cefc367c8b8cce58d24f9029c3184c5531c73a895',
-        referenceFingerprint: 'f4254a673a86551b4b2119b6fa9b0b8eca6096b49f6334697726c5b09cd85e45'
+        starterFingerprint: 'b8d0e6068f2ecb16ff7281fc0303b5351d46e04353b1ae5c23ba08216636fb61',
+        referenceFingerprint: '19c1af1a4e8c59a1ca72518b67d33d2d27e5636669384feb86652e1ece06534f'
       }
     ],
     requiredIds: [
@@ -75,8 +75,8 @@ export const BUILDER_CI_GATES = Object.freeze({
         path: 'memory.py',
         starterSha256: 'dff7220a2e8f9b5cc13ca26d855f2a69ba7521277e134d792b663d9ef8a92bba',
         referenceSha256: '22d7f4c49aff4f6d31e12a9584dbb6f747adeb5d9661b6147304b38cf39f9410',
-        starterFingerprint: '27e7cd6f5da695e896eac8ccadeeebcd55e6628d216ee72a61b235dd5fa6ad11',
-        referenceFingerprint: '257dc794acd5f1e470a82066788d2f2becfe05baf8bc618ceae06addc72b0149'
+        starterFingerprint: '4fa6b54180b75931c8deb9be1802a6fc5d9fd413b43844e738c6af3f79f19a12',
+        referenceFingerprint: '498671332b0b8364cdb7936af43646e348d089749c01b6b1478bdf7734e4c3f4'
       }
     ],
     requiredIds: [
@@ -105,8 +105,8 @@ export const BUILDER_CI_GATES = Object.freeze({
         path: 'server.mjs',
         starterSha256: 'd28c8ef399f02818f086b62cb07b9eec55f1733ec12127b550c0042f6131e116',
         referenceSha256: '701a6f2cacc8210ac0a316dca63f8c3e810716299876f24c7a78bb81291bc298',
-        starterFingerprint: '7133271f724b96451e7bfb5dfadfd6154c07af661adc18ff8e08ce2456a365c6',
-        referenceFingerprint: '755969555a18c18b1d4df05595a9525ed8e9a3e865570b74cf6678cff2c41fde'
+        starterFingerprint: 'c902f80055f913875588de21cebff2a45f5dc2d34f304e042254766f36aaec05',
+        referenceFingerprint: '73d21df9c8eeeca2a5fd269a71678b8dc70e9a00603d5a2e0a3b9f05a5168a4a'
       }
     ],
     requiredIds: [
@@ -135,8 +135,8 @@ export const BUILDER_CI_GATES = Object.freeze({
         path: 'triad.py',
         starterSha256: '1a40f53f0954af374b7992c42b1c598ecddb362caea2023044981b94cc4a1f54',
         referenceSha256: 'b98f432c4d4752c9535c0f3c410424731e195766f441d0fdd2744a4e1bb6a1a4',
-        starterFingerprint: '7d55a79b3befc308d30d4c7d91a0f8274b2a1d81ba913b190814ee9fa8da26eb',
-        referenceFingerprint: 'f6887fdf788e264ce5299ac8ce30ef790aee11cff3cb5340a349f906741bfd6e'
+        starterFingerprint: '6a967e2c488b27a89a4b10bcb3432b924beba8226cd882cdb0f8b6eb36295792',
+        referenceFingerprint: '72e0e3e13c40c52e8e821e1dc7c83dda458f4191bb1e2aea3f6905b7581e6dbd'
       }
     ],
     requiredIds: [
@@ -165,8 +165,8 @@ export const BUILDER_CI_GATES = Object.freeze({
         path: 'tracing.py',
         starterSha256: '35980b812a7b03976b6783ae9435e9f41a2ebc4c4919ccc5978393ccd7572693',
         referenceSha256: '2bb039726f22a69124ecb9033884157b6917444e7616c91d393b7b505170bc03',
-        starterFingerprint: 'e030b30f599078161fee8a641a84caff6e22bf0eee4bd25d90556d6975ddec58',
-        referenceFingerprint: 'ca839172c2e5e38c7c6cf9693ec7b799fed30e1d0afb2f6bb97977565ce41255'
+        starterFingerprint: '2500e94232b4e22fabfe1d1564c875d0a759bfb62963e9925b8afd35babcbdfc',
+        referenceFingerprint: 'd49d02f327c3898f7ccfcda06583c04072fa93a64628610d9044245409279a6a'
       }
     ],
     requiredIds: [
@@ -195,8 +195,8 @@ export const BUILDER_CI_GATES = Object.freeze({
         path: 'server.mjs',
         starterSha256: '446d09ec9d82183ca80fd8576ae2225826f3d5fc143193444392c5ebbac2cd5d',
         referenceSha256: '2e37a66517df2ce03183a804aa88f83573004bbee6729ae0d5ace70eebd0a8d3',
-        starterFingerprint: '5db01f6e8dc06565e1e8e7908cabfc82e353926d277866301fd228c052cbd28b',
-        referenceFingerprint: '2ea29ae65e3cc83e99be4f19a6030875514d6a976964ebc395bb49d2cf5c1deb'
+        starterFingerprint: 'bf0622760499e6e48af70a1078fa073dc02a66a91c566fa18b4d08e731aa51ec',
+        referenceFingerprint: 'a5017a66139897e80c9eeded8d4fcde2078f5f0e4f72eff8b0b60267ba1be1df'
       }
     ],
     requiredIds: [
@@ -227,43 +227,43 @@ export const CAPSTONE_CI_GATE = Object.freeze({
         path: 'agent.py',
         starterSha256: 'debbad34b5d55f841d5243349a0e0db1b21a6b72ce07922fe181f28841bba3dc',
         referenceSha256: '21d8a9d5c2da27a710847ecd017e9264a425a619e7b4cc527a08d0949e0fe722',
-        starterFingerprint: '453910c15b8a8295c62c06e0b397fdb0d5f302b4cc5c5a9d3afb770ff49da131',
-        referenceFingerprint: '6db4ad1443f89efe59b22de097d23a8310f162e372387c3be301e17ad4432f7d'
+        starterFingerprint: '67743d10ec26046bdd512fb37286e564b701724b1d43f15ccd4a440a1f2ca071',
+        referenceFingerprint: 'd3464ccac12e7e5d7d0cbbaa133bf1b3e895db8a254cfbb8bb14f48db585335a'
       },
       {
         path: 'memory.py',
         starterSha256: '471de8f007019cd9b30486a58b05e6eeb7f922ca63e084e7a71ec3a3be8d4686',
         referenceSha256: 'da02879b8a87aedb138b5b982a1b74f654ad209b2f05f0e18048f7f919a991bc',
-        starterFingerprint: '27e7cd6f5da695e896eac8ccadeeebcd55e6628d216ee72a61b235dd5fa6ad11',
-        referenceFingerprint: '257dc794acd5f1e470a82066788d2f2becfe05baf8bc618ceae06addc72b0149'
+        starterFingerprint: '4fa6b54180b75931c8deb9be1802a6fc5d9fd413b43844e738c6af3f79f19a12',
+        referenceFingerprint: '498671332b0b8364cdb7936af43646e348d089749c01b6b1478bdf7734e4c3f4'
       },
       {
         path: 'mcp_server.py',
         starterSha256: '1b27364b15ad71778a2af97aceb8e089935470e9fbe90a7bbb377ad7ef5609bf',
         referenceSha256: '5ac59374a0f0eefafb1787cd81f0d797efbe6f062851efc387d31202e5edf209',
-        starterFingerprint: '14e9ab665443715b9dff60a8c0ad0b326d603b692fadf7ece52829d0bc5aa211',
-        referenceFingerprint: '8f54d977d8f15f9c813360e8ba46babf52c8dc5505b8004f0c55a95b831e17b2'
+        starterFingerprint: '9e73203a22648544772c02c38c423027ef6c3fe43b0023538c7b96d919815a36',
+        referenceFingerprint: 'a981213053bd701f1527f304eef5ebce395a2d25eb0abbc434f54346fbd59822'
       },
       {
         path: 'triad.py',
         starterSha256: '7f470e609392e4e7cc86029c6a96f89730f377b4e377cf05c79c5e25befbd9bf',
         referenceSha256: '0ae2c4e981ca2c0d022ee6bb6ccabddba5edefea7b772d55abe3eea68e649e77',
-        starterFingerprint: '770f0bb2cc5ebb2d47add359d8a185822903b0fc2cc6f3bd257405c4d8e5c74a',
-        referenceFingerprint: '0d97aa4279ff303dd6b30a20c25b567eaa3de6d6910dc85b2bd8c33d50088474'
+        starterFingerprint: 'a0dd05463a3ea8d731c1279ee927491c70dc16038374f8ee85cb3230e49359c4',
+        referenceFingerprint: '149845a0f735648d4d9d604b2624934b6d2ecf9879be51554981a2c7d63eaf16'
       },
       {
         path: 'tracing.py',
         starterSha256: 'e20bf407a3e609d5f449660f8f4332331e5ac962e5bb65843100735de9868d7b',
         referenceSha256: 'b78b5fff64e921041121e4b5c85c420aaa9cbdfdc25a7da79d17b38e888b7789',
-        starterFingerprint: 'e030b30f599078161fee8a641a84caff6e22bf0eee4bd25d90556d6975ddec58',
-        referenceFingerprint: 'a9c40b44fca2761c3ad76232022806581a9a389675fa030642a67e51610f0d74'
+        starterFingerprint: '2500e94232b4e22fabfe1d1564c875d0a759bfb62963e9925b8afd35babcbdfc',
+        referenceFingerprint: '54185bec50a86f5b88c2f0c024798c9865321ec2b65b54425bc70e27e6b717d1'
       },
       {
         path: 'server.py',
         starterSha256: 'adf212d43be7387b977606e3abc3ba035a3a363fbf7886438f258ea044748e42',
         referenceSha256: '377883689da5de6c63fde823d00ccda63632887179ad7458128cd8e80c1fc8fa',
-        starterFingerprint: '43e572083757c3ea3154bdd59ebcf42d9efe87faf8a910dba87ed65f202eecd7',
-        referenceFingerprint: 'e0a76901059890e3da81c8d6f76baebe4385c34099faeceab807f6dd6af6bfb8'
+        starterFingerprint: 'b03330cf674e2d026df170a57460b66be30fdc865cbec40ae76261dc8c7b20e2',
+        referenceFingerprint: 'c1372bf2d3f7d98f71d2ebd983507f8398848025089eaeb44463308ffdb4edce'
       }
     ],
     requiredIds: [

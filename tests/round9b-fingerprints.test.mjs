@@ -145,6 +145,15 @@ function tabsInsteadOfSpaces(text, filePath) {
   return text.replace(new RegExp(`^( {${width}})+`, 'gm'), (lead) => '\t'.repeat(lead.length / width));
 }
 
+function prefixCase(text, filePath) {
+  if (!filePath.endsWith('.py')) return text;
+  return text.replace(/\b([rbufRBUF]{1,2})(['"])/g, (all, prefix, quote) => {
+    const lower = prefix.toLowerCase();
+    if (!['r', 'b', 'u', 'f', 'rb', 'br', 'fr', 'rf'].includes(lower)) return all;
+    return `${prefix === prefix.toUpperCase() ? lower : prefix.toUpperCase()}${quote}`;
+  });
+}
+
 function variantsFor(text, filePath) {
   const withFinal = text.endsWith('\n') ? text : `${text}\n`;
   return {
@@ -155,7 +164,8 @@ function variantsFor(text, filePath) {
     removedFinalNewline: withFinal.replace(/\n$/, ''),
     bom: `\uFEFF${text}`,
     tabsVsSpaces: tabsInsteadOfSpaces(text, filePath),
-    extraBlankLine: text.replace('\n', '\n\n')
+    extraBlankLine: text.replace('\n', '\n\n'),
+    prefixCase: prefixCase(text, filePath)
   };
 }
 
