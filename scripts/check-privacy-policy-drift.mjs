@@ -18,8 +18,8 @@ function extractPolicyList(html) {
 }
 
 const problems = [];
-if (privacyPolicy.effectiveDate !== "December 27, 2026") {
-  problems.push("privacy Effective Date drifted from December 27, 2026");
+if (privacyPolicy.effectiveDate !== "December 30, 2026") {
+  problems.push("privacy Effective Date drifted from December 30, 2026");
 }
 if (!prerendered.includes(`<strong>Effective Date:</strong> ${privacyPolicy.effectiveDate}`)) {
   problems.push("prerendered /privacy is missing the shared Effective Date");

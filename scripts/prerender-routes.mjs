@@ -192,7 +192,7 @@ function fallbackHtml(meta) {
     return `<section class="panel governance-page" data-route-fallback="/terms" data-governance-page="terms">
       <div class="eyebrow">GOVERNANCE // USAGE TERMS</div>
       <h1>Terms of Service</h1>
-      <p class="mono muted"><strong>Effective Date:</strong> December 27, 2026 · <strong>Operator:</strong> Space Eggz LLC (Colorado, USA) · <strong>Open-Source License:</strong> MIT License (for repository code).</p>
+      <p class="mono muted"><strong>Effective Date:</strong> December 30, 2026 · <strong>Operator:</strong> Space Eggz LLC (Colorado, USA) · <strong>Open-Source License:</strong> MIT License (for repository code).</p>
       <h2>Open-Source License &amp; Scope</h2>
       <p>SpaceEggz rooms, reference harnesses, and public documentation are open-source under the MIT License for educational and engineering evaluation purposes.</p>
       <h2>Acceptable Use</h2>
