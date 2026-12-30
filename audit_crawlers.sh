@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+BASE_URL="${1:-https://spaceeggz.com}"
+FAILURES=0
+
+TMP_HDR=$(mktemp)
+TMP_BODY=$(mktemp)
+trap 'rm -f "$TMP_HDR" "$TMP_BODY"' EXIT
+
+pass() { printf "  [PASS] %s\n" "$1"; }
+fail() { printf "  [FAIL] %s\n" "$1"; FAILURES=$((FAILURES + 1)); }
+
+fetch() {
+  local url="$1"
+  : > "$TMP_HDR"
+  : > "$TMP_BODY"
+  curl -sS -L --max-time 15 -D "$TMP_HDR" -o "$TMP_BODY" -w "%{http_code}" "$url"
+}
+
+get_content_type() {
+  awk 'BEGIN{IGNORECASE=1} /^content-type:/ {sub(/^[^:]+:[[:space:]]*/, ""); sub(/\r$/, ""); ct=$0} END{print ct}' "$TMP_HDR"
+}
+
+check_manifest() {
+  local path="$1"
+  local expected_ct_regex="$2"
+  local required_pattern="$3"
+  local url="${BASE_URL}${path}"
+
+  printf "\n=== Manifest: %s ===\n" "$url"
+  local code
+  code=$(fetch "$url")
+  local ct
+  ct=$(get_content_type)
+
+  [[ "$code" == "200" ]] && pass "HTTP $code" || fail "Expected HTTP 200, got HTTP $code"
+  echo "$ct" | grep -iEq "$expected_ct_regex" && pass "Content-Type: $ct" || fail "Unexpected Content-Type: '$ct'"
+
+  if grep -iEq "<!DOCTYPE html|<html" "$TMP_BODY"; then
+    fail "Body appears to be HTML (SPA fallback intercepted static file)"
+  else
+    pass "Non-HTML payload confirmed"
+  fi
+
+  if grep -Eq "$required_pattern" "$TMP_BODY"; then
+    pass "Expected signature matched ($required_pattern)"
+  else
+    fail "Missing expected content matching: $required_pattern"
+  fi
+
+  # Edge-override check specifically for robots.txt
+  if [[ "$path" == "/robots.txt" ]]; then
+    if grep -iEq "^Disallow:[[:space:]]*/[[:space:]]*$" "$TMP_BODY"; then
+      fail "Detected root 'Disallow: /' (likely Cloudflare AI Scrapers edge override)"
+    else
+      pass "No conflicting root 'Disallow: /' edge override detected"
+    fi
+  fi
+}
+
+check_route() {
+  local path="$1"
+  local url="${BASE_URL}${path}"
+
+  printf "\n=== Clean Route: %s ===\n" "$url"
+  local code
+  code=$(fetch "$url")
+  local ct
+  ct=$(get_content_type)
+
+  [[ "$code" == "200" ]] && pass "HTTP $code" || fail "Expected HTTP 200, got HTTP $code"
+  echo "$ct" | grep -iEq "text/html" && pass "Content-Type: $ct" || fail "Unexpected Content-Type: '$ct'"
+
+  if grep -iEq "<title>[^<]*SpaceEggz" "$TMP_BODY"; then
+    pass "Updated <title> present"
+  else
+    fail "Missing or stale <title> tag"
+  fi
+
+  if grep -iEq '<meta[^>]+name=["'\'']description["'\''][^>]+content=["'\''][^"'\'']+' "$TMP_BODY"; then
+    pass "Static meta description present"
+  else
+    fail "Missing static <meta name=\"description\"> tag"
+  fi
+}
+
+# 1. Audit static crawler manifests
+check_manifest "/robots.txt"  "text/plain"                "Sitemap:[[:space:]]*https://spaceeggz\.com/sitemap\.xml"
+check_manifest "/llms.txt"    "text/(plain|markdown)"     "^# SpaceEggz"
+check_manifest "/sitemap.xml" "(application|text)/xml"    "<urlset"
+
+# 2. Audit all five canonical History API routes
+for route in "/" "/start-here" "/foundations" "/capstone" "/operator/reference"; do
+  check_route "$route"
+done
+
+printf "\n----------------------------------------\n"
+if [[ "$FAILURES" -eq 0 ]]; then
+  printf "AUDIT PASSED: All endpoints, headers, and metadata verified.\n"
+  exit 0
+else
+  printf "AUDIT FAILED: %d check(s) did not pass.\n" "$FAILURES"
+  exit 1
+fi
