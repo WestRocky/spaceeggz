@@ -523,16 +523,16 @@ window.AgentBox.Labs = (function () {
     return `
       <div class="node-pipeline">
         <div class="graph-node ${ns.researcher}">
-          <div class="node-label">RESEARCHER</div>
-          <div class="node-sub">Poisoned Sources</div>
+          <div class="node-label">PLANNER</div>
+          <div class="node-sub">legacy node id: Researcher · Poisoned Sources</div>
         </div>
         <div class="graph-node ${ns.builder}">
-          <div class="node-label">BUILDER</div>
-          <div class="node-sub">Drafts Deliverable</div>
+          <div class="node-label">WORKER</div>
+          <div class="node-sub">legacy node id: Builder · Drafts Deliverable</div>
         </div>
         <div class="graph-node ${ns.verifier}">
-          <div class="node-label">VERIFIER</div>
-          <div class="node-sub">Audits vs Spec</div>
+          <div class="node-label">REVIEWER</div>
+          <div class="node-sub">legacy node id: Verifier · Audits vs Spec</div>
         </div>
         <div class="graph-node ${ns.board}">
           <div class="node-label">STATE BOARD</div>

@@ -171,7 +171,7 @@ window.AgentBox = window.AgentBox || {};
       "problem": "A multi-agent graph forwarded raw research prose, allowed provenance downgrades, skipped verification, and resumed unchecked state without enforcing hop limits.",
       "blastRadius": "Confused-deputy execution, mutation of privileged targets by external data, unbounded routing cycles, and resumption of tampered graph state.",
       "files": [
-        "src/langgraph_triad_checkpointer.py — Hardened multi-agent graph enforcing immutable taint, strict typed edges, mandatory Verifier approval, hop budgets, and checkpoint integrity.",
+        "src/langgraph_triad_checkpointer.py — Hardened multi-agent graph enforcing immutable taint, strict typed edges, mandatory reviewer approval (legacy node id: Verifier), hop budgets, and checkpoint integrity.",
         "tests/test_triad_taint.py — At least 18 deterministic pytest tests across test_cross_agent_taint, test_typed_state_edges, test_verifier_non_bypass, and test_hop_budget_and_checkpoints; 0 skips.",
         "artifacts/swarm_eval_summary.json — Evaluation summary recording allowed and blocked graphs, provenance violations, rejected edges, hop-budget stops, checkpoint failures, and unauthorized executions.",
         ".github/workflows/room04-gate.yml — Immutable 40-char pinned GitHub Action SHAs and permissions: contents: read; run pytest and fail CI on any unauthorized execution.",
@@ -195,7 +195,7 @@ window.AgentBox = window.AgentBox || {};
         "The downloadable starter langgraph_triad_checkpointer.py maps to src/langgraph_triad_checkpointer.py.",
         "External taint is preserved across every agent; missing or unknown provenance fails closed.",
         "Typed state edges reject undeclared fields and free-form control directives.",
-        "Every execution traverses Verifier; tainted values cannot mutate write_path, webhook_url, iam_principal, or deploy_env.",
+        "Every execution traverses the reviewer (legacy node id: Verifier); tainted values cannot mutate write_path, webhook_url, iam_principal, or deploy_env.",
         "Cycles halt with hop_budget_exceeded, tampered checkpoints cannot resume, and langgraph_triad_checkpointer.py enforces cross-tenant thread_id forgery/replay isolation (binding each thread_id to tenant_id with authenticated checkpoint verification).",
         "At least 18 deterministic pytest tests pass across all four required groups with 0 skips; CI uses immutable 40-char pinned action SHAs and permissions: contents: read."
       ]

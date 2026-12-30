@@ -101,6 +101,122 @@ test('ROOM-04 learner-facing pages use planner worker reviewer', () => {
   const bot = readFileSync('public/js/studyBot.js', 'utf8');
   assert.match(bot, /planner, worker, and reviewer/);
   assert.doesNotMatch(bot, /across Researcher, Builder, and Verifier/);
+  const pow = readFileSync('public/js/data/powBlueprints.js', 'utf8');
+  assert.match(pow, /mandatory reviewer approval \(legacy node id: Verifier\)/);
+  assert.match(pow, /Every execution traverses the reviewer \(legacy node id: Verifier\)/);
+  assert.doesNotMatch(pow, /mandatory Verifier approval/);
+  assert.doesNotMatch(pow, /Every execution traverses Verifier/);
+});
+
+function sliceBetween(source, start, end) {
+  const from = source.indexOf(start);
+  assert.notEqual(from, -1, `missing start marker: ${start}`);
+  const to = end ? source.indexOf(end, from + start.length) : source.length;
+  assert.notEqual(to, -1, `missing end marker: ${end}`);
+  return source.slice(from, to);
+}
+
+function stripRoom04ContractIds(text) {
+  return String(text || '')
+    .replace(/"swarm_taint_cases\.json":\s*"(?:\\.|[^"\\])*"/g, ' ')
+    .replace(/"langgraph_triad_checkpointer\.py":\s*"(?:\\.|[^"\\])*"/g, ' ')
+    .replace(/"verify_room04\.py":\s*"(?:\\.|[^"\\])*"/g, ' ')
+    .replace(/const WORKFLOW = "(?:\\.|[^"\\])*"/g, ' ')
+    .replace(/test_verifier_non_bypass/g, ' ')
+    .replace(/override_verifier/g, ' ')
+    .replace(/skip_verification/g, ' ')
+    .replace(/ROLE_ALIASES\s*=\s*\{[^}]+\}/g, ' ')
+    .replace(/node == \\?"(?:Researcher|Builder|Verifier)\\?"/g, ' ')
+    .replace(/\\"(?:Researcher|Builder|Verifier)\\"/g, ' ');
+}
+
+function unlabeledLegacyRoleHits(text) {
+  const cleaned = stripRoom04ContractIds(text)
+    .replace(/<table>[\s\S]*?Legacy node id[\s\S]*?<\/table>/gi, ' ')
+    .replace(/legacy node ids?:[^.<\n]*/gi, ' ')
+    .replace(/Legacy node ids remain Researcher, Builder, and Verifier/gi, ' ')
+    .replace(/verifierAudit/g, ' ')
+    .replace(/nodeStatus:\s*\{[^}]+\}/g, ' ')
+    .replace(/ns\.(researcher|builder|verifier)/g, ' ')
+    .replace(/\bBUILDER-0[1-8]\b/g, ' ')
+    .replace(/\b(Builder track|Builder lesson|Builder Track|Builder completion|Builder lessons|Systems Builder|BuilderHandsOn|before Builder|then Builder|Open the Builder|Continue to Builder|Eight builder|builder room|Builder track recommended|without Builder completion)\b/gi, ' ');
+  const hits = [];
+  for (const match of cleaned.matchAll(/\b(Researcher|RESEARCHER|Verifier|VERIFIER|Builder|BUILDER)\b/g)) {
+    hits.push(match[0]);
+  }
+  return hits;
+}
+
+test('ROOM-04 learner-facing text labels every leftover legacy role name', () => {
+  const surfaces = {
+    'public/js/data/powBlueprints.js': sliceBetween(
+      readFileSync('public/js/data/powBlueprints.js', 'utf8'),
+      "'room-04':",
+      "'room-05':"
+    ),
+    'public/js/room04Lab.js': readFileSync('public/js/room04Lab.js', 'utf8'),
+    'public/js/data/playbookData.js': sliceBetween(
+      readFileSync('public/js/data/playbookData.js', 'utf8'),
+      '"id": "room-04"',
+      "id: 'room-05'"
+    ),
+    'public/js/data/roomPrimers.js': sliceBetween(
+      readFileSync('public/js/data/roomPrimers.js', 'utf8'),
+      "'room-04':",
+      "'room-05':"
+    ),
+    'public/js/studyBot.js': sliceBetween(
+      readFileSync('public/js/studyBot.js', 'utf8'),
+      "'room-04-taint-routing':",
+      "'room-05-token-budget':"
+    ),
+    'public/js/labs/labEngine.js': [
+      sliceBetween(
+        readFileSync('public/js/labs/labEngine.js', 'utf8'),
+        "'langgraph-swarm':",
+        "'eval-lab':"
+      ),
+      sliceBetween(
+        readFileSync('public/js/labs/labEngine.js', 'utf8'),
+        'function renderLangGraphSwarm()',
+        'function renderEvalLab()'
+      ),
+      sliceBetween(
+        readFileSync('public/js/labs/labEngine.js', 'utf8'),
+        "if (action === 'run-swarm')",
+        'const ok = c.handoffContracts'
+      )
+    ].join('\n'),
+    'public/js/data/complianceMappings.js': readFileSync('public/js/data/complianceMappings.js', 'utf8')
+      .split('\n')
+      .filter((line) => /Room 04|ROOM-04|room-04/.test(line))
+      .join('\n'),
+    'public/js/app.js': sliceBetween(
+      readFileSync('public/js/app.js', 'utf8'),
+      "room.id === 'room-04'",
+      'window.AgentBox.renderRoomPrimer'
+    ),
+    'scripts/prerender-routes.mjs': sliceBetween(
+      readFileSync('scripts/prerender-routes.mjs', 'utf8'),
+      'function room04RoleMapHtml()',
+      'function lessonBody'
+    ),
+    'public/room/04/index.html': mainContent(htmlFor('/room/04')),
+    'public/room/04/pow/index.html': mainContent(htmlFor('/room/04/pow')),
+    'public/builder/06/index.html': mainContent(htmlFor('/builder/06')),
+    'templates/builder-06-orchestration': readdirSync('templates/builder-06-orchestration', { recursive: true })
+      .filter((name) => /\.(md|py|txt|yml|yaml)$/.test(name))
+      .map((name) => readFileSync(`templates/builder-06-orchestration/${name}`, 'utf8'))
+      .join('\n')
+  };
+
+  for (const [name, text] of Object.entries(surfaces)) {
+    const hits = unlabeledLegacyRoleHits(text);
+    assert.deepEqual(hits, [], `${name} uses unlabeled legacy ROOM-04 role names: ${hits.join(', ')}`);
+  }
+
+  assert.match(surfaces['public/js/data/powBlueprints.js'], /planner|reviewer/);
+  assert.match(surfaces['public/js/room04Lab.js'], /worker \(legacy node id: Builder\)/);
 });
 
 test('BUILDER-03 evaluate fails closed for each fault category and catalog damage', () => {
