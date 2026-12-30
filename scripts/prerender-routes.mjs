@@ -27,7 +27,8 @@ import {
   stylesForRoute,
   navViewForPath,
   tracks,
-  capstoneGate
+  capstoneGate,
+  copyCheckSentence
 } from "../public/js/data/rooms.config.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -49,6 +50,8 @@ const beginnerLabs = loadBrowserModule("public/js/beginnerHandsOn.js").BeginnerH
 const builderLabs = loadBrowserModule("public/js/builderHandsOn.js").BuilderHandsOn;
 const foundationsModules = loadBrowserModule("public/js/data/foundationsData.js").FoundationsData.MODULES;
 const capstone = loadBrowserModule("public/js/data/capstoneData.js").CAPSTONE;
+const walkthroughs = loadBrowserModule("public/js/data/lessonWalkthroughs.js");
+const renderLessonWalkthroughHtml = walkthroughs.renderLessonWalkthroughHtml;
 const codexEntries = loadBrowserModule("public/js/data/codexEntries.js").CODEX_ENTRIES;
 
 function playbookRoom(id) {
@@ -297,6 +300,7 @@ function lessonBody(room) {
     ? `<section class="panel" data-builder-eval-template>
         <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
         <p>The only completion step is a verified GitHub Actions run of your copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/${escapeHtml(folder.replace(/\/$/, ""))}">${escapeHtml(folder)}</a>. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation. Concept checks and the browser lab are optional practice. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
+        <p>${escapeHtml(copyCheckSentence)}</p>
       </section>`
     : "";
   return `${room.id === "room-00" ? `<section class="panel" data-room00-builder-notice><p><strong>Builder track recommended.</strong> Finish BUILDER-01 through BUILDER-08 first unless you already build agents. ROOM-00 stays open. This is a self-claim. It is not a placement result. <a href="/builder">Open the Builder track →</a></p></section>` : ""}
@@ -406,7 +410,7 @@ function fallbackHtml(meta) {
       <p>${escapeHtml(lesson.summary)}</p>
       <p>${escapeHtml(lesson.disclaimer || "Server-graded practice. Not hiring evidence.")}</p>
       ${gradingPlanFor(lesson) ? `<p class="muted" data-grading-plan="${escapeHtml(lesson.id)}">${escapeHtml(gradingPlanFor(lesson).summary)}</p>` : ""}
-      ${lessonBody(lesson)}
+      ${renderLessonWalkthroughHtml(lesson.id) ? `${renderLessonWalkthroughHtml(lesson.id)}\n      ` : ""}${lessonBody(lesson)}
       ${fallbackButton(path)}
     </section>`;
   }
@@ -516,7 +520,9 @@ function fallbackHtml(meta) {
       <section class="panel capstone-verified-primary" data-capstone-verified-build>
       <h2>Verified build</h2>
       <p>Copy <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/capstone">templates/capstone</a> into one public repository. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation. The repo must combine memory with compaction, at least one MCP tool with a stdio conformance test, a planner/worker/reviewer triad, tracing with cost output, and a container that serves <code>/health</code> and <code>/v1/run</code>. Keep the pinned workflow and required-test manifest. A verified GitHub Actions run that uploads the <code>eval-results</code> JUnit artifact issues a non-certifying <strong>Capstone — verified build</strong> record. BUILDER-08 and ROOM-00 through ROOM-09 are recommended first. They are not a hard lock.</p>
+      <p>${escapeHtml(copyCheckSentence)}</p>
       </section>
+      ${renderLessonWalkthroughHtml("capstone")}
       ${verifiedRunLooksLikeHtml("capstone")}
       <h2>Design doc</h2>
       <p>The writing stages stay the design-doc part of the capstone.</p>

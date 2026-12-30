@@ -3052,3 +3052,21 @@ body.modal-open {
   resize: vertical;
   font-family: var(--font-sans);
 }
+
+.lesson-walkthrough-figure {
+  margin: 12px 0 16px;
+  max-width: 100%;
+}
+
+.lesson-walkthrough-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+.lesson-walkthrough-figure figcaption {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}

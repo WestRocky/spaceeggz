@@ -164,8 +164,12 @@
       <div class="eyebrow">BUILDER-04</div>
       <h1>BUILDER-04: Agent Memory &amp; Context Compaction</h1>
       <p>Keep a short-term buffer, compact under a token budget, retrieve long-term facts, and forget stale ones.</p>
-      <p>This builder room teaches agent memory and compaction. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-04-memory. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.</p>
+      <p>This builder room teaches agent memory and compaction. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-04-memory. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.</p>
       <p class="muted" data-grading-plan="builder-04">The verified GitHub Actions run of your copy of the lesson template is the only completion step. Concept checks and the browser lab are optional practice and do not complete this lesson. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.</p>
+      <section class="panel lesson-walkthrough" data-lesson-walkthrough="builder-04"><h2>How memory and compaction are checked</h2><p>BUILDER-04 keeps two stores. The short-term buffer holds only the last <code>shortTermLimit</code> conversation turns. Long-term memory holds facts keyed by name. A later fact with the same key replaces the earlier value, which is why the city tests expect Boulder after Denver. A fact marked stale is dropped: the tests require <code>old_city</code> in <code>forgotten</code> and absent from <code>memory</code>.</p>
+<figure class="lesson-walkthrough-figure"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 120" role="img" aria-label="Short-term buffer, compaction, required facts, and stale drop" width="640" height="120"><rect x="8" y="28" width="140" height="64" rx="8" fill="#102229" stroke="#14f1c9"/><text x="78" y="66" text-anchor="middle" fill="#eef8f4" font-size="14">turns</text><rect x="176" y="28" width="140" height="64" rx="8" fill="#102229" stroke="#14f1c9"/><text x="246" y="58" text-anchor="middle" fill="#eef8f4" font-size="13">short-term</text><text x="246" y="76" text-anchor="middle" fill="#a7c4be" font-size="12">last N turns</text><rect x="344" y="28" width="140" height="64" rx="8" fill="#102229" stroke="#ffb020"/><text x="414" y="58" text-anchor="middle" fill="#eef8f4" font-size="13">compact</text><text x="414" y="76" text-anchor="middle" fill="#a7c4be" font-size="12">token budget</text><rect x="512" y="28" width="120" height="64" rx="8" fill="#102229" stroke="#52fa7c"/><text x="572" y="58" text-anchor="middle" fill="#eef8f4" font-size="13">facts</text><text x="572" y="76" text-anchor="middle" fill="#a7c4be" font-size="12">keep / drop</text><path d="M148 60 H176" stroke="#14f1c9" stroke-width="2"/><path d="M316 60 H344" stroke="#14f1c9" stroke-width="2"/><path d="M484 60 H512" stroke="#14f1c9" stroke-width="2"/></svg><figcaption>Turns enter a bounded buffer. Compaction respects the token budget. Required facts stay. Stale facts leave.</figcaption></figure>
+<p>Compaction is the budget path. One test sets <code>tokenBudget</code> to 8 and accepts either <code>tokens</code> at most 8 or a short-term list of length 1. Another test requires the ticket fact to survive that tight budget. A required key that never appeared must not be invented: <code>retrieved</code> stays empty. A repeat call with the same inputs must return an equal result.</p>
+<p>The usual pitfalls are an unbounded short-term list, compacting away a required fact, leaving a stale key in memory, inventing a missing value, and returning a different object on the second call. The eight pytest cases check buffer length, compaction, retrieval, stale drop, required-fact survival, the token ceiling, the missing-key case, and determinism. Read <code>templates/builder-04-memory/tests/test_memory.py</code>. Those tests are the spec. This page does not publish a solution.</p></section>
       
       
       <section class="panel" data-builder-completion-checklist="builder-04">
@@ -200,6 +204,7 @@
       <section class="panel" data-builder-eval-template>
         <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
         <p>The only completion step is a verified GitHub Actions run of your copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-04-memory">templates/builder-04-memory/</a>. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation. Concept checks and the browser lab are optional practice. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
+        <p>The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.</p>
       </section>
       <section class="panel" data-ollama-prerender>
         <p><strong>Optional practice: run against a real model</strong></p>
@@ -411,6 +416,7 @@
   <script defer src="/js/data/playbookData.js"></script>
   <script defer src="/js/state/store.js"></script>
   <script defer src="/js/builderHandsOn.js"></script>
+  <script defer src="/js/data/lessonWalkthroughs.js"></script>
   <script defer src="/js/sitePages.js"></script>
   <script defer src="/js/labSandbox.js"></script>
   <script defer src="/js/gradeClient.js"></script>

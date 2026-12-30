@@ -154,6 +154,7 @@ window.AgentBox.BuilderHandsOn = (function () {
       <section class="panel" data-builder-eval-template>
         <p><strong>Verified CI run required to complete ${escapeHtml(gate.code)}</strong></p>
         <p><span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span> The only completion step is a verified GitHub Actions run of your public copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/${escapeHtml(gate.folder.replace(/\/$/, ''))}">${escapeHtml(gate.folder)}</a>. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation. The in-browser lab is optional practice and does not complete this lesson. The workflow pins every Action to a 40-character commit SHA and uses least-privilege <code>contents: read</code> permissions.</p>
+        <p>The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.</p>
         <p>Paste the passing run URL and verify it. SpaceEggz uses the read-only <code>GITHUB_TOKEN</code> path. If that token is missing or invalid, verification fails closed. ROOM-00 stays reachable without this gate. SpaceEggz does not invent a run for you.</p>
         <div data-verified-run-looks-like="${escapeHtml(gate.lessonId)}">
           <p><strong>What a verified run looks like</strong></p>

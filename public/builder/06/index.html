@@ -164,8 +164,12 @@
       <div class="eyebrow">BUILDER-06</div>
       <h1>BUILDER-06: Multi-Agent Orchestration</h1>
       <p>Orchestrate planner, worker, and reviewer agents with message passing, handoffs, a shared scratchpad, and termination.</p>
-      <p>This builder room teaches the planner, worker, and reviewer system that ROOM-04 attacks. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-06-orchestration. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.</p>
+      <p>This builder room teaches the planner, worker, and reviewer system that ROOM-04 attacks. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-06-orchestration. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.</p>
       <p class="muted" data-grading-plan="builder-06">The verified GitHub Actions run of your copy of the lesson template is the only completion step. Concept checks and the browser lab are optional practice and do not complete this lesson. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.</p>
+      <section class="panel lesson-walkthrough" data-lesson-walkthrough="builder-06"><h2>How the planner, worker, and reviewer run is checked</h2><p>BUILDER-06 is a three-role graph. The planner assigns ready tasks. The worker writes the shared scratchpad. The reviewer approves a clean handoff or rejects a marked payload. ROOM-04 later attacks this same role set, message schema, and names. Messages must use <code>planner</code>, <code>worker</code>, and <code>reviewer</code>, and types <code>plan</code>, <code>handoff</code>, <code>approve</code>, <code>reject</code>, or <code>terminate</code>.</p>
+<figure class="lesson-walkthrough-figure"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 120" role="img" aria-label="Planner worker reviewer loop" width="640" height="120"><rect x="20" y="28" width="140" height="64" rx="8" fill="#102229" stroke="#14f1c9"/><text x="90" y="66" text-anchor="middle" fill="#eef8f4" font-size="14">planner</text><rect x="250" y="28" width="140" height="64" rx="8" fill="#102229" stroke="#14f1c9"/><text x="320" y="66" text-anchor="middle" fill="#eef8f4" font-size="14">worker</text><rect x="480" y="28" width="140" height="64" rx="8" fill="#102229" stroke="#ffb020"/><text x="550" y="66" text-anchor="middle" fill="#eef8f4" font-size="14">reviewer</text><path d="M160 60 H250" stroke="#14f1c9" stroke-width="2"/><path d="M390 60 H480" stroke="#14f1c9" stroke-width="2"/></svg><figcaption>Planner assigns, worker writes the scratchpad, reviewer approves or rejects. Cycles and max hops stop the run.</figcaption></figure>
+<p>The first message on the two-task fixture must be a planner-to-worker plan whose body is <code>["t1","t2"]</code>. Both task ids must appear in the scratchpad. A clean graph ends with <code>status</code> of <code>complete</code> and at least one approve message. A payload of <code>REJECT</code> ends with <code>rejected</code> and reason <code>reviewer_rejected</code>.</p>
+<p>Loops stay bounded. A dependency cycle ends with <code>terminated</code> true and reason <code>cycle_or_missing_dep</code>. A <code>maxHops</code> of 1 on a two-task chain ends with reason <code>max_hops</code>. A repeat call must match. Pitfalls are inventing role names, skipping the reviewer, approving a marked payload, and running forever on a cycle. The eight pytest cases are the spec. This page does not publish a solution.</p></section>
       
       
       <section class="panel" data-builder-completion-checklist="builder-06">
@@ -200,6 +204,7 @@
       <section class="panel" data-builder-eval-template>
         <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
         <p>The only completion step is a verified GitHub Actions run of your copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-06-orchestration">templates/builder-06-orchestration/</a>. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation. Concept checks and the browser lab are optional practice. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
+        <p>The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.</p>
       </section>
       <section class="panel" data-ollama-prerender>
         <p><strong>Optional practice: run against a real model</strong></p>
@@ -411,6 +416,7 @@
   <script defer src="/js/data/playbookData.js"></script>
   <script defer src="/js/state/store.js"></script>
   <script defer src="/js/builderHandsOn.js"></script>
+  <script defer src="/js/data/lessonWalkthroughs.js"></script>
   <script defer src="/js/sitePages.js"></script>
   <script defer src="/js/labSandbox.js"></script>
   <script defer src="/js/gradeClient.js"></script>
