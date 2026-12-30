@@ -166,7 +166,18 @@
       <p>Serve a minimal MCP server: JSON-RPC 2.0 tools/list and tools/call, input schema validation, and errors.</p>
       <p>This builder room teaches a minimal MCP server. The lab is graded on the server. Lesson completion also requires a verified GitHub Actions run of templates/builder-05-mcp-server. ROOM-00 stays reachable without Builder completion.</p>
       <p class="muted" data-grading-plan="builder-05">The lab is server-graded practice. Lesson completion also requires a verified GitHub Actions run of the learner template. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.</p>
-      <ol class="start-plain-list"><li><strong>Task 1: List tools</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Write handleMcp(request, catalog) . tools/list returns the catalog schemas.</p><ul><li>tools/list returns…</li></ul></li><li><strong>Task 2: Validate tool arguments</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Bad arguments return a JSON-RPC error. They do not run the tool.</p><ul><li>A tools/call with the wrong argument type should…</li></ul></li><li><strong>Task 3: Keep JSON-RPC 2.0</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI gate</span><p>Submit the handler. Hidden JSON-RPC requests are graded on the server. Copy templates/builder-05-mcp-server/ for a free stdio server.</p><ul><li>Every response keeps…</li><li>Submit handleMcp for server grading.</li></ul></li></ol>
+      
+      
+      <section class="panel" data-builder-completion-checklist="builder-05">
+        <div class="eyebrow">HOW TO COMPLETE BUILDER-05</div>
+        <ol class="start-plain-list">
+          <li data-check-step="questions">Answer the lesson checks. Status: not recorded in this static view.</li>
+          <li data-check-step="lab">Pass the server-graded browser lab. Status: not recorded in this static view.</li>
+          <li data-check-step="ci">Verify a GitHub Actions run of the lesson template. Status: not recorded in this static view.</li>
+        </ol>
+        <p><a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-05-mcp-server" target="_blank" rel="noopener noreferrer">Open templates/builder-05-mcp-server/ on GitHub</a></p>
+      </section>
+      <ol class="start-plain-list"><li><strong>Task 1: List tools</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Write handleMcp(request, catalog) . tools/list returns the catalog schemas.</p><ul><li>tools/list returns…</li></ul></li><li><strong>Task 2: Validate tool arguments</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Bad arguments return a JSON-RPC error. They do not run the tool.</p><ul><li>A tools/call with the wrong argument type should…</li></ul></li><li><strong>Task 3: Keep JSON-RPC 2.0</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Submit the handler. Hidden JSON-RPC requests are graded on the server. Copy templates/builder-05-mcp-server/ for a free stdio server.</p><ul><li>Every response keeps…</li><li>Submit handleMcp for server grading.</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> Implement tools/list and tools/call</p>
       <pre class="prerender-starter"><code>function handleMcp(request, catalog) {
   // JSON-RPC 2.0. Support tools/list and tools/call.
@@ -175,8 +186,12 @@
 }
 </code></pre>
       <p class="muted">The starter uses a deterministic mock model. It is not a live model and it needs no paid API key.</p>
+      <section class="panel" data-builder-eval-template>
+        <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
+        <p>Lesson completion requires a verified GitHub Actions run of <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-05-mcp-server">templates/builder-05-mcp-server/</a>. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
+      </section>
       
-      <p><a class="btn btn-primary" href="/builder/05">Enter BUILDER-05 →</a></p>
+      <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
     </section>
     </main>
 

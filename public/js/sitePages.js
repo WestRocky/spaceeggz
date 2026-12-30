@@ -82,7 +82,7 @@ window.AgentBox.SitePages = (function () {
       </section>
       <section class="panel">
         <h2>Who operates the site</h2>
-        <p>SpaceEggz is a free, hands-on AI security-engineering curriculum. Space Eggz LLC (Colorado, USA) builds and operates spaceeggz.com. Public source lives in the repositories linked below. Contact: <a href="mailto:security@spaceeggz.com">security@spaceeggz.com</a> and <a href="mailto:privacy@spaceeggz.com">privacy@spaceeggz.com</a>.</p>
+        <p>SpaceEggz is a free, hands-on AI agent engineering and AI security curriculum. Space Eggz LLC (Colorado, USA) builds and operates spaceeggz.com. Public source lives in the repositories linked below. Contact: <a href="mailto:security@spaceeggz.com">security@spaceeggz.com</a> and <a href="mailto:privacy@spaceeggz.com">privacy@spaceeggz.com</a>.</p>
         <ul>
           <li><a href="https://github.com/WestRocky/spaceeggz" target="_blank" rel="noopener noreferrer">WestRocky/spaceeggz</a> — platform UI and Pages Functions</li>
           <li><a href="https://github.com/WestRocky/agentbox-capstone-template" target="_blank" rel="noopener noreferrer">WestRocky/agentbox-capstone-template</a> — capstone template</li>

@@ -475,7 +475,7 @@ window.AgentBox.Store = (function () {
   }
 
   function getOverallProgress() {
-    const rooms = window.AgentBox.DATA.rooms;
+    const rooms = (window.AgentBox.DATA && window.AgentBox.DATA.rooms) || [];
     let totalQ = 0;
     let solvedQ = 0;
     let completedRooms = 0;
@@ -495,7 +495,7 @@ window.AgentBox.Store = (function () {
   }
 
   function getRankInfo() {
-    const ranks = window.AgentBox.DATA.ranks;
+    const ranks = (window.AgentBox.DATA && window.AgentBox.DATA.ranks) || [{ badge: '', name: 'Observer', minXp: 0 }];
     let current = ranks[0];
     let next = ranks[1] || null;
     for (let i = 0; i < ranks.length; i++) {
@@ -514,7 +514,7 @@ window.AgentBox.Store = (function () {
 
   function awardBadge(badgeId) {
     if (state.unlockedBadges[badgeId]) return null;
-    const badge = window.AgentBox.DATA.badges.find(b => b.id === badgeId);
+    const badge = ((window.AgentBox.DATA && window.AgentBox.DATA.badges) || []).find(b => b.id === badgeId);
     if (!badge) return null;
     state.unlockedBadges[badgeId] = new Date().toISOString();
     state.xp += badge.xp;
@@ -683,8 +683,8 @@ window.AgentBox.Store = (function () {
       `- **SpaceEggz progress:** ${rank.current.name} (${overall.completedRooms}/${overall.totalRooms} Rooms Complete)`,
       ``,
       `## Progress Tracker`,
-      ...window.AgentBox.DATA.milestones.map(m => {
-        const room = (window.AgentBox.DATA.rooms || []).find((r) => r.id === m.roomId);
+      ...((window.AgentBox.DATA && window.AgentBox.DATA.milestones) || []).map(m => {
+        const room = ((window.AgentBox.DATA && window.AgentBox.DATA.rooms) || []).find((r) => r.id === m.roomId);
         const progress = room ? getRoomProgress(room) : { solved: 0, complete: false };
         const st = progress.complete ? 'Done' : (progress.solved > 0 ? 'In progress' : 'Not started');
         const box = st === 'Done' ? '[x]' : '[ ]';

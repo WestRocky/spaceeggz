@@ -75,7 +75,7 @@ test('auth status stays honest about GitHub and reset', async () => {
 
 test('homepage, nav, llms, and crawlable fallbacks follow the registry split', () => {
   const index = readFileSync('public/index.html', 'utf8');
-  assert.match(index, /Beginner, then Builder, then the security tracks \(Intermediate ROOM-00–03, Mastery ROOM-04–09\)/);
+  assert.match(index, /Beginner, then Foundations Primer, then Builder, then the security tracks \(Intermediate ROOM-00–03, Mastery ROOM-04–09\)/);
   assert.match(index, /href="\/beginner\/01"[^>]*>Enter BEGINNER-01/);
   assert.match(index, /href="\/beginner">[\s\S]*Beginner/);
   assert.match(index, /href="\/intermediate">[\s\S]*Intermediate/);
@@ -88,7 +88,7 @@ test('homepage, nav, llms, and crawlable fallbacks follow the registry split', (
   for (const path of ['/beginner', '/intermediate', '/mastery', '/about', '/faq', '/glossary', '/placement']) {
     assert.match(llms, new RegExp(`https://spaceeggz.com${path}`));
   }
-  assert.match(llms, /Beginner, then Builder, then the security tracks \(Intermediate ROOM-00–03, Mastery ROOM-04–09\)/);
+  assert.match(llms, /Beginner, then Foundations Primer, then Builder, then the security tracks \(Intermediate ROOM-00–03, Mastery ROOM-04–09\)/);
 
   const privacy = readFileSync('public/privacy/index.html', 'utf8');
   assert.match(privacy, /Effective Date:<\/strong> December 30, 2026/);
@@ -100,7 +100,8 @@ test('homepage, nav, llms, and crawlable fallbacks follow the registry split', (
   assert.match(beginner, /href="\/beginner\/01"/);
 
   const lesson = readFileSync('public/beginner/03/index.html', 'utf8');
-  assert.match(lesson, /href="\/beginner\/03"/);
+  assert.match(lesson, /href="\/learning-path"/);
+  assert.doesNotMatch(lesson, /Enter BEGINNER-03/);
 });
 
 test('gradeSubmission never returns the stored key', () => {

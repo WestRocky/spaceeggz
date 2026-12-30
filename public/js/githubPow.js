@@ -237,7 +237,8 @@ window.AgentBox.GitHubPow = (function () {
     refresh();
   }
 
-  document.addEventListener('DOMContentLoaded', init);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 
   return { refresh, open, close, getStatus: () => status };
 })();

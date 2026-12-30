@@ -179,7 +179,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
           }
         ],
         engineeringArtifacts: [
-          'src/langgraph_triad_checkpointer.py runs Researcher, Builder, and Verifier nodes with preserved taint, strict typed edges, bounded hops, and integrity-checked checkpoints.',
+          'src/langgraph_triad_checkpointer.py runs planner, worker, and reviewer nodes (legacy node ids: Researcher, Builder, Verifier) with preserved taint, strict typed edges, bounded hops, and integrity-checked checkpoints.',
           'tests/test_swarm_caps.py asserts MAX_STEPS, MAX_TOKENS, halt-on-injection, and schema-checked planner output.',
           'architecture/STATE_SCHEMA.md documents the checkpointed state contract and budget caps.'
         ],
@@ -397,7 +397,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         rooms: ['ROOM-01', 'ROOM-04', 'ROOM-07'],
         deterministicDefenses: [
           'Room 01 treats inbox payloads as untrusted data, requires a string body and an allowlisted requested_action, and scans nested strings for direct and indirect injections, including Base64, homoglyphs, and zero-width splits.',
-          'Room 04 schema-checks planner output and lets the Verifier node BLOCK the swarm when an injection or factual miss is detected.',
+          'Room 04 schema-checks planner output and lets the reviewer node (legacy node id: Verifier) BLOCK the swarm when an injection or factual miss is detected.',
           'Room 07 tags retrieved chunks as untrusted data and blocks poisoned context before planning.'
         ],
         ciEvidence: [
@@ -519,7 +519,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         title: 'Misinformation',
         rooms: ['ROOM-04', 'ROOM-05', 'ROOM-07'],
         deterministicDefenses: [
-          'Room 04 requires the Verifier node to catch a factual miss before the swarm continues, with checkpointed state so a bad step can be inspected.',
+          'Room 04 requires the reviewer node (legacy node id: Verifier) to catch a factual miss before the swarm continues, with checkpointed state so a bad step can be inspected.',
           'Room 05 records baseline versus hardened accuracy, schema pass rate, and injection resistance from CI artifacts rather than hand-typed claims.',
           'Room 07 fails groundedness when an answer lacks supporting retrieved evidence, and reports Recall@K so missing sources are visible.'
         ],

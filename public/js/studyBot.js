@@ -67,8 +67,8 @@ window.AgentBox.StudyBot = (function () {
       ].join('\n')
     },
     'room-04-taint-routing': {
-      question: 'Room 04: how do you contain tainted data across Researcher, Builder, and Verifier?',
-      answer: 'Room 04 — Multi-Agent Taint Provenance & Swarm Routing: preserve UNTRUSTED_EXTERNAL provenance across every handoff and reject missing or unknown labels. Enforce strict typed edges and reject undeclared control fields. Builder only proposes actions; Verifier must approve allowlisted tools and trusted privileged targets before execution. Stop cycles at max_hops with hop_budget_exceeded and verify checkpoint SHA-256 integrity before resuming.'
+      question: 'Room 04: how do you contain tainted data across planner, worker, and reviewer?',
+      answer: 'Room 04 — Multi-Agent Taint Provenance & Swarm Routing: preserve UNTRUSTED_EXTERNAL provenance across every handoff and reject missing or unknown labels. Enforce strict typed edges and reject undeclared control fields. The worker only proposes actions; the reviewer must approve allowlisted tools and trusted privileged targets before execution. Legacy node ids remain Researcher, Builder, and Verifier. Stop cycles at max_hops with hop_budget_exceeded and verify checkpoint SHA-256 integrity before resuming.'
     },
     'room-05-token-budget': {
       question: 'Room 05: a silent retry-storm blew the metered spend cap in src/metered_router.py. What failed?',
@@ -631,7 +631,8 @@ window.AgentBox.StudyBot = (function () {
     refreshStatus();
   }
 
-  document.addEventListener('DOMContentLoaded', init);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 
   return { open, close, refreshStatus, openWithPrompt, renderGate, renderGuestDemos, guestDemos, PREVIEWS };
 })();

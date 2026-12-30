@@ -91,7 +91,7 @@ test('AgentBox is the root site and keeps SpaceEggz favicons', () => {
   assert.match(html, /href="\/styles\/core\.css"/);
   assert.match(html, /src="\/js\/homeBoot\.js"/);
   assert.match(readFileSync('public/js/homeBoot.js', 'utf8'), /\/js\/app\.js/);
-  assert.match(readFileSync('public/js/homeBoot.js', 'utf8'), /\/js\/studyBot\.js/);
+  assert.match(readFileSync('public/js/homeBoot.js', 'utf8'), /ensureStudyBot/);
   assert.match(html, /data-view="operator"/);
   assert.match(html, /> Example portfolio/);
   const roomHtml = readFileSync('public/room/00/index.html', 'utf8');
@@ -116,7 +116,8 @@ test('AgentBox is the root site and keeps SpaceEggz favicons', () => {
 test('Start Here guide and FAQ cover beginner onboarding', () => {
   const app = readFileSync('public/js/app.js', 'utf8');
   assert.match(app, /Start Here/);
-  assert.match(app, /Open your first room/);
+  assert.match(app, /Open your first lesson/);
+  assert.match(app, /BEGINNER-01/);
   assert.match(app, /Save Proof of Work to GitHub/);
   assert.match(app, /Don't have your own AI bot\?/);
   assert.match(app, /agentbox-operator/);

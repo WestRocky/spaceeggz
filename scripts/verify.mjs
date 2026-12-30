@@ -35,7 +35,7 @@ async function jsonFetch(url, options = {}) {
 run('npm', ['test']);
 run('npx', ['wrangler', 'd1', 'migrations', 'apply', 'spaceeggz-agentbox-db', '--local']);
 
-const server = spawn('npx', ['wrangler', 'pages', 'dev', '--port', '8788'], {
+const server = spawn('npx', ['wrangler', 'pages', 'dev', '--port', '8788', '--binding', 'AI=local'], {
   stdio: ['ignore', 'pipe', 'pipe']
 });
 

@@ -39,7 +39,7 @@ test('SCIB-94 Fix 2: Field Manual is canonical route with #/badges and #/codex r
 
 test('SCIB-94 Fix 3-5: copy scrub, 797/797 pytest reconciliation, live: true PoW schema, and Verified CI Run link', () => {
   const foundations = readFileSync('public/js/foundations.js', 'utf8');
-  assert.match(foundations, /This primer is ungraded preparation: it does not unlock rooms, populate your operator portfolio, or issue Tier 1\/Tier 2 attestation\./);
+  assert.match(foundations, /It is ungraded preparation: it does not unlock rooms, populate your operator portfolio, or issue Tier 1\/Tier 2 attestation\./);
   assert.doesNotMatch(foundations, /awards no XP/);
 
   const op = readFileSync('public/js/operatorProfile.js', 'utf8');

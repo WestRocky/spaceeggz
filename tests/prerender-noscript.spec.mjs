@@ -1,0 +1,74 @@
+import { test, expect } from '@playwright/test';
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { join, extname, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const publicRoot = fileURLToPath(new URL('../public', import.meta.url));
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon'
+};
+
+function startServer() {
+  const server = createServer((req, res) => {
+    const url = new URL(req.url || '/', 'http://127.0.0.1');
+    const pathname = decodeURIComponent(url.pathname);
+    const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+    const candidate = normalize(join(publicRoot, relative));
+    const directoryIndex = normalize(join(publicRoot, relative, 'index.html'));
+    const file = existsSync(candidate) && statSync(candidate).isFile()
+      ? candidate
+      : (existsSync(directoryIndex) && statSync(directoryIndex).isFile() ? directoryIndex : null);
+    if (!file || !file.startsWith(publicRoot)) {
+      res.writeHead(404);
+      res.end('missing');
+      return;
+    }
+    res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream' });
+    res.end(readFileSync(file));
+  });
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => resolve({ server, base: `http://127.0.0.1:${server.address().port}` }));
+  });
+}
+
+let spa;
+
+test.beforeAll(async () => {
+  spa = await startServer();
+});
+
+test.afterAll(async () => {
+  await new Promise((resolve) => spa.server.close(resolve));
+});
+
+test.use({ javaScriptEnabled: false });
+
+test('static pages expose full public content without JavaScript', async ({ page }) => {
+  await page.goto(`${spa.base}/start-here`);
+  await expect(page.locator('main')).toContainText('BEGINNER-01');
+  await expect(page.locator('main')).toContainText('Foundations Primer');
+  await expect(page.locator('main')).not.toContainText('Open Start Here');
+
+  await page.goto(`${spa.base}/learning-path`);
+  await expect(page.locator('main')).toContainText('BEGINNER-01');
+  await expect(page.locator('main')).toContainText('BUILDER-08');
+  await expect(page.locator('main')).toContainText('ROOM-09');
+  await expect(page.locator('main')).not.toContainText('Open Learning Path');
+
+  await page.goto(`${spa.base}/foundations`);
+  await expect(page.locator('main')).toContainText('P1');
+  await expect(page.locator('main')).toContainText('P5');
+  await expect(page.locator('main')).toContainText('Deliverable');
+
+  await page.goto(`${spa.base}/capstone`);
+  await expect(page.locator('main')).toContainText('Capstone Charter');
+  await expect(page.locator('main')).toContainText('Inbox & Support Triage Helper');
+  await expect(page.locator('main')).toContainText('Tier 1');
+  await expect(page.locator('main')).toContainText('Tier 2');
+});

@@ -166,6 +166,9 @@
       <p>An agent is a loop: a goal, an action, an observation, and a stop condition. A single chat reply is not an agent.</p>
       <p>This beginner room teaches what an agent loop is. Quizzes and the lab are graded on the server.</p>
       <p class="muted" data-grading-plan="beginner-01">Every task in this lesson is server-graded practice. This lesson has no CI attestation gate.</p>
+      
+      
+      
       <ol class="start-plain-list"><li><strong>Task 1: Name the parts of an agent loop</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>An AI agent is software that pursues a goal across more than one step. A typical loop is: read the goal, decide the next action, take that action, observe the result, and either continue or stop. A chatbot can still use a model. The difference is the loop. If the system answers once and never acts on the world, it is a chat turn. If it can call a tool, read the tool result, and decide again, it is acting as an agent. Keep the claim small. This room does not grade a repository and does not mint a CI receipt.</p><ul><li>Which description is an AI agent rather than a single chat reply?</li></ul></li><li><strong>Task 2: Write classifyTrace and submit it for server grading</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Open the hands-on lab and complete classifyTrace . Submit the starter for server grading. Hidden checks stay on the server. The quiz below is only a check after the build.</p><ul><li>Trace B calls lookup_order , reads the tool result, then decides whether to refund. What is Trace B?</li></ul></li><li><strong>Task 3: Check the stop condition</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Every agent needs a stop condition: the goal is done, the step budget is spent, or a human must approve the next action. Without a stop, the loop can retry forever.</p><ul><li>Why does an agent loop need a stop condition?</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> Write a classifyTrace function</p>
       <pre class="prerender-starter"><code>function classifyTrace(trace) {
@@ -176,7 +179,8 @@
 </code></pre>
       <p class="muted">The starter uses a deterministic mock model. It is not a live model and it needs no paid API key.</p>
       
-      <p><a class="btn btn-primary" href="/beginner/01">Enter BEGINNER-01 →</a></p>
+      
+      <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
     </section>
     </main>
 

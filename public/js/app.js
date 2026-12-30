@@ -621,8 +621,8 @@ window.AgentBox.App = (function () {
           <a class="hq-track-card" href="/foundations" data-homepage-choice="foundations" data-foundations-bridge-card>
             <span class="hq-track-choice">Bridge after Beginner</span>
             <strong>Foundations Primer</strong>
-            <span class="muted">Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, and Git/CI before ROOM-00.</span>
-            <span class="mono hq-track-start">5 modules · required bridge unless you already know the prerequisites</span>
+            <span class="muted">Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, and Git/CI. Take this after Beginner and before Builder; it also prepares you for ROOM-00.</span>
+            <span class="mono hq-track-start">5 modules · recommended unless you already know the prerequisites</span>
           </a>
         `;
       }
@@ -790,7 +790,7 @@ window.AgentBox.App = (function () {
       <section class="hero-banner">
         <div class="hero-copy">
           <div class="eyebrow">FREE HANDS-ON ROOMS</div>
-          <h1>Start with Beginner, then Builder, then the security tracks.</h1>
+          <h1>Start with Beginner, then Foundations Primer, then Builder, then the security tracks.</h1>
           <p>
             Start with ${escapeHtml(split.sentence)}.
             A pre-flight Python and Git primer sits between Beginner and Builder.
@@ -899,7 +899,7 @@ window.AgentBox.App = (function () {
             <strong>${escapeHtml((registryApi() && registryApi().curriculumLabel && registryApi().curriculumLabel()) || '3 Beginner Lessons · 5 Foundations Primer Modules · 10 Production Rooms (ROOM-00–09)')}</strong>
           </p>
           <p class="muted" style="margin:6px 0 0;font-size:13px;">
-            Beginner and Builder rooms stay unlocked for practice and have no CI attestation. After BEGINNER-03, complete the Engineering Foundations Primer and Builder track before ROOM-00 unless you already know the prerequisites. Sequential pacing guardrails keep ROOM-01 through ROOM-09 submission and attestation locked until the previous production room has server-verified grades or a verified CI attestation. Locked production rooms can still be opened as a read-only preview. Tamper-evident verification runs separately via GitHub PoW CI receipts.
+            Beginner rooms and BUILDER-01 through BUILDER-02 stay unlocked for practice and have no CI attestation. BUILDER-03 through BUILDER-08 require verified practice CI runs, which are not Cosign attestations. After BEGINNER-03, complete the Engineering Foundations Primer and Builder track before ROOM-00 unless you already know the prerequisites. Sequential pacing guardrails keep ROOM-01 through ROOM-09 submission and attestation locked until the previous production room has server-verified grades or a verified CI attestation. Locked production rooms can still be opened as a read-only preview. Tamper-evident verification runs separately via GitHub PoW CI receipts.
           </p>
           <nav class="track-switcher" aria-label="Learning tracks" data-track-switcher>
             <a class="btn btn-sm ${!activeTrack ? 'btn-primary' : ''}" href="/learning-path">All tracks</a>
@@ -1085,7 +1085,7 @@ window.AgentBox.App = (function () {
         <div class="panel-header">
           <div>
             <div class="eyebrow">ENGINEERING PREREQUISITES</div>
-            <h2>Required before the rooms count as hiring evidence</h2>
+            <h2>Recommended engineering prerequisites</h2>
           </div>
           <span class="tag tag-amber">NOT A WEEKEND CHECKLIST</span>
         </div>
@@ -1183,7 +1183,7 @@ window.AgentBox.App = (function () {
     const DATA = window.AgentBox.DATA;
     const st = Store.getState();
     const rooms = catalogRooms();
-    const room = rooms.find(r => r.id === activeRoomId) || DATA.rooms.find(r => r.id === activeRoomId) || DATA.rooms[0];
+    const room = rooms.find(r => r.id === activeRoomId) || ((DATA && DATA.rooms) || []).find(r => r.id === activeRoomId) || ((DATA && DATA.rooms) || [])[0];
     const labModule = registryApi() && typeof registryApi().labModuleForRoom === 'function'
       ? registryApi().labModuleForRoom(room.id)
       : null;
@@ -1253,6 +1253,43 @@ window.AgentBox.App = (function () {
       ` : ''}
 
       ${room.id === 'beginner-03' ? '<p class="muted" data-foundations-skip>Next is the <a href="/foundations">Engineering Foundations Primer</a>, then the <a href="/builder">Builder track</a>. <a href="/room/00">Skip to ROOM-00 if you already know Python, pytest, Git, and agent loops</a>.</p>' : ''}
+      ${(() => {
+        const folders = {
+          'builder-03': 'templates/builder-03-evals/',
+          'builder-04': 'templates/builder-04-memory/',
+          'builder-05': 'templates/builder-05-mcp-server/',
+          'builder-06': 'templates/builder-06-orchestration/',
+          'builder-07': 'templates/builder-07-tracing/',
+          'builder-08': 'templates/builder-08-deploy/'
+        };
+        const folder = folders[room.id];
+        if (!folder) return '';
+        const n = room.id.slice(-2);
+        const questionsDone = [`bld${n}-q1`, `bld${n}-q2`, `bld${n}-q3`].every((id) => st.solvedQuestions[id]);
+        const href = `https://github.com/WestRocky/spaceeggz/tree/main/${folder.replace(/\/$/, '')}`;
+        return `<section class="panel" data-builder-completion-checklist="${escapeHtml(room.id)}">
+          <div class="eyebrow">HOW TO COMPLETE THIS LESSON</div>
+          <ol class="start-plain-list">
+            <li data-check-step="questions">Answer the lesson checks. Status: ${questionsDone ? 'complete' : 'not complete'}.</li>
+            <li data-check-step="lab">Pass the server-graded browser lab. Status: ${st.solvedQuestions[`bld${n}-lab`] ? 'complete' : 'not complete'}.</li>
+            <li data-check-step="ci">Verify a GitHub Actions run of the lesson template. Status: ${st.solvedQuestions[`bld${n}-ci`] ? 'complete' : 'not complete'}.</li>
+          </ol>
+          <p><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Open ${escapeHtml(folder)} on GitHub</a></p>
+        </section>`;
+      })()}
+      ${room.id === 'room-04' ? `<section class="panel" data-room04-role-map>
+        <div class="eyebrow">ROLE NAMES</div>
+        <h2>planner → worker → reviewer</h2>
+        <p>ROOM-04 uses the same BUILDER-06 roles. Some graded files still store the original node ids so existing digests and submissions stay valid.</p>
+        <table>
+          <thead><tr><th>Canonical role</th><th>Legacy node id</th></tr></thead>
+          <tbody>
+            <tr><td>planner</td><td>Researcher</td></tr>
+            <tr><td>worker</td><td>Builder</td></tr>
+            <tr><td>reviewer</td><td>Verifier</td></tr>
+          </tbody>
+        </table>
+      </section>` : ''}
 
       ${window.AgentBox.renderRoomPrimer ? window.AgentBox.renderRoomPrimer(room.id) : ''}
 
@@ -1299,7 +1336,7 @@ window.AgentBox.App = (function () {
                       ? registryApi().gradingPlanFor(room.id)
                       : null;
                     if (!plan) return '';
-                    const ciTask = plan.ciGate && idx === room.tasks.length - 1;
+                    const ciTask = plan.ciGate && plan.ciLabel === 'CI attestation gate' && idx === room.tasks.length - 1;
                     return `<span class="tag ${ciTask ? 'tag-cyan' : 'tag-muted'}" data-task-grade-kind="${ciTask ? 'ci' : 'server'}">${ciTask ? plan.ciLabel : plan.practiceLabel}</span>`;
                   })()}
                 </button>
@@ -1447,13 +1484,13 @@ window.AgentBox.App = (function () {
                 <thead>
                   <tr>
                     <th class="tracker-milestone">Milestone</th>
-                    ${DATA.milestones.some((m) => m.due) ? '<th>Due</th>' : ''}
+                    ${((DATA && DATA.milestones) || []).some((m) => m.due) ? '<th>Due</th>' : ''}
                     <th>Status</th>
                     <th class="tracker-lab-col">Lab</th>
                   </tr>
                 </thead>
                 <tbody>
-                  ${DATA.milestones.map(m => {
+                  ${((DATA && DATA.milestones) || []).map(m => {
                     const status = derivedRoomStatus(m.roomId);
                     return `
                       <tr>
@@ -1830,8 +1867,8 @@ window.AgentBox.App = (function () {
         <li class="panel start-step">
           <div class="start-step-num">2</div>
           <div>
-            <h2>Open your first room</h2>
-            <p>Rooms are structured engineering crucibles (3–10h per room). Open <strong>Room 00</strong> first. Inside a room you will see:</p>
+            <h2>Open your first lesson</h2>
+            <p>New learners start at <strong>BEGINNER-01</strong>, then the Foundations Primer, Builder, Intermediate, and Mastery. Experienced learners can go to ROOM-00. The <a href="/placement">placement diagnostic</a> only recommends a starting point and does not unlock rooms. Inside a lesson you will see:</p>
             <ul class="start-plain-list">
               <li><strong>Tasks</strong> ask you to audit forensic JSONL traces and code for security failures. Submit the local verifier digest <code>ROOMXX-VERIFIED:&lt;12-hex&gt;</code> to record a local checkpoint, and submit a passing GitHub Actions CI run to verify your repository.</li>
               <li><strong>Hints</strong> are optional. Use one if you are stuck.</li>
@@ -1839,8 +1876,8 @@ window.AgentBox.App = (function () {
               <li><strong>Local verifier checks</strong> confirm your work offline. Run the room's local verifier and submit its deterministic digest, <code>ROOMXX-VERIFIED:&lt;12-hex&gt;</code>. A correct check marks the task complete locally.</li>
             </ul>
             <div class="hero-actions">
-              <button type="button" class="btn btn-primary" data-open-room="room-00">Open Room 00</button>
-              <button type="button" class="btn" data-nav="rooms">Browse all rooms</button>
+              <a class="btn btn-primary" href="/beginner/01">Open BEGINNER-01</a>
+              <a class="btn" href="/learning-path" data-nav="rooms">Browse the learning path</a>
             </div>
           </div>
         </li>
@@ -2457,7 +2494,7 @@ window.AgentBox.App = (function () {
 
     // Room Workspace Events
     if (currentView === 'room') {
-      const room = catalogRooms().find(r => r.id === activeRoomId) || DATA.rooms.find(r => r.id === activeRoomId) || DATA.rooms[0];
+      const room = catalogRooms().find(r => r.id === activeRoomId) || ((DATA && DATA.rooms) || []).find(r => r.id === activeRoomId) || ((DATA && DATA.rooms) || [])[0];
 
       // Task accordions
       root.querySelectorAll('[data-toggle-task]').forEach(btn => {
@@ -2994,7 +3031,7 @@ window.AgentBox.App = (function () {
     }
     const DATA = window.AgentBox.DATA;
     const Store = window.AgentBox.Store;
-    const room = catalogRooms().find((item) => item.id === activeRoomId) || DATA.rooms.find((item) => item.id === activeRoomId) || DATA.rooms[0];
+    const room = catalogRooms().find((item) => item.id === activeRoomId) || ((DATA && DATA.rooms) || []).find((item) => item.id === activeRoomId) || ((DATA && DATA.rooms) || [])[0];
     const study = registryRow(room.id, 'study-bot');
     const roomTitle = (study && study.title) || room.title;
     const state = Store.getState();

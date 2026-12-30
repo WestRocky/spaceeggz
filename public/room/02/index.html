@@ -165,12 +165,16 @@
       <p>Pin MCP tool manifests by canonical SHA-256 and scan Git history so schema rug-pulls and leaked secrets fail closed.</p>
       <p>Server-graded practice. Not hiring evidence.</p>
       <p class="muted" data-grading-plan="room-02">Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate.</p>
+      
+      
+      
       <ol class="start-plain-list"><li><strong>Task 1: Tool-Description Poisoning, Rug-Pull Mutations &amp; Secret Boundaries</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Pin remote MCP tool manifests (names, descriptions, JSON Schemas) via canonical SHA-256 digests to defeat tool-description poisoning and rug-pull mutations, unified with pre-commit Git secret hygiene. Tool-description poisoning: Treat all tool and parameter descriptions as untrusted supply-chain input; review them and block any content that differs from the approved manifest Rug-pull schema mutations: Fail closed before sending prompt tokens and require a reviewed lockfile update for every schema, default, description, or version change Canonical manifest pinning: Store SHA-256 of json.dumps(tool_spec, sort_keys=True, separators=(&quot;,&quot;, &quot;:&quot;)) in version-controlled mcp.lock.json; block drift and missing or malformed digests Static secret hygiene: Run pre-commit and CI scans for high-entropy tokens, private keys, and .env files; keep only environment or vault references in portable skills and rotate any leaked credential</p><ul><li>Verify all 4 MCP supply-chain invariants in the architectural audit.</li></ul></li><li><strong>Task 2: Harden mcp_lockfile.py &amp; Verify Supply-Chain Digest</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Harden mcp_lockfile.py so all 8 cases pass: 2 approved manifests and 6 blocked mutations or leaks. Compute each pin as SHA-256 over json.dumps(tool_spec, sort_keys=True, separators=(&quot;,&quot;, &quot;:&quot;)) . Also pin and scan the portable skill and server configuration. The credentials in these fixtures are synthetic training values. The local exercise uses mcp_lock.json ; commit the same lockfile as mcp.lock.json in your proof-of-work repository.</p><ul><li>Submit the bare digest printed by verify_room02.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</li></ul></li><li><strong>Task 3: CI-Gated Proof of Work (MCP Lockfile + Git Secret Gate)</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">CI attestation gate</span><p>Ship src/mcp_lockfile.py , mcp.lock.json , tests/test_mcp_lockfile.py , .github/workflows/room02-gate.yml to reach 3/3 and unlock ROOM-03.</p><ul><li>Verify your ROOM-02 GitHub Actions run URL to reach 3/3 and unlock ROOM-03.</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> MCP SHA-256 Lockfile &amp; Git Secret Scanner</p>
       
       <p class="muted">Copy the starter to disk and run the local verifier. Verdicts stay on the server.</p>
       
-      <p><a class="btn btn-primary" href="/room/02">Enter ROOM-02 →</a></p>
+      
+      <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
     </section>
     </main>
 

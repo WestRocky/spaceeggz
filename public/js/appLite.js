@@ -14,6 +14,39 @@
     return window.AgentBox && window.AgentBox.ROOM_REGISTRY;
   }
 
+  function builderFolder(roomId) {
+    return {
+      'builder-03': 'templates/builder-03-evals/',
+      'builder-04': 'templates/builder-04-memory/',
+      'builder-05': 'templates/builder-05-mcp-server/',
+      'builder-06': 'templates/builder-06-orchestration/',
+      'builder-07': 'templates/builder-07-tracing/',
+      'builder-08': 'templates/builder-08-deploy/'
+    }[roomId] || '';
+  }
+
+  function builderChecklist(roomId) {
+    const folder = builderFolder(roomId);
+    if (!folder) return '';
+    const n = roomId.slice(-2);
+    const solved = (((window.AgentBox.Store && window.AgentBox.Store.getState()) || {}).solvedQuestions) || {};
+    const questionsDone = [`bld${n}-q1`, `bld${n}-q2`, `bld${n}-q3`].every((id) => solved[id]);
+    const labDone = !!solved[`bld${n}-lab`];
+    const ciDone = !!solved[`bld${n}-ci`];
+    const href = `https://github.com/WestRocky/spaceeggz/tree/main/${folder.replace(/\/$/, '')}`;
+    return `
+      <section class="panel" data-builder-completion-checklist="${escapeHtml(roomId)}">
+        <div class="eyebrow">HOW TO COMPLETE THIS LESSON</div>
+        <ol class="start-plain-list">
+          <li data-check-step="questions">Answer the lesson checks. Status: ${questionsDone ? 'complete' : 'not complete'}.</li>
+          <li data-check-step="lab">Pass the server-graded browser lab. Status: ${labDone ? 'complete' : 'not complete'}.</li>
+          <li data-check-step="ci">Verify a GitHub Actions run of the lesson template. Status: ${ciDone ? 'complete' : 'not complete'}.</li>
+        </ol>
+        <p><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Open ${escapeHtml(folder)} on GitHub</a></p>
+      </section>
+    `;
+  }
+
   function renderPractice(roomId) {
     const room = registry() && registry().roomById(roomId);
     const content = ((window.AgentBox.DATA && window.AgentBox.DATA.rooms) || []).find((item) => item.id === roomId) || {};
@@ -25,7 +58,7 @@
     const tasks = (content.tasks || []).map((task, idx) => `
       <section class="panel">
         <h2>${escapeHtml(task.title)}</h2>
-        ${plan ? `<p class="muted" data-task-grade-kind="${plan.ciGate && idx === content.tasks.length - 1 ? 'ci' : 'server'}">${escapeHtml(plan.ciGate && idx === content.tasks.length - 1 ? plan.ciLabel : plan.practiceLabel)}</p>` : ''}
+        ${plan ? `<p class="muted" data-task-grade-kind="${plan.ciLabel === 'CI attestation gate' && idx === content.tasks.length - 1 ? 'ci' : 'server'}">${escapeHtml(plan.ciLabel === 'CI attestation gate' && idx === content.tasks.length - 1 ? plan.ciLabel : plan.practiceLabel)}</p>` : ''}
         <div>${task.intel || ''}</div>
         ${(task.questions || []).filter((q) => q.type === 'mcq').map((q) => `
           <article class="panel">
@@ -44,6 +77,7 @@
           ${plan ? `<p class="muted" data-grading-plan="${escapeHtml(room.id)}">${escapeHtml(plan.summary)}</p>` : ''}
         </div>
       </section>
+      ${builderChecklist(roomId)}
       ${tasks}
       <section class="panel">${lab}</section>
     `;
