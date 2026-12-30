@@ -19,7 +19,7 @@ fetch() {
 }
 
 get_content_type() {
-  awk 'BEGIN{IGNORECASE=1} /^content-type:/ {sub(/^[^:]+:[[:space:]]*/, ""); sub(/\r$/, ""); ct=$0} END{print ct}' "$TMP_HDR"
+  awk 'tolower($0) ~ /^content-type:/ {sub(/^[^:]+:[[:space:]]*/, ""); sub(/\r$/, ""); ct=$0} END{print ct}' "$TMP_HDR"
 }
 
 check_manifest() {

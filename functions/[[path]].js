@@ -5,23 +5,7 @@ function normalizePath(pathname) {
   return path || "/";
 }
 
-export async function onRequest(context) {
-  const url = new URL(context.request.url);
-  const path = normalizePath(url.pathname);
-
-  if (path.startsWith("/api/")) {
-    return context.next();
-  }
-
-  if (isPublicSpaPath(path)) {
-    const assetPath = path === "/" ? "/index.html" : `${path}/index.html`;
-    const prerendered = await context.env.ASSETS.fetch(new URL(assetPath, url.origin));
-    if (prerendered.ok) return prerendered;
-    return context.env.ASSETS.fetch(new URL("/index.html", url.origin));
-  }
-
-  const notFound = await context.env.ASSETS.fetch(new URL("/404.html", url.origin));
-  const body = await notFound.text();
+function notFoundResponse(body) {
   return new Response(body, {
     status: 404,
     headers: {
@@ -29,4 +13,36 @@ export async function onRequest(context) {
       "cache-control": "public, max-age=0, must-revalidate"
     }
   });
+}
+
+async function servePrerendered(context, path, origin) {
+  const assetPath = path === "/" ? "/index.html" : `${path}/index.html`;
+  const prerendered = await context.env.ASSETS.fetch(new URL(assetPath, origin));
+  if (prerendered.ok) return prerendered;
+  return context.env.ASSETS.fetch(new URL("/index.html", origin));
+}
+
+export async function onRequest(context) {
+  const url = new URL(context.request.url);
+  const path = normalizePath(url.pathname);
+
+  if (path === "/command-hq") {
+    return Response.redirect(new URL("/", url.origin), 302);
+  }
+
+  if (path.startsWith("/api/")) {
+    return context.next();
+  }
+
+  if (isPublicSpaPath(path)) {
+    return servePrerendered(context, path, url.origin);
+  }
+
+  const asset = await context.env.ASSETS.fetch(context.request);
+  if (asset.status !== 404) {
+    return asset;
+  }
+
+  const notFound = await context.env.ASSETS.fetch(new URL("/404.html", url.origin));
+  return notFoundResponse(await notFound.text());
 }
