@@ -1,4 +1,4 @@
-/* SpaceEggz // Homepage boot. Loads Command HQ after first paint. Practice labs stay off /. */
+/* SpaceEggz // Lean boot for Command HQ and other lean routes. Practice labs load on demand. */
 (function () {
   const HOME_SCRIPTS = [
     { src: '/js/roomIdentity.js' },

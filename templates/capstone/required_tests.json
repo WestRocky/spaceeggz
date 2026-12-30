@@ -1,0 +1,18 @@
+{
+  "testFile": "tests/test_capstone.py",
+  "exact": 12,
+  "required": [
+    "test_cap_01_memory_compacts_under_budget",
+    "test_cap_02_required_facts_survive_compaction",
+    "test_cap_03_mcp_stdio_initialize_and_tools_list",
+    "test_cap_04_mcp_stdio_tools_call",
+    "test_cap_05_triad_planner_worker_reviewer",
+    "test_cap_06_reviewer_rejects_marked_payload",
+    "test_cap_07_trace_emits_cost",
+    "test_cap_08_health_endpoint",
+    "test_cap_09_run_requires_auth",
+    "test_cap_10_run_combines_memory_mcp_triad_and_cost",
+    "test_cap_11_container_or_local_health",
+    "test_cap_12_required_manifest_intact"
+  ]
+}

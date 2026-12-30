@@ -599,8 +599,8 @@
     const needed = [];
     for (let n = 1; n <= 8; n += 1) {
       const id = String(n).padStart(2, '0');
-      needed.push('bld' + id + '-q1', 'bld' + id + '-q2', 'bld' + id + '-q3', 'bld' + id + '-lab');
       if (n >= 3) needed.push('bld' + id + '-ci');
+      else needed.push('bld' + id + '-q1', 'bld' + id + '-q2', 'bld' + id + '-q3', 'bld' + id + '-lab');
     }
     return needed.every((id) => solved[id]);
   }
@@ -609,7 +609,7 @@
     if (builderTrackComplete(st)) return '';
     return (
       '<section class="panel" data-room00-builder-notice>' +
-      '<p><strong>Builder track recommended.</strong> ROOM-00 stays open if you already know the prerequisites. Completing BUILDER-01 through BUILDER-08, including the verified practice CI runs, is recommended before this room. Placement only recommends a starting point and does not unlock rooms.</p>' +
+      '<p><strong>Builder track recommended.</strong> Finish BUILDER-01 through BUILDER-08 first unless you already build agents. ROOM-00 stays open. This is a self-claim. It is not a placement result. Completing BUILDER-01 through BUILDER-08, including the verified practice CI runs, is recommended before this room. Placement only recommends a starting point and does not unlock rooms.</p>' +
       '<p><a class="btn btn-sm" href="/builder">Open the Builder track →</a></p>' +
       '</section>'
     );

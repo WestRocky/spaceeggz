@@ -356,8 +356,10 @@ test('Foundations preserves local checkbox progress, boundary banner, Graduation
 
 test('Foundations lesson data loads before its renderer and stays out of telemetry and dossiers', () => {
   const index = readFileSync('public/foundations/index.html', 'utf8');
-  const dataAt = index.indexOf('src="/js/data/foundationsData.js"');
-  const renderAt = index.indexOf('src="/js/foundations.js"');
+  assert.match(index, /src="\/js\/homeBoot\.js"/);
+  const registry = readFileSync('public/js/data/rooms.config.js', 'utf8');
+  const dataAt = registry.indexOf('add("/js/data/foundationsData.js")');
+  const renderAt = registry.indexOf('add("/js/foundations.js")');
   assert.ok(dataAt >= 0 && renderAt > dataAt);
   const data = readFileSync('public/js/data/foundationsData.js', 'utf8');
   assert.doesNotMatch(data, /localStorage|AgentBox\.Store|spaceeggz-preflight-gate/);

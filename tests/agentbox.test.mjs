@@ -100,8 +100,9 @@ test('AgentBox is the root site and keeps SpaceEggz favicons', () => {
   assert.match(roomHtml, /src="\/js\/data\/roomVideos\.js"/);
   assert.match(roomHtml, /src="\/js\/data\/roomPrimers\.js"/);
   const capstoneHtml = readFileSync('public/capstone/index.html', 'utf8');
-  assert.match(capstoneHtml, /src="\/js\/capstone\.js"/);
-  assert.match(capstoneHtml, /src="\/js\/data\/capstoneData\.js"/);
+  assert.match(capstoneHtml, /src="\/js\/homeBoot\.js"/);
+  assert.match(readFileSync('public/js/data/rooms.config.js', 'utf8'), /\/js\/capstone\.js/);
+  assert.match(readFileSync('public/js/data/rooms.config.js', 'utf8'), /\/js\/data\/capstoneData\.js/);
   assert.match(html, /Study Bot/);
   assert.match(html, /Sign in with GitHub/);
   assert.match(html, /GitHub Proof of Work/);

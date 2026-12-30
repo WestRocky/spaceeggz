@@ -5,12 +5,12 @@
 const BUILDER_REQUIRED = [
   'bld01-q1', 'bld01-q2', 'bld01-q3', 'bld01-lab',
   'bld02-q1', 'bld02-q2', 'bld02-q3', 'bld02-lab',
-  'bld03-q1', 'bld03-q2', 'bld03-q3', 'bld03-lab', 'bld03-ci',
-  'bld04-q1', 'bld04-q2', 'bld04-q3', 'bld04-lab', 'bld04-ci',
-  'bld05-q1', 'bld05-q2', 'bld05-q3', 'bld05-lab', 'bld05-ci',
-  'bld06-q1', 'bld06-q2', 'bld06-q3', 'bld06-lab', 'bld06-ci',
-  'bld07-q1', 'bld07-q2', 'bld07-q3', 'bld07-lab', 'bld07-ci',
-  'bld08-q1', 'bld08-q2', 'bld08-q3', 'bld08-lab', 'bld08-ci'
+  'bld03-ci',
+  'bld04-ci',
+  'bld05-ci',
+  'bld06-ci',
+  'bld07-ci',
+  'bld08-ci'
 ];
 
 const SECURITY_REQUIRED = [
@@ -34,9 +34,11 @@ export function completionRecordsFromSolves(solved) {
   const map = solved && typeof solved === 'object' ? solved : {};
   const builderComplete = allPresent(BUILDER_REQUIRED, map);
   const securityComplete = allPresent(SECURITY_REQUIRED, map);
+  const capstoneComplete = map['capstone-ci'] === true;
   return {
     builderTrackComplete: builderComplete,
     securityTrackComplete: securityComplete,
+    capstoneComplete,
     records: [
       builderComplete
         ? {
@@ -50,6 +52,14 @@ export function completionRecordsFromSolves(solved) {
         ? {
             id: 'security-track',
             title: 'Security track — completed',
+            standing: 'completion record, not a certification',
+            disclaimer: 'Control Mapping Targets only — not a certification'
+          }
+        : null,
+      capstoneComplete
+        ? {
+            id: 'capstone-verified-build',
+            title: 'Capstone — verified build',
             standing: 'completion record, not a certification',
             disclaimer: 'Control Mapping Targets only — not a certification'
           }

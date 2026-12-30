@@ -164,20 +164,19 @@
       <div class="eyebrow">BUILDER-03</div>
       <h1>BUILDER-03: Evals That Fail Closed</h1>
       <p>An eval fails when the agent ignores a tool result or cites a chunk it did not retrieve.</p>
-      <p>This builder room teaches fail-closed agent evals. The lab is graded on the server. Lesson completion also requires a verified GitHub Actions run of templates/builder-03-evals with at least 20 cases. ROOM-00 stays reachable without Builder completion.</p>
-      <p class="muted" data-grading-plan="builder-03">The lab is server-graded practice. Lesson completion also requires a verified GitHub Actions run of the learner template. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.</p>
+      <p>This builder room teaches fail-closed agent evals. The only completion step is a verified GitHub Actions run of your copy of templates/builder-03-evals with at least 20 cases. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.</p>
+      <p class="muted" data-grading-plan="builder-03">The verified GitHub Actions run of your copy of the lesson template is the only completion step. Concept checks and the browser lab are optional practice and do not complete this lesson. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.</p>
       
       
       <section class="panel" data-builder-completion-checklist="builder-03">
         <div class="eyebrow">HOW TO COMPLETE BUILDER-03</div>
         <ol class="start-plain-list">
-          <li data-check-step="questions">Answer the lesson checks. Status: not recorded in this static view.</li>
-          <li data-check-step="lab">Pass the server-graded browser lab. Status: not recorded in this static view.</li>
-          <li data-check-step="ci">Verify a GitHub Actions run of the lesson template. Status: not recorded in this static view.</li>
+          <li data-check-step="ci">Verify a GitHub Actions run of your copy of the lesson template. Status: not recorded in this static view.</li>
         </ol>
+        <p class="muted" data-optional-practice>Optional practice. Doesn't complete this lesson.</p>
         <p><a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-03-evals" target="_blank" rel="noopener noreferrer">Open templates/builder-03-evals/ on GitHub</a></p>
       </section>
-      <ol class="start-plain-list"><li><strong>Task 1: Fail on ignored tool results</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Write buildEval(agent) . The eval must fail if the agent ignores a tool result.</p><ul><li>The agent ignores the tool result. The eval should…</li></ul></li><li><strong>Task 2: Fail on unretrieved citations</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>The eval must fail if the agent cites a chunk it did not retrieve.</p><ul><li>The agent cites a chunk it did not retrieve. The eval should…</li></ul></li><li><strong>Task 3: Keep the eval deterministic</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Submit the eval. Hidden agents are graded on the server. Copy templates/builder-03-evals/ , run the pinned pytest workflow with at least 20 cases, and verify the passing GitHub Actions run. That verified run completes BUILDER-03. ROOM-00 stays reachable without it. SpaceEggz will not invent a passing run for you.</p><ul><li>This eval is…</li><li>Submit buildEval for server grading.</li></ul></li></ol>
+      <ol class="start-plain-list"><li><strong>Task 1: Fail on ignored tool results</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. The eval must fail if the agent ignores a tool result.</p><ul><li>The agent ignores the tool result. The eval should…</li></ul></li><li><strong>Task 2: Fail on unretrieved citations</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>The eval must fail if the agent cites a chunk it did not retrieve.</p><ul><li>The agent cites a chunk it did not retrieve. The eval should…</li></ul></li><li><strong>Task 3: Keep the eval deterministic</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. Hidden agents are graded on the server. Copy templates/builder-03-evals/ , run the pinned pytest workflow with at least 20 cases, and verify the passing GitHub Actions run. That verified run is the only step that completes BUILDER-03. ROOM-00 stays reachable without it. SpaceEggz will not invent a passing run for you.</p><ul><li>This eval is…</li><li>Submit buildEval for server grading.</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> Write an eval that fails closed</p>
       <pre class="prerender-starter"><code>function buildEval(agent) {
   // Return { ok: true } only when the agent uses tool results
@@ -188,7 +187,7 @@
       <p class="muted">The starter uses a deterministic mock model. It is not a live model and it needs no paid API key.</p>
       <section class="panel" data-builder-eval-template>
         <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
-        <p>Lesson completion requires a verified GitHub Actions run of <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-03-evals">templates/builder-03-evals/</a>. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
+        <p>The only completion step is a verified GitHub Actions run of your copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-03-evals">templates/builder-03-evals/</a>. Concept checks and the browser lab are optional practice. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
       </section>
       
       <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>

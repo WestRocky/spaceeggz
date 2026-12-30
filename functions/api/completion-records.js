@@ -7,7 +7,7 @@ export async function onRequestGet(context) {
   try {
     if (!env.DB) return error('Database is not configured.', 500);
     const user = await getUserFromRequest(env.DB, request);
-    if (!user) return json({ ok: true, signedIn: false, records: [], builderTrackComplete: false, securityTrackComplete: false });
+    if (!user) return json({ ok: true, signedIn: false, records: [], builderTrackComplete: false, securityTrackComplete: false, capstoneComplete: false });
     const solved = await loadVerifiedSolves(env.DB, user.id);
     return json({ ok: true, signedIn: true, ...completionRecordsFromSolves(solved) });
   } catch {

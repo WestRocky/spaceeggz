@@ -770,13 +770,11 @@ for (const room of ROOMS) {
     room.gradedQuestionIds = [`b${n}-q1`, `b${n}-q2`, `b${n}-q3`, `b${n}-lab`];
   } else if (room.track === "builder") {
     const n = String(room.order + 1).padStart(2, "0");
-    room.gradedQuestionIds = [`bld${n}-q1`, `bld${n}-q2`, `bld${n}-q3`, `bld${n}-lab`];
-    if (room.id === "builder-03") room.gradedQuestionIds.push("bld03-ci");
-    if (room.id === "builder-04") room.gradedQuestionIds.push("bld04-ci");
-    if (room.id === "builder-05") room.gradedQuestionIds.push("bld05-ci");
-    if (room.id === "builder-06") room.gradedQuestionIds.push("bld06-ci");
-    if (room.id === "builder-07") room.gradedQuestionIds.push("bld07-ci");
-    if (room.id === "builder-08") room.gradedQuestionIds.push("bld08-ci");
+    if (Number(n) >= 3) {
+      room.gradedQuestionIds = [`bld${n}-ci`];
+    } else {
+      room.gradedQuestionIds = [`bld${n}-q1`, `bld${n}-q2`, `bld${n}-q3`, `bld${n}-lab`];
+    }
   } else {
     const n = String(room.order).padStart(2, "0");
     room.gradedQuestionIds = [`r${n}-t1-audit`, `r${n}-t2-digest`];
@@ -816,14 +814,25 @@ function gradingPlanFor(roomOrId) {
     summary: attested
       ? "Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate."
       : practiceGate
-        ? "The lab is server-graded practice. Lesson completion also requires a verified GitHub Actions run of the learner template. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it."
+        ? "The verified GitHub Actions run of your copy of the lesson template is the only completion step. Concept checks and the browser lab are optional practice and do not complete this lesson. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it."
         : "Every task in this lesson is server-graded practice. This lesson has no CI attestation gate."
   };
 }
 
+function leanHomeScripts() {
+  return [
+    { src: "/js/data/rooms.config.js", module: true },
+    { src: "/js/homeBoot.js" },
+    { src: "/js/modals.js" },
+    { src: "/js/auth.js" }
+  ];
+}
+
 function scriptsForRoute(path) {
   const route = String(path || "/");
-  const light = route === "/privacy" || route === "/terms" || route === "/about" || route === "/faq" || route === "/glossary" || route === "/contact";
+  const lean = route === "/" || route === "/start-here" || route === "/learning-path" || route === "/foundations" || route === "/capstone" || route === "/faq" || route === "/privacy" || route === "/terms";
+  if (lean) return leanHomeScripts();
+  const light = route === "/about" || route === "/glossary" || route === "/contact";
   if (light) {
     return [
       { src: "/js/data/rooms.config.js", module: true },
@@ -874,14 +883,6 @@ function scriptsForRoute(path) {
     return scripts;
   };
 
-  if (route === "/") {
-    return [
-      { src: "/js/data/rooms.config.js", module: true },
-      { src: "/js/homeBoot.js" },
-      { src: "/js/modals.js" },
-      { src: "/js/auth.js" }
-    ];
-  }
   const room = roomByRoute(route);
   if (room && room.routes.pow === route) {
     add("/js/data/badges.js");
@@ -1106,32 +1107,32 @@ const ROOM_COPY = {
   },
   "builder-03": {
     summary: "An eval fails when the agent ignores a tool result or cites a chunk it did not retrieve.",
-    disclaimer: "This builder room teaches fail-closed agent evals. The lab is graded on the server. Lesson completion also requires a verified GitHub Actions run of templates/builder-03-evals with at least 20 cases. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches fail-closed agent evals. The only completion step is a verified GitHub Actions run of your copy of templates/builder-03-evals with at least 20 cases. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
     buildsOn: ["builder-02"]
   },
   "builder-04": {
     summary: "Keep a short-term buffer, compact under a token budget, retrieve long-term facts, and forget stale ones.",
-    disclaimer: "This builder room teaches agent memory and compaction. The lab is graded on the server. Lesson completion also requires a verified GitHub Actions run of templates/builder-04-memory. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches agent memory and compaction. The only completion step is a verified GitHub Actions run of your copy of templates/builder-04-memory. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
     buildsOn: ["builder-03"]
   },
   "builder-05": {
     summary: "Serve a minimal MCP server: JSON-RPC 2.0 tools/list and tools/call, input schema validation, and errors.",
-    disclaimer: "This builder room teaches a minimal MCP server. The lab is graded on the server. Lesson completion also requires a verified GitHub Actions run of templates/builder-05-mcp-server. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches a minimal MCP server. The only completion step is a verified GitHub Actions run of your copy of templates/builder-05-mcp-server. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
     buildsOn: ["builder-04"]
   },
   "builder-06": {
     summary: "Orchestrate planner, worker, and reviewer agents with message passing, handoffs, a shared scratchpad, and termination.",
-    disclaimer: "This builder room teaches the planner, worker, and reviewer system that ROOM-04 attacks. The lab is graded on the server. Lesson completion also requires a verified GitHub Actions run of templates/builder-06-orchestration. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches the planner, worker, and reviewer system that ROOM-04 attacks. The only completion step is a verified GitHub Actions run of your copy of templates/builder-06-orchestration. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
     buildsOn: ["builder-05"]
   },
   "builder-07": {
     summary: "Emit span trees, count tokens, price a run from a table, and raise a budget alarm.",
-    disclaimer: "This builder room teaches tracing and cost tracking. The lab is graded on the server. Lesson completion also requires a verified GitHub Actions run of templates/builder-07-tracing. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches tracing and cost tracking. The only completion step is a verified GitHub Actions run of your copy of templates/builder-07-tracing. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
     buildsOn: ["builder-06"]
   },
   "builder-08": {
     summary: "Deploy an agent behind HTTP with auth, validation, timeouts, retries, idempotency keys, health checks, and structured logs.",
-    disclaimer: "This builder room teaches serving an agent. The lab is graded on the server. Lesson completion also requires a verified GitHub Actions run of templates/builder-08-deploy. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches serving an agent. The only completion step is a verified GitHub Actions run of your copy of templates/builder-08-deploy. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
     buildsOn: ["builder-07"]
   },
   "room-00": {
@@ -1386,31 +1387,56 @@ function productionRooms() {
   return ROOMS.filter((room) => room.track === "intermediate" || room.track === "mastery");
 }
 
+function sourcedPracticeMinutes(track) {
+  const rooms = roomsForTrack(track);
+  if (!rooms.length) return null;
+  if (!rooms.every((room) => Number(room.briefMin) > 0 && Array.isArray(room.practiceMin) && room.practiceMin.length === 2)) {
+    return null;
+  }
+  const min = rooms.reduce((sum, room) => sum + Number(room.briefMin) + Number(room.practiceMin[0]), 0);
+  const max = rooms.reduce((sum, room) => sum + Number(room.briefMin) + Number(room.practiceMin[1]), 0);
+  return [min, max];
+}
+
+function formatMinuteRange(range) {
+  if (!range) return "";
+  return `~${range[0]}–${range[1]}m`;
+}
+
 function curriculumHours() {
   const production = productionRooms();
   const briefMin = production.reduce((sum, room) => sum + Number(room.briefMin || 0), 0);
   const crucibleMin = production.reduce((sum, room) => sum + Number(room.crucibleHours[0] || 0), 0);
   const crucibleMax = production.reduce((sum, room) => sum + Number(room.crucibleHours[1] || 0), 0);
   const briefHours = briefMin / 60;
-  const beginnerPracticeMin = ROOMS.filter((room) => room.track === "beginner")
-    .reduce((sum, room) => sum + Number((room.practiceMin && room.practiceMin[0]) || 0) + Number(room.briefMin || 0), 0);
-  const beginnerPracticeMax = ROOMS.filter((room) => room.track === "beginner")
-    .reduce((sum, room) => sum + Number((room.practiceMin && room.practiceMin[1]) || 0) + Number(room.briefMin || 0), 0);
+  const beginnerMinutes = sourcedPracticeMinutes("beginner");
+  const builderMinutes = sourcedPracticeMinutes("builder");
   return {
     productionBriefHours: briefHours,
     productionCrucibleHours: [crucibleMin, crucibleMax],
     productionTotalHours: [briefHours + crucibleMin, briefHours + crucibleMax],
-    beginnerTotalMinutes: [beginnerPracticeMin, beginnerPracticeMax],
+    beginnerTotalMinutes: beginnerMinutes,
+    builderTotalMinutes: builderMinutes,
+    foundationsHours: null,
+    capstoneHours: null,
     courseWorkloadIso: `PT${Math.round(briefHours + crucibleMin)}H`
   };
 }
 
-function curriculumLabel() {
+function curriculumHoursLabel() {
   const hours = curriculumHours();
+  const parts = [];
+  if (hours.beginnerTotalMinutes) parts.push(`Beginner ${formatMinuteRange(hours.beginnerTotalMinutes)}`);
+  if (hours.builderTotalMinutes) parts.push(`Builder ${formatMinuteRange(hours.builderTotalMinutes)}`);
   const total = hours.productionTotalHours;
+  parts.push(`Production rooms ~${total[0]}–${total[1]}h`);
+  return parts.join(" · ");
+}
+
+function curriculumLabel() {
   const beginner = roomsForTrack("beginner").length;
   const builder = roomsForTrack("builder").length;
-  return `${beginner} Beginner Lessons · ${FOUNDATIONS_STAGE.moduleCount} Foundations Primer Modules · ${builder} Builder Lessons · 10 Production Rooms (ROOM-00–09) · ~${total[0]}–${total[1]}h production engineering + Capstone`;
+  return `${beginner} Beginner Lessons · ${FOUNDATIONS_STAGE.moduleCount} Foundations Primer Modules · ${builder} Builder Lessons · 10 Production Rooms (ROOM-00–09) · ${curriculumHoursLabel()}`;
 }
 
 function curriculumSplit() {
@@ -1828,6 +1854,7 @@ const api = {
   ciRooms,
   project,
   curriculumHours,
+  curriculumHoursLabel,
   curriculumLabel,
   curriculumSplit,
   homepageSeo,
@@ -1871,6 +1898,7 @@ export {
   ciRooms,
   project,
   curriculumHours,
+  curriculumHoursLabel,
   curriculumLabel,
   curriculumSplit,
   homepageSeo,
