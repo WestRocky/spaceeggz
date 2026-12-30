@@ -41,9 +41,9 @@ test('homepage stays on the learning path and does not eagerly load room, operat
 test('grading labels come from the registry and CSS splits by route', () => {
   assert.equal(gradingPlanFor('beginner-01').ciGate, false);
   assert.match(gradingPlanFor('room-00').summary, /CI attestation gate/);
-  assert.deepEqual(stylesForRoute('/privacy'), ['/styles/core.css', '/styles/policy.css']);
-  assert.deepEqual(stylesForRoute('/builder/01'), ['/styles/core.css', '/styles/practice.css']);
-  assert.deepEqual(stylesForRoute('/room/00'), ['/styles/core.css', '/styles/room.css']);
+  assert.deepEqual(stylesForRoute('/privacy'), ['/styles/core.css', '/styles/policy.css', '/styles/mobile.css']);
+  assert.deepEqual(stylesForRoute('/builder/01'), ['/styles/core.css', '/styles/practice.css', '/styles/room.css', '/styles/mobile.css']);
+  assert.deepEqual(stylesForRoute('/room/00'), ['/styles/core.css', '/styles/room.css', '/styles/mobile.css']);
 });
 
 test('BUILDER-03 template pins Actions and fails closed', () => {

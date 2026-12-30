@@ -1,0 +1,212 @@
+/* Last-loaded mobile sheet. Route CSS can restore desktop grids after core.css,
+   so these rules stay in a file that is always appended last. */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html, body {
+  font-size: 16px;
+  max-width: 100%;
+}
+
+img, video, svg, canvas, iframe {
+  max-width: 100%;
+  height: auto;
+}
+
+pre, code, kbd, samp {
+  max-width: 100%;
+}
+
+pre, .table-scroll, .table-wrap, .live-benchmark-table-wrap, .tracker-table-scroll,
+.operator-eval, .operator-artifacts, .operator-brief, .compliance-alignment,
+.foundations-code, .attackbox-output, .cosign-command-wrap {
+  max-width: 100%;
+}
+
+pre, .table-scroll, .table-wrap, .live-benchmark-table-wrap, .tracker-table-scroll,
+.foundations-code, .attackbox-output {
+  overflow-x: auto;
+}
+
+p, li, dd, dt, td, th, h1, h2, h3, h4, .muted, .showcase-value, .showcase-note,
+.hq-track-start, .benchmark-metered, .lab-chrome-title, .task-header, .nav-btn {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+code, .pow-path-cell, .showcase-value, [data-live-benchmark-footnote] {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.bg-glow {
+  right: 0;
+  width: min(620px, 100vw);
+}
+
+.bg-glow-magenta {
+  left: 0;
+  width: min(560px, 100vw);
+}
+
+.app-shell, .main-content, .panel, .hero-banner, .room-workspace, .tasks-column,
+.lab-column, .lab-shell, .reference-showcase, .dash-grid, .rooms-grid, .room-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.topbar {
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+}
+
+.study-bot-fab {
+  right: max(0.75rem, env(safe-area-inset-right));
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.attackbox-drawer {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+input, select, textarea, .attackbox-input, .beginner-code {
+  font-size: 16px;
+}
+
+.btn, .nav-btn, .nav-toggle, .attackbox-btn, .study-bot-header-btn, .task-header,
+.beginner-choice, button.btn, a.btn {
+  min-height: 44px;
+}
+
+.nav-toggle {
+  width: 44px;
+  height: 44px;
+}
+
+.nav-btn {
+  min-height: 44px;
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .hero-banner,
+  .hero-stats,
+  .dash-grid,
+  .room-workspace,
+  .postmortem-grid,
+  .rooms-grid,
+  .hq-room-list,
+  .hq-track-grid,
+  .hw-grid,
+  .rank-grid,
+  .badges-grid,
+  .trust-boundary-grid,
+  .trace-grid,
+  .benchmark-separation-grid,
+  .multi-tier-grid,
+  .room-videos-grid,
+  .start-here-callout,
+  .capstone-callout,
+  .start-step,
+  .foundations-primer,
+  .dossier-grid,
+  .operator-grid,
+  .metric-grid,
+  .split-grid,
+  .two-col,
+  .lab-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .hero-banner .reference-showcase {
+    display: flex !important;
+    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .room-workspace,
+  .dash-grid,
+  .hero-banner {
+    display: grid;
+    gap: 16px;
+  }
+
+  .lab-column {
+    position: static;
+  }
+
+  .task-header,
+  .lab-chrome,
+  .room-card-top,
+  .showcase-metric,
+  .showcase-live-header,
+  .foundations-code-header,
+  .room-topbar,
+  .hq-cta-panel {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .task-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    min-height: 44px;
+    white-space: normal;
+  }
+
+  .task-header-left {
+    width: 100%;
+    min-width: 0;
+    align-items: flex-start;
+  }
+
+  .task-header .tag,
+  .lab-chrome .tag,
+  .room-meta-row .tag {
+    white-space: normal;
+    max-width: 100%;
+  }
+
+  .lab-chrome {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .showcase-metric {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .showcase-value {
+    text-align: left;
+    white-space: normal;
+    max-width: 100%;
+  }
+
+  .main-content {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+
+  .topbar-left,
+  .topbar-right,
+  .main-nav,
+  .account-cluster {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .beginner-code,
+  textarea.beginner-code {
+    white-space: pre;
+    overflow-x: auto;
+  }
+}

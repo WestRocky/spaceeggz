@@ -404,8 +404,14 @@ window.AgentBox.App = (function () {
   }
 
   function navIsActive(view) {
+    const registry = registryApi();
+    const path = normalizePath(readRoute() || pathForState());
+    if (registry && typeof registry.navViewForPath === 'function') {
+      return registry.navViewForPath(path) === view;
+    }
     if (view === 'dashboard') return currentView === 'dashboard';
     if (view === 'beginner') return activeTrack === 'beginner' || String(activeRoomId || '').startsWith('beginner-');
+    if (view === 'builder') return activeTrack === 'builder' || String(activeRoomId || '').startsWith('builder-');
     if (view === 'intermediate') {
       const room = registryRoom(activeRoomId);
       return activeTrack === 'intermediate' || (room && room.track === 'intermediate' && (currentView === 'room' || currentView === 'pow'));
@@ -415,12 +421,26 @@ window.AgentBox.App = (function () {
       return activeTrack === 'mastery' || (room && room.track === 'mastery' && (currentView === 'room' || currentView === 'pow'));
     }
     if (view === 'rooms') {
-      return (currentView === 'rooms' && !activeTrack) || currentView === 'foundations' || currentView === 'start' || currentView === 'placement';
+      return (currentView === 'rooms' && !activeTrack) || currentView === 'start' || currentView === 'placement';
     }
     if (view === 'codex') return currentView === 'codex' || currentView === 'glossary';
     if (view === 'capstone') return currentView === 'capstone';
     if (view === 'operator') return currentView === 'operator';
     return view === currentView;
+  }
+
+  function syncNavActive() {
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      const on = navIsActive(btn.dataset.view);
+      btn.classList.toggle('active', on);
+      if (on) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
+  }
+
+  function pinMobileStylesheet() {
+    const link = document.querySelector('link[rel="stylesheet"][href="/styles/mobile.css"]');
+    if (link && link.parentNode) link.parentNode.appendChild(link);
   }
 
   function refreshHud() {
@@ -437,9 +457,7 @@ window.AgentBox.App = (function () {
     if (!showPracticePills) {
       syncSoundButton(st.soundEnabled);
       document.body?.classList.toggle('dossier-view', currentView === 'operator' || currentView === 'pow');
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.toggle('active', navIsActive(btn.dataset.view));
-      });
+      syncNavActive();
       return;
     }
     const streakEl = document.getElementById('hud-streak');
@@ -459,9 +477,7 @@ window.AgentBox.App = (function () {
     syncSoundButton(st.soundEnabled);
     document.body?.classList.toggle('dossier-view', currentView === 'operator' || currentView === 'pow');
 
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.classList.toggle('active', navIsActive(btn.dataset.view));
-    });
+    syncNavActive();
   }
 
   function scrollViewToTop() {
@@ -2174,6 +2190,7 @@ window.AgentBox.App = (function () {
       for (const href of registry.stylesForRoute(path)) {
         await loadClassicStyles(href);
       }
+      pinMobileStylesheet();
     }
     const modules = currentRouteModules();
     for (const item of modules) {

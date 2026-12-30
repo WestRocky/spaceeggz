@@ -11,7 +11,7 @@ permissions:
 jobs:
   pages-dev:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -35,4 +35,4 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run lab button Playwright checks
-        run: npx playwright test tests/lab-buttons.spec.mjs tests/lab-unlock-workerd.spec.mjs tests/spa-nav-workerd.spec.mjs tests/routing.spec.mjs tests/placement.spec.mjs
+        run: npx playwright test tests/lab-buttons.spec.mjs tests/lab-unlock-workerd.spec.mjs tests/spa-nav-workerd.spec.mjs tests/routing.spec.mjs tests/placement.spec.mjs tests/mobile-overflow.spec.mjs tests/nav-active.spec.mjs

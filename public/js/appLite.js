@@ -49,9 +49,42 @@
     `;
   }
 
+  function syncNavActive() {
+    const registryApi = registry();
+    const view = registryApi && typeof registryApi.navViewForPath === 'function'
+      ? registryApi.navViewForPath(path)
+      : null;
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      const on = !!view && btn.dataset.view === view;
+      btn.classList.toggle('active', on);
+      if (on) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
+  }
+
+  function bindMobileNav() {
+    const toggle = document.getElementById('nav-toggle');
+    const nav = document.getElementById('primary-nav');
+    if (!toggle || !nav || toggle.dataset.bound === '1') return;
+    toggle.dataset.bound = '1';
+    toggle.addEventListener('click', () => {
+      const open = !nav.classList.contains('is-open');
+      nav.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    nav.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        nav.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
   function render() {
     const main = document.getElementById('main-content');
     if (!main) return;
+    syncNavActive();
+    bindMobileNav();
     const pages = window.AgentBox.SitePages;
     if (path === '/privacy' || path === '/terms' || path === '/contact') {
       const fallback = document.querySelector('[data-route-fallback]');
