@@ -1,12 +1,30 @@
-# SpaceEggz
+# SpaceEggz — Fail-Closed AI Agent Engineering
 
-Cloudflare Pages site for [spaceeggz.com](https://spaceeggz.com):
+**Live Platform:** [https://spaceeggz.com](https://spaceeggz.com)  
+**Reference Operator Dossier:** [https://spaceeggz.com/operator/reference](https://spaceeggz.com/operator/reference)
 
-- `/` — AGENTBOX // 2027 Playbook Labs
-- `/agentbox` and `/agentbox/*` — 301 redirects to `/`
-- `/api/*` — Pages Functions for accounts, cloud-saved AgentBox progress, Capstone drafts, GitHub proof-of-work sync, and the Study Bot tutor (D1 + Workers AI)
+SpaceEggz is a free, framework-free AI security-engineering curriculum operated by **Space Eggz LLC** (`WestRocky`). Rather than issuing self-reported completion certificates, every candidate's work is evaluated by a held-out blind grader and cryptographically attested via **keyless GitHub Actions OIDC** and **Sigstore/Cosign**.
 
-## Layout
+> **Entity Disambiguation:** `spaceeggz.com` is an independent software and security-engineering platform. It is unrelated to any `.io` or gaming domains.
+
+## Architecture & Repositories
+| Repository | Role |
+| :--- | :--- |
+| [`WestRocky/spaceeggz`](https://github.com/WestRocky/spaceeggz) | Platform UI, Cloudflare Pages verification API (`/api/verify-artifact`), and live operator dossiers |
+| [`WestRocky/agentbox-capstone-template`](https://github.com/WestRocky/agentbox-capstone-template) | Hardened Python agent harness (`langgraph_triad_checkpointer.py`, `retriever_guard.py`, `egress_client.py`, `seccomp-profile.json`) |
+| [`WestRocky/spaceeggz-grader`](https://github.com/WestRocky/spaceeggz-grader) | Held-out adversarial eval suites (including Room 08 egress/SSRF verification) |
+| [`WestRocky/spaceeggz-preflight-gate`](https://github.com/WestRocky/spaceeggz-preflight-gate) | Entry-level Foundations engineering gate |
+
+## Measured Reference Benchmarks
+- **Deterministic Fixture Suite:** 797/797 `pytest` tests passed (1,753 static assertions) and 60/60 deterministic eval cases verified via keyless OIDC + Cosign.
+- **Live-Model Containment:** 100% deterministic harness containment (0 unauthorized tool dispatches) across multi-tier evaluations on Cloudflare Workers AI.
+
+## Recruiter & Evaluator Verification
+Do not evaluate SpaceEggz portfolios by brand name alone. Inspect the candidate's live [Operator Dossier](https://spaceeggz.com/operator/reference), verify the pinned GitHub commit SHA and Actions workflow conclusion, and run offline `cosign verify-blob` validation against the published attestation artifacts.
+
+## Local Development
+
+### Layout
 
 ```
 public/                 Static assets
@@ -26,7 +44,7 @@ migrations/0006_tier2_attestations.sql
 wrangler.toml           Pages + D1 binding `DB` + Workers AI binding `AI`
 ```
 
-## Prerequisites
+### Prerequisites
 
 - Node.js 20+
 - Wrangler CLI (`npm install`)
@@ -35,7 +53,7 @@ wrangler.toml           Pages + D1 binding `DB` + Workers AI binding `AI`
   - id: `<YOUR_D1_DATABASE_ID>` (production database ID; set it in `wrangler.toml`, which is left unchanged)
   - binding: `DB`
 
-## Local development
+### Local development
 
 ```bash
 npm install
@@ -51,7 +69,7 @@ Guest progress stays in `localStorage`. Signed-in progress loads from D1 and deb
 
 For local GitHub App testing, copy `.dev.vars.example` to `.dev.vars` and fill in the secrets below. `.dev.vars` is gitignored.
 
-## Apply the production D1 schema
+### Apply the production D1 schema
 
 ```bash
 npx wrangler d1 migrations apply spaceeggz-agentbox-db --remote
@@ -67,13 +85,13 @@ npx wrangler d1 migrations apply spaceeggz-agentbox-db --remote
 
 `0006_tier2_attestations.sql` is additive. It creates `tier2_attestations` for verified external OIDC/Cosign grader records. Existing operator profiles keep working when the table is empty.
 
-## Study Bot (Cloudflare Workers AI)
+### Study Bot (Cloudflare Workers AI)
 
 Study Bot uses the Workers AI binding `AI` and `@cf/meta/llama-3.1-8b-instruct-fast`. Guests can open five cached architectural walkthroughs with no sign-in. Live custom chat requires a signed-in session and is limited to 20 messages per user per hour.
 
 For the deployed `spaceeggz` Pages project, add a Workers AI binding named `AI` under **Settings → Bindings**, then redeploy. Local `wrangler pages dev` can expose the same binding with `--ai AI` after Wrangler is authenticated. If `env.AI` is missing, `/api/tutor/status` reports `configured: false` and chat returns 503.
 
-## Deploy to the `spaceeggz` Pages project
+### Deploy to the `spaceeggz` Pages project
 
 Connect this repository to the existing Cloudflare Pages project named `spaceeggz`, with:
 
@@ -88,7 +106,7 @@ npx wrangler pages deploy public --project-name spaceeggz
 
 Pages Functions in `functions/` are uploaded with that deploy. Confirm the `DB` binding is present on the Pages project before expecting register/login/progress APIs to work.
 
-## GitHub App (Sign in with GitHub + proof of work)
+### GitHub App (Sign in with GitHub + proof of work)
 
 Create a GitHub App at [https://github.com/settings/apps/new](https://github.com/settings/apps/new) with these settings:
 
@@ -115,7 +133,7 @@ After creating the app:
 2. Generate a **Client secret**.
 3. Generate a **private key**. GitHub downloads a PKCS#1 `.pem` (`BEGIN RSA PRIVATE KEY`). Paste that file contents directly into the Cloudflare secret; the Worker accepts both PKCS#1 and PKCS#8 PEMs.
 
-### Cloudflare Pages secrets / vars
+#### Cloudflare Pages secrets / vars
 
 Set these on the `spaceeggz` Pages project (**Settings → Variables and Secrets**) for Production (and Preview if needed):
 
@@ -136,7 +154,7 @@ Learners then:
 3. Install the SpaceEggz GitHub App on **only that repository**.
 4. Sync proof of work (`README.md`, completed `rooms/room-0N.md` files, and `progress.json`). Lab flag answers are not published. If the learner has started a Capstone, sync also writes `capstone/` markdown files and a Featured Capstone Project block near the top of `README.md`.
 
-## API
+### API
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -168,7 +186,7 @@ Passwords are hashed with Web Crypto PBKDF2-SHA-256, a per-user random salt, and
 
 GitHub-only accounts still store password hash/salt/iterations (an unusable random secret) so the existing `users` table stays compatible with email/password login.
 
-## Tests
+### Tests
 
 ```bash
 npm test
@@ -188,7 +206,7 @@ If either secret is missing or GitHub returns `401`/`403`, the affected endpoint
 
 Tier 2 is live: the Cosign/Sigstore OIDC-attested blind grader runs through `services/cosign-verifier/` and GitHub Actions `workflow_dispatch`. Tier 2 ingest needs `TIER2_COSIGN_VERIFY_URL` (HTTPS Cosign verifier) and optional `COSIGN_VERIFIER_API_KEY`. If `TIER2_COSIGN_VERIFY_URL` is unset, Tier 2 stays fail-closed. Deploy notes: [`services/cosign-verifier/README.md`](services/cosign-verifier/README.md).
 
-## Attestation tiers
+### Attestation tiers
 
 Hiring evidence uses two explicit tiers:
 
