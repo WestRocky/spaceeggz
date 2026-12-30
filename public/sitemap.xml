@@ -19,12 +19,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://spaceeggz.com/foundations</loc>
-    <lastmod>2026-12-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://spaceeggz.com/learning-path</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
@@ -32,6 +26,12 @@
   </url>
   <url>
     <loc>https://spaceeggz.com/beginner</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://spaceeggz.com/foundations</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

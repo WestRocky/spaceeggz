@@ -124,7 +124,7 @@ async function overflowProblems(page) {
   });
 }
 
-for (const width of [375, 390]) {
+for (const width of [320, 375, 390]) {
   test.describe(`mobile overflow at ${width}px`, () => {
     test.use({
       viewport: { width, height: 844 },

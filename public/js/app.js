@@ -609,32 +609,46 @@ window.AgentBox.App = (function () {
     Store.save();
   }
 
-  function renderHomepageChooser() {
+  function homepageTrackCards() {
     const reg = registryApi();
     const tracks = (reg && Array.isArray(reg.tracks)) ? reg.tracks : [];
-    if (!tracks.length) return '';
-    return `
-      <section class="hq-track-chooser" data-homepage-chooser>
-        <div class="eyebrow">CHOOSE YOUR STARTING TRACK</div>
-        <div class="hq-track-grid">
-          ${tracks.map((track) => {
-            const start = registryRow(track.startRoomId, 'learning-path');
-            const startTitle = (start && start.title) || '';
-            return `
-              <a class="hq-track-card" href="${escapeHtml(track.route)}" data-homepage-choice="${escapeHtml(track.id)}" data-homepage-track="${escapeHtml(track.id)}">
-                <span class="hq-track-choice">${escapeHtml(track.homepageChoice)}</span>
-                <strong>${escapeHtml(track.label)}</strong>
-                <span class="muted">${escapeHtml(track.summary)}</span>
-                <span class="mono hq-track-start">Starts at ${escapeHtml((start && start.code) || track.startRoomId)} · ${escapeHtml(startTitle)}</span>
-              </a>
-            `;
-          }).join('')}
+    const order = (reg && Array.isArray(reg.learningPathOrder) && reg.learningPathOrder.length)
+      ? reg.learningPathOrder
+      : ['beginner', 'foundations', 'builder', 'intermediate', 'mastery'];
+    return order.map((id) => {
+      if (id === 'foundations') {
+        return `
           <a class="hq-track-card" href="/foundations" data-homepage-choice="foundations" data-foundations-bridge-card>
             <span class="hq-track-choice">Bridge after Beginner</span>
             <strong>Foundations Primer</strong>
             <span class="muted">Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, and Git/CI before ROOM-00.</span>
             <span class="mono hq-track-start">5 modules · required bridge unless you already know the prerequisites</span>
           </a>
+        `;
+      }
+      const track = tracks.find((item) => item.id === id);
+      if (!track) return '';
+      const start = registryRow(track.startRoomId, 'learning-path');
+      const startTitle = (start && start.title) || '';
+      return `
+        <a class="hq-track-card" href="${escapeHtml(track.route)}" data-homepage-choice="${escapeHtml(track.id)}" data-homepage-track="${escapeHtml(track.id)}">
+          <span class="hq-track-choice">${escapeHtml(track.homepageChoice)}</span>
+          <strong>${escapeHtml(track.label)}</strong>
+          <span class="muted">${escapeHtml(track.summary)}</span>
+          <span class="mono hq-track-start">Starts at ${escapeHtml((start && start.code) || track.startRoomId)} · ${escapeHtml(startTitle)}</span>
+        </a>
+      `;
+    }).join('');
+  }
+
+  function renderHomepageChooser() {
+    const cards = homepageTrackCards();
+    if (!cards.trim()) return '';
+    return `
+      <section class="hq-track-chooser" data-homepage-chooser>
+        <div class="eyebrow">CHOOSE YOUR STARTING TRACK</div>
+        <div class="hq-track-grid">
+          ${cards}
         </div>
         <p class="muted" data-foundations-chooser-note>After Beginner, complete the <a href="/foundations">Engineering Foundations Primer</a> and the <a href="/builder">Builder track</a> before Intermediate ROOM-00 unless you already know the prerequisites. Use the <a href="/placement">placement diagnostic</a> for an untimed recommendation. It does not unlock rooms.</p>
       </section>
@@ -889,20 +903,25 @@ window.AgentBox.App = (function () {
           </p>
           <nav class="track-switcher" aria-label="Learning tracks" data-track-switcher>
             <a class="btn btn-sm ${!activeTrack ? 'btn-primary' : ''}" href="/learning-path">All tracks</a>
-            ${tracks.map((track) => `<a class="btn btn-sm ${activeTrack === track.id ? 'btn-primary' : ''}" href="${escapeHtml(track.route)}" data-track-link="${escapeHtml(track.id)}">${escapeHtml(track.label)}</a>`).join('')}
-            <a class="btn btn-sm" href="/foundations" data-track-link="foundations">Foundations Primer</a>
+            ${((reg && Array.isArray(reg.learningPathOrder)) ? reg.learningPathOrder : ['beginner', 'foundations', 'builder', 'intermediate', 'mastery']).map((id) => {
+              if (id === 'foundations') return `<a class="btn btn-sm" href="/foundations" data-track-link="foundations">Foundations Primer</a>`;
+              const track = tracks.find((item) => item.id === id);
+              if (!track) return '';
+              return `<a class="btn btn-sm ${activeTrack === track.id ? 'btn-primary' : ''}" href="${escapeHtml(track.route)}" data-track-link="${escapeHtml(track.id)}">${escapeHtml(track.label)}</a>`;
+            }).join('')}
           </nav>
         </div>
       </div>
 
       ${bannerHtml}
 
-      ${(activeTrack ? [activeTrack] : (tracks.length ? tracks.map((track) => track.id) : [null])).map((trackId) => {
+      ${(activeTrack ? [activeTrack] : ((reg && Array.isArray(reg.learningPathOrder)) ? reg.learningPathOrder : (tracks.length ? tracks.map((track) => track.id) : [null]))).map((trackId) => {
         const track = tracks.find((item) => item.id === trackId);
-        const trackFiltered = trackId ? filtered.filter((room) => room.track === trackId) : filtered;
-        if (!trackFiltered.length) return '';
-        const foundations = registryApi() && registryApi().foundationsStage;
-        const foundationsBlock = (!activeTrack && trackId === 'intermediate' && foundations) ? `
+        const trackFiltered = trackId && trackId !== 'foundations' ? filtered.filter((room) => room.track === trackId) : filtered;
+        if (trackId === 'foundations') {
+          const foundations = registryApi() && registryApi().foundationsStage;
+          if (activeTrack || !foundations) return '';
+          return `
       <section class="track-section" data-track-section="foundations">
         <div class="track-section-header">
           <h2>${escapeHtml(foundations.label)}</h2>
@@ -916,9 +935,10 @@ window.AgentBox.App = (function () {
             <a class="btn btn-sm" href="/room/00">Skip to ROOM-00 if you already know Python, pytest, and Git</a>
           </div>
         </article>
-      </section>` : '';
+      </section>`;
+        }
+        if (!trackFiltered.length) return '';
         return `
-      ${foundationsBlock}
       <section class="track-section" data-track-section="${escapeHtml(trackId)}">
         <div class="track-section-header">
           <h2>${escapeHtml((track && track.label) || trackId)}</h2>

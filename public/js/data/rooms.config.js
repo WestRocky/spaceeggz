@@ -1184,6 +1184,10 @@ const FOUNDATIONS_STAGE = {
   summary: "Python 3.12+ and pytest, JSON Schema and Pydantic, resilient HTTP/LLM calls, CLI forensics, Git/CI, and a first tool-calling agent loop."
 };
 
+// Canonical learner order. TRACKS stays the four room tracks; Foundations sits
+// between Beginner and Builder, matching the top nav.
+const LEARNING_PATH_ORDER = ["beginner", "foundations", "builder", "intermediate", "mastery"];
+
 const PRIVACY_POLICY = {
   effectiveDate: "December 30, 2026",
   operator: "Space Eggz LLC (a Colorado limited liability company), operating SpaceEggz.",
@@ -1226,9 +1230,9 @@ const SITE_PAGES = [
   { path: "/", title: "SpaceEggz — Fail-Closed AI Agent Engineering", description: "Free, hands-on AI security-engineering curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.", h1: "Start with Beginner, then Builder, then the security tracks." },
   { path: "/portfolio", title: "Public portfolio settings — SpaceEggz", description: "Opt in to a public SpaceEggz profile that lists only server-verified completions.", h1: "Public portfolio" },
   { path: "/start-here", title: "Start Here — SpaceEggz", description: "Four-step orientation and prerequisites checklist before the SpaceEggz rooms.", h1: "Start Here" },
-  { path: "/foundations", title: "Engineering Foundations Primer — SpaceEggz", description: "Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, Git/CI, and a first tool-calling agent loop before ROOM-00.", h1: "Engineering Foundations Primer" },
   { path: "/learning-path", title: "Learning Path — SpaceEggz", description: "Beginner lessons, Foundations Primer, Builder lessons, and ten sequential production rooms from ROOM-00 through ROOM-09.", h1: "Learning Path" },
   { path: "/beginner", title: "Beginner Track — SpaceEggz", description: "Three local beginner lessons: what an agent is, tool calling, and a simple multi-step loop.", h1: "Beginner Track" },
+  { path: "/foundations", title: "Engineering Foundations Primer — SpaceEggz", description: "Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, Git/CI, and a first tool-calling agent loop before ROOM-00.", h1: "Engineering Foundations Primer" },
   { path: "/builder", title: "Builder Track — SpaceEggz", description: "Eight builder lessons: tool loops, hybrid retrieval, fail-closed evals, memory, MCP servers, orchestration, tracing, and deploy.", h1: "Builder Track" },
   { path: "/intermediate", title: "Intermediate Track — SpaceEggz", description: "ROOM-00 through ROOM-03: fail-closed verifiers, injection defenses, secret hygiene, and approval gates.", h1: "Intermediate Track" },
   { path: "/mastery", title: "Mastery Track — SpaceEggz", description: "ROOM-04 through ROOM-09: multi-agent taint, routing, observability, RAG AuthZ, sandboxing, and recovery.", h1: "Mastery Track" },
@@ -1833,6 +1837,7 @@ const api = {
   publicRoutes,
   pageMeta,
   foundationsStage: FOUNDATIONS_STAGE,
+  learningPathOrder: LEARNING_PATH_ORDER,
   sitePages: SITE_PAGES,
   actionPins: ACTION_PINS,
   capstoneGate: CAPSTONE_GATE,
@@ -1875,6 +1880,7 @@ export {
   publicRoutes,
   pageMeta,
   FOUNDATIONS_STAGE as foundationsStage,
+  LEARNING_PATH_ORDER as learningPathOrder,
   SITE_PAGES as sitePages,
   ACTION_PINS as actionPins,
   CAPSTONE_GATE as capstoneGate,

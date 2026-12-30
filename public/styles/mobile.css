@@ -42,6 +42,27 @@ code, .pow-path-cell, .showcase-value, [data-live-benchmark-footnote] {
   word-break: break-word;
 }
 
+strong, .mono {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.portfolio-asset-header {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.portfolio-asset-header > .mono,
+.portfolio-asset-header > strong {
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .bg-glow {
   right: 0;
   width: min(620px, 100vw);

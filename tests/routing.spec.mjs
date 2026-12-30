@@ -266,6 +266,8 @@ test.describe('History API routing', () => {
     const diagnostics = await attachDiagnostics(page);
     await page.goto(spa.base + '/', { waitUntil: 'networkidle' });
     await expect(page.locator('[data-homepage-chooser]')).toBeVisible();
+    const homepageChoices = await page.locator('[data-homepage-choice]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-homepage-choice')));
+    expect(homepageChoices).toEqual(['beginner', 'foundations', 'builder', 'intermediate', 'mastery']);
 
     await page.locator('[data-homepage-choice="beginner"]').click();
     await expect.poll(() => new URL(page.url()).pathname).toBe('/beginner');
