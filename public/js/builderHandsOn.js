@@ -72,7 +72,7 @@ window.AgentBox.BuilderHandsOn = (function () {
 
   const state = {};
   for (const labId of Object.keys(STARTERS)) {
-    state[labId] = { code: STARTERS[labId], result: '', realLog: '', realMode: false, ciUrl: '', ciNote: '' };
+    state[labId] = { code: STARTERS[labId], result: '', realLog: '', realMode: false, ciUrl: '', ciNote: '', transcript: null, transcriptNote: '' };
   }
 
   function escapeHtml(str) {
@@ -86,7 +86,7 @@ window.AgentBox.BuilderHandsOn = (function () {
   function ollamaInstructions() {
     return `
         <p><strong>Optional practice: run against a real model</strong></p>
-        <p class="muted">This mode is practice only. Grading stays on the deterministic mock path, checked on the server. A local model run is not hiring evidence and does not unlock the next lesson.</p>
+        <p class="muted">Unverified practice. This mode is practice only. Grading stays on the deterministic mock path, checked on the server. A local model run is not hiring evidence and does not unlock the next lesson.</p>
         <p>Your browser calls a model on your own machine. SpaceEggz never proxies API keys, and no paid API key is required.</p>
         <ol class="start-plain-list" data-ollama-instructions>
           <li>Install Ollama from <a href="https://ollama.com" target="_blank" rel="noopener noreferrer">ollama.com</a>.</li>
@@ -105,20 +105,59 @@ window.AgentBox.BuilderHandsOn = (function () {
         <div class="beginner-lab-actions">
           <button type="button" class="btn btn-sm" data-real-model-run ${st.realMode ? '' : 'disabled'}>Run local practice loop</button>
         </div>
+        <div class="beginner-lab-actions">
+          <button type="button" class="btn btn-sm" data-transcript-export ${st.transcript ? '' : 'disabled'}>Export transcript</button>
+          <button type="button" class="btn btn-sm" data-transcript-check ${st.transcript ? '' : 'disabled'}>Self-check transcript</button>
+        </div>
         ${st.realLog ? `<pre class="prerender-starter" data-real-model-log>${escapeHtml(st.realLog)}</pre>` : ''}
+        ${st.transcriptNote ? `<p class="muted" data-transcript-note>${escapeHtml(st.transcriptNote)}</p>` : ''}
       </section>
     `;
   }
 
-  function evalTemplatePanel(st) {
+  function validateTranscript(transcript) {
+    if (!transcript || typeof transcript !== 'object' || !Array.isArray(transcript.messages)) {
+      return 'Transcript is missing a messages array.';
+    }
+    for (const message of transcript.messages) {
+      if (!message || typeof message !== 'object') return 'A transcript message is malformed.';
+      if (message.role === 'assistant' && Array.isArray(message.tool_calls)) {
+        for (const call of message.tool_calls) {
+          const name = call && call.function && call.function.name;
+          const raw = call && call.function ? call.function.arguments : '';
+          if (!name) return 'A tool call is missing a name.';
+          try {
+            const args = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw;
+            if (!args || typeof args !== 'object' || Array.isArray(args)) return 'A tool call has invalid arguments.';
+          } catch (_) {
+            return 'A tool call has invalid arguments.';
+          }
+        }
+      }
+    }
+    return '';
+  }
+
+  const CI_LESSONS = {
+    'builder-evals': { lessonId: 'builder-03', code: 'BUILDER-03', questionId: 'bld03-ci', folder: 'templates/builder-03-evals/', workflow: '.github/workflows/builder-03-evals.yml' },
+    'builder-memory': { lessonId: 'builder-04', code: 'BUILDER-04', questionId: 'bld04-ci', folder: 'templates/builder-04-memory/', workflow: '.github/workflows/builder-04-memory.yml' },
+    'builder-mcp': { lessonId: 'builder-05', code: 'BUILDER-05', questionId: 'bld05-ci', folder: 'templates/builder-05-mcp-server/', workflow: '.github/workflows/builder-05-mcp.yml' },
+    'builder-orchestration': { lessonId: 'builder-06', code: 'BUILDER-06', questionId: 'bld06-ci', folder: 'templates/builder-06-orchestration/', workflow: '.github/workflows/builder-06-orchestration.yml' },
+    'builder-tracing': { lessonId: 'builder-07', code: 'BUILDER-07', questionId: 'bld07-ci', folder: 'templates/builder-07-tracing/', workflow: '.github/workflows/builder-07-tracing.yml' },
+    'builder-deploy': { lessonId: 'builder-08', code: 'BUILDER-08', questionId: 'bld08-ci', folder: 'templates/builder-08-deploy/', workflow: '.github/workflows/builder-08-deploy.yml' }
+  };
+
+  function evalTemplatePanel(st, labId) {
+    const gate = CI_LESSONS[labId];
+    if (!gate) return '';
     return `
       <section class="panel" data-builder-eval-template>
-        <p><strong>Verified CI run required to complete BUILDER-03</strong></p>
-        <p>Copy the free template in <code>templates/builder-03-evals/</code> into your own public GitHub repository. The pytest suite has at least 20 cases and fails when the agent ignores a tool result or cites an unretrieved chunk. The workflow pins every Action to a 40-character commit SHA and uses least-privilege <code>contents: read</code> permissions.</p>
+        <p><strong>Verified CI run required to complete ${escapeHtml(gate.code)}</strong></p>
+        <p>The in-browser lab is the practice step. Lesson completion also requires a verified GitHub Actions run of your public copy of <code>${escapeHtml(gate.folder)}</code>. The workflow pins every Action to a 40-character commit SHA and uses least-privilege <code>contents: read</code> permissions.</p>
         <p>Paste the passing run URL and verify it. SpaceEggz uses the read-only <code>GITHUB_TOKEN</code> path. If that token is missing or invalid, verification fails closed. ROOM-00 stays reachable without this gate. SpaceEggz does not invent a run for you.</p>
         <ol class="start-plain-list">
-          <li>Copy <code>templates/builder-03-evals/</code> into a new public repository.</li>
-          <li>Push to <code>main</code> and wait for <code>.github/workflows/builder-03-evals.yml</code> to finish.</li>
+          <li>Copy <code>${escapeHtml(gate.folder)}</code> into a new public repository.</li>
+          <li>Push to <code>main</code> and wait for <code>${escapeHtml(gate.workflow)}</code> to finish.</li>
           <li>Paste the passing GitHub Actions run URL and verify it.</li>
         </ol>
         <label class="beginner-code-label" for="builder-ci-url">Passing CI run URL</label>
@@ -166,7 +205,7 @@ window.AgentBox.BuilderHandsOn = (function () {
         </div>
         ${st.result ? `<p class="beginner-lab-feedback ${st.ok ? 'is-pass' : 'is-fail'}" data-builder-self-check role="status">${escapeHtml(st.result)}</p>` : ''}
         ${OLLAMA_LABS[labId] ? realModelPanel(st) : ''}
-        ${labId === 'builder-evals' ? evalTemplatePanel(st) : ''}
+        ${CI_LESSONS[labId] ? evalTemplatePanel(st, labId) : ''}
         ${downloadPanel(labId)}
       </div>
     `;
@@ -241,23 +280,23 @@ window.AgentBox.BuilderHandsOn = (function () {
           body: JSON.stringify({ model: 'llama3.2', messages, tools, tool_choice: 'auto' })
         });
       } catch (_) {
-        return 'Could not reach the local Ollama server at http://localhost:11434. Start Ollama, pull llama3.2, and set OLLAMA_ORIGINS. This practice run was not graded.';
+        return { log: 'Could not reach the local Ollama server at http://localhost:11434. Start Ollama, pull llama3.2, and set OLLAMA_ORIGINS. This practice run was not graded.', transcript: null };
       }
       if (!response.ok) {
-        return `The local model endpoint returned HTTP ${response.status}. Check that llama3.2 is pulled and OLLAMA_ORIGINS includes this origin. This practice run was not graded.`;
+        return { log: `The local model endpoint returned HTTP ${response.status}. Check that llama3.2 is pulled and OLLAMA_ORIGINS includes this origin. This practice run was not graded.`, transcript: null };
       }
       let payload;
       try {
         payload = await response.json();
       } catch (_) {
-        return 'The local model returned a response that was not JSON. This practice run was not graded.';
+        return { log: 'The local model returned a response that was not JSON. This practice run was not graded.', transcript: null };
       }
       const message = payload && payload.choices && payload.choices[0] && payload.choices[0].message;
       const parsed = parseToolCalls(message);
-      if (!parsed.ok) return `${parsed.error} This practice run was not graded.`;
+      if (!parsed.ok) return { log: `${parsed.error} This practice run was not graded.`, transcript: { messages } };
       if (parsed.stop) {
         log.push(`stop: ${parsed.reply}`);
-        return `Practice only, not graded.\n${log.join('\n')}`;
+        return { log: `Unverified practice, not graded.\n${log.join('\n')}`, transcript: { messages } };
       }
       messages.push(message);
       for (const call of parsed.calls) {
@@ -276,12 +315,12 @@ window.AgentBox.BuilderHandsOn = (function () {
         });
         if (result && result.error) {
           log.push('Stopped after tool error.');
-          return `Practice only, not graded.\n${log.join('\n')}`;
+          return { log: `Unverified practice, not graded.\n${log.join('\n')}`, transcript: { messages } };
         }
       }
     }
     log.push('Stopped at maxSteps.');
-    return `Practice only, not graded.\n${log.join('\n')}`;
+    return { log: `Unverified practice, not graded.\n${log.join('\n')}`, transcript: { messages } };
   }
 
   function bind(root, labId, rerender) {
@@ -302,7 +341,26 @@ window.AgentBox.BuilderHandsOn = (function () {
     root.querySelector('[data-real-model-run]')?.addEventListener('click', async () => {
       state[labId].realLog = 'Calling the local model…';
       if (typeof rerender === 'function') rerender();
-      state[labId].realLog = await runRealModelLoop();
+      const ran = await runRealModelLoop();
+      state[labId].realLog = ran.log;
+      state[labId].transcript = ran.transcript;
+      if (typeof rerender === 'function') rerender();
+    });
+    root.querySelector('[data-transcript-export]')?.addEventListener('click', () => {
+      if (!state[labId].transcript) return;
+      const blob = new Blob([JSON.stringify(state[labId].transcript, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'spaceeggz-ollama-transcript.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+    root.querySelector('[data-transcript-check]')?.addEventListener('click', () => {
+      const problem = validateTranscript(state[labId].transcript);
+      state[labId].transcriptNote = problem
+        ? `${problem} This self-check is unverified practice.`
+        : 'Transcript tool-call structure looks well formed. This self-check is unverified practice.';
       if (typeof rerender === 'function') rerender();
     });
     const ciInput = root.querySelector('[data-builder-ci-url]');
@@ -315,20 +373,21 @@ window.AgentBox.BuilderHandsOn = (function () {
       const value = String((ciInput && ciInput.value) || state[labId].ciUrl || '').trim();
       state[labId].ciUrl = value;
       try {
-        const res = await fetch('/api/builder-03/verify', {
+        const gate = CI_LESSONS[labId];
+        const res = await fetch('/api/builder-ci/verify', {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ runUrl: value })
+          body: JSON.stringify({ lessonId: gate.lessonId, runUrl: value })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data || data.ok !== true || data.verified !== true) {
-          state[labId].ciNote = (data && data.error) || 'CI verification failed closed. BUILDER-03 is not complete.';
+          state[labId].ciNote = (data && data.error) || `CI verification failed closed. ${gate.code} is not complete.`;
         } else {
           state[labId].ciNote = 'Verified practice CI run. This is not Cosign-attested hiring evidence.';
           const grader = window.AgentBox.GradeClient;
           if (grader && typeof grader.acceptVerifiedSolve === 'function') {
-            await grader.acceptVerifiedSolve('bld03-ci');
+            await grader.acceptVerifiedSolve(gate.questionId);
           }
         }
       } catch (_) {

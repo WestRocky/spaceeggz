@@ -40,7 +40,7 @@ test('functions/ never combines or falls back between GITHUB_TOKEN and GRADER_DI
   assert.ok(githubHits.length > 0);
   assert.ok(dispatchHits.length > 0);
   for (const hit of githubHits) {
-    assert.match(hit, /^functions\/_lib\/(evalArtifact|verifyArtifact|builder03Verify)\.js:\d+$/);
+    assert.match(hit, /^functions\/_lib\/(evalArtifact|verifyArtifact|builder03Verify|builderCiVerify)\.js:\d+$/);
   }
   for (const hit of dispatchHits) {
     assert.match(hit, /^functions\/_lib\/attestation\.js:\d+$/);

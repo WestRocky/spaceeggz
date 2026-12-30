@@ -1,0 +1,14 @@
+{
+  "testFile": "tests/server.test.mjs",
+  "exact": 8,
+  "required": [
+    "initialize handshake",
+    "tools/list returns drill tools",
+    "tools/call runs add_numbers",
+    "tools/call validates input",
+    "unknown method fails closed",
+    "unknown tool fails closed",
+    "stdio server stays up for a second call",
+    "required test manifest is intact"
+  ]
+}

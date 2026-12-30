@@ -79,8 +79,8 @@ const EXPECTED = {
     "title": "Multi-Agent Taint Provenance & Swarm Routing",
     "pillar": "MULTI-AGENT TAINT & ROUTING",
     "duration": "75m brief · 7–9h crucible",
-    "lab": "ROOM-04 // Researcher → Builder → Verifier Taint Boundary & Graph Debugger",
-    "concept": "Contain indirect payloads inside a Researcher → Builder → Verifier state graph using immutable taint labels, strict typed schema edges, non-bypassable Verifier approval, and hard hop/checkpoint integrity bounds.",
+    "lab": "ROOM-04 // Planner → worker → reviewer taint boundary and graph debugger",
+    "concept": "Attack the BUILDER-06 planner → worker → reviewer system using immutable taint labels, strict typed schema edges, non-bypassable reviewer approval, and hard hop/checkpoint integrity bounds.",
     "digest": "ROOM04-VERIFIED:30804a4daabe",
     "audits": 4,
     "files": [

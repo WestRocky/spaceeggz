@@ -66,12 +66,14 @@ test('SCIB-94 Fix 6-7: footer has zero middots on wrappable rows, mobile table s
   assert.match(css, /\.auth-modal \{\s*z-index: 200;/);
 
   const app = readFileSync('public/js/app.js', 'utf8');
+  const privacySource = readFileSync('public/js/data/rooms.config.js', 'utf8');
   assert.match(app, /const PRIVACY_CONTACT_EMAIL = 'privacy@spaceeggz\.com';/);
   assert.match(app, /const TERMS_GOVERNING_LAW = 'State of Colorado, United States';/);
-  assert.match(app, /Effective Date:<\/strong> December 27, 2026/);
-  assert.match(app, /Cloudflare D1/);
-  assert.match(app, /@cf\/meta\/llama-3\.1-8b-instruct-fast/);
-  assert.match(app, /Do not paste secrets, API keys, credentials, or sensitive personal data into Study Bot/);
+  assert.match(app, /renderPrivacyPolicyList/);
+  assert.match(privacySource, /effectiveDate: "December 30, 2026"/);
+  assert.match(privacySource, /Cloudflare D1/);
+  assert.match(privacySource, /@cf\/meta\/llama-3\.1-8b-instruct-fast/);
+  assert.match(privacySource, /Do not paste secrets, API keys, credentials, or sensitive personal data into Study Bot/);
   assert.doesNotMatch(app, /request account deletion via GitHub Issues/i);
   assert.doesNotMatch(app, /\[PRIVACY_CONTACT_EMAIL\]/);
   assert.match(app, /Disclaimer of Warranties/);

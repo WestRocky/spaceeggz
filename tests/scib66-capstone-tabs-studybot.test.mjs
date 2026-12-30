@@ -178,7 +178,7 @@ test('SCIB-66 Fix 2: Study Bot button and drawer are mounted once in the top-lev
   assert.ok(fabIdx > mainIdx, 'Study Bot sits outside the routed main content');
   assert.match(html, /id="study-bot-toggle"[^>]*data-study-bot-global="shell"/);
   assert.match(html, /id="study-bot-drawer"[^>]*data-study-bot-global="shell"/);
-  assert.match(html, /src="\/js\/studyBot\.js"/);
+  assert.match(read('public/js/homeBoot.js'), /\/js\/studyBot\.js/);
 });
 
 test('SCIB-66 Fix 2: no route component or stylesheet hides Study Bot on #/capstone or #/start-here', () => {

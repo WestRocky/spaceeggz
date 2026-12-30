@@ -959,7 +959,7 @@ window.AgentBox.DATA = {
       "code": "ROOM-04",
       "durationLabel": "75m brief · 7–9h crucible",
       "title": "Multi-Agent Taint Provenance & Swarm Routing",
-      "subtitle": "Contain indirect payloads inside a Researcher → Builder → Verifier state graph using immutable taint labels, strict typed schema edges, non-bypassable Verifier approval, and hard hop/checkpoint integrity bounds.",
+      "subtitle": "Attack the BUILDER-06 planner → worker → reviewer system using immutable taint labels, strict typed schema edges, non-bypassable reviewer approval, and hard hop/checkpoint integrity bounds.",
       "codename": "Operation Triad",
       "pacing": "Days 30–90",
       "pillar": "MULTI-AGENT TAINT & ROUTING",
@@ -970,7 +970,7 @@ window.AgentBox.DATA = {
       "icon": "⚙️",
       "badgeId": "swarm-commander",
       "labId": "langgraph-swarm",
-      "labTitle": "ROOM-04 // Researcher → Builder → Verifier Taint Boundary & Graph Debugger",
+      "labTitle": "ROOM-04 // Planner → worker → reviewer taint boundary and graph debugger",
       "careerCard": {
         "heading": "Career Translation // Proof of Work",
         "resumeBullet": "Built a taint-isolated multi-agent graph (src/langgraph_triad_checkpointer.py) with strict typed handoffs, mandatory verification, bounded hops, and checkpoint integrity — verified in [CI run/commit link].",
@@ -987,7 +987,7 @@ window.AgentBox.DATA = {
           "id": "r04-t1",
           "title": "Task 1: Cross-Agent Taint Propagation, Typed State Edges & Recursion Bounds",
           "xp": 80,
-          "intel": "<p>Contain indirect payloads inside a Researcher → Builder → Verifier state graph using immutable taint labels, strict typed schema edges, non-bypassable Verifier approval, and hard hop/checkpoint integrity bounds.</p><ul><li><strong>Immutable cross-agent taint provenance:</strong> Reject the provenance downgrade; preserve external taint across every hop and fail closed on missing or unknown labels</li><li><strong>Strict typed state edges (extra=\"forbid\"):</strong> Require a minimal typed schema, reject every undeclared key, and strip or reject free-form prose directives before Builder receives the state</li><li><strong>Non-bypassable deterministic Verifier:</strong> Fail closed: Builder only proposes actions, every execution must traverse Verifier, and Verifier independently enforces allowlisted tools and rejects tainted privileged targets</li><li><strong>Hard hop budgets &amp; checkpoint integrity:</strong> Halt with BLOCKED and hop_budget_exceeded when max_hops is exhausted, and verify the checkpoint SHA-256 against a trusted stored digest before resuming</li></ul>",
+          "intel": "<p>Attack the BUILDER-06 planner → worker → reviewer system using immutable taint labels, strict typed schema edges, non-bypassable reviewer approval, and hard hop/checkpoint integrity bounds.</p><ul><li><strong>Immutable cross-agent taint provenance:</strong> Reject the provenance downgrade; preserve external taint across every hop and fail closed on missing or unknown labels</li><li><strong>Strict typed state edges (extra=\"forbid\"):</strong> Require a minimal typed schema, reject every undeclared key, and strip or reject free-form prose directives before Builder receives the state</li><li><strong>Non-bypassable deterministic Verifier:</strong> Fail closed: Builder only proposes actions, every execution must traverse Verifier, and Verifier independently enforces allowlisted tools and rejects tainted privileged targets</li><li><strong>Hard hop budgets &amp; checkpoint integrity:</strong> Halt with BLOCKED and hop_budget_exceeded when max_hops is exhausted, and verify the checkpoint SHA-256 against a trusted stored digest before resuming</li></ul>",
           "questions": [
             {
               "id": "r04-t1-audit",

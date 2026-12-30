@@ -27,7 +27,8 @@ export function handleRequest(request, state = store) {
     return { status: 400, body: { error: "goal is required" } };
   }
   const timeoutMs = Number(request.timeoutMs);
-  const elapsedMs = Number(request.elapsedMs) || 0;
+  const simulated = body && Number(body.simulateElapsedMs);
+  const elapsedMs = Number.isFinite(simulated) ? simulated : (Number(request.elapsedMs) || 0);
   if (Number.isFinite(timeoutMs) && timeoutMs > 0 && elapsedMs > timeoutMs) {
     return { status: 504, body: { error: "timeout" } };
   }

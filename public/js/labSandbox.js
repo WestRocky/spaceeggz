@@ -109,6 +109,9 @@ window.AgentBox.LabSandbox = (function () {
           }
           if (data.questionId === 'place-foundations') return exported(item.value);
           if (data.questionId === 'place-room00') return exported(item.event);
+          if (data.questionId === 'place-memory') return exported(item.turns, item.budget);
+          if (data.questionId === 'place-mcp') return exported(item.request);
+          if (data.questionId === 'place-tracing') return exported(item.trace);
           throw new Error('Unknown lab');
         });
         self.postMessage({ ok: true, outputs });

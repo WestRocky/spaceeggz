@@ -91,7 +91,7 @@ test('homepage, nav, llms, and crawlable fallbacks follow the registry split', (
   assert.match(llms, /Beginner, then Builder, then the security tracks \(Intermediate ROOM-00–03, Mastery ROOM-04–09\)/);
 
   const privacy = readFileSync('public/privacy/index.html', 'utf8');
-  assert.match(privacy, /Effective Date:<\/strong> December 27, 2026/);
+  assert.match(privacy, /Effective Date:<\/strong> December 30, 2026/);
   assert.match(privacy, /href="\/beginner\/01"/);
   assert.doesNotMatch(privacy, /Enter Room 00/);
 

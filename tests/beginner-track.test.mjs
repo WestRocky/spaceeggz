@@ -102,6 +102,9 @@ test('registry assigns beginner, builder, intermediate, and mastery tracks witho
     assert.equal(room.ci.attested, false);
     if (room.id === 'builder-03') {
       assert.equal(room.ci.testFile, 'tests/test_agent_evals.py');
+    } else if (['builder-04', 'builder-05', 'builder-06', 'builder-07', 'builder-08'].includes(room.id)) {
+      assert.equal(Boolean(room.ci.testFile), true);
+      assert.equal(room.ci.attested, false);
     } else {
       assert.equal(room.ci.testFile, null);
       assert.equal(project(room.id, 'ci-matrix').testFile, null);

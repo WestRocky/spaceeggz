@@ -161,7 +161,8 @@ window.AgentBox.App = (function () {
     about: 'about',
     faq: 'faq',
     glossary: 'glossary',
-    placement: 'placement'
+    placement: 'placement',
+    portfolio: 'portfolio'
   };
 
   function escapeHtml(str) {
@@ -236,6 +237,8 @@ window.AgentBox.App = (function () {
     if (operatorMatch) {
       return { view: 'operator', roomId: null, handle: decodeURIComponent(operatorMatch[1]) };
     }
+    const publicMatch = path.match(/^u\/([^/]+)$/);
+    if (publicMatch) return { view: 'public-profile', roomId: null, handle: decodeURIComponent(publicMatch[1]) };
     if (HASH_VIEWS[path]) {
       const track = (path === 'beginner' || path === 'builder' || path === 'intermediate' || path === 'mastery') ? path : null;
       return { view: HASH_VIEWS[path], roomId: null, handle: null, track };
@@ -258,6 +261,8 @@ window.AgentBox.App = (function () {
     if (currentView === 'about') return '/about';
     if (currentView === 'glossary') return '/glossary';
     if (currentView === 'placement') return '/placement';
+    if (currentView === 'portfolio') return '/portfolio';
+    if (currentView === 'public-profile') return `/u/${encodeURIComponent(operatorHandle || '')}`;
     if (currentView === 'rooms') {
       if (activeTrack === 'beginner') return '/beginner';
       if (activeTrack === 'builder') return '/builder';
@@ -1875,13 +1880,10 @@ window.AgentBox.App = (function () {
             </div>
             <span class="tag tag-cyan">SPACEEGGZ v1.0.0</span>
           </div>
-          <p class="mono muted"><strong>Effective Date:</strong> December 27, 2026 · <strong>Operator / Data Controller:</strong> Space Eggz LLC (a Colorado limited liability company), operating SpaceEggz.</p>
-          <p>SpaceEggz loads no third-party advertising trackers or behavioral analytics scripts. Below is a complete accounting of the data handled by the site:</p>
+          <p class="mono muted"><strong>Effective Date:</strong> ${escapeHtml((registryApi() && registryApi().privacyPolicy && registryApi().privacyPolicy.effectiveDate) || 'December 30, 2026')} · <strong>Operator / Data Controller:</strong> ${escapeHtml((registryApi() && registryApi().privacyPolicy && registryApi().privacyPolicy.operator) || 'Space Eggz LLC (a Colorado limited liability company), operating SpaceEggz.')}</p>
+          <p>${escapeHtml((registryApi() && registryApi().privacyPolicy && registryApi().privacyPolicy.intro) || '')}</p>
           <ul class="start-plain-list">
-            <li><strong>Account &amp; Authentication Data:</strong> If you register with email and password, your email address and password hash are stored in Cloudflare D1. If you sign in with GitHub, your GitHub username and OAuth profile metadata (plus session records and Study Bot rate-limit counters) are stored in Cloudflare D1 solely to operate your account.</li>
-            <li><strong>Local Browser State:</strong> Room drill progress, Foundations checks, milestone toggles, and weekly reviews are stored locally in your browser via <code>localStorage</code> and are not transmitted unless you sign in or export them.</li>
-            <li><strong>Study Bot Queries:</strong> Custom Study Bot prompts are sent to Cloudflare Workers AI (<code>@cf/meta/llama-3.1-8b-instruct-fast</code>) to generate replies. <strong>Do not paste secrets, API keys, credentials, or sensitive personal data into Study Bot.</strong></li>
-            <li><strong>Public Proof of Work (PoW) Artifacts:</strong> Public GitHub repository URLs, commit SHAs, and GitHub Actions workflow run links that you voluntarily submit for verification are stored and displayed as part of your operator portfolio.</li>
+            ${(registryApi() && typeof registryApi().renderPrivacyPolicyList === 'function') ? registryApi().renderPrivacyPolicyList() : ''}
           </ul>
           <h2>Data Deletion &amp; Privacy Requests</h2>
           <p>You can manage or remove your data as follows:</p>
@@ -1909,7 +1911,7 @@ window.AgentBox.App = (function () {
             </div>
             <span class="tag tag-cyan">MIT LICENSE</span>
           </div>
-          <p class="mono muted"><strong>Effective Date:</strong> December 27, 2026 · <strong>Operator:</strong> Space Eggz LLC (Colorado, USA) · <strong>Open-Source License:</strong> MIT License (for repository code).</p>
+          <p class="mono muted"><strong>Effective Date:</strong> December 30, 2026 · <strong>Operator:</strong> Space Eggz LLC (Colorado, USA) · <strong>Open-Source License:</strong> MIT License (for repository code).</p>
           <h2>Open-Source License &amp; Scope</h2>
           <p>SpaceEggz rooms, reference harnesses, and public documentation are open-source under the MIT License for educational and engineering evaluation purposes.</p>
           <h2>Acceptable Use</h2>
@@ -2067,6 +2069,22 @@ window.AgentBox.App = (function () {
     upsertMeta('meta[property="og:url"]', 'content', meta.canonical);
     upsertMeta('meta[name="twitter:title"]', 'content', meta.title);
     upsertMeta('meta[name="twitter:description"]', 'content', meta.description);
+    setRobotsMeta(currentView === 'public-profile');
+  }
+
+  function setRobotsMeta(noindex) {
+    if (!document.head) return;
+    let robots = document.head.querySelector('meta[name="robots"]');
+    if (noindex) {
+      if (!robots) {
+        robots = document.createElement('meta');
+        robots.setAttribute('name', 'robots');
+        document.head.appendChild(robots);
+      }
+      robots.setAttribute('content', 'noindex,nofollow');
+      return;
+    }
+    if (robots) robots.remove();
   }
 
   function renderNotFound() {
@@ -2229,6 +2247,8 @@ window.AgentBox.App = (function () {
     else if (currentView === 'about') main.innerHTML = window.AgentBox.SitePages ? window.AgentBox.SitePages.renderAbout() : renderNotFound();
     else if (currentView === 'glossary') main.innerHTML = window.AgentBox.SitePages ? window.AgentBox.SitePages.renderGlossary() : renderNotFound();
     else if (currentView === 'placement') main.innerHTML = window.AgentBox.SitePages ? window.AgentBox.SitePages.renderPlacement() : renderNotFound();
+    else if (currentView === 'portfolio') main.innerHTML = window.AgentBox.SitePages ? window.AgentBox.SitePages.renderPortfolioSettings() : renderNotFound();
+    else if (currentView === 'public-profile') main.innerHTML = '<section class="panel"><p class="muted">Loading public profile…</p></section>';
     else if (currentView === 'rooms') main.innerHTML = renderRoomsCatalog();
     else if (currentView === 'room') main.innerHTML = renderRoomWorkspace();
     else if (currentView === 'tracker') main.innerHTML = renderOpsTracker();
@@ -2259,6 +2279,18 @@ window.AgentBox.App = (function () {
     if (window.AgentBox.Provenance && window.AgentBox.Provenance.hydrateBenchmark) window.AgentBox.Provenance.hydrateBenchmark(main);
     if (currentView === 'foundations' && window.AgentBox.Foundations) window.AgentBox.Foundations.bind(main);
     if (currentView === 'placement' && window.AgentBox.SitePages) window.AgentBox.SitePages.bind(main);
+    if (currentView === 'portfolio' && window.AgentBox.SitePages) window.AgentBox.SitePages.bindPortfolio(main);
+    if (currentView === 'public-profile' && window.AgentBox.SitePages) {
+      setRobotsMeta(true);
+      fetch(`/api/u/${encodeURIComponent(operatorHandle || '')}`).then((res) => res.json()).then((data) => {
+        const profile = data && data.profile;
+        main.innerHTML = window.AgentBox.SitePages.renderPublicProfile(profile);
+        setRobotsMeta(!(profile && profile.allowIndex === true));
+      }).catch(() => {
+        main.innerHTML = window.AgentBox.SitePages.renderPublicProfile(null);
+        setRobotsMeta(true);
+      });
+    }
   }
 
   function bindViewEvents(root) {
@@ -2885,6 +2917,10 @@ window.AgentBox.App = (function () {
       gateLockBanner = null;
       operatorHandle = parsed.handle || 'me';
       currentView = 'operator';
+    } else if (parsed.view === 'public-profile') {
+      gateLockBanner = null;
+      operatorHandle = parsed.handle || '';
+      currentView = 'public-profile';
     } else {
       if (parsed.view !== 'rooms') gateLockBanner = null;
       currentView = parsed.view;
@@ -3056,6 +3092,6 @@ window.AgentBox.App = (function () {
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { navigate, navigateTo, openRoom, openPow, openOperator, refreshHud, toast, render, getStudyContext, parseHash, hashForState, pathForState, formatDueTag, hydrateLocalReceipts, getViewMode: (hash) => (window.AgentBox.getViewMode ? window.AgentBox.getViewMode(hash) : currentViewMode()), currentViewMode };
+  return { init, navigate, navigateTo, openRoom, openPow, openOperator, refreshHud, toast, render, getStudyContext, parseHash, hashForState, pathForState, formatDueTag, hydrateLocalReceipts, getViewMode: (hash) => (window.AgentBox.getViewMode ? window.AgentBox.getViewMode(hash) : currentViewMode()), currentViewMode };
 })();
 

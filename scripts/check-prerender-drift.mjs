@@ -53,6 +53,7 @@ const files = [
   "public/room/08/index.html",
   "public/room/09/index.html",
   "public/placement/index.html",
+  "public/portfolio/index.html",
   "public/about/index.html",
   "public/faq/index.html",
   "public/glossary/index.html",

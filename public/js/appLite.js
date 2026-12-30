@@ -63,10 +63,53 @@
     else if (path === '/placement' && pages) {
       main.innerHTML = pages.renderPlacement();
       pages.bind(main);
+    } else if (path === '/portfolio' && pages) {
+      main.innerHTML = pages.renderPortfolioSettings();
+      pages.bindPortfolio(main);
+    } else if (/^\/u\/[A-Za-z0-9._-]+$/.test(path) && pages) {
+      const handle = path.slice(3);
+      main.innerHTML = '<section class="panel"><p class="muted">Loading public profile…</p></section>';
+      const setRobots = (noindex) => {
+        let robots = document.querySelector('meta[name="robots"]');
+        if (noindex) {
+          if (!robots) {
+            robots = document.createElement('meta');
+            robots.name = 'robots';
+            document.head.appendChild(robots);
+          }
+          robots.content = 'noindex,nofollow';
+          return;
+        }
+        if (robots) robots.remove();
+      };
+      setRobots(true);
+      fetch(`/api/u/${encodeURIComponent(handle)}`).then((res) => res.json()).then((data) => {
+        const profile = data && data.profile;
+        main.innerHTML = pages.renderPublicProfile(profile);
+        setRobots(!(profile && profile.allowIndex === true));
+      }).catch(() => {
+        main.innerHTML = pages.renderPublicProfile(null);
+        setRobots(true);
+      });
     } else if (path === '/beginner' || path === '/builder') {
       const track = path.slice(1);
       const rooms = registry() ? registry().roomsForTrack(track) : [];
-      main.innerHTML = `<section class="panel"><h1>${escapeHtml(track === 'builder' ? 'Builder Track' : 'Beginner Track')}</h1><ol>${rooms.map((room) => `<li><a href="${escapeHtml(room.routes.room)}">${escapeHtml(room.code)}: ${escapeHtml(room.title)}</a></li>`).join('')}</ol></section>`;
+      main.innerHTML = `<section class="panel"><h1>${escapeHtml(track === 'builder' ? 'Builder Track' : 'Beginner Track')}</h1><ol>${rooms.map((room) => `<li><a href="${escapeHtml(room.routes.room)}">${escapeHtml(room.code)}: ${escapeHtml(room.title)}</a></li>`).join('')}</ol></section>` + (track === 'builder' ? '<section class="panel" data-completion-records><p class="muted">Loading completion records…</p></section>' : '');
+      if (track === 'builder') {
+        fetch('/api/completion-records', { credentials: 'same-origin' }).then((res) => res.json()).then((data) => {
+          const box = main.querySelector('[data-completion-records]');
+          if (!box) return;
+          const records = (data && data.records) || [];
+          if (!records.length) {
+            box.innerHTML = '<p>No completion record is issued yet. A record appears only after every required lesson is server-verified. A completion record is not a certification. Control Mapping Targets only — not a certification.</p>';
+            return;
+          }
+          box.innerHTML = records.map((record) => `<article class="panel"><h2>${escapeHtml(record.title)}</h2><p>${escapeHtml(record.standing)}</p><p>${escapeHtml(record.disclaimer)}</p></article>`).join('');
+        }).catch(() => {
+          const box = main.querySelector('[data-completion-records]');
+          if (box) box.innerHTML = '<p>Completion records are unavailable. Nothing was issued.</p>';
+        });
+      }
     } else if (/^\/beginner\/0[1-3]$/.test(path)) {
       renderPractice(`beginner-0${path.slice(-1)}`);
       main.innerHTML = renderPractice(`beginner-0${path.slice(-1)}`);

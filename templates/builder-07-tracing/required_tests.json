@@ -1,0 +1,14 @@
+{
+  "testFile": "tests/test_tracing.py",
+  "exact": 8,
+  "required": [
+    "test_trace_01_builds_span_tree",
+    "test_trace_02_counts_tokens",
+    "test_trace_03_prices_model_spans",
+    "test_trace_04_flags_over_budget",
+    "test_trace_05_under_budget_is_clear",
+    "test_trace_06_missing_price_fails_closed",
+    "test_trace_07_child_spans_roll_up",
+    "test_trace_08_repeat_is_deterministic"
+  ]
+}

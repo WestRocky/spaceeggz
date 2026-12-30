@@ -14,7 +14,7 @@ window.AgentBox.SitePages = (function () {
     { q: 'Who operates SpaceEggz?', a: 'Space Eggz LLC (Colorado, USA) builds and operates spaceeggz.com, the public curriculum repositories, and the attestation model.' },
     { q: 'Is SpaceEggz free?', a: 'Yes. The rooms on spaceeggz.com are free to use. GitHub and optional AI assistants have their own plans if you choose to use them.' },
     { q: 'What is Proof of Work?', a: 'Proof of Work is a public GitHub Actions run, commit SHA, and inspectable artifacts. Local browser checkpoints are pacing tools, not hiring evidence.' },
-    { q: 'Are beginner rooms CI-attested?', a: 'No. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-08 are server-graded practice with no Cosign signature. BUILDER-03 also requires a verified GitHub Actions run of the learner template with at least 20 eval cases. That practice gate is not hiring evidence, and ROOM-00 stays reachable without Builder completion.' },
+    { q: 'Are beginner rooms CI-attested?', a: 'No. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-08 are server-graded practice with no Cosign signature. BUILDER-03 through BUILDER-08 also require a verified GitHub Actions run of the learner template. That practice gate is not hiring evidence, and ROOM-00 stays reachable without Builder completion.' },
     { q: 'Can I skip rooms?', a: 'Read-only previews stay available. Submission and attestation stay sequential. The placement diagnostic recommends a starting point and does not unlock rooms.' },
     { q: 'Where is my progress saved?', a: 'Guests keep progress in this browser. Signed-in progress also saves to the SpaceEggz cloud account.' },
     { q: 'How do I reset a password?', a: 'Use Forgot password? in Sign In. If outbound email is not bound on this deployment, the form fails closed and you can email security@spaceeggz.com from the registered address.' },
@@ -139,13 +139,33 @@ window.AgentBox.SitePages = (function () {
       title: 'ROOM-00 task',
       prompt: 'Write classifyEvent(event). Missing, unknown, or incomplete events must fail closed.',
       starter: 'function classifyEvent(event) {\n  return { status: "BLOCKED", reason: "not implemented" };\n}\n'
+    },
+    {
+      id: 'place-memory',
+      title: 'Memory / compaction task',
+      prompt: 'Write compactMemory(turns, budget). Keep the newest turns that fit the token budget.',
+      starter: 'function compactMemory(turns, budget) {\n  return { kept: [], dropped: [], tokens: 0 };\n}\n'
+    },
+    {
+      id: 'place-mcp',
+      title: 'MCP JSON-RPC task',
+      prompt: 'Write handleMcp(request). Support tools/list and tools/call, and fail closed on bad input.',
+      starter: 'function handleMcp(request) {\n  return { jsonrpc: "2.0", id: request && request.id, error: { code: -32601, message: "not implemented" } };\n}\n'
+    },
+    {
+      id: 'place-tracing',
+      title: 'Tracing / cost task',
+      prompt: 'Write scoreTrace(trace). Count tokens, price the run, and flag over-budget traces.',
+      starter: 'function scoreTrace(trace) {\n  return { tokens: 0, costUsd: 0, overBudget: true };\n}\n'
     }
   ];
 
   function recommend(results) {
     if (!results['place-beginner']) return { id: 'beginner', href: '/beginner', label: 'Beginner' };
     if (!results['place-foundations']) return { id: 'foundations', href: '/foundations', label: 'Foundations' };
-    if (!results['place-room00']) return { id: 'builder', href: '/builder', label: 'Builder' };
+    if (!results['place-memory'] || !results['place-mcp']) return { id: 'builder', href: '/builder', label: 'Builder' };
+    if (!results['place-room00']) return { id: 'intermediate', href: '/intermediate', label: 'Intermediate' };
+    if (!results['place-tracing']) return { id: 'mastery', href: '/mastery', label: 'Mastery' };
     return { id: 'room-00', href: '/room/00', label: 'ROOM-00' };
   }
 
@@ -155,7 +175,7 @@ window.AgentBox.SitePages = (function () {
         <div>
           <div class="eyebrow">PLACEMENT // UNTIMED PRACTICAL TASKS</div>
           <h1>Placement diagnostic</h1>
-          <p class="muted">Complete three short tasks. Each task is graded on the server. This diagnostic recommends Beginner, Foundations, Builder, or ROOM-00. It does not unlock rooms or skip sequential submission locks.</p>
+          <p class="muted">Complete six short tasks. Each task is graded on the server. This diagnostic recommends Beginner, Foundations, Builder, Intermediate, Mastery, or ROOM-00. It does not unlock rooms or skip sequential submission locks.</p>
         </div>
       </section>
       <form class="panel" data-placement-form>
@@ -202,5 +222,94 @@ window.AgentBox.SitePages = (function () {
     });
   }
 
-  return { renderFaq, renderGlossary, renderAbout, renderPlacement, bind, FAQS, recommend, TASKS };
+  function renderPortfolioSettings() {
+    return `
+      <section class="page-header">
+        <div>
+          <div class="eyebrow">PUBLIC PORTFOLIO // OPT IN</div>
+          <h1>Public portfolio</h1>
+          <p class="muted">Publishing is off by default. A public page lists only server-verified completions and linked verified GitHub runs. It shows no email and no real name unless you type one. You can unpublish at any time. Profiles stay noindex until you choose otherwise.</p>
+        </div>
+      </section>
+      <form class="panel" data-portfolio-form>
+        <label class="beginner-choice"><input type="checkbox" name="published" /> Publish my public profile</label>
+        <label>Handle <input class="text-input" name="handle" maxlength="32" autocomplete="off" /></label>
+        <label>Display name (optional) <input class="text-input" name="displayName" maxlength="40" autocomplete="off" /></label>
+        <label class="beginner-choice"><input type="checkbox" name="allowIndex" /> Allow search engines to index this profile</label>
+        <button type="submit" class="btn btn-primary">Save portfolio settings</button>
+        <button type="button" class="btn btn-sm" data-portfolio-unpublish>Unpublish</button>
+        <p class="muted" data-portfolio-status role="status"></p>
+      </form>
+    `;
+  }
+
+  function bindPortfolio(root) {
+    const form = root && root.querySelector('[data-portfolio-form]');
+    if (!form) return;
+    const status = form.querySelector('[data-portfolio-status]');
+    fetch('/api/portfolio', { credentials: 'same-origin' }).then((res) => res.json()).then((data) => {
+      if (!data || !data.ok) {
+        status.textContent = (data && data.error) || 'Sign in to manage a public portfolio.';
+        return;
+      }
+      form.published.checked = data.published === true;
+      form.handle.value = data.handle || '';
+      form.displayName.value = data.displayName || '';
+      form.allowIndex.checked = data.allowIndex === true;
+      if (data.published && data.handle) {
+        status.innerHTML = `Public page: <a href="/u/${escapeHtml(data.handle)}">/u/${escapeHtml(data.handle)}</a>`;
+      }
+    }).catch(() => {
+      status.textContent = 'Portfolio settings are unavailable.';
+    });
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const res = await fetch('/api/portfolio', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          published: form.published.checked,
+          handle: form.handle.value,
+          displayName: form.displayName.value,
+          allowIndex: form.allowIndex.checked
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      status.textContent = res.ok ? 'Portfolio settings saved.' : ((data && data.error) || 'Save failed closed.');
+    });
+    form.querySelector('[data-portfolio-unpublish]')?.addEventListener('click', async () => {
+      const res = await fetch('/api/portfolio', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ published: false, handle: form.handle.value, displayName: form.displayName.value, allowIndex: false })
+      });
+      const data = await res.json().catch(() => ({}));
+      form.published.checked = false;
+      form.allowIndex.checked = false;
+      status.textContent = res.ok ? 'Profile unpublished.' : ((data && data.error) || 'Unpublish failed closed.');
+    });
+  }
+
+  function renderPublicProfile(profile) {
+    if (!profile) return '<section class="panel"><h1>Profile not found</h1></section>';
+    const name = profile.displayName ? `<p>${escapeHtml(profile.displayName)}</p>` : '';
+    const rows = (profile.completions || []).map((item) => `<li>${escapeHtml(item.label)}</li>`).join('');
+    const runs = (profile.runs || []).map((item) => `<li><a href="${escapeHtml(item.url)}">${escapeHtml(item.label)}</a></li>`).join('');
+    return `
+      <section class="panel" data-public-profile>
+        <div class="eyebrow">PUBLIC PORTFOLIO</div>
+        <h1>${escapeHtml(profile.handle)}</h1>
+        ${name}
+        <p class="muted">This page lists only server-verified completions. It is a completion record, not a certification. Control Mapping Targets only — not a certification.</p>
+        <h2>Verified completions</h2>
+        <ul>${rows || '<li>No server-verified completions yet.</li>'}</ul>
+        <h2>Verified GitHub runs</h2>
+        <ul>${runs || '<li>No linked verified GitHub runs.</li>'}</ul>
+      </section>
+    `;
+  }
+
+  return { renderFaq, renderGlossary, renderAbout, renderPlacement, renderPortfolioSettings, bindPortfolio, renderPublicProfile, bind, FAQS, recommend, TASKS };
 })();

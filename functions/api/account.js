@@ -31,7 +31,7 @@ export async function onRequestDelete(context) {
       'AND LOWER(github_connections.github_login) = LOWER(tier2_attestations.github_login)))) AND ' + active
     ).bind(user.id, user.id, ...guard));
 
-    for (const table of ['github_connections', 'progress', 'tutor_usage', 'capstones']) {
+    for (const table of ['github_connections', 'progress', 'tutor_usage', 'capstones', 'public_profiles']) {
       statements.push(db.prepare('DELETE FROM ' + table + ' WHERE user_id = ? AND ' + active).bind(user.id, ...guard));
     }
     statements.push(db.prepare('DELETE FROM users WHERE id = ? AND ' + active).bind(user.id, ...guard));

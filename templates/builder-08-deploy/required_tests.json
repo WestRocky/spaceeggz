@@ -1,0 +1,14 @@
+{
+  "testFile": "tests/server.test.mjs",
+  "exact": 8,
+  "required": [
+    "health endpoint is open",
+    "mutating request needs auth",
+    "missing goal fails validation",
+    "timeout returns 504",
+    "idempotency key is required",
+    "duplicate idempotency key is a no-op",
+    "container health endpoint responds",
+    "required test manifest is intact"
+  ]
+}
