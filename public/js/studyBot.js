@@ -193,7 +193,19 @@ window.AgentBox.StudyBot = (function () {
     const tracks = Array.isArray(reg.tracks) ? reg.tracks : [];
     host.innerHTML = `
       <div class="eyebrow">ROOMS FROM THE REGISTRY</div>
-      ${tracks.map((track) => {
+      ${((Array.isArray(reg.learningPathOrder) && reg.learningPathOrder.length) ? reg.learningPathOrder : tracks.map((track) => track.id)).map((id) => {
+        if (id === 'foundations') {
+          const foundations = reg.foundationsStage;
+          if (!foundations) return '';
+          return `
+          <div class="study-bot-track" data-study-bot-track="foundations">
+            <strong>${escapeHtml(foundations.label)}</strong>
+            <a class="study-bot-room-link" href="/foundations" data-study-bot-room="foundations">${escapeHtml(foundations.label)}</a>
+          </div>
+        `;
+        }
+        const track = tracks.find((item) => item.id === id);
+        if (!track) return '';
         const rooms = typeof reg.roomsForTrack === 'function' ? reg.roomsForTrack(track.id) : reg.rooms.filter((room) => room.track === track.id);
         return `
           <div class="study-bot-track" data-study-bot-track="${escapeHtml(track.id)}">

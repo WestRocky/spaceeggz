@@ -15,8 +15,8 @@
 - [Command HQ](https://spaceeggz.com/): Architectural summary, live-model benchmark telemetry, and failure post-mortems.
 - [Start Here](https://spaceeggz.com/start-here): 4-step orientation and prerequisites checklist.
 - [Learning Path](https://spaceeggz.com/learning-path): Beginner Lessons, Foundations Primer, Builder Lessons, and 10 Production Rooms.
-- [Foundations](https://spaceeggz.com/foundations): Engineering Foundations Primer and preflight gate.
 - [Beginner](https://spaceeggz.com/beginner): BEGINNER-01 through BEGINNER-03.
+- [Foundations](https://spaceeggz.com/foundations): Engineering Foundations Primer and preflight gate.
 - [Builder](https://spaceeggz.com/builder): BUILDER-01 through BUILDER-08.
 - [Intermediate](https://spaceeggz.com/intermediate): ROOM-00 through ROOM-03.
 - [Mastery](https://spaceeggz.com/mastery): ROOM-04 through ROOM-09.

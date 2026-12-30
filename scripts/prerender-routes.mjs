@@ -12,6 +12,8 @@ import {
   curriculumHours,
   curriculumLabel,
   curriculumSplit,
+  learningPathOrder,
+  foundationsStage,
   homepageSeo,
   privacyPolicy,
   renderPrivacyPolicyList,
@@ -29,7 +31,8 @@ import {
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const publicRoot = resolve(root, "public");
-const template = readFileSync(resolve(publicRoot, "index.html"), "utf8");
+const template = readFileSync(resolve(publicRoot, "index.html"), "utf8")
+  .replace(/\n?\s*<section class="hq-track-chooser" data-homepage-chooser>[\s\S]*?<\/section>/, "");
 const hours = curriculumHours();
 const lastmod = "2026-12-30";
 
@@ -501,9 +504,44 @@ function applyMeta(html, meta) {
   return out;
 }
 
+function homepageChooserHtml() {
+  const cards = learningPathOrder.map((id) => {
+    if (id === "foundations") {
+      return `          <a class="hq-track-card" href="/foundations" data-homepage-choice="foundations" data-foundations-bridge-card>
+            <span class="hq-track-choice">Bridge after Beginner</span>
+            <strong>Foundations Primer</strong>
+            <span class="muted">Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, and Git/CI before ROOM-00.</span>
+            <span class="mono hq-track-start">${foundationsStage.moduleCount} modules · required bridge unless you already know the prerequisites</span>
+          </a>`;
+    }
+    const track = tracks.find((item) => item.id === id);
+    if (!track) return "";
+    const start = rooms.find((room) => room.id === track.startRoomId);
+    return `          <a class="hq-track-card" href="${escapeHtml(track.route)}" data-homepage-choice="${escapeHtml(track.id)}" data-homepage-track="${escapeHtml(track.id)}">
+            <span class="hq-track-choice">${escapeHtml(track.homepageChoice)}</span>
+            <strong>${escapeHtml(track.label)}</strong>
+            <span class="muted">${escapeHtml(track.summary)}</span>
+            <span class="mono hq-track-start">Starts at ${escapeHtml((start && start.code) || track.startRoomId)} · ${escapeHtml((start && start.title) || "")}</span>
+          </a>`;
+  }).join("\n");
+  return `      <section class="hq-track-chooser" data-homepage-chooser>
+        <div class="eyebrow">CHOOSE YOUR STARTING TRACK</div>
+        <div class="hq-track-grid">
+${cards}
+        </div>
+        <p class="muted" data-foundations-chooser-note>After Beginner, complete the <a href="/foundations">Engineering Foundations Primer</a> and the <a href="/builder">Builder track</a> before Intermediate ROOM-00 unless you already know the prerequisites. Use the <a href="/placement">placement diagnostic</a> for an untimed recommendation. It does not unlock rooms.</p>
+      </section>`;
+}
+
 function writeRoute(route, html) {
   if (route === "/") {
-    writeFileSync(resolve(publicRoot, "index.html"), html);
+    const withChooser = html.includes("data-homepage-chooser")
+      ? html
+      : html.replace(
+        /(<section class="hero-banner" data-command-hq-fallback>[\s\S]*?<\/section>)/,
+        `$1\n${homepageChooserHtml()}`
+      );
+    writeFileSync(resolve(publicRoot, "index.html"), withChooser);
     return;
   }
   const dir = resolve(publicRoot, route.replace(/^\//, ""));
@@ -577,8 +615,8 @@ const llms = `# SpaceEggz — Fail-Closed AI Agent Engineering
 - [Command HQ](https://spaceeggz.com/): Architectural summary, live-model benchmark telemetry, and failure post-mortems.
 - [Start Here](https://spaceeggz.com/start-here): 4-step orientation and prerequisites checklist.
 - [Learning Path](https://spaceeggz.com/learning-path): Beginner Lessons, Foundations Primer, Builder Lessons, and 10 Production Rooms.
-- [Foundations](https://spaceeggz.com/foundations): Engineering Foundations Primer and preflight gate.
 - [Beginner](https://spaceeggz.com/beginner): BEGINNER-01 through BEGINNER-03.
+- [Foundations](https://spaceeggz.com/foundations): Engineering Foundations Primer and preflight gate.
 - [Builder](https://spaceeggz.com/builder): BUILDER-01 through BUILDER-08.
 - [Intermediate](https://spaceeggz.com/intermediate): ROOM-00 through ROOM-03.
 - [Mastery](https://spaceeggz.com/mastery): ROOM-04 through ROOM-09.
