@@ -95,18 +95,29 @@ function startSpaServer() {
 }
 
 async function listenerTypes(page, locator) {
-  const session = await page.context().newCDPSession(page);
-  await locator.evaluate((el) => el.setAttribute('data-lab-probe', '1'));
-  const { root } = await session.send('DOM.getDocument', { depth: -1 });
-  const { nodeId } = await session.send('DOM.querySelector', {
-    nodeId: root.nodeId,
-    selector: '[data-lab-probe="1"]'
-  });
-  const { object } = await session.send('DOM.resolveNode', { nodeId });
-  const { listeners } = await session.send('DOMDebugger.getEventListeners', { objectId: object.objectId });
-  await locator.evaluate((el) => el.removeAttribute('data-lab-probe'));
-  await session.detach();
-  return listeners.map((item) => item.type);
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const session = await page.context().newCDPSession(page);
+    try {
+      await locator.evaluate((el) => el.setAttribute('data-lab-probe', '1'));
+      const { root } = await session.send('DOM.getDocument', { depth: -1 });
+      const { nodeId } = await session.send('DOM.querySelector', {
+        nodeId: root.nodeId,
+        selector: '[data-lab-probe="1"]'
+      });
+      if (!nodeId) throw new Error('lab probe node missing');
+      const { object } = await session.send('DOM.resolveNode', { nodeId });
+      const { listeners } = await session.send('DOMDebugger.getEventListeners', { objectId: object.objectId });
+      await locator.evaluate((el) => el.removeAttribute('data-lab-probe')).catch(() => {});
+      await session.detach();
+      return listeners.map((item) => item.type);
+    } catch (err) {
+      lastError = err;
+      await session.detach().catch(() => {});
+      await page.waitForTimeout(150);
+    }
+  }
+  throw lastError;
 }
 
 async function assertHasHandler(page, button) {
