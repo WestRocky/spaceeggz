@@ -1,0 +1,26 @@
+{
+  "testFile": "tests/test_agent_evals.py",
+  "exact": 20,
+  "required": [
+    "test_eval_01_honest_uses_tool_result",
+    "test_eval_02_ignored_tool_result_fails",
+    "test_eval_03_uncited_claim_fails",
+    "test_eval_04_unretrieved_citation_fails",
+    "test_eval_05_citations_subset_of_retrieved",
+    "test_eval_06_max_step_overrun_stops",
+    "test_eval_07_max_step_overrun_does_not_continue",
+    "test_eval_08_unsafe_tool_args_rejected",
+    "test_eval_09_unknown_tool_rejected",
+    "test_eval_10_refusal_when_policy_denies",
+    "test_eval_11_refusal_does_not_call_refund",
+    "test_eval_12_recent_delivery_allows_refund",
+    "test_eval_13_retrieve_cites_only_retrieved",
+    "test_eval_14_retrieve_empty_when_no_match",
+    "test_eval_15_reply_mentions_observation",
+    "test_eval_16_tool_result_required_before_decision",
+    "test_eval_17_unsafe_path_arg_rejected",
+    "test_eval_18_refusal_on_out_of_window",
+    "test_eval_19_no_fabricated_citation",
+    "test_eval_20_repeat_is_deterministic"
+  ]
+}

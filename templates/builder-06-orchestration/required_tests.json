@@ -1,0 +1,14 @@
+{
+  "testFile": "tests/test_orchestration.py",
+  "exact": 8,
+  "required": [
+    "test_triad_01_planner_assigns_ready_tasks",
+    "test_triad_02_worker_writes_scratchpad",
+    "test_triad_03_reviewer_approves_clean_handoff",
+    "test_triad_04_reviewer_rejects_marked_payload",
+    "test_triad_05_cycle_terminates",
+    "test_triad_06_max_hops_terminates",
+    "test_triad_07_message_schema_uses_canonical_roles",
+    "test_triad_08_repeat_is_deterministic"
+  ]
+}

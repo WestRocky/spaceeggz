@@ -13,6 +13,8 @@ export function createMemoryD1() {
   db.exec(readFileSync(new URL('../../migrations/0007_tier2_grading_runs.sql', import.meta.url), 'utf8'));
   db.exec(readFileSync(new URL('../../migrations/0008_password_reset.sql', import.meta.url), 'utf8'));
   db.exec(readFileSync(new URL('../../migrations/0009_gate_results.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('../../migrations/0010_grade_challenges.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('../../migrations/0011_public_profiles.sql', import.meta.url), 'utf8'));
 
   function wrap(sql, params = []) {
     return {

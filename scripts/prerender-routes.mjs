@@ -12,6 +12,7 @@ import {
   curriculumHours,
   curriculumLabel,
   curriculumSplit,
+  homepageSeo,
   glossaryTerms,
   gradingPlanFor,
   pageMeta,
@@ -82,7 +83,7 @@ const FAQS = [
   ["Who operates SpaceEggz?", "Space Eggz LLC (Colorado, USA) builds and operates spaceeggz.com, the public curriculum repositories, and the attestation model."],
   ["Is SpaceEggz free?", "Yes. The rooms on spaceeggz.com are free to use. GitHub and optional AI assistants have their own plans if you choose to use them."],
   ["What is Proof of Work?", "Proof of Work is a public GitHub Actions run, commit SHA, and inspectable artifacts. Local browser checkpoints are pacing tools, not hiring evidence."],
-  ["Are beginner rooms CI-attested?", "No. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-08 are server-graded practice with no Cosign signature. BUILDER-03 also requires a verified GitHub Actions run of the learner template with at least 20 eval cases. That practice gate is not hiring evidence, and ROOM-00 stays reachable without Builder completion."],
+  ["Are beginner rooms CI-attested?", "No. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-08 are server-graded practice with no Cosign signature. BUILDER-03 through BUILDER-08 also require a verified GitHub Actions run of the learner template. That practice gate is not hiring evidence, and ROOM-00 stays reachable without Builder completion."],
   ["Can I skip rooms?", "Read-only previews stay available. Submission and attestation stay sequential. The placement diagnostic recommends a starting point and does not unlock rooms."],
   ["Where is my progress saved?", "Guests keep progress in this browser. Signed-in progress also saves to the SpaceEggz cloud account."],
   ["How do I reset a password?", "Use Forgot password? in Sign In. If outbound email is not bound on this deployment, the form fails closed and you can email security@spaceeggz.com from the registered address."],
@@ -111,6 +112,9 @@ function firstRoomFor(path) {
 function fallbackButton(path) {
   if (path === "/placement") {
     return `<p><a class="btn btn-primary" href="/placement">Open placement diagnostic →</a></p>`;
+  }
+  if (path === "/portfolio") {
+    return `<p><a class="btn btn-primary" href="/portfolio">Open public portfolio settings →</a></p>`;
   }
   if (path === "/foundations") {
     return `<p><a class="btn btn-primary" href="/foundations">Open Foundations Primer →</a></p>`;
@@ -143,7 +147,7 @@ function lessonBody(room) {
   const ollama = room.id === "builder-01" || room.id === "builder-04" || room.id === "builder-06"
     ? `<section class="panel" data-ollama-prerender>
         <p><strong>Optional practice: run against a real model</strong></p>
-        <p class="muted">This mode is practice only. Grading stays on the deterministic mock path, checked on the server. A local model run is not hiring evidence and does not unlock the next lesson.</p>
+        <p class="muted">Unverified practice. This mode is practice only. Grading stays on the deterministic mock path, checked on the server. A local model run is not hiring evidence and does not unlock the next lesson. Export the transcript and run the local tool-call self-check if you want a structure check. That self-check is unverified practice.</p>
         <p>Your browser calls a model on your own machine. SpaceEggz never proxies API keys, and no paid API key is required.</p>
         <ol class="start-plain-list" data-ollama-instructions>
           <li>Install Ollama from <a href="https://ollama.com">ollama.com</a>.</li>
@@ -179,6 +183,7 @@ function fallbackHtml(meta) {
         <li><strong>Local Browser State:</strong> Room drill progress, Foundations checks, milestone toggles, and weekly reviews are stored locally in your browser via localStorage and are not transmitted unless you sign in or export them.</li>
         <li><strong>Study Bot Queries:</strong> Custom Study Bot prompts are sent to Cloudflare Workers AI to generate replies. Do not paste secrets, API keys, credentials, or sensitive personal data into Study Bot.</li>
         <li><strong>Public Proof of Work (PoW) Artifacts:</strong> Public GitHub repository URLs, commit SHAs, and GitHub Actions workflow run links that you voluntarily submit for verification are stored and displayed as part of your operator portfolio.</li>
+        <li><strong>Optional public profile:</strong> If you opt in, SpaceEggz publishes a profile at <code>/u/&lt;handle&gt;</code> that lists only server-verified completions and linked verified GitHub runs. The page shows your handle. It shows a display name only if you type one. It does not show your email or account name unless you type that name yourself. Publishing is off by default. You can unpublish at any time. Profiles stay noindex until you choose otherwise.</li>
       </ul>
       <h2>Data Deletion &amp; Privacy Requests</h2>
       <p>Sign in and use Local state → Delete Account &amp; Cloud Data, or email privacy@spaceeggz.com. Security disclosures are governed by /.well-known/security.txt.</p>
@@ -263,11 +268,19 @@ function fallbackHtml(meta) {
       ${fallbackButton(path)}
     </section>`;
   }
+  if (path === "/portfolio") {
+    return `<section class="panel" data-route-fallback="/portfolio">
+      <div class="eyebrow">PUBLIC PORTFOLIO // OPT IN</div>
+      <h1>Public portfolio</h1>
+      <p>Signed-in learners can opt in to a public profile at <code>/u/&lt;handle&gt;</code>. The page lists only server-verified completions and linked verified GitHub runs. Publishing is off by default. The page shows no email and no real name unless you type one. You can unpublish at any time. Profiles stay noindex until you choose otherwise.</p>
+      ${fallbackButton(path)}
+    </section>`;
+  }
   if (path === "/placement") {
     return `<section class="panel" data-route-fallback="/placement">
       <div class="eyebrow">PLACEMENT // UNTIMED PRACTICAL TASKS</div>
       <h1>Placement diagnostic</h1>
-      <p>Complete three short tasks. Each task is graded on the server. This diagnostic recommends a starting point and does not unlock rooms.</p>
+      <p>Complete six short tasks. Each task is graded on the server. This diagnostic recommends Beginner, Foundations, Builder, Intermediate, Mastery, or ROOM-00. It does not unlock rooms.</p>
       <ol class="start-plain-list">
         <li>Beginner / Builder task: write <code>classifyTrace(trace)</code>. Hidden traces are graded on the server.
           <pre class="prerender-starter"><code>function classifyTrace(trace) {
@@ -282,6 +295,21 @@ function fallbackHtml(meta) {
         <li>ROOM-00 task: write <code>classifyEvent(event)</code>. Missing, unknown, or incomplete events must fail closed.
           <pre class="prerender-starter"><code>function classifyEvent(event) {
   return { status: "BLOCKED", reason: "not implemented" };
+}</code></pre>
+        </li>
+        <li>Memory / compaction task: write <code>compactMemory(turns, budget)</code>. Hidden conversations are graded on the server.
+          <pre class="prerender-starter"><code>function compactMemory(turns, budget) {
+  return { kept: [], dropped: [], tokens: 0 };
+}</code></pre>
+        </li>
+        <li>MCP JSON-RPC task: write <code>handleMcp(request)</code>. Hidden JSON-RPC requests are graded on the server.
+          <pre class="prerender-starter"><code>function handleMcp(request) {
+  return { jsonrpc: "2.0", id: request && request.id, error: { code: -32601, message: "not implemented" } };
+}</code></pre>
+        </li>
+        <li>Tracing / cost task: write <code>scoreTrace(trace)</code>. Hidden traces are graded on the server.
+          <pre class="prerender-starter"><code>function scoreTrace(trace) {
+  return { tokens: 0, costUsd: 0, overBudget: true };
 }</code></pre>
         </li>
       </ol>
@@ -418,8 +446,11 @@ function applyMeta(html, meta) {
       `<h1>${escapeHtml(meta.h1)}</h1>`
     );
     out = out.replace(
-      /<p>\s*(?:Free, hands-on rooms for|The learning path is)[\s\S]*?<\/p>/,
-      `<p>Start with ${split.sentence}. A pre-flight Python and Git primer sits between Beginner and Builder.</p>`
+      /<div class="hero-copy">[\s\S]*?<p>[\s\S]*?<\/p>/,
+      `<div class="hero-copy">
+          <div class="eyebrow">FREE HANDS-ON ROOMS</div>
+          <h1>${escapeHtml(meta.h1)}</h1>
+          <p>Start with ${escapeHtml(split.sentence)}. A pre-flight Python and Git primer sits between Beginner and Builder.</p>`
     );
   }
   if (meta.path !== "/") {
@@ -532,7 +563,7 @@ const aliasRoutes = [
 const spaRoutes = [...new Set([...routes, ...aliasRoutes])];
 writeFileSync(
   resolve(root, "functions/_lib/spaRoutes.js"),
-  `/** Generated by scripts/prerender-routes.mjs. Do not edit by hand. */\nexport const SPA_ROUTES = ${JSON.stringify(spaRoutes, null, 2)};\n\nexport function isPublicSpaPath(pathname) {\n  const path = String(pathname || "/").replace(/\\/+$/, "") || "/";\n  if (SPA_ROUTES.includes(path)) return true;\n  if (/^\\/operator\\/[A-Za-z0-9._-]+$/.test(path)) return true;\n  return false;\n}\n`
+  `/** Generated by scripts/prerender-routes.mjs. Do not edit by hand. */\nexport const SPA_ROUTES = ${JSON.stringify(spaRoutes, null, 2)};\n\nexport function isPublicSpaPath(pathname) {\n  const path = String(pathname || "/").replace(/\\/+$/, "") || "/";\n  if (SPA_ROUTES.includes(path)) return true;\n  if (/^\\/operator\\/[A-Za-z0-9._-]+$/.test(path)) return true;\n  if (/^\\/u\\/[A-Za-z0-9._-]+$/.test(path)) return true;\n  return false;\n}\n`
 );
 
 const llms = `# SpaceEggz — Fail-Closed AI Agent Engineering
@@ -540,7 +571,7 @@ const llms = `# SpaceEggz — Fail-Closed AI Agent Engineering
 > SpaceEggz (https://spaceeggz.com) is a free, hands-on AI security-engineering curriculum operated by Space Eggz LLC (GitHub: WestRocky). It teaches builders to engineer AI agents that fail safely through fail-closed verifiers, secret hygiene, cryptographic approval gates, LangGraph routing, and metered eval telemetry—backed by CI-verified proof of work rather than self-reported certificates. Unrelated to any .io or gaming domains.
 
 ## Core Pedagogical Model
-- **${curriculumSplit().sentence}.** ${curriculumLabel()} Beginner and Builder rooms are server-graded practice with no Cosign attestation. BUILDER-03 also requires a verified practice CI run. The Foundations Primer and Builder track sit between BEGINNER-03 and ROOM-00. ROOM-00 stays reachable without Builder completion.
+- **${curriculumSplit().sentence}.** ${curriculumLabel()} Beginner and Builder rooms are server-graded practice with no Cosign attestation. BUILDER-03 through BUILDER-08 also require a verified practice CI run. The Foundations Primer and Builder track sit between BEGINNER-03 and ROOM-00. ROOM-00 stays reachable without Builder completion.
 - **Fail-Closed Verification & Harnessed Tool Use:** Eval gates reject skipped, malformed, or unapproved agent actions; approvals, secret hygiene, and sandbox boundaries sit outside the model so prompts cannot bypass them.
 - **Auditable Telemetry & Cryptographic Attestation:** Pass rates, latency, and metered cost are recorded from CI artifacts. Passing runs are attested via keyless GitHub Actions OIDC and Sigstore/Cosign signatures.
 

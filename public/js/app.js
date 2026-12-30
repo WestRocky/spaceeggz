@@ -161,7 +161,8 @@ window.AgentBox.App = (function () {
     about: 'about',
     faq: 'faq',
     glossary: 'glossary',
-    placement: 'placement'
+    placement: 'placement',
+    portfolio: 'portfolio'
   };
 
   function escapeHtml(str) {
@@ -236,6 +237,8 @@ window.AgentBox.App = (function () {
     if (operatorMatch) {
       return { view: 'operator', roomId: null, handle: decodeURIComponent(operatorMatch[1]) };
     }
+    const publicMatch = path.match(/^u\/([^/]+)$/);
+    if (publicMatch) return { view: 'public-profile', roomId: null, handle: decodeURIComponent(publicMatch[1]) };
     if (HASH_VIEWS[path]) {
       const track = (path === 'beginner' || path === 'builder' || path === 'intermediate' || path === 'mastery') ? path : null;
       return { view: HASH_VIEWS[path], roomId: null, handle: null, track };
@@ -258,6 +261,8 @@ window.AgentBox.App = (function () {
     if (currentView === 'about') return '/about';
     if (currentView === 'glossary') return '/glossary';
     if (currentView === 'placement') return '/placement';
+    if (currentView === 'portfolio') return '/portfolio';
+    if (currentView === 'public-profile') return `/u/${encodeURIComponent(operatorHandle || '')}`;
     if (currentView === 'rooms') {
       if (activeTrack === 'beginner') return '/beginner';
       if (activeTrack === 'builder') return '/builder';
@@ -2229,6 +2234,8 @@ window.AgentBox.App = (function () {
     else if (currentView === 'about') main.innerHTML = window.AgentBox.SitePages ? window.AgentBox.SitePages.renderAbout() : renderNotFound();
     else if (currentView === 'glossary') main.innerHTML = window.AgentBox.SitePages ? window.AgentBox.SitePages.renderGlossary() : renderNotFound();
     else if (currentView === 'placement') main.innerHTML = window.AgentBox.SitePages ? window.AgentBox.SitePages.renderPlacement() : renderNotFound();
+    else if (currentView === 'portfolio') main.innerHTML = window.AgentBox.SitePages ? window.AgentBox.SitePages.renderPortfolioSettings() : renderNotFound();
+    else if (currentView === 'public-profile') main.innerHTML = '<section class="panel"><p class="muted">Loading public profile…</p></section>';
     else if (currentView === 'rooms') main.innerHTML = renderRoomsCatalog();
     else if (currentView === 'room') main.innerHTML = renderRoomWorkspace();
     else if (currentView === 'tracker') main.innerHTML = renderOpsTracker();
@@ -2259,6 +2266,14 @@ window.AgentBox.App = (function () {
     if (window.AgentBox.Provenance && window.AgentBox.Provenance.hydrateBenchmark) window.AgentBox.Provenance.hydrateBenchmark(main);
     if (currentView === 'foundations' && window.AgentBox.Foundations) window.AgentBox.Foundations.bind(main);
     if (currentView === 'placement' && window.AgentBox.SitePages) window.AgentBox.SitePages.bind(main);
+    if (currentView === 'portfolio' && window.AgentBox.SitePages) window.AgentBox.SitePages.bindPortfolio(main);
+    if (currentView === 'public-profile' && window.AgentBox.SitePages) {
+      fetch(`/api/u/${encodeURIComponent(operatorHandle || '')}`).then((res) => res.json()).then((data) => {
+        main.innerHTML = window.AgentBox.SitePages.renderPublicProfile(data && data.profile);
+      }).catch(() => {
+        main.innerHTML = window.AgentBox.SitePages.renderPublicProfile(null);
+      });
+    }
   }
 
   function bindViewEvents(root) {
@@ -2885,6 +2900,10 @@ window.AgentBox.App = (function () {
       gateLockBanner = null;
       operatorHandle = parsed.handle || 'me';
       currentView = 'operator';
+    } else if (parsed.view === 'public-profile') {
+      gateLockBanner = null;
+      operatorHandle = parsed.handle || '';
+      currentView = 'public-profile';
     } else {
       if (parsed.view !== 'rooms') gateLockBanner = null;
       currentView = parsed.view;
@@ -3056,6 +3075,6 @@ window.AgentBox.App = (function () {
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { navigate, navigateTo, openRoom, openPow, openOperator, refreshHud, toast, render, getStudyContext, parseHash, hashForState, pathForState, formatDueTag, hydrateLocalReceipts, getViewMode: (hash) => (window.AgentBox.getViewMode ? window.AgentBox.getViewMode(hash) : currentViewMode()), currentViewMode };
+  return { init, navigate, navigateTo, openRoom, openPow, openOperator, refreshHud, toast, render, getStudyContext, parseHash, hashForState, pathForState, formatDueTag, hydrateLocalReceipts, getViewMode: (hash) => (window.AgentBox.getViewMode ? window.AgentBox.getViewMode(hash) : currentViewMode()), currentViewMode };
 })();
 

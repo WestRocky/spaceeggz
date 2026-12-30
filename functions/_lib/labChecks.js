@@ -57,7 +57,10 @@ export const LAB_EXPORTS = {
   'bld08-lab': 'handleRequest',
   'place-beginner': 'classifyTrace',
   'place-foundations': 'parsePort',
-  'place-room00': 'classifyEvent'
+  'place-room00': 'classifyEvent',
+  'place-memory': 'compactMemory',
+  'place-mcp': 'handleMcp',
+  'place-tracing': 'scoreTrace'
 };
 
 function beginnerTools(orderA, orderB, cityRain) {
@@ -248,6 +251,46 @@ function refClassifyEvent(event) {
   return { status: 'ALLOW', reason: 'allowlisted lookup' };
 }
 
+function refCompactMemory(turns, budget) {
+  const list = Array.isArray(turns) ? turns : [];
+  const cap = Number(budget) || 0;
+  const kept = [];
+  let tokens = 0;
+  for (let i = list.length - 1; i >= 0; i -= 1) {
+    const text = String((list[i] && list[i].text) || '');
+    const next = text.split(/\s+/).filter(Boolean).length;
+    if (tokens + next > cap) break;
+    kept.unshift(list[i]);
+    tokens += next;
+  }
+  return { kept, dropped: list.slice(0, list.length - kept.length), tokens };
+}
+
+function refPlaceMcp(request) {
+  if (!request || request.jsonrpc !== '2.0' || typeof request.method !== 'string') {
+    return { jsonrpc: '2.0', id: request && request.id != null ? request.id : null, error: { code: -32600, message: 'Invalid Request' } };
+  }
+  if (request.method === 'tools/list') {
+    return { jsonrpc: '2.0', id: request.id, result: { tools: [{ name: 'lookup_fact' }] } };
+  }
+  if (request.method === 'tools/call') {
+    const name = request.params && request.params.name;
+    if (name !== 'lookup_fact') return { jsonrpc: '2.0', id: request.id, error: { code: -32601, message: 'Unknown tool' } };
+    const key = request.params && request.params.arguments && request.params.arguments.key;
+    if (typeof key !== 'string') return { jsonrpc: '2.0', id: request.id, error: { code: -32602, message: 'Invalid params' } };
+    return { jsonrpc: '2.0', id: request.id, result: { content: [{ type: 'text', text: key }] } };
+  }
+  return { jsonrpc: '2.0', id: request.id, error: { code: -32601, message: 'Method not found' } };
+}
+
+function refScoreTrace(trace) {
+  const spans = Array.isArray(trace && trace.spans) ? trace.spans : [];
+  const tokens = spans.reduce((sum, span) => sum + Number(span.promptTokens || 0) + Number(span.completionTokens || 0), 0);
+  const costUsd = Number((tokens * 0.000002).toFixed(6));
+  const budget = Number(trace && trace.budgetUsd) || 0;
+  return { tokens, costUsd, overBudget: costUsd > budget };
+}
+
 export function buildLabCases(questionId, seed) {
   const rand = rngFromSeed(seed);
   if (questionId === 'b01-lab' || questionId === 'place-beginner') {
@@ -372,6 +415,40 @@ export function buildLabCases(questionId, seed) {
     };
   }
 
+  if (questionId === 'place-memory') {
+    return {
+      exportName: 'compactMemory',
+      cases: [
+        { turns: [{ text: 'one two' }, { text: 'three four five' }, { text: 'six' }], budget: 3 },
+        { turns: [{ text: 'alpha' }, { text: 'beta gamma' }], budget: 10 },
+        { turns: [], budget: 4 }
+      ]
+    };
+  }
+
+  if (questionId === 'place-mcp') {
+    return {
+      exportName: 'handleMcp',
+      cases: [
+        { request: { jsonrpc: '2.0', id: 1, method: 'tools/list' } },
+        { request: { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'lookup_fact', arguments: { key: 'denver' } } } },
+        { request: { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'lookup_fact', arguments: { key: 1 } } } },
+        { request: { jsonrpc: '2.0', id: 4, method: 'nope' } }
+      ]
+    };
+  }
+
+  if (questionId === 'place-tracing') {
+    return {
+      exportName: 'scoreTrace',
+      cases: [
+        { trace: { budgetUsd: 0.01, spans: [{ promptTokens: 100, completionTokens: 50 }] } },
+        { trace: { budgetUsd: 0.000001, spans: [{ promptTokens: 1000, completionTokens: 1000 }] } },
+        { trace: { budgetUsd: 1, spans: [] } }
+      ]
+    };
+  }
+
   return null;
 }
 
@@ -482,6 +559,15 @@ export function expectedLabOutputs(questionId, bundle) {
   }
   if (questionId === 'place-room00') {
     return bundle.cases.map((item) => refClassifyEvent(item.event));
+  }
+  if (questionId === 'place-memory') {
+    return bundle.cases.map((item) => refCompactMemory(item.turns, item.budget));
+  }
+  if (questionId === 'place-mcp') {
+    return bundle.cases.map((item) => refPlaceMcp(item.request));
+  }
+  if (questionId === 'place-tracing') {
+    return bundle.cases.map((item) => refScoreTrace(item.trace));
   }
   return null;
 }

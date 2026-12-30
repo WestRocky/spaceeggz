@@ -101,13 +101,13 @@ test('Command HQ and reference portfolio share canonical test and assertion tota
   for (const file of ['public/js/app.js', 'public/js/operatorProfile.js']) {
     assert.match(read(file), /window\.AgentBox\.Provenance\.renderTotals\(\)/);
   }
-  const index = read('public/index.html');
-  const manifest = index.indexOf('/js/data/provenanceManifest.js');
+  const boot = read('public/js/homeBoot.js');
+  const manifest = boot.indexOf('/js/data/provenanceManifest.js');
   assert.ok(manifest >= 0);
   for (const file of ['/js/data/referenceTelemetry.js', '/js/app.js']) {
-    assert.ok(manifest < index.indexOf('src="' + file + '"'), file);
+    assert.ok(manifest < boot.indexOf(file), file);
   }
-  assert.equal(index.includes('/js/operatorProfile.js'), false);
+  assert.equal(read('public/index.html').includes('/js/operatorProfile.js'), false);
   const operator = read('public/operator/reference/index.html');
   assert.ok(operator.indexOf('/js/traceReplayViewer.js') < operator.indexOf('src="/js/operatorProfile.js"'));
 });

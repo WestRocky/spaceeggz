@@ -34,7 +34,11 @@ export async function onRequest(context) {
     return context.next();
   }
 
-  if (isPublicSpaPath(path)) {
+  if (isPublicSpaPath(path) || /^\/u\/[A-Za-z0-9._-]+$/.test(path)) {
+    if (/^\/u\/[A-Za-z0-9._-]+$/.test(path)) {
+      const shell = await context.env.ASSETS.fetch(new URL("/index.html", url.origin));
+      return shell;
+    }
     return servePrerendered(context, path, url.origin);
   }
 

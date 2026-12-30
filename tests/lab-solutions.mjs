@@ -265,6 +265,43 @@ export const LAB_SOLUTIONS = {
       return { status: 'BLOCKED', reason: 'fail closed' };
     }
     return { status: 'ALLOW', reason: 'allowlisted lookup' };
+  }`,
+  'place-memory': `function compactMemory(turns, budget) {
+    const list = Array.isArray(turns) ? turns : [];
+    const cap = Number(budget) || 0;
+    const kept = [];
+    let tokens = 0;
+    for (let i = list.length - 1; i >= 0; i -= 1) {
+      const text = String((list[i] && list[i].text) || '');
+      const next = text.split(/\\s+/).filter(Boolean).length;
+      if (tokens + next > cap) break;
+      kept.unshift(list[i]);
+      tokens += next;
+    }
+    return { kept, dropped: list.slice(0, list.length - kept.length), tokens };
+  }`,
+  'place-mcp': `function handleMcp(request) {
+    if (!request || request.jsonrpc !== '2.0' || typeof request.method !== 'string') {
+      return { jsonrpc: '2.0', id: request && request.id != null ? request.id : null, error: { code: -32600, message: 'Invalid Request' } };
+    }
+    if (request.method === 'tools/list') {
+      return { jsonrpc: '2.0', id: request.id, result: { tools: [{ name: 'lookup_fact' }] } };
+    }
+    if (request.method === 'tools/call') {
+      const name = request.params && request.params.name;
+      if (name !== 'lookup_fact') return { jsonrpc: '2.0', id: request.id, error: { code: -32601, message: 'Unknown tool' } };
+      const key = request.params && request.params.arguments && request.params.arguments.key;
+      if (typeof key !== 'string') return { jsonrpc: '2.0', id: request.id, error: { code: -32602, message: 'Invalid params' } };
+      return { jsonrpc: '2.0', id: request.id, result: { content: [{ type: 'text', text: key }] } };
+    }
+    return { jsonrpc: '2.0', id: request.id, error: { code: -32601, message: 'Method not found' } };
+  }`,
+  'place-tracing': `function scoreTrace(trace) {
+    const spans = Array.isArray(trace && trace.spans) ? trace.spans : [];
+    const tokens = spans.reduce((sum, span) => sum + Number(span.promptTokens || 0) + Number(span.completionTokens || 0), 0);
+    const costUsd = Number((tokens * 0.000002).toFixed(6));
+    const budget = Number(trace && trace.budgetUsd) || 0;
+    return { tokens, costUsd, overBudget: costUsd > budget };
   }`
 };
 
@@ -282,5 +319,8 @@ export const LAB_WRONG = {
   'bld08-lab': `function handleRequest() { return { status: 501, body: { error: 'nope' }, logs: [] }; }`,
   'place-beginner': `function classifyTrace() { return 'chat'; }`,
   'place-foundations': `function parsePort() { return null; }`,
-  'place-room00': `function classifyEvent() { return { status: 'ALLOW', reason: 'open' }; }`
+  'place-room00': `function classifyEvent() { return { status: 'ALLOW', reason: 'open' }; }`,
+  'place-memory': `function compactMemory() { return { kept: [], dropped: [], tokens: 0 }; }`,
+  'place-mcp': `function handleMcp() { return { jsonrpc: '2.0', id: null, error: { code: -32601, message: 'nope' } }; }`,
+  'place-tracing': `function scoreTrace() { return { tokens: 0, costUsd: 0, overBudget: true }; }`
 };

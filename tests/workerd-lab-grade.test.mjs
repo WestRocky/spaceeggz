@@ -114,6 +114,9 @@ function runSolution(questionId, code, bundle) {
     if (questionId === 'bld08-lab') return exported(item.request, httpState);
     if (questionId === 'place-foundations') return exported(item.value);
     if (questionId === 'place-room00') return exported(item.event);
+    if (questionId === 'place-memory') return exported(item.turns, item.budget);
+    if (questionId === 'place-mcp') return exported(item.request);
+    if (questionId === 'place-tracing') return exported(item.trace);
     throw new Error(`unknown lab ${questionId}`);
   });
 }
@@ -137,6 +140,15 @@ test('workerd challenge grading accepts correct labs and rejects wrong ones', as
   await new Promise((resolve, reject) => {
     migrate.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`d1 migrate exited ${code}`))));
     migrate.on('error', reject);
+  });
+  const reset = spawn(
+    process.execPath,
+    ['node_modules/wrangler/bin/wrangler.js', 'd1', 'execute', 'spaceeggz-agentbox-db', '--local', '--command', 'DELETE FROM auth_attempts'],
+    { cwd: process.cwd(), env: { ...process.env, CI: '1' }, stdio: ['ignore', 'pipe', 'pipe'] }
+  );
+  await new Promise((resolve, reject) => {
+    reset.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`rate-limit reset exited ${code}`))));
+    reset.on('error', reject);
   });
 
   const port = await freePort();

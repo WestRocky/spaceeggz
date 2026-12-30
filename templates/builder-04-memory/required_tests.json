@@ -1,0 +1,14 @@
+{
+  "testFile": "tests/test_memory.py",
+  "exact": 8,
+  "required": [
+    "test_mem_01_keeps_short_term_limit",
+    "test_mem_02_compacts_under_budget",
+    "test_mem_03_retrieves_required_fact",
+    "test_mem_04_forgets_stale_fact",
+    "test_mem_05_required_facts_survive_compaction",
+    "test_mem_06_token_count_stays_in_budget",
+    "test_mem_07_missing_fact_is_not_invented",
+    "test_mem_08_repeat_is_deterministic"
+  ]
+}

@@ -33,6 +33,7 @@ test('playbook milestones use one registry title per room', () => {
 test('index.html loads the registry module before playbook consumers', () => {
   const html = readFileSync('public/index.html', 'utf8');
   assert.match(html, /<script type="module" src="\/js\/data\/rooms\.config\.js"><\/script>/);
-  assert.ok(html.indexOf('/js/data/rooms.config.js') < html.indexOf('/js/roomIdentity.js'));
-  assert.ok(html.indexOf('/js/roomIdentity.js') < html.indexOf('/js/data/playbookData.js'));
+  const boot = readFileSync('public/js/homeBoot.js', 'utf8');
+  assert.ok(html.indexOf('/js/data/rooms.config.js') < html.indexOf('/js/homeBoot.js'));
+  assert.ok(boot.indexOf('/js/roomIdentity.js') < boot.indexOf('/js/data/playbookData.js'));
 });

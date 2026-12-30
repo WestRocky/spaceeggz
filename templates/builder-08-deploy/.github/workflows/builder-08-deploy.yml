@@ -11,7 +11,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     permissions:
       contents: read
     steps:
@@ -25,5 +25,37 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Tamper check
+        run: node scripts/check_required_tests.mjs
+
+      - name: Build digest-pinned container
+        run: docker build -t spaceeggz-builder-08 .
+
+      - name: Run container and hit required endpoints
+        run: |
+          docker run -d --name builder08 -p 8080:8080 spaceeggz-builder-08
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if curl -fsS http://127.0.0.1:8080/health; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8080/health
+          test "$(curl -s -o /tmp/auth.json -w '%{http_code}' -X POST http://127.0.0.1:8080/v1/run -H 'content-type: application/json' -d '{"goal":"x"}')" = "401"
+          test "$(curl -s -o /tmp/val.json -w '%{http_code}' -X POST http://127.0.0.1:8080/v1/run -H 'authorization: Bearer lab-token' -H 'content-type: application/json' -d '{}')" = "400"
+          test "$(curl -s -o /tmp/idem.json -w '%{http_code}' -X POST http://127.0.0.1:8080/v1/run -H 'authorization: Bearer lab-token' -H 'content-type: application/json' -d '{"goal":"close-ticket"}')" = "400"
+          test "$(curl -s -o /tmp/timeout.json -w '%{http_code}' -X POST http://127.0.0.1:8080/v1/run -H 'authorization: Bearer lab-token' -H 'idempotency-key: k-timeout' -H 'content-type: application/json' -d '{"goal":"close-ticket","simulateElapsedMs":5000}')" = "504"
+          curl -fsS -X POST http://127.0.0.1:8080/v1/run -H 'authorization: Bearer lab-token' -H 'idempotency-key: k1' -H 'content-type: application/json' -d '{"goal":"close-ticket"}'
+          curl -fsS -X POST http://127.0.0.1:8080/v1/run -H 'authorization: Bearer lab-token' -H 'idempotency-key: k1' -H 'content-type: application/json' -d '{"goal":"close-ticket"}'
+
       - name: Run deploy handler tests
-        run: node --test tests/server.test.mjs
+        run: node --test --test-reporter=junit --test-reporter-destination=eval-results.xml tests/server.test.mjs
+
+      - name: Upload eval artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: eval-results
+          path: eval-results.xml
+          retention-days: 30
+          if-no-files-found: error

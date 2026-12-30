@@ -36,3 +36,6 @@ jobs:
 
       - name: Check prerender drift
         run: node scripts/check-prerender-drift.mjs
+
+      - name: Check homepage counts against the registry
+        run: node scripts/check-homepage-counts.mjs

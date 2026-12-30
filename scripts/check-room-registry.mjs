@@ -49,6 +49,10 @@ for (const room of rooms) {
       if (matrix.testFile !== "tests/test_agent_evals.py") {
         throw new Error("builder-03 CI matrix must keep tests/test_agent_evals.py");
       }
+    } else if (["builder-04", "builder-05", "builder-06", "builder-07", "builder-08"].includes(room.id)) {
+      if (!matrix.testFile) {
+        throw new Error(`${room.id} practice CI matrix must name a test file`);
+      }
     } else if (matrix.testFile) {
       throw new Error(`${room.id} CI matrix must stay unattested with no test file`);
     }

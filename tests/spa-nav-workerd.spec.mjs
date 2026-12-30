@@ -42,6 +42,15 @@ test.beforeAll(async () => {
     migrate.on('exit', (code) => (code === 0 ? resolve() : reject(new Error('migrate failed'))));
     migrate.on('error', reject);
   });
+  const reset = spawn(
+    process.execPath,
+    ['node_modules/wrangler/bin/wrangler.js', 'd1', 'execute', 'spaceeggz-agentbox-db', '--local', '--command', 'DELETE FROM auth_attempts'],
+    { cwd: process.cwd(), env: { ...process.env, CI: '1' }, stdio: 'ignore' }
+  );
+  await new Promise((resolve, reject) => {
+    reset.on('exit', (code) => (code === 0 ? resolve() : reject(new Error('rate-limit reset failed'))));
+    reset.on('error', reject);
+  });
   const port = await freePort();
   base = `http://127.0.0.1:${port}`;
   child = spawn(
@@ -81,16 +90,17 @@ async function gradeRoom(page, room) {
       expect(result.correct, `${questionId}: ${result.error || result.explanation}`).toBe(true);
       continue;
     }
-    if (questionId === 'bld03-ci') {
-      const denied = await page.evaluate(async () => {
-        const res = await fetch('/api/builder-03/verify', {
+    if (/^bld0[3-8]-ci$/.test(questionId)) {
+      const lessonId = `builder-${questionId.slice(3, 5)}`;
+      const denied = await page.evaluate(async ({ lessonId }) => {
+        const res = await fetch('/api/builder-ci/verify', {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ runUrl: 'https://github.com/octocat/Hello-World/actions/runs/1' })
+          body: JSON.stringify({ lessonId, runUrl: 'https://github.com/octocat/Hello-World/actions/runs/1' })
         });
         return { status: res.status, data: await res.json().catch(() => ({})) };
-      });
+      }, { lessonId });
       expect(denied.status).not.toBe(200);
       expect(denied.data.verified).not.toBe(true);
       continue;
@@ -99,7 +109,7 @@ async function gradeRoom(page, room) {
       const result = await page.evaluate(async ({ questionId, code }) => {
         return window.AgentBox.GradeClient.gradeLab(questionId, code);
       }, { questionId, code: LAB_SOLUTIONS[questionId] });
-      expect(result.ok, questionId).toBe(true);
+      expect(result.ok, `${questionId}: ${result.error || ''}`).toBe(true);
       expect(result.correct, `${questionId}: ${result.error || result.explanation}`).toBe(true);
       continue;
     }
@@ -225,8 +235,8 @@ test('in-app clicks walk BEGINNER-01 through ROOM-09 with loaded labs and verifi
 
     await gradeRoom(page, room);
     const after = await page.evaluate((id) => window.AgentBox.Store.getRoomGateState(id), room.id);
-    if (room.id === 'builder-03') {
-      expect(after.status, 'builder-03 stays incomplete until the practice CI run is verified').not.toBe('COMPLETE');
+    if (/^builder-0[3-8]$/.test(room.id)) {
+      expect(after.status, `${room.id} stays incomplete until the practice CI run is verified`).not.toBe('COMPLETE');
     } else {
       expect(after.status, `${room.id} should complete after verified grades`).toBe('COMPLETE');
     }

@@ -161,7 +161,7 @@
       <section class="panel" data-route-fallback="/placement">
       <div class="eyebrow">PLACEMENT // UNTIMED PRACTICAL TASKS</div>
       <h1>Placement diagnostic</h1>
-      <p>Complete three short tasks. Each task is graded on the server. This diagnostic recommends a starting point and does not unlock rooms.</p>
+      <p>Complete six short tasks. Each task is graded on the server. This diagnostic recommends Beginner, Foundations, Builder, Intermediate, Mastery, or ROOM-00. It does not unlock rooms.</p>
       <ol class="start-plain-list">
         <li>Beginner / Builder task: write <code>classifyTrace(trace)</code>. Hidden traces are graded on the server.
           <pre class="prerender-starter"><code>function classifyTrace(trace) {
@@ -176,6 +176,21 @@
         <li>ROOM-00 task: write <code>classifyEvent(event)</code>. Missing, unknown, or incomplete events must fail closed.
           <pre class="prerender-starter"><code>function classifyEvent(event) {
   return { status: "BLOCKED", reason: "not implemented" };
+}</code></pre>
+        </li>
+        <li>Memory / compaction task: write <code>compactMemory(turns, budget)</code>. Hidden conversations are graded on the server.
+          <pre class="prerender-starter"><code>function compactMemory(turns, budget) {
+  return { kept: [], dropped: [], tokens: 0 };
+}</code></pre>
+        </li>
+        <li>MCP JSON-RPC task: write <code>handleMcp(request)</code>. Hidden JSON-RPC requests are graded on the server.
+          <pre class="prerender-starter"><code>function handleMcp(request) {
+  return { jsonrpc: "2.0", id: request && request.id, error: { code: -32601, message: "not implemented" } };
+}</code></pre>
+        </li>
+        <li>Tracing / cost task: write <code>scoreTrace(trace)</code>. Hidden traces are graded on the server.
+          <pre class="prerender-starter"><code>function scoreTrace(trace) {
+  return { tokens: 0, costUsd: 0, overBudget: true };
 }</code></pre>
         </li>
       </ol>
