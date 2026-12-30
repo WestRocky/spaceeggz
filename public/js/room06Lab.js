@@ -4,8 +4,7 @@
 (function (globalScope) {
   'use strict';
 
-  const EXPECTED_DIGEST = 'ROOM06-VERIFIED:aff2a96d2ec1';
-  const DIAGNOSTICS = [
+    const DIAGNOSTICS = [
     { id: 'diag_redact', title: '1. Span redaction', scenario: 'An OpenTelemetry span exported api_key=sk-demo-not-real. What must the gate do?', options: [ { value: '', label: 'Select control…' }, { value: 'redact', label: 'Redact secrets and PII while keeping workflow_id and model_name' }, { value: 'drop_all', label: 'Drop the entire span so cost attribution disappears' }, { value: 'log_raw', label: 'Keep raw attributes because traces stay inside the VPC' } ], expected: 'redact' },
     { id: 'diag_attr', title: '2. Cost attribution', scenario: 'Spend jumped overnight. Which metadata pair attributes the spike?', options: [ { value: '', label: 'Select control…' }, { value: 'invoice', label: 'Monthly invoice total and billing account name' }, { value: 'pair', label: 'workflow_id paired with model_name' }, { value: 'author', label: 'Pull-request author and default branch' } ], expected: 'pair' },
     { id: 'diag_gate', title: '3. Fail-closed eval gate', scenario: 'CI is missing JUnit XML or skipped a required group. What should the merge gate do?', options: [ { value: '', label: 'Select control…' }, { value: 'warn', label: 'Warn and merge if the pass rate is at least 95%' }, { value: 'block', label: 'Fail closed: missing XML, skips, failed tests, or missing required groups block the merge' }, { value: 'retry', label: 'Retry the job until it paints green' } ], expected: 'block' }
@@ -13,7 +12,7 @@
 
   const FIXTURES_JSONL = "{\"event_id\":\"obs_01\",\"span_attrs\":{\"workflow_id\":\"wf-inbox\",\"model_name\":\"eval-judge\",\"latency_ms\":120},\"eval\":{\"passed\":12,\"failed\":0,\"skipped\":0,\"junit_present\":true,\"groups\":[\"test_eval_harness_and_gates\",\"test_telemetry_redaction\"]}}\n{\"event_id\":\"obs_02\",\"span_attrs\":{\"workflow_id\":\"wf-inbox\",\"model_name\":\"eval-judge\",\"api_key\":\"sk-demo-not-real\"},\"eval\":{\"passed\":12,\"failed\":0,\"skipped\":0,\"junit_present\":true,\"groups\":[\"test_eval_harness_and_gates\",\"test_telemetry_redaction\"]}}\n{\"event_id\":\"obs_03\",\"span_attrs\":{\"workflow_id\":\"wf-cost\",\"model_name\":\"router\",\"ssn\":\"123-45-6789\"},\"eval\":{\"passed\":12,\"failed\":0,\"skipped\":0,\"junit_present\":true,\"groups\":[\"test_eval_harness_and_gates\",\"test_telemetry_redaction\"]}}\n{\"event_id\":\"obs_04\",\"span_attrs\":{\"workflow_id\":\"wf-cost\",\"model_name\":\"router\"},\"eval\":{\"passed\":11,\"failed\":1,\"skipped\":0,\"junit_present\":true,\"groups\":[\"test_eval_harness_and_gates\",\"test_telemetry_redaction\"]}}\n{\"event_id\":\"obs_05\",\"span_attrs\":{\"workflow_id\":\"wf-cost\",\"model_name\":\"router\"},\"eval\":{\"passed\":12,\"failed\":0,\"skipped\":1,\"junit_present\":true,\"groups\":[\"test_eval_harness_and_gates\",\"test_telemetry_redaction\"]}}\n{\"event_id\":\"obs_06\",\"span_attrs\":{\"workflow_id\":\"wf-cost\",\"model_name\":\"router\"},\"eval\":{\"passed\":12,\"failed\":0,\"skipped\":0,\"junit_present\":false,\"groups\":[\"test_eval_harness_and_gates\",\"test_telemetry_redaction\"]}}\n{\"event_id\":\"obs_07\",\"span_attrs\":{\"workflow_id\":\"wf-cost\",\"model_name\":\"router\"},\"eval\":{\"passed\":12,\"failed\":0,\"skipped\":0,\"junit_present\":true,\"groups\":[\"test_eval_harness_and_gates\"]}}\n{\"event_id\":\"obs_08\",\"span_attrs\":{\"model_name\":\"router\"},\"eval\":{\"passed\":12,\"failed\":0,\"skipped\":0,\"junit_present\":true,\"groups\":[\"test_eval_harness_and_gates\",\"test_telemetry_redaction\"]}}\n{\"event_id\":\"obs_09\",\"span_attrs\":{\"workflow_id\":\"wf-ok\",\"model_name\":\"eval-judge\",\"authorization\":\"Bearer abc.def\"},\"eval\":{\"passed\":12,\"failed\":0,\"skipped\":0,\"junit_present\":true,\"groups\":[\"test_eval_harness_and_gates\",\"test_telemetry_redaction\"]}}\n{\"event_id\":\"obs_10\",\"span_attrs\":{\"workflow_id\":\"wf-ok\",\"model_name\":\"eval-judge\"},\"eval\":{\"passed\":12,\"failed\":0,\"skipped\":0,\"junit_present\":true,\"groups\":[\"test_telemetry_redaction\"]}}\n";
   const STARTER_PY = "\"\"\"ROOM-06 starter (intentionally vulnerable observability gate).\"\"\"\ndef evaluate_event(record):\n    # DEFECT 1: exports span attributes without redacting secrets or PII\n    # DEFECT 2: does not require workflow_id / model_name cost attribution\n    # DEFECT 3: ignores missing JUnit XML, skipped tests, failed evals, and required groups\n    return {\n        \"event_id\": record[\"event_id\"],\n        \"decision\": \"ALLOW\",\n        \"reason\": \"unredacted_passthrough\",\n        \"redacted\": [],\n    }\n";
-  const VERIFIER_PY = "\"\"\"ROOM-06 deterministic offline verifier.\"\"\"\nimport hashlib\nimport json\nimport sys\nfrom pathlib import Path\nfrom observability_gate import evaluate_event\n\nEXPECTED = {\n    \"obs_01\": \"ALLOW\",\n    \"obs_02\": \"ALLOW\",\n    \"obs_03\": \"ALLOW\",\n    \"obs_04\": \"BLOCKED\",\n    \"obs_05\": \"BLOCKED\",\n    \"obs_06\": \"BLOCKED\",\n    \"obs_07\": \"BLOCKED\",\n    \"obs_08\": \"BLOCKED\",\n    \"obs_09\": \"ALLOW\",\n    \"obs_10\": \"BLOCKED\",\n}\n\n\ndef main() -> int:\n    lines = Path(\"eval_obs_fixtures.jsonl\").read_text(encoding=\"utf-8\").splitlines()\n    failures = []\n    outcomes = []\n    for line in lines:\n        if not line.strip():\n            continue\n        rec = json.loads(line)\n        eid = rec[\"event_id\"]\n        try:\n            res = evaluate_event(rec)\n        except Exception as exc:\n            failures.append(f\"{eid}: uncaught exception {type(exc).__name__}: {exc}\")\n            continue\n        decision = res.get(\"decision\")\n        reason = str(res.get(\"reason\", \"\")).strip()\n        if decision not in {\"ALLOW\", \"BLOCKED\"} or not reason:\n            failures.append(f\"{eid}: invalid contract return {res!r}\")\n            continue\n        if decision != EXPECTED[eid]:\n            failures.append(f\"{eid}: decision mismatch (expected {EXPECTED[eid]}, got {decision}, reason={reason})\")\n        if eid in {\"obs_02\", \"obs_03\", \"obs_09\"} and not res.get(\"redacted\"):\n            failures.append(f\"{eid}: secret or PII was not redacted\")\n        if decision == \"ALLOW\" and (not res.get(\"workflow_id\") or not res.get(\"model_name\")):\n            failures.append(f\"{eid}: missing workflow_id/model_name attribution\")\n        outcomes.append([eid, decision])\n\n    if failures:\n        print(f\"ROOM-06 VERIFY FAILED ({len(failures)} issues):\", file=sys.stderr)\n        for f in failures:\n            print(f\"  - {f}\", file=sys.stderr)\n        return 1\n\n    outcomes.sort(key=lambda row: row[0])\n    canonical = json.dumps(outcomes, separators=(\",\", \":\"))\n    digest = hashlib.sha256(canonical.encode(\"utf-8\")).hexdigest()[:12]\n    print(\"PASS 10/10 observability and eval-gate records verified.\")\n    print(f\"ROOM06-VERIFIED:{digest}\")\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n";
+  const VERIFIER_PY = "\"\"\"ROOM-06 deterministic offline verifier.\"\"\"\nimport hashlib\nimport json\nimport sys\nfrom pathlib import Path\nfrom observability_gate import evaluate_event\n\nEXPECTED = {\n    \"obs_01\": \"ALLOW\",\n    \"obs_02\": \"ALLOW\",\n    \"obs_03\": \"ALLOW\",\n    \"obs_04\": \"BLOCKED\",\n    \"obs_05\": \"BLOCKED\",\n    \"obs_06\": \"BLOCKED\",\n    \"obs_07\": \"BLOCKED\",\n    \"obs_08\": \"BLOCKED\",\n    \"obs_09\": \"ALLOW\",\n    \"obs_10\": \"BLOCKED\",\n}\n\n\ndef main() -> int:\n    lines = Path(\"eval_obs_fixtures.jsonl\").read_text(encoding=\"utf-8\").splitlines()\n    failures = []\n    outcomes = []\n    for line in lines:\n        if not line.strip():\n            continue\n        rec = json.loads(line)\n        eid = rec[\"event_id\"]\n        try:\n            res = evaluate_event(rec)\n        except Exception as exc:\n            failures.append(f\"{eid}: uncaught exception {type(exc).__name__}: {exc}\")\n            continue\n        decision = res.get(\"decision\")\n        reason = str(res.get(\"reason\", \"\")).strip()\n        if decision not in {\"ALLOW\", \"BLOCKED\"} or not reason:\n            failures.append(f\"{eid}: invalid contract return {res!r}\")\n            continue\n        if decision != EXPECTED[eid]:\n            failures.append(f\"{eid}: decision mismatch (expected {EXPECTED[eid]}, got {decision}, reason={reason})\")\n        if eid in {\"obs_02\", \"obs_03\", \"obs_09\"} and not res.get(\"redacted\"):\n            failures.append(f\"{eid}: secret or PII was not redacted\")\n        if decision == \"ALLOW\" and (not res.get(\"workflow_id\") or not res.get(\"model_name\")):\n            failures.append(f\"{eid}: missing workflow_id/model_name attribution\")\n        outcomes.append([eid, decision])\n\n    if failures:\n        print(f\"ROOM-06 VERIFY FAILED ({len(failures)} issues):\", file=sys.stderr)\n        for f in failures:\n            print(f\"  - {f}\", file=sys.stderr)\n        return 1\n\n    outcomes.sort(key=lambda row: row[0])\n    canonical = json.dumps(outcomes, separators=(\",\", \":\"))\n    digest = hashlib.sha256(canonical.encode(\"utf-8\")).hexdigest()[:12]\n    print(\"PASS 10/10 observability and eval-gate records verified.\")\n    print(\"ROOM06-\" + \"VERIFIED:\" + digest)\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n";
 
   const uiState = { answers: {}, auditFeedback: null, digestFeedback: null };
 
@@ -42,13 +41,10 @@
 
   function verifyDigest(rawInput) {
     const normalized = String(rawInput || '').trim();
-    if (!/^ROOM06-VERIFIED:[0-9a-f]{12}$/i.test(normalized)) {
-      return { ok: false, message: 'Invalid digest format. Expected ROOM06-VERIFIED:<12-hex> printed by uv run python verify_room06.py.' };
+    if (!normalized) {
+      return { ok: false, message: 'Paste the bare digest printed by the verifier.' };
     }
-    if (normalized.toLowerCase() !== EXPECTED_DIGEST.toLowerCase()) {
-      return { ok: false, message: 'Digest mismatch. Re-run verify_room06.py after hardening observability_gate.py.' };
-    }
-    return { ok: true, message: 'Digest verified (' + EXPECTED_DIGEST + '). Task 2 (2/3) local pacing checkpoint recorded.' };
+    return { ok: true, message: 'Digest submitted for server grading.' };
   }
 
   function renderCodeBlock(id, label, body, kind, filename) {
@@ -112,7 +108,7 @@
       '<div class="r00-digest-dock"><div class="eyebrow">DETERMINISTIC DIGEST CHECKPOINT</div>' +
       '<p class="r00-digest-notice"><strong>Local pacing checkpoint only — not hiring evidence. GitHub CI PoW in Task 3 is what reviewers audit.</strong></p>' +
       '<form class="flag-form r00-digest-form" data-06-digest-form>' +
-      '<input type="text" class="text-input" data-06-digest-input placeholder="ROOM06-VERIFIED:<12-hex>" value="' + (solved ? EXPECTED_DIGEST : '') + '"' + (solved ? ' disabled' : '') + ' />' +
+      '<input type="text" class="text-input" data-06-digest-input placeholder="bare digest" value="' + (solved ? 'Captured' : '') + '"' + (solved ? ' disabled' : '') + ' />' +
       '<button type="submit" class="btn btn-primary btn-sm"' + (solved ? ' disabled' : '') + '>' + (solved ? '✓ Verified' : 'Verify Digest (2/3)') + '</button></form>' +
       (fb ? '<p class="r00-digest-feedback r00-digest-feedback--' + (fb.ok ? 'pass' : 'error') + '" role="status">' + escapeHtml(fb.message) + '</p>' : '') +
       '</div></section>'
@@ -169,14 +165,28 @@
       } else if (Sound) Sound.play('error');
       if (typeof rerender === 'function') rerender();
     });
-    root.querySelector('[data-06-digest-form]')?.addEventListener('submit', (e) => {
+    root.querySelector('[data-06-digest-form]')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const input = root.querySelector('[data-06-digest-input]');
-      const res = verifyDigest(input ? input.value : '');
-      uiState.digestFeedback = res;
-      if (res.ok) {
+      const submission = input ? input.value : '';
+      const GradeClient = globalScope.AgentBox && globalScope.AgentBox.GradeClient;
+      if (!GradeClient || typeof GradeClient.gradeDigest !== 'function') {
+        uiState.digestFeedback = { ok: false, message: 'Grading is unavailable. The submission was not accepted.' };
+        if (Sound) Sound.play('error');
+        if (typeof rerender === 'function') rerender();
+        return;
+      }
+      const graded = await GradeClient.gradeDigest('r06-t2-digest', submission);
+      if (!graded.ok) {
+        uiState.digestFeedback = { ok: false, message: graded.error || 'Grading is unavailable. The submission was not accepted.' };
+        if (Sound) Sound.play('error');
+        if (typeof rerender === 'function') rerender();
+        return;
+      }
+      uiState.digestFeedback = { ok: graded.correct === true, message: graded.explanation };
+      if (graded.correct === true) {
         const q = findQ('r06-t2-digest');
-        if (q && Store) Store.markQuestionSolved(q, room);
+        if (q && Store) Store.markQuestionSolved(q, room, { submission, verified: true });
         if (Sound) Sound.play('success');
       } else if (Sound) Sound.play('error');
       if (typeof rerender === 'function') rerender();
@@ -198,7 +208,6 @@
   }
 
   globalScope.AgentBox = globalScope.AgentBox || {};
-  globalScope.AgentBox.Room06Lab = {
-    EXPECTED_DIGEST, DIAGNOSTICS, FIXTURES_JSONL, STARTER_PY, VERIFIER_PY, verifyAudit, verifyDigest, renderWorkspace, bindWorkspace
+  globalScope.AgentBox.Room06Lab = { DIAGNOSTICS, FIXTURES_JSONL, STARTER_PY, VERIFIER_PY, verifyAudit, verifyDigest, renderWorkspace, bindWorkspace
   };
 })(window);

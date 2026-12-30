@@ -42,8 +42,9 @@ test('ROOM-06 lab renders the offline crucible rather than a checkbox readiness 
   assert.match(html, /verify_room06\.py/);
   assert.match(html, /observability_gate\.py/);
   assert.doesNotMatch(html, /Architecture Readiness Gate/);
+  assert.equal(AgentBox.Room06Lab.verifyDigest('').ok, false);
   assert.equal(AgentBox.Room06Lab.verifyDigest('ROOM06-VERIFIED:aff2a96d2ec1').ok, true);
-  assert.equal(AgentBox.Room06Lab.verifyDigest('ROOM06-VERIFIED:deadbeefdead').ok, false);
+  assert.equal(AgentBox.Room06Lab.EXPECTED_DIGEST, undefined);
 });
 
 test('ROOM-06 sources stay free of TryHackMe and HackTheBox branding', () => {

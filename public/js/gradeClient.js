@@ -46,5 +46,9 @@ window.AgentBox.GradeClient = (function () {
     }
   }
 
-  return { grade, loadVerifiedSolves };
+  async function gradeDigest(questionId, submission) {
+    return grade({ questionId, kind: 'digest', submission });
+  }
+
+  return { grade, gradeDigest, loadVerifiedSolves };
 })();

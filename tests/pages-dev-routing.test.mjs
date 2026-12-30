@@ -124,7 +124,7 @@ test('wrangler pages dev serves assets, sitemap routes, redirects, API, and real
   const grade = await fetch(base + '/api/grade', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: base },
-    body: JSON.stringify({ questionId: 'b01-q1', kind: 'mcq', selectedIndex: 1 })
+    body: JSON.stringify({ questionId: 'b01-q1', kind: 'mcq', selectedIndex: 2 })
   });
   assert.equal(grade.status, 200);
   const graded = await grade.json();

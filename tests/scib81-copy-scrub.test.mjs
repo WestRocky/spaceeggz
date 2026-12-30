@@ -28,8 +28,8 @@ test('public sources contain no DRILL, Pillar, or Grok Bot study-plan copy', () 
 test('DRILL-CHECKPOINT tokens remain intact', () => {
   const room01 = fs.readFileSync(path.join(ROOT, 'public/js/room01Lab.js'), 'utf8');
   const room04 = fs.readFileSync(path.join(ROOT, 'public/js/room04Lab.js'), 'utf8');
-  assert.match(room01, /ROOM01-VERIFIED:[0-9a-f]{12}/);
-  assert.match(room04, /ROOM04-VERIFIED:[0-9a-f]{12}/);
+  assert.doesNotMatch(room01, /ROOM\d\d-VERIFIED:/);
+  assert.doesNotMatch(room04, /ROOM\d\d-VERIFIED:/);
   const engine = fs.readFileSync(path.join(ROOT, 'public/js/labs/labEngine.js'), 'utf8');
   assert.match(engine, /DRILL-CHECKPOINT/);
 });

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { gradeSubmission } from '../functions/_lib/gateKeys.js';
+import { gradeSubmission, MCQ_KEYS, DIGEST_KEYS } from '../functions/_lib/gateKeys.js';
 import { createMemoryD1, insertUser, insertSession } from './helpers/d1.mjs';
 
 const grade = await import('../functions/api/grade.js');
@@ -33,7 +33,7 @@ test('grading returns only correct/incorrect plus an explanation', async () => {
   assert.equal('answerIndex' in wrongBody, false);
 
   const right = await grade.onRequestPost({
-    request: jsonRequest('/api/grade', { questionId: 'b01-q1', kind: 'mcq', selectedIndex: 1 }),
+    request: jsonRequest('/api/grade', { questionId: 'b01-q1', kind: 'mcq', selectedIndex: MCQ_KEYS['b01-q1'].answerIndex }),
     env: { DB: db }
   });
   const rightBody = await right.json();
@@ -52,7 +52,7 @@ test('grading fail-closes on unknown questions and records signed-in solves', as
   await insertUser(db);
   const token = await insertSession(db, 'user-1');
   const solved = await grade.onRequestPost({
-    request: jsonRequest('/api/grade', { questionId: 'b01-q1', kind: 'mcq', selectedIndex: 1 }, `spaceeggz_session=${token}`),
+    request: jsonRequest('/api/grade', { questionId: 'b01-q1', kind: 'mcq', selectedIndex: MCQ_KEYS['b01-q1'].answerIndex }, `spaceeggz_session=${token}`),
     env: { DB: db }
   });
   assert.equal(solved.status, 200);
@@ -104,7 +104,57 @@ test('homepage, nav, llms, and crawlable fallbacks follow the registry split', (
 });
 
 test('gradeSubmission never returns the stored key', () => {
-  const result = gradeSubmission({ questionId: 'b03-q3', kind: 'mcq', selectedIndex: 1 });
+  const result = gradeSubmission({ questionId: 'b03-q3', kind: 'mcq', selectedIndex: MCQ_KEYS['b03-q3'].answerIndex });
   assert.equal(result.correct, true);
   assert.equal(JSON.stringify(result).includes('answerIndex'), false);
+});
+
+test('MCQ answer positions are not all the same index', () => {
+  const indexes = Object.values(MCQ_KEYS).map((key) => key.answerIndex);
+  assert.ok(new Set(indexes).size > 1);
+  assert.equal(indexes.every((index) => index === 1), false);
+});
+
+test('grade rejects coerced selectedIndex values and a null body', async () => {
+  const db = createMemoryD1();
+  for (const selectedIndex of [true, [1], '1', 1.5, -1]) {
+    const res = await grade.onRequestPost({
+      request: jsonRequest('/api/grade', { questionId: 'b01-q1', kind: 'mcq', selectedIndex }),
+      env: { DB: db }
+    });
+    assert.equal(res.status, 400, `selectedIndex ${JSON.stringify(selectedIndex)} should be 400`);
+  }
+
+  const nullBody = await grade.onRequestPost({
+    request: new Request('https://spaceeggz.com/api/grade', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://spaceeggz.com',
+        'CF-Connecting-IP': '203.0.113.80'
+      },
+      body: 'null'
+    }),
+    env: { DB: db }
+  });
+  assert.equal(nullBody.status, 400);
+});
+
+test('digest grading accepts the bare digest and documented wrappers after trimming', () => {
+  const answer = DIGEST_KEYS['r00-t2-digest'].answer;
+  for (const submission of [
+    `  ${answer}  `,
+    `FLAG{${answer}}`,
+    `  DRILL-CHECKPOINT{${answer}}  `
+  ]) {
+    const result = gradeSubmission({ questionId: 'r00-t2-digest', kind: 'digest', submission });
+    assert.equal(result.ok, true);
+    assert.equal(result.correct, true);
+  }
+  const wrong = gradeSubmission({
+    questionId: 'r00-t2-digest',
+    kind: 'digest',
+    submission: 'FLAG{ROOM00-VERIFIED:000000000000}'
+  });
+  assert.equal(wrong.correct, false);
 });

@@ -46,12 +46,10 @@ export async function onRequestPost(context) {
       await checkRateLimit(env.DB, request, 'grade', 40);
     }
     const body = await readJson(request, 8_192);
-    const graded = gradeSubmission({
-      questionId: body.questionId,
-      kind: body.kind,
-      selectedIndex: body.selectedIndex,
-      submission: body.submission
-    });
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return error('Request body must be a JSON object.', 400);
+    }
+    const graded = gradeSubmission(body);
     if (!graded.ok) return error(graded.error, 400);
 
     if (graded.correct) {

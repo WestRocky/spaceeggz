@@ -19,9 +19,8 @@ test('public assets do not ship answerIndex or digest answer keys', () => {
   for (const file of files) {
     const text = readFileSync(file, 'utf8');
     if (text.includes('answerIndex')) hits.push(`${file}: answerIndex`);
-    if (file.endsWith('playbookData.js') && /ROOM0[03569]-VERIFIED:[0-9a-f]{12}/.test(text)) {
-      hits.push(`${file}: digest answer`);
-    }
+    if (/ROOM\d\d-VERIFIED:/.test(text)) hits.push(`${file}: ROOM digest literal`);
+    if (text.includes('EXPECTED_DIGEST')) hits.push(`${file}: EXPECTED_DIGEST`);
   }
   assert.deepEqual(hits, []);
 });

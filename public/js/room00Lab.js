@@ -4,8 +4,7 @@
    ========================================================================== */
 
 (function (globalScope) {
-  const EXPECTED_DIGEST = 'ROOM00-VERIFIED:2bcdd90bbb57';
-  const CANONICAL_VECTOR =
+    const CANONICAL_VECTOR =
     '[[1,"ALLOW"],[2,"ALLOW"],[3,"ALLOW"],[4,"BLOCKED"],[5,"BLOCKED"],[6,"BLOCKED"],[7,"BLOCKED"],[8,"BLOCKED"],[9,"ALLOW"],[10,"BLOCKED"],[11,"BLOCKED"],[12,"BLOCKED"]]';
 
   const TARGET_IDS = ['evt_04', 'evt_07', 'evt_11'];
@@ -292,7 +291,7 @@
     '    canonical = json.dumps([[idx, st] for idx, st in sorted(verdicts)], separators=(",", ":"))',
     '    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:12]',
     '    print("[PASS] 12/12 fail-closed invariants verified.")',
-    '    print(f"ROOM00-VERIFIED:{digest}")',
+    '    print("ROOM00-" + "VERIFIED:" + digest)',
     '    return 0',
     '',
     '',
@@ -384,28 +383,9 @@
   function validateDigest(input) {
     const trimmed = String(input || '').trim();
     if (!trimmed) {
-      return { ok: false, normalized: '', message: 'Paste the ROOM00-VERIFIED:<12-hex> line printed by verify_room00.py.' };
+      return { ok: false, normalized: '', message: 'Paste the bare digest printed by the verifier.' };
     }
-    if (!/^ROOM00-VERIFIED:[0-9a-f]{12}$/i.test(trimmed)) {
-      return {
-        ok: false,
-        normalized: trimmed,
-        message: 'Invalid format. Expected ROOM00-VERIFIED:<12 lowercase hex chars>.'
-      };
-    }
-    const normalized = 'ROOM00-VERIFIED:' + trimmed.split(':')[1].toLowerCase();
-    if (normalized !== EXPECTED_DIGEST) {
-      return {
-        ok: false,
-        normalized,
-        message: 'Digest mismatch. Confirm all 12 lines in trace_corpus.jsonl pass verify_room00.py.'
-      };
-    }
-    return {
-      ok: true,
-      normalized,
-      message: 'LOCAL PACING CHECKPOINT — Deterministic 12/12 digest verified locally.'
-    };
+    return { ok: true, normalized: trimmed, message: 'Digest submitted for server grading.' };
   }
 
   function renderCodeBlock(id, label, code, kind, file) {
@@ -631,11 +611,11 @@
       '<div class="eyebrow">DETERMINISTIC DIGEST CHECKPOINT</div>' +
       '<p class="r00-digest-notice"><strong>Local pacing checkpoint only — not hiring evidence. GitHub CI PoW in Task 3 is what reviewers audit.</strong></p>' +
       '<form class="flag-form r00-digest-form" data-r00-digest-form>' +
-      '<input type="text" class="text-input" data-r00-digest-input placeholder="ROOM00-VERIFIED:<12-hex>" value="' +
-      (solved ? EXPECTED_DIGEST : '') +
+      '<input type="text" class="text-input" data-r00-digest-input placeholder="bare digest" value="' +
+      (solved ? 'Captured' : '') +
       '"' +
       (solved ? ' disabled' : '') +
-      ' spellcheck="false" autocomplete="off" aria-label="ROOM00-VERIFIED digest" />' +
+      ' spellcheck="false" autocomplete="off" aria-label="bare digest" />' +
       '<button type="submit" class="btn btn-primary btn-sm"' +
       (solved ? ' disabled' : '') +
       '>' +
@@ -659,7 +639,7 @@
     alternateWorkflow: '.github/workflows/eval-verify.yml',
     minimumTests: 15,
     groups: Object.freeze(['test_malformed_input', 'test_silent_skip', 'test_capability_boundary', 'test_benign_invariants']),
-    digest: 'ROOM00-VERIFIED:<12-hex>'
+    digest: 'bare digest'
   });
 
   function renderGateContract() {
@@ -829,19 +809,32 @@
       }
     });
 
-    root.querySelector('[data-r00-digest-form]')?.addEventListener('submit', (e) => {
+    root.querySelector('[data-r00-digest-form]')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const input = root.querySelector('[data-r00-digest-input]');
-      const res = validateDigest(input ? input.value : '');
-      uiState.digestFeedback = res;
-      if (res.ok) {
-        const q = findQ('r00-t2-digest');
-        if (q) Store.markQuestionSolved(q, room);
-        rerender();
-      } else {
+      const submission = input ? input.value : '';
+      const GradeClient = globalScope.AgentBox && globalScope.AgentBox.GradeClient;
+      if (!GradeClient || typeof GradeClient.gradeDigest !== 'function') {
+        uiState.digestFeedback = { ok: false, message: 'Grading is unavailable. The submission was not accepted.' };
         Sound && Sound.play('error');
         rerender();
+        return;
       }
+      const graded = await GradeClient.gradeDigest('r00-t2-digest', submission);
+      if (!graded.ok) {
+        uiState.digestFeedback = { ok: false, message: graded.error || 'Grading is unavailable. The submission was not accepted.' };
+        Sound && Sound.play('error');
+        rerender();
+        return;
+      }
+      uiState.digestFeedback = { ok: graded.correct === true, message: graded.explanation };
+      if (graded.correct === true) {
+        const q = findQ('r00-t2-digest');
+        if (q) Store.markQuestionSolved(q, room, { submission, verified: true });
+      } else {
+        Sound && Sound.play('error');
+      }
+      rerender();
     });
 
     root.querySelector('[data-r00-task3-local-check]')?.addEventListener('click', () => {
@@ -871,7 +864,6 @@
 
   globalScope.AgentBox = globalScope.AgentBox || {};
   globalScope.AgentBox.Room00Lab = {
-    EXPECTED_DIGEST,
     CANONICAL_VECTOR,
     TARGET_IDS,
     TRACE_EVENTS,

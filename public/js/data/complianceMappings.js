@@ -60,7 +60,7 @@ window.AgentBox.COMPLIANCE_MAPPINGS = {
         ],
         evidenceSources: [
           '.github/workflows/room00-gate.yml runs at least 15 deterministic pytest tests with zero skips across test_malformed_input, test_silent_skip, test_capability_boundary, and test_benign_invariants.',
-          'GitHub Actions eval-verify.yml is an accepted alternate monorepo capstone workflow when its ROOM-00 job meets the same contract; the local verifier emits ROOM00-VERIFIED:<12-hex>.',
+          'GitHub Actions eval-verify.yml is an accepted alternate monorepo capstone workflow when its ROOM-00 job meets the same contract; the local verifier emits bare digest.',
           'Operator portfolio CI-Verified Artifacts table, labeled Self-Verified / Unattested.'
         ]
       },
