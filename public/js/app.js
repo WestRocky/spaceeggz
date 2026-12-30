@@ -25,6 +25,31 @@ window.AgentBox.App = (function () {
     return match ? `ROOM-0${match[1]}` : String(roomId || '').toUpperCase();
   }
 
+  function registryRow(roomId, surface) {
+    return typeof window.AgentBox.roomProject === 'function'
+      ? window.AgentBox.roomProject(roomId, surface)
+      : null;
+  }
+
+  function registryTitle(room, surface) {
+    const row = room && registryRow(room.id || room, surface || 'learning-path');
+    return (row && row.title) || (room && room.title) || '';
+  }
+
+  function registryPillar(room) {
+    const row = room && registryRow(room.id, 'learning-path');
+    return (row && row.pillar) || (room && room.pillar) || '';
+  }
+
+  function milestoneTitle(milestone) {
+    const row = milestone && registryRow(milestone.roomId, 'milestone');
+    if (row && row.title) {
+      const room = window.AgentBox.ROOM_REGISTRY && window.AgentBox.ROOM_REGISTRY.roomById(milestone.roomId);
+      if (room) return `Room ${String(room.order).padStart(2, '0')}: ${room.title}`;
+    }
+    return milestone && milestone.title ? milestone.title : '';
+  }
+
   function buildGateLockMessage(targetRoomId, gate) {
     if (!gate || !gate.blockedByRoomId) {
       return 'Unknown room route. Choose an unlocked room on the Learning Path to continue sequentially.';
@@ -541,7 +566,7 @@ window.AgentBox.App = (function () {
     const postmortemRoomTarget = room01Locked ? 'room-00' : 'room-01';
     const postmortemRoomLabel = room01Locked
       ? `Complete Room 00 (${room01Gate.completed}/${room01Gate.total}) to unlock Room 01 →`
-      : 'Enter Room 01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers →';
+      : `Enter Room 01: ${escapeHtml(registryTitle({ id: 'room-01', title: 'Indirect Multi-Turn Injection & Taint-Tracked Verifiers' }, 'learning-path'))} →`;
 
     return `
       <section class="hero-banner">
@@ -680,9 +705,9 @@ window.AgentBox.App = (function () {
                   </div>
                 </div>
                 <div class="mono" style="font-size:11px;color:var(--cyan);margin-top:12px;">${escapeHtml(r.trackBadge || `${r.code} // ${String(r.pillar || '').toUpperCase()}`)}${r.due ? ` · ${formatDueTag(r.due)}` : ''}</div>
-                <div class="room-title">${r.title}</div>
+                <div class="room-title">${escapeHtml(registryTitle(r, 'learning-path'))}</div>
                 <p class="room-desc">${r.subtitle}</p>
-                <span class="tag tag-muted">${r.pillar}</span>
+                <span class="tag tag-muted">${escapeHtml(registryPillar(r))}</span>
               </div>
 
               <div class="room-progress-wrap">
@@ -1105,7 +1130,7 @@ window.AgentBox.App = (function () {
                     const status = derivedRoomStatus(m.roomId);
                     return `
                       <tr>
-                        <td class="tracker-milestone" style="font-weight:600;">${m.title}</td>
+                        <td class="tracker-milestone" style="font-weight:600;">${escapeHtml(milestoneTitle(m))}</td>
                         ${m.due ? `<td class="mono" style="white-space:nowrap;color:var(--text-secondary);">${m.due}</td>` : ''}
                         <td>
 <span class="tracker-status-derived" data-room-status="${m.roomId}" data-status="${status}">${status}</span>
@@ -2371,15 +2396,17 @@ window.AgentBox.App = (function () {
     const DATA = window.AgentBox.DATA;
     const Store = window.AgentBox.Store;
     const room = DATA.rooms.find((item) => item.id === activeRoomId) || DATA.rooms[0];
+    const study = registryRow(room.id, 'study-bot');
+    const roomTitle = (study && study.title) || room.title;
     const state = Store.getState();
     const openTask = room.tasks.find((task) => task.questions.some((q) => !state.solvedQuestions[q.id])) || room.tasks[0];
     const rubric = room.careerCard && Array.isArray(room.careerCard.interviewTalkingPoints)
       ? room.careerCard.interviewTalkingPoints
       : [];
     return {
-      label: `${room.code}: ${room.title}`,
+      label: `${room.code}: ${roomTitle}`,
       roomId: room.id,
-      roomTitle: room.title,
+      roomTitle,
       taskTitle: openTask ? openTask.title : '',
       rubric,
       ...(['room-01', 'room-02', 'room-04', 'room-07', 'room-08'].includes(room.id) ? {

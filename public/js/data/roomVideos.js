@@ -7,7 +7,7 @@ window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.ROOM_VIDEOS = {
   room00: {
-    label: 'Room 00 // Foundation & Operator Mindset',
+    label: 'Room 00 // Fail-Closed Triage & Verifier Contract',
     videos: [
       {
         title: 'From Vibe Coding to Agentic Engineering',
@@ -74,7 +74,7 @@ window.AgentBox.ROOM_VIDEOS = {
   },
 
   room03: {
-    label: 'Room 03 // Approval Protocols & HITL Gates',
+    label: 'Room 03 // Durable Cryptographic HITL Approval Gates',
     videos: [
       {
         title: 'Human in the Loop (HITL) using LangGraph',
@@ -107,7 +107,7 @@ window.AgentBox.ROOM_VIDEOS = {
   },
 
   room05: {
-    label: 'Room 05 // Cost Governance & Eval Telemetry',
+    label: 'Room 05 // Metered Model Routing & Cost Governance',
     videos: [
       {
         title: 'Attacking AI',
@@ -127,7 +127,7 @@ window.AgentBox.ROOM_VIDEOS = {
   },
 
   room06: {
-    label: 'Room 06 // Production Ops (Observability & CI/CD Evals)',
+    label: 'Room 06 // Observability & CI/CD Eval Gates',
     videos: [
       {
         title: 'OpenTelemetry GenAI in Practice: What the Spec Says Vs. What You Actually See',
@@ -226,6 +226,12 @@ window.AgentBox.renderRoomVideosSection = function renderRoomVideosSection(roomI
   const key = window.AgentBox.roomVideoKey(roomId);
   const section = key ? window.AgentBox.ROOM_VIDEOS[key] : null;
   if (!section || !section.videos || !section.videos.length) return '';
+  const projected = typeof window.AgentBox.roomProject === 'function'
+    ? window.AgentBox.roomProject(roomId, 'learning-path')
+    : null;
+  const videoLabel = (projected && projected.title)
+    ? `Room ${(typeof window.AgentBox.roomIdFromAny === 'function' ? window.AgentBox.roomIdFromAny(roomId) : String(roomId || '')).replace(/\D/g, '').padStart(2, '0')} // ${projected.title}`
+    : section.label;
 
   const escapeHtml = (str) => String(str || '')
     .replace(/&/g, '&amp;')
@@ -262,7 +268,7 @@ window.AgentBox.renderRoomVideosSection = function renderRoomVideosSection(roomI
         <div>
           <div class="eyebrow">SUPPLEMENTAL LECTURES</div>
           <h3 id="room-videos-heading">Recommended Lectures &amp; Talks</h3>
-          <p class="room-videos-label">${escapeHtml(section.label)}</p>
+          <p class="room-videos-label">${escapeHtml(videoLabel)}</p>
         </div>
         <span class="tag tag-cyan room-videos-count">${countLabel}</span>
       </div>

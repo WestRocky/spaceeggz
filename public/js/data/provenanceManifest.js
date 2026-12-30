@@ -485,9 +485,15 @@
           '<div class="provenance-kernel-meta">Net: ' + esc(k.checks.network_isolation.error) + ' · RO root: ' + esc(k.checks.read_only_root.error) +
           ' · UID ' + esc(k.checks.non_root.euid) + ' · Syscalls: EPERM</div></div>'
         : '';
+      const registryTitle = (function () {
+        const project = scope.AgentBox && scope.AgentBox.roomProject;
+        if (typeof project !== 'function' || !r.roomKey) return r.title;
+        const row = project(r.roomKey, 'ci-matrix');
+        return (row && row.title) || r.title;
+      })();
       return '<tr data-provenance-row="' + esc(r.artifactId) + '">' +
         '<th scope="row" class="mono" data-label="Artifact ID">' + esc(r.artifactId) + '</th>' +
-        '<td data-label="Room Title">' + esc(r.title) + '</td>' +
+        '<td data-label="Room Title">' + esc(registryTitle) + '</td>' +
         '<td data-label="Verification Status"><span class="pow-status-badge ' + (verified ? 'pow-status-matrix' : 'pow-status-pending') + '">' + (verified ? 'CI Matrix · OIDC' : 'Unverified') + '</span></td>' +
         '<td data-label="Pytest Tests / Assertions">' + (verified ? esc(r.passed) + '/' + esc(r.tests) + ' tests<div class="muted">' + esc(r.assertions) + ' assertions</div>' : 'Pending CI Run') + '</td>' +
         '<td data-label="GitHub Actions Job">' + (verified

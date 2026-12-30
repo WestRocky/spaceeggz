@@ -1040,3 +1040,18 @@ window.AgentBox.COMPLIANCE_MAPPINGS.evidenceLinks = Object.freeze({
   ]
 })
 });
+
+(function hydrateComplianceTitles() {
+  const mappings = window.AgentBox.COMPLIANCE_MAPPINGS;
+  const project = window.AgentBox.roomProject;
+  if (!mappings || typeof project !== 'function') return;
+  ['nistAiRmf'].forEach((key) => {
+    const block = mappings[key];
+    const modules = block && Array.isArray(block.modules) ? block.modules : [];
+    modules.forEach((mod) => {
+      if (!mod || !mod.moduleId || mod.moduleId === 'capstone') return;
+      const row = project(mod.moduleId, 'learning-path');
+      if (row && row.title) mod.moduleTitle = row.title;
+    });
+  });
+})();

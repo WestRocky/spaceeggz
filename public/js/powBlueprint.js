@@ -22,6 +22,10 @@ window.AgentBox.PowBlueprint = (function () {
     const DATA = window.AgentBox.DATA;
     const spec = catalog && catalog.blueprintFor ? catalog.blueprintFor(roomId) : null;
     const room = DATA && DATA.rooms ? DATA.rooms.find((item) => item.id === roomId) : null;
+    const powIdentity = room && typeof window.AgentBox.roomProject === 'function'
+      ? window.AgentBox.roomProject(room.id, 'pow')
+      : null;
+    const roomTitle = (powIdentity && powIdentity.title) || (room && room.title) || '';
     if (!spec || !room) {
       return `
         <section class="page-header">
@@ -63,7 +67,7 @@ window.AgentBox.PowBlueprint = (function () {
         <section class="page-header">
           <div>
             <div class="eyebrow">PROOF OF WORK BLUEPRINT // ${escapeHtml(room.code)}</div>
-            <h1>${escapeHtml(room.title)}</h1>
+            <h1>${escapeHtml(roomTitle)}</h1>
             ${['room-01', 'room-02', 'room-04', 'room-07', 'room-08'].includes(room.id) ? '<p class="mono muted">' + escapeHtml(room.pillar) + ' · ' + escapeHtml(room.durationLabel) + '</p><p class="mono muted">' + escapeHtml(room.labTitle) + '</p><p class="muted"><strong>Core concept:</strong> ' + escapeHtml(room.subtitle) + '</p><ol>' + room.tasks.map((task) => '<li>' + escapeHtml(task.title) + '</li>').join('') + '</ol>' : ''}
             <p class="muted">${escapeHtml(spec.problem)}</p>
           </div>

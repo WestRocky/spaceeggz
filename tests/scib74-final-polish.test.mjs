@@ -53,15 +53,15 @@ test('Ops Tracker milestones Room 00 through Room 09 use consistent sentence cas
   const titles = AB.DATA.milestones.map((m) => m.title);
   assert.deepEqual(Array.from(titles), [
     'Room 00: Fail-Closed Triage & Verifier Contract',
-    'Room 01: Harden multi-turn ingress and taint tracking',
-    'Room 02: Pin MCP tool manifests and enforce Git secret hygiene',
-    'Room 03: n8n fail-closed approval gate and code checks',
-    'Room 04: Multi-agent taint provenance and verified routing',
-    'Room 05: Eval scorecard across 2 to 3 models',
-    'Room 06: Production observability, cost attribution, and CI/CD eval gate',
-    'Room 07: Pre-retrieval multi-tenant RBAC, Recall@K, and context-poisoning defenses',
-    'Room 08: NHI permission intersection, MCP mediation, egress allowlists, and seccomp',
-    'Room 09: Idempotency, backoff, circuit breakers, and dead-letter queues'
+    'Room 01: Indirect Multi-Turn Injection & Taint-Tracked Verifiers',
+    'Room 02: MCP Manifest Pinning & Secret Hygiene',
+    'Room 03: Durable Cryptographic HITL Approval Gates',
+    'Room 04: Multi-Agent Taint Provenance & Swarm Routing',
+    'Room 05: Metered Model Routing & Cost Governance',
+    'Room 06: Observability & CI/CD Eval Gates',
+    'Room 07: Multi-Tenant RAG AuthZ & Poisoned-Chunk Eval',
+    'Room 08: NHI Delegation, Permission Intersection & Sandboxing',
+    'Room 09: Concurrency, Rate Limits & Failure Recovery'
   ]);
   titles.forEach((title, i) => assert.ok(title.startsWith(`Room 0${i}: `), title));
   assert.equal(titles.some((title) => /Room-\d/.test(title)), false);

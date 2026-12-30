@@ -112,7 +112,7 @@ const EXPECTED = {
     ]
   },
   'room-06': {
-    summary: '06 // Orientation &amp; Analogy — Production Ops &amp; CI/CD Evals',
+    summary: '06 // Orientation &amp; Analogy — Observability &amp; CI/CD Eval Gates',
     mentalModel: 'Simple Mental Model (Building on Room 05: Franchising &amp; Automated Inspectors)',
     analogy: 'Your restaurant is open for business. One day a manager tweets one "friendly" word in the menu instructions—and suddenly the kitchen breaks allergy rules! Room 06 installs X-ray cameras over every stove (span tracing), price tags on every onion (cost attribution), and a robot health inspector (CI/CD merge gate) that blocks any recipe change scoring below 95%.',
     glossary: [
@@ -177,7 +177,7 @@ const EXPECTED = {
     ]
   },
   'room-09': {
-    summary: '09 // Orientation &amp; Analogy — Failure Recovery',
+    summary: '09 // Orientation &amp; Analogy — Concurrency, Rate Limits &amp; Failure Recovery',
     mentalModel: 'Simple Mental Model (The Ticket Rail)',
     analogy: 'If every cook retries a jammed ticket printer at once, the kitchen melts down and the same order fires twice. Room 09 stamps each write with an idempotency key, waits with jitter, opens a breaker, and parks poison tickets in a dead-letter tray.',
     glossary: [
