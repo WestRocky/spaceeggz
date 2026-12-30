@@ -88,7 +88,7 @@ function loadApp(initialPath = '/') {
 test('registry assigns beginner, builder, intermediate, and mastery tracks without renaming production rooms', () => {
   assert.deepEqual(tracks.map((track) => track.id), ['beginner', 'builder', 'intermediate', 'mastery']);
   assert.equal(rooms.filter((room) => room.track === 'beginner').length, 3);
-  assert.equal(rooms.filter((room) => room.track === 'builder').length, 3);
+  assert.equal(rooms.filter((room) => room.track === 'builder').length, 8);
   assert.deepEqual(
     rooms.filter((room) => room.track === 'intermediate').map((room) => room.id),
     ['room-00', 'room-01', 'room-02', 'room-03']
@@ -100,8 +100,12 @@ test('registry assigns beginner, builder, intermediate, and mastery tracks witho
   assert.equal(ciRooms().length, 10);
   for (const room of rooms.filter((item) => item.track === 'beginner' || item.track === 'builder')) {
     assert.equal(room.ci.attested, false);
-    assert.equal(room.ci.testFile, null);
-    assert.equal(project(room.id, 'ci-matrix').testFile, null);
+    if (room.id === 'builder-03') {
+      assert.equal(room.ci.testFile, 'tests/test_agent_evals.py');
+    } else {
+      assert.equal(room.ci.testFile, null);
+      assert.equal(project(room.id, 'ci-matrix').testFile, null);
+    }
     assert.equal(String(room.prerequisiteId || '').startsWith('room-'), false);
   }
 });

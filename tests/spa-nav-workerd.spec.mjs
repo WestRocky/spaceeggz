@@ -81,6 +81,20 @@ async function gradeRoom(page, room) {
       expect(result.correct, `${questionId}: ${result.error || result.explanation}`).toBe(true);
       continue;
     }
+    if (questionId === 'bld03-ci') {
+      const denied = await page.evaluate(async () => {
+        const res = await fetch('/api/builder-03/verify', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ runUrl: 'https://github.com/octocat/Hello-World/actions/runs/1' })
+        });
+        return { status: res.status, data: await res.json().catch(() => ({})) };
+      });
+      expect(denied.status).not.toBe(200);
+      expect(denied.data.verified).not.toBe(true);
+      continue;
+    }
     if (LAB_SOLUTIONS[questionId]) {
       const result = await page.evaluate(async ({ questionId, code }) => {
         return window.AgentBox.GradeClient.gradeLab(questionId, code);
@@ -211,7 +225,11 @@ test('in-app clicks walk BEGINNER-01 through ROOM-09 with loaded labs and verifi
 
     await gradeRoom(page, room);
     const after = await page.evaluate((id) => window.AgentBox.Store.getRoomGateState(id), room.id);
-    expect(after.status, `${room.id} should complete after verified grades`).toBe('COMPLETE');
+    if (room.id === 'builder-03') {
+      expect(after.status, 'builder-03 stays incomplete until the practice CI run is verified').not.toBe('COMPLETE');
+    } else {
+      expect(after.status, `${room.id} should complete after verified grades`).toBe('COMPLETE');
+    }
 
     const next = ordered[index + 1];
     if (!next) break;
@@ -228,7 +246,7 @@ test('in-app clicks walk BEGINNER-01 through ROOM-09 with loaded labs and verifi
       await page.locator('a[href="/builder/01"]').first().click();
       continue;
     }
-    if (room.id === 'builder-03') {
+    if (room.id === 'builder-08') {
       await page.locator('a[aria-label="Next room"]').click();
       await expect(page).toHaveURL(/\/room\/00$/);
       continue;

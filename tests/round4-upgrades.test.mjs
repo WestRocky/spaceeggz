@@ -57,4 +57,6 @@ test('BUILDER-03 template pins Actions and fails closed', () => {
   const suite = readFileSync('templates/builder-03-evals/tests/test_agent_evals.py', 'utf8');
   assert.match(suite, /ignored tool result/);
   assert.match(suite, /cited unretrieved chunk/);
+  const tests = [...suite.matchAll(/^def test_/gm)];
+  assert.ok(tests.length >= 20, `expected at least 20 eval cases, got ${tests.length}`);
 });

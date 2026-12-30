@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BUILDER-02: Retrieval With Citations — SpaceEggz</title>
-  <meta name="description" content="Chunk a small corpus, retrieve with BM25, and cite only the chunk ids you retrieved." />
+  <title>BUILDER-02: Hybrid Retrieval With Citations — SpaceEggz</title>
+  <meta name="description" content="Chunk a small corpus, compare BM25 with a tiny hashed embedding, rank with a hybrid score, and cite only retrieved chunk ids." />
   <link rel="canonical" href="https://spaceeggz.com/builder/02" />
-  <meta property="og:title" content="BUILDER-02: Retrieval With Citations — SpaceEggz" />
-  <meta property="og:description" content="Chunk a small corpus, retrieve with BM25, and cite only the chunk ids you retrieved." />
+  <meta property="og:title" content="BUILDER-02: Hybrid Retrieval With Citations — SpaceEggz" />
+  <meta property="og:description" content="Chunk a small corpus, compare BM25 with a tiny hashed embedding, rank with a hybrid score, and cite only retrieved chunk ids." />
   <meta property="og:url" content="https://spaceeggz.com/builder/02" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://spaceeggz.com/og-card.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="BUILDER-02: Retrieval With Citations — SpaceEggz" />
-  <meta name="twitter:description" content="Chunk a small corpus, retrieve with BM25, and cite only the chunk ids you retrieved." />
+  <meta name="twitter:title" content="BUILDER-02: Hybrid Retrieval With Citations — SpaceEggz" />
+  <meta name="twitter:description" content="Chunk a small corpus, compare BM25 with a tiny hashed embedding, rank with a hybrid score, and cite only retrieved chunk ids." />
   <meta name="twitter:image" content="https://spaceeggz.com/og-card.png" />
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -160,20 +160,22 @@
     <main id="main-content" class="main-content">
       <section class="panel" data-route-fallback="/builder/02">
       <div class="eyebrow">BUILDER-02</div>
-      <h1>BUILDER-02: Retrieval With Citations</h1>
-      <p>Chunk a small corpus, retrieve with BM25, and cite only the chunk ids you retrieved.</p>
-      <p>This builder room teaches chunking and cited retrieval. Hidden queries are graded on the server.</p>
+      <h1>BUILDER-02: Hybrid Retrieval With Citations</h1>
+      <p>Chunk a small corpus, compare BM25 with a tiny hashed embedding, rank with a hybrid score, and cite only retrieved chunk ids.</p>
+      <p>This builder room teaches hybrid retrieval. Hidden queries are graded on the server.</p>
       <p class="muted" data-grading-plan="builder-02">Every task in this lesson is server-graded practice. This lesson has no CI attestation gate.</p>
-      <ol class="start-plain-list"><li><strong>Task 1: Chunk, retrieve, then answer</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Write answerWithCitations(query, corpus) . Chunk each document (size 160, overlap 40), score chunks with BM25 (k1=1.2, b=0.75), retrieve the top 2, and return answer , citations , and retrievedIds .</p><ul><li>What must the answer include?</li></ul></li><li><strong>Task 2: Cite only retrieved chunks</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Citing a chunk that was not retrieved is a failed check.</p><ul><li>The answer cites chunk_secret, which was not retrieved. What happens?</li></ul></li><li><strong>Task 3: Use the chunk text</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Submit the hands-on function. Hidden queries are graded on the server.</p><ul><li>Retrieved text is…</li><li>Submit answerWithCitations for server grading.</li></ul></li></ol>
-      <p><strong>Hands-on lab:</strong> Answer with retrieved chunk ids</p>
+      <ol class="start-plain-list"><li><strong>Task 1: Chunk, retrieve, then answer</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Write answerWithCitations(query, corpus) . Chunk each document (size 160, overlap 40), score chunks with BM25 (k1=1.2, b=0.75) and a 32-d hashed bag-of-words embedding, rank with 0.5 * minmax(BM25) + 0.5 * minmax(cosine) , retrieve the top 2, and return answer , citations , retrievedIds , bm25Ids , and embedIds .</p><ul><li>What must the answer include?</li></ul></li><li><strong>Task 2: Cite only retrieved chunks</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Citing a chunk that was not retrieved is a failed check.</p><ul><li>The answer cites chunk_secret, which was not retrieved. What happens?</li></ul></li><li><strong>Task 3: Use the chunk text</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Submit the hands-on function. Hidden queries are graded on the server.</p><ul><li>Retrieved text is…</li><li>Submit answerWithCitations for server grading.</li></ul></li></ol>
+      <p><strong>Hands-on lab:</strong> Compare BM25, embeddings, and hybrid ranking</p>
       <pre class="prerender-starter"><code>function answerWithCitations(query, corpus) {
-  // Chunk the corpus, retrieve with BM25, answer from retrieved text,
-  // and cite only retrieved chunk ids.
   // Chunk size 160, overlap 40. BM25 k1=1.2, b=0.75, topK=2.
-  return { answer: &quot;&quot;, citations: [], retrievedIds: [] };
+  // Embedding: 32-d hashed bag-of-words (FNV-1a) + cosine.
+  // Hybrid score = 0.5 * minmax(BM25) + 0.5 * minmax(cosine).
+  // Return answer, citations, retrievedIds, bm25Ids, and embedIds.
+  return { answer: &quot;&quot;, citations: [], retrievedIds: [], bm25Ids: [], embedIds: [] };
 }
 </code></pre>
       <p class="muted">The starter uses a deterministic mock model. It is not a live model and it needs no paid API key.</p>
+      
       <p><a class="btn btn-primary" href="/builder/02">Enter BUILDER-02 →</a></p>
     </section>
     </main>
@@ -264,8 +266,13 @@
         <button type="button" class="study-bot-starter" data-study-preview="beginner-02-demo">BEGINNER-02: Tool Calling</button>
         <button type="button" class="study-bot-starter" data-study-preview="beginner-03-demo">BEGINNER-03: A Simple Multi-Step Agent</button>
         <button type="button" class="study-bot-starter" data-study-preview="builder-01-demo">BUILDER-01: Multi-Tool Loop With State</button>
-        <button type="button" class="study-bot-starter" data-study-preview="builder-02-demo">BUILDER-02: Retrieval With Citations</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-02-demo">BUILDER-02: Hybrid Retrieval With Citations</button>
         <button type="button" class="study-bot-starter" data-study-preview="builder-03-demo">BUILDER-03: Evals That Fail Closed</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-04-demo">BUILDER-04: Agent Memory &amp; Context Compaction</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-05-demo">BUILDER-05: Build and Serve an MCP Server</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-06-demo">BUILDER-06: Multi-Agent Orchestration</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-07-demo">BUILDER-07: Tracing &amp; Cost Tracking</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-08-demo">BUILDER-08: Deploy an Agent as a Service</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-00-demo">ROOM-00: Fail-Closed Triage &amp; Verifier Contract</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-01-demo">ROOM-01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-02-demo">ROOM-02: MCP Manifest Pinning &amp; Secret Hygiene</button>
@@ -367,7 +374,6 @@
   <script type="module" src="/js/data/rooms.config.js"></script>
   <script defer src="/js/data/playbookData.js"></script>
   <script defer src="/js/state/store.js"></script>
-  <script defer src="/js/beginnerHandsOn.js"></script>
   <script defer src="/js/builderHandsOn.js"></script>
   <script defer src="/js/sitePages.js"></script>
   <script defer src="/js/labSandbox.js"></script>

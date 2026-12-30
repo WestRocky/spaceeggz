@@ -48,7 +48,7 @@ export async function onRequestPost(context) {
     if (env.DB) {
       await checkRateLimit(env.DB, request, 'grade', 200);
     }
-    const body = await readJson(request, 16_384);
+    const body = await readJson(request, 32_768);
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return error('Request body must be a JSON object.', 400);
     }

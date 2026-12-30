@@ -88,7 +88,7 @@ async function gradeInPage(page, payload) {
 
 test('BEGINNER and BUILDER labs pass with correct code under workerd', async ({ page }) => {
   await page.goto(base + '/beginner/01', { waitUntil: 'networkidle' });
-  for (const questionId of ['b01-lab', 'b02-lab', 'b03-lab', 'bld01-lab', 'bld02-lab', 'bld03-lab']) {
+  for (const questionId of ['b01-lab', 'b02-lab', 'b03-lab', 'bld01-lab', 'bld02-lab', 'bld03-lab', 'bld04-lab', 'bld05-lab', 'bld06-lab', 'bld07-lab', 'bld08-lab']) {
     const result = await page.evaluate(async ({ questionId, code }) => {
       return window.AgentBox.GradeClient.gradeLab(questionId, code);
     }, { questionId, code: LAB_SOLUTIONS[questionId] });

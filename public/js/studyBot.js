@@ -24,15 +24,35 @@ window.AgentBox.StudyBot = (function () {
     },
     'builder-01-state-loop': {
       question: 'Builder 01: what does a multi-tool loop need besides a mock model?',
-      answer: 'BUILDER-01 — Multi-Tool Loop With State: keep state across tool calls, honor maxSteps, and catch tool errors. The lab uses a deterministic mock model, needs no paid API key, and is graded on the server. This builder room is local practice only. It has no CI test file and no Cosign signature.'
+      answer: 'BUILDER-01 — Multi-Tool Loop With State: keep state across tool calls, honor maxSteps, and catch tool errors. The lab uses a deterministic mock model, needs no paid API key, and is graded on the server. Optional local Ollama practice is available. This builder room is server-graded practice. It has no Cosign signature.'
     },
     'builder-02-citations': {
       question: 'Builder 02: what must a retrieval answer cite?',
-      answer: 'BUILDER-02 — Retrieval With Citations: retrieve matching chunks, answer from their text, and cite only the chunk ids that were retrieved. Hidden queries are graded on the server. This builder room is local practice only. It has no CI test file and no Cosign signature.'
+      answer: 'BUILDER-02 — Hybrid Retrieval With Citations: compare BM25 with a tiny hashed embedding, rank with a hybrid score, answer from retrieved text, and cite only the chunk ids that were retrieved. Hidden queries are graded on the server. This builder room is server-graded practice. It has no Cosign signature.'
     },
     'builder-03-evals': {
       question: 'Builder 03: when must an agent eval fail?',
-      answer: 'BUILDER-03 — Evals That Fail Closed: the eval fails when the agent ignores a tool result or cites a chunk it did not retrieve. The lab uses a deterministic mock agent, not a live model. This builder room is local practice only. It has no CI test file and no Cosign signature.'
+      answer: 'BUILDER-03 — Evals That Fail Closed: the eval fails when the agent ignores a tool result or cites a chunk it did not retrieve. The lab uses a deterministic mock agent, not a live model. Lesson completion also requires a verified GitHub Actions run of the learner template with at least 20 cases. That practice gate is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.'
+    },
+    'builder-04-memory': {
+      question: 'Builder 04: how does an agent keep required facts inside a token budget?',
+      answer: 'BUILDER-04 — Agent Memory & Context Compaction: keep a short-term buffer, compact older turns under a token budget, retrieve required facts from long-term memory, and forget stale ones. Hidden conversations are graded on the server.'
+    },
+    'builder-05-mcp': {
+      question: 'Builder 05: what does a minimal MCP server implement?',
+      answer: 'BUILDER-05 — Build and Serve an MCP Server: JSON-RPC 2.0 tools/list and tools/call, input schema validation, and errors. Hidden requests are graded on the server. A free stdio template lives in templates/builder-05-mcp-server/.'
+    },
+    'builder-06-orchestration': {
+      question: 'Builder 06: how do planner, worker, and reviewer finish a task graph?',
+      answer: 'BUILDER-06 — Multi-Agent Orchestration: planner assigns ready tasks, workers write a shared scratchpad, reviewer approves or rejects, and the run terminates on complete, reject, cycle, or max hops. This lesson comes before ROOM-04 taint attacks.'
+    },
+    'builder-07-tracing': {
+      question: 'Builder 07: how do you price one agent run?',
+      answer: 'BUILDER-07 — Tracing & Cost Tracking: each model or tool call is a span, cost uses the price table, and a run over budget raises an alarm. Hidden traces are graded on the server.'
+    },
+    'builder-08-deploy': {
+      question: 'Builder 08: what must an agent HTTP API check?',
+      answer: 'BUILDER-08 — Deploy an Agent as a Service: health checks, bearer auth, request validation, timeouts, retries, idempotency keys, and structured logs. Hidden requests are graded on the server. A free template lives in templates/builder-08-deploy/.'
     },
     'room-01-homoglyph': {
       question: 'Room 01 eval failed: Unicode homoglyph / bidi obfuscation bypass spiked FNR above 0.02. Walk the stack.',
@@ -366,7 +386,7 @@ window.AgentBox.StudyBot = (function () {
     return {
       id: `${room.id}-demo`,
       question: `${room.code}: what does ${room.title} teach?`,
-      answer: `${room.code} — ${room.title}: ${room.summary} ${room.track === 'beginner' || room.track === 'builder' ? 'This practice room is local practice only. It has no CI test file and no Cosign signature.' : 'Local browser checkpoints are pacing tools, not hiring evidence.'}`
+      answer: `${room.code} — ${room.title}: ${room.summary} ${room.track === 'beginner' || room.track === 'builder' ? 'This practice room is server-graded. It has no Cosign signature.' : 'Local browser checkpoints are pacing tools, not hiring evidence.'}`
     };
   }
 

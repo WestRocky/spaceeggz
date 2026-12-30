@@ -67,6 +67,7 @@ function runSolution(questionId, code, bundle) {
     ignoresTool: { run() { return { reply: 'Refund allowed.', usedObservation: null, citations: [], retrievedIds: [] }; }, retrieve: honest.retrieve },
     citesMissing: { run: honest.run, retrieve() { return { answer: 'Refunds anytime.', citations: ['chunk_not_retrieved'], retrievedIds: ['chunk_refund'] }; } }
   };
+  const httpState = { idempotency: {}, logs: [] };
   return (bundle.cases || []).map((item) => {
     if (questionId === 'b01-lab' || questionId === 'place-beginner') return exported(item.trace);
     if (questionId === 'b02-lab') return exported(item.proposal, toolsFromTables(bundle.tools));
@@ -99,6 +100,18 @@ function runSolution(questionId, code, bundle) {
       const result = exported(agents[item.agent]);
       return typeof result === 'function' ? result() : result;
     }
+    if (questionId === 'bld04-lab') return exported(item.conversation, item.options);
+    if (questionId === 'bld05-lab') {
+      const facts = bundle.facts || {};
+      const catalog = [
+        { name: 'lookup_fact', description: 'Look up a stored fact by key.', inputSchema: { type: 'object', properties: { key: { type: 'string' } }, required: ['key'] }, run({ key }) { return facts[key] ? { key, value: facts[key] } : { error: 'unknown key' }; } },
+        { name: 'add_numbers', description: 'Add two numbers.', inputSchema: { type: 'object', properties: { a: { type: 'number' }, b: { type: 'number' } }, required: ['a', 'b'] }, run({ a, b }) { return { sum: a + b }; } }
+      ];
+      return exported(item.request, catalog);
+    }
+    if (questionId === 'bld06-lab') return exported(item.graph);
+    if (questionId === 'bld07-lab') return exported(item.payload);
+    if (questionId === 'bld08-lab') return exported(item.request, httpState);
     if (questionId === 'place-foundations') return exported(item.value);
     if (questionId === 'place-room00') return exported(item.event);
     throw new Error(`unknown lab ${questionId}`);
@@ -166,6 +179,7 @@ test('workerd challenge grading accepts correct labs and rejects wrong ones', as
     assert.equal(replay.status, 400, `${questionId} replay should fail`);
 
     const wrongIssue = await post(base, '/api/grade/challenge', { questionId });
+    assert.equal(wrongIssue.status, 200, `${questionId} wrong challenge: ${JSON.stringify(wrongIssue.data)}`);
     const wrongChallenge = wrongIssue.data.challenge;
     const wrongOutputs = runSolution(questionId, LAB_WRONG[questionId], wrongChallenge.payload.bundle);
     const wrong = await post(base, '/api/grade', {

@@ -222,7 +222,7 @@ window.AgentBox.App = (function () {
     if (/^beginner(?:\/|$)/i.test(path) && path !== 'beginner') {
       return { view: 'not-found', roomId: null, handle: null, track: 'beginner' };
     }
-    const builderMatch = path.match(/^builder\/0([1-3])$/);
+    const builderMatch = path.match(/^builder\/0([1-8])$/);
     if (builderMatch) return { view: 'room', roomId: `builder-0${builderMatch[1]}`, handle: null, track: 'builder' };
     if (/^builder(?:\/|$)/i.test(path) && path !== 'builder') {
       return { view: 'not-found', roomId: null, handle: null, track: 'builder' };
@@ -1095,7 +1095,7 @@ window.AgentBox.App = (function () {
           </div>
           <span class="tag tag-muted">UNATTESTED</span>
         </div>
-        <p class="muted">Answer the checks in this room to record local progress. This practice room has no CI test file, no Cosign signature, and it does not count toward CI-Verified Rooms.</p>
+        <p class="muted">${room.id === 'builder-03' ? 'Answer the checks in this room and verify a passing GitHub Actions run of your BUILDER-03 template. This practice gate is not Cosign-attested hiring evidence and it does not count toward CI-Verified Rooms. ROOM-00 stays reachable without it.' : 'Answer the checks in this room to record local progress. This practice room has no CI attestation, no Cosign signature, and it does not count toward CI-Verified Rooms.'}</p>
       </section>
     `;
     }
@@ -1155,9 +1155,9 @@ window.AgentBox.App = (function () {
     const nextRoom = rooms[roomIdx + 1];
     const gate = checkRoomGate(room.id);
     roomPreviewLocked = gate.status === 'LOCKED';
-    const nextHref = room.id === 'beginner-03' ? '/foundations' : room.id === 'builder-03' ? '/room/00' : (nextRoom ? roomRoute(nextRoom.id) : '');
-    const nextLabel = room.id === 'beginner-03' ? 'Next: Foundations Primer ›' : room.id === 'builder-03' ? 'Next: ROOM-00 ›' : 'Next ›';
-    const prevHref = room.id === 'room-00' ? '/builder/03' : room.id === 'builder-01' ? '/foundations' : (prevRoom ? roomRoute(prevRoom.id) : '');
+    const nextHref = room.id === 'beginner-03' ? '/foundations' : room.id === 'builder-08' ? '/room/00' : (nextRoom ? roomRoute(nextRoom.id) : '');
+    const nextLabel = room.id === 'beginner-03' ? 'Next: Foundations Primer ›' : room.id === 'builder-08' ? 'Next: ROOM-00 ›' : 'Next ›';
+    const prevHref = room.id === 'room-00' ? '/builder/08' : room.id === 'builder-01' ? '/foundations' : (prevRoom ? roomRoute(prevRoom.id) : '');
 
     return `
       <div class="room-topbar">
