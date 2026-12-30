@@ -29,6 +29,52 @@
       window.history.replaceState(null, '', path + search);
     })();
   </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://spaceeggz.com/#organization",
+      "name": "SpaceEggz",
+      "legalName": "Space Eggz LLC",
+      "url": "https://spaceeggz.com/",
+      "disambiguatingDescription": "Independent AI security-engineering curriculum and cryptographic proof-of-work verification platform operated by Westley Barnes (GitHub: WestRocky). Unrelated to any .io or gaming domains.",
+      "founder": {
+        "@type": "Person",
+        "name": "Westley Barnes",
+        "sameAs": [
+          "https://github.com/WestRocky",
+          "https://x.com/west7lol"
+        ]
+      },
+      "sameAs": [
+        "https://github.com/WestRocky",
+        "https://github.com/WestRocky/spaceeggz",
+        "https://x.com/west7lol",
+        "https://www.youtube.com/@SpaceEggz-west7lol"
+      ]
+    },
+    {
+      "@type": "Course",
+      "@id": "https://spaceeggz.com/#course",
+      "name": "SpaceEggz — Fail-Closed AI Agent Engineering (AgentBox 2027 Playbook)",
+      "description": "Free, framework-free AI security-engineering curriculum enforcing fail-closed verifiers, seccomp sandboxing, and keyless GitHub Actions OIDC + Sigstore/Cosign proof-of-work attestation.",
+      "url": "https://spaceeggz.com/",
+      "provider": {
+        "@id": "https://spaceeggz.com/#organization"
+      },
+      "isAccessibleForFree": true,
+      "educationalCredentialAwarded": "Cryptographically attested GitHub Actions OIDC + Sigstore/Cosign operator dossier",
+      "hasCourseInstance": {
+        "@type": "CourseInstance",
+        "courseMode": "online",
+        "courseWorkload": "PT40H"
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
