@@ -153,12 +153,16 @@ window.AgentBox.BuilderHandsOn = (function () {
     return `
       <section class="panel" data-builder-eval-template>
         <p><strong>Verified CI run required to complete ${escapeHtml(gate.code)}</strong></p>
-        <p><span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span> The only completion step is a verified GitHub Actions run of your public copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/${escapeHtml(gate.folder.replace(/\/$/, ''))}">${escapeHtml(gate.folder)}</a>. The in-browser lab is optional practice and does not complete this lesson. The workflow pins every Action to a 40-character commit SHA and uses least-privilege <code>contents: read</code> permissions.</p>
+        <p><span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span> The only completion step is a verified GitHub Actions run of your public copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/${escapeHtml(gate.folder.replace(/\/$/, ''))}">${escapeHtml(gate.folder)}</a>. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation. The in-browser lab is optional practice and does not complete this lesson. The workflow pins every Action to a 40-character commit SHA and uses least-privilege <code>contents: read</code> permissions.</p>
         <p>Paste the passing run URL and verify it. SpaceEggz uses the read-only <code>GITHUB_TOKEN</code> path. If that token is missing or invalid, verification fails closed. ROOM-00 stays reachable without this gate. SpaceEggz does not invent a run for you.</p>
+        <div data-verified-run-looks-like="${escapeHtml(gate.lessonId)}">
+          <p><strong>What a verified run looks like</strong></p>
+          <p class="muted">No public example run is published yet. The verifier checks that the repository is public, the pinned workflow hash at the run <code>head_sha</code> matches the template, the <code>eval-results</code> JUnit artifact is present, the exact required test IDs are present, skips and failures are zero, and the run is a recent successful run. After success, the lesson is marked complete from that verified CI run. That completion is not a certification.</p>
+        </div>
         <ol class="start-plain-list">
           <li>Copy <code>${escapeHtml(gate.folder)}</code> into a new public repository.</li>
           <li>Push to <code>main</code> and wait for <code>${escapeHtml(gate.workflow)}</code> to finish.</li>
-          <li>Paste the passing GitHub Actions run URL and verify it.</li>
+          <li>Paste the passing GitHub Actions run URL and verify it. The GitHub run URL in this CI panel is the only completion control.</li>
         </ol>
         <label class="beginner-code-label" for="builder-ci-url">Passing CI run URL</label>
         <input id="builder-ci-url" class="text-input" data-builder-ci-url type="url" placeholder="https://github.com/you/repo/actions/runs/..." value="${escapeHtml(st.ciUrl)}" />
@@ -193,14 +197,16 @@ window.AgentBox.BuilderHandsOn = (function () {
       'builder-tracing': 'Hands-on: write scoreTraces',
       'builder-deploy': 'Hands-on: write handleRequest'
     };
+    const optionalPractice = Boolean(CI_LESSONS[labId]);
     return `
       <div class="lab-copy beginner-lab" data-builder-hands-on="${escapeHtml(labId)}">
         <p><strong>${escapeHtml(titles[labId])}</strong></p>
         <p class="muted" data-mock-model-label>This lab uses a deterministic mock model. It is not a live model, it needs no paid API key, and it is not hiring evidence.</p>
-        <label class="beginner-code-label" for="builder-code-${escapeHtml(labId)}">Starter (edit, then submit for server grading)</label>
+        ${optionalPractice ? '<p class="muted" data-optional-practice>Optional practice. This check does not complete this lesson. The only completion control is the GitHub run URL in the CI panel.</p>' : ''}
+        <label class="beginner-code-label" for="builder-code-${escapeHtml(labId)}">${optionalPractice ? 'Starter (edit, then check the practice answer)' : 'Starter (edit, then submit for server grading)'}</label>
         <textarea id="builder-code-${escapeHtml(labId)}" class="text-input beginner-code" data-builder-code="${escapeHtml(labId)}" rows="12" spellcheck="false">${escapeHtml(st.code)}</textarea>
         <div class="beginner-lab-actions">
-          <button type="button" class="btn btn-primary btn-sm" data-builder-run="${escapeHtml(labId)}">Submit for grading</button>
+          <button type="button" class="btn ${optionalPractice ? 'btn-sm' : 'btn-primary btn-sm'}" data-builder-run="${escapeHtml(labId)}">${optionalPractice ? 'Check practice answer' : 'Submit for grading'}</button>
           <button type="button" class="btn btn-sm" data-builder-copy="${escapeHtml(labId)}">Copy starter</button>
         </div>
         ${st.result ? `<p class="beginner-lab-feedback ${st.ok ? 'is-pass' : 'is-fail'}" data-builder-self-check role="status">${escapeHtml(st.result)}</p>` : ''}
@@ -399,13 +405,17 @@ window.AgentBox.BuilderHandsOn = (function () {
       const code = (area && area.value) || state[labId].code;
       state[labId].code = code;
       const grader = window.AgentBox.GradeClient;
+      const optionalPractice = Boolean(CI_LESSONS[labId]);
+      const unavailable = optionalPractice
+        ? 'The practice check is unavailable. Nothing was recorded as lesson completion.'
+        : 'Grading is unavailable. The submission was not accepted.';
       if (!grader || typeof grader.gradeLab !== 'function') {
         state[labId].ok = false;
-        state[labId].result = 'Grading is unavailable. The submission was not accepted.';
+        state[labId].result = unavailable;
       } else {
         const graded = await grader.gradeLab(EXPORTS[labId], code);
         state[labId].ok = graded.ok && graded.correct === true;
-        state[labId].result = graded.ok ? graded.explanation : (graded.error || 'Grading is unavailable. The submission was not accepted.');
+        state[labId].result = graded.ok ? graded.explanation : (graded.error || unavailable);
         if (state[labId].ok && window.AgentBox.Store && window.AgentBox.DATA && typeof grader.acceptVerifiedSolve === 'function') {
           const accepted = await grader.acceptVerifiedSolve(EXPORTS[labId]);
           const room = (window.AgentBox.DATA.rooms || []).find((item) => item.labId === labId);

@@ -164,7 +164,7 @@
       <div class="eyebrow">BUILDER-04</div>
       <h1>BUILDER-04: Agent Memory &amp; Context Compaction</h1>
       <p>Keep a short-term buffer, compact under a token budget, retrieve long-term facts, and forget stale ones.</p>
-      <p>This builder room teaches agent memory and compaction. The only completion step is a verified GitHub Actions run of your copy of templates/builder-04-memory. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.</p>
+      <p>This builder room teaches agent memory and compaction. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-04-memory. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.</p>
       <p class="muted" data-grading-plan="builder-04">The verified GitHub Actions run of your copy of the lesson template is the only completion step. Concept checks and the browser lab are optional practice and do not complete this lesson. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.</p>
       
       
@@ -175,8 +175,20 @@
         </ol>
         <p class="muted" data-optional-practice>Optional practice. Doesn't complete this lesson.</p>
         <p><a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-04-memory" target="_blank" rel="noopener noreferrer">Open templates/builder-04-memory/ on GitHub</a></p>
+      </section><section class="panel" data-verified-run-looks-like="builder-04">
+        <h2>What a verified run looks like</h2>
+        <p>No public example run is published yet. The verifier checks the fields below. SpaceEggz does not invent a run URL, run ID, digest, or sample output.</p>
+        <dl class="verified-run-fields">
+          <dt>Repository</dt><dd>The repository must be public.</dd>
+          <dt>Workflow hash</dt><dd>The pinned lesson workflow at the run <code>head_sha</code> must match the template hash.</dd>
+          <dt>Artifact</dt><dd>The <code>eval-results</code> JUnit artifact must be present and readable.</dd>
+          <dt>Required test IDs</dt><dd>The artifact must include the exact required test IDs from the lesson manifest.</dd>
+          <dt>Skips and failures</dt><dd>The artifact must report zero skips and zero failures.</dd>
+          <dt>Run status</dt><dd>The run must be a recent successful run of the pinned workflow.</dd>
+        </dl>
+        <p>After success, the learner sees the lesson marked complete from that verified CI run. That record is not a certification. Control Mapping Targets only — not a certification.</p>
       </section>
-      <ol class="start-plain-list"><li><strong>Task 1: Keep a short-term buffer</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. Keep the last options.shortTermLimit turns in runMemoryAgent(conversation, options) .</p><ul><li>When the buffer is full, the agent should…</li></ul></li><li><strong>Task 2: Forget stale facts</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>A fact marked stale leaves long-term memory. The replacement value stays.</p><ul><li>The user moved cities. The old city fact should…</li></ul></li><li><strong>Task 3: Compact under budget</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. Hidden conversations are graded on the server. Required facts must remain inside the token budget. The verified GitHub Actions run of your template copy is the only completion step.</p><ul><li>Compaction must keep…</li><li>Submit runMemoryAgent for server grading.</li></ul></li></ol>
+      <ol class="start-plain-list"><li><strong>Task 1: Keep a short-term buffer</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. Keep the last options.shortTermLimit turns in runMemoryAgent(conversation, options) .</p><ul><li>When the buffer is full, the agent should…</li></ul></li><li><strong>Task 2: Forget stale facts</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>A fact marked stale leaves long-term memory. The replacement value stays.</p><ul><li>The user moved cities. The old city fact should…</li></ul></li><li><strong>Task 3: Compact under budget</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. Hidden conversations are graded on the server. Required facts must remain inside the token budget. The verified GitHub Actions run of your template copy is the only completion step.</p><ul><li>Compaction must keep…</li><li>Check the runMemoryAgent practice answer. This optional check does not complete the lesson.</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> Keep required facts inside a token budget</p>
       <pre class="prerender-starter"><code>function runMemoryAgent(conversation, options) {
   // Keep a short-term buffer, compact under options.tokenBudget,
@@ -187,7 +199,7 @@
       <p class="muted">The starter uses a deterministic mock model. It is not a live model and it needs no paid API key.</p>
       <section class="panel" data-builder-eval-template>
         <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
-        <p>The only completion step is a verified GitHub Actions run of your copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-04-memory">templates/builder-04-memory/</a>. Concept checks and the browser lab are optional practice. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
+        <p>The only completion step is a verified GitHub Actions run of your copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-04-memory">templates/builder-04-memory/</a>. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation. Concept checks and the browser lab are optional practice. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
       </section>
       <section class="panel" data-ollama-prerender>
         <p><strong>Optional practice: run against a real model</strong></p>

@@ -1,4 +1,9 @@
-"""Capstone HTTP service: GET /health and POST /v1/run."""
+"""STARTER: capstone HTTP service. Implement the /v1/run contract.
+
+GET /health scaffolding stays in place so the container can start. A fresh copy
+of this file fails the required tests. Completion requires your own passing
+implementation.
+"""
 
 from __future__ import annotations
 
@@ -6,10 +11,7 @@ import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from agent import run_goal
-
 TOKEN = os.environ.get("AGENT_TOKEN", "lab-token")
-IDEMPOTENCY = {}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -31,36 +33,12 @@ class Handler(BaseHTTPRequestHandler):
         self._send(404, {"error": "not found"})
 
     def do_POST(self):
-        if self.path != "/v1/run":
-            self._send(404, {"error": "not found"})
-            return
-        auth = self.headers.get("authorization") or ""
-        if auth != f"Bearer {TOKEN}":
-            self._send(401, {"error": "unauthorized"})
-            return
-        length = int(self.headers.get("content-length") or 0)
-        raw = self.rfile.read(length) if length else b"{}"
-        try:
-            body = json.loads(raw.decode("utf-8") or "{}")
-        except json.JSONDecodeError:
-            self._send(400, {"error": "invalid json"})
-            return
-        goal = body.get("goal") if isinstance(body, dict) else None
-        if not isinstance(goal, str) or not goal.strip():
-            self._send(400, {"error": "goal is required"})
-            return
-        key = self.headers.get("idempotency-key") or ""
-        if not key:
-            self._send(400, {"error": "idempotency key required"})
-            return
-        if key in IDEMPOTENCY:
-            payload = dict(IDEMPOTENCY[key])
-            payload["replayed"] = True
-            self._send(200, payload)
-            return
-        result = run_goal(goal)
-        IDEMPOTENCY[key] = result
-        self._send(200, result)
+        """POST /v1/run must require auth, a goal, and an idempotency key.
+
+        Contract: unauthenticated mutating requests return 401. A valid run
+        combines memory, MCP, triad, and cost. Duplicate idempotency keys replay.
+        """
+        raise NotImplementedError("STARTER: implement POST /v1/run")
 
 
 def start_server(port=8080):

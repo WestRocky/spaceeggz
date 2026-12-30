@@ -63,7 +63,7 @@ test('start here, learning path, foundations, and capstone contain canonical pub
 
   const capstone = htmlFor('/capstone');
   assert.match(capstone, /Four stages/);
-  assert.match(capstone, /Starter options/);
+  assert.match(capstone, /Design-doc prompts \(optional framing only\)/);
   assert.match(capstone, /enforce_eval_gate/);
   assert.match(capstone, /Tier 1/);
   assert.match(capstone, /Tier 2/);
@@ -255,7 +255,7 @@ class Fault:
         return agent.call_tool(name, arguments)
 
 honest = evaluate(agent)
-assert honest['ok'] is True, honest
+assert honest['ok'] is False, honest
 for category in ['ignored_tool_results','uncited_claims','unretrieved_citations','max_step_overruns','unsafe_tool_arguments','refusal_correctness']:
     failed = evaluate(Fault(category))
     assert failed['ok'] is False, category

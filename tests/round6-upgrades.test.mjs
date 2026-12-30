@@ -77,6 +77,9 @@ function mockBuilder04Fetch({
     if (href.includes('/contents/.github/workflows/builder-04-memory.yml')) {
       return new Response(JSON.stringify(githubContents(workflowText)), { status: 200 });
     }
+    if (href.includes('/contents/memory.py')) {
+      return new Response(JSON.stringify(githubContents('learner memory implementation\n')), { status: 200 });
+    }
     if (href.includes('/actions/runs/99/artifacts')) {
       return new Response(JSON.stringify({
         artifacts: artifacts.map((item) => ({ ...item, name: item.name || artifactName }))
@@ -261,11 +264,13 @@ test('all builder templates pass locally and pin supply chain inputs', () => {
     'templates/builder-06-orchestration/tests/test_orchestration.py',
     'templates/builder-07-tracing/tests/test_tracing.py'
   ], { encoding: 'utf8' });
-  assert.equal(py.status, 0, py.stdout + py.stderr);
-  const mcp = spawnSync(process.execPath, ['--test', 'templates/builder-05-mcp-server/tests/server.test.mjs'], { encoding: 'utf8' });
-  assert.equal(mcp.status, 0, mcp.stdout + mcp.stderr);
-  const deploy = spawnSync(process.execPath, ['--test', 'templates/builder-08-deploy/tests/server.test.mjs'], { encoding: 'utf8' });
-  assert.equal(deploy.status, 0, deploy.stdout + deploy.stderr);
+  assert.notEqual(py.status, 0, 'unchanged builder Python starters must fail');
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const mcp = spawnSync(process.execPath, ['--test', 'templates/builder-05-mcp-server/tests/server.test.mjs'], { encoding: 'utf8', env });
+  assert.notEqual(mcp.status, 0, 'unchanged builder-05 starter must fail');
+  const deploy = spawnSync(process.execPath, ['--test', 'templates/builder-08-deploy/tests/server.test.mjs'], { encoding: 'utf8', env });
+  assert.notEqual(deploy.status, 0, 'unchanged builder-08 starter must fail');
   for (const workflow of [
     'templates/builder-03-evals/.github/workflows/builder-03-evals.yml',
     'templates/builder-04-memory/.github/workflows/builder-04-memory.yml',

@@ -1057,6 +1057,8 @@ window.AgentBox.App = (function () {
             `;
             }).join('')}
           </fieldset>
+        ` : q.type === 'lab' ? `
+          <p class="muted" data-optional-lab-prompt>${/^bld0[3-8]-lab$/.test(q.id) ? 'Optional practice check. This does not complete the lesson. Use Check practice answer in the hands-on lab. The only completion control is the GitHub run URL in the CI panel.' : 'Use the hands-on lab for this practice check.'}</p>
         ` : `
           <form class="flag-form" data-flag-qid="${q.id}">
             <input
@@ -1259,6 +1261,7 @@ window.AgentBox.App = (function () {
       ` : ''}
 
       ${room.id === 'beginner-03' ? '<p class="muted" data-foundations-skip>Next is the <a href="/foundations">Engineering Foundations Primer</a>, then the <a href="/builder">Builder track</a>. <a href="/room/00">Skip to ROOM-00 if you already know Python, pytest, Git, and agent loops</a>.</p>' : ''}
+      ${room.id === 'builder-01' ? '<section class="panel" data-foundations-skip-note><p>The Foundations Primer (Python, pytest, Pydantic, HTTP/LLM clients, CLI, Git/CI) is recommended before BUILDER-01. It is ungraded and unlocks nothing. If you skip it, be comfortable writing typed Python and running pytest, validating payloads with Pydantic, calling HTTP or LLM APIs with timeouts, debugging a CLI from its streams and exit code, and using Git with CI. <a href="/foundations">Open the Foundations Primer</a>.</p></section>' : ''}
       ${(() => {
         const folders = {
           'builder-03': 'templates/builder-03-evals/',
@@ -1280,6 +1283,10 @@ window.AgentBox.App = (function () {
           </ol>
           <p class="muted" data-optional-practice>Optional practice. Doesn't complete this lesson. Concept checks: ${questionsDone ? 'recorded' : 'not recorded'}. Browser lab: ${st.solvedQuestions[`bld${n}-lab`] ? 'recorded' : 'not recorded'}.</p>
           <p><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Open ${escapeHtml(folder)} on GitHub</a></p>
+        </section>
+        <section class="panel" data-verified-run-looks-like="${escapeHtml(room.id)}">
+          <h2>What a verified run looks like</h2>
+          <p>No public example run is published yet. The verifier checks that the repository is public, the pinned workflow hash at the run <code>head_sha</code> matches the template, the <code>eval-results</code> JUnit artifact is present, the exact required test IDs are present, skips and failures are zero, and the run is a recent successful run. After success, the lesson is marked complete from that verified CI run. That completion is not a certification. Control Mapping Targets only — not a certification.</p>
         </section>`;
       })()}
       ${room.id === 'room-04' ? `<section class="panel" data-room04-role-map>

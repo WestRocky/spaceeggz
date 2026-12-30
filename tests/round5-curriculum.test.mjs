@@ -69,11 +69,13 @@ test('room pages load shared core plus one lab, not the old 1.1 MB bundle', () =
 
 test('builder templates run their own tests and pin supply chain inputs', () => {
   const py = spawnSync('python3', ['-m', 'pytest', '-q', 'templates/builder-03-evals/tests/test_agent_evals.py'], { encoding: 'utf8' });
-  assert.equal(py.status, 0, py.stdout + py.stderr);
-  const mcp = spawnSync(process.execPath, ['--test', 'templates/builder-05-mcp-server/tests/server.test.mjs'], { encoding: 'utf8' });
-  assert.equal(mcp.status, 0, mcp.stdout + mcp.stderr);
-  const deploy = spawnSync(process.execPath, ['--test', 'templates/builder-08-deploy/tests/server.test.mjs'], { encoding: 'utf8' });
-  assert.equal(deploy.status, 0, deploy.stdout + deploy.stderr);
+  assert.notEqual(py.status, 0, 'unchanged builder-03 starter must fail');
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const mcp = spawnSync(process.execPath, ['--test', 'templates/builder-05-mcp-server/tests/server.test.mjs'], { encoding: 'utf8', env });
+  assert.notEqual(mcp.status, 0, 'unchanged builder-05 starter must fail');
+  const deploy = spawnSync(process.execPath, ['--test', 'templates/builder-08-deploy/tests/server.test.mjs'], { encoding: 'utf8', env });
+  assert.notEqual(deploy.status, 0, 'unchanged builder-08 starter must fail');
   const docker = readFileSync('templates/builder-08-deploy/Dockerfile', 'utf8');
   assert.match(docker, /@sha256:[0-9a-f]{64}/);
   for (const workflow of [

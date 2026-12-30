@@ -76,7 +76,9 @@
           ${plan ? `<p class="muted" data-grading-plan="${escapeHtml(room.id)}">${escapeHtml(plan.summary)}</p>` : ''}
         </div>
       </section>
+      ${roomId === 'builder-01' ? '<section class="panel" data-foundations-skip-note><p>The Foundations Primer (Python, pytest, Pydantic, HTTP/LLM clients, CLI, Git/CI) is recommended before BUILDER-01. It is ungraded and unlocks nothing. If you skip it, be comfortable writing typed Python and running pytest, validating payloads with Pydantic, calling HTTP or LLM APIs with timeouts, debugging a CLI from its streams and exit code, and using Git with CI. <a href="/foundations">Open the Foundations Primer</a>.</p></section>' : ''}
       ${builderChecklist(roomId)}
+      ${builderFolder(roomId) ? `<section class="panel" data-verified-run-looks-like="${escapeHtml(roomId)}"><h2>What a verified run looks like</h2><p>No public example run is published yet. The verifier checks that the repository is public, the pinned workflow hash at the run <code>head_sha</code> matches the template, the <code>eval-results</code> JUnit artifact is present, the exact required test IDs are present, skips and failures are zero, and the run is a recent successful run. After success, the lesson is marked complete from that verified CI run. That completion is not a certification. Control Mapping Targets only — not a certification.</p></section>` : ''}
       ${tasks}
       <section class="panel">${lab}</section>
     `;

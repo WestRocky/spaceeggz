@@ -192,6 +192,45 @@ function builderChecklistHtml(room) {
       </section>`;
 }
 
+function foundationsSkipNoteHtml() {
+  return `<section class="panel" data-foundations-skip-note>
+        <p>The Foundations Primer (Python, pytest, Pydantic, HTTP/LLM clients, CLI, Git/CI) is recommended before BUILDER-01. It is ungraded and unlocks nothing. If you skip it, be comfortable writing typed Python and running pytest, validating payloads with Pydantic, calling HTTP or LLM APIs with timeouts, debugging a CLI from its streams and exit code, and using Git with CI. <a href="/foundations">Open the Foundations Primer</a>.</p>
+      </section>`;
+}
+
+function verifiedRunLooksLikeHtml(kind) {
+  const record = kind === "capstone"
+    ? "a non-certifying <strong>Capstone — verified build</strong> record"
+    : "the lesson marked complete from that verified CI run";
+  return `<section class="panel" data-verified-run-looks-like="${escapeHtml(kind)}">
+        <h2>What a verified run looks like</h2>
+        <p>No public example run is published yet. The verifier checks the fields below. SpaceEggz does not invent a run URL, run ID, digest, or sample output.</p>
+        <dl class="verified-run-fields">
+          <dt>Repository</dt><dd>The repository must be public.</dd>
+          <dt>Workflow hash</dt><dd>The pinned lesson workflow at the run <code>head_sha</code> must match the template hash.</dd>
+          <dt>Artifact</dt><dd>The <code>eval-results</code> JUnit artifact must be present and readable.</dd>
+          <dt>Required test IDs</dt><dd>The artifact must include the exact required test IDs from the lesson manifest.</dd>
+          <dt>Skips and failures</dt><dd>The artifact must report zero skips and zero failures.</dd>
+          <dt>Run status</dt><dd>The run must be a recent successful run of the pinned workflow.</dd>
+        </dl>
+        <p>After success, the learner sees ${record}. That record is not a certification. Control Mapping Targets only — not a certification.</p>
+      </section>`;
+}
+
+function foundationsSelfCheckHtml() {
+  return `<section class="panel" data-foundations-self-check>
+        <h2>Optional self-check before Builder</h2>
+        <p>This list is optional and ungraded. It does not unlock rooms.</p>
+        <ul class="start-plain-list">
+          <li>I can write typed Python 3.12+ functions and run a pytest suite.</li>
+          <li>I can validate JSON payloads with Pydantic and reject malformed input.</li>
+          <li>I can call an HTTP or LLM API with timeouts and bounded retries.</li>
+          <li>I can debug a CLI from stdin, stderr, and the exit code.</li>
+          <li>I can use a Git branch, a pull request, and a GitHub Actions log.</li>
+        </ul>
+      </section>`;
+}
+
 function room04RoleMapHtml() {
   return `<section class="panel" data-room04-role-map>
         <div class="eyebrow">ROLE NAMES</div>
@@ -238,12 +277,12 @@ function lessonBody(room) {
   const ciPanel = folder
     ? `<section class="panel" data-builder-eval-template>
         <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
-        <p>The only completion step is a verified GitHub Actions run of your copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/${escapeHtml(folder.replace(/\/$/, ""))}">${escapeHtml(folder)}</a>. Concept checks and the browser lab are optional practice. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
+        <p>The only completion step is a verified GitHub Actions run of your copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/${escapeHtml(folder.replace(/\/$/, ""))}">${escapeHtml(folder)}</a>. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation. Concept checks and the browser lab are optional practice. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
       </section>`
     : "";
   return `${room.id === "room-00" ? `<section class="panel" data-room00-builder-notice><p><strong>Builder track recommended.</strong> Finish BUILDER-01 through BUILDER-08 first unless you already build agents. ROOM-00 stays open. This is a self-claim. It is not a placement result. <a href="/builder">Open the Builder track →</a></p></section>` : ""}
-      ${room.id === "room-04" ? room04RoleMapHtml() : ""}
-      ${builderChecklistHtml(room)}
+      ${room.id === "builder-01" ? foundationsSkipNoteHtml() : ""}${room.id === "room-04" ? room04RoleMapHtml() : ""}
+      ${builderChecklistHtml(room)}${builderTemplateFolder(room) ? verifiedRunLooksLikeHtml(room.id) : ""}
       <ol class="start-plain-list">${tasks}</ol>
       <p><strong>Hands-on lab:</strong> ${escapeHtml(room.labTitle)}</p>
       ${starter ? `<pre class="prerender-starter"><code>${escapeHtml(starter)}</code></pre>` : ""}
@@ -443,25 +482,32 @@ function fallbackHtml(meta) {
       <h1>Engineering Foundations Primer</h1>
       <p>${escapeHtml(foundationsStage.summary)}</p>
       <p>This primer is recommended unless you already know the prerequisites. It is ungraded preparation and does not unlock rooms.</p>
+      ${foundationsSelfCheckHtml()}
       ${modules}
       ${fallbackButton(path)}
     </section>`;
   }
   if (path === "/capstone") {
     const stages = ((capstone && capstone.milestones) || []).slice(0, 4).map((stage) => `<li><strong>${escapeHtml(stage.title)}</strong> — ${escapeHtml(stage.summary)}</li>`).join("");
-    const starters = ((capstone && capstone.starters) || []).map((item) => `<li><strong>${escapeHtml(item.title)}</strong> (${escapeHtml(item.domain)}): ${escapeHtml(item.blurb)}</li>`).join("");
+    const starters = ((capstone && capstone.starters) || []).map((item) => `<li><strong>${escapeHtml(item.title)}</strong> (${escapeHtml(item.domain)}): ${escapeHtml(item.blurb)} <span data-design-doc-prompt-label>Design-doc prompt only. The verified build is <code>templates/capstone</code>.</span></li>`).join("");
     return `<section class="panel" data-route-fallback="/capstone">
       <div class="eyebrow">CAPSTONE</div>
       <h1>${escapeHtml(meta.h1)}</h1>
       <p>${escapeHtml((capstone && capstone.intro) || meta.description)}</p>
+      <section class="panel capstone-verified-primary" data-capstone-verified-build>
       <h2>Verified build</h2>
-      <p>Copy <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/capstone">templates/capstone</a> into one public repository. The repo must combine memory with compaction, at least one MCP tool with a stdio conformance test, a planner/worker/reviewer triad, tracing with cost output, and a container that serves <code>/health</code> and <code>/v1/run</code>. Keep the pinned workflow and required-test manifest. A verified GitHub Actions run that uploads the <code>eval-results</code> JUnit artifact issues a non-certifying <strong>Capstone — verified build</strong> record. BUILDER-08 and ROOM-00 through ROOM-09 are recommended first. They are not a hard lock.</p>
+      <p>Copy <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/capstone">templates/capstone</a> into one public repository. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation. The repo must combine memory with compaction, at least one MCP tool with a stdio conformance test, a planner/worker/reviewer triad, tracing with cost output, and a container that serves <code>/health</code> and <code>/v1/run</code>. Keep the pinned workflow and required-test manifest. A verified GitHub Actions run that uploads the <code>eval-results</code> JUnit artifact issues a non-certifying <strong>Capstone — verified build</strong> record. BUILDER-08 and ROOM-00 through ROOM-09 are recommended first. They are not a hard lock.</p>
+      </section>
+      ${verifiedRunLooksLikeHtml("capstone")}
       <h2>Design doc</h2>
       <p>The writing stages stay the design-doc part of the capstone.</p>
       <h2>Four stages</h2>
       <ol class="start-plain-list">${stages}</ol>
-      <h2>Starter options</h2>
+      <section class="capstone-design-doc-prompts" data-design-doc-prompts>
+      <h2>Design-doc prompts (optional framing only)</h2>
+      <p>These prompts only frame the design doc. They are not the verified capstone build.</p>
       <ul class="start-plain-list">${starters}</ul>
+      </section>
       <h2>CI requirements</h2>
       <p>CI must run <code>scripts/enforce_eval_gate.py</code> with at least ${capstoneGate.minimumTests} tests, 100% passes on ${capstoneGate.requiredGroups.join(", ")}, and zero skips. ${escapeHtml(capstoneGate.probabilisticNote)}</p>
       <h2>Tier 1 and Tier 2</h2>

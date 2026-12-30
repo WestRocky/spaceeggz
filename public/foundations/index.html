@@ -164,6 +164,17 @@
       <h1>Engineering Foundations Primer</h1>
       <p>Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, and Git/CI. Take this after Beginner and before Builder; it also prepares you for ROOM-00.</p>
       <p>This primer is recommended unless you already know the prerequisites. It is ungraded preparation and does not unlock rooms.</p>
+      <section class="panel" data-foundations-self-check>
+        <h2>Optional self-check before Builder</h2>
+        <p>This list is optional and ungraded. It does not unlock rooms.</p>
+        <ul class="start-plain-list">
+          <li>I can write typed Python 3.12+ functions and run a pytest suite.</li>
+          <li>I can validate JSON payloads with Pydantic and reject malformed input.</li>
+          <li>I can call an HTTP or LLM API with timeouts and bounded retries.</li>
+          <li>I can debug a CLI from stdin, stderr, and the exit code.</li>
+          <li>I can use a Git branch, a pull request, and a GitHub Actions log.</li>
+        </ul>
+      </section>
       <article class="panel"><h2>P1: Python 3.12+ &amp; pytest Discipline</h2><p><strong>Objective:</strong> Get fluent with a typed Python 3.12+ project and a pytest suite after Beginner and before Builder. This also prepares you for ROOM-00.</p><p><strong>Deliverable:</strong> Initialize a project with uv, write typed functions, and build a 10-test pytest suite using pytest.raises and fixtures.</p></article><article class="panel"><h2>P2: Strict Data Contracts (JSON Schema &amp; Pydantic v2)</h2><p><strong>Objective:</strong> Treat JSON payloads as contracts that reject malformed input instead of coercing it.</p><p><strong>Deliverable:</strong> Define strict Pydantic v2 models (extra=&quot;forbid&quot;) to parse nested JSON payloads and reject malformed types.</p></article><article class="panel"><h2>P3: Resilient HTTP &amp; LLM APIs</h2><p><strong>Objective:</strong> Call an HTTP or LLM endpoint with explicit timeouts and bounded retries, and stop when the call cannot succeed.</p><p><strong>Deliverable:</strong> Write a raw httpx client targeting /v1/chat/completions (or a zero-cost local Python mock server—no paid API key or GPU required) with explicit timeouts and bounded retries.</p></article><article class="panel"><h2>P4: CLI Debugging &amp; Forensics</h2><p><strong>Objective:</strong> Debug a command-line tool from its streams, exit code, and debugger rather than from a guess.</p><p><strong>Deliverable:</strong> Build a minimal CLI script that reads stdin/flags, emits structured JSON logs to stderr, and returns semantic exit codes (0, 1, 2).</p></article><article class="panel"><h2>P5: Git &amp; CI Forensics</h2><p><strong>Objective:</strong> Use a branch, a pull request, and a GitHub Actions log to prove a test failure and its fix.</p><p><strong>Deliverable:</strong> Create a feature branch, open a PR, and wire .github/workflows/ci.yml to run pytest on every push.</p></article>
       <p><a class="btn btn-primary" href="/builder">Continue to Builder →</a></p>
     </section>

@@ -1,44 +1,19 @@
 import { createServer } from "node:http";
 
-const TOKEN = process.env.AGENT_TOKEN || "lab-token";
-const store = { idempotency: {}, logs: [] };
+/**
+ * STARTER: BUILDER-08 deploy handler. Implement handleRequest.
+ * HTTP listen scaffolding stays in place. A fresh copy of this file fails the
+ * required tests. Completion requires your own passing implementation.
+ */
 
-function log(event, extra) {
-  store.logs.push({ event, at: new Date().toISOString(), ...extra });
-}
-
-export function handleRequest(request, state = store) {
-  if (!state.idempotency) state.idempotency = {};
-  if (!Array.isArray(state.logs)) state.logs = [];
-  const method = String(request.method || "").toUpperCase();
-  const path = String(request.path || "");
-  const headers = request.headers || {};
-  if (method === "GET" && path === "/health") {
-    state.logs.push({ event: "health", status: 200 });
-    return { status: 200, body: { ok: true } };
-  }
-  if (method !== "POST" || path !== "/v1/run") {
-    return { status: 404, body: { error: "not found" } };
-  }
-  const auth = String(headers.authorization || headers.Authorization || "");
-  if (auth !== `Bearer ${TOKEN}`) return { status: 401, body: { error: "unauthorized" } };
-  const body = request.body && typeof request.body === "object" ? request.body : null;
-  if (!body || typeof body.goal !== "string" || !body.goal.trim()) {
-    return { status: 400, body: { error: "goal is required" } };
-  }
-  const timeoutMs = Number(request.timeoutMs);
-  const simulated = body && Number(body.simulateElapsedMs);
-  const elapsedMs = Number.isFinite(simulated) ? simulated : (Number(request.elapsedMs) || 0);
-  if (Number.isFinite(timeoutMs) && timeoutMs > 0 && elapsedMs > timeoutMs) {
-    return { status: 504, body: { error: "timeout" } };
-  }
-  const key = String(headers["idempotency-key"] || headers["Idempotency-Key"] || "");
-  if (!key) return { status: 400, body: { error: "idempotency key required" } };
-  if (state.idempotency[key]) return { status: 200, body: state.idempotency[key], replayed: true };
-  const result = { ok: true, goal: body.goal, echo: `handled:${body.goal}` };
-  state.idempotency[key] = result;
-  state.logs.push({ event: "handled", status: 200, key });
-  return { status: 200, body: result, replayed: false };
+export function handleRequest(request, state = { idempotency: {}, logs: [] }) {
+  /**
+   * Handle one HTTP-shaped request.
+   * Contract: GET /health is open. Mutating /v1/run needs auth, a goal, an
+   * idempotency key, timeout handling, and structured logs. Duplicate keys
+   * replay the first result.
+   */
+  throw new Error("STARTER: implement handleRequest");
 }
 
 function readBody(req) {
@@ -77,7 +52,6 @@ export function startServer(port = Number(process.env.PORT) || 8080) {
       timeoutMs: 2000,
       elapsedMs: Date.now() - started
     });
-    log("http", { path: req.url, status: result.status });
     res.writeHead(result.status, { "content-type": "application/json" });
     res.end(JSON.stringify(result.body));
   });
