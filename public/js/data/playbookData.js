@@ -68,13 +68,13 @@ window.AgentBox.DATA = {
       trackBadge: 'BEGINNER-01 // AGENT BASICS',
       title: 'What an AI Agent Is',
       subtitle: 'An agent is a loop: a model, a goal, tools or actions, and a stop condition. A single chat reply is not an agent.',
-      durationLabel: '25m brief · 1–2h practice',
+      durationLabel: '15m brief · 20–30m practice',
       codename: 'Agent Loop',
       pacing: 'BEGINNER-01',
       pillar: 'AGENT BASICS',
       drill: 'BEGINNER-01',
       difficulty: 'Easy',
-      estimatedMin: 25,
+      estimatedMin: 15,
       icon: '◎',
       badgeId: 'beginner-agent-loop',
       labId: 'beginner-agent-loop',
@@ -82,7 +82,7 @@ window.AgentBox.DATA = {
       careerCard: {
         heading: 'Career Translation // Beginner Practice',
         resumeBullet:
-          'This beginner room is local practice. Do not claim CI attestation, Cosign signatures, or production metrics from it.',
+          'Practiced classifying chat turns versus agent loops: goal, action, observation, and a stop condition. Local concept checks only — not CI-attested.',
         interviewQuestion:
           'What is the difference between a chatbot that answers one prompt and an agent that pursues a goal?',
         interviewTalkingPoints: [
@@ -118,7 +118,7 @@ window.AgentBox.DATA = {
           id: 'b01-t2',
           title: 'Task 2: Classify two traces in the practice lab',
           xp: 20,
-          intel: '<p>Open the lab and mark each trace as a chat turn or an agent loop. Use only what the trace shows: did the system act, observe, and continue?</p>',
+          intel: '<p>Open the lab and classify Trace A and Trace B. Use only what each trace shows: did the system act, observe, and continue? The lab does not reveal the classification until you submit or request a hint.</p>',
           questions: [
             {
               id: 'b01-q2',
@@ -127,8 +127,8 @@ window.AgentBox.DATA = {
               options: [
                 'A chat turn, because a model wrote the first sentence',
                 'An agent loop, because it acted, observed a tool result, and decided again',
-                'A CI artifact, because the trace mentioned an order id',
-                'A Cosign signature'
+                'A chat reply that happens to mention a tool',
+                'A system prompt'
               ],
               answerIndex: 1,
               xp: 20,
@@ -150,7 +150,7 @@ window.AgentBox.DATA = {
                 'Stop conditions make the model temperature lower',
                 'Without a stop, the loop can keep acting after the goal is done or the budget is spent',
                 'Stop conditions replace the need for a goal',
-                'A stop condition is only required after CI attestation'
+                'A model hallucination always stops the loop'
               ],
               answerIndex: 1,
               xp: 20,
@@ -169,13 +169,13 @@ window.AgentBox.DATA = {
       trackBadge: 'BEGINNER-02 // TOOL CALLING',
       title: 'Tool Calling',
       subtitle: 'The model proposes a tool name and arguments. Your code validates that call, runs the tool, and returns the result to the loop.',
-      durationLabel: '30m brief · 1–2h practice',
+      durationLabel: '15m brief · 20–30m practice',
       codename: 'Tool Call',
       pacing: 'BEGINNER-02',
       pillar: 'TOOL CALLING',
       drill: 'BEGINNER-02',
       difficulty: 'Easy',
-      estimatedMin: 30,
+      estimatedMin: 15,
       icon: '⌘',
       badgeId: 'beginner-tool-call',
       labId: 'beginner-tool-call',
@@ -183,7 +183,7 @@ window.AgentBox.DATA = {
       careerCard: {
         heading: 'Career Translation // Beginner Practice',
         resumeBullet:
-          'This beginner room is local practice. Do not claim CI attestation, Cosign signatures, or production metrics from it.',
+          'Practiced matching a user request to one typed tool call and returning the tool result to the loop. Local concept checks only — not CI-attested.',
         interviewQuestion:
           'What happens between a model proposing a tool call and your code running that tool?',
         interviewTalkingPoints: [
@@ -207,7 +207,7 @@ window.AgentBox.DATA = {
                 'The model, by writing shell commands into the chat transcript',
                 'The harness, after it checks the tool name and argument schema',
                 'The browser theme, because the button was clicked',
-                'A Cosign verifier'
+                'A saved chat transcript'
               ],
               answerIndex: 1,
               xp: 20,
@@ -219,7 +219,7 @@ window.AgentBox.DATA = {
           id: 'b02-t2',
           title: 'Task 2: Match a request to one typed tool',
           xp: 20,
-          intel: '<p>Use the lab to match each user request to exactly one tool. A weather question is not a refund. An order lookup needs an order id, not a city name.</p>',
+          intel: '<p>Use the lab to match each user request to exactly one tool. A weather question is not a refund. An order lookup needs an order id, not a city name. The matching proposal stays hidden until you submit or request a hint.</p>',
           questions: [
             {
               id: 'b02-q2',
@@ -250,7 +250,7 @@ window.AgentBox.DATA = {
               options: [
                 'Ignore the result and invent a delivery date',
                 'Feed the tool result back into the loop so the next decision uses the observation',
-                'Treat any tool output as a CI receipt',
+                'Treat any tool output as the final user-facing answer',
                 'Call every remaining tool to be safe'
               ],
               answerIndex: 1,
@@ -270,13 +270,13 @@ window.AgentBox.DATA = {
       trackBadge: 'BEGINNER-03 // MULTI-STEP LOOP',
       title: 'A Simple Multi-Step Agent',
       subtitle: 'A small agent can look up a fact, decide, and then answer. Each step uses the previous observation. Stop when the goal is met.',
-      durationLabel: '35m brief · 1–2h practice',
+      durationLabel: '20m brief · 20–30m practice',
       codename: 'Step Loop',
       pacing: 'BEGINNER-03',
       pillar: 'MULTI-STEP LOOP',
       drill: 'BEGINNER-03',
       difficulty: 'Easy',
-      estimatedMin: 35,
+      estimatedMin: 20,
       icon: '↻',
       badgeId: 'beginner-step-loop',
       labId: 'beginner-step-loop',
@@ -284,7 +284,7 @@ window.AgentBox.DATA = {
       careerCard: {
         heading: 'Career Translation // Beginner Practice',
         resumeBullet:
-          'This beginner room is local practice. Do not claim CI attestation, Cosign signatures, or production metrics from it.',
+          'Practiced ordering a three-step agent loop: look up the order, decide from the observation, reply, and stop. Local concept checks only — not CI-attested.',
         interviewQuestion:
           'Walk through a three-step agent that looks up an order, decides whether a refund is allowed, and then replies.',
         interviewTalkingPoints: [
@@ -298,7 +298,7 @@ window.AgentBox.DATA = {
           id: 'b03-t1',
           title: 'Task 1: Put the steps in order',
           xp: 20,
-          intel: '<p>A simple multi-step agent for "Can I refund order A19?" is:</p><ol><li>Call <code>lookup_order</code> for A19.</li><li>Read the status and decide whether a refund is allowed.</li><li>Reply with that decision and stop.</li></ol><p>Answering before the lookup is a guess. Looking up again after the reply is a loop with no stop.</p>',
+          intel: '<p>A simple multi-step agent for "Can I refund order A19?" needs a lookup, a decision from that observation, and a reply that stops. The lab asks you to put those steps in order. The correct order stays hidden until you submit or request a hint.</p><p>Answering before the lookup is a guess. Looking up again after the reply is a loop with no stop.</p>',
           questions: [
             {
               id: 'b03-q1',
@@ -308,7 +308,7 @@ window.AgentBox.DATA = {
                 'Reply "yes" immediately so the user is not waiting',
                 'Look up order A19 and wait for the tool result',
                 'Refund every recent order',
-                'Submit a CI workflow'
+                'Skip the lookup and invent a delivery date'
               ],
               answerIndex: 1,
               xp: 20,
@@ -320,7 +320,7 @@ window.AgentBox.DATA = {
           id: 'b03-t2',
           title: 'Task 2: Use the observation, then stop',
           xp: 20,
-          intel: '<p>Use the lab to order the three steps. After the lookup returns <code>status: delivered_40_days_ago</code>, the decision step can refuse the refund. The reply step should state that decision. Then the loop stops.</p>',
+          intel: '<p>Use the lab to order the three steps. After the lookup returns <code>status: delivered_40_days_ago</code>, the decision step can refuse the refund. The reply step should state that decision. Then the loop stops. Reorder with the up/down buttons or the keyboard; do not assume the starting order is correct.</p>',
           questions: [
             {
               id: 'b03-q2',
@@ -330,7 +330,7 @@ window.AgentBox.DATA = {
                 'Refund anyway because the user asked',
                 'Refuse the refund, explain the 30-day rule, and stop',
                 'Call lookup_order again with no new information',
-                'Claim a CI-verified refund policy'
+                'Invent a refund approval without reading the lookup'
               ],
               answerIndex: 1,
               xp: 20,
@@ -342,21 +342,21 @@ window.AgentBox.DATA = {
           id: 'b03-t3',
           title: 'Task 3: Know when this track ends',
           xp: 20,
-          intel: '<p>You now have the beginner loop: goal, tool call, observation, decision, stop. Intermediate rooms start at ROOM-00, where the same loop is wrapped in a fail-closed verifier. This beginner room still has no CI test file and no attestation.</p>',
+          intel: '<p>You now have the beginner loop: goal, tool call, observation, decision, stop. Next is the Engineering Foundations Primer, which covers Python, pytest, schemas, HTTP, CLI debugging, Git, and a first tool-calling agent. After that, Intermediate starts at ROOM-00. This beginner room still has no CI test file and no attestation.</p>',
           questions: [
             {
               id: 'b03-q3',
               type: 'mcq',
-              prompt: 'After this beginner track, where does the Intermediate track start?',
+              prompt: 'After this beginner track, what should a learner do before ROOM-00 if they still need Python, pytest, and Git practice?',
               options: [
-                'ROOM-04, because production security comes first',
-                'ROOM-00, Fail-Closed Triage & Verifier Contract',
+                'Skip straight to ROOM-04, because production security comes first',
+                'Complete the Engineering Foundations Primer, then start ROOM-00',
                 'A new syllabus that replaces ROOM-00 through ROOM-09',
                 'The Capstone, with no rooms in between'
               ],
               answerIndex: 1,
               xp: 20,
-              hint: 'Intermediate starts at the first production room, ROOM-00.'
+              hint: 'Foundations is the bridge. Intermediate still starts at ROOM-00.'
             }
           ]
         }
@@ -873,7 +873,7 @@ window.AgentBox.DATA = {
       durationLabel: '75m brief · 6–8h crucible',
       slug: 'production-evals-observability',
       title: 'Observability & CI/CD Eval Gates',
-      subtitle: 'Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.',
+      subtitle: 'Scrub OpenTelemetry spans in src/observability_gate.py, attribute workflow_id/model_name cost, and fail CI on eval regressions via artifacts/eval_summary.json.',
       codename: 'Production Ops',
       pacing: 'Production Ops',
       pillar: 'Production Ops',
@@ -1200,7 +1200,7 @@ window.AgentBox.DATA = {
       code: 'ROOM-09',
       durationLabel: '90m brief · 8–10h crucible',
       title: 'Concurrency, Rate Limits & Failure Recovery',
-      subtitle: 'Idempotency keys, jittered backoff, circuit breakers, and dead-letter queues.',
+      subtitle: 'Make duplicate webhooks no-ops with idempotency keys, retry with jittered backoff, open a circuit breaker, and park poison messages on a dead-letter queue in src/reliability.py.',
       codename: 'Operation Recover',
       pacing: 'Reliability',
       pillar: 'Reliability',

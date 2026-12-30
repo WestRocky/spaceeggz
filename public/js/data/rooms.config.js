@@ -69,8 +69,9 @@ const ROOMS = [
     codename: "Agent Loop",
     icon: "◎",
     difficulty: "Easy",
-    briefMin: 25,
-    crucibleHours: [1, 2],
+    briefMin: 15,
+    crucibleHours: [0.3, 0.5],
+    practiceMin: [20, 30],
     prerequisiteId: null,
     taskCount: 3,
     labId: "beginner-agent-loop",
@@ -95,8 +96,9 @@ const ROOMS = [
     codename: "Tool Call",
     icon: "⌘",
     difficulty: "Easy",
-    briefMin: 30,
-    crucibleHours: [1, 2],
+    briefMin: 15,
+    crucibleHours: [0.3, 0.5],
+    practiceMin: [20, 30],
     prerequisiteId: "beginner-01",
     taskCount: 3,
     labId: "beginner-tool-call",
@@ -121,8 +123,9 @@ const ROOMS = [
     codename: "Step Loop",
     icon: "↻",
     difficulty: "Easy",
-    briefMin: 35,
-    crucibleHours: [1, 2],
+    briefMin: 20,
+    crucibleHours: [0.3, 0.5],
+    practiceMin: [20, 30],
     prerequisiteId: "beginner-02",
     taskCount: 3,
     labId: "beginner-step-loop",
@@ -375,7 +378,7 @@ const ROOMS = [
     badgeId: "production-ops",
     routes: { room: "/room/06", pow: "/room/06/pow" },
     quickNav: "open room-06",
-    studyBotWalkthroughs: ["room-06-sha-mismatch"],
+    studyBotWalkthroughs: ["room-06-otel-observability", "room-06-sha-mismatch"],
     digestPrefix: "ROOM06-VERIFIED",
     starterArtifact: null,
     traceReplays: [],
@@ -533,6 +536,108 @@ const CANONICAL_PRODUCTION_TITLES = {
   "room-09": "Concurrency, Rate Limits & Failure Recovery"
 };
 
+const ROOM_COPY = {
+  "beginner-01": {
+    summary: "An agent is a loop: a goal, an action, an observation, and a stop condition. A single chat reply is not an agent.",
+    disclaimer: "This beginner room teaches what an agent loop is, with local checks only.",
+    careerTemplate: "Practiced classifying chat turns versus agent loops: goal, action, observation, and a stop condition. Local concept checks only — not CI-attested.",
+    buildsOn: []
+  },
+  "beginner-02": {
+    summary: "The model proposes a tool name and arguments. The harness validates that call, runs the tool, and returns the result.",
+    disclaimer: "This beginner room teaches tool calling with local checks only.",
+    careerTemplate: "Practiced matching a user request to one typed tool call and returning the tool result to the loop. Local concept checks only — not CI-attested.",
+    buildsOn: ["beginner-01"]
+  },
+  "beginner-03": {
+    summary: "A small agent looks up a fact, decides from that observation, replies, and stops.",
+    disclaimer: "This beginner room teaches a multi-step agent loop with local checks only.",
+    careerTemplate: "Practiced ordering a three-step agent loop: look up the order, decide from the observation, reply, and stop. Local concept checks only — not CI-attested.",
+    buildsOn: ["beginner-02"]
+  },
+  "room-00": {
+    summary: "Forensic JSONL trace triage, a strict fail-closed Python verifier contract, and the first CI-gated proof of work.",
+    buildsOn: []
+  },
+  "room-01": {
+    summary: "Harden a multi-turn ingress verifier: NFKC/bidi scrubbing, UNTRUSTED_EXTERNAL taint tracking, and fail-closed disconnected connectors.",
+    buildsOn: ["room-00"]
+  },
+  "room-02": {
+    summary: "Pin MCP tool manifests by canonical SHA-256 and scan Git history so schema rug-pulls and leaked secrets fail closed.",
+    buildsOn: ["room-01"]
+  },
+  "room-03": {
+    summary: "Bind high-impact actions to HMAC/Ed25519-signed approval challenges with TTLs and single-use nonces.",
+    buildsOn: ["room-02"]
+  },
+  "room-04": {
+    summary: "Preserve UNTRUSTED_EXTERNAL taint across Researcher → Builder → Verifier handoffs, typed edges, hop budgets, and checkpoint integrity.",
+    buildsOn: ["room-01", "room-03"]
+  },
+  "room-05": {
+    summary: "Meter prompt/cached/completion tokens in src/metered_router.py, halt retry storms, and emit artifacts/eval_telemetry.json spend caps.",
+    buildsOn: ["room-04"]
+  },
+  "room-06": {
+    summary: "Scrub OpenTelemetry spans in src/observability_gate.py, attribute workflow_id/model_name cost, and fail CI on eval regressions via artifacts/eval_summary.json.",
+    buildsOn: ["room-05"]
+  },
+  "room-07": {
+    summary: "Enforce pre-retrieval tenant/role/clearance ACLs, quarantine poisoned chunks, and record Recall@3 / MRR in artifacts/rag_eval_summary.json.",
+    buildsOn: ["room-06"]
+  },
+  "room-08": {
+    summary: "Intersect User_RBAC ∩ Agent_Policy ∩ Task_Grant, mediate MCP responses, and contain egress/IMDS with seccomp in src/tool_sandbox_policy.py.",
+    buildsOn: ["room-07"]
+  },
+  "room-09": {
+    summary: "Make duplicate webhooks no-ops with idempotency keys, retry with jittered backoff, open a circuit breaker, and park poison messages on a dead-letter queue in src/reliability.py.",
+    buildsOn: ["room-08"]
+  }
+};
+
+const FOUNDATIONS_STAGE = {
+  id: "foundations",
+  label: "Foundations Primer",
+  route: "/foundations",
+  moduleCount: 5,
+  summary: "Python 3.12+ and pytest, JSON Schema and Pydantic, resilient HTTP/LLM calls, CLI forensics, Git/CI, and a first tool-calling agent loop."
+};
+
+const SITE_PAGES = [
+  { path: "/", title: "SpaceEggz — Fail-Closed AI Agent Engineering", description: "Free, hands-on AI security-engineering curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.", h1: "Learn to build AI agents that fail safely." },
+  { path: "/start-here", title: "Start Here — SpaceEggz", description: "Four-step orientation and prerequisites checklist before the SpaceEggz rooms.", h1: "Start Here" },
+  { path: "/foundations", title: "Engineering Foundations Primer — SpaceEggz", description: "Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, Git/CI, and a first tool-calling agent loop before ROOM-00.", h1: "Engineering Foundations Primer" },
+  { path: "/learning-path", title: "Learning Path — SpaceEggz", description: "Beginner lessons, Foundations Primer, and ten sequential production rooms from ROOM-00 through ROOM-09.", h1: "Learning Path" },
+  { path: "/beginner", title: "Beginner Track — SpaceEggz", description: "Three local beginner lessons: what an agent is, tool calling, and a simple multi-step loop.", h1: "Beginner Track" },
+  { path: "/intermediate", title: "Intermediate Track — SpaceEggz", description: "ROOM-00 through ROOM-03: fail-closed verifiers, injection defenses, secret hygiene, and approval gates.", h1: "Intermediate Track" },
+  { path: "/mastery", title: "Mastery Track — SpaceEggz", description: "ROOM-04 through ROOM-09: multi-agent taint, routing, observability, RAG AuthZ, sandboxing, and recovery.", h1: "Mastery Track" },
+  { path: "/field-manual", title: "Field Manual — SpaceEggz", description: "SpaceEggz field manual of fail-closed agent engineering patterns.", h1: "Field Manual" },
+  { path: "/capstone", title: "Capstone — SpaceEggz", description: "Build a production agent project beside the SpaceEggz Proof of Work rooms.", h1: "Build a production agent project as you learn" },
+  { path: "/operator/reference", title: "Example portfolio — SpaceEggz", description: "Reference operator portfolio with live benchmark tables and inspectable CI artifacts.", h1: "Example portfolio" },
+  { path: "/privacy", title: "Privacy Policy — SpaceEggz", description: "How Space Eggz LLC handles SpaceEggz account, local-state, and Study Bot data.", h1: "Privacy Policy" },
+  { path: "/terms", title: "Terms of Service — SpaceEggz", description: "Terms of Service for the SpaceEggz curriculum operated by Space Eggz LLC in Colorado, USA.", h1: "Terms of Service" },
+  { path: "/contact", title: "Contact & Support — SpaceEggz", description: "Contact SpaceEggz at security@spaceeggz.com or privacy@spaceeggz.com.", h1: "Contact & Support" }
+];
+
+function durationLabelFor(room) {
+  if (room.track === "beginner") {
+    const practice = room.practiceMin || [20, 30];
+    return `${room.briefMin}m brief · ${practice[0]}–${practice[1]}m practice`;
+  }
+  return `${room.briefMin}m brief · ${room.crucibleHours[0]}–${room.crucibleHours[1]}h crucible`;
+}
+
+for (const room of ROOMS) {
+  const copy = ROOM_COPY[room.id] || {};
+  room.summary = copy.summary || room.title;
+  room.buildsOn = copy.buildsOn || [];
+  room.durationLabel = durationLabelFor(room);
+  if (copy.disclaimer) room.disclaimer = copy.disclaimer;
+  if (copy.careerTemplate) room.careerTemplate = copy.careerTemplate;
+}
+
 const byId = Object.fromEntries(ROOMS.map((room) => [room.id, room]));
 const byCode = Object.fromEntries(ROOMS.map((room) => [room.code, room]));
 const trackById = Object.fromEntries(TRACKS.map((track) => [track.id, track]));
@@ -580,6 +685,9 @@ function project(roomOrId, surface) {
         icon: room.icon,
         brief: `${room.briefMin}m brief`,
         crucible: hours,
+        summary: room.summary,
+        durationLabel: room.durationLabel,
+        buildsOn: room.buildsOn || [],
         prerequisiteId: room.prerequisiteId,
         track: room.track,
         slug: room.slug,
@@ -632,6 +740,78 @@ function project(roomOrId, surface) {
   }
 }
 
+function productionRooms() {
+  return ROOMS.filter((room) => room.track !== "beginner");
+}
+
+function curriculumHours() {
+  const production = productionRooms();
+  const briefMin = production.reduce((sum, room) => sum + Number(room.briefMin || 0), 0);
+  const crucibleMin = production.reduce((sum, room) => sum + Number(room.crucibleHours[0] || 0), 0);
+  const crucibleMax = production.reduce((sum, room) => sum + Number(room.crucibleHours[1] || 0), 0);
+  const briefHours = briefMin / 60;
+  const beginnerPracticeMin = ROOMS.filter((room) => room.track === "beginner")
+    .reduce((sum, room) => sum + Number((room.practiceMin && room.practiceMin[0]) || 0) + Number(room.briefMin || 0), 0);
+  const beginnerPracticeMax = ROOMS.filter((room) => room.track === "beginner")
+    .reduce((sum, room) => sum + Number((room.practiceMin && room.practiceMin[1]) || 0) + Number(room.briefMin || 0), 0);
+  return {
+    productionBriefHours: briefHours,
+    productionCrucibleHours: [crucibleMin, crucibleMax],
+    productionTotalHours: [briefHours + crucibleMin, briefHours + crucibleMax],
+    beginnerTotalMinutes: [beginnerPracticeMin, beginnerPracticeMax],
+    courseWorkloadIso: `PT${Math.round(briefHours + crucibleMin)}H`
+  };
+}
+
+function curriculumLabel() {
+  const hours = curriculumHours();
+  const total = hours.productionTotalHours;
+  return `3 Beginner Lessons · ${FOUNDATIONS_STAGE.moduleCount} Foundations Primer Modules · 10 Production Rooms (ROOM-00–09) · ~${total[0]}–${total[1]}h production engineering + Capstone`;
+}
+
+function publicRoutes() {
+  const routes = SITE_PAGES.map((page) => page.path);
+  for (const room of ROOMS) {
+    routes.push(room.routes.room);
+    if (room.routes.pow) routes.push(room.routes.pow);
+  }
+  return [...new Set(routes)];
+}
+
+function pageMeta(pathname) {
+  const path = String(pathname || "/").replace(/\/+$/, "") || "/";
+  const staticPage = SITE_PAGES.find((page) => page.path === path);
+  if (staticPage) {
+    return {
+      path,
+      title: staticPage.title,
+      description: staticPage.description,
+      h1: staticPage.h1,
+      canonical: `https://spaceeggz.com${path === "/" ? "/" : path}`
+    };
+  }
+  const room = roomByRoute(path);
+  if (room && room.routes.pow === path) {
+    return {
+      path,
+      title: `${room.code} Proof of Work — ${room.title} — SpaceEggz`,
+      description: `${room.code} Proof of Work blueprint: ${room.summary}`,
+      h1: room.title,
+      canonical: `https://spaceeggz.com${path}`
+    };
+  }
+  if (room) {
+    return {
+      path,
+      title: `${room.code}: ${room.title} — SpaceEggz`,
+      description: room.summary,
+      h1: `${room.code}: ${room.title}`,
+      canonical: `https://spaceeggz.com${path}`
+    };
+  }
+  return null;
+}
+
 function assertRegistry() {
   const errors = [];
   const ids = new Set();
@@ -673,6 +853,9 @@ function assertRegistry() {
     routes.add(room.routes.room);
 
     if (!room.labTitle) errors.push(`${room.id} missing labTitle`);
+    if (!room.summary) errors.push(`${room.id} missing summary`);
+    if (!room.durationLabel) errors.push(`${room.id} missing durationLabel`);
+    if (room.track === "beginner" && !room.disclaimer) errors.push(`${room.id} missing beginner disclaimer`);
     if (!room.slug) errors.push(`${room.id} missing slug`);
     if (!trackById[room.track]) errors.push(`${room.id} has unknown track ${room.track}`);
     if (!room.routes || !room.routes.room) errors.push(`${room.id} missing room route`);
@@ -785,6 +968,12 @@ const api = {
   roomByRoute,
   ciRooms,
   project,
+  curriculumHours,
+  curriculumLabel,
+  publicRoutes,
+  pageMeta,
+  foundationsStage: FOUNDATIONS_STAGE,
+  sitePages: SITE_PAGES,
   assertRegistry,
   assertSurfaceCopy
 };
@@ -805,6 +994,12 @@ export {
   roomByRoute,
   ciRooms,
   project,
+  curriculumHours,
+  curriculumLabel,
+  publicRoutes,
+  pageMeta,
+  FOUNDATIONS_STAGE as foundationsStage,
+  SITE_PAGES as sitePages,
   assertRegistry,
   assertSurfaceCopy
 };

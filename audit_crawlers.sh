@@ -78,6 +78,14 @@ check_route() {
     fail "Missing or stale <title> tag"
   fi
 
+  if [[ "$path" != "/" ]]; then
+    if grep -Fq "rel=\"canonical\" href=\"https://spaceeggz.com${path}\"" "$TMP_BODY"; then
+      pass "Per-route canonical present"
+    else
+      fail "Missing per-route canonical for $path"
+    fi
+  fi
+
   if grep -iEq '<meta[^>]+name=["'\'']description["'\''][^>]+content=["'\''][^"'\'']+' "$TMP_BODY"; then
     pass "Static meta description present"
   else
@@ -91,9 +99,14 @@ check_manifest "/llms.txt"    "text/(plain|markdown)"     "^# SpaceEggz"
 check_manifest "/sitemap.xml" "(application|text)/xml"    "<urlset"
 
 # 2. Audit canonical History API routes, including the new track and beginner room routes
-for route in "/" "/start-here" "/foundations" "/capstone" "/operator/reference" "/learning-path" "/beginner" "/beginner/01" "/beginner/02" "/beginner/03" "/intermediate" "/mastery"; do
+for route in "/" "/start-here" "/foundations" "/capstone" "/operator/reference" "/learning-path" "/beginner" "/beginner/01" "/beginner/02" "/beginner/03" "/intermediate" "/mastery" "/field-manual" "/privacy" "/terms" "/contact" "/room/00" "/room/00/pow" "/room/01" "/room/01/pow" "/room/02" "/room/02/pow" "/room/03" "/room/03/pow" "/room/04" "/room/04/pow" "/room/05" "/room/05/pow" "/room/06" "/room/06/pow" "/room/07" "/room/07/pow" "/room/08" "/room/08/pow" "/room/09" "/room/09/pow"; do
   check_route "$route"
 done
+
+printf "\n=== Soft-404 probe ===\n"
+code=$(fetch "${BASE_URL}/nonexistent-route-404-check")
+[[ "$code" == "404" ]] && pass "Unknown route returned HTTP 404" || fail "Expected HTTP 404 for unknown route, got HTTP $code"
+grep -qi "Page not found" "$TMP_BODY" && pass "Dedicated not-found view present" || fail "Unknown route did not render the not-found view"
 
 printf "\n----------------------------------------\n"
 if [[ "$FAILURES" -eq 0 ]]; then

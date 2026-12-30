@@ -86,8 +86,8 @@ test('QuickNav reports the actual lock and redirect for blocked rooms', () => {
   };
 
   const blocked = run('open room-03');
-  assert.equal(c.location.pathname, '/learning-path');
-  assert.match(blocked, /Locked: ROOM-03\. Requires ROOM-02 \(0\/3 completed\)\. Redirected to \/learning-path\./);
+  assert.equal(c.location.pathname, '/room/03');
+  assert.match(blocked, /Read-only preview: ROOM-03\. Requires ROOM-02 \(0\/3 completed\)\. Submission stays locked\./);
   assert.doesNotMatch(blocked, /Navigated to ROOM-03/);
 
   const allowed = run('open room-00');
@@ -138,7 +138,7 @@ test('ROOM-00 header shows Fail-Closed Triage only once', () => {
   const { c, AB } = load();
   const app = read('public/js/app.js');
   const start = app.indexOf('<div class="room-topbar">');
-  const end = app.indexOf('<h2 style="margin-top:3px;">', start);
+  const end = app.indexOf('<h1 style="margin-top:3px;">', start);
   assert.ok(start >= 0 && end > start);
   const template = app.slice(start, end);
   const render = (room) => {

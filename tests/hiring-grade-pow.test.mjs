@@ -152,11 +152,13 @@ test('Study Bot closes on navigation and offers five guest demo walkthroughs', (
   assert.match(bot, /max-width: 960px/);
   assert.match(bot, /room-01-homoglyph/);
   assert.match(bot, /room-05-token-budget/);
+  assert.match(bot, /room-06-otel-observability/);
   assert.match(bot, /room-06-sha-mismatch/);
   assert.match(bot, /room-08-seccomp-ssrf/);
   assert.match(bot, /room-09-webhook-dlq/);
   assert.match(html, /data-study-preview="room-01-homoglyph"/);
   assert.match(html, /data-study-preview="room-05-token-budget"/);
+  assert.match(html, /data-study-preview="room-06-otel-observability"/);
   assert.match(html, /data-study-preview="room-06-sha-mismatch"/);
   assert.match(html, /data-study-preview="room-08-seccomp-ssrf"/);
   assert.match(html, /data-study-preview="room-09-webhook-dlq"/);

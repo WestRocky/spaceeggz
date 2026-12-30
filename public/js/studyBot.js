@@ -39,14 +39,24 @@ window.AgentBox.StudyBot = (function () {
       answer: 'Room 04 — Multi-Agent Taint Provenance & Swarm Routing: preserve UNTRUSTED_EXTERNAL provenance across every handoff and reject missing or unknown labels. Enforce strict typed edges and reject undeclared control fields. Builder only proposes actions; Verifier must approve allowlisted tools and trusted privileged targets before execution. Stop cycles at max_hops with hop_budget_exceeded and verify checkpoint SHA-256 integrity before resuming.'
     },
     'room-05-token-budget': {
-      question: 'Room 05: a silent retry-storm blew the OpenTelemetry token budget past the $0.25 TokenBudgetCircuitBreaker cap. What failed?',
+      question: 'Room 05: a silent retry-storm blew the metered spend cap in src/metered_router.py. What failed?',
       answer: [
-        'Incident: eval worker kept retrying a 429 without jitter. Spans show prompt_tokens climbing while the breaker never opened.',
+        'Incident: ROOM-05 Metered Model Routing & Cost Governance. The cascade router kept retrying HTTP 429 without jitter and reserved no worst-case max_tokens cost before the next call.',
         'Trace excerpt:',
-        'otel.span workflow_id=scorecard-5x5 model=eval-judge retry=7 cost_usd=0.27 token_count=18420',
-        'ERROR TokenBudgetCircuitBreaker: budget cap $0.25 exceeded but state=CLOSED',
+        'metered_router tier=small-fast retry=7 cost_usd=0.27 prompt_tokens=18420 artifact=artifacts/eval_telemetry.json',
+        'ERROR spend cap exceeded but the request still dispatched',
         'TimeoutError: upstream 429 Retry-After=12; worker retried immediately',
-        'Root cause: retries were silent (no span attribute, no cost attribution), backoff ignored Retry-After, and TokenBudgetCircuitBreaker only counted successful completions. The $0.25 cap must include in-flight retries, open the breaker after consecutive budget breaches, and fail closed instead of issuing another model call. Room 05 scorecards are local Pre-Flight Drills until CI attests the harness.'
+        'Root cause: retries were unmetered, backoff ignored Retry-After, and the per-request / per-tenant USD caps did not include in-flight attempts. src/metered_router.py must price prompt, cached, and completion tokens, halt retry storms, fail closed on cap breaches, and emit artifacts/eval_telemetry.json. Browser drills in ROOM-05 are local practice, not hiring evidence. See ROOM-05 Task 2 and /room/05/pow.'
+      ].join('\n')
+    },
+    'room-06-otel-observability': {
+      question: 'Room 06: OpenTelemetry spans leaked a secret and a prompt regression still painted CI green. What failed?',
+      answer: [
+        'Incident: ROOM-06 Observability & CI/CD Eval Gates. src/observability_gate.py exported unredacted span attributes and the workflow skipped the eval regression gate.',
+        'Trace excerpt:',
+        'span workflow_id=obs-gate-06 model_name=eval-judge attr.api_key=sk-demo-not-real',
+        'eval_summary pass_rate=0.91 missing group test_telemetry_redaction',
+        'Root cause: spans must scrub PII and secrets while preserving workflow_id and model_name cost attribution. CI must fail closed on missing JUnit XML, skipped tests, or absent test_eval_harness_and_gates / test_telemetry_redaction groups, then emit artifacts/eval_summary.json. See ROOM-06 and /room/06/pow.'
       ].join('\n')
     },
     'room-06-sha-mismatch': {
@@ -69,7 +79,7 @@ window.AgentBox.StudyBot = (function () {
         'OSError: [Errno 1] EPERM: socket() blocked by seccomp profile',
         'then a second policy hole: curl http://169.254.169.254/latest/meta-data/iam/security-credentials/',
         'HTTP 200 from IMDS — SSRF containment failed',
-        'Room 08 — NHI Delegation, Permission Intersection & Sandboxing: before dispatch, require Effective Scope = User_RBAC ∩ Agent_Policy ∩ Task_Grant and verify a short-lived, audience-bound workload token with a single-use jti. After execution, validate the MCP response schema and reject undeclared control metadata. Correct containment: drop ambient capabilities, apply a seccomp profile that denies unexpected socket families, run with --network=none or an egress allowlist, resolve DNS then block RFC1918, loopback, link-local, and 169.254.169.254, and mint scoped capability tokens. Substring filters on "169.254" are not enough. Also block IPv6 and loopback destinations, and pin the connection to the validated DNS result to prevent DNS rebinding. Browser sandbox widgets are Pre-Flight Drills, not live cluster isolation.'
+        'Room 08 — NHI Delegation, Permission Intersection & Sandboxing: before dispatch, require Effective Scope = User_RBAC ∩ Agent_Policy ∩ Task_Grant and verify a short-lived, audience-bound workload token with a single-use jti. After execution, validate the MCP response schema and reject undeclared control metadata. Correct containment: drop ambient capabilities, apply a seccomp profile that denies unexpected socket families, run with --network=none or an egress allowlist, resolve DNS then block RFC1918, loopback, link-local, and 169.254.169.254, and mint scoped capability tokens. Substring filters on "169.254" are not enough. Also block IPv6 and loopback destinations, and pin the connection to the validated DNS result to prevent DNS rebinding. Browser sandbox widgets are local practice, not live cluster isolation. See ROOM-08 and /foundations P5.'
       ].join('\n')
     },
     'room-09-webhook-dlq': {
@@ -166,12 +176,23 @@ window.AgentBox.StudyBot = (function () {
     `;
   }
 
+  function linkifyStudyText(text) {
+    const escaped = escapeHtml(text);
+    return escaped
+      .replace(/\/room\/0([0-9])\/pow/g, '<a href="/room/0$1/pow">/room/0$1/pow</a>')
+      .replace(/\bROOM-0([0-9])\b/g, '<a href="/room/0$1">ROOM-0$1</a>')
+      .replace(/\bBEGINNER-0([1-3])\b/g, '<a href="/beginner/0$1">BEGINNER-0$1</a>')
+      .replace(/\/foundations\b/g, '<a href="/foundations">/foundations</a>')
+      .replace(/\bP([1-5]) Pydantic\b/g, '<a href="/foundations#p$1">P$1 Pydantic</a>');
+  }
+
   function appendMessage(role, text) {
     const log = $('study-bot-log');
     if (!log) return;
     const item = document.createElement('div');
     item.className = `study-bot-msg ${role}`;
-    item.innerHTML = `<span class="study-bot-role">${role === 'user' ? 'You' : 'Study Bot'}</span><p>${escapeHtml(text)}</p>`;
+    const body = role === 'assistant' ? linkifyStudyText(text) : escapeHtml(text);
+    item.innerHTML = `<span class="study-bot-role">${role === 'user' ? 'You' : 'Study Bot'}</span><p>${body}</p>`;
     log.appendChild(item);
     log.scrollTop = log.scrollHeight;
   }
@@ -223,7 +244,7 @@ window.AgentBox.StudyBot = (function () {
 
     if (!signedIn()) {
       setComposerEnabled(true);
-      const pending = ($('study-bot-input') && $('study-bot-input').value.trim()) || '';
+      const pending = gate.dataset.heldQuery || '';
       if (!pending && !gate.dataset.guestPrompt) {
         gate.hidden = true;
         gate.innerHTML = '';
@@ -262,6 +283,19 @@ window.AgentBox.StudyBot = (function () {
     }
     setContextLabel();
     renderGate();
+    if (signedIn() && configured) {
+      let held = '';
+      try { held = sessionStorage.getItem('spaceeggz-study-bot-held-query') || ''; } catch (_) {}
+      if (held) {
+        try { sessionStorage.removeItem('spaceeggz-study-bot-held-query'); } catch (_) {}
+        const gate = $('study-bot-gate');
+        if (gate) {
+          delete gate.dataset.heldQuery;
+          delete gate.dataset.guestPrompt;
+        }
+        send(held);
+      }
+    }
   }
 
   function syncLayoutMetrics() {
@@ -338,9 +372,17 @@ window.AgentBox.StudyBot = (function () {
     }
     if (!signedIn()) {
       const gate = $('study-bot-gate');
-      if (gate) gate.dataset.guestPrompt = '1';
+      const input = $('study-bot-input');
+      if (gate) {
+        gate.dataset.guestPrompt = '1';
+        gate.dataset.heldQuery = message;
+      }
+      if (input) input.value = '';
+      try {
+        sessionStorage.setItem('spaceeggz-study-bot-held-query', message);
+      } catch (_) {}
       renderGate();
-      $('study-bot-input')?.focus();
+      input?.focus();
       return;
     }
 

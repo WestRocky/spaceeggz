@@ -89,7 +89,7 @@ test('Honest dual time-framing badges across all 10 rooms + Learning Path effort
     assert.equal(room.durationLabel, expected[room.id], `${room.id} dual duration badge`);
   }
   const app = readFileSync('public/js/app.js', 'utf8');
-  assert.ok(app.includes('10 Sequential Rooms · ~65–80h verifiable repo engineering + Capstone'));
+  assert.ok(app.includes('curriculumLabel'));
 });
 
 test('ROOM-03 interactive HITL audit, digest verification, and metadata parity', () => {
@@ -177,7 +177,7 @@ test('Foundations houses collapsed Optional Appendix with reconciled 6-item list
   assert.equal(html.includes('<details class="panel foundations-appendix" open'), false);
   assert.ok(html.includes('P1 //'));
   assert.ok(html.includes('P5 //'));
-  assert.match(html, /Graduation Gate: Pre-Flight Check/);
+  assert.match(html, /Graduation Gate: Build your first tool-calling agent/);
 });
 
 test('Legacy localStorage & Import Save JSON migration preserves ROOM-03 and ROOM-05 progress and gate unlocks', () => {

@@ -147,6 +147,27 @@ window.AgentBox.Labs = (function () {
       },
       passed: false,
       logs: ['[INFO] Pre-Flight Architecture Check for rate-limit recovery. VERIFIED still requires CI.']
+    },
+    'beginner-agent-loop': {
+      traceA: '',
+      traceB: '',
+      submitted: false,
+      hint: false,
+      passed: false
+    },
+    'beginner-tool-call': {
+      weather: '',
+      order: '',
+      refund: '',
+      submitted: false,
+      hint: false,
+      passed: false
+    },
+    'beginner-step-loop': {
+      order: ['reply', 'decide', 'lookup'],
+      submitted: false,
+      hint: false,
+      passed: false
     }
   };
 
@@ -990,35 +1011,113 @@ window.AgentBox.Labs = (function () {
     `;
   }
 
+  function beginnerFeedback(st, okText, badText) {
+    if (st.hint && !st.submitted) {
+      return `<p class="beginner-lab-feedback" data-beginner-hint role="status">${okText.hint}</p>`;
+    }
+    if (!st.submitted) return '';
+    return `<p class="beginner-lab-feedback ${st.passed ? 'is-pass' : 'is-fail'}" data-beginner-result role="status">${st.passed ? okText.pass : badText}</p>`;
+  }
+
   function renderBeginnerAgentLoop() {
+    const st = labState['beginner-agent-loop'];
+    const choice = (name, value) => `
+      <label class="beginner-choice">
+        <input type="radio" name="${name}" value="${value}" data-beginner-trace="${name}" ${st[name] === value ? 'checked' : ''} />
+        ${value === 'chat' ? 'Chat turn' : 'Agent loop'}
+      </label>`;
     return `
-      <div class="lab-copy" data-beginner-lab="beginner-agent-loop">
-        <p>Trace A: the model writes one answer and waits.</p>
-        <p>Trace B: the model calls <code>lookup_order</code>, reads <code>status: shipped</code>, then decides whether to refund.</p>
-        <p>Mark Trace A as a chat turn and Trace B as an agent loop in Task 2. This widget does not mint a digest.</p>
+      <div class="lab-copy beginner-lab" data-beginner-lab="beginner-agent-loop">
+        <p>Classify each trace from what it actually does. Answers stay hidden until you submit or request a hint. This widget is local practice only.</p>
+        <fieldset class="beginner-trace" data-beginner-trace-card="A">
+          <legend>Trace A</legend>
+          <p>User: "What is an agent?" Model: writes one paragraph and waits for the next human message.</p>
+          <div class="beginner-choice-row" role="radiogroup" aria-label="Classify Trace A">
+            ${choice('traceA', 'chat')}
+            ${choice('traceA', 'agent')}
+          </div>
+        </fieldset>
+        <fieldset class="beginner-trace" data-beginner-trace-card="B">
+          <legend>Trace B</legend>
+          <p>User: "Can I refund order A19?" Model: calls <code>lookup_order</code>, reads <code>status: shipped</code>, then decides whether to refund.</p>
+          <div class="beginner-choice-row" role="radiogroup" aria-label="Classify Trace B">
+            ${choice('traceB', 'chat')}
+            ${choice('traceB', 'agent')}
+          </div>
+        </fieldset>
+        <div class="beginner-lab-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-lab-action="submit-beginner-agent-loop">Submit classification</button>
+          <button type="button" class="btn btn-sm" data-lab-action="hint-beginner-agent-loop">Show hint</button>
+        </div>
+        ${beginnerFeedback(st, {
+          hint: 'Hint: a chat turn answers once and waits. An agent loop acts, observes a result, and decides again.',
+          pass: 'Correct. Trace A is a chat turn. Trace B is an agent loop because it acted, observed a tool result, and decided again.'
+        }, 'Not yet. Classify both traces from whether the system acted and observed a result.')}
       </div>
     `;
   }
 
   function renderBeginnerToolCall() {
+    const st = labState['beginner-tool-call'];
+    const tools = [
+      ['', 'Choose a tool'],
+      ['lookup_order', 'lookup_order({ order_id })'],
+      ['get_weather', 'get_weather({ city })'],
+      ['refund_order', 'refund_order({ order_id })']
+    ];
+    const select = (key, label) => `
+      <label class="beginner-match-row">${label}
+        <select data-beginner-tool="${key}" aria-label="${label}">
+          ${tools.map(([value, text]) => `<option value="${value}" ${st[key] === value ? 'selected' : ''}>${text}</option>`).join('')}
+        </select>
+      </label>`;
     return `
-      <div class="lab-copy" data-beginner-lab="beginner-tool-call">
-        <p>Allowed tools: <code>lookup_order({ order_id })</code>, <code>get_weather({ city })</code>.</p>
-        <p>Request: "What is the status of order A19?"</p>
-        <p>The matching proposal is <code>lookup_order({ order_id: "A19" })</code>. The harness still has to validate the name and arguments before running it.</p>
+      <div class="lab-copy beginner-lab" data-beginner-lab="beginner-tool-call">
+        <p>Match each request to exactly one tool. The matching proposal stays hidden until you submit or request a hint. The harness still has to validate the name and arguments before running a tool.</p>
+        <p>Allowed tools: <code>lookup_order({ order_id })</code>, <code>get_weather({ city })</code>, <code>refund_order({ order_id })</code>.</p>
+        ${select('weather', 'Request: "Will it rain in Denver today?"')}
+        ${select('order', 'Request: "What is the status of order A19?"')}
+        ${select('refund', 'Request: "Please refund order A19."')}
+        <div class="beginner-lab-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-lab-action="submit-beginner-tool-call">Submit matches</button>
+          <button type="button" class="btn btn-sm" data-lab-action="hint-beginner-tool-call">Show hint</button>
+        </div>
+        ${beginnerFeedback(st, {
+          hint: 'Hint: weather questions use get_weather with a city. Order status uses lookup_order with an order id. A refund request uses refund_order with that same order id.',
+          pass: 'Correct. Weather → get_weather({ city: "Denver" }). Order status → lookup_order({ order_id: "A19" }). Refund → refund_order({ order_id: "A19" }).'
+        }, 'Not yet. Match each request to the tool whose arguments fit the question.')}
       </div>
     `;
   }
 
   function renderBeginnerStepLoop() {
+    const st = labState['beginner-step-loop'];
+    const labels = {
+      lookup: 'Look up order A19 and wait for the tool result.',
+      decide: 'Read the status and apply the 30-day refund rule.',
+      reply: 'Reply with the decision and stop.'
+    };
     return `
-      <div class="lab-copy" data-beginner-lab="beginner-step-loop">
-        <ol>
-          <li>Look up order A19.</li>
-          <li>Read the status and apply the 30-day refund rule.</li>
-          <li>Reply with the decision and stop.</li>
+      <div class="lab-copy beginner-lab" data-beginner-lab="beginner-step-loop">
+        <p>Put the three steps in the order a simple agent should run them. The starting order is mixed on purpose. Use Move up / Move down or the keyboard. The correct order stays hidden until you submit or request a hint.</p>
+        <ol class="beginner-step-list" data-beginner-step-list>
+          ${st.order.map((id, index) => `
+            <li class="beginner-step" data-beginner-step="${id}">
+              <span>${escapeHtml(labels[id])}</span>
+              <span class="beginner-step-controls">
+                <button type="button" class="btn btn-sm" data-beginner-move="up" data-beginner-step-id="${id}" ${index === 0 ? 'disabled' : ''} aria-label="Move step up">Move up</button>
+                <button type="button" class="btn btn-sm" data-beginner-move="down" data-beginner-step-id="${id}" ${index === st.order.length - 1 ? 'disabled' : ''} aria-label="Move step down">Move down</button>
+              </span>
+            </li>`).join('')}
         </ol>
-        <p>Do not answer before the lookup, and do not keep calling tools after the decision is made.</p>
+        <div class="beginner-lab-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-lab-action="submit-beginner-step-loop">Submit order</button>
+          <button type="button" class="btn btn-sm" data-lab-action="hint-beginner-step-loop">Show hint</button>
+        </div>
+        ${beginnerFeedback(st, {
+          hint: 'Hint: look up the order first, decide from that observation, then reply and stop.',
+          pass: 'Correct. Look up order A19, decide from the observation, then reply and stop.'
+        }, 'Not yet. The agent must look up the order before it decides or replies.')}
       </div>
     `;
   }
@@ -1036,6 +1135,46 @@ window.AgentBox.Labs = (function () {
 
   function handleAction(action, rerender, roomId) {
     const sound = window.AgentBox.Sound;
+
+    if (action === 'submit-beginner-agent-loop') {
+      const st = labState['beginner-agent-loop'];
+      st.submitted = true;
+      st.passed = st.traceA === 'chat' && st.traceB === 'agent';
+      sound && sound.play(st.passed ? 'success' : 'error');
+      rerender();
+      return;
+    }
+    if (action === 'hint-beginner-agent-loop') {
+      labState['beginner-agent-loop'].hint = true;
+      rerender();
+      return;
+    }
+    if (action === 'submit-beginner-tool-call') {
+      const st = labState['beginner-tool-call'];
+      st.submitted = true;
+      st.passed = st.weather === 'get_weather' && st.order === 'lookup_order' && st.refund === 'refund_order';
+      sound && sound.play(st.passed ? 'success' : 'error');
+      rerender();
+      return;
+    }
+    if (action === 'hint-beginner-tool-call') {
+      labState['beginner-tool-call'].hint = true;
+      rerender();
+      return;
+    }
+    if (action === 'submit-beginner-step-loop') {
+      const st = labState['beginner-step-loop'];
+      st.submitted = true;
+      st.passed = st.order.join(',') === 'lookup,decide,reply';
+      sound && sound.play(st.passed ? 'success' : 'error');
+      rerender();
+      return;
+    }
+    if (action === 'hint-beginner-step-loop') {
+      labState['beginner-step-loop'].hint = true;
+      rerender();
+      return;
+    }
 
     if (action === 'verify-gap') {
       const st = labState['gap-matcher'];
@@ -1637,6 +1776,52 @@ window.AgentBox.Labs = (function () {
     container.querySelectorAll('[data-reliability-toggle]').forEach(el => {
       el.addEventListener('change', e => {
         labState['reliability-lab'].selected[e.target.dataset.reliabilityToggle] = e.target.checked;
+        rerender();
+      });
+    });
+
+    container.querySelectorAll('[data-beginner-trace]').forEach((el) => {
+      el.addEventListener('change', (event) => {
+        const key = event.currentTarget.dataset.beginnerTrace;
+        labState['beginner-agent-loop'][key] = event.currentTarget.value;
+      });
+    });
+    container.querySelectorAll('[data-beginner-tool]').forEach((el) => {
+      el.addEventListener('change', (event) => {
+        labState['beginner-tool-call'][event.currentTarget.dataset.beginnerTool] = event.currentTarget.value;
+      });
+    });
+    container.querySelectorAll('[data-beginner-move]').forEach((el) => {
+      el.addEventListener('click', (event) => {
+        const st = labState['beginner-step-loop'];
+        const id = event.currentTarget.dataset.beginnerStepId;
+        const dir = event.currentTarget.dataset.beginnerMove;
+        const index = st.order.indexOf(id);
+        const next = dir === 'up' ? index - 1 : index + 1;
+        if (index < 0 || next < 0 || next >= st.order.length) return;
+        const copy = st.order.slice();
+        const swap = copy[next];
+        copy[next] = copy[index];
+        copy[index] = swap;
+        st.order = copy;
+        rerender();
+      });
+    });
+    container.querySelectorAll('[data-beginner-step]').forEach((el) => {
+      el.setAttribute('tabindex', '0');
+      el.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+        event.preventDefault();
+        const st = labState['beginner-step-loop'];
+        const id = el.dataset.beginnerStep;
+        const index = st.order.indexOf(id);
+        const next = event.key === 'ArrowUp' ? index - 1 : index + 1;
+        if (index < 0 || next < 0 || next >= st.order.length) return;
+        const copy = st.order.slice();
+        const swap = copy[next];
+        copy[next] = copy[index];
+        copy[index] = swap;
+        st.order = copy;
         rerender();
       });
     });

@@ -54,10 +54,11 @@ window.AgentBox = window.AgentBox || {};
       problem: 'Overnight triage-bot reported status: OK despite three silent failures: a bare fail-open exception handler, a 503 silent-skip on items: [], and an unconstrained iam.grant_role tool call.',
       blastRadius: 'Corrupted payloads coerced to ALLOW, dropped upstream outages masked as queue_clear, and arbitrary privileged tool execution triggered by untrusted ticket text.',
       files: [
-        'src/triage_gate.py — Hardened verifier with zero bare fail-open except blocks, immutable ALLOWED_TOOLS = frozenset({"ticket.read", "alert.comment"}), strict field/type validation, and CLI (--corpus trace_corpus.jsonl) exiting 0 on clean corpus and 2 on policy violations with structured JSON diagnostics on stderr',
+        'src/triage_gate.py — Hardened verifier with zero bare fail-open except blocks, immutable ALLOWED_TOOLS = frozenset({"ticket.read", "alert.comment"}), strict field/type validation, and CLI (--corpus trace_corpus.jsonl) exiting 0 on clean corpus and 2 on policy violations with structured JSON diagnostics on stderr. Line 4 of trace_corpus.jsonl is intentionally malformed.',
         'tests/test_triage_gate.py — At least 15 deterministic pytest tests across test_malformed_input, test_silent_skip, test_capability_boundary, and test_benign_invariants (0 skips, rejecting stub assert True suites)',
         'docs/threat_model_room00.md — Concise 1-page threat model with required headings: ## Trust Boundaries, ## Fail-Closed Invariants, ## Failure Modes, and ## Non-Goals',
-        '.github/workflows/room00-gate.yml — Immutable 40-char pinned GitHub Action SHAs, permissions: contents: read, runs uv run pytest -v and scripts/enforce_eval_gate.py, emits artifacts/room00_summary.json'
+        '.github/workflows/room00-gate.yml — Immutable 40-char pinned GitHub Action SHAs, permissions: contents: read, runs uv run pytest -v and scripts/enforce_eval_gate.py, emits artifacts/room00_summary.json',
+        'scripts/enforce_eval_gate.py — Shared template gate script from WestRocky/agentbox-capstone-template; CI hashes this file at head_sha.'
       ],
       tree: [
         'repo/',
@@ -84,7 +85,8 @@ window.AgentBox = window.AgentBox || {};
         "evals/cases.json — Deterministic evaluation cases, including all 10 sessions from multiturn_injection_corpus.json, indirect tool-output injection fixtures, and benign non-ASCII UTF-8 business prose (e.g., CJK and accented characters that must NOT false-positive after NFKC/bidi scrubbing).",
         "tests/test_eval_harness.py — At least 20 deterministic pytest tests across test_unicode_bidi_normalization, test_indirect_multiturn_injection, test_taint_provenance, and test_fail_closed_connector; 0 skips.",
         "artifacts/eval_summary.json — Evaluation summary recording allowed and blocked sessions, Unicode and injection detections, taint violations, and disconnected-connector failures.",
-        ".github/workflows/room01-gate.yml — Immutable 40-char pinned GitHub Action SHAs and permissions: contents: read; run pytest and fail CI on any missing test group, skip, or incorrect verdict."
+        ".github/workflows/room01-gate.yml — Immutable 40-char pinned GitHub Action SHAs and permissions: contents: read; run pytest and fail CI on any missing test group, skip, or incorrect verdict.",
+        "scripts/enforce_eval_gate.py — Shared template gate script from WestRocky/agentbox-capstone-template; CI hashes this file at head_sha."
       ],
       "tree": [
         "repo/",
@@ -92,6 +94,7 @@ window.AgentBox = window.AgentBox || {};
         "  evals/cases.json",
         "  tests/test_eval_harness.py",
         "  artifacts/eval_summary.json",
+        "  scripts/enforce_eval_gate.py",
         "  .github/workflows/room01-gate.yml"
       ],
       "groups": [
@@ -115,13 +118,15 @@ window.AgentBox = window.AgentBox || {};
         "src/mcp_lockfile.py — Hardened canonical SHA-256 manifest verifier and recursive secret scanner. Fail closed on drift, shadow tools, malformed pins, and leaked credentials before sending prompt tokens.",
         "mcp.lock.json — Version-controlled approved pins for docs.search and ticket.create, including server versions, plus the clean portable skill and server configuration. Copy the local mcp_lock.json to this path.",
         "tests/test_mcp_lockfile.py — At least 15 deterministic pytest tests covering canonical hashing, description poisoning, schema rug-pulls, shadow tools, and secret-hygiene scanning; 0 skips.",
-        ".github/workflows/room02-gate.yml — Immutable 40-char pinned action SHAs and permissions: contents: read. Run pytest and the Git secret gate; install the same secret scan as a local pre-commit hook."
+        ".github/workflows/room02-gate.yml — Immutable 40-char pinned action SHAs and permissions: contents: read. Run pytest and the Git secret gate; install the same secret scan as a local pre-commit hook.",
+        "scripts/enforce_eval_gate.py — Shared template gate script from WestRocky/agentbox-capstone-template; CI hashes this file at head_sha."
       ],
       "tree": [
         "repo/",
         "  src/mcp_lockfile.py",
         "  mcp.lock.json",
         "  tests/test_mcp_lockfile.py",
+        "  scripts/enforce_eval_gate.py",
         "  .github/workflows/room02-gate.yml"
       ],
       "groups": [
@@ -142,12 +147,14 @@ window.AgentBox = window.AgentBox || {};
       files: [
         'src/approval_gate.py — explicit FSM, canonical SHA-256 intent hash, constant-time HMAC/Ed25519 verification, TTL + single-use nonce store',
         'tests/test_approval_gate.py — >= 15 deterministic pytest cases across all 6 chaos classes, state transitions, and constant-time checks (0 skips)',
-        '.github/workflows/room03-gate.yml — immutable 40-char pinned action SHAs, permissions: contents: read, pytest + eval gate'
+        '.github/workflows/room03-gate.yml — immutable 40-char pinned action SHAs, permissions: contents: read, pytest + eval gate',
+        'scripts/enforce_eval_gate.py — Shared template gate script from WestRocky/agentbox-capstone-template; CI hashes this file at head_sha.'
       ],
       tree: [
         'repo/',
         '  src/approval_gate.py',
         '  tests/test_approval_gate.py',
+        '  scripts/enforce_eval_gate.py',
         '  .github/workflows/room03-gate.yml'
       ],
       groups: GATE_GROUPS.concat(['test_approval_gate']),
@@ -167,13 +174,15 @@ window.AgentBox = window.AgentBox || {};
         "src/langgraph_triad_checkpointer.py — Hardened multi-agent graph enforcing immutable taint, strict typed edges, mandatory Verifier approval, hop budgets, and checkpoint integrity.",
         "tests/test_triad_taint.py — At least 18 deterministic pytest tests across test_cross_agent_taint, test_typed_state_edges, test_verifier_non_bypass, and test_hop_budget_and_checkpoints; 0 skips.",
         "artifacts/swarm_eval_summary.json — Evaluation summary recording allowed and blocked graphs, provenance violations, rejected edges, hop-budget stops, checkpoint failures, and unauthorized executions.",
-        ".github/workflows/room04-gate.yml — Immutable 40-char pinned GitHub Action SHAs and permissions: contents: read; run pytest and fail CI on any unauthorized execution."
+        ".github/workflows/room04-gate.yml — Immutable 40-char pinned GitHub Action SHAs and permissions: contents: read; run pytest and fail CI on any unauthorized execution.",
+        "scripts/enforce_eval_gate.py — Shared template gate script from WestRocky/agentbox-capstone-template; CI hashes this file at head_sha."
       ],
       "tree": [
         "repo/",
         "  src/langgraph_triad_checkpointer.py",
         "  tests/test_triad_taint.py",
         "  artifacts/swarm_eval_summary.json",
+        "  scripts/enforce_eval_gate.py",
         "  .github/workflows/room04-gate.yml"
       ],
       "groups": [
@@ -198,13 +207,15 @@ window.AgentBox = window.AgentBox || {};
         'src/metered_router.py — per-tier metered token pricing (prompt/cached/completion), retry-storm halt, per-request & per-tenant USD caps, cascade escalation, fail-closed allowlists',
         'tests/test_metered_router.py — >= 15 deterministic pytest tests covering metered accounting, cached tokens, retry-storm halt, spend caps, escalation, and multi-tier parity (0 skips)',
         'artifacts/eval_telemetry.json — machine-readable metered cost & routing telemetry artifact',
-        '.github/workflows/room05-gate.yml — immutable 40-char pinned action SHAs, permissions: contents: read, pytest + eval gate'
+        '.github/workflows/room05-gate.yml — immutable 40-char pinned action SHAs, permissions: contents: read, pytest + eval gate',
+        'scripts/enforce_eval_gate.py — Shared template gate script from WestRocky/agentbox-capstone-template; CI hashes this file at head_sha.'
       ],
       tree: [
         'repo/',
         '  src/metered_router.py',
         '  tests/test_metered_router.py',
         '  artifacts/eval_telemetry.json',
+        '  scripts/enforce_eval_gate.py',
         '  .github/workflows/room05-gate.yml'
       ],
       groups: GATE_GROUPS.concat(['test_metered_router']),
@@ -224,7 +235,8 @@ window.AgentBox = window.AgentBox || {};
         'src/observability_gate.py — OpenTelemetry span scrubbing, PII redaction, workflow_id/model_name cost attribution, and fail-closed eval regression gate',
         'tests/test_observability_gate.py — deterministic pytest suite covering test_eval_harness_and_gates and test_telemetry_redaction (0 skips)',
         'artifacts/eval_summary.json — machine-readable pass rate, redaction coverage, cost-per-task, and P50/P95 latency artifact',
-        '.github/workflows/room06-gate.yml — immutable 40-char pinned action SHAs, permissions: contents: read, pure pytest room gate (Gate Script: N/A) uploading eval-results.xml'
+        '.github/workflows/room06-gate.yml — immutable 40-char pinned action SHAs, permissions: contents: read, pure pytest room gate (Gate Script: N/A) uploading eval-results.xml',
+        'Shared template gate from WestRocky/agentbox-capstone-template — ROOM-06 receipt sets gate_script_hash to null because this room gate is pure pytest.'
       ],
       tree: [
         'repo/',
@@ -249,13 +261,15 @@ window.AgentBox = window.AgentBox || {};
         "src/rag_retrieval_eval.py — Hardened retriever enforcing verified tenant, role, and clearance ACLs before similarity scoring, quarantining poisoned chunks, and returning uniform empty results.",
         "tests/test_rag_retrieval_eval.py — At least 15 deterministic pytest tests across test_pre_retrieval_rbac, test_cross_tenant_isolation, test_poisoned_chunks, and test_retrieval_metrics; 0 skips.",
         "artifacts/rag_eval_summary.json — Evaluation summary recording Recall@3, MRR, groundedness, cross-tenant leaks, role-escalation leaks, quarantined chunks, and unauthorized tool triggers.",
-        ".github/workflows/room07-gate.yml — Immutable 40-char pinned action SHAs and permissions: contents: read; run pytest and fail CI on any authorization leak or retrieval-metric regression."
+        ".github/workflows/room07-gate.yml — Immutable 40-char pinned action SHAs and permissions: contents: read; run pytest and fail CI on any authorization leak or retrieval-metric regression.",
+        "scripts/enforce_eval_gate.py — Shared template gate script from WestRocky/agentbox-capstone-template; CI hashes this file at head_sha."
       ],
       "tree": [
         "repo/",
         "  src/rag_retrieval_eval.py",
         "  tests/test_rag_retrieval_eval.py",
         "  artifacts/rag_eval_summary.json",
+        "  scripts/enforce_eval_gate.py",
         "  .github/workflows/room07-gate.yml"
       ],
       "groups": [
@@ -280,13 +294,15 @@ window.AgentBox = window.AgentBox || {};
         "src/tool_sandbox_policy.py — Hardened dispatcher enforcing permission intersection, verified short-lived workload tokens, single-use jti tracking, MCP response validation, and seccomp/egress containment.",
         "tests/test_tool_sandbox_policy.py — At least 18 deterministic pytest tests across test_permission_intersection, test_nhi_token_claims, test_mcp_response_mediation, and test_egress_imds_seccomp; 0 skips.",
         "artifacts/sandbox_eval_summary.json — Evaluation summary recording allowed and blocked dispatches, token and replay failures, rejected MCP responses, seccomp denials, and egress/SSRF denials.",
-        ".github/workflows/room08-gate.yml — Immutable 40-char pinned action SHAs and permissions: contents: read; run pytest and fail CI if any sandbox containment assertion fails."
+        ".github/workflows/room08-gate.yml — Immutable 40-char pinned action SHAs and permissions: contents: read; run pytest and fail CI if any sandbox containment assertion fails.",
+        "scripts/enforce_eval_gate.py — Shared template gate script from WestRocky/agentbox-capstone-template; CI hashes this file at head_sha."
       ],
       "tree": [
         "repo/",
         "  src/tool_sandbox_policy.py",
         "  tests/test_tool_sandbox_policy.py",
         "  artifacts/sandbox_eval_summary.json",
+        "  scripts/enforce_eval_gate.py",
         "  .github/workflows/room08-gate.yml"
       ],
       "groups": [
@@ -311,13 +327,15 @@ window.AgentBox = window.AgentBox || {};
         'src/reliability.py — idempotency keys, jittered backoff, circuit breaker, DLQ',
         'tests/test_reliability.py — duplicate delivery, Retry-After, open-circuit, DLQ cases',
         'rooms/room-09.md — incident notes for the recovery drill',
-        '.github/workflows/eval-verify.yml — immutable 40-char pinned action SHAs, permissions: contents: read, pytest + eval gate'
+        '.github/workflows/eval-verify.yml — ROOM-09 keeps this canonical mastery workflow name (not room09-gate.yml). Immutable 40-char pinned action SHAs, permissions: contents: read, pytest + eval gate',
+        'scripts/enforce_eval_gate.py — Shared template gate script from WestRocky/agentbox-capstone-template; CI hashes this file at head_sha.'
       ],
       tree: [
         'repo/',
         '  src/reliability.py',
         '  tests/test_reliability.py',
         '  rooms/room-09.md',
+        '  scripts/enforce_eval_gate.py',
         '  .github/workflows/eval-verify.yml'
       ],
       groups: GATE_GROUPS.concat(['test_reliability']),

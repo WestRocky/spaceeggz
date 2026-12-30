@@ -139,8 +139,8 @@ test('QuickNav closes on route change, Escape, backdrop, and narrow viewports', 
 test('Study Bot guest demo exposes five cached walkthroughs and gates custom Workers AI prompts', () => {
   const bot = readFileSync('public/js/studyBot.js', 'utf8');
   assert.match(bot, /FNR=0\.041/);
-  assert.match(bot, /TokenBudgetCircuitBreaker/);
-  assert.match(bot, /\$0\.25/);
+  assert.match(bot, /src\/metered_router\.py/);
+  assert.match(bot, /artifacts\/eval_telemetry\.json/);
   assert.match(bot, /HTTP 422/);
   assert.match(bot, /scripts\/enforce_eval_gate\.py/);
   assert.match(bot, /eval-verify\.yml/);

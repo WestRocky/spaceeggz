@@ -10,9 +10,11 @@
   <meta property="og:description" content="Free, hands-on AI security-engineering curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work." />
   <meta property="og:url" content="https://spaceeggz.com/" />
   <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://spaceeggz.com/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="SpaceEggz — Fail-Closed AI Agent Engineering" />
   <meta name="twitter:description" content="Free, hands-on AI security-engineering curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work." />
+  <meta name="twitter:image" content="https://spaceeggz.com/og-card.png" />
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon.png" type="image/png" sizes="128x128" />
@@ -69,7 +71,7 @@
       "hasCourseInstance": {
         "@type": "CourseInstance",
         "courseMode": "online",
-        "courseWorkload": "PT40H"
+        "courseWorkload": "PT74H"
       }
     }
   ]
@@ -87,13 +89,13 @@
     <header class="topbar">
       <div class="topbar-left">
         <div class="header-top">
-          <button id="brand-home" class="brand" type="button" title="Return to Command Center">
+          <a id="brand-home" class="brand" href="/" title="Return to Command Center">
             <span class="brand-hex">⬡</span>
             <span class="brand-text">
               <span class="brand-name">SpaceEggz</span>
               <span class="brand-sub">1% OPS</span>
             </span>
-          </button>
+          </a>
           <button
             id="nav-toggle"
             class="nav-toggle"
@@ -105,21 +107,21 @@
         </div>
 
         <nav id="primary-nav" class="main-nav" aria-label="Primary Navigation">
-          <button class="nav-btn active" data-view="dashboard" type="button">
+          <a class="nav-btn active" data-view="dashboard" href="/">
             <span class="nav-icon">◈</span> Command HQ
-          </button>
-          <button class="nav-btn" data-view="rooms" type="button">
+          </a>
+          <a class="nav-btn" data-view="rooms" href="/learning-path">
             <span class="nav-icon">⬡</span> Learning Path
-          </button>
-          <button class="nav-btn" data-view="codex" type="button">
+          </a>
+          <a class="nav-btn" data-view="codex" href="/field-manual">
             <span class="nav-icon">★</span> Field Manual
-          </button>
-          <button class="nav-btn nav-btn-capstone" data-view="capstone" type="button">
+          </a>
+          <a class="nav-btn nav-btn-capstone" data-view="capstone" href="/capstone">
             <span class="nav-icon">▣</span> Capstone
-          </button>
-          <button class="nav-btn nav-btn-dossier" data-view="operator" type="button">
+          </a>
+          <a class="nav-btn nav-btn-dossier" data-view="operator" href="/operator/reference">
             <span class="nav-icon">▤</span> Example portfolio
-          </button>
+          </a>
         </nav>
       </div>
 
@@ -197,7 +199,7 @@
         </div>
       </div>
       <nav class="attackbox-routes" aria-label="QuickNav routes">
-        <a href="/command-hq" data-quicknav-route>Command HQ</a>
+        <a href="/" data-quicknav-route>Command HQ</a>
         <a href="/learning-path" data-quicknav-route>Learning Path</a>
         <a href="/field-manual" data-quicknav-route>Field Manual</a>
         <a href="/capstone" data-quicknav-route>Capstone</a>
@@ -241,7 +243,8 @@
         <button type="button" class="study-bot-starter" data-study-preview="beginner-02-tool-call">Beginner 02: Tool Calling</button>
         <button type="button" class="study-bot-starter" data-study-preview="beginner-03-step-loop">Beginner 03: A Simple Multi-Step Agent</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-01-homoglyph">Room 01: Unicode homoglyph / bidi obfuscation bypass</button>
-        <button type="button" class="study-bot-starter" data-study-preview="room-05-token-budget">Room 05: Silent retry-storm and token-budget blowout</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-05-token-budget">Room 05: Metered routing retry-storm and spend-cap blowout</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-06-otel-observability">Room 06: OpenTelemetry span leak and eval-gate regression</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-06-sha-mismatch">Room 06: HTTP 422 SHA-256 anti-tamper mismatch</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-08-seccomp-ssrf">Room 08: seccomp EPERM and IMDS SSRF containment</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-09-webhook-dlq">Room 09: Duplicate-webhook race and DLQ replay</button>

@@ -65,7 +65,7 @@ test('all 5 modules and the Graduation Gate render objective, deliverable, drill
   assert.equal((html.match(/<h3>Hands-On Deliverable<\/h3>/g) || []).length, 5);
   assert.equal((html.match(/<h3>Deliberate Fault-Injection Drill<\/h3>/g) || []).length, 5);
   assert.equal((html.match(/<h3>Self-Check Command<\/h3>/g) || []).length, 5);
-  assert.match(html, /Graduation Gate: Pre-Flight Check/);
+  assert.match(html, /Graduation Gate: Build your first tool-calling agent/);
   assert.match(html, /PRE-FLIGHT PREP · NOT HIRING EVIDENCE/);
   assert.match(html, /Ready for the Harness\? Enter ROOM-00 →/);
   assert.match(html, /href="\/room\/00"/);
@@ -576,7 +576,7 @@ test('Foundations preserves lesson content and self-check commands', () => {
     gate: html.match(/<section class="panel foundations-gate"[\s\S]*?<\/section>/)[0]
   };
   const digest = createHash('sha256').update(JSON.stringify(preserved)).digest('hex');
-  assert.equal(digest, 'e1a2794dbea43405e7cd233496b502dc3c4f25d2edd0fc8be555f727a4a69220');
+  assert.equal(digest, 'b7a3e6d46b59084d937cbbb0f50d5c53f75621d80dfdf39f7aab9682ff686417');
   const checks = [
     'uv run pytest -q',
     'uv run python -c "from pydantic import BaseModel, ConfigDict, ValidationError"',

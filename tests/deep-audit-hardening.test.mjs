@@ -111,7 +111,8 @@ test('#/room/01/pow through #/room/09/pow are accessible in read-only preview mo
     assert.ok(mainEl.innerHTML.includes(`data-pow-readonly-banner="${id}"`), `${id} PoW should render read-only banner`);
 
     AB.App.openRoom(id);
-    assert.equal(locationObj.pathname, '/learning-path', `openRoom(${id}) must remain locked`);
+    assert.equal(locationObj.pathname, `/room/${id.slice(-2)}`, `openRoom(${id}) must open a read-only preview`);
+    assert.ok(mainEl.innerHTML.includes(`data-room-preview-banner="${id}"`), `${id} preview banner`);
   }
 });
 
