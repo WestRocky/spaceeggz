@@ -32,7 +32,7 @@ window.AgentBox.StudyBot = (function () {
     },
     'builder-03-evals': {
       question: 'Builder 03: when must an agent eval fail?',
-      answer: 'BUILDER-03 — Evals That Fail Closed: the eval fails when the agent ignores a tool result or cites a chunk it did not retrieve. The lab uses a deterministic mock agent, not a live model. Lesson completion also requires a verified GitHub Actions run of the learner template with at least 20 cases. That practice gate is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.'
+      answer: 'BUILDER-03 — Evals That Fail Closed: the eval fails when the agent ignores a tool result or cites a chunk it did not retrieve. The lab uses a deterministic mock agent, not a live model. The only completion step is a verified GitHub Actions run of your copy of the lesson template with at least 20 cases. Concept checks and the browser lab are optional practice. That practice gate is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.'
     },
     'builder-04-memory': {
       question: 'Builder 04: how does an agent keep required facts inside a token budget?',

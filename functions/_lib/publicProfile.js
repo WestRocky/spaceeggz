@@ -54,6 +54,7 @@ export async function loadPublicProfile(db, handle, env = {}) {
     'bld07-ci': 'BUILDER-07 practice CI verified',
     'bld08-lab': 'BUILDER-08 lab verified',
     'bld08-ci': 'BUILDER-08 practice CI verified',
+    'capstone-ci': 'Capstone — verified build',
     'r00-t2-digest': 'ROOM-00 digest verified',
     'r01-t2-digest': 'ROOM-01 digest verified',
     'r02-t2-digest': 'ROOM-02 digest verified',

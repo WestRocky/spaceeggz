@@ -164,20 +164,19 @@
       <div class="eyebrow">BUILDER-04</div>
       <h1>BUILDER-04: Agent Memory &amp; Context Compaction</h1>
       <p>Keep a short-term buffer, compact under a token budget, retrieve long-term facts, and forget stale ones.</p>
-      <p>This builder room teaches agent memory and compaction. The lab is graded on the server. Lesson completion also requires a verified GitHub Actions run of templates/builder-04-memory. ROOM-00 stays reachable without Builder completion.</p>
-      <p class="muted" data-grading-plan="builder-04">The lab is server-graded practice. Lesson completion also requires a verified GitHub Actions run of the learner template. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.</p>
+      <p>This builder room teaches agent memory and compaction. The only completion step is a verified GitHub Actions run of your copy of templates/builder-04-memory. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.</p>
+      <p class="muted" data-grading-plan="builder-04">The verified GitHub Actions run of your copy of the lesson template is the only completion step. Concept checks and the browser lab are optional practice and do not complete this lesson. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.</p>
       
       
       <section class="panel" data-builder-completion-checklist="builder-04">
         <div class="eyebrow">HOW TO COMPLETE BUILDER-04</div>
         <ol class="start-plain-list">
-          <li data-check-step="questions">Answer the lesson checks. Status: not recorded in this static view.</li>
-          <li data-check-step="lab">Pass the server-graded browser lab. Status: not recorded in this static view.</li>
-          <li data-check-step="ci">Verify a GitHub Actions run of the lesson template. Status: not recorded in this static view.</li>
+          <li data-check-step="ci">Verify a GitHub Actions run of your copy of the lesson template. Status: not recorded in this static view.</li>
         </ol>
+        <p class="muted" data-optional-practice>Optional practice. Doesn't complete this lesson.</p>
         <p><a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-04-memory" target="_blank" rel="noopener noreferrer">Open templates/builder-04-memory/ on GitHub</a></p>
       </section>
-      <ol class="start-plain-list"><li><strong>Task 1: Keep a short-term buffer</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Write runMemoryAgent(conversation, options) . Keep the last options.shortTermLimit turns.</p><ul><li>When the buffer is full, the agent should…</li></ul></li><li><strong>Task 2: Forget stale facts</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>A fact marked stale leaves long-term memory. The replacement value stays.</p><ul><li>The user moved cities. The old city fact should…</li></ul></li><li><strong>Task 3: Compact under budget</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Submit the memory agent. Hidden conversations are graded on the server. Required facts must remain inside the token budget.</p><ul><li>Compaction must keep…</li><li>Submit runMemoryAgent for server grading.</li></ul></li></ol>
+      <ol class="start-plain-list"><li><strong>Task 1: Keep a short-term buffer</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. Keep the last options.shortTermLimit turns in runMemoryAgent(conversation, options) .</p><ul><li>When the buffer is full, the agent should…</li></ul></li><li><strong>Task 2: Forget stale facts</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>A fact marked stale leaves long-term memory. The replacement value stays.</p><ul><li>The user moved cities. The old city fact should…</li></ul></li><li><strong>Task 3: Compact under budget</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. Hidden conversations are graded on the server. Required facts must remain inside the token budget. The verified GitHub Actions run of your template copy is the only completion step.</p><ul><li>Compaction must keep…</li><li>Submit runMemoryAgent for server grading.</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> Keep required facts inside a token budget</p>
       <pre class="prerender-starter"><code>function runMemoryAgent(conversation, options) {
   // Keep a short-term buffer, compact under options.tokenBudget,
@@ -188,7 +187,7 @@
       <p class="muted">The starter uses a deterministic mock model. It is not a live model and it needs no paid API key.</p>
       <section class="panel" data-builder-eval-template>
         <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
-        <p>Lesson completion requires a verified GitHub Actions run of <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-04-memory">templates/builder-04-memory/</a>. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
+        <p>The only completion step is a verified GitHub Actions run of your copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-04-memory">templates/builder-04-memory/</a>. Concept checks and the browser lab are optional practice. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
       </section>
       <section class="panel" data-ollama-prerender>
         <p><strong>Optional practice: run against a real model</strong></p>

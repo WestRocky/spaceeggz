@@ -163,6 +163,10 @@
       <div class="eyebrow">CAPSTONE</div>
       <h1>Build a production agent project as you learn</h1>
       <p>Ship a production agent project with Python 3.12+, Git &amp; GitHub Actions, JSON Schema / Pydantic, CLI debugging, and basic REST/LLM API error handling. Design, test, and prove the system in CI as you finish the rooms.</p>
+      <h2>Verified build</h2>
+      <p>Copy <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/capstone">templates/capstone</a> into one public repository. The repo must combine memory with compaction, at least one MCP tool with a stdio conformance test, a planner/worker/reviewer triad, tracing with cost output, and a container that serves <code>/health</code> and <code>/v1/run</code>. Keep the pinned workflow and required-test manifest. A verified GitHub Actions run that uploads the <code>eval-results</code> JUnit artifact issues a non-certifying <strong>Capstone — verified build</strong> record. BUILDER-08 and ROOM-00 through ROOM-09 are recommended first. They are not a hard lock.</p>
+      <h2>Design doc</h2>
+      <p>The writing stages stay the design-doc part of the capstone.</p>
       <h2>Four stages</h2>
       <ol class="start-plain-list"><li><strong>Capstone Charter</strong> — Problem, user, success criteria, and safety boundary.</li><li><strong>Tools &amp; Harness Design</strong> — Inputs, tools or data sources, and where human approval sits.</li><li><strong>Guardrails &amp; Eval Suite</strong> — Test cases, edge cases, and how you measure accuracy and safety.</li><li><strong>Failure-Mode Postmortem</strong> — What broke in testing and how you fixed it.</li></ol>
       <h2>Starter options</h2>
@@ -367,20 +371,9 @@
 
   <!-- Scripts (route-split for Cloudflare Pages) -->
   <script type="module" src="/js/data/rooms.config.js"></script>
-  <script defer src="/js/roomIdentity.js"></script>
-  <script defer src="/js/data/playbookData.js"></script>
-  <script defer src="/js/state/store.js"></script>
-  <script defer src="/js/data/capstoneData.js"></script>
-  <script defer src="/js/capstoneHelpers.js"></script>
-  <script defer src="/js/capstone.js"></script>
-  <script defer src="/js/components/attackBox.js"></script>
-  <script defer src="/js/utils/viewMode.js"></script>
-  <script defer src="/js/gradeClient.js"></script>
-  <script defer src="/js/app.js"></script>
+  <script defer src="/js/homeBoot.js"></script>
   <script defer src="/js/modals.js"></script>
   <script defer src="/js/auth.js"></script>
-  <script defer src="/js/githubPow.js"></script>
-  <script defer src="/js/studyBot.js"></script>
 
 
   <div id="local-state-overlay" class="auth-modal local-state-overlay" hidden>

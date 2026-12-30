@@ -164,20 +164,19 @@
       <div class="eyebrow">BUILDER-06</div>
       <h1>BUILDER-06: Multi-Agent Orchestration</h1>
       <p>Orchestrate planner, worker, and reviewer agents with message passing, handoffs, a shared scratchpad, and termination.</p>
-      <p>This builder room teaches the planner, worker, and reviewer system that ROOM-04 attacks. The lab is graded on the server. Lesson completion also requires a verified GitHub Actions run of templates/builder-06-orchestration. ROOM-00 stays reachable without Builder completion.</p>
-      <p class="muted" data-grading-plan="builder-06">The lab is server-graded practice. Lesson completion also requires a verified GitHub Actions run of the learner template. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.</p>
+      <p>This builder room teaches the planner, worker, and reviewer system that ROOM-04 attacks. The only completion step is a verified GitHub Actions run of your copy of templates/builder-06-orchestration. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.</p>
+      <p class="muted" data-grading-plan="builder-06">The verified GitHub Actions run of your copy of the lesson template is the only completion step. Concept checks and the browser lab are optional practice and do not complete this lesson. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.</p>
       
       
       <section class="panel" data-builder-completion-checklist="builder-06">
         <div class="eyebrow">HOW TO COMPLETE BUILDER-06</div>
         <ol class="start-plain-list">
-          <li data-check-step="questions">Answer the lesson checks. Status: not recorded in this static view.</li>
-          <li data-check-step="lab">Pass the server-graded browser lab. Status: not recorded in this static view.</li>
-          <li data-check-step="ci">Verify a GitHub Actions run of the lesson template. Status: not recorded in this static view.</li>
+          <li data-check-step="ci">Verify a GitHub Actions run of your copy of the lesson template. Status: not recorded in this static view.</li>
         </ol>
+        <p class="muted" data-optional-practice>Optional practice. Doesn't complete this lesson.</p>
         <p><a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-06-orchestration" target="_blank" rel="noopener noreferrer">Open templates/builder-06-orchestration/ on GitHub</a></p>
       </section>
-      <ol class="start-plain-list"><li><strong>Task 1: Assign roles</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Write runOrchestration(graph) . Planner, worker, and reviewer pass messages.</p><ul><li>Who writes the shared scratchpad?</li></ul></li><li><strong>Task 2: Hand off for review</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Each worker result goes to the reviewer before the next task.</p><ul><li>A handoff carries…</li></ul></li><li><strong>Task 3: Terminate</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Submit the orchestrator. Hidden task graphs are graded on the server. This lesson comes before ROOM-04 taint attacks.</p><ul><li>The run stops when…</li><li>Submit runOrchestration for server grading.</li></ul></li></ol>
+      <ol class="start-plain-list"><li><strong>Task 1: Assign roles</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. Planner, worker, and reviewer pass messages.</p><ul><li>Who writes the shared scratchpad?</li></ul></li><li><strong>Task 2: Hand off for review</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Each worker result goes to the reviewer before the next task.</p><ul><li>A handoff carries…</li></ul></li><li><strong>Task 3: Terminate</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. Hidden task graphs are graded on the server. This lesson comes before ROOM-04 taint attacks. The verified GitHub Actions run is the only completion step.</p><ul><li>The run stops when…</li><li>Submit runOrchestration for server grading.</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> Run planner, worker, and reviewer handoffs</p>
       <pre class="prerender-starter"><code>function runOrchestration(graph) {
   // Planner assigns tasks, workers write the scratchpad, reviewer approves or rejects,
@@ -188,7 +187,7 @@
       <p class="muted">The starter uses a deterministic mock model. It is not a live model and it needs no paid API key.</p>
       <section class="panel" data-builder-eval-template>
         <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
-        <p>Lesson completion requires a verified GitHub Actions run of <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-06-orchestration">templates/builder-06-orchestration/</a>. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
+        <p>The only completion step is a verified GitHub Actions run of your copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-06-orchestration">templates/builder-06-orchestration/</a>. Concept checks and the browser lab are optional practice. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
       </section>
       <section class="panel" data-ollama-prerender>
         <p><strong>Optional practice: run against a real model</strong></p>

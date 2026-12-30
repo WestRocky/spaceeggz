@@ -153,7 +153,7 @@ window.AgentBox.BuilderHandsOn = (function () {
     return `
       <section class="panel" data-builder-eval-template>
         <p><strong>Verified CI run required to complete ${escapeHtml(gate.code)}</strong></p>
-        <p><span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span> The in-browser lab is a required practice step. Lesson completion also requires a verified GitHub Actions run of your public copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/${escapeHtml(gate.folder.replace(/\/$/, ''))}">${escapeHtml(gate.folder)}</a>. The workflow pins every Action to a 40-character commit SHA and uses least-privilege <code>contents: read</code> permissions.</p>
+        <p><span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span> The only completion step is a verified GitHub Actions run of your public copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/${escapeHtml(gate.folder.replace(/\/$/, ''))}">${escapeHtml(gate.folder)}</a>. The in-browser lab is optional practice and does not complete this lesson. The workflow pins every Action to a 40-character commit SHA and uses least-privilege <code>contents: read</code> permissions.</p>
         <p>Paste the passing run URL and verify it. SpaceEggz uses the read-only <code>GITHUB_TOKEN</code> path. If that token is missing or invalid, verification fails closed. ROOM-00 stays reachable without this gate. SpaceEggz does not invent a run for you.</p>
         <ol class="start-plain-list">
           <li>Copy <code>${escapeHtml(gate.folder)}</code> into a new public repository.</li>

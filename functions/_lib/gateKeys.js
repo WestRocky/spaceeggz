@@ -382,6 +382,7 @@ export function gradedQuestionIds() {
     'bld06-lab',
     'bld07-lab',
     'bld08-lab',
+    'capstone-ci',
     'place-beginner',
     'place-foundations',
     'place-room00',

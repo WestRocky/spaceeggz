@@ -542,6 +542,19 @@ window.AgentBox.Capstone = (function () {
         </div>
       </section>
 
+      <section class="panel" data-capstone-verified-build>
+        <div class="eyebrow">VERIFIED BUILD</div>
+        <h2>Capstone — verified build</h2>
+        <p>Copy <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/capstone" target="_blank" rel="noopener noreferrer">templates/capstone</a> into one public repository. Combine memory with compaction, at least one MCP tool with a stdio conformance test, a planner/worker/reviewer triad, tracing with cost output, and a container that serves <code>/health</code> and <code>/v1/run</code>. Keep the required-test manifest and the pinned workflow that uploads the <code>eval-results</code> JUnit artifact.</p>
+        <p class="muted">BUILDER-08 and ROOM-00 through ROOM-09 are recommended first. They are not a hard lock, the same way ROOM-00 treats the Builder track. The writing stages below stay the design-doc part of this capstone. A verified run issues a non-certifying completion record. Control Mapping Targets only — not a certification.</p>
+        <label class="beginner-code-label" for="capstone-ci-url">Passing CI run URL</label>
+        <input id="capstone-ci-url" class="text-input" data-capstone-ci-url type="url" placeholder="https://github.com/you/repo/actions/runs/..." />
+        <div class="beginner-lab-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-capstone-ci-verify>Verify capstone run</button>
+        </div>
+        <p class="muted" data-capstone-ci-note></p>
+      </section>
+
       <section class="panel capstone-save-banner">
         <div>
           <strong>${guest ? 'Guest draft' : 'Cloud Capstone'}</strong>
@@ -870,6 +883,29 @@ window.AgentBox.Capstone = (function () {
   function bind(root) {
     updateSaveHint();
     setActiveTab(activeTab, root);
+    root.querySelector('[data-capstone-ci-verify]')?.addEventListener('click', async () => {
+      const input = root.querySelector('[data-capstone-ci-url]');
+      const note = root.querySelector('[data-capstone-ci-note]');
+      const runUrl = input ? String(input.value || '').trim() : '';
+      if (note) note.textContent = 'Verifying the public GitHub Actions run…';
+      try {
+        const { res, data } = await api('/api/capstone-ci/verify', {
+          method: 'POST',
+          body: JSON.stringify({ runUrl })
+        });
+        if (!res.ok || !data || data.verified !== true) {
+          if (note) note.textContent = (data && data.error) || 'Capstone verification failed closed.';
+          return;
+        }
+        if (note) note.textContent = 'Capstone — verified build. This record is not a certification.';
+        const grader = window.AgentBox.GradeClient;
+        if (grader && typeof grader.acceptVerifiedSolve === 'function') {
+          await grader.acceptVerifiedSolve('capstone-ci');
+        }
+      } catch (_) {
+        if (note) note.textContent = 'Capstone verification failed closed.';
+      }
+    });
 
     const tabs = Array.from(root.querySelectorAll('[data-capstone-tab]'));
     tabs.forEach((btn, index) => {

@@ -157,6 +157,32 @@ export const BUILDER_CI_GATES = Object.freeze({
   }
 });
 
+export const CAPSTONE_CI_GATE = Object.freeze({
+  lessonId: 'capstone',
+  code: 'CAPSTONE',
+  questionId: 'capstone-ci',
+  workflow: '.github/workflows/capstone-build.yml',
+  templatePath: 'templates/capstone/.github/workflows/capstone-build.yml',
+  workflowSha256: '382c7ecb4dc6a0a8f15f54a85666cff1e94bee0c8e3946f248069bbaa7919bb1',
+  minimumTests: 12,
+  exactTests: 12,
+  artifact: 'eval-results',
+  requiredIds: [
+    'test_cap_01_memory_compacts_under_budget',
+    'test_cap_02_required_facts_survive_compaction',
+    'test_cap_03_mcp_stdio_initialize_and_tools_list',
+    'test_cap_04_mcp_stdio_tools_call',
+    'test_cap_05_triad_planner_worker_reviewer',
+    'test_cap_06_reviewer_rejects_marked_payload',
+    'test_cap_07_trace_emits_cost',
+    'test_cap_08_health_endpoint',
+    'test_cap_09_run_requires_auth',
+    'test_cap_10_run_combines_memory_mcp_triad_and_cost',
+    'test_cap_11_container_or_local_health',
+    'test_cap_12_required_manifest_intact'
+  ]
+});
+
 function fail(status, error) {
   return { ok: false, status, error };
 }
@@ -254,12 +280,14 @@ async function recordSolve(env, request, questionId) {
 }
 
 export function builderCiGate(lessonId) {
-  return BUILDER_CI_GATES[String(lessonId || '')] || null;
+  const id = String(lessonId || '');
+  if (id === 'capstone') return CAPSTONE_CI_GATE;
+  return BUILDER_CI_GATES[id] || null;
 }
 
 export async function verifyBuilderCiRun(body, env, request, fetchImpl = fetch) {
   const gate = builderCiGate(body && body.lessonId);
-  if (!gate) return fail(400, 'Unknown Builder lesson.');
+  if (!gate) return fail(400, 'Unknown Builder or capstone lesson.');
   const token = readOnlyGithubToken(env);
   if (!token) return fail(503, `GITHUB_TOKEN is required to verify a ${gate.code} run.`);
   const parsed = parseRunUrl(body && body.runUrl);

@@ -32,4 +32,4 @@ A passing local run is practice. It is not hiring evidence.
 3. Push to `main` and open the Actions run.
 4. Paste that run URL on the BUILDER-03 lesson and verify it. SpaceEggz checks the public repo, workflow path, success conclusion, recent run, required test IDs, the JUnit artifact, and the exact test count. Missing or invalid `GITHUB_TOKEN` fails closed.
 
-BUILDER-03 completion requires the lesson checks, the server-graded browser lab, and this verified run. ROOM-00 stays reachable without Builder completion.
+The only BUILDER-03 completion step is this verified run. Concept checks and the server-graded browser lab are optional practice. ROOM-00 stays reachable without Builder completion.

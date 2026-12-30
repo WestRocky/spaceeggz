@@ -795,6 +795,7 @@ window.AgentBox.App = (function () {
             Start with ${escapeHtml(split.sentence)}.
             A pre-flight Python and Git primer sits between Beginner and Builder.
           </p>
+          <p class="muted" data-curriculum-hours>${escapeHtml((registryApi() && registryApi().curriculumLabel && registryApi().curriculumLabel()) || '')}</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="${escapeHtml(roomRoute(heroRoomTarget))}" data-open-room="${heroRoomTarget}" data-hq-hero-room-cta>${heroRoomLabel}</a>
             <a class="btn btn-sm" href="/operator/${escapeHtml(publicDossierHandle())}" data-open-dossier="${publicDossierHandle()}">View example portfolio</a>
@@ -820,6 +821,11 @@ window.AgentBox.App = (function () {
       </section>
 
       ${window.AgentBox.Capstone ? window.AgentBox.Capstone.renderCallout() : ''}
+
+      <section class="panel" data-completion-records>
+        <div class="eyebrow">COMPLETION RECORDS</div>
+        <p class="muted">Loading completion records…</p>
+      </section>
 
       <section class="panel postmortem-card" data-postmortem-card>
         <div class="panel-header">
@@ -1270,10 +1276,9 @@ window.AgentBox.App = (function () {
         return `<section class="panel" data-builder-completion-checklist="${escapeHtml(room.id)}">
           <div class="eyebrow">HOW TO COMPLETE THIS LESSON</div>
           <ol class="start-plain-list">
-            <li data-check-step="questions">Answer the lesson checks. Status: ${questionsDone ? 'complete' : 'not complete'}.</li>
-            <li data-check-step="lab">Pass the server-graded browser lab. Status: ${st.solvedQuestions[`bld${n}-lab`] ? 'complete' : 'not complete'}.</li>
-            <li data-check-step="ci">Verify a GitHub Actions run of the lesson template. Status: ${st.solvedQuestions[`bld${n}-ci`] ? 'complete' : 'not complete'}.</li>
+            <li data-check-step="ci">Verify a GitHub Actions run of your copy of the lesson template. Status: ${st.solvedQuestions[`bld${n}-ci`] ? 'complete' : 'not complete'}.</li>
           </ol>
+          <p class="muted" data-optional-practice>Optional practice. Doesn't complete this lesson. Concept checks: ${questionsDone ? 'recorded' : 'not recorded'}. Browser lab: ${st.solvedQuestions[`bld${n}-lab`] ? 'recorded' : 'not recorded'}.</p>
           <p><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Open ${escapeHtml(folder)} on GitHub</a></p>
         </section>`;
       })()}
@@ -2369,6 +2374,21 @@ window.AgentBox.App = (function () {
 
   function bindViewEvents(root) {
     const Store = window.AgentBox.Store;
+    if (currentView === 'dashboard') {
+      const box = root.querySelector('[data-completion-records]');
+      if (box) {
+        fetch('/api/completion-records', { credentials: 'same-origin' }).then((res) => res.json()).then((data) => {
+          const records = (data && data.records) || [];
+          if (!records.length) {
+            box.innerHTML = '<div class="eyebrow">COMPLETION RECORDS</div><p>No completion record is issued yet. Records appear only after server verification. A completion record is not a certification. Control Mapping Targets only — not a certification.</p>';
+            return;
+          }
+          box.innerHTML = '<div class="eyebrow">COMPLETION RECORDS</div>' + records.map((record) => `<article class="panel"><h2>${escapeHtml(record.title)}</h2><p>${escapeHtml(record.standing)}</p><p>${escapeHtml(record.disclaimer)}</p></article>`).join('');
+        }).catch(() => {
+          box.innerHTML = '<div class="eyebrow">COMPLETION RECORDS</div><p>Completion records are unavailable. Nothing was issued.</p>';
+        });
+      }
+    }
 
     // Phase jump links scroll in place; never let href="#anchor" overwrite the SPA hash route.
     root.querySelectorAll('[data-phase-jump]').forEach(link => {

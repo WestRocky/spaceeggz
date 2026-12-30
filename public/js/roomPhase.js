@@ -51,7 +51,7 @@ window.AgentBox = window.AgentBox || {};
       return {
         browserPhaseLabel: builderCi ? 'Builder practice · Server-graded lab plus verified CI run' : 'Practice · Server-graded concept check (Unattested)',
         browserDisclaimer: builderCi
-          ? 'The lab is graded on the server. BUILDER-03 completion also requires a verified GitHub Actions run of the learner template. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.'
+          ? 'The verified GitHub Actions run of your copy of the lesson template is the only completion step. Concept checks and the browser lab are optional practice. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.'
           : 'These checks are graded on the server. This room has no Cosign signature and no hiring evidence.',
         engineeringPhaseLabel: builderCi ? 'Verified practice CI gate' : 'No CI attestation for this practice room',
         requiredGate: null,

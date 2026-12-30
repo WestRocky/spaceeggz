@@ -38,10 +38,9 @@
       <section class="panel" data-builder-completion-checklist="${escapeHtml(roomId)}">
         <div class="eyebrow">HOW TO COMPLETE THIS LESSON</div>
         <ol class="start-plain-list">
-          <li data-check-step="questions">Answer the lesson checks. Status: ${questionsDone ? 'complete' : 'not complete'}.</li>
-          <li data-check-step="lab">Pass the server-graded browser lab. Status: ${labDone ? 'complete' : 'not complete'}.</li>
-          <li data-check-step="ci">Verify a GitHub Actions run of the lesson template. Status: ${ciDone ? 'complete' : 'not complete'}.</li>
+          <li data-check-step="ci">Verify a GitHub Actions run of your copy of the lesson template. Status: ${ciDone ? 'complete' : 'not complete'}.</li>
         </ol>
+        <p class="muted" data-optional-practice>Optional practice. Doesn't complete this lesson. Concept checks: ${questionsDone ? 'recorded' : 'not recorded'}. Browser lab: ${labDone ? 'recorded' : 'not recorded'}.</p>
         <p><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Open ${escapeHtml(folder)} on GitHub</a></p>
       </section>
     `;

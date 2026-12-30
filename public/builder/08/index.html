@@ -164,20 +164,19 @@
       <div class="eyebrow">BUILDER-08</div>
       <h1>BUILDER-08: Deploy an Agent as a Service</h1>
       <p>Deploy an agent behind HTTP with auth, validation, timeouts, retries, idempotency keys, health checks, and structured logs.</p>
-      <p>This builder room teaches serving an agent. The lab is graded on the server. Lesson completion also requires a verified GitHub Actions run of templates/builder-08-deploy. ROOM-00 stays reachable without Builder completion.</p>
-      <p class="muted" data-grading-plan="builder-08">The lab is server-graded practice. Lesson completion also requires a verified GitHub Actions run of the learner template. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.</p>
+      <p>This builder room teaches serving an agent. The only completion step is a verified GitHub Actions run of your copy of templates/builder-08-deploy. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.</p>
+      <p class="muted" data-grading-plan="builder-08">The verified GitHub Actions run of your copy of the lesson template is the only completion step. Concept checks and the browser lab are optional practice and do not complete this lesson. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.</p>
       
       
       <section class="panel" data-builder-completion-checklist="builder-08">
         <div class="eyebrow">HOW TO COMPLETE BUILDER-08</div>
         <ol class="start-plain-list">
-          <li data-check-step="questions">Answer the lesson checks. Status: not recorded in this static view.</li>
-          <li data-check-step="lab">Pass the server-graded browser lab. Status: not recorded in this static view.</li>
-          <li data-check-step="ci">Verify a GitHub Actions run of the lesson template. Status: not recorded in this static view.</li>
+          <li data-check-step="ci">Verify a GitHub Actions run of your copy of the lesson template. Status: not recorded in this static view.</li>
         </ol>
+        <p class="muted" data-optional-practice>Optional practice. Doesn't complete this lesson.</p>
         <p><a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-08-deploy" target="_blank" rel="noopener noreferrer">Open templates/builder-08-deploy/ on GitHub</a></p>
       </section>
-      <ol class="start-plain-list"><li><strong>Task 1: Authenticate and validate</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Write handleRequest(request, state) . Mutating requests need a bearer token, a goal, and an idempotency key.</p><ul><li>POST /v1/run requires…</li></ul></li><li><strong>Task 2: Honor idempotency</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>A duplicate key returns the first result.</p><ul><li>The same idempotency key twice should…</li></ul></li><li><strong>Task 3: Keep health and logs</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Submit the handler. Hidden requests are graded on the server. Copy templates/builder-08-deploy/ for a pinned container.</p><ul><li>Timeouts, retries, health checks, and logs…</li><li>Submit handleRequest for server grading.</li></ul></li></ol>
+      <ol class="start-plain-list"><li><strong>Task 1: Authenticate and validate</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. Mutating requests need a bearer token, a goal, and an idempotency key.</p><ul><li>POST /v1/run requires…</li></ul></li><li><strong>Task 2: Honor idempotency</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>A duplicate key returns the first result.</p><ul><li>The same idempotency key twice should…</li></ul></li><li><strong>Task 3: Keep health and logs</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. Hidden requests are graded on the server. Copy templates/builder-08-deploy/ for a pinned container. The verified GitHub Actions run is the only completion step.</p><ul><li>Timeouts, retries, health checks, and logs…</li><li>Submit handleRequest for server grading.</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> Implement the authenticated request handler</p>
       <pre class="prerender-starter"><code>function handleRequest(request, state) {
   // Health, auth, validation, timeout, retry, idempotency keys, and structured logs.
@@ -187,7 +186,7 @@
       <p class="muted">The starter uses a deterministic mock model. It is not a live model and it needs no paid API key.</p>
       <section class="panel" data-builder-eval-template>
         <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
-        <p>Lesson completion requires a verified GitHub Actions run of <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-08-deploy">templates/builder-08-deploy/</a>. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
+        <p>The only completion step is a verified GitHub Actions run of your copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-08-deploy">templates/builder-08-deploy/</a>. Concept checks and the browser lab are optional practice. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
       </section>
       
       <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>

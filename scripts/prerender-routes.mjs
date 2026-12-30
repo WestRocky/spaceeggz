@@ -185,10 +185,9 @@ function builderChecklistHtml(room) {
   return `<section class="panel" data-builder-completion-checklist="${escapeHtml(room.id)}">
         <div class="eyebrow">HOW TO COMPLETE ${escapeHtml(room.code)}</div>
         <ol class="start-plain-list">
-          <li data-check-step="questions">Answer the lesson checks. Status: not recorded in this static view.</li>
-          <li data-check-step="lab">Pass the server-graded browser lab. Status: not recorded in this static view.</li>
-          <li data-check-step="ci">Verify a GitHub Actions run of the lesson template. Status: not recorded in this static view.</li>
+          <li data-check-step="ci">Verify a GitHub Actions run of your copy of the lesson template. Status: not recorded in this static view.</li>
         </ol>
+        <p class="muted" data-optional-practice>Optional practice. Doesn't complete this lesson.</p>
         <p><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Open ${escapeHtml(folder)} on GitHub</a></p>
       </section>`;
 }
@@ -239,10 +238,10 @@ function lessonBody(room) {
   const ciPanel = folder
     ? `<section class="panel" data-builder-eval-template>
         <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
-        <p>Lesson completion requires a verified GitHub Actions run of <a href="https://github.com/WestRocky/spaceeggz/tree/main/${escapeHtml(folder.replace(/\/$/, ""))}">${escapeHtml(folder)}</a>. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
+        <p>The only completion step is a verified GitHub Actions run of your copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/${escapeHtml(folder.replace(/\/$/, ""))}">${escapeHtml(folder)}</a>. Concept checks and the browser lab are optional practice. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
       </section>`
     : "";
-  return `${room.id === "room-00" ? `<section class="panel" data-room00-builder-notice><p><strong>Builder track recommended.</strong> Finish BUILDER-01 through BUILDER-08 first unless you already build agents. ROOM-00 stays open. <a href="/builder">Open the Builder track →</a></p></section>` : ""}
+  return `${room.id === "room-00" ? `<section class="panel" data-room00-builder-notice><p><strong>Builder track recommended.</strong> Finish BUILDER-01 through BUILDER-08 first unless you already build agents. ROOM-00 stays open. This is a self-claim. It is not a placement result. <a href="/builder">Open the Builder track →</a></p></section>` : ""}
       ${room.id === "room-04" ? room04RoleMapHtml() : ""}
       ${builderChecklistHtml(room)}
       <ol class="start-plain-list">${tasks}</ol>
@@ -455,6 +454,10 @@ function fallbackHtml(meta) {
       <div class="eyebrow">CAPSTONE</div>
       <h1>${escapeHtml(meta.h1)}</h1>
       <p>${escapeHtml((capstone && capstone.intro) || meta.description)}</p>
+      <h2>Verified build</h2>
+      <p>Copy <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/capstone">templates/capstone</a> into one public repository. The repo must combine memory with compaction, at least one MCP tool with a stdio conformance test, a planner/worker/reviewer triad, tracing with cost output, and a container that serves <code>/health</code> and <code>/v1/run</code>. Keep the pinned workflow and required-test manifest. A verified GitHub Actions run that uploads the <code>eval-results</code> JUnit artifact issues a non-certifying <strong>Capstone — verified build</strong> record. BUILDER-08 and ROOM-00 through ROOM-09 are recommended first. They are not a hard lock.</p>
+      <h2>Design doc</h2>
+      <p>The writing stages stay the design-doc part of the capstone.</p>
       <h2>Four stages</h2>
       <ol class="start-plain-list">${stages}</ol>
       <h2>Starter options</h2>
@@ -650,11 +653,12 @@ function applyMeta(html, meta) {
       `<h1>${escapeHtml(meta.h1)}</h1>`
     );
     out = out.replace(
-      /<div class="hero-copy">[\s\S]*?<p>[\s\S]*?<\/p>/,
+      /<div class="hero-copy">[\s\S]*?<p>[\s\S]*?<\/p>(?:\s*<p class="muted" data-curriculum-hours>[\s\S]*?<\/p>)?/,
       `<div class="hero-copy">
           <div class="eyebrow">FREE HANDS-ON ROOMS</div>
           <h1>${escapeHtml(meta.h1)}</h1>
-          <p>Start with ${escapeHtml(split.sentence)}. Foundations Primer comes after Beginner and before Builder.</p>`
+          <p>Start with ${escapeHtml(split.sentence)}. Foundations Primer comes after Beginner and before Builder.</p>
+          <p class="muted" data-curriculum-hours>${escapeHtml(curriculumLabel())}</p>`
     );
   }
   if (meta.path !== "/") {
