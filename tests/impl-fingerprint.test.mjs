@@ -95,6 +95,18 @@ test('JavaScript shebang is dropped after leading comments, blank lines, or spac
   assert.equal(normalizeImplementation('server.mjs', source).includes('#!'), false);
 });
 
+test('leading Unicode whitespace does not change JS or Python fingerprints', async () => {
+  const js = 'export const ready = true;\n';
+  const py = 'ready = True\n';
+  const prefixes = [' ', '\t', '\u00A0', '\u200B', '\uFEFF', '\u3000'];
+  const jsBase = await fingerprintImplementation('server.mjs', js);
+  const pyBase = await fingerprintImplementation('memory.py', py);
+  for (const prefix of prefixes) {
+    assert.equal(await fingerprintImplementation('server.mjs', prefix + js), jsBase);
+    assert.equal(await fingerprintImplementation('memory.py', prefix + py), pyBase);
+  }
+});
+
 test('Python fingerprints keep nesting depth while ignoring indent unit', async () => {
   const four = 'def run():\n    if ready:\n        return 1\n    return 2\n';
   const two = 'def run():\n  if ready:\n    return 1\n  return 2\n';

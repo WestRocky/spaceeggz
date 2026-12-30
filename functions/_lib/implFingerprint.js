@@ -6,10 +6,36 @@
 import { sha256Hex } from './crypto.js';
 
 const PY_PREFIX_RE = /^(?:[rR][fFbB]|[fFbBuU][rR]|[rRuUbBfF])/;
+const ZERO_WIDTH = new Set(['\u200B', '\u200C', '\u200D', '\u2060']);
 
 export function stripBom(text) {
   const value = String(text || '');
   return value.charCodeAt(0) === 0xfeff ? value.slice(1) : value;
+}
+
+function isZeroWidth(ch) {
+  return ZERO_WIDTH.has(ch);
+}
+
+function isLineBreak(ch) {
+  return ch === '\n' || ch === '\r' || ch === '\u2028' || ch === '\u2029';
+}
+
+function isUnicodeSpace(ch) {
+  if (!ch) return false;
+  if (isZeroWidth(ch) || ch === '\uFEFF') return true;
+  return /\s/.test(ch);
+}
+
+function isHorizontalSpace(ch) {
+  return Boolean(ch) && !isLineBreak(ch) && isUnicodeSpace(ch);
+}
+
+function normalizeNewlines(text) {
+  return String(text || '')
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .replace(/\u2028|\u2029/g, '\n');
 }
 
 export function languageForPath(filePath) {
@@ -72,7 +98,7 @@ function readPythonString(source, index) {
 
 function skipWsLookahead(source, index) {
   let i = index;
-  while (i < source.length && (source[i] === ' ' || source[i] === '\t' || source[i] === '\f' || source[i] === '\v')) {
+  while (i < source.length && isHorizontalSpace(source[i])) {
     i += 1;
   }
   return i;
@@ -91,20 +117,24 @@ function stripPythonCommentsAndDocstrings(source) {
   let lastNonWs = '';
   while (i < source.length) {
     const ch = source[i];
-    if (ch === ' ' || ch === '\t' || ch === '\f' || ch === '\v') {
-      out += ch;
+    if (isZeroWidth(ch) || ch === '\uFEFF') {
       i += 1;
       continue;
     }
-    if (ch === '\n' || ch === '\r') {
-      out += ch;
-      stmtStart = true;
-      lastNonWs = ch;
+    if (isHorizontalSpace(ch)) {
+      out += ' ';
       i += 1;
+      continue;
+    }
+    if (isLineBreak(ch)) {
+      out += '\n';
+      stmtStart = true;
+      lastNonWs = '\n';
+      i += ch === '\r' && source[i + 1] === '\n' ? 2 : 1;
       continue;
     }
     if (ch === '#') {
-      while (i < source.length && source[i] !== '\n' && source[i] !== '\r') i += 1;
+      while (i < source.length && !isLineBreak(source[i])) i += 1;
       continue;
     }
     const stringLit = (ch === '"' || ch === "'" || pythonPrefixLength(source, i))
@@ -234,14 +264,23 @@ function stripJsComments(source, options = {}) {
     if (options.stopAtBrace && ch === '}' && brace === 1) {
       return { ok: true, text: out, consumed: i + 1 };
     }
-    if (ch === ' ' || ch === '\t' || ch === '\f' || ch === '\v' || ch === '\n' || ch === '\r') {
-      out += ch;
+    if (isZeroWidth(ch) || ch === '\uFEFF') {
       i += 1;
+      continue;
+    }
+    if (isHorizontalSpace(ch)) {
+      out += ' ';
+      i += 1;
+      continue;
+    }
+    if (isLineBreak(ch)) {
+      out += '\n';
+      i += ch === '\r' && source[i + 1] === '\n' ? 2 : 1;
       continue;
     }
     if (ch === '/' && source[i + 1] === '/') {
       i += 2;
-      while (i < source.length && source[i] !== '\n' && source[i] !== '\r') i += 1;
+      while (i < source.length && !isLineBreak(source[i])) i += 1;
       continue;
     }
     if (ch === '/' && source[i + 1] === '*') {
@@ -305,17 +344,22 @@ function stripJsComments(source, options = {}) {
 function dropShebangLines(source) {
   return String(source || '')
     .split('\n')
-    .filter((line) => !/^[ \t\f\v]*#!/.test(line))
+    .filter((line) => !/^[ \t\f\v\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000\uFEFF\u200B\u200C\u200D\u2060]*#!/.test(line))
     .join('\n');
 }
 
 function indentWidth(lead) {
   let col = 0;
   for (const ch of lead) {
+    if (isZeroWidth(ch) || ch === '\uFEFF') continue;
     if (ch === '\t') col += 8 - (col % 8);
     else col += 1;
   }
   return col;
+}
+
+function trimFileWhitespace(source) {
+  return String(source || '').replace(/^[\s\uFEFF\u200B\u200C\u200D\u2060]+/, '').replace(/[\s\uFEFF\u200B\u200C\u200D\u2060]+$/, '');
 }
 
 function scanPythonCode(line, startInString) {
@@ -362,7 +406,7 @@ function scanPythonCode(line, startInString) {
     const ch = line[i];
     if (ch === '(' || ch === '[' || ch === '{') bracket += 1;
     if (ch === ')' || ch === ']' || ch === '}') bracket -= 1;
-    if (ch !== ' ' && ch !== '\t' && ch !== '\f' && ch !== '\v') lastNonWs = ch;
+    if (!isUnicodeSpace(ch)) lastNonWs = ch;
     i += 1;
   }
   return {
@@ -392,7 +436,11 @@ function collapsePythonLine(line) {
       i = str.end;
       continue;
     }
-    if (ch === ' ' || ch === '\t' || ch === '\f' || ch === '\v') {
+    if (isZeroWidth(ch) || ch === '\uFEFF') {
+      i += 1;
+      continue;
+    }
+    if (isHorizontalSpace(ch)) {
       if (started) pendingSpace = true;
       i += 1;
       continue;
@@ -403,28 +451,111 @@ function collapsePythonLine(line) {
   return out;
 }
 
+function joinPythonContinuations(source) {
+  const rawLines = String(source || '').split('\n');
+  const joined = [];
+  let pending = '';
+  let inString = null;
+  for (const rawLine of rawLines) {
+    const line = pending ? `${pending} ${rawLine.replace(/^[ \t\f\v\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000\uFEFF\u200B\u200C\u200D\u2060]*/, '')}` : rawLine;
+    const meta = scanPythonCode(line, inString);
+    inString = meta.inString;
+    if (meta.continued && !inString) {
+      pending = line.replace(/\\[ \t\f\v\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000\uFEFF\u200B\u200C\u200D\u2060]*$/, '');
+      continue;
+    }
+    pending = '';
+    joined.push(line);
+  }
+  if (pending) joined.push(pending);
+  return joined.join('\n');
+}
+
+function splitPythonSemicolons(source) {
+  const rawLines = String(source || '').split('\n');
+  const out = [];
+  let inString = null;
+  for (const rawLine of rawLines) {
+    const leadMatch = rawLine.match(/^[ \t\f\v\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000\uFEFF\u200B\u200C\u200D\u2060]*/);
+    const lead = leadMatch ? leadMatch[0] : '';
+    const parts = [];
+    let current = '';
+    let i = 0;
+    let bracket = 0;
+    let lineString = inString;
+    while (i < rawLine.length) {
+      if (lineString) {
+        const closer = lineString.closer;
+        if (rawLine.startsWith(closer, i)) {
+          current += closer;
+          i += closer.length;
+          lineString = null;
+          continue;
+        }
+        current += rawLine[i];
+        i += 1;
+        continue;
+      }
+      const prefixLen = pythonPrefixLength(rawLine, i);
+      if (rawLine[i] === '"' || rawLine[i] === "'" || prefixLen) {
+        const str = readPythonString(rawLine, i);
+        if (str) {
+          current += str.text;
+          i = str.end;
+          continue;
+        }
+      }
+      const ch = rawLine[i];
+      if (ch === '(' || ch === '[' || ch === '{') bracket += 1;
+      if (ch === ')' || ch === ']' || ch === '}') bracket -= 1;
+      if (ch === ';' && bracket <= 0) {
+        if (current.trim()) parts.push(current);
+        current = lead;
+        i += 1;
+        while (i < rawLine.length && isHorizontalSpace(rawLine[i])) i += 1;
+        continue;
+      }
+      current += ch;
+      i += 1;
+    }
+    const meta = scanPythonCode(rawLine, inString);
+    inString = meta.inString;
+    if (current.trim()) parts.push(current);
+    if (!parts.length) out.push(rawLine);
+    else out.push(...parts);
+  }
+  return out.join('\n');
+}
+
 function collapsePython(source) {
-  const text = stripBom(source).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const text = splitPythonSemicolons(joinPythonContinuations(normalizeNewlines(source)));
   const rawLines = text.split('\n');
   const lines = [];
   const stack = [0];
   let inString = null;
   let bracket = 0;
   let continued = false;
+  let anchored = false;
   for (const rawLine of rawLines) {
     const startsInString = Boolean(inString);
-    const leadMatch = rawLine.match(/^[ \t\f\v]*/);
+    const leadMatch = rawLine.match(/^[ \t\f\v\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000\uFEFF\u200B\u200C\u200D\u2060]*/);
     const lead = leadMatch ? leadMatch[0] : '';
     const body = rawLine.slice(lead.length);
     const meta = scanPythonCode(rawLine, inString);
     const ignoreDepth = startsInString || continued || bracket > 0;
     let depth = stack.length - 1;
-    if (!ignoreDepth && body) {
+    if (!ignoreDepth && body.trim()) {
       const width = indentWidth(lead);
-      if (width > stack[stack.length - 1]) stack.push(width);
-      while (stack.length > 1 && width < stack[stack.length - 1]) stack.pop();
-      if (width !== stack[stack.length - 1]) stack.push(width);
-      depth = stack.length - 1;
+      if (!anchored) {
+        stack[0] = width;
+        anchored = true;
+        depth = 0;
+      } else {
+        if (width > stack[stack.length - 1]) stack.push(width);
+        while (stack.length > 1 && width < stack[stack.length - 1]) stack.pop();
+        if (width !== stack[stack.length - 1]) stack.push(width);
+        depth = stack.length - 1;
+      }
     }
     const collapsed = startsInString ? rawLine : collapsePythonLine(body);
     if (collapsed.trim() || startsInString) {
@@ -439,7 +570,7 @@ function collapsePython(source) {
 }
 
 function collapseNormalized(source, language) {
-  const text = stripBom(source).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const text = normalizeNewlines(stripBom(source));
   const lines = [];
   let line = '';
   let i = 0;
@@ -509,7 +640,11 @@ function collapseNormalized(source, language) {
       i += 1;
       continue;
     }
-    if (atLineStart && (ch === ' ' || ch === '\t' || ch === '\f' || ch === '\v')) {
+    if (isZeroWidth(ch) || (ch === '\uFEFF' && language === 'javascript')) {
+      i += 1;
+      continue;
+    }
+    if (atLineStart && isHorizontalSpace(ch)) {
       lineIndented = true;
       i += 1;
       continue;
@@ -530,7 +665,7 @@ function collapseNormalized(source, language) {
         continue;
       }
     }
-    if (ch === ' ' || ch === '\t' || ch === '\f' || ch === '\v') {
+    if (isHorizontalSpace(ch)) {
       emitCodeSpace();
       i += 1;
       continue;
@@ -563,15 +698,15 @@ export function normalizeImplementation(filePath, source) {
   if (!language) {
     throw new Error('unsupported implementation file type');
   }
-  const raw = stripBom(String(source || '')).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const raw = normalizeNewlines(stripBom(String(source || '')));
   if (language === 'python') {
-    return collapsePython(dropShebangLines(stripPythonCommentsAndDocstrings(raw)));
+    return collapsePython(trimFileWhitespace(dropShebangLines(stripPythonCommentsAndDocstrings(raw))));
   }
   const stripped = stripJsComments(raw);
   if (!stripped.ok) {
     throw new Error('javascript implementation could not be scanned');
   }
-  return collapseNormalized(dropShebangLines(stripped.text), 'javascript');
+  return collapseNormalized(trimFileWhitespace(dropShebangLines(stripped.text)), 'javascript');
 }
 
 export async function fingerprintImplementation(filePath, source) {
