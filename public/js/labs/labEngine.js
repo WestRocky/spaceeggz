@@ -148,27 +148,9 @@ window.AgentBox.Labs = (function () {
       passed: false,
       logs: ['[INFO] Pre-Flight Architecture Check for rate-limit recovery. VERIFIED still requires CI.']
     },
-    'beginner-agent-loop': {
-      traceA: '',
-      traceB: '',
-      submitted: false,
-      hint: false,
-      passed: false
-    },
-    'beginner-tool-call': {
-      weather: '',
-      order: '',
-      refund: '',
-      submitted: false,
-      hint: false,
-      passed: false
-    },
-    'beginner-step-loop': {
-      order: ['reply', 'decide', 'lookup'],
-      submitted: false,
-      hint: false,
-      passed: false
-    }
+    'beginner-agent-loop': {},
+    'beginner-tool-call': {},
+    'beginner-step-loop': {}
   };
 
   const LAB06_REQUIRED = ['otel_tracing', 'cost_tagging', 'golden_suite', 'ci_gate'];
@@ -991,9 +973,13 @@ window.AgentBox.Labs = (function () {
       case 'rag-eval': html = renderRagEval(); break;
       case 'tool-sandbox': html = renderToolSandbox(); break;
       case 'reliability-lab': html = renderReliabilityLab(); break;
-      case 'beginner-agent-loop': html = renderBeginnerAgentLoop(); break;
-      case 'beginner-tool-call': html = renderBeginnerToolCall(); break;
-      case 'beginner-step-loop': html = renderBeginnerStepLoop(); break;
+      case 'beginner-agent-loop':
+      case 'beginner-tool-call':
+      case 'beginner-step-loop':
+        html = window.AgentBox.BeginnerHandsOn
+          ? window.AgentBox.BeginnerHandsOn.render(labId)
+          : '<p class="muted">Beginner hands-on lab is unavailable.</p>';
+        break;
       default: break;
     }
     if (String(labId || '').startsWith('beginner-')) {
@@ -1657,6 +1643,10 @@ window.AgentBox.Labs = (function () {
   }
 
   function bindEvents(container, roomId, rerender) {
+    const beginnerLab = container && container.querySelector('[data-beginner-hands-on]');
+    if (beginnerLab && window.AgentBox.BeginnerHandsOn) {
+      window.AgentBox.BeginnerHandsOn.bind(container, beginnerLab.dataset.beginnerHandsOn, rerender);
+    }
     // Gap Matcher selects
     container.querySelectorAll('[data-gap-match]').forEach(el => {
       el.addEventListener('change', e => {

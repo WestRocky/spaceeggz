@@ -141,6 +141,9 @@ window.AgentBox.CloudSync = (function () {
         next = cloud;
       }
       Store.hydrate(next);
+      if (data && data.verifiedSolves && typeof Store.applyVerifiedSolves === 'function') {
+        Store.applyVerifiedSolves(data.verifiedSolves);
+      }
       await saveNow(Store.exportState());
       window.AgentBox.App && window.AgentBox.App.render && window.AgentBox.App.render();
     } catch (err) {

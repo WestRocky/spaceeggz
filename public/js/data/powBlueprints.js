@@ -38,7 +38,7 @@ window.AgentBox = window.AgentBox || {};
         gate_script_hash: gateScriptHash === undefined ? '<sha256 of scripts/enforce_eval_gate.py at head_sha>' : gateScriptHash,
         verified_at: '<ISO-8601 timestamp from POST /api/verify-artifact>',
         required_groups: extraGroups,
-        ...(roomCode === 'ROOM-00' ? { minimum_tests: 15, local_verifier_digest: 'ROOM00-VERIFIED:<12-hex>' } : {})
+        ...(roomCode === 'ROOM-00' ? { minimum_tests: 15, local_verifier_digest: 'bare digest' } : {})
       },
       signature: '<HMAC-SHA256 hex — minted only after POST /api/verify-artifact succeeds>',
       reference_links: {

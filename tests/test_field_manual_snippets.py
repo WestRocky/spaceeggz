@@ -106,10 +106,12 @@ class FieldManualSnippetExecutionTests(unittest.TestCase):
         verifier_src = extract_js_line_array(js_text, "VERIFIER_CONTENT")
         self.assertIn(".hexdigest()[:12]", verifier_src)
 
-        m_expected = re.search(r"const\s+EXPECTED_DIGEST\s*=\s*'([^']+)'", js_text)
+        keys_text = pathlib.Path("functions/_lib/gateKeys.js").read_text(encoding="utf-8")
+        m_expected = re.search(r"'r00-t2-digest':\s*\{\s*answer:\s*'([^']+)'", keys_text)
         self.assertIsNotNone(m_expected)
         expected_digest = m_expected.group(1)
         self.assertRegex(expected_digest, r"^ROOM00-VERIFIED:[0-9a-f]{12}$")
+        self.assertNotIn("EXPECTED_DIGEST", js_text)
 
         # Build a minimal passing triage_gate.py + 12-line trace_corpus.jsonl in a temp dir
         with tempfile.TemporaryDirectory() as tmp:

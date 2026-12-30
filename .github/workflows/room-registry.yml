@@ -24,3 +24,9 @@ jobs:
 
       - name: Reject published personal name under public/
         run: node --test tests/no-personal-name.test.mjs
+
+      - name: Reject public answer keys
+        run: node --test tests/no-answer-keys.test.mjs
+
+      - name: Check prerender drift
+        run: node scripts/check-prerender-drift.mjs

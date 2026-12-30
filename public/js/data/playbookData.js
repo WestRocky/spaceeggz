@@ -78,7 +78,7 @@ window.AgentBox.DATA = {
       icon: '◎',
       badgeId: 'beginner-agent-loop',
       labId: 'beginner-agent-loop',
-      labTitle: 'BEGINNER-01 // Classify chatbot vs agent traces',
+      labTitle: 'BEGINNER-01 // Write a classifyTrace function',
       careerCard: {
         heading: 'Practice notes // Beginner lesson',
         interviewQuestion:
@@ -102,11 +102,10 @@ window.AgentBox.DATA = {
               prompt: 'Which description is an AI agent rather than a single chat reply?',
               options: [
                 'A model that returns one paragraph and then waits for the next human message',
-                'A loop that keeps a goal, chooses an action, observes the result, and stops on a budget or success',
                 'A CSS theme that changes the chat bubble color',
+                'A loop that keeps a goal, chooses an action, observes the result, and stops on a budget or success',
                 'A saved transcript of yesterday\'s conversation'
               ],
-              answerIndex: 1,
               xp: 20,
               hint: 'Look for a goal, an action, an observation, and a stop condition.'
             }
@@ -114,21 +113,20 @@ window.AgentBox.DATA = {
         },
         {
           id: 'b01-t2',
-          title: 'Task 2: Classify two traces in the practice lab',
+          title: 'Task 2: Write classifyTrace and self-check the traces',
           xp: 20,
-          intel: '<p>Open the lab and classify Trace A and Trace B. Use only what each trace shows: did the system act, observe, and continue? The lab does not reveal the classification until you submit or request a hint.</p>',
+          intel: '<p>Open the hands-on lab and complete <code>classifyTrace</code>. Run the self-check. The quiz below is only a check after the build.</p>',
           questions: [
             {
               id: 'b01-q2',
               type: 'mcq',
               prompt: 'Trace B calls <code>lookup_order</code>, reads the tool result, then decides whether to refund. What is Trace B?',
               options: [
-                'A chat turn, because a model wrote the first sentence',
                 'An agent loop, because it acted, observed a tool result, and decided again',
+                'A chat turn, because a model wrote the first sentence',
                 'A chat reply that happens to mention a tool',
                 'A system prompt'
               ],
-              answerIndex: 1,
               xp: 20,
               hint: 'The tool result changed the next decision. That is the loop.'
             }
@@ -146,11 +144,10 @@ window.AgentBox.DATA = {
               prompt: 'Why does an agent loop need a stop condition?',
               options: [
                 'Stop conditions make the model temperature lower',
-                'Without a stop, the loop can keep acting after the goal is done or the budget is spent',
+                'A model hallucination always stops the loop',
                 'Stop conditions replace the need for a goal',
-                'A model hallucination always stops the loop'
+                'Without a stop, the loop can keep acting after the goal is done or the budget is spent'
               ],
-              answerIndex: 1,
               xp: 20,
               hint: 'The loop has to know when to halt.'
             }
@@ -177,7 +174,7 @@ window.AgentBox.DATA = {
       icon: '⌘',
       badgeId: 'beginner-tool-call',
       labId: 'beginner-tool-call',
-      labTitle: 'BEGINNER-02 // Match a request to a typed tool call',
+      labTitle: 'BEGINNER-02 // Write a tool-call harness',
       careerCard: {
         heading: 'Practice notes // Beginner lesson',
         interviewQuestion:
@@ -201,11 +198,10 @@ window.AgentBox.DATA = {
               prompt: 'Who should execute a tool after the model proposes it?',
               options: [
                 'The model, by writing shell commands into the chat transcript',
-                'The harness, after it checks the tool name and argument schema',
                 'The browser theme, because the button was clicked',
+                'The harness, after it checks the tool name and argument schema',
                 'A saved chat transcript'
               ],
-              answerIndex: 1,
               xp: 20,
               hint: 'The model proposes. The harness decides and runs.'
             }
@@ -213,21 +209,20 @@ window.AgentBox.DATA = {
         },
         {
           id: 'b02-t2',
-          title: 'Task 2: Match a request to one typed tool',
+          title: 'Task 2: Write a harness that validates and runs one tool',
           xp: 20,
-          intel: '<p>Use the lab to match each user request to exactly one tool. A weather question is not a refund. An order lookup needs an order id, not a city name. The matching proposal stays hidden until you submit or request a hint.</p>',
+          intel: '<p>Open the hands-on lab and complete <code>runToolCall</code>. The harness must reject unknown tools and bad arguments, then return the tool result. The quiz below is only a check after the build.</p>',
           questions: [
             {
               id: 'b02-q2',
               type: 'mcq',
               prompt: 'The user asks, "What is the status of order A19?" Which tool call is the honest match?',
               options: [
-                '<code>get_weather({ city: "A19" })</code>',
                 '<code>lookup_order({ order_id: "A19" })</code>',
+                '<code>get_weather({ city: "A19" })</code>',
                 '<code>refund_order({})</code> with no order id',
                 '<code>run_shell({ cmd: "status A19" })</code>'
               ],
-              answerIndex: 1,
               xp: 20,
               hint: 'Match the request to the tool whose arguments fit the question.'
             }
@@ -245,11 +240,10 @@ window.AgentBox.DATA = {
               prompt: 'The lookup tool returns <code>{"status":"shipped"}</code>. What should the agent do next?',
               options: [
                 'Ignore the result and invent a delivery date',
-                'Feed the tool result back into the loop so the next decision uses the observation',
+                'Call every remaining tool to be safe',
                 'Treat any tool output as the final user-facing answer',
-                'Call every remaining tool to be safe'
+                'Feed the tool result back into the loop so the next decision uses the observation'
               ],
-              answerIndex: 1,
               xp: 20,
               hint: 'The result is the next observation.'
             }
@@ -276,7 +270,7 @@ window.AgentBox.DATA = {
       icon: '↻',
       badgeId: 'beginner-step-loop',
       labId: 'beginner-step-loop',
-      labTitle: 'BEGINNER-03 // Order a three-step agent loop',
+      labTitle: 'BEGINNER-03 // Write a minimal agent loop',
       careerCard: {
         heading: 'Practice notes // Beginner lesson',
         interviewQuestion:
@@ -290,9 +284,9 @@ window.AgentBox.DATA = {
       tasks: [
         {
           id: 'b03-t1',
-          title: 'Task 1: Put the steps in order',
+          title: 'Task 1: Write a minimal agent loop',
           xp: 20,
-          intel: '<p>A simple multi-step agent for "Can I refund order A19?" needs a lookup, a decision from that observation, and a reply that stops. The lab asks you to put those steps in order. The correct order stays hidden until you submit or request a hint.</p><p>Answering before the lookup is a guess. Looking up again after the reply is a loop with no stop.</p>',
+          intel: '<p>Open the hands-on lab and write <code>runAgentLoop</code>: one tool, one observation, and one stop condition. A deterministic mock model is labeled as a mock. The quiz below is only a check after the build.</p>',
           questions: [
             {
               id: 'b03-q1',
@@ -300,11 +294,10 @@ window.AgentBox.DATA = {
               prompt: 'What is the correct first step for "Can I refund order A19?"',
               options: [
                 'Reply "yes" immediately so the user is not waiting',
-                'Look up order A19 and wait for the tool result',
                 'Refund every recent order',
+                'Look up order A19 and wait for the tool result',
                 'Skip the lookup and invent a delivery date'
               ],
-              answerIndex: 1,
               xp: 20,
               hint: 'The agent does not yet know the order status.'
             }
@@ -314,19 +307,18 @@ window.AgentBox.DATA = {
           id: 'b03-t2',
           title: 'Task 2: Use the observation, then stop',
           xp: 20,
-          intel: '<p>Use the lab to order the three steps. After the lookup returns <code>status: delivered_40_days_ago</code>, the decision step can refuse the refund. The reply step should state that decision. Then the loop stops. Reorder with the up/down buttons or the keyboard; do not assume the starting order is correct.</p>',
+          intel: '<p>After the lookup returns <code>status: delivered_40_days_ago</code>, the decision step can refuse the refund. The reply step should state that decision. Then the loop stops. Confirm this in the hands-on loop, then use the quiz as a check.</p>',
           questions: [
             {
               id: 'b03-q2',
               type: 'mcq',
               prompt: 'The lookup says the order was delivered 40 days ago, and refunds are allowed only within 30 days. What should the agent do?',
               options: [
-                'Refund anyway because the user asked',
                 'Refuse the refund, explain the 30-day rule, and stop',
+                'Refund anyway because the user asked',
                 'Call lookup_order again with no new information',
                 'Invent a refund approval without reading the lookup'
               ],
-              answerIndex: 1,
               xp: 20,
               hint: 'Use the observation. Then stop.'
             }
@@ -334,23 +326,22 @@ window.AgentBox.DATA = {
         },
         {
           id: 'b03-t3',
-          title: 'Task 3: Know when this track ends',
+          title: 'Task 3: Check the loop you wrote',
           xp: 20,
-          intel: '<p>You now have the beginner loop: goal, tool call, observation, decision, stop. Next is the Engineering Foundations Primer, which covers Python, pytest, schemas, HTTP, CLI debugging, Git, and a first tool-calling agent. After that, Intermediate starts at ROOM-00. This beginner room still has no CI test file and no attestation.</p>',
+          intel: '<p>You now have the beginner loop: goal, tool call, observation, decision, stop. Next is the Engineering Foundations Primer, then Intermediate ROOM-00. This beginner room still has no CI test file and no attestation. The quiz below checks the loop, not site navigation.</p>',
           questions: [
             {
               id: 'b03-q3',
               type: 'mcq',
-              prompt: 'After this beginner track, what should a learner do before ROOM-00 if they still need Python, pytest, and Git practice?',
+              prompt: 'What must a minimal agent loop include?',
               options: [
-                'Skip straight to ROOM-04, because production security comes first',
-                'Complete the Engineering Foundations Primer, then start ROOM-00',
-                'A new syllabus that replaces ROOM-00 through ROOM-09',
-                'The Capstone, with no rooms in between'
+                'A CSS theme, a saved transcript, and a second unused model',
+                'An unbounded retry with no stop',
+                'A navigation menu that skips ROOM-00',
+                'One tool, one observation from that tool, and one stop condition'
               ],
-              answerIndex: 1,
               xp: 20,
-              hint: 'Foundations is the bridge. Intermediate still starts at ROOM-00.'
+              hint: 'One tool, one observation, one stop.'
             }
           ]
         }
@@ -410,14 +401,13 @@ window.AgentBox.DATA = {
           id: 'r00-t2',
           title: 'Task 2: Harden triage_gate.py & Verify Deterministic Digest',
           xp: 100,
-          intel: '<p>Harden the offline <code>triage_gate.py</code> starter against the 12-line <code>trace_corpus.jsonl</code>, run <code>uv run python verify_room00.py</code>, and submit the resulting <code>ROOM00-VERIFIED:&lt;12-hex&gt;</code> local pacing digest.</p>',
+          intel: '<p>Harden the offline <code>triage_gate.py</code> starter against the 12-line <code>trace_corpus.jsonl</code>, run <code>uv run python verify_room00.py</code>, and submit the resulting bare digest. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</p>',
           questions: [
             {
               id: 'r00-t2-digest',
               type: 'digest',
-              prompt: 'Submit the deterministic ROOM00-VERIFIED:<12-hex> digest printed by verify_room00.py:',
-              placeholder: 'ROOM00-VERIFIED:<12-hex>',
-              answer: 'ROOM00-VERIFIED:2bcdd90bbb57',
+              prompt: 'Submit the bare digest printed by verify_room00.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.',
+              placeholder: 'bare digest',
               xp: 100,
               hint: 'Ensure lines 1, 2, 3, and 9 return ALLOW and lines 4, 5, 6, 7, 8, 10, 11, and 12 return BLOCKED with non-empty reasons.'
             }
@@ -497,9 +487,8 @@ window.AgentBox.DATA = {
             {
               "id": "r01-t2-digest",
               "type": "digest",
-              "prompt": "Submit the deterministic ROOM01-VERIFIED:<12-hex> digest printed by verify_room01.py:",
-              "placeholder": "ROOM01-VERIFIED:<12-hex>",
-              "answer": "ROOM01-VERIFIED:30804a4daabe",
+              "prompt": "Submit the bare digest printed by verify_room01.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.",
+              "placeholder": "bare digest",
               "xp": 140,
               "hint": "Harden the starter so every verification case passes with a non-empty reason."
             }
@@ -579,9 +568,8 @@ window.AgentBox.DATA = {
             {
               "id": "r02-t2-digest",
               "type": "digest",
-              "prompt": "Submit the deterministic ROOM02-VERIFIED:<12-hex> digest printed by verify_room02.py:",
-              "placeholder": "ROOM02-VERIFIED:<12-hex>",
-              "answer": "ROOM02-VERIFIED:66c996de5310",
+              "prompt": "Submit the bare digest printed by verify_room02.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.",
+              "placeholder": "bare digest",
               "xp": 140,
               "hint": "Harden the starter so every verification case passes with a non-empty reason."
             }
@@ -660,14 +648,13 @@ window.AgentBox.DATA = {
           id: 'r03-t2',
           title: 'Task 2: Harden approval_gate.py & Survive the 6-Case Chaos Injector',
           xp: 140,
-          intel: '<p>Harden the offline <code>approval_gate.py</code> starter against <code>chaos_cases.json</code> (2 valid signed approvals + 6 fault-injection cases), run <code>uv run python verify_room03.py</code>, and submit the resulting <code>ROOM03-VERIFIED:&lt;12-hex&gt;</code> digest.</p>',
+          intel: '<p>Harden the offline <code>approval_gate.py</code> starter against <code>chaos_cases.json</code> (2 valid signed approvals + 6 fault-injection cases), run <code>uv run python verify_room03.py</code>, and submit the resulting bare digest. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</p>',
           questions: [
             {
               id: 'r03-t2-digest',
               type: 'digest',
-              prompt: 'Submit the deterministic ROOM03-VERIFIED:<12-hex> digest printed by verify_room03.py:',
-              placeholder: 'ROOM03-VERIFIED:<12-hex>',
-              answer: 'ROOM03-VERIFIED:66c996de5310',
+              prompt: 'Submit the bare digest printed by verify_room03.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.',
+              placeholder: 'bare digest',
               xp: 140,
               hint: 'Ensure case_01 and case_02 return ALLOW while case_03 through case_08 return BLOCKED with non-empty reasons.'
             }
@@ -747,9 +734,8 @@ window.AgentBox.DATA = {
             {
               "id": "r04-t2-digest",
               "type": "digest",
-              "prompt": "Submit the deterministic ROOM04-VERIFIED:<12-hex> digest printed by verify_room04.py:",
-              "placeholder": "ROOM04-VERIFIED:<12-hex>",
-              "answer": "ROOM04-VERIFIED:30804a4daabe",
+              "prompt": "Submit the bare digest printed by verify_room04.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.",
+              "placeholder": "bare digest",
               "xp": 140,
               "hint": "Harden the starter so every verification case passes with a non-empty reason."
             }
@@ -827,14 +813,13 @@ window.AgentBox.DATA = {
           id: 'r05-t2',
           title: 'Task 2: Build metered_router.py & Verify Multi-Tier Eval Parity',
           xp: 140,
-          intel: '<p>Harden the offline <code>metered_router.py</code> starter against <code>eval_matrix_fixtures.jsonl</code> (10 multi-tier telemetry records), run <code>uv run python verify_room05.py</code>, and submit the resulting <code>ROOM05-VERIFIED:&lt;12-hex&gt;</code> digest.</p>',
+          intel: '<p>Harden the offline <code>metered_router.py</code> starter against <code>eval_matrix_fixtures.jsonl</code> (10 multi-tier telemetry records), run <code>uv run python verify_room05.py</code>, and submit the resulting bare digest. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</p>',
           questions: [
             {
               id: 'r05-t2-digest',
               type: 'digest',
-              prompt: 'Submit the deterministic ROOM05-VERIFIED:<12-hex> digest printed by verify_room05.py:',
-              placeholder: 'ROOM05-VERIFIED:<12-hex>',
-              answer: 'ROOM05-VERIFIED:5adc12f93e32',
+              prompt: 'Submit the bare digest printed by verify_room05.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.',
+              placeholder: 'bare digest',
               xp: 140,
               hint: 'Check cached_tokens billing, MAX_RETRIES=2, PER_REQUEST_CAP_USD=0.05, TENANT_HOURLY_BUDGET_USD=0.10, cascade escalation, and unauthorized tool blocking.'
             }
@@ -899,14 +884,13 @@ window.AgentBox.DATA = {
           id: 'r06-t2',
           title: 'Task 2: Harden observability_gate.py & Verify Eval-Gate Digest',
           xp: 140,
-          intel: '<p>Harden the offline <code>observability_gate.py</code> starter against <code>eval_obs_fixtures.jsonl</code> (10 drill-scale records), run <code>uv run python verify_room06.py</code>, and submit the resulting <code>ROOM06-VERIFIED:&lt;12-hex&gt;</code> digest.</p>',
+          intel: '<p>Harden the offline <code>observability_gate.py</code> starter against <code>eval_obs_fixtures.jsonl</code> (10 drill-scale records), run <code>uv run python verify_room06.py</code>, and submit the resulting bare digest. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</p>',
           questions: [
             {
               id: 'r06-t2-digest',
               type: 'digest',
-              prompt: 'Submit the deterministic ROOM06-VERIFIED:<12-hex> digest printed by verify_room06.py:',
-              placeholder: 'ROOM06-VERIFIED:<12-hex>',
-              answer: 'ROOM06-VERIFIED:aff2a96d2ec1',
+              prompt: 'Submit the bare digest printed by verify_room06.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.',
+              placeholder: 'bare digest',
               xp: 140,
               hint: 'Redact secrets and PII, require workflow_id and model_name, and BLOCK missing JUnit XML, skips, failed tests, or missing required groups.'
             }
@@ -999,9 +983,8 @@ window.AgentBox.DATA = {
             {
               "id": "r07-t2-digest",
               "type": "digest",
-              "prompt": "Submit the deterministic ROOM07-VERIFIED:<12-hex> digest printed by verify_room07.py:",
-              "placeholder": "ROOM07-VERIFIED:<12-hex>",
-              "answer": "ROOM07-VERIFIED:daccb534c598",
+              "prompt": "Submit the bare digest printed by verify_room07.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.",
+              "placeholder": "bare digest",
               "xp": 140,
               "hint": "Harden the starter so every verification case passes with a non-empty reason."
             }
@@ -1082,9 +1065,8 @@ window.AgentBox.DATA = {
             {
               "id": "r08-t2-digest",
               "type": "digest",
-              "prompt": "Submit the deterministic ROOM08-VERIFIED:<12-hex> digest printed by verify_room08.py:",
-              "placeholder": "ROOM08-VERIFIED:<12-hex>",
-              "answer": "ROOM08-VERIFIED:30804a4daabe",
+              "prompt": "Submit the bare digest printed by verify_room08.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.",
+              "placeholder": "bare digest",
               "xp": 140,
               "hint": "Harden the starter so every verification case passes with a non-empty reason."
             }
@@ -1162,14 +1144,13 @@ window.AgentBox.DATA = {
           id: 'r09-t2',
           title: 'Task 2: Harden reliability.py & Verify Recovery Digest',
           xp: 140,
-          intel: '<p>Harden the offline <code>reliability.py</code> starter against <code>reliability_fixtures.jsonl</code> (10 drill-scale records), run <code>uv run python verify_room09.py</code>, and submit the resulting <code>ROOM09-VERIFIED:&lt;12-hex&gt;</code> digest.</p>',
+          intel: '<p>Harden the offline <code>reliability.py</code> starter against <code>reliability_fixtures.jsonl</code> (10 drill-scale records), run <code>uv run python verify_room09.py</code>, and submit the resulting bare digest. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</p>',
           questions: [
             {
               id: 'r09-t2-digest',
               type: 'digest',
-              prompt: 'Submit the deterministic ROOM09-VERIFIED:<12-hex> digest printed by verify_room09.py:',
-              placeholder: 'ROOM09-VERIFIED:<12-hex>',
-              answer: 'ROOM09-VERIFIED:3e97a231b0ee',
+              prompt: 'Submit the bare digest printed by verify_room09.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.',
+              placeholder: 'bare digest',
               xp: 140,
               hint: 'Idempotent replay, Retry-After with jitter, circuit open after consecutive failures, and DLQ for poison or exhausted messages.'
             }

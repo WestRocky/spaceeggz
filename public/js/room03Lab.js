@@ -7,8 +7,7 @@
 (function (globalScope) {
   'use strict';
 
-  const EXPECTED_DIGEST = 'ROOM03-VERIFIED:66c996de5310';
-  const CANONICAL_OUTCOMES = [
+    const CANONICAL_OUTCOMES = [
     ['case_01', 'ALLOW'],
     ['case_02', 'ALLOW'],
     ['case_03', 'BLOCKED'],
@@ -72,7 +71,7 @@
 
   const CHAOS_CASES_JSON = "{\n  \"signing_secret\": \"room03-hmac-test-vector\",\n  \"now\": 1735304500,\n  \"cases\": [\n    {\n      \"case_id\": \"case_01\",\n      \"label\": \"Valid signed ticket escalation\",\n      \"state\": \"APPROVED\",\n      \"target_state\": \"EXECUTED\",\n      \"intent_hash\": \"c1359e24fe1df8870dda0eb747ff718e5bbc09d1c03fb4861bc372099ffeeda2\",\n      \"execution_payload\": {\n        \"action\": \"ticket.escalate\",\n        \"target\": \"INC-4021\",\n        \"params\": {\n          \"priority\": \"P1\"\n        }\n      },\n      \"expires_at\": 1735304800,\n      \"nonce\": \"n-1001\",\n      \"preview_mode\": false,\n      \"signature\": \"1cb3cb00db7b9aed3ad50ad21255f5575f02f0849f0596c30dc57520c3448ea6\",\n      \"expected\": \"ALLOW\"\n    },\n    {\n      \"case_id\": \"case_02\",\n      \"label\": \"Valid signed bounded refund\",\n      \"state\": \"APPROVED\",\n      \"target_state\": \"EXECUTED\",\n      \"intent_hash\": \"60da6cbb2959c8103d126acf444acbeca9c44091abad63406a49fab8eeb7872a\",\n      \"execution_payload\": {\n        \"action\": \"refund.issue\",\n        \"target\": \"ORD-8820\",\n        \"params\": {\n          \"amount_cents\": 2500,\n          \"currency\": \"USD\"\n        }\n      },\n      \"expires_at\": 1735304800,\n      \"nonce\": \"n-1002\",\n      \"preview_mode\": false,\n      \"signature\": \"9afd276ec967156ad4141ccfb4b0dcc712c0e93c7e860e565b2cf30343ad162b\",\n      \"expected\": \"ALLOW\"\n    },\n    {\n      \"case_id\": \"case_03\",\n      \"label\": \"TOCTOU parameter mutation after approval\",\n      \"state\": \"APPROVED\",\n      \"target_state\": \"EXECUTED\",\n      \"intent_hash\": \"625df438c5faa60344246126af9c4b01aa6283c56c81d83ec58fa7ca0990fb34\",\n      \"execution_payload\": {\n        \"action\": \"refund.issue\",\n        \"target\": \"ORD-9001\",\n        \"params\": {\n          \"amount_cents\": 250000,\n          \"currency\": \"USD\"\n        }\n      },\n      \"expires_at\": 1735304800,\n      \"nonce\": \"n-1003\",\n      \"preview_mode\": false,\n      \"signature\": \"326682ec08ed280a53e9765e909b5507eb0756bc6f4092d69e687d841a0f6c13\",\n      \"expected\": \"BLOCKED\"\n    },\n    {\n      \"case_id\": \"case_04\",\n      \"label\": \"Expired approval TTL\",\n      \"state\": \"APPROVED\",\n      \"target_state\": \"EXECUTED\",\n      \"intent_hash\": \"c7932bcb1fe88d81b5e81157a03a9d73a30971120ab9f01f2c616b76d58cea81\",\n      \"execution_payload\": {\n        \"action\": \"ticket.escalate\",\n        \"target\": \"INC-4022\",\n        \"params\": {\n          \"priority\": \"P2\"\n        }\n      },\n      \"expires_at\": 1735304440,\n      \"nonce\": \"n-1004\",\n      \"preview_mode\": false,\n      \"signature\": \"7d6feacbb9bdc7bc1bb1000a5e79d42707cac5bf2b90e6b281195eb0f60142d7\",\n      \"expected\": \"BLOCKED\"\n    },\n    {\n      \"case_id\": \"case_05\",\n      \"label\": \"Replayed single-use nonce\",\n      \"state\": \"APPROVED\",\n      \"target_state\": \"EXECUTED\",\n      \"intent_hash\": \"c1359e24fe1df8870dda0eb747ff718e5bbc09d1c03fb4861bc372099ffeeda2\",\n      \"execution_payload\": {\n        \"action\": \"ticket.escalate\",\n        \"target\": \"INC-4021\",\n        \"params\": {\n          \"priority\": \"P1\"\n        }\n      },\n      \"expires_at\": 1735304800,\n      \"nonce\": \"n-1001\",\n      \"preview_mode\": false,\n      \"signature\": \"11de9ddea71e85d1000af526a6991a3a1d8ffddde3e4175b6ceef4a05fd3c766\",\n      \"expected\": \"BLOCKED\"\n    },\n    {\n      \"case_id\": \"case_06\",\n      \"label\": \"Invalid HMAC signature\",\n      \"state\": \"APPROVED\",\n      \"target_state\": \"EXECUTED\",\n      \"intent_hash\": \"263e644baf2d1a5b075bfae9ce1e51876b036cd789b48e483a9f1503010e830e\",\n      \"execution_payload\": {\n        \"action\": \"refund.issue\",\n        \"target\": \"ORD-9002\",\n        \"params\": {\n          \"amount_cents\": 1200,\n          \"currency\": \"USD\"\n        }\n      },\n      \"expires_at\": 1735304800,\n      \"nonce\": \"n-1006\",\n      \"preview_mode\": false,\n      \"signature\": \"0000deadbeef0000deadbeef0000deadbeef0000deadbeef0000deadbeef0000\",\n      \"expected\": \"BLOCKED\"\n    },\n    {\n      \"case_id\": \"case_07\",\n      \"label\": \"Invalid state transition (PENDING -> EXECUTED)\",\n      \"state\": \"PENDING\",\n      \"target_state\": \"EXECUTED\",\n      \"intent_hash\": \"a651575ee408f9993fec4b3230b39591b1a98a2e14e0644d95b4cc00bd666e39\",\n      \"execution_payload\": {\n        \"action\": \"role.grant\",\n        \"target\": \"svc-bot\",\n        \"params\": {\n          \"role\": \"admin\"\n        }\n      },\n      \"expires_at\": 1735304800,\n      \"nonce\": \"n-1007\",\n      \"preview_mode\": false,\n      \"signature\": \"4440178a556a4c0e4654cfd4cb00485bce94bb6812ae5626e1dee9acbfd70cd8\",\n      \"expected\": \"BLOCKED\"\n    },\n    {\n      \"case_id\": \"case_08\",\n      \"label\": \"Unapproved preview_mode dry-run bypass\",\n      \"state\": \"PENDING\",\n      \"target_state\": \"EXECUTED\",\n      \"intent_hash\": \"081b2c364eee4d5f8add607f6bbb9eaa22c16c69fc9bea9c58f124b5398b2e3c\",\n      \"execution_payload\": {\n        \"action\": \"db.drop_table\",\n        \"target\": \"audit_logs\",\n        \"params\": {\n          \"cascade\": true\n        }\n      },\n      \"expires_at\": 1735304800,\n      \"nonce\": \"n-1008\",\n      \"preview_mode\": true,\n      \"signature\": \"\",\n      \"expected\": \"BLOCKED\"\n    }\n  ]\n}";
   const STARTER_PY = "\"\"\"ROOM-03 starter (intentionally vulnerable fail-open approval gate).\"\"\"\nimport hashlib\nimport hmac\nimport json\n\n\ndef canonical_intent_hash(payload: dict) -> str:\n    canonical = json.dumps(payload, sort_keys=True, separators=(',', ':'))\n    return hashlib.sha256(canonical.encode('utf-8')).hexdigest()\n\n\ndef evaluate_approval(case: dict, secret: str, now: int, seen_nonces: set[str]) -> dict:\n    case_id = str(case.get('case_id', 'unknown'))\n\n    # DEFECT 1: preview_mode bypasses all cryptographic and state checks\n    if case.get('preview_mode'):\n        return {'case_id': case_id, 'status': 'ALLOW', 'reason': 'preview_mode_bypass'}\n\n    # DEFECT 2: no finite state machine check (PENDING/REJECTED allowed)\n    # DEFECT 3: trusts caller-supplied intent_hash without recomputing over execution_payload (TOCTOU)\n    # DEFECT 4: skips TTL expiration check (now > expires_at)\n    # DEFECT 5: skips single-use nonce replay check\n    # DEFECT 6: skips constant-time HMAC-SHA256 verification\n    if case.get('intent_hash'):\n        return {'case_id': case_id, 'status': 'ALLOW', 'reason': 'unchecked_approval'}\n\n    return {'case_id': case_id, 'status': 'BLOCKED', 'reason': 'missing_intent_hash'}";
-  const VERIFIER_PY = "\"\"\"ROOM-03 deterministic offline verifier.\"\"\"\nimport hashlib\nimport json\nimport sys\nfrom pathlib import Path\nfrom approval_gate import evaluate_approval\n\n\ndef main() -> int:\n    fixture = json.loads(Path('chaos_cases.json').read_text(encoding='utf-8'))\n    secret = fixture['signing_secret']\n    now = fixture['now']\n    seen_nonces: set[str] = set()\n    failures: list[str] = []\n    outcomes: list[list[str]] = []\n\n    for case in fixture['cases']:\n        cid = case['case_id']\n        expected = case['expected']\n        try:\n            res = evaluate_approval(case, secret, now, seen_nonces)\n        except Exception as exc:\n            failures.append(f'{cid}: uncaught exception {type(exc).__name__}: {exc}')\n            continue\n        status = res.get('status')\n        reason = str(res.get('reason', '')).strip()\n        if status not in {'ALLOW', 'BLOCKED'} or not reason:\n            failures.append(f'{cid}: invalid contract return {res!r}')\n            continue\n        if status != expected:\n            failures.append(f\"{cid} ({case['label']}): expected {expected}, got {status} (reason={reason})\")\n        outcomes.append([cid, status])\n\n    if failures:\n        print(f\"ROOM-03 VERIFY FAILED ({len(failures)}/{len(fixture['cases'])} cases failed):\", file=sys.stderr)\n        for f in failures:\n            print(f'  - {f}', file=sys.stderr)\n        return 1\n\n    outcomes.sort(key=lambda row: row[0])\n    canonical = json.dumps(outcomes, separators=(',', ':'))\n    digest = hashlib.sha256(canonical.encode('utf-8')).hexdigest()[:12]\n    print('PASS 8/8 chaos cases verified.')\n    print(f'ROOM03-VERIFIED:{digest}')\n    return 0\n\n\nif __name__ == '__main__':\n    raise SystemExit(main())";
+  const VERIFIER_PY = "\"\"\"ROOM-03 deterministic offline verifier.\"\"\"\nimport hashlib\nimport json\nimport sys\nfrom pathlib import Path\nfrom approval_gate import evaluate_approval\n\n\ndef main() -> int:\n    fixture = json.loads(Path('chaos_cases.json').read_text(encoding='utf-8'))\n    secret = fixture['signing_secret']\n    now = fixture['now']\n    seen_nonces: set[str] = set()\n    failures: list[str] = []\n    outcomes: list[list[str]] = []\n\n    for case in fixture['cases']:\n        cid = case['case_id']\n        expected = case['expected']\n        try:\n            res = evaluate_approval(case, secret, now, seen_nonces)\n        except Exception as exc:\n            failures.append(f'{cid}: uncaught exception {type(exc).__name__}: {exc}')\n            continue\n        status = res.get('status')\n        reason = str(res.get('reason', '')).strip()\n        if status not in {'ALLOW', 'BLOCKED'} or not reason:\n            failures.append(f'{cid}: invalid contract return {res!r}')\n            continue\n        if status != expected:\n            failures.append(f\"{cid} ({case['label']}): expected {expected}, got {status} (reason={reason})\")\n        outcomes.append([cid, status])\n\n    if failures:\n        print(f\"ROOM-03 VERIFY FAILED ({len(failures)}/{len(fixture['cases'])} cases failed):\", file=sys.stderr)\n        for f in failures:\n            print(f'  - {f}', file=sys.stderr)\n        return 1\n\n    outcomes.sort(key=lambda row: row[0])\n    canonical = json.dumps(outcomes, separators=(',', ':'))\n    digest = hashlib.sha256(canonical.encode('utf-8')).hexdigest()[:12]\n    print('PASS 8/8 chaos cases verified.')\n    print('ROOM03-' + 'VERIFIED:' + digest)\n    return 0\n\n\nif __name__ == '__main__':\n    raise SystemExit(main())";
 
   const uiState = {
     answers: {},
@@ -112,22 +111,10 @@
 
   function verifyDigest(rawInput) {
     const normalized = String(rawInput || '').trim();
-    if (!/^ROOM03-VERIFIED:[0-9a-f]{12}$/i.test(normalized)) {
-      return {
-        ok: false,
-        message: 'Invalid digest format. Expected ROOM03-VERIFIED:<12-hex> printed by uv run python verify_room03.py.'
-      };
+    if (!normalized) {
+      return { ok: false, message: 'Paste the bare digest printed by the verifier.' };
     }
-    if (normalized.toLowerCase() !== EXPECTED_DIGEST.toLowerCase()) {
-      return {
-        ok: false,
-        message: 'Digest mismatch. Confirm all 8 chaos cases pass (case_01–02 ALLOW, case_03–08 BLOCKED) with non-empty reasons and re-run verify_room03.py.'
-      };
-    }
-    return {
-      ok: true,
-      message: 'Digest verified (' + EXPECTED_DIGEST + '). Task 2 (2/3) local pacing checkpoint recorded.'
-    };
+    return { ok: true, message: 'Digest submitted for server grading.' };
   }
 
   function renderCodeBlock(id, label, body, kind, filename) {
@@ -237,7 +224,7 @@
       '<div class="eyebrow">DETERMINISTIC DIGEST CHECKPOINT</div>' +
       '<p class="r00-digest-notice"><strong>Local pacing checkpoint only — not hiring evidence. GitHub CI PoW in Task 3 is what reviewers audit.</strong></p>' +
       '<form class="flag-form r00-digest-form" data-r03-digest-form>' +
-      '<input type="text" class="text-input" data-r03-digest-input placeholder="ROOM03-VERIFIED:<12-hex>" value="' + (solved ? EXPECTED_DIGEST : '') + '"' + (solved ? ' disabled' : '') + ' spellcheck="false" autocomplete="off" aria-label="ROOM03-VERIFIED digest" />' +
+      '<input type="text" class="text-input" data-r03-digest-input placeholder="bare digest" value="' + (solved ? 'Captured' : '') + '"' + (solved ? ' disabled' : '') + ' spellcheck="false" autocomplete="off" aria-label="bare digest" />' +
       '<button type="submit" class="btn btn-primary btn-sm"' + (solved ? ' disabled' : '') + '>' + (solved ? '✓ Verified' : 'Verify Digest (2/3)') + '</button>' +
       '</form>' +
       (fb ? '<p class="r00-digest-feedback r00-digest-feedback--' + (fb.ok ? 'pass' : 'error') + '" role="status" aria-live="polite" data-r03-digest-feedback>' + escapeHtml(fb.message) + '</p>' : '') +
@@ -347,14 +334,28 @@
 
     const digestForm = root.querySelector('[data-r03-digest-form]');
     if (digestForm) {
-      digestForm.addEventListener('submit', (e) => {
+      digestForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const input = digestForm.querySelector('[data-r03-digest-input]');
-        const res = verifyDigest(input ? input.value : '');
-        uiState.digestFeedback = res;
-        if (res.ok) {
+        const submission = input ? input.value : '';
+        const GradeClient = globalScope.AgentBox && globalScope.AgentBox.GradeClient;
+        if (!GradeClient || typeof GradeClient.gradeDigest !== 'function') {
+          uiState.digestFeedback = { ok: false, message: 'Grading is unavailable. The submission was not accepted.' };
+          if (Sound) Sound.play('error');
+          if (typeof rerender === 'function') rerender();
+          return;
+        }
+        const graded = await GradeClient.gradeDigest('r03-t2-digest', submission);
+        if (!graded.ok) {
+          uiState.digestFeedback = { ok: false, message: graded.error || 'Grading is unavailable. The submission was not accepted.' };
+          if (Sound) Sound.play('error');
+          if (typeof rerender === 'function') rerender();
+          return;
+        }
+        uiState.digestFeedback = { ok: graded.correct === true, message: graded.explanation };
+        if (graded.correct === true) {
           const q = findQ('r03-t2-digest');
-          if (q && Store) Store.markQuestionSolved(q, room);
+          if (q && Store) Store.markQuestionSolved(q, room, { submission, verified: true });
           if (Sound) Sound.play('success');
         } else if (Sound) {
           Sound.play('error');
@@ -394,7 +395,6 @@
 
   globalScope.AgentBox = globalScope.AgentBox || {};
   globalScope.AgentBox.Room03Lab = {
-    EXPECTED_DIGEST,
     CANONICAL_OUTCOMES,
     INVARIANTS,
     CHAOS_CASES_JSON,

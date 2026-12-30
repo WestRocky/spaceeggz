@@ -59,6 +59,15 @@ async function waitForReady(base, child, timeoutMs = 45000) {
 }
 
 test('wrangler pages dev serves assets, sitemap routes, redirects, API, and real 404s', async (t) => {
+  const migrate = spawn(
+    process.execPath,
+    ['node_modules/wrangler/bin/wrangler.js', 'd1', 'migrations', 'apply', 'spaceeggz-agentbox-db', '--local'],
+    { cwd: process.cwd(), env: { ...process.env, CI: '1' }, stdio: ['ignore', 'pipe', 'pipe'] }
+  );
+  await new Promise((resolve, reject) => {
+    migrate.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`d1 migrate exited ${code}`))));
+    migrate.on('error', reject);
+  });
   const port = await freePort();
   const child = spawn(
     process.execPath,
@@ -111,4 +120,16 @@ test('wrangler pages dev serves assets, sitemap routes, redirects, API, and real
   assert.match(apiType, /application\/json/);
   const payload = await api.json();
   assert.equal(typeof payload, 'object');
+
+  const grade = await fetch(base + '/api/grade', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: base },
+    body: JSON.stringify({ questionId: 'b01-q1', kind: 'mcq', selectedIndex: 2 })
+  });
+  assert.equal(grade.status, 200);
+  const graded = await grade.json();
+  assert.equal(graded.ok, true);
+  assert.equal(graded.correct, true);
+  assert.equal(typeof graded.explanation, 'string');
+  assert.equal('answerIndex' in graded, false);
 });

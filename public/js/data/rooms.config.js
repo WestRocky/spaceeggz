@@ -75,7 +75,7 @@ const ROOMS = [
     prerequisiteId: null,
     taskCount: 3,
     labId: "beginner-agent-loop",
-    labTitle: "Classify chatbot vs agent traces",
+    labTitle: "Write a classifyTrace function",
     badgeId: "beginner-agent-loop",
     routes: { room: "/beginner/01", pow: null },
     quickNav: "open beginner-01",
@@ -102,7 +102,7 @@ const ROOMS = [
     prerequisiteId: "beginner-01",
     taskCount: 3,
     labId: "beginner-tool-call",
-    labTitle: "Match a request to a typed tool call",
+    labTitle: "Write a tool-call harness",
     badgeId: "beginner-tool-call",
     routes: { room: "/beginner/02", pow: null },
     quickNav: "open beginner-02",
@@ -129,7 +129,7 @@ const ROOMS = [
     prerequisiteId: "beginner-02",
     taskCount: 3,
     labId: "beginner-step-loop",
-    labTitle: "Order a three-step agent loop",
+    labTitle: "Write a minimal agent loop",
     badgeId: "beginner-step-loop",
     routes: { room: "/beginner/03", pow: null },
     quickNav: "open beginner-03",
@@ -792,6 +792,23 @@ function curriculumLabel() {
   return `3 Beginner Lessons · ${FOUNDATIONS_STAGE.moduleCount} Foundations Primer Modules · 10 Production Rooms (ROOM-00–09) · ~${total[0]}–${total[1]}h production engineering + Capstone`;
 }
 
+function curriculumSplit() {
+  const beginner = roomsForTrack("beginner");
+  const intermediate = roomsForTrack("intermediate");
+  const mastery = roomsForTrack("mastery");
+  const first = (list) => (list[0] && list[0].code) || "";
+  const lastNum = (list) => String((list[list.length - 1] && list[list.length - 1].code) || "").replace("ROOM-", "");
+  return {
+    beginnerCount: beginner.length,
+    intermediateCount: intermediate.length,
+    masteryCount: mastery.length,
+    beginnerLabel: `${beginner.length} beginner lessons`,
+    intermediateLabel: `Intermediate (${first(intermediate)}–${lastNum(intermediate)})`,
+    masteryLabel: `Mastery (${first(mastery)}–${lastNum(mastery)})`,
+    sentence: `${beginner.length} beginner lessons, then Intermediate (${first(intermediate)}–${lastNum(intermediate)}), then Mastery (${first(mastery)}–${lastNum(mastery)})`
+  };
+}
+
 function workflowSnippet(roomOrId) {
   const room = typeof roomOrId === "string" ? roomById(roomOrId) : roomOrId;
   if (!room || !room.ci || !room.ci.attested || !room.ci.workflow || !room.ci.testFile) {
@@ -1142,6 +1159,7 @@ const api = {
   project,
   curriculumHours,
   curriculumLabel,
+  curriculumSplit,
   publicRoutes,
   pageMeta,
   foundationsStage: FOUNDATIONS_STAGE,
@@ -1172,6 +1190,7 @@ export {
   project,
   curriculumHours,
   curriculumLabel,
+  curriculumSplit,
   publicRoutes,
   pageMeta,
   FOUNDATIONS_STAGE as foundationsStage,

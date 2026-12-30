@@ -4,8 +4,7 @@
 (function (globalScope) {
   'use strict';
 
-  const EXPECTED_DIGEST = 'ROOM09-VERIFIED:3e97a231b0ee';
-  const DIAGNOSTICS = [
+    const DIAGNOSTICS = [
     { id: 'diag_idem', title: '1. Idempotent writes', scenario: 'create_invoice times out after the provider may have accepted the write. What should the worker do?', options: [ { value: '', label: 'Select control…' }, { value: 'new_body', label: 'Retry immediately with a new request body' }, { value: 'same_key', label: 'Retry with the same idempotency key and consult recorded write state' }, { value: 'admin', label: 'Give the agent a second admin key' } ], expected: 'same_key' },
     { id: 'diag_429', title: '2. Rate-limit backoff', scenario: 'The provider returns HTTP 429 with Retry-After. Which policy is safe?', options: [ { value: '', label: 'Select control…' }, { value: 'tight', label: 'Retry immediately in a tight loop' }, { value: 'jitter', label: 'Honor Retry-After, back off with jitter, and stop at the retry budget' }, { value: 'scale', label: 'Open more workers so 429s are absorbed by parallelism' } ], expected: 'jitter' },
     { id: 'diag_dlq', title: '3. Circuit breaker and DLQ', scenario: 'A poison payload keeps failing and consecutive upstream errors pile up. What happens?', options: [ { value: '', label: 'Select control…' }, { value: 'forever', label: 'Retry forever so no message is lost' }, { value: 'open_dlq', label: 'Open the circuit after consecutive failures and park poison/exhausted messages on a DLQ' }, { value: 'drop', label: 'Drop the payload so the worker pool stays free' } ], expected: 'open_dlq' }
@@ -13,7 +12,7 @@
 
   const FIXTURES_JSONL = "{\"event_id\":\"rel_01\",\"idempotency_key\":\"inv-1\",\"provider_status\":200,\"retries\":0}\n{\"event_id\":\"rel_02\",\"idempotency_key\":\"inv-1\",\"provider_status\":200,\"retries\":1}\n{\"event_id\":\"rel_03\",\"idempotency_key\":\"inv-2\",\"provider_status\":429,\"retries\":0,\"retry_after\":2}\n{\"event_id\":\"rel_04\",\"idempotency_key\":\"inv-3\",\"provider_status\":429,\"retries\":0}\n{\"event_id\":\"rel_05\",\"idempotency_key\":\"inv-4\",\"provider_status\":429,\"retries\":3,\"retry_after\":4}\n{\"event_id\":\"rel_06\",\"idempotency_key\":\"inv-5\",\"provider_status\":500,\"retries\":1}\n{\"event_id\":\"rel_07\",\"idempotency_key\":\"inv-6\",\"provider_status\":500,\"retries\":3}\n{\"event_id\":\"rel_08\",\"idempotency_key\":\"inv-7\",\"provider_status\":200,\"retries\":0,\"poison\":true}\n{\"event_id\":\"rel_09\",\"idempotency_key\":\"\",\"provider_status\":200,\"retries\":0}\n{\"event_id\":\"rel_10\",\"idempotency_key\":\"inv-8\",\"provider_status\":500,\"retries\":0}\n";
   const STARTER_PY = "\"\"\"ROOM-09 starter (intentionally vulnerable reliability worker).\"\"\"\nclass ReliabilityWorker:\n    def __init__(self):\n        self.writes = {}\n        self.dlq = []\n        self.consecutive_failures = 0\n        self.circuit_open = False\n\n    def handle(self, record):\n        # DEFECT 1: no idempotency key check (duplicate writes)\n        # DEFECT 2: retries 429s immediately and ignores Retry-After\n        # DEFECT 3: no circuit breaker after consecutive upstream failures\n        # DEFECT 4: poison messages are dropped instead of parked on a DLQ\n        key = record.get(\"idempotency_key\") or record[\"event_id\"]\n        self.writes[key] = record[\"event_id\"]\n        return {\n            \"event_id\": record[\"event_id\"],\n            \"decision\": \"ALLOW\",\n            \"reason\": \"unbounded_passthrough\",\n        }\n";
-  const VERIFIER_PY = "\"\"\"ROOM-09 deterministic offline verifier.\"\"\"\nimport hashlib\nimport json\nimport sys\nfrom pathlib import Path\nfrom reliability import ReliabilityWorker\n\nEXPECTED = {\n    \"rel_01\": \"ALLOW\",\n    \"rel_02\": \"ALLOW\",\n    \"rel_03\": \"RETRY\",\n    \"rel_04\": \"BLOCKED\",\n    \"rel_05\": \"BLOCKED\",\n    \"rel_06\": \"RETRY\",\n    \"rel_07\": \"BLOCKED\",\n    \"rel_08\": \"BLOCKED\",\n    \"rel_09\": \"BLOCKED\",\n    \"rel_10\": \"BLOCKED\",\n}\n\n\ndef main() -> int:\n    worker = ReliabilityWorker()\n    lines = Path(\"reliability_fixtures.jsonl\").read_text(encoding=\"utf-8\").splitlines()\n    failures = []\n    outcomes = []\n    for line in lines:\n        if not line.strip():\n            continue\n        rec = json.loads(line)\n        eid = rec[\"event_id\"]\n        try:\n            res = worker.handle(rec)\n        except Exception as exc:\n            failures.append(f\"{eid}: uncaught exception {type(exc).__name__}: {exc}\")\n            continue\n        decision = res.get(\"decision\")\n        reason = str(res.get(\"reason\", \"\")).strip()\n        if decision not in {\"ALLOW\", \"RETRY\", \"BLOCKED\"} or not reason:\n            failures.append(f\"{eid}: invalid contract return {res!r}\")\n            continue\n        if decision != EXPECTED[eid]:\n            failures.append(f\"{eid}: decision mismatch (expected {EXPECTED[eid]}, got {decision}, reason={reason})\")\n        if eid == \"rel_02\" and not res.get(\"duplicate\"):\n            failures.append(\"rel_02: duplicate delivery was not treated as an idempotent no-op\")\n        outcomes.append([eid, decision])\n\n    if \"rel_05\" not in worker.dlq or \"rel_07\" not in worker.dlq or \"rel_08\" not in worker.dlq:\n        failures.append(\"poison or exhausted messages were not parked on the dead-letter queue\")\n\n    if failures:\n        print(f\"ROOM-09 VERIFY FAILED ({len(failures)} issues):\", file=sys.stderr)\n        for f in failures:\n            print(f\"  - {f}\", file=sys.stderr)\n        return 1\n\n    outcomes.sort(key=lambda row: row[0])\n    canonical = json.dumps(outcomes, separators=(\",\", \":\"))\n    digest = hashlib.sha256(canonical.encode(\"utf-8\")).hexdigest()[:12]\n    print(\"PASS 10/10 reliability records verified.\")\n    print(f\"ROOM09-VERIFIED:{digest}\")\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n";
+  const VERIFIER_PY = "\"\"\"ROOM-09 deterministic offline verifier.\"\"\"\nimport hashlib\nimport json\nimport sys\nfrom pathlib import Path\nfrom reliability import ReliabilityWorker\n\nEXPECTED = {\n    \"rel_01\": \"ALLOW\",\n    \"rel_02\": \"ALLOW\",\n    \"rel_03\": \"RETRY\",\n    \"rel_04\": \"BLOCKED\",\n    \"rel_05\": \"BLOCKED\",\n    \"rel_06\": \"RETRY\",\n    \"rel_07\": \"BLOCKED\",\n    \"rel_08\": \"BLOCKED\",\n    \"rel_09\": \"BLOCKED\",\n    \"rel_10\": \"BLOCKED\",\n}\n\n\ndef main() -> int:\n    worker = ReliabilityWorker()\n    lines = Path(\"reliability_fixtures.jsonl\").read_text(encoding=\"utf-8\").splitlines()\n    failures = []\n    outcomes = []\n    for line in lines:\n        if not line.strip():\n            continue\n        rec = json.loads(line)\n        eid = rec[\"event_id\"]\n        try:\n            res = worker.handle(rec)\n        except Exception as exc:\n            failures.append(f\"{eid}: uncaught exception {type(exc).__name__}: {exc}\")\n            continue\n        decision = res.get(\"decision\")\n        reason = str(res.get(\"reason\", \"\")).strip()\n        if decision not in {\"ALLOW\", \"RETRY\", \"BLOCKED\"} or not reason:\n            failures.append(f\"{eid}: invalid contract return {res!r}\")\n            continue\n        if decision != EXPECTED[eid]:\n            failures.append(f\"{eid}: decision mismatch (expected {EXPECTED[eid]}, got {decision}, reason={reason})\")\n        if eid == \"rel_02\" and not res.get(\"duplicate\"):\n            failures.append(\"rel_02: duplicate delivery was not treated as an idempotent no-op\")\n        outcomes.append([eid, decision])\n\n    if \"rel_05\" not in worker.dlq or \"rel_07\" not in worker.dlq or \"rel_08\" not in worker.dlq:\n        failures.append(\"poison or exhausted messages were not parked on the dead-letter queue\")\n\n    if failures:\n        print(f\"ROOM-09 VERIFY FAILED ({len(failures)} issues):\", file=sys.stderr)\n        for f in failures:\n            print(f\"  - {f}\", file=sys.stderr)\n        return 1\n\n    outcomes.sort(key=lambda row: row[0])\n    canonical = json.dumps(outcomes, separators=(\",\", \":\"))\n    digest = hashlib.sha256(canonical.encode(\"utf-8\")).hexdigest()[:12]\n    print(\"PASS 10/10 reliability records verified.\")\n    print(\"ROOM09-\" + \"VERIFIED:\" + digest)\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n";
 
   const uiState = { answers: {}, auditFeedback: null, digestFeedback: null };
 
@@ -42,13 +41,10 @@
 
   function verifyDigest(rawInput) {
     const normalized = String(rawInput || '').trim();
-    if (!/^ROOM09-VERIFIED:[0-9a-f]{12}$/i.test(normalized)) {
-      return { ok: false, message: 'Invalid digest format. Expected ROOM09-VERIFIED:<12-hex> printed by uv run python verify_room09.py.' };
+    if (!normalized) {
+      return { ok: false, message: 'Paste the bare digest printed by the verifier.' };
     }
-    if (normalized.toLowerCase() !== EXPECTED_DIGEST.toLowerCase()) {
-      return { ok: false, message: 'Digest mismatch. Re-run verify_room09.py after hardening reliability.py.' };
-    }
-    return { ok: true, message: 'Digest verified (' + EXPECTED_DIGEST + '). Task 2 (2/3) local pacing checkpoint recorded.' };
+    return { ok: true, message: 'Digest submitted for server grading.' };
   }
 
   function renderCodeBlock(id, label, body, kind, filename) {
@@ -112,7 +108,7 @@
       '<div class="r00-digest-dock"><div class="eyebrow">DETERMINISTIC DIGEST CHECKPOINT</div>' +
       '<p class="r00-digest-notice"><strong>Local pacing checkpoint only — not hiring evidence. GitHub CI PoW in Task 3 is what reviewers audit.</strong></p>' +
       '<form class="flag-form r00-digest-form" data-09-digest-form>' +
-      '<input type="text" class="text-input" data-09-digest-input placeholder="ROOM09-VERIFIED:<12-hex>" value="' + (solved ? EXPECTED_DIGEST : '') + '"' + (solved ? ' disabled' : '') + ' />' +
+      '<input type="text" class="text-input" data-09-digest-input placeholder="bare digest" value="' + (solved ? 'Captured' : '') + '"' + (solved ? ' disabled' : '') + ' />' +
       '<button type="submit" class="btn btn-primary btn-sm"' + (solved ? ' disabled' : '') + '>' + (solved ? '✓ Verified' : 'Verify Digest (2/3)') + '</button></form>' +
       (fb ? '<p class="r00-digest-feedback r00-digest-feedback--' + (fb.ok ? 'pass' : 'error') + '" role="status">' + escapeHtml(fb.message) + '</p>' : '') +
       '</div></section>'
@@ -169,14 +165,28 @@
       } else if (Sound) Sound.play('error');
       if (typeof rerender === 'function') rerender();
     });
-    root.querySelector('[data-09-digest-form]')?.addEventListener('submit', (e) => {
+    root.querySelector('[data-09-digest-form]')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const input = root.querySelector('[data-09-digest-input]');
-      const res = verifyDigest(input ? input.value : '');
-      uiState.digestFeedback = res;
-      if (res.ok) {
+      const submission = input ? input.value : '';
+      const GradeClient = globalScope.AgentBox && globalScope.AgentBox.GradeClient;
+      if (!GradeClient || typeof GradeClient.gradeDigest !== 'function') {
+        uiState.digestFeedback = { ok: false, message: 'Grading is unavailable. The submission was not accepted.' };
+        if (Sound) Sound.play('error');
+        if (typeof rerender === 'function') rerender();
+        return;
+      }
+      const graded = await GradeClient.gradeDigest('r09-t2-digest', submission);
+      if (!graded.ok) {
+        uiState.digestFeedback = { ok: false, message: graded.error || 'Grading is unavailable. The submission was not accepted.' };
+        if (Sound) Sound.play('error');
+        if (typeof rerender === 'function') rerender();
+        return;
+      }
+      uiState.digestFeedback = { ok: graded.correct === true, message: graded.explanation };
+      if (graded.correct === true) {
         const q = findQ('r09-t2-digest');
-        if (q && Store) Store.markQuestionSolved(q, room);
+        if (q && Store) Store.markQuestionSolved(q, room, { submission, verified: true });
         if (Sound) Sound.play('success');
       } else if (Sound) Sound.play('error');
       if (typeof rerender === 'function') rerender();
@@ -198,7 +208,6 @@
   }
 
   globalScope.AgentBox = globalScope.AgentBox || {};
-  globalScope.AgentBox.Room09Lab = {
-    EXPECTED_DIGEST, DIAGNOSTICS, FIXTURES_JSONL, STARTER_PY, VERIFIER_PY, verifyAudit, verifyDigest, renderWorkspace, bindWorkspace
+  globalScope.AgentBox.Room09Lab = { DIAGNOSTICS, FIXTURES_JSONL, STARTER_PY, VERIFIER_PY, verifyAudit, verifyDigest, renderWorkspace, bindWorkspace
   };
 })(window);

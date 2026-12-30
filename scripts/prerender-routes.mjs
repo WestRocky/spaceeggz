@@ -10,9 +10,13 @@ import { fileURLToPath } from "node:url";
 import {
   curriculumHours,
   curriculumLabel,
+  curriculumSplit,
+  glossaryTerms,
   pageMeta,
   publicRoutes,
-  rooms
+  rooms,
+  roomsForTrack,
+  tracks
 } from "../public/js/data/rooms.config.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -27,6 +31,131 @@ function escapeHtml(value) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+const FAQS = [
+  ["Who operates SpaceEggz?", "Space Eggz LLC (Colorado, USA) builds and operates spaceeggz.com, the public curriculum repositories, and the attestation model."],
+  ["Is SpaceEggz free?", "Yes. The rooms on spaceeggz.com are free to use. GitHub and optional AI assistants have their own plans if you choose to use them."],
+  ["What is Proof of Work?", "Proof of Work is a public GitHub Actions run, commit SHA, and inspectable artifacts. Local browser checkpoints are pacing tools, not hiring evidence."],
+  ["Are beginner rooms CI-attested?", "No. BEGINNER-01 through BEGINNER-03 are local concept checks with no CI test file and no Cosign signature."],
+  ["Can I skip rooms?", "Read-only previews stay available. Submission and attestation stay sequential. The placement diagnostic recommends a starting point and does not unlock rooms."],
+  ["Where is my progress saved?", "Guests keep progress in this browser. Signed-in progress also saves to the SpaceEggz cloud account."],
+  ["How do I reset a password?", "Use Forgot password? in Sign In. If outbound email is not bound on this deployment, the form fails closed and you can email security@spaceeggz.com from the registered address."],
+  ["What does SpaceEggz not claim yet?", "There is no third-party audit yet, no employer partners yet, and no verified graduate outcomes yet. Control Mapping Targets only — not a certification."]
+];
+
+function firstRoomFor(path) {
+  if (path === "/beginner" || path.startsWith("/beginner/")) {
+    const room = rooms.find((item) => item.routes.room === path) || roomsForTrack("beginner")[0];
+    return room;
+  }
+  if (path === "/intermediate") return roomsForTrack("intermediate")[0];
+  if (path === "/mastery") return roomsForTrack("mastery")[0];
+  return roomsForTrack("beginner")[0];
+}
+
+function fallbackButton(path) {
+  const room = firstRoomFor(path);
+  if (!room) return "";
+  return `<p><a class="btn btn-primary" href="${escapeHtml(room.routes.room)}">Enter ${escapeHtml(room.code)} →</a></p>`;
+}
+
+function trackList(trackId) {
+  return `<ol class="start-plain-list">${roomsForTrack(trackId)
+    .map((room) => `<li><a href="${escapeHtml(room.routes.room)}">${escapeHtml(room.code)}: ${escapeHtml(room.title)}</a> — ${escapeHtml(room.summary)}</li>`)
+    .join("")}</ol>`;
+}
+
+function fallbackHtml(meta) {
+  const path = meta.path;
+  if (path === "/privacy") {
+    return `<section class="panel governance-page" data-route-fallback="/privacy" data-governance-page="privacy">
+      <div class="eyebrow">GOVERNANCE // DATA HANDLING</div>
+      <h1>Privacy Policy</h1>
+      <p class="mono muted"><strong>Effective Date:</strong> December 27, 2026 · <strong>Operator / Data Controller:</strong> Space Eggz LLC (a Colorado limited liability company), operating SpaceEggz.</p>
+      <p>SpaceEggz loads no third-party advertising trackers or behavioral analytics scripts. Below is a complete accounting of the data handled by the site:</p>
+      <ul class="start-plain-list">
+        <li><strong>Account &amp; Authentication Data:</strong> If you register with email and password, your email address and password hash are stored in Cloudflare D1. If you sign in with GitHub, your GitHub username and OAuth profile metadata (plus session records and Study Bot rate-limit counters) are stored in Cloudflare D1 solely to operate your account.</li>
+        <li><strong>Local Browser State:</strong> Room drill progress, Foundations checks, milestone toggles, and weekly reviews are stored locally in your browser via localStorage and are not transmitted unless you sign in or export them.</li>
+        <li><strong>Study Bot Queries:</strong> Custom Study Bot prompts are sent to Cloudflare Workers AI to generate replies. Do not paste secrets, API keys, credentials, or sensitive personal data into Study Bot.</li>
+        <li><strong>Public Proof of Work (PoW) Artifacts:</strong> Public GitHub repository URLs, commit SHAs, and GitHub Actions workflow run links that you voluntarily submit for verification are stored and displayed as part of your operator portfolio.</li>
+      </ul>
+      <h2>Data Deletion &amp; Privacy Requests</h2>
+      <p>Sign in and use Local state → Delete Account &amp; Cloud Data, or email privacy@spaceeggz.com. Security disclosures are governed by /.well-known/security.txt.</p>
+      ${fallbackButton(path)}
+    </section>`;
+  }
+  if (path === "/terms") {
+    return `<section class="panel governance-page" data-route-fallback="/terms" data-governance-page="terms">
+      <div class="eyebrow">GOVERNANCE // USAGE TERMS</div>
+      <h1>Terms of Service</h1>
+      <p class="mono muted"><strong>Effective Date:</strong> December 27, 2026 · <strong>Operator:</strong> Space Eggz LLC (Colorado, USA) · <strong>Open-Source License:</strong> MIT License (for repository code).</p>
+      <h2>Open-Source License &amp; Scope</h2>
+      <p>SpaceEggz rooms, reference harnesses, and public documentation are open-source under the MIT License for educational and engineering evaluation purposes.</p>
+      <h2>Acceptable Use</h2>
+      <ul class="start-plain-list">
+        <li>Do not abuse, bypass, or flood Cloudflare Workers AI / Study Bot rate limits or authentication endpoints.</li>
+        <li>Do not falsify, forge, or misrepresent Proof of Work receipts, commit SHAs, or external attestations.</li>
+        <li>Do not run security or adversarial testing techniques from these rooms against systems you do not own or lack explicit written authorization to test.</li>
+      </ul>
+      <h2>Attestation &amp; Control-Mapping Disclaimers</h2>
+      <p>Self-hosted GitHub Actions receipts remain Tier 1 · Self-Verified / Unattested unless a Tier 2 external blind-grader attestation verifies them. Control Mapping Targets only — not a certification.</p>
+      <h2>Governing Law</h2>
+      <p>These terms are governed by the laws of the State of Colorado, United States, without regard to conflict-of-law principles.</p>
+      ${fallbackButton(path)}
+    </section>`;
+  }
+  if (path === "/about") {
+    return `<section class="panel" data-route-fallback="/about">
+      <div class="eyebrow">ABOUT // SPACE EGGZ LLC</div>
+      <h1>About SpaceEggz</h1>
+      <p>Space Eggz LLC (Colorado, USA) builds and operates SpaceEggz, its public repositories, and the attestation model. Contact security@spaceeggz.com and privacy@spaceeggz.com.</p>
+      <h2>Attestation model</h2>
+      <p>Tier 1 is a candidate-owned GitHub Actions run. Tier 2 is a Cosign/OIDC bundle from the public grader repository. Beginner rooms are not CI-attested. Control Mapping Targets only — not a certification.</p>
+      <h2>What we don't claim yet</h2>
+      <ul><li>No third-party audit yet.</li><li>No employer partners yet.</li><li>No verified graduate outcomes yet.</li></ul>
+      ${fallbackButton(path)}
+    </section>`;
+  }
+  if (path === "/faq") {
+    return `<section class="panel" data-route-fallback="/faq">
+      <div class="eyebrow">FAQ // QUICK ANSWERS</div>
+      <h1>Frequently asked questions</h1>
+      ${FAQS.map(([q, a]) => `<article class="faq-item"><h2>${escapeHtml(q)}</h2><p>${escapeHtml(a)}</p></article>`).join("")}
+      ${fallbackButton(path)}
+    </section>`;
+  }
+  if (path === "/glossary") {
+    return `<section class="panel" data-route-fallback="/glossary">
+      <div class="eyebrow">GLOSSARY // REGISTRY TERMS</div>
+      <h1>Glossary</h1>
+      <dl class="glossary-list">${glossaryTerms()
+        .map((item) => `<div class="glossary-item"><dt>${escapeHtml(item.term)}</dt><dd>${escapeHtml(item.definition)}</dd></div>`)
+        .join("")}</dl>
+      ${fallbackButton(path)}
+    </section>`;
+  }
+  if (path === "/beginner" || path === "/intermediate" || path === "/mastery") {
+    const track = tracks.find((item) => item.route === path);
+    return `<section class="panel" data-route-fallback="${escapeHtml(path)}">
+      <div class="eyebrow">TRACK</div>
+      <h1>${escapeHtml(meta.h1)}</h1>
+      <p>${escapeHtml(meta.description)}</p>
+      ${trackList(track.id)}
+      ${fallbackButton(path)}
+    </section>`;
+  }
+  const lesson = rooms.find((room) => room.routes.room === path);
+  if (lesson) {
+    return `<section class="panel" data-route-fallback="${escapeHtml(path)}">
+      <div class="eyebrow">${escapeHtml(lesson.code)}</div>
+      <h1>${escapeHtml(meta.h1)}</h1>
+      <p>${escapeHtml(lesson.summary)}</p>
+      <p>${escapeHtml(lesson.disclaimer || "Local practice only. Not hiring evidence.")}</p>
+      ${fallbackButton(path)}
+    </section>`;
+  }
+  return `<section class="panel" data-route-fallback="${escapeHtml(path)}"><div class="eyebrow">SPACEEGGZ</div><h1>${escapeHtml(meta.h1)}</h1><p>${escapeHtml(meta.description)}</p>${fallbackButton(path)}</section>`;
 }
 
 function applyMeta(html, meta) {
@@ -64,6 +193,13 @@ function applyMeta(html, meta) {
     /"courseWorkload":\s*"PT[0-9]+H"/,
     `"courseWorkload": "${hours.courseWorkloadIso}"`
   );
+  if (meta.path === "/") {
+    const split = curriculumSplit();
+    out = out.replace(
+      /Start with [^<]+A pre-flight Python and Git primer sits between Beginner and Intermediate\./,
+      `Start with ${split.sentence}. A pre-flight Python and Git primer sits between Beginner and Intermediate.`
+    );
+  }
   if (meta.path !== "/") {
     out = out.replace(
       /<h1>Learn to build AI agents that fail safely\.<\/h1>/,
@@ -75,11 +211,17 @@ function applyMeta(html, meta) {
     );
     out = out.replace(
       /<section class="hero-banner" data-command-hq-fallback>[\s\S]*?<\/section>/,
-      `<section class="panel" data-route-fallback="${escapeHtml(meta.path)}"><div class="eyebrow">SPACEEGGZ</div><h1>${escapeHtml(meta.h1)}</h1><p>${escapeHtml(meta.description)}</p></section>`
+      fallbackHtml(meta)
     );
-    const learning = meta.path !== "/" && meta.path !== "/field-manual" && meta.path !== "/capstone" && !meta.path.startsWith("/operator/") && !["/privacy", "/terms", "/contact", "/about"].includes(meta.path);
+    const learning = meta.path === "/learning-path" || meta.path === "/start-here" || meta.path === "/foundations" || meta.path === "/placement";
     out = out.replace('class="nav-btn active" data-view="dashboard"', 'class="nav-btn" data-view="dashboard"');
-    if (learning) {
+    if (meta.path === "/beginner" || meta.path.startsWith("/beginner/")) {
+      out = out.replace('class="nav-btn" data-view="beginner"', 'class="nav-btn active" data-view="beginner"');
+    } else if (meta.path === "/intermediate" || /^\/room\/0[0-3]/.test(meta.path)) {
+      out = out.replace('class="nav-btn" data-view="intermediate"', 'class="nav-btn active" data-view="intermediate"');
+    } else if (meta.path === "/mastery" || /^\/room\/0[4-9]/.test(meta.path)) {
+      out = out.replace('class="nav-btn" data-view="mastery"', 'class="nav-btn active" data-view="mastery"');
+    } else if (learning) {
       out = out.replace('class="nav-btn" data-view="rooms"', 'class="nav-btn active" data-view="rooms"');
     } else if (meta.path === "/field-manual" || meta.path === "/glossary") {
       out = out.replace('class="nav-btn" data-view="codex"', 'class="nav-btn active" data-view="codex"');
@@ -156,7 +298,7 @@ const llms = `# SpaceEggz — Fail-Closed AI Agent Engineering
 > SpaceEggz (https://spaceeggz.com) is a free, hands-on AI security-engineering curriculum operated by Space Eggz LLC (GitHub: WestRocky). It teaches builders to engineer AI agents that fail safely through fail-closed verifiers, secret hygiene, cryptographic approval gates, LangGraph routing, and metered eval telemetry—backed by CI-verified proof of work rather than self-reported certificates. Unrelated to any .io or gaming domains.
 
 ## Core Pedagogical Model
-- **${curriculumLabel()}** Beginner rooms are local concept checks with no CI attestation. The Foundations Primer sits between BEGINNER-03 and ROOM-00.
+- **${curriculumSplit().sentence}.** ${curriculumLabel()} Beginner rooms are local concept checks with no CI attestation. The Foundations Primer sits between BEGINNER-03 and ROOM-00.
 - **Fail-Closed Verification & Harnessed Tool Use:** Eval gates reject skipped, malformed, or unapproved agent actions; approvals, secret hygiene, and sandbox boundaries sit outside the model so prompts cannot bypass them.
 - **Auditable Telemetry & Cryptographic Attestation:** Pass rates, latency, and metered cost are recorded from CI artifacts. Passing runs are attested via keyless GitHub Actions OIDC and Sigstore/Cosign signatures.
 
@@ -170,6 +312,8 @@ const llms = `# SpaceEggz — Fail-Closed AI Agent Engineering
 - [Learning Path](https://spaceeggz.com/learning-path): 3 Beginner Lessons, Foundations Primer, and 10 Production Rooms.
 - [Foundations](https://spaceeggz.com/foundations): Engineering Foundations Primer and preflight gate.
 - [Beginner](https://spaceeggz.com/beginner): BEGINNER-01 through BEGINNER-03.
+- [Intermediate](https://spaceeggz.com/intermediate): ROOM-00 through ROOM-03.
+- [Mastery](https://spaceeggz.com/mastery): ROOM-04 through ROOM-09.
 - [Field Manual](https://spaceeggz.com/field-manual): Pattern catalog.
 - [Capstone](https://spaceeggz.com/capstone): Personal Capstone portfolio track and full-suite verification.
 - [Reference Operator Profile](https://spaceeggz.com/operator/reference): Live benchmark tables and verifiable Cosign-attested run artifacts.

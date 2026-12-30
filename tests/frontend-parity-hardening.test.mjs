@@ -69,7 +69,7 @@ test('ROOM-00 Task 3, Verified Artifact Gate, and PoW blueprint share one contra
       'test_silent_skip',
       'test_capability_boundary',
       'test_benign_invariants',
-      'ROOM00-VERIFIED:&lt;12-hex&gt;'
+      'bare digest'
     ]) assert.ok(html.includes(value), 'missing ' + value);
   }
   assert.equal(task3.split('ROOM-00 verification contract:').length - 1, 1);

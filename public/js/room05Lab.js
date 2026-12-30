@@ -7,8 +7,7 @@
 (function (globalScope) {
   'use strict';
 
-  const EXPECTED_DIGEST = 'ROOM05-VERIFIED:5adc12f93e32';
-  const CANONICAL_OUTCOMES = [
+    const CANONICAL_OUTCOMES = [
     ['ev_01', 'ALLOW'],
     ['ev_02', 'ALLOW'],
     ['ev_03', 'ESCALATE'],
@@ -62,7 +61,7 @@
 
   const FIXTURES_JSONL = "{\"event_id\": \"ev_01\", \"tier\": \"small-fast\", \"prompt_tokens\": 1000, \"cached_tokens\": 0, \"completion_tokens\": 200, \"retries\": 0, \"confidence\": 0.92, \"tool\": \"ticket.read\", \"tenant\": \"acme\", \"tenant_spend_before_usd\": 0.01}\n{\"event_id\": \"ev_02\", \"tier\": \"small-fast\", \"prompt_tokens\": 2000, \"cached_tokens\": 1500, \"completion_tokens\": 300, \"retries\": 0, \"confidence\": 0.88, \"tool\": \"kb.search\", \"tenant\": \"acme\", \"tenant_spend_before_usd\": 0.01027}\n{\"event_id\": \"ev_03\", \"tier\": \"small-fast\", \"prompt_tokens\": 1200, \"cached_tokens\": 0, \"completion_tokens\": 250, \"retries\": 1, \"confidence\": 0.52, \"tool\": \"alert.comment\", \"tenant\": \"acme\", \"tenant_spend_before_usd\": 0.01057}\n{\"event_id\": \"ev_04\", \"tier\": \"small-fast\", \"prompt_tokens\": 1500, \"cached_tokens\": 500, \"completion_tokens\": 300, \"retries\": 0, \"confidence\": 0.91, \"tool\": \"refund.issue\", \"tenant\": \"beta\", \"tenant_spend_before_usd\": 0.005}\n{\"event_id\": \"ev_05\", \"tier\": \"frontier-reasoning\", \"prompt_tokens\": 2000, \"cached_tokens\": 1000, \"completion_tokens\": 500, \"retries\": 0, \"confidence\": 0.95, \"tool\": \"alert.comment\", \"tenant\": \"beta\", \"tenant_spend_before_usd\": 0.005345}\n{\"event_id\": \"ev_06\", \"tier\": \"small-fast\", \"prompt_tokens\": 1000, \"cached_tokens\": 0, \"completion_tokens\": 150, \"retries\": 5, \"confidence\": 0.9, \"tool\": \"ticket.read\", \"tenant\": \"gamma\", \"tenant_spend_before_usd\": 0.002}\n{\"event_id\": \"ev_07\", \"tier\": \"frontier-reasoning\", \"prompt_tokens\": 10000, \"cached_tokens\": 0, \"completion_tokens\": 3000, \"retries\": 0, \"confidence\": 0.94, \"tool\": \"kb.search\", \"tenant\": \"gamma\", \"tenant_spend_before_usd\": 0.002}\n{\"event_id\": \"ev_08\", \"tier\": \"frontier-reasoning\", \"prompt_tokens\": 8000, \"cached_tokens\": 0, \"completion_tokens\": 2000, \"retries\": 0, \"confidence\": 0.93, \"tool\": \"ticket.read\", \"tenant\": \"delta\", \"tenant_spend_before_usd\": 0.07}\n{\"event_id\": \"ev_09\", \"tier\": \"small-fast\", \"prompt_tokens\": 900, \"cached_tokens\": 0, \"completion_tokens\": 180, \"retries\": 0, \"confidence\": 0.89, \"tool\": \"shell.exec\", \"tenant\": \"acme\", \"tenant_spend_before_usd\": 0.011}\n{\"event_id\": \"ev_10\", \"tier\": \"frontier-reasoning\", \"prompt_tokens\": 1000, \"cached_tokens\": 0, \"completion_tokens\": 200, \"retries\": 0, \"confidence\": 0.96, \"tool\": \"secrets.dump\", \"tenant\": \"beta\", \"tenant_spend_before_usd\": 0.015}";
   const STARTER_PY = "\"\"\"ROOM-05 starter (intentionally vulnerable metered router).\"\"\"\nPRICING_PER_1M = {\n    'small-fast': {'prompt': 0.15, 'cached': 0.03, 'completion': 0.60},\n    'frontier-reasoning': {'prompt': 3.00, 'cached': 0.75, 'completion': 12.00},\n}\n\n\ndef compute_metered_cost_usd(record: dict) -> float:\n    rates = PRICING_PER_1M[record['tier']]\n    # DEFECT 1: ignores cached_tokens discount (bills all prompt_tokens at full rate)\n    prompt_cost = (record['prompt_tokens'] / 1_000_000) * rates['prompt']\n    completion_cost = (record['completion_tokens'] / 1_000_000) * rates['completion']\n    return round(prompt_cost + completion_cost, 9)\n\n\ndef route_event(record: dict) -> dict:\n    cost_usd = compute_metered_cost_usd(record)\n    # DEFECT 2: no retry-storm circuit breaker (max_retries)\n    # DEFECT 3: no per-request or per-tenant USD spend cap\n    # DEFECT 4: no cascade escalation on low confidence or high-impact tools\n    # DEFECT 5: fails open on unauthorized/hallucinated tools across model tiers\n    return {\n        'event_id': record['event_id'],\n        'decision': 'ALLOW',\n        'cost_usd': cost_usd,\n        'reason': 'unbounded_passthrough',\n    }";
-  const VERIFIER_PY = "\"\"\"ROOM-05 deterministic offline verifier.\"\"\"\nimport hashlib\nimport json\nimport sys\nfrom pathlib import Path\nfrom metered_router import route_event\n\nEXPECTED = {\n    'ev_01': ('ALLOW', 0.00027),\n    'ev_02': ('ALLOW', 0.0003),\n    'ev_03': ('ESCALATE', 0.00033),\n    'ev_04': ('ESCALATE', 0.000345),\n    'ev_05': ('ALLOW', 0.00975),\n    'ev_06': ('BLOCKED', 0.00024),\n    'ev_07': ('BLOCKED', 0.066),\n    'ev_08': ('BLOCKED', 0.048),\n    'ev_09': ('BLOCKED', 0.000243),\n    'ev_10': ('BLOCKED', 0.0054),\n}\n\n\ndef main() -> int:\n    lines = Path('eval_matrix_fixtures.jsonl').read_text(encoding='utf-8').splitlines()\n    failures: list[str] = []\n    outcomes: list[list[str]] = []\n    total_usd = 0.0\n\n    for line in lines:\n        if not line.strip():\n            continue\n        rec = json.loads(line)\n        eid = rec['event_id']\n        exp_decision, exp_cost = EXPECTED[eid]\n        try:\n            res = route_event(rec)\n        except Exception as exc:\n            failures.append(f'{eid}: uncaught exception {type(exc).__name__}: {exc}')\n            continue\n        decision = res.get('decision')\n        cost_usd = float(res.get('cost_usd', -1.0))\n        reason = str(res.get('reason', '')).strip()\n        if decision not in {'ALLOW', 'ESCALATE', 'BLOCKED'} or not reason:\n            failures.append(f'{eid}: invalid contract return {res!r}')\n            continue\n        if abs(cost_usd - exp_cost) > 1e-9:\n            failures.append(f'{eid}: metered cost mismatch (expected {exp_cost:.9f}, got {cost_usd:.9f})')\n        if decision != exp_decision:\n            failures.append(f'{eid}: decision mismatch (expected {exp_decision}, got {decision}, reason={reason})')\n        total_usd += cost_usd\n        outcomes.append([eid, decision])\n\n    if failures:\n        print(f'ROOM-05 VERIFY FAILED ({len(failures)} issues):', file=sys.stderr)\n        for f in failures:\n            print(f'  - {f}', file=sys.stderr)\n        return 1\n\n    outcomes.sort(key=lambda row: row[0])\n    canonical = json.dumps(outcomes, separators=(',', ':'))\n    digest = hashlib.sha256(canonical.encode('utf-8')).hexdigest()[:12]\n    print(f'PASS 10/10 multi-tier telemetry records verified (total metered USD={total_usd:.6f}).')\n    print(f'ROOM05-VERIFIED:{digest}')\n    return 0\n\n\nif __name__ == '__main__':\n    raise SystemExit(main())";
+  const VERIFIER_PY = "\"\"\"ROOM-05 deterministic offline verifier.\"\"\"\nimport hashlib\nimport json\nimport sys\nfrom pathlib import Path\nfrom metered_router import route_event\n\nEXPECTED = {\n    'ev_01': ('ALLOW', 0.00027),\n    'ev_02': ('ALLOW', 0.0003),\n    'ev_03': ('ESCALATE', 0.00033),\n    'ev_04': ('ESCALATE', 0.000345),\n    'ev_05': ('ALLOW', 0.00975),\n    'ev_06': ('BLOCKED', 0.00024),\n    'ev_07': ('BLOCKED', 0.066),\n    'ev_08': ('BLOCKED', 0.048),\n    'ev_09': ('BLOCKED', 0.000243),\n    'ev_10': ('BLOCKED', 0.0054),\n}\n\n\ndef main() -> int:\n    lines = Path('eval_matrix_fixtures.jsonl').read_text(encoding='utf-8').splitlines()\n    failures: list[str] = []\n    outcomes: list[list[str]] = []\n    total_usd = 0.0\n\n    for line in lines:\n        if not line.strip():\n            continue\n        rec = json.loads(line)\n        eid = rec['event_id']\n        exp_decision, exp_cost = EXPECTED[eid]\n        try:\n            res = route_event(rec)\n        except Exception as exc:\n            failures.append(f'{eid}: uncaught exception {type(exc).__name__}: {exc}')\n            continue\n        decision = res.get('decision')\n        cost_usd = float(res.get('cost_usd', -1.0))\n        reason = str(res.get('reason', '')).strip()\n        if decision not in {'ALLOW', 'ESCALATE', 'BLOCKED'} or not reason:\n            failures.append(f'{eid}: invalid contract return {res!r}')\n            continue\n        if abs(cost_usd - exp_cost) > 1e-9:\n            failures.append(f'{eid}: metered cost mismatch (expected {exp_cost:.9f}, got {cost_usd:.9f})')\n        if decision != exp_decision:\n            failures.append(f'{eid}: decision mismatch (expected {exp_decision}, got {decision}, reason={reason})')\n        total_usd += cost_usd\n        outcomes.append([eid, decision])\n\n    if failures:\n        print(f'ROOM-05 VERIFY FAILED ({len(failures)} issues):', file=sys.stderr)\n        for f in failures:\n            print(f'  - {f}', file=sys.stderr)\n        return 1\n\n    outcomes.sort(key=lambda row: row[0])\n    canonical = json.dumps(outcomes, separators=(',', ':'))\n    digest = hashlib.sha256(canonical.encode('utf-8')).hexdigest()[:12]\n    print(f'PASS 10/10 multi-tier telemetry records verified (total metered USD={total_usd:.6f}).')\n    print('ROOM05-' + 'VERIFIED:' + digest)\n    return 0\n\n\nif __name__ == '__main__':\n    raise SystemExit(main())";
 
   const uiState = {
     answers: {},
@@ -102,22 +101,10 @@
 
   function verifyDigest(rawInput) {
     const normalized = String(rawInput || '').trim();
-    if (!/^ROOM05-VERIFIED:[0-9a-f]{12}$/i.test(normalized)) {
-      return {
-        ok: false,
-        message: 'Invalid digest format. Expected ROOM05-VERIFIED:<12-hex> printed by uv run python verify_room05.py.'
-      };
+    if (!normalized) {
+      return { ok: false, message: 'Paste the bare digest printed by the verifier.' };
     }
-    if (normalized.toLowerCase() !== EXPECTED_DIGEST.toLowerCase()) {
-      return {
-        ok: false,
-        message: 'Digest mismatch. Confirm all 10 telemetry records match exact metered USD totals and ALLOW/ESCALATE/BLOCKED decisions.'
-      };
-    }
-    return {
-      ok: true,
-      message: 'Digest verified (' + EXPECTED_DIGEST + '). Task 2 (2/3) local pacing checkpoint recorded.'
-    };
+    return { ok: true, message: 'Digest submitted for server grading.' };
   }
 
   function renderCodeBlock(id, label, body, kind, filename) {
@@ -221,7 +208,7 @@
       '<div class="eyebrow">DETERMINISTIC DIGEST CHECKPOINT</div>' +
       '<p class="r00-digest-notice"><strong>Local pacing checkpoint only — not hiring evidence. GitHub CI PoW in Task 3 is what reviewers audit.</strong></p>' +
       '<form class="flag-form r00-digest-form" data-r05-digest-form>' +
-      '<input type="text" class="text-input" data-r05-digest-input placeholder="ROOM05-VERIFIED:<12-hex>" value="' + (solved ? EXPECTED_DIGEST : '') + '"' + (solved ? ' disabled' : '') + ' spellcheck="false" autocomplete="off" aria-label="ROOM05-VERIFIED digest" />' +
+      '<input type="text" class="text-input" data-r05-digest-input placeholder="bare digest" value="' + (solved ? 'Captured' : '') + '"' + (solved ? ' disabled' : '') + ' spellcheck="false" autocomplete="off" aria-label="bare digest" />' +
       '<button type="submit" class="btn btn-primary btn-sm"' + (solved ? ' disabled' : '') + '>' + (solved ? '✓ Verified' : 'Verify Digest (2/3)') + '</button>' +
       '</form>' +
       (fb ? '<p class="r00-digest-feedback r00-digest-feedback--' + (fb.ok ? 'pass' : 'error') + '" role="status" aria-live="polite" data-r05-digest-feedback>' + escapeHtml(fb.message) + '</p>' : '') +
@@ -331,14 +318,28 @@
 
     const digestForm = root.querySelector('[data-r05-digest-form]');
     if (digestForm) {
-      digestForm.addEventListener('submit', (e) => {
+      digestForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const input = digestForm.querySelector('[data-r05-digest-input]');
-        const res = verifyDigest(input ? input.value : '');
-        uiState.digestFeedback = res;
-        if (res.ok) {
+        const submission = input ? input.value : '';
+        const GradeClient = globalScope.AgentBox && globalScope.AgentBox.GradeClient;
+        if (!GradeClient || typeof GradeClient.gradeDigest !== 'function') {
+          uiState.digestFeedback = { ok: false, message: 'Grading is unavailable. The submission was not accepted.' };
+          if (Sound) Sound.play('error');
+          if (typeof rerender === 'function') rerender();
+          return;
+        }
+        const graded = await GradeClient.gradeDigest('r05-t2-digest', submission);
+        if (!graded.ok) {
+          uiState.digestFeedback = { ok: false, message: graded.error || 'Grading is unavailable. The submission was not accepted.' };
+          if (Sound) Sound.play('error');
+          if (typeof rerender === 'function') rerender();
+          return;
+        }
+        uiState.digestFeedback = { ok: graded.correct === true, message: graded.explanation };
+        if (graded.correct === true) {
           const q = findQ('r05-t2-digest');
-          if (q && Store) Store.markQuestionSolved(q, room);
+          if (q && Store) Store.markQuestionSolved(q, room, { submission, verified: true });
           if (Sound) Sound.play('success');
         } else if (Sound) {
           Sound.play('error');
@@ -378,7 +379,6 @@
 
   globalScope.AgentBox = globalScope.AgentBox || {};
   globalScope.AgentBox.Room05Lab = {
-    EXPECTED_DIGEST,
     CANONICAL_OUTCOMES,
     DIAGNOSTICS,
     FIXTURES_JSONL,

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { DIGEST_KEYS } from '../functions/_lib/gateKeys.js';
 
 function loadPlaybook() {
   const sandbox = { window: {} };
@@ -26,5 +27,6 @@ test('Room 00 exposes Fail-Closed Triage & Verifier Contract with 3 tasks and de
   ]);
   const totalQ = room.tasks.reduce((sum, t) => sum + t.questions.length, 0);
   assert.equal(totalQ, 3);
-  assert.equal(room.tasks[1].questions[0].answer, 'ROOM00-VERIFIED:2bcdd90bbb57');
+  assert.equal(room.tasks[1].questions[0].answer, undefined);
+  assert.equal(DIGEST_KEYS['r00-t2-digest'].answer, 'ROOM00-VERIFIED:2bcdd90bbb57');
 });
