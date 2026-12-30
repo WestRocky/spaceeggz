@@ -105,7 +105,7 @@ function columnHtml(html, className) {
 test('all ten rooms render flag forms under the lab and keep MCQs in the tasks column', () => {
   const app = loadRoomApp();
   const solvedAll = {}; for (const r of app.DATA.rooms) for (const t of r.tasks) for (const q of t.questions) solvedAll[q.id] = true; app.Store.hydrate({ solvedQuestions: solvedAll });
-  assert.equal(app.DATA.rooms.length, 10);
+  assert.equal(app.DATA.rooms.filter((room) => String(room.id).startsWith('room-')).length, 10);
 
   for (const roomId of ROOM_IDS.filter((id) => !['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-07', 'room-08'].includes(id))) {
     const room = app.DATA.rooms.find((item) => item.id === roomId);
@@ -165,7 +165,7 @@ test('all ten rooms render flag forms under the lab and keep MCQs in the tasks c
 test('solving a docked flag still marks Task 2 completed', () => {
   const app = loadRoomApp();
   const solved = {};
-  for (const r of app.DATA.rooms.filter((item) => Number(item.id.slice(-2)) < 6)) {
+  for (const r of app.DATA.rooms.filter((item) => String(item.id).startsWith('room-') && Number(item.id.slice(-2)) < 6)) {
     for (const t of r.tasks) for (const q of t.questions) solved[q.id] = true;
   }
   app.Store.hydrate({ solvedQuestions: solved });

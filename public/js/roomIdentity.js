@@ -14,11 +14,21 @@ window.AgentBox = window.AgentBox || {};
     const raw = String(value || '').trim();
     if (!raw) return '';
     const lower = raw.toLowerCase();
+    if (/^beginner-0[1-9]$/.test(lower)) return lower;
+    const beginnerCode = raw.toUpperCase().match(/^BEGINNER-0([1-9])$/);
+    if (beginnerCode) return 'beginner-0' + beginnerCode[1];
+    const beginnerRoute = lower.match(/^\/?beginner\/0([1-9])$/);
+    if (beginnerRoute) return 'beginner-0' + beginnerRoute[1];
     if (/^room-0[0-9]$/.test(lower)) return lower;
     const code = raw.toUpperCase().match(/^ROOM-0([0-9])$/);
     if (code) return 'room-0' + code[1];
     const compact = lower.match(/^room0([0-9])$/);
     if (compact) return 'room-0' + compact[1];
+    const reg = registry();
+    if (reg && typeof reg.roomByRoute === 'function') {
+      const byRoute = reg.roomByRoute(lower.startsWith('/') ? lower : '/' + lower);
+      if (byRoute) return byRoute.id;
+    }
     return '';
   }
 
@@ -52,19 +62,35 @@ window.AgentBox = window.AgentBox || {};
     const data = window.AgentBox.DATA;
     if (!reg || !data) return;
     (data.rooms || []).forEach((room) => {
-      const identity = reg.roomById(room.id);
+      let identity;
+      try {
+        identity = reg.roomById(room.id);
+      } catch (_) {
+        return;
+      }
       const path = reg.project(room.id, 'learning-path');
       room.title = path.title;
       room.pillar = path.pillar;
       room.icon = path.icon;
       room.code = identity.code;
       room.codename = identity.codename;
+      room.track = identity.track;
+      room.slug = identity.slug;
+      room.labId = identity.labId;
+      room.labTitle = identity.labTitle;
     });
     (data.milestones || []).forEach((milestone) => {
       if (!milestone || !milestone.roomId) return;
-      const room = reg.roomById(milestone.roomId);
+      let room;
+      try {
+        room = reg.roomById(milestone.roomId);
+      } catch (_) {
+        return;
+      }
       const projected = reg.project(milestone.roomId, 'milestone');
-      milestone.title = 'Room ' + String(room.order).padStart(2, '0') + ': ' + room.title;
+      milestone.title = room.track === 'beginner'
+        ? room.code + ': ' + room.title
+        : 'Room ' + String(room.order).padStart(2, '0') + ': ' + room.title;
       milestone.registryTitle = projected.title;
     });
     (data.badges || []).forEach((badge) => {

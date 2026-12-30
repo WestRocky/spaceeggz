@@ -284,6 +284,9 @@ window.AgentBox.Store = (function () {
 
   function normalizeRoomId(roomId) {
     const raw = String(roomId || '').trim().toLowerCase();
+    if (/^beginner-0[1-9]$/.test(raw)) return raw;
+    const beginner = raw.match(/^beginner-?0([1-9])$/);
+    if (beginner) return `beginner-0${beginner[1]}`;
     const match = raw.match(/^(?:room-)?0([0-9])$/);
     return match ? `room-0${match[1]}` : null;
   }
@@ -344,6 +347,18 @@ window.AgentBox.Store = (function () {
       return { status: 'LOCKED', blockedByRoomId: null, completed: 0, total: 3, remaining: 3 };
     }
     const own = getRoomProgressForState(room, progress);
+    if (normalized.startsWith('beginner-')) {
+      const completed = own.solved;
+      const total = own.total;
+      const remaining = Math.max(0, total - completed);
+      return {
+        status: (total > 0 && completed >= total) ? 'COMPLETE' : 'UNLOCKED',
+        blockedByRoomId: null,
+        completed,
+        total,
+        remaining
+      };
+    }
     if (normalized === 'room-00') {
       const completed = own.solved;
       const total = own.total;
@@ -509,7 +524,8 @@ window.AgentBox.Store = (function () {
     rooms.forEach((room) => {
       if (room.badgeId && roomHasVerifiedReceipt(room.id)) awardBadge(room.badgeId);
     });
-    if (rooms.length && rooms.every((room) => roomHasVerifiedReceipt(room.id))) {
+    const ciRooms = rooms.filter((room) => /^room-0[0-9]$/.test(String(room.id || '')));
+    if (ciRooms.length && ciRooms.every((room) => roomHasVerifiedReceipt(room.id))) {
       awardBadge('playbook-master');
     }
   }

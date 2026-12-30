@@ -50,7 +50,8 @@ test('playbook data still exposes 10 rooms and drill-checkpoint answers', () => 
   vm.createContext(sandbox);
   vm.runInContext(readFileSync('public/js/data/playbookData.js', 'utf8'), sandbox);
   const data = sandbox.window.AgentBox.DATA;
-  assert.equal(data.rooms.length, 10);
+  assert.equal(data.rooms.length, 13);
+  assert.equal(data.rooms.filter((room) => String(room.id).startsWith('room-')).length, 10);
   const flags = Array.from(data.rooms.flatMap((room) =>
     room.tasks.flatMap((task) => task.questions.filter((q) => q.type === 'flag').map((q) => q.answer))
   ));

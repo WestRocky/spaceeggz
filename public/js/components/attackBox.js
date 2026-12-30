@@ -128,28 +128,34 @@ window.AgentBox.AttackBox = (function () {
       case 'help':
         println('Available commands:', 'log-info');
         println('  help            Show this command list');
-        println('  rooms           List all rooms and jump with `open room-01`');
-        println('  open <room-id>  Navigate directly to a room (e.g., open room-01)');
+        println('  rooms           List all rooms and jump with `open beginner-01` or `open room-01`');
+        println('  open <room-id>  Navigate directly to a room (e.g., open beginner-01)');
         println('  Route shortcuts: ' + Object.keys(ROUTES).join(', '));
         println('  clear           Clear output');
         break;
 
-      case 'rooms':
-        DATA.rooms.forEach(r => {
-          const pacing = String(r.pacing || r.track || r.drill || '').trim();
+      case 'rooms': {
+        const registryRooms = (window.AgentBox.ROOM_REGISTRY && window.AgentBox.ROOM_REGISTRY.rooms) || DATA.rooms;
+        registryRooms.forEach(r => {
+          const content = (DATA.rooms || []).find((item) => item.id === r.id) || r;
+          const pacing = String(content.pacing || r.track || content.drill || '').trim();
           const pacingLabel = pacing ? `Pacing: ${pacing}` : 'Pacing: Self-paced';
           const projected = typeof window.AgentBox.roomProject === 'function'
             ? window.AgentBox.roomProject(r.id, 'quicknav')
             : null;
           const title = (projected && projected.title) || r.title;
-          println(`  ${r.id}  (${r.difficulty})  ${pacingLabel} — ${title}`);
+          const track = (projected && projected.track) || r.track || '';
+          println(`  ${r.id}  (${content.difficulty || r.difficulty || ''})  ${pacingLabel}  [${track}] — ${title}`);
         });
-        println('Tip: run `open room-01` to jump directly into ROOM-01.', 'log-dim');
+        println('Tip: run `open beginner-01` for the Beginner track, or `open room-00` for Intermediate.', 'log-dim');
         break;
+      }
 
       case 'open': {
         const normalized = arg.toLowerCase();
-        const room = DATA.rooms.find(r => r.id === normalized || String(r.code || '').toLowerCase() === normalized);
+        const registryRooms = (window.AgentBox.ROOM_REGISTRY && window.AgentBox.ROOM_REGISTRY.rooms) || [];
+        const room = DATA.rooms.find(r => r.id === normalized || String(r.code || '').toLowerCase() === normalized)
+          || registryRooms.find(r => r.id === normalized || String(r.code || '').toLowerCase() === normalized);
         if (!room) {
           println(`Error: unknown room "${arg}". Run \`rooms\` to see valid IDs.`, 'log-err');
         } else {

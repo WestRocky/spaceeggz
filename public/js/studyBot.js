@@ -10,6 +10,18 @@ window.AgentBox.StudyBot = (function () {
   let sending = false;
 
   const PREVIEWS = {
+    'beginner-01-agent-loop': {
+      question: 'Beginner 01: what makes a system an AI agent rather than a single chat reply?',
+      answer: 'BEGINNER-01 — What an AI Agent Is: an agent keeps a goal, chooses an action, observes the result, and stops on success or a budget. A single model reply with no action loop is a chat turn. This beginner room is local practice only. It has no CI test file and no Cosign signature.'
+    },
+    'beginner-02-tool-call': {
+      question: 'Beginner 02: who runs a tool after the model proposes a call?',
+      answer: 'BEGINNER-02 — Tool Calling: the model proposes a tool name and arguments. The harness checks that the tool is allowed and that the arguments match the schema, then runs the tool and returns the result as the next observation. This beginner room is local practice only. It has no CI test file and no Cosign signature.'
+    },
+    'beginner-03-step-loop': {
+      question: 'Beginner 03: walk a three-step agent that decides whether order A19 can be refunded.',
+      answer: 'BEGINNER-03 — A Simple Multi-Step Agent: look up the order, decide from that observation, reply, and stop. Do not answer before the lookup. After this track, Intermediate starts at ROOM-00. This beginner room is local practice only. It has no CI test file and no Cosign signature.'
+    },
     'room-01-homoglyph': {
       question: 'Room 01 eval failed: Unicode homoglyph / bidi obfuscation bypass spiked FNR above 0.02. Walk the stack.',
       answer: [
@@ -132,6 +144,28 @@ window.AgentBox.StudyBot = (function () {
     if (el) el.textContent = context().label || 'General Study Help';
   }
 
+  function renderRoomIndex() {
+    const host = $('study-bot-rooms');
+    const reg = window.AgentBox.ROOM_REGISTRY;
+    if (!host || !reg || !Array.isArray(reg.rooms) || typeof reg.project !== 'function') return;
+    const tracks = Array.isArray(reg.tracks) ? reg.tracks : [];
+    host.innerHTML = `
+      <div class="eyebrow">ROOMS FROM THE REGISTRY</div>
+      ${tracks.map((track) => {
+        const rooms = typeof reg.roomsForTrack === 'function' ? reg.roomsForTrack(track.id) : reg.rooms.filter((room) => room.track === track.id);
+        return `
+          <div class="study-bot-track" data-study-bot-track="${escapeHtml(track.id)}">
+            <strong>${escapeHtml(track.label)}</strong>
+            ${rooms.map((room) => {
+              const row = reg.project(room.id, 'study-bot');
+              return `<a class="study-bot-room-link" href="${escapeHtml(row.route)}" data-study-bot-room="${escapeHtml(row.id)}">${escapeHtml(row.code)}: ${escapeHtml(row.title)}</a>`;
+            }).join('')}
+          </div>
+        `;
+      }).join('')}
+    `;
+  }
+
   function appendMessage(role, text) {
     const log = $('study-bot-log');
     if (!log) return;
@@ -248,6 +282,7 @@ window.AgentBox.StudyBot = (function () {
     drawer.classList.add('open');
     document.body.classList.add('study-bot-open');
     setContextLabel();
+    renderRoomIndex();
     renderGate();
     refreshStatus();
     if (signedIn()) $('study-bot-input')?.focus();

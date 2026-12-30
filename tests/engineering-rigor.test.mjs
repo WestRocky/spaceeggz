@@ -28,10 +28,12 @@ function loadPlaybook() {
 
 test('curriculum has 10 rooms, monotonic difficulty, and realistic lab durations', () => {
   const { DATA } = loadPlaybook();
-  assert.equal(DATA.rooms.length, 10);
-  assert.deepEqual(Array.from(DATA.rooms.map((room) => room.id)), ROOM_IDS);
+  const productionRooms = DATA.rooms.filter((room) => String(room.id).startsWith('room-'));
+  assert.equal(DATA.rooms.length, 13);
+  assert.equal(productionRooms.length, 10);
+  assert.deepEqual(Array.from(productionRooms.map((room) => room.id)), ROOM_IDS);
   let previous = -1;
-  for (const room of DATA.rooms) {
+  for (const room of productionRooms) {
     assert.ok(room.estimatedMin >= 45, `${room.id} duration ${room.estimatedMin}`);
     const rank = DIFFICULTY_RANK[room.difficulty];
     assert.ok(rank >= previous, `${room.id} difficulty dipped to ${room.difficulty}`);
@@ -44,7 +46,7 @@ test('curriculum has 10 rooms, monotonic difficulty, and realistic lab durations
 
 test('MCQs drop joke distractors and Task 1 prose does not bold the correct option verbatim', () => {
   const { DATA } = loadPlaybook();
-  for (const room of DATA.rooms) {
+  for (const room of DATA.rooms.filter((item) => String(item.id).startsWith('room-'))) {
     const task1 = room.tasks[0];
     const intel = String(task1.intel || '');
     for (const question of room.tasks.flatMap((task) => task.questions.filter((q) => q.type === 'mcq'))) {

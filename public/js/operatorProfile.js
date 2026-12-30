@@ -1254,7 +1254,9 @@ window.AgentBox.OperatorProfile = (function () {
       localOnly: true,
       shareability: 'local',
       verifiedRooms,
-      totalRooms: (DATA.rooms || []).length || 10,
+      totalRooms: ((window.AgentBox.ROOM_REGISTRY && window.AgentBox.ROOM_REGISTRY.ciRooms)
+        ? window.AgentBox.ROOM_REGISTRY.ciRooms().length
+        : ((DATA.rooms || []).filter((room) => /^room-0[0-9]$/.test(String(room.id || ''))).length || 10)),
       capstone,
       artifacts,
       evals: capstone.evals || {},

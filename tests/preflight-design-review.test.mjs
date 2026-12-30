@@ -110,7 +110,7 @@ test('Fix 1: getRoomPhaseConfig returns tier-specific Pre-Flight framing for ROO
     assert.equal(cfg.engineeringPhaseLabel, 'Phase 2 · Engineering Crucible (GitHub Repo · CI-Gated)');
     assert.equal(cfg.requiredGate, 'scripts/enforce_eval_gate.py');
   }
-  const tiers = Object.fromEntries(DATA.rooms.map((room) => [room.id, RoomPhase.roomTier(room)]));
+  const tiers = Object.fromEntries(DATA.rooms.filter((room) => String(room.id).startsWith('room-')).map((room) => [room.id, RoomPhase.roomTier(room)]));
   assert.deepEqual(tiers, {
     'room-00': 'ORIENTATION', 'room-01': 'CORE', 'room-02': 'CORE', 'room-03': 'CORE',
     'room-04': 'SENIOR', 'room-05': 'SENIOR', 'room-06': 'SENIOR', 'room-07': 'SENIOR',

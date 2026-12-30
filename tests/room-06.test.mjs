@@ -78,9 +78,10 @@ test('ROOM-06 data matches Production Ops schema, quizzes, flag, YAML asset, and
   assert.match(room.careerCard.resumeBullet, /Hardened \[agent\/workflow\] against \[specific failure mode\]/);
   assert.equal(room.careerCard.interviewTalkingPoints.length, 4);
 
-  const bullets = rooms.map((item) => item.careerCard && item.careerCard.resumeBullet);
+  const productionRooms = rooms.filter((item) => String(item.id).startsWith('room-'));
+  const bullets = productionRooms.map((item) => item.careerCard && item.careerCard.resumeBullet);
   assert.equal(bullets.every(Boolean), true);
-  for (const item of rooms) {
+  for (const item of productionRooms) {
     assert.equal(item.careerCard.heading, 'Career Translation // Proof of Work');
     assert.equal(item.careerCard.interviewTalkingPoints.length, 4);
     assert.ok(item.careerCard.interviewQuestion);
@@ -136,8 +137,8 @@ test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, an
   assert.match(engine, /function runLab06Suite\(selectedIds\)/);
   assert.match(engine, /case 'eval-gate': html = renderEvalGate\(\)/);
 
-  assert.equal(AgentBox.DATA.rooms.length, 10);
-  assert.deepEqual(Array.from(AgentBox.DATA.rooms.map((room) => room.id)), [
+  assert.equal(AgentBox.DATA.rooms.filter((room) => String(room.id).startsWith('room-')).length, 10);
+  assert.deepEqual(Array.from(AgentBox.DATA.rooms.filter((room) => String(room.id).startsWith('room-')).map((room) => room.id)), [
     'room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-06', 'room-07', 'room-08', 'room-09'
   ]);
   assert.equal(AgentBox.DATA.milestones.some((item) => item.roomId === 'room-06'), true);
@@ -148,7 +149,7 @@ test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, an
 
   assert.match(app, /Enter Room 00 →/);
   assert.match(app, /Learning Path \(10 Rooms\)/);
-  assert.match(app, /ENGINEERING CRUCIBLE \/\/ \$\{DATA\.rooms\.length\} ROOMS/);
+  assert.match(app, /LEARNING PATH \/\/ \$\{rooms\.length\} ROOMS/);
   assert.match(app, /data-open-room="\$\{nextRoom\.id\}"/);
   assert.match(app, /Next ›/);
   assert.match(app, /‹ Prev/);

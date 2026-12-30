@@ -70,7 +70,7 @@ function escapeHtml(str) {
 
 test('room videos map room00–room09 onto the original playbook room views', () => {
   const AgentBox = loadAgentBox();
-  const rooms = Array.from(AgentBox.DATA.rooms);
+  const rooms = Array.from(AgentBox.DATA.rooms).filter((room) => String(room.id).startsWith('room-'));
   assert.equal(rooms.length, 10);
   assert.deepEqual(rooms.map((room) => room.id), ROOM_IDS);
   assert.deepEqual(Array.from(Object.keys(AgentBox.ROOM_VIDEOS)), ROOM_KEYS);

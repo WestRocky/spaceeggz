@@ -46,6 +46,16 @@ window.AgentBox = window.AgentBox || {};
   }
 
   function phaseConfigForRoom(room) {
+    if (room && String(room.id || '').startsWith('beginner-')) {
+      return {
+        browserPhaseLabel: 'Beginner practice · Local concept check (Unattested)',
+        browserDisclaimer:
+          'These beginner checks stay in this browser. This room has no CI test file, no Cosign signature, and no hiring evidence.',
+        engineeringPhaseLabel: 'No CI attestation for beginner rooms',
+        requiredGate: null,
+        beginner: true
+      };
+    }
     return getRoomPhaseConfig(room && room.id, roomTier(room));
   }
 
@@ -64,7 +74,7 @@ window.AgentBox = window.AgentBox || {};
       <section class="room-phase-banner${orientation ? ' room-phase-banner--orientation' : ''}" aria-label="${orientation ? 'Orientation check notice' : 'Pre-flight design review notice'}" data-room-phase-banner>
         <div class="room-phase-header">
           <span class="phase-pill phase-pill--preflight">${escapeHtml(config.browserPhaseLabel)}</span>
-          <button type="button" class="phase-jump-link" data-phase-jump="${escapeHtml(anchor)}">Skip to Phase 2: Engineering Crucible &rarr;</button>
+          ${config.beginner ? '' : `<button type="button" class="phase-jump-link" data-phase-jump="${escapeHtml(anchor)}">Skip to Phase 2: Engineering Crucible &rarr;</button>`}
         </div>
         <p class="room-phase-disclaimer">${escapeHtml(config.browserDisclaimer)}</p>
       </section>
@@ -83,6 +93,20 @@ window.AgentBox = window.AgentBox || {};
 
   function renderEngineeringPhaseSection(room) {
     const config = phaseConfigForRoom(room);
+    if (config.beginner) {
+      return `
+      <section class="panel room-phase-pow" data-room-phase-pow="${escapeHtml(room.id)}" data-beginner-no-ci="true">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">BEGINNER // ${escapeHtml(room.code)}</div>
+            <h2 data-engineering-phase-heading>No CI attestation for this room</h2>
+          </div>
+          <span class="tag tag-muted">UNATTESTED</span>
+        </div>
+        <p class="muted">This beginner room teaches the agent loop with local checks only. It has no CI test file, no Cosign signature, and it does not count toward CI-Verified Rooms.</p>
+      </section>
+    `;
+    }
     const heading = engineeringSectionHeading(room, config);
     const num = roomNumber(room.id);
     return `

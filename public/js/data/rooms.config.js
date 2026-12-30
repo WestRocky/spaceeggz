@@ -1,25 +1,147 @@
 /* =============================================================================
    SpaceEggz canonical room registry.
 
-   Single source of truth for ROOM-00 through ROOM-09. Learning Path, room
-   pages, PoW blueprints, QuickNav, Study Bot, milestones, badges, portfolio
-   trace labels, and the CI artifact matrix must read identity from here.
+   Single source of truth for every learner-facing room: Beginner rooms plus
+   ROOM-00 through ROOM-09. Learning Path, room pages, PoW blueprints, QuickNav,
+   Study Bot, milestones, badges, portfolio trace labels, and the CI artifact
+   matrix must read identity from here.
 
    Authority: public/js/data/playbookData.js room objects, confirmed against
    the live /learning-path titles. Milestone strings and badge blurbs that
    rename a room are drift, not alternate titles.
+
+   Beginner rooms have no CI test file yet. Their ci.attested flag is false
+   and ci.testFile is null. Do not invent Cosign signatures, digests, or
+   CI-Verified Room counts for those rooms.
 
    Load:
      browser  -> window.AgentBox.ROOM_REGISTRY
      node     -> import from this file (ESM)
    ============================================================================= */
 
+const TRACKS = [
+  {
+    id: "beginner",
+    label: "Beginner",
+    route: "/beginner",
+    homepageChoice: "New to AI agents",
+    startRoomId: "beginner-01",
+    summary: "What an agent is, how tool calling works, and a simple multi-step loop."
+  },
+  {
+    id: "intermediate",
+    label: "Intermediate",
+    route: "/intermediate",
+    homepageChoice: "Already building agents",
+    startRoomId: "room-00",
+    summary: "Fail-closed verifiers, injection defenses, secret hygiene, and approval gates."
+  },
+  {
+    id: "mastery",
+    label: "Mastery",
+    route: "/mastery",
+    homepageChoice: "Production security",
+    startRoomId: "room-04",
+    summary: "Multi-agent taint, routing, observability, RAG AuthZ, sandboxing, and recovery."
+  }
+];
+
+const BEGINNER_CI = {
+  attested: false,
+  workflow: null,
+  sourceFiles: [],
+  testFile: null,
+  groups: [],
+  minimumTests: null,
+  artifact: null,
+  unavailableReason: "No CI test file yet. Local concept checks are not hiring evidence."
+};
+
 const ROOMS = [
+  {
+    id: "beginner-01",
+    code: "BEGINNER-01",
+    order: 0,
+    track: "beginner",
+    slug: "what-is-an-agent",
+    title: "What an AI Agent Is",
+    pillar: "AGENT BASICS",
+    codename: "Agent Loop",
+    icon: "◎",
+    difficulty: "Easy",
+    briefMin: 25,
+    crucibleHours: [1, 2],
+    prerequisiteId: null,
+    taskCount: 3,
+    labId: "beginner-agent-loop",
+    labTitle: "Classify chatbot vs agent traces",
+    badgeId: "beginner-agent-loop",
+    routes: { room: "/beginner/01", pow: null },
+    quickNav: "open beginner-01",
+    studyBotWalkthroughs: ["beginner-01-agent-loop"],
+    digestPrefix: null,
+    starterArtifact: null,
+    traceReplays: [],
+    ci: { ...BEGINNER_CI }
+  },
+  {
+    id: "beginner-02",
+    code: "BEGINNER-02",
+    order: 1,
+    track: "beginner",
+    slug: "tool-calling",
+    title: "Tool Calling",
+    pillar: "TOOL CALLING",
+    codename: "Tool Call",
+    icon: "⌘",
+    difficulty: "Easy",
+    briefMin: 30,
+    crucibleHours: [1, 2],
+    prerequisiteId: "beginner-01",
+    taskCount: 3,
+    labId: "beginner-tool-call",
+    labTitle: "Match a request to a typed tool call",
+    badgeId: "beginner-tool-call",
+    routes: { room: "/beginner/02", pow: null },
+    quickNav: "open beginner-02",
+    studyBotWalkthroughs: ["beginner-02-tool-call"],
+    digestPrefix: null,
+    starterArtifact: null,
+    traceReplays: [],
+    ci: { ...BEGINNER_CI }
+  },
+  {
+    id: "beginner-03",
+    code: "BEGINNER-03",
+    order: 2,
+    track: "beginner",
+    slug: "multi-step-agent",
+    title: "A Simple Multi-Step Agent",
+    pillar: "MULTI-STEP LOOP",
+    codename: "Step Loop",
+    icon: "↻",
+    difficulty: "Easy",
+    briefMin: 35,
+    crucibleHours: [1, 2],
+    prerequisiteId: "beginner-02",
+    taskCount: 3,
+    labId: "beginner-step-loop",
+    labTitle: "Order a three-step agent loop",
+    badgeId: "beginner-step-loop",
+    routes: { room: "/beginner/03", pow: null },
+    quickNav: "open beginner-03",
+    studyBotWalkthroughs: ["beginner-03-step-loop"],
+    digestPrefix: null,
+    starterArtifact: null,
+    traceReplays: [],
+    ci: { ...BEGINNER_CI }
+  },
   {
     id: "room-00",
     code: "ROOM-00",
     order: 0,
-    track: "mastery",
+    track: "intermediate",
+    slug: "fail-closed-triage",
     title: "Fail-Closed Triage & Verifier Contract",
     pillar: "FAIL-CLOSED TRIAGE",
     codename: "Fail-Closed Triage",
@@ -39,6 +161,7 @@ const ROOMS = [
     starterArtifact: null,
     traceReplays: [],
     ci: {
+      attested: true,
       workflow: ".github/workflows/room00-gate.yml",
       sourceFiles: ["src/triage_gate.py"],
       testFile: "tests/test_triage_gate.py",
@@ -56,7 +179,8 @@ const ROOMS = [
     id: "room-01",
     code: "ROOM-01",
     order: 1,
-    track: "mastery",
+    track: "intermediate",
+    slug: "indirect-multiturn-injection",
     title: "Indirect Multi-Turn Injection & Taint-Tracked Verifiers",
     pillar: "HARNESS ENGINEERING & TAINT BOUNDARIES",
     codename: "Operation Inbox Shield",
@@ -76,6 +200,7 @@ const ROOMS = [
     starterArtifact: "verifier-harness",
     traceReplays: ["Indirect Multi-Turn Injection"],
     ci: {
+      attested: true,
       workflow: ".github/workflows/room01-gate.yml",
       sourceFiles: ["src/verifier.py"],
       testFile: "tests/test_eval_harness.py",
@@ -93,7 +218,8 @@ const ROOMS = [
     id: "room-02",
     code: "ROOM-02",
     order: 2,
-    track: "mastery",
+    track: "intermediate",
+    slug: "mcp-manifest-pinning",
     title: "MCP Manifest Pinning & Secret Hygiene",
     pillar: "SUPPLY CHAIN & MCP PINNING",
     codename: "Operation Clean Skill",
@@ -113,6 +239,7 @@ const ROOMS = [
     starterArtifact: null,
     traceReplays: ["MCP Rug-Pull Schema Mutation"],
     ci: {
+      attested: true,
       workflow: ".github/workflows/room02-gate.yml",
       sourceFiles: ["src/mcp_lockfile.py", "mcp.lock.json"],
       testFile: "tests/test_mcp_lockfile.py",
@@ -125,7 +252,8 @@ const ROOMS = [
     id: "room-03",
     code: "ROOM-03",
     order: 3,
-    track: "mastery",
+    track: "intermediate",
+    slug: "hitl-approval-gates",
     title: "Durable Cryptographic HITL Approval Gates",
     pillar: "APPROVAL PROTOCOLS",
     codename: "Operation Zero Trust Flow",
@@ -145,6 +273,7 @@ const ROOMS = [
     starterArtifact: "n8n-approval-gate",
     traceReplays: ["Signed HITL TOCTOU Parameter Swap"],
     ci: {
+      attested: true,
       workflow: ".github/workflows/room03-gate.yml",
       sourceFiles: ["src/approval_gate.py"],
       testFile: "tests/test_approval_gate.py",
@@ -158,6 +287,7 @@ const ROOMS = [
     code: "ROOM-04",
     order: 4,
     track: "mastery",
+    slug: "multi-agent-taint-routing",
     title: "Multi-Agent Taint Provenance & Swarm Routing",
     pillar: "MULTI-AGENT TAINT & ROUTING",
     codename: "Operation Triad",
@@ -177,6 +307,7 @@ const ROOMS = [
     starterArtifact: "langgraph-checkpointer",
     traceReplays: [],
     ci: {
+      attested: true,
       workflow: ".github/workflows/room04-gate.yml",
       sourceFiles: ["src/langgraph_triad_checkpointer.py"],
       testFile: "tests/test_triad_taint.py",
@@ -195,6 +326,7 @@ const ROOMS = [
     code: "ROOM-05",
     order: 5,
     track: "mastery",
+    slug: "metered-model-routing",
     title: "Metered Model Routing & Cost Governance",
     pillar: "COST GOVERNANCE & EVAL TELEMETRY",
     codename: "Operation Scorecard",
@@ -214,6 +346,7 @@ const ROOMS = [
     starterArtifact: null,
     traceReplays: [],
     ci: {
+      attested: true,
       workflow: ".github/workflows/room05-gate.yml",
       sourceFiles: ["src/metered_router.py"],
       testFile: "tests/test_metered_router.py",
@@ -227,6 +360,7 @@ const ROOMS = [
     code: "ROOM-06",
     order: 6,
     track: "mastery",
+    slug: "production-evals-observability",
     title: "Observability & CI/CD Eval Gates",
     pillar: "PRODUCTION OPS",
     codename: "Production Ops",
@@ -246,6 +380,7 @@ const ROOMS = [
     starterArtifact: null,
     traceReplays: [],
     ci: {
+      attested: true,
       workflow: ".github/workflows/room06-gate.yml",
       sourceFiles: ["src/observability_gate.py"],
       testFile: "tests/test_observability_gate.py",
@@ -259,6 +394,7 @@ const ROOMS = [
     code: "ROOM-07",
     order: 7,
     track: "mastery",
+    slug: "rag-authz-poisoned-chunk",
     title: "Multi-Tenant RAG AuthZ & Poisoned-Chunk Eval",
     pillar: "MULTI-TENANT RAG & EVAL",
     codename: "Operation Retriever",
@@ -278,6 +414,7 @@ const ROOMS = [
     starterArtifact: "rag-eval-harness",
     traceReplays: ["Cross-Tenant RAG"],
     ci: {
+      attested: true,
       workflow: ".github/workflows/room07-gate.yml",
       sourceFiles: ["src/rag_retrieval_eval.py"],
       testFile: "tests/test_rag_retrieval_eval.py",
@@ -296,6 +433,7 @@ const ROOMS = [
     code: "ROOM-08",
     order: 8,
     track: "mastery",
+    slug: "nhi-sandboxing",
     title: "NHI Delegation, Permission Intersection & Sandboxing",
     pillar: "NHI & TOOL SANDBOXING",
     codename: "Operation Blast Radius",
@@ -315,6 +453,7 @@ const ROOMS = [
     starterArtifact: "tool-sandbox-policy",
     traceReplays: ["NHI Escalation & Egress"],
     ci: {
+      attested: true,
       workflow: ".github/workflows/room08-gate.yml",
       sourceFiles: ["src/tool_sandbox_policy.py"],
       testFile: "tests/test_tool_sandbox_policy.py",
@@ -333,6 +472,7 @@ const ROOMS = [
     code: "ROOM-09",
     order: 9,
     track: "mastery",
+    slug: "reliability-recovery",
     title: "Concurrency, Rate Limits & Failure Recovery",
     pillar: "RELIABILITY",
     codename: "Operation Recover",
@@ -352,6 +492,7 @@ const ROOMS = [
     starterArtifact: "reliability-retry",
     traceReplays: [],
     ci: {
+      attested: true,
       workflow: ".github/workflows/eval-verify.yml",
       sourceFiles: ["src/reliability.py"],
       testFile: "tests/test_reliability.py",
@@ -379,8 +520,22 @@ const FORBIDDEN_TITLES = {
   ]
 };
 
+const CANONICAL_PRODUCTION_TITLES = {
+  "room-00": "Fail-Closed Triage & Verifier Contract",
+  "room-01": "Indirect Multi-Turn Injection & Taint-Tracked Verifiers",
+  "room-02": "MCP Manifest Pinning & Secret Hygiene",
+  "room-03": "Durable Cryptographic HITL Approval Gates",
+  "room-04": "Multi-Agent Taint Provenance & Swarm Routing",
+  "room-05": "Metered Model Routing & Cost Governance",
+  "room-06": "Observability & CI/CD Eval Gates",
+  "room-07": "Multi-Tenant RAG AuthZ & Poisoned-Chunk Eval",
+  "room-08": "NHI Delegation, Permission Intersection & Sandboxing",
+  "room-09": "Concurrency, Rate Limits & Failure Recovery"
+};
+
 const byId = Object.fromEntries(ROOMS.map((room) => [room.id, room]));
 const byCode = Object.fromEntries(ROOMS.map((room) => [room.code, room]));
+const trackById = Object.fromEntries(TRACKS.map((track) => [track.id, track]));
 
 function roomById(id) {
   const room = byId[id];
@@ -392,6 +547,24 @@ function roomByCode(code) {
   const room = byCode[code];
   if (!room) throw new Error(`Unknown room code: ${code}`);
   return room;
+}
+
+function roomsForTrack(trackId) {
+  return ROOMS.filter((room) => room.track === trackId);
+}
+
+function trackByRoute(route) {
+  const path = String(route || "");
+  return TRACKS.find((track) => track.route === path) || null;
+}
+
+function roomByRoute(route) {
+  const path = String(route || "");
+  return ROOMS.find((room) => room.routes.room === path || room.routes.pow === path) || null;
+}
+
+function ciRooms() {
+  return ROOMS.filter((room) => room.ci && room.ci.attested === true && room.ci.testFile);
 }
 
 function project(roomOrId, surface) {
@@ -407,16 +580,28 @@ function project(roomOrId, surface) {
         icon: room.icon,
         brief: `${room.briefMin}m brief`,
         crucible: hours,
-        prerequisiteId: room.prerequisiteId
+        prerequisiteId: room.prerequisiteId,
+        track: room.track,
+        slug: room.slug,
+        route: room.routes.room
       };
     case "quicknav":
-      return { id: room.id, code: room.code, title: room.title, command: room.quickNav };
+      return {
+        id: room.id,
+        code: room.code,
+        title: room.title,
+        command: room.quickNav,
+        track: room.track,
+        route: room.routes.room
+      };
     case "study-bot":
       return {
         id: room.id,
         code: room.code,
         title: room.title,
-        walkthroughs: room.studyBotWalkthroughs
+        walkthroughs: room.studyBotWalkthroughs,
+        track: room.track,
+        route: room.routes.room
       };
     case "pow":
       return {
@@ -424,7 +609,8 @@ function project(roomOrId, surface) {
         code: room.code,
         title: room.title,
         route: room.routes.pow,
-        ci: room.ci
+        ci: room.ci,
+        attested: !!(room.ci && room.ci.attested)
       };
     case "milestone":
       return { id: room.id, roomId: room.id, title: `${room.code}: ${room.title}` };
@@ -438,7 +624,8 @@ function project(roomOrId, surface) {
         workflow: room.ci.workflow,
         testFile: room.ci.testFile,
         groups: room.ci.groups,
-        sourceFiles: room.ci.sourceFiles
+        sourceFiles: room.ci.sourceFiles,
+        attested: !!(room.ci && room.ci.attested)
       };
     default:
       throw new Error(`Unknown surface: ${surface}`);
@@ -451,39 +638,115 @@ function assertRegistry() {
   const codes = new Set();
   const labs = new Set();
   const badges = new Set();
+  const slugs = new Set();
+  const routes = new Set();
 
-  ROOMS.forEach((room, index) => {
-    if (room.order !== index) errors.push(`${room.id} order ${room.order} != ${index}`);
+  if (TRACKS.length !== 3) errors.push("registry must define beginner, intermediate, and mastery tracks");
+  for (const track of TRACKS) {
+    if (!trackById[track.id]) errors.push(`missing track ${track.id}`);
+    const start = byId[track.startRoomId];
+    if (!start) errors.push(`${track.id} start room ${track.startRoomId} is missing`);
+    else if (start.track !== track.id) {
+      errors.push(`${track.id} start room ${track.startRoomId} is on track ${start.track}`);
+    }
+  }
+
+  const beginnerRooms = roomsForTrack("beginner");
+  const intermediateRooms = roomsForTrack("intermediate");
+  const masteryRooms = roomsForTrack("mastery");
+  if (beginnerRooms.length < 3) errors.push("beginner track needs at least 3 rooms");
+  if (intermediateRooms.length < 1) errors.push("intermediate track is empty");
+  if (masteryRooms.length < 1) errors.push("mastery track is empty");
+
+  ROOMS.forEach((room) => {
     if (ids.has(room.id)) errors.push(`duplicate id ${room.id}`);
     if (codes.has(room.code)) errors.push(`duplicate code ${room.code}`);
     if (labs.has(room.labId)) errors.push(`duplicate labId ${room.labId}`);
     if (badges.has(room.badgeId)) errors.push(`duplicate badgeId ${room.badgeId}`);
+    if (slugs.has(room.slug)) errors.push(`duplicate slug ${room.slug}`);
+    if (routes.has(room.routes.room)) errors.push(`duplicate room route ${room.routes.room}`);
     ids.add(room.id);
     codes.add(room.code);
     labs.add(room.labId);
     badges.add(room.badgeId);
+    slugs.add(room.slug);
+    routes.add(room.routes.room);
 
-    if (room.code !== `ROOM-${String(index).padStart(2, "0")}`) {
-      errors.push(`${room.id} code ${room.code} does not match order`);
-    }
-    if (index === 0 && room.prerequisiteId !== null) {
-      errors.push("room-00 must not have a prerequisite");
-    }
-    if (index > 0 && room.prerequisiteId !== ROOMS[index - 1].id) {
-      errors.push(`${room.id} prerequisite must be ${ROOMS[index - 1].id}`);
-    }
     if (!room.labTitle) errors.push(`${room.id} missing labTitle`);
+    if (!room.slug) errors.push(`${room.id} missing slug`);
+    if (!trackById[room.track]) errors.push(`${room.id} has unknown track ${room.track}`);
+    if (!room.routes || !room.routes.room) errors.push(`${room.id} missing room route`);
+    if (!room.quickNav) errors.push(`${room.id} missing QuickNav command`);
+    if (!Array.isArray(room.studyBotWalkthroughs)) {
+      errors.push(`${room.id} missing Study Bot walkthrough ids`);
+    }
+
     for (const forbidden of FORBIDDEN_TITLES[room.id] || []) {
       if (room.title.includes(forbidden) || room.labTitle.includes(forbidden)) {
         errors.push(`${room.id} canonical title contains forbidden alias: ${forbidden}`);
       }
     }
-    const seenGroup = new Set();
-    for (const group of room.ci.groups) {
-      if (seenGroup.has(group)) errors.push(`${room.id} duplicate CI group ${group}`);
-      seenGroup.add(group);
+
+    if (room.track === "beginner") {
+      if (!/^beginner-0[1-9]$/.test(room.id)) errors.push(`${room.id} beginner id must be beginner-0N`);
+      if (!/^BEGINNER-0[1-9]$/.test(room.code)) errors.push(`${room.id} beginner code must be BEGINNER-0N`);
+      if (room.routes.room !== `/beginner/0${room.order + 1}`) {
+        errors.push(`${room.id} beginner route must be /beginner/0${room.order + 1}`);
+      }
+      if (room.routes.pow) errors.push(`${room.id} must not invent a PoW route`);
+      if (!room.ci || room.ci.attested !== false) {
+        errors.push(`${room.id} must set ci.attested to false`);
+      }
+      if (room.ci && room.ci.testFile) {
+        errors.push(`${room.id} must not invent a CI test file`);
+      }
+      if (room.digestPrefix) errors.push(`${room.id} must not invent a digest prefix`);
+      if (room.order === 0 && room.prerequisiteId !== null) {
+        errors.push("beginner-01 must not have a prerequisite");
+      }
+      if (room.order > 0 && room.prerequisiteId !== beginnerRooms[room.order - 1].id) {
+        errors.push(`${room.id} prerequisite must stay inside the beginner track`);
+      }
+      if (String(room.prerequisiteId || "").startsWith("room-")) {
+        errors.push(`${room.id} must not be locked behind a production room`);
+      }
+    } else {
+      if (room.order !== Number(String(room.id).slice(-2))) {
+        errors.push(`${room.id} order ${room.order} does not match id`);
+      }
+      if (room.code !== `ROOM-${String(room.order).padStart(2, "0")}`) {
+        errors.push(`${room.id} code ${room.code} does not match order`);
+      }
+      if (CANONICAL_PRODUCTION_TITLES[room.id] && room.title !== CANONICAL_PRODUCTION_TITLES[room.id]) {
+        errors.push(`${room.id} title drifted from canonical production title`);
+      }
+      if (!room.ci || room.ci.attested !== true || !room.ci.testFile) {
+        errors.push(`${room.id} must keep its CI test file`);
+      }
+      if (room.id === "room-00" && room.prerequisiteId !== null) {
+        errors.push("room-00 must not have a prerequisite");
+      }
+      if (room.id !== "room-00") {
+        const prev = `room-0${room.order - 1}`;
+        if (room.prerequisiteId !== prev) {
+          errors.push(`${room.id} prerequisite must be ${prev}`);
+        }
+      }
+      if (room.id === "room-09" && room.ci.workflow !== ".github/workflows/eval-verify.yml") {
+        errors.push("room-09 workflow must remain .github/workflows/eval-verify.yml");
+      }
+      const seenGroup = new Set();
+      for (const group of room.ci.groups || []) {
+        if (seenGroup.has(group)) errors.push(`${room.id} duplicate CI group ${group}`);
+        seenGroup.add(group);
+      }
     }
   });
+
+  const productionIds = ROOMS.filter((room) => room.id.startsWith("room-")).map((room) => room.id);
+  if (productionIds.join(",") !== "room-00,room-01,room-02,room-03,room-04,room-05,room-06,room-07,room-08,room-09") {
+    errors.push("production rooms ROOM-00 through ROOM-09 must remain in order");
+  }
 
   if (errors.length) {
     throw new Error(`Room registry failed:\n- ${errors.join("\n- ")}`);
@@ -513,9 +776,14 @@ function assertSurfaceCopy(roomId, text) {
 
 const api = {
   rooms: ROOMS,
+  tracks: TRACKS,
   forbiddenTitles: FORBIDDEN_TITLES,
   roomById,
   roomByCode,
+  roomsForTrack,
+  trackByRoute,
+  roomByRoute,
+  ciRooms,
   project,
   assertRegistry,
   assertSurfaceCopy
@@ -528,9 +796,14 @@ if (typeof window !== "undefined") {
 
 export {
   ROOMS as rooms,
+  TRACKS as tracks,
   FORBIDDEN_TITLES as forbiddenTitles,
   roomById,
   roomByCode,
+  roomsForTrack,
+  trackByRoute,
+  roomByRoute,
+  ciRooms,
   project,
   assertRegistry,
   assertSurfaceCopy

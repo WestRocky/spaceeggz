@@ -970,9 +970,57 @@ window.AgentBox.Labs = (function () {
       case 'rag-eval': html = renderRagEval(); break;
       case 'tool-sandbox': html = renderToolSandbox(); break;
       case 'reliability-lab': html = renderReliabilityLab(); break;
+      case 'beginner-agent-loop': html = renderBeginnerAgentLoop(); break;
+      case 'beginner-tool-call': html = renderBeginnerToolCall(); break;
+      case 'beginner-step-loop': html = renderBeginnerStepLoop(); break;
       default: break;
     }
+    if (String(labId || '').startsWith('beginner-')) {
+      return beginnerBanner() + html;
+    }
     return preflightBanner() + html;
+  }
+
+  function beginnerBanner() {
+    return `
+      <div class="callout callout-info preflight-banner" data-beginner-lab-banner>
+        <strong>BEGINNER PRACTICE</strong> — local concept check in this browser.
+        This room has no CI test file, no Cosign signature, and it is not hiring evidence.
+      </div>
+    `;
+  }
+
+  function renderBeginnerAgentLoop() {
+    return `
+      <div class="lab-copy" data-beginner-lab="beginner-agent-loop">
+        <p>Trace A: the model writes one answer and waits.</p>
+        <p>Trace B: the model calls <code>lookup_order</code>, reads <code>status: shipped</code>, then decides whether to refund.</p>
+        <p>Mark Trace A as a chat turn and Trace B as an agent loop in Task 2. This widget does not mint a digest.</p>
+      </div>
+    `;
+  }
+
+  function renderBeginnerToolCall() {
+    return `
+      <div class="lab-copy" data-beginner-lab="beginner-tool-call">
+        <p>Allowed tools: <code>lookup_order({ order_id })</code>, <code>get_weather({ city })</code>.</p>
+        <p>Request: "What is the status of order A19?"</p>
+        <p>The matching proposal is <code>lookup_order({ order_id: "A19" })</code>. The harness still has to validate the name and arguments before running it.</p>
+      </div>
+    `;
+  }
+
+  function renderBeginnerStepLoop() {
+    return `
+      <div class="lab-copy" data-beginner-lab="beginner-step-loop">
+        <ol>
+          <li>Look up order A19.</li>
+          <li>Read the status and apply the 30-day refund rule.</li>
+          <li>Reply with the decision and stop.</li>
+        </ol>
+        <p>Do not answer before the lookup, and do not keep calling tools after the decision is made.</p>
+      </div>
+    `;
   }
 
   function preflightBanner() {

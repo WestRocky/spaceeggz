@@ -5,11 +5,20 @@
  *   node check-room-registry.mjs /path/to/spaceeggz
  *
  * With a repo root, also fails if a forbidden title appears in the
- * learner-facing data files next to the wrong room code.
+ * learner-facing data files next to the wrong room code, if a beginner
+ * room is missing from playbook content, or if a surface invents a
+ * second syllabus.
  */
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { rooms, forbiddenTitles, assertRegistry, project } from "../public/js/data/rooms.config.js";
+import {
+  rooms,
+  tracks,
+  forbiddenTitles,
+  assertRegistry,
+  project,
+  ciRooms
+} from "../public/js/data/rooms.config.js";
 
 assertRegistry();
 
@@ -30,6 +39,17 @@ for (const room of rooms) {
       throw new Error(`${surface} ${room.id} projected a different title: ${row.title}`);
     }
   }
+  if (room.track === "beginner") {
+    const matrix = project(room, "ci-matrix");
+    if (matrix.attested !== false || matrix.testFile) {
+      throw new Error(`${room.id} CI matrix must stay unattested with no test file`);
+    }
+  }
+}
+
+const trackIds = tracks.map((track) => track.id).join(",");
+if (trackIds !== "beginner,intermediate,mastery") {
+  throw new Error(`unexpected track order: ${trackIds}`);
 }
 
 const repoRoot = process.argv[2];
@@ -39,7 +59,10 @@ if (repoRoot) {
     playbookRel,
     "public/js/data/powBlueprints.js",
     "public/js/studyBot.js",
-    "public/js/operatorProfile.js"
+    "public/js/operatorProfile.js",
+    "public/js/app.js",
+    "public/js/components/attackBox.js",
+    "public/index.html"
   ];
   const problems = [];
   const playbookPath = resolve(repoRoot, playbookRel);
@@ -51,8 +74,30 @@ if (repoRoot) {
       if (!playbook.includes(room.title)) {
         problems.push(`${playbookRel} is missing canonical title for ${room.code}: ${room.title}`);
       }
+      if (!playbook.includes(`id: '${room.id}'`) && !playbook.includes(`"id": "${room.id}"`) && !playbook.includes(`id: "${room.id}"`)) {
+        problems.push(`${playbookRel} is missing room content for ${room.id}`);
+      }
     }
   }
+
+  const registryConsumers = [
+    "public/js/app.js",
+    "public/js/components/attackBox.js",
+    "public/js/studyBot.js",
+    "public/js/roomIdentity.js"
+  ];
+  for (const rel of registryConsumers) {
+    const abs = resolve(repoRoot, rel);
+    if (!existsSync(abs)) {
+      problems.push(`missing ${rel}`);
+      continue;
+    }
+    const text = readFileSync(abs, "utf8");
+    if (!text.includes("ROOM_REGISTRY") && !text.includes("roomProject") && !text.includes("roomsForTrack")) {
+      problems.push(`${rel} does not read AgentBox.ROOM_REGISTRY`);
+    }
+  }
+
   for (const rel of scanned) {
     const abs = resolve(repoRoot, rel);
     if (!existsSync(abs)) continue;
@@ -74,12 +119,36 @@ if (repoRoot) {
       }
     }
   }
+
+  const beginnerInventedCi = [
+    "BEGINNER-01-VERIFIED",
+    "BEGINNER-02-VERIFIED",
+    "BEGINNER-03-VERIFIED",
+    "tests/test_beginner",
+    "beginner Cosign",
+    "CI-Verified Beginner"
+  ];
+  for (const rel of scanned) {
+    const abs = resolve(repoRoot, rel);
+    if (!existsSync(abs)) continue;
+    const text = readFileSync(abs, "utf8");
+    for (const phrase of beginnerInventedCi) {
+      if (text.includes(phrase)) {
+        problems.push(`${rel} invents beginner attestation copy: ${phrase}`);
+      }
+    }
+  }
+
   if (problems.length) {
     throw new Error(`Surface drift:\n- ${problems.join("\n- ")}`);
   }
 }
 
+const attested = ciRooms();
 console.log(`registry ok: ${rooms.length} rooms`);
+console.log(`tracks: ${tracks.map((track) => `${track.id}=${rooms.filter((room) => room.track === track.id).length}`).join(" ")}`);
+console.log(`ci-attested rooms: ${attested.length}`);
 for (const room of rooms) {
-  console.log(`${room.code}\t${room.title}\t${room.ci.testFile}`);
+  const testFile = room.ci && room.ci.testFile ? room.ci.testFile : "no CI test file";
+  console.log(`${room.code}\t${room.track}\t${room.title}\t${testFile}`);
 }
