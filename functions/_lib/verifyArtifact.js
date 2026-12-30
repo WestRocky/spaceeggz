@@ -318,6 +318,11 @@ export async function verifyArtifactRequest(body, env, { fetchImpl = fetch, boun
       fetchImpl
     );
     if (!metrics.ok) return metrics;
+    if (String(roomId).toUpperCase() === 'CAPSTONE') {
+      const { enforceCapstoneGates } = await import('./attestation.js');
+      const gates = enforceCapstoneGates({ junitXml: metrics.junitXml, summary: metrics.summary });
+      if (!gates.ok) return gates;
+    }
     return { ...signed, metrics: metrics.metrics, evalJsonUrl: metrics.artifactUrl, summary: metrics.summary };
   }
   return signed;

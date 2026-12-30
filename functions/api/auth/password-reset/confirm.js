@@ -18,14 +18,25 @@ export async function onRequestPost(context) {
     if (!password.ok) return error(password.error, 400);
 
     const tokenHash = await hashResetToken(token);
+    const nowIso = new Date().toISOString();
+    // Consume first. A concurrent confirm with the same token must lose this UPDATE.
+    const consumed = await env.DB.prepare(
+      `UPDATE password_reset_tokens
+       SET used_at = ?
+       WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?`
+    )
+      .bind(nowIso, tokenHash, nowIso)
+      .run();
+    if (Number(consumed?.meta?.changes) !== 1) {
+      return error('Reset token is invalid or expired.', 400);
+    }
+
     const row = await env.DB.prepare(
-      `SELECT id, user_id, expires_at, used_at FROM password_reset_tokens WHERE token_hash = ?`
+      `SELECT user_id FROM password_reset_tokens WHERE token_hash = ?`
     )
       .bind(tokenHash)
       .first();
-
-    const nowIso = new Date().toISOString();
-    if (!row || row.used_at || row.expires_at <= nowIso) {
+    if (!row || !row.user_id) {
       return error('Reset token is invalid or expired.', 400);
     }
 
@@ -35,7 +46,6 @@ export async function onRequestPost(context) {
     )
       .bind(record.passwordHash, record.passwordSalt, record.passwordIterations, nowIso, row.user_id)
       .run();
-    await env.DB.prepare(`UPDATE password_reset_tokens SET used_at = ? WHERE id = ?`).bind(nowIso, row.id).run();
     await env.DB.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(row.user_id).run();
 
     return json({ ok: true, message: 'Password updated. Sign in with the new password.' });

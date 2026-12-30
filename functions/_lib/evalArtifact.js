@@ -2,6 +2,10 @@ const EVAL_JSON_NAMES = [
   'artifacts/eval_summary.json',
   'eval_summary.json'
 ];
+const JUNIT_XML_NAMES = [
+  'eval-results.xml',
+  'artifacts/eval-results.xml'
+];
 
 function fail(status, error) {
   return { ok: false, status, error };
@@ -108,7 +112,7 @@ function findEndOfCentralDirectory(bytes, view) {
   return -1;
 }
 
-export async function extractNamedFileFromZip(zipBytes, names) {
+export async function extractNamedFileFromZip(zipBytes, names, { parseJson = true } = {}) {
   const bytes = zipBytes instanceof Uint8Array ? zipBytes : new Uint8Array(zipBytes);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const wanted = new Set(names);
@@ -182,8 +186,10 @@ export async function extractNamedFileFromZip(zipBytes, names) {
       } else if (method !== 0) {
         return fail(422, 'Eval artifact zip uses an unsupported compression method.');
       }
+      const text = new TextDecoder().decode(raw);
+      if (!parseJson) return { ok: true, name, text };
       try {
-        return { ok: true, name, json: JSON.parse(new TextDecoder().decode(raw)) };
+        return { ok: true, name, json: JSON.parse(text) };
       } catch {
         return fail(422, 'Eval JSON artifact is not valid JSON.');
       }
@@ -192,7 +198,9 @@ export async function extractNamedFileFromZip(zipBytes, names) {
     offset = nextOffset;
   }
 
-  return fail(422, 'Eval JSON artifact was not found in the workflow zip.');
+  return fail(422, parseJson
+    ? 'Eval JSON artifact was not found in the workflow zip.'
+    : 'Requested artifact was not found in the workflow zip.');
 }
 
 function readOnlyGithubToken(env) {
@@ -258,11 +266,13 @@ export async function fetchEvalMetricsFromRun({ owner, repo, runId }, env, fetch
   if (!extracted.ok) return extracted;
   const validated = validateEvalSummary(extracted.json);
   if (!validated.ok) return validated;
+  const junit = await extractNamedFileFromZip(zipBytes, JUNIT_XML_NAMES, { parseJson: false });
   return {
     ok: true,
     artifactId: String(artifact.id),
     artifactUrl: `https://github.com/${owner}/${repo}/actions/runs/${runId}/artifacts/${artifact.id}`,
     metrics: metricsFromEvalSummary(validated.summary),
-    summary: validated.summary
+    summary: validated.summary,
+    junitXml: junit.ok ? junit.text : null
   };
 }

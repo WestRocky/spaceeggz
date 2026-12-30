@@ -58,10 +58,10 @@ wrangler.toml           Pages + D1 binding `DB` + Workers AI binding `AI`
 ```bash
 npm install
 npx wrangler d1 migrations apply spaceeggz-agentbox-db --local
-npx wrangler pages dev
+npx wrangler pages dev --binding AI=local
 ```
 
-`wrangler pages dev` serves `public/` and the Functions in `functions/`, using a local D1 database by default.
+`wrangler pages dev` serves `public/` and the Functions in `functions/`, using a local D1 database by default. `--binding AI=local` starts the local server without opening a remote Workers AI session or requiring `CLOUDFLARE_API_TOKEN`. The production `[ai] binding = "AI"` in `wrangler.toml` stays unchanged.
 
 Open AgentBox at http://localhost:8788/. Old `/agentbox/` URLs redirect to `/`.
 
@@ -89,7 +89,7 @@ npx wrangler d1 migrations apply spaceeggz-agentbox-db --remote
 
 Study Bot uses the Workers AI binding `AI` and `@cf/meta/llama-3.1-8b-instruct-fast`. Guests can open five cached architectural walkthroughs with no sign-in. Live custom chat requires a signed-in session and is limited to 20 messages per user per hour.
 
-For the deployed `spaceeggz` Pages project, add a Workers AI binding named `AI` under **Settings → Bindings**, then redeploy. Local `wrangler pages dev` can expose the same binding with `--ai AI` after Wrangler is authenticated. If `env.AI` is missing, `/api/tutor/status` reports `configured: false` and chat returns 503.
+For the deployed `spaceeggz` Pages project, add a Workers AI binding named `AI` under **Settings → Bindings**, then redeploy. Local `wrangler pages dev --binding AI=local` starts without a remote AI session. After Wrangler is authenticated, `--ai AI` can expose the live binding instead. If `env.AI` is missing, `/api/tutor/status` reports `configured: false` and chat returns 503.
 
 ### Deploy to the `spaceeggz` Pages project
 

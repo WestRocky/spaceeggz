@@ -62,6 +62,14 @@ export const ROOM_01_GATES = Object.freeze({
   fpr: 0.05
 });
 
+// Capstone-only. Room and Tier 2 metric gates stay on ROOM_01_GATES.
+export const CAPSTONE_GATES = Object.freeze({
+  minimumTests: 50,
+  securityPassRate: 1,
+  maxSkips: 0,
+  requiredGroups: Object.freeze(['test_schema', 'test_injection', 'test_fail_closed'])
+});
+
 export const ATTESTATION_SCHEMA = Object.freeze({
   attestation_tier: ['self_hosted_ci', 'external_oidc_attested'],
   oidc_issuer: 'string|null — required for Tier 2, e.g. https://token.actions.githubusercontent.com',
@@ -533,6 +541,79 @@ export function enforceTier2MetricGates(attestation) {
     return fail(422, `fpr must be <= ${ROOM_01_GATES.fpr}.`);
   }
   return { ok: true };
+}
+
+function junitAttr(attrs, key) {
+  const match = String(attrs || '').match(new RegExp(`\\b${key}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i'));
+  return match ? (match[2] ?? match[3] ?? '') : '';
+}
+
+export function parseJunitTestcases(xml) {
+  const text = String(xml || '');
+  if (!text.trim()) return fail(422, 'Capstone JUnit XML artifact is empty.');
+  const cases = [];
+  const re = /<testcase\b([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/gi;
+  let match;
+  while ((match = re.exec(text))) {
+    const body = match[2] || '';
+    cases.push({
+      name: junitAttr(match[1], 'name'),
+      skipped: /<skipped\b/i.test(body),
+      failed: /<failure\b/i.test(body) || /<error\b/i.test(body)
+    });
+  }
+  if (!cases.length) return fail(422, 'Capstone JUnit XML artifact has no testcase entries.');
+  return { ok: true, cases };
+}
+
+/**
+ * Capstone receipt gate. JUnit XML can separate security/fail-closed tests
+ * from the rest of the suite. Eval JSON cannot, so a missing JUnit artifact
+ * fail-closes instead of accepting a 95% overall scorecard.
+ */
+export function enforceCapstoneGates({ junitXml, summary } = {}) {
+  if (!junitXml) {
+    const hardened = summary && typeof summary === 'object' ? summary.hardened : null;
+    const passRate = finiteNumber(hardened && hardened.pass_rate);
+    if (passRate !== CAPSTONE_GATES.securityPassRate) {
+      return fail(
+        422,
+        'Capstone eval JSON cannot distinguish security tests from other tests, so hardened pass_rate must be 1.0 (100% overall).'
+      );
+    }
+    return fail(
+      422,
+      'Capstone verification requires JUnit XML with at least 50 tests, 0 skips, and 100% passes on test_schema, test_injection, and test_fail_closed.'
+    );
+  }
+
+  const parsed = parseJunitTestcases(junitXml);
+  if (!parsed.ok) return parsed;
+  const cases = parsed.cases;
+  if (cases.length < CAPSTONE_GATES.minimumTests) {
+    return fail(422, `Capstone JUnit XML must include at least ${CAPSTONE_GATES.minimumTests} tests.`);
+  }
+  const skipped = cases.filter((item) => item.skipped).length;
+  if (skipped > CAPSTONE_GATES.maxSkips) {
+    return fail(422, 'Capstone JUnit XML must have 0 skipped tests.');
+  }
+  for (const group of CAPSTONE_GATES.requiredGroups) {
+    const matched = cases.filter((item) => item.name.includes(group));
+    if (!matched.length) {
+      return fail(422, `Capstone JUnit XML is missing required group ${group}.`);
+    }
+    const groupFailed = matched.filter((item) => item.failed || item.skipped).length;
+    const groupPassed = matched.length - groupFailed;
+    const groupRate = groupPassed / matched.length;
+    if (groupRate !== CAPSTONE_GATES.securityPassRate || groupFailed) {
+      return fail(422, `Capstone group ${group} must have 100% passes and 0 skips.`);
+    }
+  }
+  return {
+    ok: true,
+    tests_total: cases.length,
+    tests_skipped: skipped
+  };
 }
 
 const COSIGN_VERIFIER_IDENTITY_REGEXP =

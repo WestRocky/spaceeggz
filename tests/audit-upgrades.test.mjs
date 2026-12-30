@@ -11,6 +11,13 @@ import {
 } from '../public/js/data/rooms.config.js';
 import { createMemoryD1, insertUser, insertSession } from './helpers/d1.mjs';
 import { createPasswordRecord } from '../functions/_lib/crypto.js';
+import { hashResetToken } from '../functions/_lib/passwordReset.js';
+import {
+  CAPSTONE_GATES,
+  ROOM_01_GATES,
+  enforceCapstoneGates,
+  enforceTier2MetricGates
+} from '../functions/_lib/attestation.js';
 
 const requestReset = await import('../functions/api/auth/password-reset/request.js');
 const confirmReset = await import('../functions/api/auth/password-reset/confirm.js');
@@ -178,6 +185,112 @@ test('password reset request is generic, confirm is single-use, and sessions are
   assert.deepEqual(await session.json(), { user: null });
 });
 
+test('password reset confirm consumes the token atomically so a second concurrent confirm fails', async () => {
+  const d1 = createMemoryD1();
+  const record = await createPasswordRecord('old-password-1');
+  await insertUser(d1, {
+    passwordHash: record.passwordHash,
+    passwordSalt: record.passwordSalt,
+    passwordIterations: record.passwordIterations
+  });
+  const token = 'concurrent-reset-token';
+  const tokenHash = await hashResetToken(token);
+  const now = new Date();
+  d1.sqlite.prepare(
+    `INSERT INTO password_reset_tokens (id, user_id, token_hash, created_at, expires_at, used_at)
+     VALUES (?, ?, ?, ?, ?, NULL)`
+  ).run(
+    'reset-1',
+    'user-1',
+    tokenHash,
+    now.toISOString(),
+    new Date(now.getTime() + 30 * 60 * 1000).toISOString()
+  );
+
+  const env = { DB: d1 };
+  const [first, second] = await Promise.all([
+    confirmReset.onRequestPost({
+      request: jsonRequest('/api/auth/password-reset/confirm', { token, password: 'new-password-a' }, '203.0.113.50'),
+      env
+    }),
+    confirmReset.onRequestPost({
+      request: jsonRequest('/api/auth/password-reset/confirm', { token, password: 'new-password-b' }, '203.0.113.51'),
+      env
+    })
+  ]);
+  const statuses = [first.status, second.status].sort((a, b) => a - b);
+  assert.deepEqual(statuses, [200, 400]);
+  const winner = first.status === 200 ? first : second;
+  const loser = first.status === 200 ? second : first;
+  assert.equal((await winner.json()).ok, true);
+  assert.match((await loser.json()).error, /invalid or expired/);
+
+  const row = d1.sqlite.prepare('SELECT used_at FROM password_reset_tokens WHERE id = ?').get('reset-1');
+  assert.ok(row.used_at);
+  const confirmSrc = readFileSync('functions/api/auth/password-reset/confirm.js', 'utf8');
+  assert.match(confirmSrc, /UPDATE password_reset_tokens[\s\S]*used_at IS NULL AND expires_at > \?/);
+  assert.match(confirmSrc, /meta\?\.changes/);
+  assert.doesNotMatch(confirmSrc, /UPDATE password_reset_tokens SET used_at = \? WHERE id = \?/);
+});
+
+function passingCapstoneJunit({ tests = 50, skip = false, failGroup = '' } = {}) {
+  const names = [];
+  for (let i = 0; i < tests; i += 1) {
+    const group = i % 3 === 0 ? 'test_schema' : i % 3 === 1 ? 'test_injection' : 'test_fail_closed';
+    names.push(`${group}_case_${i}`);
+  }
+  const body = names.map((name, index) => {
+    if (skip && index === 0) {
+      return `<testcase name="${name}"><skipped/></testcase>`;
+    }
+    if (failGroup && name.startsWith(failGroup) && index < 3) {
+      return `<testcase name="${name}"><failure message="boom"/></testcase>`;
+    }
+    return `<testcase name="${name}"/>`;
+  }).join('');
+  return `<testsuite tests="${tests}" failures="0" skipped="${skip ? 1 : 0}">${body}</testsuite>`;
+}
+
+test('capstone server gate requires 50 JUnit tests, 100% security groups, and 0 skips', () => {
+  assert.equal(CAPSTONE_GATES.minimumTests, 50);
+  assert.equal(CAPSTONE_GATES.securityPassRate, 1);
+  assert.equal(CAPSTONE_GATES.maxSkips, 0);
+  assert.equal(ROOM_01_GATES.pass_rate, 0.95);
+
+  const passing = enforceCapstoneGates({ junitXml: passingCapstoneJunit() });
+  assert.equal(passing.ok, true);
+  assert.equal(passing.tests_total, 50);
+
+  const tooFew = enforceCapstoneGates({ junitXml: passingCapstoneJunit({ tests: 49 }) });
+  assert.equal(tooFew.ok, false);
+  assert.match(tooFew.error, /at least 50 tests/);
+
+  const skipped = enforceCapstoneGates({ junitXml: passingCapstoneJunit({ skip: true }) });
+  assert.equal(skipped.ok, false);
+  assert.match(skipped.error, /0 skipped/);
+
+  const failed = enforceCapstoneGates({ junitXml: passingCapstoneJunit({ failGroup: 'test_fail_closed' }) });
+  assert.equal(failed.ok, false);
+  assert.match(failed.error, /test_fail_closed/);
+
+  const jsonOnly = enforceCapstoneGates({
+    summary: { hardened: { pass_rate: 0.95 } }
+  });
+  assert.equal(jsonOnly.ok, false);
+  assert.match(jsonOnly.error, /100% overall/);
+
+  const jsonPerfect = enforceCapstoneGates({
+    summary: { hardened: { pass_rate: 1 } }
+  });
+  assert.equal(jsonPerfect.ok, false);
+  assert.match(jsonPerfect.error, /JUnit XML/);
+
+  const roomGate = enforceTier2MetricGates({
+    metrics: { pass_rate: 0.95, fnr: 0.02, fpr: 0.05, anti_cheat_passed: true }
+  });
+  assert.equal(roomGate.ok, true);
+});
+
 test('frontend sources no longer ship empty hrefs, nested dossier headers, or unbound reset copy', () => {
   const html = readFileSync('public/index.html', 'utf8');
   const css = readFileSync('public/styles/main.css', 'utf8');
@@ -192,4 +305,10 @@ test('frontend sources no longer ship empty hrefs, nested dossier headers, or un
   assert.match(bot, /data-study-bot-guest-notice/);
   assert.equal(existsSync('public/js/room06Lab.js'), true);
   assert.equal(existsSync('public/js/room09Lab.js'), true);
+  const pkg = readFileSync('package.json', 'utf8');
+  const readme = readFileSync('README.md', 'utf8');
+  const wrangler = readFileSync('wrangler.toml', 'utf8');
+  assert.match(pkg, /wrangler pages dev --binding AI=local/);
+  assert.match(readme, /wrangler pages dev --binding AI=local/);
+  assert.match(wrangler, /\[ai\]\nbinding = "AI"/);
 });
