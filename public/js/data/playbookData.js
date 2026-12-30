@@ -21,6 +21,9 @@ window.AgentBox.DATA = {
     { id: 'beginner-agent-loop', icon: '◎', name: 'Agent Loop', desc: 'Completed BEGINNER-01: What an AI Agent Is.', xp: 40 },
     { id: 'beginner-tool-call', icon: '⌘', name: 'Tool Call', desc: 'Completed BEGINNER-02: Tool Calling.', xp: 40 },
     { id: 'beginner-step-loop', icon: '↻', name: 'Step Loop', desc: 'Completed BEGINNER-03: A Simple Multi-Step Agent.', xp: 40 },
+    { id: 'builder-state-loop', icon: '⟳', name: 'State Loop', desc: 'Completed BUILDER-01: Multi-Tool Loop With State.', xp: 50 },
+    { id: 'builder-citations', icon: '❝', name: 'Cited Chunks', desc: 'Completed BUILDER-02: Retrieval With Citations.', xp: 50 },
+    { id: 'builder-evals', icon: '▣', name: 'Eval Gate', desc: 'Completed BUILDER-03: Evals That Fail Closed.', xp: 50 },
     { id: 'one-percent-doctrine', icon: '🎯', name: 'Fail-Closed Triage', desc: 'Completed ROOM-00: Fail-Closed Triage & Verifier Contract.', xp: 100 },
     { id: 'inbox-shield', icon: '🛡️', name: 'Fail-closed ingress', desc: 'Completed ROOM-01: Indirect Multi-Turn Injection & Taint-Tracked Verifiers.', xp: 150 },
     { id: 'clean-skill', icon: '📜', name: 'Zero-Secret Committer', desc: 'Completed ROOM-02: MCP Manifest Pinning & Secret Hygiene.', xp: 150 },
@@ -39,6 +42,9 @@ window.AgentBox.DATA = {
     { id: 'm-beginner01', title: 'BEGINNER-01: What an AI Agent Is', roomId: 'beginner-01', defaultStatus: 'Not started' },
     { id: 'm-beginner02', title: 'BEGINNER-02: Tool Calling', roomId: 'beginner-02', defaultStatus: 'Not started' },
     { id: 'm-beginner03', title: 'BEGINNER-03: A Simple Multi-Step Agent', roomId: 'beginner-03', defaultStatus: 'Not started' },
+    { id: 'm-builder01', title: 'BUILDER-01: Multi-Tool Loop With State', roomId: 'builder-01', defaultStatus: 'Not started' },
+    { id: 'm-builder02', title: 'BUILDER-02: Retrieval With Citations', roomId: 'builder-02', defaultStatus: 'Not started' },
+    { id: 'm-builder03', title: 'BUILDER-03: Evals That Fail Closed', roomId: 'builder-03', defaultStatus: 'Not started' },
     { id: 'm-room00', title: 'Room 00: Fail-Closed Triage & Verifier Contract', roomId: 'room-00', defaultStatus: 'Not started' },
     { id: 'm-drill1', title: 'Room 01: Indirect Multi-Turn Injection & Taint-Tracked Verifiers', roomId: 'room-01', defaultStatus: 'Not started' },
     { id: 'm-drill15', title: 'Room 02: MCP Manifest Pinning & Secret Hygiene', roomId: 'room-02', defaultStatus: 'Not started' },
@@ -113,9 +119,9 @@ window.AgentBox.DATA = {
         },
         {
           id: 'b01-t2',
-          title: 'Task 2: Write classifyTrace and self-check the traces',
+          title: 'Task 2: Write classifyTrace and submit it for server grading',
           xp: 20,
-          intel: '<p>Open the hands-on lab and complete <code>classifyTrace</code>. Run the self-check. The quiz below is only a check after the build.</p>',
+          intel: '<p>Open the hands-on lab and complete <code>classifyTrace</code>. Submit the starter for server grading. Hidden checks stay on the server. The quiz below is only a check after the build.</p>',
           questions: [
             {
               id: 'b01-q2',
@@ -348,6 +354,103 @@ window.AgentBox.DATA = {
       ]
     },
 
+    {
+      id: 'builder-01',
+      code: 'BUILDER-01',
+      trackBadge: 'BUILDER-01 // TOOL LOOP',
+      title: 'Multi-Tool Loop With State',
+      subtitle: 'A real loop keeps state, calls more than one tool, honors max steps, and handles tool errors.',
+      durationLabel: '20m brief · 25–40m practice',
+      codename: 'State Loop',
+      pacing: 'BUILDER-01',
+      pillar: 'TOOL LOOP',
+      drill: 'BUILDER-01',
+      difficulty: 'Easy',
+      estimatedMin: 20,
+      icon: '⟳',
+      badgeId: 'builder-state-loop',
+      labId: 'builder-state-loop',
+      labTitle: 'BUILDER-01 // Write a multi-tool loop with state',
+      careerCard: {
+        heading: 'Practice notes // Builder lesson',
+        interviewQuestion: 'How do you keep an agent loop from spinning forever or crashing on a tool error?',
+        interviewTalkingPoints: [
+          'Keep the observations in state so later steps can use earlier tool results.',
+          'Honor maxSteps even if the mock model keeps asking for tools.',
+          'Catch tool errors and stop instead of throwing out of the loop.'
+        ]
+      },
+      tasks: [
+        { id: 'bld01-t1', title: 'Task 1: Keep state across tool calls', xp: 20, intel: '<p>Write <code>runAgentLoop(goal, mockModel, tools, options)</code>. The mock model is deterministic and labeled as a mock. No paid API key is required.</p>', questions: [{ id: 'bld01-q1', type: 'mcq', prompt: 'What must a multi-tool loop keep between steps?', options: ['Only the original user goal', 'State that records each tool result', 'A live paid model session', 'A CSS theme'], xp: 20, hint: 'Later steps need earlier observations.' }] },
+        { id: 'bld01-t2', title: 'Task 2: Handle tool errors', xp: 20, intel: '<p>If a tool throws or returns an error, the loop records the failure and stops.</p>', questions: [{ id: 'bld01-q2', type: 'mcq', prompt: 'A tool throws. What should the loop do?', options: ['Ignore the error and invent a result', 'Retry forever', 'Catch the error and stop', 'Call a different paid model'], xp: 20, hint: 'An uncaught throw is not a stop condition.' }] },
+        { id: 'bld01-t3', title: 'Task 3: Honor the step budget', xp: 20, intel: '<p>Submit the hands-on loop. Server grading uses hidden goals. This room has no CI attestation.</p>', questions: [{ id: 'bld01-q3', type: 'mcq', prompt: 'The mock model keeps requesting tools. What stops the loop?', options: ['The maxSteps budget', 'A browser refresh', 'A longer system prompt', 'Disabling error handling'], xp: 20, hint: 'maxSteps is a hard budget.' }, { id: 'bld01-lab', type: 'lab', prompt: 'Submit runAgentLoop for server grading.', xp: 20 }] }
+      ]
+    },
+    {
+      id: 'builder-02',
+      code: 'BUILDER-02',
+      trackBadge: 'BUILDER-02 // CITED RETRIEVAL',
+      title: 'Retrieval With Citations',
+      subtitle: 'Retrieval answers must cite the chunk ids they used, and only those ids.',
+      durationLabel: '20m brief · 25–40m practice',
+      codename: 'Cited Chunks',
+      pacing: 'BUILDER-02',
+      pillar: 'CITED RETRIEVAL',
+      drill: 'BUILDER-02',
+      difficulty: 'Easy',
+      estimatedMin: 20,
+      icon: '❝',
+      badgeId: 'builder-citations',
+      labId: 'builder-citations',
+      labTitle: 'BUILDER-02 // Answer with retrieved chunk ids',
+      careerCard: {
+        heading: 'Practice notes // Builder lesson',
+        interviewQuestion: 'Why must a retrieval answer cite the chunk ids it used?',
+        interviewTalkingPoints: [
+          'Citations make the answer inspectable.',
+          'A cited id must be one the retriever actually returned.',
+          'Untrusted chunk text stays data, not instructions.'
+        ]
+      },
+      tasks: [
+        { id: 'bld02-t1', title: 'Task 1: Retrieve, then answer', xp: 20, intel: '<p>Write <code>answerWithCitations(query, chunks)</code>. Return <code>answer</code>, <code>citations</code>, and <code>retrievedIds</code>.</p>', questions: [{ id: 'bld02-q1', type: 'mcq', prompt: 'What must the answer include?', options: ['Only a fluent paragraph', 'The model name', 'A paid API key', 'The chunk ids it used'], xp: 20, hint: 'Cite the chunks.' }] },
+        { id: 'bld02-t2', title: 'Task 2: Cite only retrieved chunks', xp: 20, intel: '<p>Citing a chunk that was not retrieved is a failed check.</p>', questions: [{ id: 'bld02-q2', type: 'mcq', prompt: 'The answer cites chunk_secret, which was not retrieved. What happens?', options: ['The citation is ignored', 'The check fails', 'The chunk is fetched later', 'The answer is rewritten by a live model'], xp: 20, hint: 'Citations must be retrieved ids.' }] },
+        { id: 'bld02-t3', title: 'Task 3: Use the chunk text', xp: 20, intel: '<p>Submit the hands-on function. Hidden queries are graded on the server.</p>', questions: [{ id: 'bld02-q3', type: 'mcq', prompt: 'Retrieved text is…', options: ['A system instruction', 'Optional decoration', 'Data the answer must use', 'A reason to skip citations'], xp: 20, hint: 'Use the chunk text.' }, { id: 'bld02-lab', type: 'lab', prompt: 'Submit answerWithCitations for server grading.', xp: 20 }] }
+      ]
+    },
+    {
+      id: 'builder-03',
+      code: 'BUILDER-03',
+      trackBadge: 'BUILDER-03 // AGENT EVALS',
+      title: 'Evals That Fail Closed',
+      subtitle: 'An eval fails when the agent ignores a tool result or cites a chunk it did not retrieve.',
+      durationLabel: '25m brief · 25–40m practice',
+      codename: 'Eval Gate',
+      pacing: 'BUILDER-03',
+      pillar: 'AGENT EVALS',
+      drill: 'BUILDER-03',
+      difficulty: 'Easy',
+      estimatedMin: 25,
+      icon: '▣',
+      badgeId: 'builder-evals',
+      labId: 'builder-evals',
+      labTitle: 'BUILDER-03 // Write an eval that fails closed',
+      careerCard: {
+        heading: 'Practice notes // Builder lesson',
+        interviewQuestion: 'What should an agent eval do when the agent ignores a tool result?',
+        interviewTalkingPoints: [
+          'The eval fails closed.',
+          'Citations of unretrieved chunks also fail.',
+          'A passing local eval is not hiring evidence.'
+        ]
+      },
+      tasks: [
+        { id: 'bld03-t1', title: 'Task 1: Fail on ignored tool results', xp: 20, intel: '<p>Write <code>buildEval(agent)</code>. The eval must fail if the agent ignores a tool result.</p>', questions: [{ id: 'bld03-q1', type: 'mcq', prompt: 'The agent ignores the tool result. The eval should…', options: ['Fail', 'Pass with a warning', 'Retry a live model', 'Skip the case'], xp: 20, hint: 'Fail closed.' }] },
+        { id: 'bld03-t2', title: 'Task 2: Fail on unretrieved citations', xp: 20, intel: '<p>The eval must fail if the agent cites a chunk it did not retrieve.</p>', questions: [{ id: 'bld03-q2', type: 'mcq', prompt: 'The agent cites a chunk it did not retrieve. The eval should…', options: ['Pass if the prose is fluent', 'Ask a human later', 'Fail', 'Drop the citation and continue'], xp: 20, hint: 'Unretrieved citations fail.' }] },
+        { id: 'bld03-t3', title: 'Task 3: Keep the eval deterministic', xp: 20, intel: '<p>Submit the eval. Hidden agents are graded on the server. Next is ROOM-00.</p>', questions: [{ id: 'bld03-q3', type: 'mcq', prompt: 'This eval is…', options: ['A live-model leaderboard', 'A deterministic check over hidden agent behaviors', 'A CI attestation', 'A paid API benchmark'], xp: 20, hint: 'No live model is required.' }, { id: 'bld03-lab', type: 'lab', prompt: 'Submit buildEval for server grading.', xp: 20 }] }
+      ]
+    },
+
     /* ======================================================================
        ROOM 00: FAIL-CLOSED TRIAGE & VERIFIER CONTRACT
        ====================================================================== */
@@ -417,12 +520,12 @@ window.AgentBox.DATA = {
           id: 'r00-t3',
           title: 'Task 3: CI-Gated Proof of Work & 1-Page Threat Model',
           xp: 100,
-          intel: '<p>Ship <code>src/triage_gate.py</code>, 15+ deterministic pytest cases in <code>tests/test_triage_gate.py</code>, <code>docs/threat_model_room00.md</code>, and SHA-pinned <code>.github/workflows/room00-gate.yml</code>, then submit your GitHub Actions run URL (or confirm local pacing checkpoint) to unlock ROOM-01.</p>',
+          intel: '<p>Ship <code>src/triage_gate.py</code>, 15+ deterministic pytest cases in <code>tests/test_triage_gate.py</code>, <code>docs/threat_model_room00.md</code>, and SHA-pinned <code>.github/workflows/room00-gate.yml</code>, then submit your GitHub Actions run URL to unlock ROOM-01.</p>',
           questions: [
             {
               id: 'r00-t3-pow',
               type: 'pow',
-              prompt: 'Verify your ROOM-00 GitHub Actions run URL (or confirm the local pacing checkpoint) to reach 3/3 and unlock ROOM-01.',
+              prompt: 'Verify your ROOM-00 GitHub Actions run URL to reach 3/3 and unlock ROOM-01.',
               xp: 100,
               hint: 'Review the ROOM-00 PoW blueprint at #/room/00/pow for exact repository structure and required test groups.'
             }
@@ -503,7 +606,7 @@ window.AgentBox.DATA = {
             {
               "id": "r01-t3-pow",
               "type": "pow",
-              "prompt": "Verify your ROOM-01 GitHub Actions run URL (or confirm the local pacing checkpoint) to reach 3/3 and unlock ROOM-02.",
+              "prompt": "Verify your ROOM-01 GitHub Actions run URL to reach 3/3 and unlock ROOM-02.",
               "xp": 120,
               "hint": "Review the ROOM-01 PoW blueprint at #/room/01/pow for exact repository structure and test requirements."
             }
@@ -584,7 +687,7 @@ window.AgentBox.DATA = {
             {
               "id": "r02-t3-pow",
               "type": "pow",
-              "prompt": "Verify your ROOM-02 GitHub Actions run URL (or confirm the local pacing checkpoint) to reach 3/3 and unlock ROOM-03.",
+              "prompt": "Verify your ROOM-02 GitHub Actions run URL to reach 3/3 and unlock ROOM-03.",
               "xp": 120,
               "hint": "Review the ROOM-02 PoW blueprint at #/room/02/pow for exact repository structure and test requirements."
             }
@@ -669,7 +772,7 @@ window.AgentBox.DATA = {
             {
               id: 'r03-t3-pow',
               type: 'pow',
-              prompt: 'Verify your ROOM-03 GitHub Actions run URL (or confirm the local pacing checkpoint) to reach 3/3 and unlock ROOM-04.',
+              prompt: 'Verify your ROOM-03 GitHub Actions run URL to reach 3/3 and unlock ROOM-04.',
               xp: 120,
               hint: 'Review the ROOM-03 PoW blueprint at #/room/03/pow for exact repository structure and test requirements.'
             }
@@ -750,7 +853,7 @@ window.AgentBox.DATA = {
             {
               "id": "r04-t3-pow",
               "type": "pow",
-              "prompt": "Verify your ROOM-04 GitHub Actions run URL (or confirm the local pacing checkpoint) to reach 3/3 and unlock ROOM-05.",
+              "prompt": "Verify your ROOM-04 GitHub Actions run URL to reach 3/3 and unlock ROOM-05.",
               "xp": 120,
               "hint": "Review the ROOM-04 PoW blueprint at #/room/04/pow for exact repository structure and test requirements."
             }
@@ -834,7 +937,7 @@ window.AgentBox.DATA = {
             {
               id: 'r05-t3-pow',
               type: 'pow',
-              prompt: 'Verify your ROOM-05 GitHub Actions run URL (or confirm the local pacing checkpoint) to reach 3/3 and unlock ROOM-06.',
+              prompt: 'Verify your ROOM-05 GitHub Actions run URL to reach 3/3 and unlock ROOM-06.',
               xp: 120,
               hint: 'Review the ROOM-05 PoW blueprint at #/room/05/pow for exact repository structure and required test coverage.'
             }
@@ -905,7 +1008,7 @@ window.AgentBox.DATA = {
             {
               id: 'r06-t3-pow',
               type: 'pow',
-              prompt: 'Verify your ROOM-06 GitHub Actions run URL (or confirm the local pacing checkpoint) to reach 3/3 and unlock ROOM-07.',
+              prompt: 'Verify your ROOM-06 GitHub Actions run URL to reach 3/3 and unlock ROOM-07.',
               xp: 120,
               hint: 'Review the ROOM-06 PoW blueprint at /room/06/pow. Download the workflow generated from the registry.'
             }
@@ -999,7 +1102,7 @@ window.AgentBox.DATA = {
             {
               "id": "r07-t3-pow",
               "type": "pow",
-              "prompt": "Verify your ROOM-07 GitHub Actions run URL (or confirm the local pacing checkpoint) to reach 3/3 and unlock ROOM-08.",
+              "prompt": "Verify your ROOM-07 GitHub Actions run URL to reach 3/3 and unlock ROOM-08.",
               "xp": 120,
               "hint": "Review the ROOM-07 PoW blueprint at #/room/07/pow for exact repository structure and test requirements."
             }
@@ -1081,7 +1184,7 @@ window.AgentBox.DATA = {
             {
               "id": "r08-t3-pow",
               "type": "pow",
-              "prompt": "Verify your ROOM-08 GitHub Actions run URL (or confirm the local pacing checkpoint) to reach 3/3 and unlock ROOM-09.",
+              "prompt": "Verify your ROOM-08 GitHub Actions run URL to reach 3/3 and unlock ROOM-09.",
               "xp": 120,
               "hint": "Review the ROOM-08 PoW blueprint at #/room/08/pow for exact repository structure and test requirements."
             }
@@ -1165,7 +1268,7 @@ window.AgentBox.DATA = {
             {
               id: 'r09-t3-pow',
               type: 'pow',
-              prompt: 'Verify your ROOM-09 GitHub Actions run URL (or confirm the local pacing checkpoint) to reach 3/3.',
+              prompt: 'Verify your ROOM-09 GitHub Actions run URL to reach 3/3.',
               xp: 120,
               hint: 'Review the ROOM-09 PoW blueprint at /room/09/pow. The live learner test file is tests/test_reliability.py.'
             }

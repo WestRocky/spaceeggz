@@ -32,8 +32,7 @@ function fixtureForRoom(roomNumber) {
     const n = Number(match[1]);
     for (const task of room.tasks) {
       for (const question of task.questions) {
-        if (n < roomNumber) solvedQuestions[question.id] = true;
-        if (n === roomNumber && !String(question.id).endsWith('-t3-pow')) {
+        if (n < roomNumber && !String(question.id).endsWith('-t3-pow')) {
           solvedQuestions[question.id] = true;
         }
       }
@@ -50,7 +49,11 @@ function startSpaServer() {
     if (pathname.startsWith('/api/')) {
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       if (pathname === '/api/grade') {
-        res.end(JSON.stringify({ ok: true, correct: false, explanation: 'Mock grader rejected the digest.', verifiedSolves: {} }));
+        res.end(JSON.stringify({ ok: true, correct: false, explanation: 'Mock grader rejected the digest.', verifiedSolves: {}, receiptsAvailable: true }));
+        return;
+      }
+      if (pathname === '/api/grade/verify') {
+        res.end(JSON.stringify({ ok: true, verifiedSolves: {} }));
         return;
       }
       res.end(JSON.stringify({ ok: true, user: null, configured: false }));
@@ -91,40 +94,24 @@ function startSpaServer() {
   });
 }
 
-async function listenerTypes(page, locator) {
-  const session = await page.context().newCDPSession(page);
-  await locator.evaluate((el) => el.setAttribute('data-lab-probe', '1'));
-  const { root } = await session.send('DOM.getDocument', { depth: -1 });
-  const { nodeId } = await session.send('DOM.querySelector', {
-    nodeId: root.nodeId,
-    selector: '[data-lab-probe="1"]'
-  });
-  const { object } = await session.send('DOM.resolveNode', { nodeId });
-  const { listeners } = await session.send('DOMDebugger.getEventListeners', { objectId: object.objectId });
-  await locator.evaluate((el) => el.removeAttribute('data-lab-probe'));
-  await session.detach();
-  return listeners.map((item) => item.type);
-}
-
-async function assertHasHandler(page, button) {
-  const types = await listenerTypes(page, button);
-  if (types.includes('click') || types.includes('submit')) return;
-  const formHasSubmit = await button.evaluate((el) => {
-    const form = el.closest('form');
-    return Boolean(form);
-  });
-  if (formHasSubmit) {
-    const form = button.locator('xpath=ancestor::form[1]');
-    const formTypes = await listenerTypes(page, form);
-    expect(formTypes, 'submit button form is missing a submit handler').toContain('submit');
-    return;
-  }
-  expect(types, 'visible lab button is missing a click handler').toContain('click');
-}
-
 async function expandLabDetails(page) {
   await page.locator('.r00-workspace details, .lab-artifact-panel details').evaluateAll((nodes) => {
     for (const node of nodes) node.open = true;
+  });
+}
+
+async function snapshotUi(page) {
+  return page.evaluate(() => {
+    const root = document.querySelector('#main-content') || document.body;
+    const statuses = [...document.querySelectorAll('[role="status"], .toast, #artifact-status, .foundations-copy-status')]
+      .map((node) => (node.textContent || '').trim())
+      .filter(Boolean);
+    return {
+      text: (root.innerText || '').slice(0, 4000),
+      htmlLength: root.innerHTML.length,
+      statuses: statuses.join('|'),
+      toastCount: document.querySelectorAll('.toast').length
+    };
   });
 }
 
@@ -136,13 +123,22 @@ async function clickAndAssertEffect(page, button) {
   const isAudit = await button.evaluate((el) => [...el.attributes].some((attr) => /verify-audit/.test(attr.name)));
   const isArtifact = (await button.getAttribute('id')) === 'verify-artifact-btn';
   const isTrace = await button.evaluate((el) => el.hasAttribute('data-r00-event'));
+  const isTask3 = /verified unlock status/i.test(label);
+  const before = await snapshotUi(page);
+
+  await button.click();
+
+  if (isTask3) {
+    await expect(page.locator('.r00-workspace')).toBeVisible();
+    await expect(page.locator('.r00-local-pacing-box, [data-pacing-status], .r00-workspace [role="status"]').first()).toBeVisible();
+    return;
+  }
 
   if (isCopy) {
-    await button.click();
-    const feedback = button.locator('xpath=ancestor::*[contains(@class,"foundations-code") or contains(@class,"lab-artifact")][1]');
     await expect.poll(async () => {
-      const text = (await button.innerText()).trim();
-      const status = await feedback.locator('.foundations-copy-status, [role="status"]').allTextContents().catch(() => []);
+      const live = page.locator('.r00-workspace button, .lab-artifact-panel button').filter({ hasText: /Copied|Copy failed|Copy/i }).first();
+      const text = ((await live.innerText().catch(() => '')) || '').trim();
+      const status = await page.locator('.foundations-copy-status, [role="status"]').allTextContents().catch(() => []);
       const clip = await page.evaluate(async () => {
         try { return await navigator.clipboard.readText(); } catch { return ''; }
       });
@@ -151,37 +147,30 @@ async function clickAndAssertEffect(page, button) {
     return;
   }
 
-  if (isAudit) {
-    await button.click();
-    await expect(page.locator('.r00-workspace [role="status"]').first()).toBeVisible();
-    return;
-  }
-
-  if (isDigest) {
-    await button.click();
+  if (isAudit || isDigest) {
     await expect(page.locator('.r00-workspace [role="status"]').first()).toBeVisible();
     return;
   }
 
   if (isArtifact) {
-    await button.click();
     await expect(page.locator('#artifact-status')).toContainText(/Invalid URL|required|Checking|Read-only/i);
     return;
   }
 
   if (isTrace) {
-    const before = await page.locator('[data-r00-diagnostic]').innerText();
-    await button.click();
+    await expect(page.locator('[data-r00-diagnostic]')).toBeVisible();
     const after = await page.locator('[data-r00-diagnostic]').innerText();
-    expect(after === before || after.length > 0).toBeTruthy();
+    expect(after.length).toBeGreaterThan(0);
     return;
   }
 
-  const before = await page.locator('body').innerText();
-  await button.click();
-  const after = await page.locator('body').innerText();
-  expect(after.length).toBeGreaterThan(0);
-  void before;
+  await expect.poll(async () => {
+    const after = await snapshotUi(page);
+    return after.text !== before.text
+      || after.htmlLength !== before.htmlLength
+      || after.statuses !== before.statuses
+      || after.toastCount !== before.toastCount;
+  }).toBeTruthy();
 }
 
 let spa;
@@ -196,11 +185,26 @@ test.afterAll(async () => {
 
 for (let roomNumber = 0; roomNumber <= 9; roomNumber += 1) {
   const code = String(roomNumber).padStart(2, '0');
-  test(`ROOM-${code} lab buttons have handlers and Task 3 unlocks the next room`, async ({ page, context }) => {
+  test(`ROOM-${code} lab buttons have handlers and Task 3 alone does not unlock the next room`, async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.addInitScript((solvedQuestions) => {
-      localStorage.setItem('agentbox_2027_playbook_v1', JSON.stringify({ solvedQuestions }));
+      localStorage.setItem('agentbox_2027_playbook_v1', JSON.stringify({ solvedQuestions, verifiedSolves: solvedQuestions }));
     }, fixtureForRoom(roomNumber));
+    await page.route('**/api/grade', async (route) => {
+      if (route.request().method() === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ verifiedSolves: fixtureForRoom(roomNumber), receiptsAvailable: true })
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, correct: false, explanation: 'Mock grader.', receiptsAvailable: true })
+      });
+    });
 
     const response = await page.goto(`${spa.base}/room/${code}`, { waitUntil: 'networkidle' });
     expect(response?.status()).toBe(200);
@@ -217,29 +221,67 @@ for (let roomNumber = 0; roomNumber <= 9; roomNumber += 1) {
       const button = page.locator('.r00-workspace button, .lab-artifact-panel button').nth(index);
       if (!(await button.isVisible()) || (await button.isDisabled())) continue;
       const label = ((await button.innerText()) || '').trim();
-      if (/Confirm Task 3/i.test(label)) continue;
-      await assertHasHandler(page, button);
+      if (/Confirm Task 3|verified unlock status/i.test(label)) continue;
       await clickAndAssertEffect(page, button);
     }
 
-    const task3 = page.locator('.r00-workspace button', { hasText: 'Confirm Task 3 Local Pacing Checkpoint' });
+    const task3 = page.locator('.r00-workspace button', { hasText: /verified unlock status/i });
     await expect(task3).toBeVisible();
-    await assertHasHandler(page, task3);
-    await task3.click();
-    await expect(page.locator('.r00-workspace button', { hasText: /Task 3 Recorded/ })).toBeVisible();
+    await clickAndAssertEffect(page, task3);
 
     const roomId = `room-${code}`;
     const gate = await page.evaluate((id) => window.AgentBox.Store.getRoomGateState(id), roomId);
-    expect(gate.status).toBe('COMPLETE');
+    expect(gate.status).not.toBe('COMPLETE');
 
     if (roomNumber < 9) {
       const next = String(roomNumber + 1).padStart(2, '0');
       const nextGate = await page.evaluate((id) => window.AgentBox.Store.getRoomGateState(id), `room-${next}`);
+      expect(nextGate.status).toBe('LOCKED');
+    }
+  });
+
+  test(`ROOM-${code} unlocks the next room after verified grades`, async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const verifiedSolves = {};
+    const data = loadPlaybook();
+    for (const room of data.rooms) {
+      const match = String(room.id || '').match(/^room-(\d\d)$/);
+      if (!match) continue;
+      if (Number(match[1]) <= roomNumber) {
+        for (const task of room.tasks) {
+          for (const question of task.questions) {
+            if (!String(question.id).endsWith('-t3-pow')) verifiedSolves[question.id] = true;
+          }
+        }
+      }
+    }
+    await page.addInitScript((payload) => {
+      localStorage.setItem('agentbox_2027_playbook_v1', JSON.stringify(payload));
+    }, { solvedQuestions: verifiedSolves, verifiedSolves });
+    await page.route('**/api/grade', async (route) => {
+      if (route.request().method() === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ verifiedSolves, receiptsAvailable: true })
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, correct: false, explanation: 'Mock grader.', receiptsAvailable: true })
+      });
+    });
+
+    const response = await page.goto(`${spa.base}/room/${code}`, { waitUntil: 'networkidle' });
+    expect(response?.status()).toBe(200);
+    const gate = await page.evaluate((id) => window.AgentBox.Store.getRoomGateState(id), `room-${code}`);
+    expect(gate.status).toBe('COMPLETE');
+    if (roomNumber < 9) {
+      const next = String(roomNumber + 1).padStart(2, '0');
+      const nextGate = await page.evaluate((id) => window.AgentBox.Store.getRoomGateState(id), `room-${next}`);
       expect(nextGate.status).not.toBe('LOCKED');
-      await page.locator(`a[data-open-room="room-${next}"]`).first().click();
-      await expect(page).toHaveURL(new RegExp(`/room/${next}`));
-      await expect(page.locator('[data-room-preview-banner]')).toHaveCount(0);
-      await expect(page.locator('.r00-workspace')).toBeVisible();
     }
   });
 }

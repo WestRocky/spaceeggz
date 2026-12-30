@@ -21,6 +21,12 @@ test('public assets do not ship answerIndex or digest answer keys', () => {
     if (text.includes('answerIndex')) hits.push(`${file}: answerIndex`);
     if (/ROOM\d\d-VERIFIED:/.test(text)) hits.push(`${file}: ROOM digest literal`);
     if (text.includes('EXPECTED_DIGEST')) hits.push(`${file}: EXPECTED_DIGEST`);
+    if (/\bexpected\s*:/.test(text)) hits.push(`${file}: expected answer literal`);
+    if (/"expected"\s*:/.test(text) || /\\"expected\\"\s*:/.test(text)) hits.push(`${file}: fixture expected field`);
+    if (/\bEXPECTED(?:_STATUS)?\s*=/.test(text)) hits.push(`${file}: fixture verdict map`);
+    if (/expected_status|expected_doc_ids|expected_quarantined|expected_tool/.test(text)) {
+      hits.push(`${file}: fixture verdict field`);
+    }
   }
   assert.deepEqual(hits, []);
 });

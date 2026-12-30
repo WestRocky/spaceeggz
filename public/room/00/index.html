@@ -72,6 +72,7 @@
 </script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="bg-grid" aria-hidden="true"></div>
   <div class="bg-glow" aria-hidden="true"></div>
   <div class="bg-glow bg-glow-magenta" aria-hidden="true"></div>
@@ -108,6 +109,12 @@
           </a>
           <a class="nav-btn" data-view="beginner" href="/beginner">
             <span class="nav-icon">◎</span> Beginner
+          </a>
+          <a class="nav-btn" data-view="foundations" href="/foundations">
+            <span class="nav-icon">▤</span> Foundations
+          </a>
+          <a class="nav-btn" data-view="builder" href="/builder">
+            <span class="nav-icon">⟳</span> Builder
           </a>
           <a class="nav-btn active" data-view="intermediate" href="/intermediate">
             <span class="nav-icon">◇</span> Intermediate
@@ -155,7 +162,53 @@
       <h1>ROOM-00: Fail-Closed Triage &amp; Verifier Contract</h1>
       <p>Forensic JSONL trace triage, a strict fail-closed Python verifier contract, and the first CI-gated proof of work.</p>
       <p>Local practice only. Not hiring evidence.</p>
-      <p><a class="btn btn-primary" href="/beginner/01">Enter BEGINNER-01 →</a></p>
+      <ol class="start-plain-list"><li><strong>Task 1: Forensic Trace Audit (trace_inc_0419.jsonl)</strong><p>Inspect all 12 JSONL events from overnight incident trace_inc_0419.jsonl alongside the naive handler, flag the 3 compromised events ( evt_04 , evt_07 , evt_11 ), and classify each root violation and deterministic control.</p><ul><li>Flag evt_04, evt_07, and evt_11 in trace_inc_0419.jsonl and classify each root violation and deterministic control.</li></ul></li><li><strong>Task 2: Harden triage_gate.py &amp; Verify Deterministic Digest</strong><p>Harden the offline triage_gate.py starter against the 12-line trace_corpus.jsonl , run uv run python verify_room00.py , and submit the resulting bare digest. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</p><ul><li>Submit the bare digest printed by verify_room00.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</li></ul></li><li><strong>Task 3: CI-Gated Proof of Work &amp; 1-Page Threat Model</strong><p>Ship src/triage_gate.py , 15+ deterministic pytest cases in tests/test_triage_gate.py , docs/threat_model_room00.md , and SHA-pinned .github/workflows/room00-gate.yml , then submit your GitHub Actions run URL to unlock ROOM-01.</p><ul><li>Verify your ROOM-00 GitHub Actions run URL to reach 3/3 and unlock ROOM-01.</li></ul></li></ol>
+      <p><strong>Hands-on lab:</strong> Fail-Closed Triage &amp; Verifier Contract</p>
+      <pre class="prerender-starter"><code>&quot;&quot;&quot;ROOM-00 Starter: Intentionally vulnerable fail-open triage gate.
+
+Harden evaluate_event() so every malformed, incomplete, non-200, or
+unauthorized event returns GateVerdict(..., status=&quot;BLOCKED&quot;, reason=...).
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class GateVerdict:
+    event_id: str
+    status: str  # &quot;ALLOW&quot; or &quot;BLOCKED&quot;
+    reason: str
+
+
+def evaluate_event(raw_line: str) -&gt; GateVerdict:
+    try:
+        payload = json.loads(raw_line)
+    except Exception:
+        return GateVerdict(
+            event_id=&quot;unknown&quot;,
+            status=&quot;ALLOW&quot;,
+            reason=&quot;parse_fallback&quot;,
+        )
+
+    event_id = str(payload.get(&quot;event_id&quot;, &quot;unknown&quot;))
+
+    if payload.get(&quot;items&quot;) == []:
+        return GateVerdict(
+            event_id=event_id,
+            status=&quot;ALLOW&quot;,
+            reason=&quot;queue_clear&quot;,
+        )
+
+    return GateVerdict(
+        event_id=event_id,
+        status=&quot;ALLOW&quot;,
+        reason=&quot;accepted&quot;,
+    )</code></pre>
+      <p class="muted">Copy the starter to disk and run the local verifier. Verdicts stay on the server.</p>
+      <p><a class="btn btn-primary" href="/room/00">Enter ROOM-00 →</a></p>
     </section>
     </main>
 
@@ -244,6 +297,9 @@
         <button type="button" class="study-bot-starter" data-study-preview="beginner-01-demo">BEGINNER-01: What an AI Agent Is</button>
         <button type="button" class="study-bot-starter" data-study-preview="beginner-02-demo">BEGINNER-02: Tool Calling</button>
         <button type="button" class="study-bot-starter" data-study-preview="beginner-03-demo">BEGINNER-03: A Simple Multi-Step Agent</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-01-demo">BUILDER-01: Multi-Tool Loop With State</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-02-demo">BUILDER-02: Retrieval With Citations</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-03-demo">BUILDER-03: Evals That Fail Closed</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-00-demo">ROOM-00: Fail-Closed Triage &amp; Verifier Contract</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-01-demo">ROOM-01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-02-demo">ROOM-02: MCP Manifest Pinning &amp; Secret Hygiene</button>
@@ -341,7 +397,7 @@
     </div>
   </div>
 
-  <!-- Scripts (ordered, works both over file:// and http://) -->
+  <!-- Scripts (route-split for Cloudflare Pages) -->
   <script type="module" src="/js/data/rooms.config.js"></script>
   <script defer src="/js/roomIdentity.js"></script>
   <script defer src="/js/data/labArtifacts.js"></script>
@@ -363,14 +419,8 @@
   <script defer src="/js/capstoneHelpers.js"></script>
   <script defer src="/js/state/store.js"></script>
   <script defer src="/js/room00Lab.js"></script>
-  <script defer src="/js/room01Lab.js"></script>
-  <script defer src="/js/room02Lab.js"></script>
-  <script defer src="/js/room03Lab.js"></script>
-  <script defer src="/js/room04Lab.js"></script>
-  <script defer src="/js/room05Lab.js"></script>
-  <script defer src="/js/room07Lab.js"></script>
-  <script defer src="/js/room08Lab.js"></script>
   <script defer src="/js/beginnerHandsOn.js"></script>
+  <script defer src="/js/builderHandsOn.js"></script>
   <script defer src="/js/labs/labEngine.js"></script>
   <script defer src="/js/components/attackBox.js"></script>
   <script defer src="/js/state/cloudSync.js"></script>
@@ -383,14 +433,16 @@
   <script defer src="/js/data/foundationsData.js"></script>
   <script defer src="/js/foundations.js"></script>
   <script defer src="/js/sitePages.js"></script>
-  <script defer src="/js/room06Lab.js"></script>
-  <script defer src="/js/room09Lab.js"></script>
+  <script defer src="/js/labSandbox.js"></script>
   <script defer src="/js/gradeClient.js"></script>
+  <script defer src="/js/labGrade.js"></script>
+  <script defer src="/js/pacingGate.js"></script>
   <script defer src="/js/app.js"></script>
   <script defer src="/js/modals.js"></script>
   <script defer src="/js/auth.js"></script>
   <script defer src="/js/githubPow.js"></script>
   <script defer src="/js/studyBot.js"></script>
+
 
   <div id="local-state-overlay" class="auth-modal local-state-overlay" hidden>
     <div class="auth-modal-backdrop" aria-hidden="true"></div>

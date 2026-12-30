@@ -85,9 +85,10 @@ function loadApp(initialPath = '/') {
   return { AgentBox: sandbox.window.AgentBox, mainEl, locationObj };
 }
 
-test('registry assigns beginner, intermediate, and mastery tracks without renaming production rooms', () => {
-  assert.deepEqual(tracks.map((track) => track.id), ['beginner', 'intermediate', 'mastery']);
+test('registry assigns beginner, builder, intermediate, and mastery tracks without renaming production rooms', () => {
+  assert.deepEqual(tracks.map((track) => track.id), ['beginner', 'builder', 'intermediate', 'mastery']);
   assert.equal(rooms.filter((room) => room.track === 'beginner').length, 3);
+  assert.equal(rooms.filter((room) => room.track === 'builder').length, 3);
   assert.deepEqual(
     rooms.filter((room) => room.track === 'intermediate').map((room) => room.id),
     ['room-00', 'room-01', 'room-02', 'room-03']
@@ -97,7 +98,7 @@ test('registry assigns beginner, intermediate, and mastery tracks without renami
     ['room-04', 'room-05', 'room-06', 'room-07', 'room-08', 'room-09']
   );
   assert.equal(ciRooms().length, 10);
-  for (const room of rooms.filter((item) => item.track === 'beginner')) {
+  for (const room of rooms.filter((item) => item.track === 'beginner' || item.track === 'builder')) {
     assert.equal(room.ci.attested, false);
     assert.equal(room.ci.testFile, null);
     assert.equal(project(room.id, 'ci-matrix').testFile, null);
@@ -110,11 +111,14 @@ test('beginner rooms stay unlocked and production sequential locks remain', () =
   assert.equal(AgentBox.Store.getRoomGateState('beginner-01').status, 'UNLOCKED');
   assert.equal(AgentBox.Store.getRoomGateState('beginner-02').status, 'UNLOCKED');
   assert.equal(AgentBox.Store.getRoomGateState('beginner-03').status, 'UNLOCKED');
+  assert.equal(AgentBox.Store.getRoomGateState('builder-01').status, 'UNLOCKED');
   assert.equal(AgentBox.Store.getRoomGateState('room-00').status, 'UNLOCKED');
   assert.equal(AgentBox.Store.getRoomGateState('room-01').status, 'LOCKED');
   AgentBox.App.openRoom('beginner-01');
   assert.equal(AgentBox.App.parseHash('/beginner/01').roomId, 'beginner-01');
   assert.equal(AgentBox.App.parseHash('/beginner').track, 'beginner');
+  assert.equal(AgentBox.App.parseHash('/builder').track, 'builder');
+  assert.equal(AgentBox.App.parseHash('/builder/01').roomId, 'builder-01');
   assert.equal(AgentBox.App.parseHash('/intermediate').track, 'intermediate');
   assert.equal(AgentBox.App.parseHash('/mastery').track, 'mastery');
 });

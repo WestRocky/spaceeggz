@@ -20,7 +20,19 @@ window.AgentBox.StudyBot = (function () {
     },
     'beginner-03-step-loop': {
       question: 'Beginner 03: walk a three-step agent that decides whether order A19 can be refunded.',
-      answer: 'BEGINNER-03 — A Simple Multi-Step Agent: look up the order, decide from that observation, reply, and stop. Do not answer before the lookup. After this track, Intermediate starts at ROOM-00. This beginner room is local practice only. It has no CI test file and no Cosign signature.'
+      answer: 'BEGINNER-03 — A Simple Multi-Step Agent: look up the order, decide from that observation, reply, and stop. Do not answer before the lookup. After this track, complete Foundations and the Builder track before ROOM-00 unless you already know the prerequisites. This beginner room is local practice only. It has no CI test file and no Cosign signature.'
+    },
+    'builder-01-state-loop': {
+      question: 'Builder 01: what does a multi-tool loop need besides a mock model?',
+      answer: 'BUILDER-01 — Multi-Tool Loop With State: keep state across tool calls, honor maxSteps, and catch tool errors. The lab uses a deterministic mock model, needs no paid API key, and is graded on the server. This builder room is local practice only. It has no CI test file and no Cosign signature.'
+    },
+    'builder-02-citations': {
+      question: 'Builder 02: what must a retrieval answer cite?',
+      answer: 'BUILDER-02 — Retrieval With Citations: retrieve matching chunks, answer from their text, and cite only the chunk ids that were retrieved. Hidden queries are graded on the server. This builder room is local practice only. It has no CI test file and no Cosign signature.'
+    },
+    'builder-03-evals': {
+      question: 'Builder 03: when must an agent eval fail?',
+      answer: 'BUILDER-03 — Evals That Fail Closed: the eval fails when the agent ignores a tool result or cites a chunk it did not retrieve. The lab uses a deterministic mock agent, not a live model. This builder room is local practice only. It has no CI test file and no Cosign signature.'
     },
     'room-01-homoglyph': {
       question: 'Room 01 eval failed: Unicode homoglyph / bidi obfuscation bypass spiked FNR above 0.02. Walk the stack.',
@@ -354,7 +366,7 @@ window.AgentBox.StudyBot = (function () {
     return {
       id: `${room.id}-demo`,
       question: `${room.code}: what does ${room.title} teach?`,
-      answer: `${room.code} — ${room.title}: ${room.summary} ${room.track === 'beginner' ? 'This beginner room is local practice only. It has no CI test file and no Cosign signature.' : 'Local browser checkpoints are pacing tools, not hiring evidence.'}`
+      answer: `${room.code} — ${room.title}: ${room.summary} ${room.track === 'beginner' || room.track === 'builder' ? 'This practice room is local practice only. It has no CI test file and no Cosign signature.' : 'Local browser checkpoints are pacing tools, not hiring evidence.'}`
     };
   }
 

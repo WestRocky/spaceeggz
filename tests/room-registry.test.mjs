@@ -10,7 +10,7 @@ test('canonical room registry checker passes for the repo surfaces', () => {
   assert.equal(bare.status, 0, bare.stderr || bare.stdout);
   const rooted = spawnSync(process.execPath, ['scripts/check-room-registry.mjs', '.'], { encoding: 'utf8' });
   assert.equal(rooted.status, 0, rooted.stderr || rooted.stdout);
-  assert.match(rooted.stdout, /registry ok: 13 rooms/);
+  assert.match(rooted.stdout, /registry ok: 16 rooms/);
   assert.match(rooted.stdout, /ci-attested rooms: 10/);
 });
 
@@ -20,7 +20,7 @@ test('playbook milestones use one registry title per room', () => {
   vm.runInContext(readFileSync('public/js/data/playbookData.js', 'utf8'), sandbox);
   const titles = sandbox.window.AgentBox.DATA.milestones.map((item) => item.title);
   rooms.forEach((room) => {
-    const expected = room.track === 'beginner'
+    const expected = room.track === 'beginner' || room.track === 'builder'
       ? `${room.code}: ${room.title}`
       : `Room ${String(room.order).padStart(2, '0')}: ${room.title}`;
     assert.equal(titles.includes(expected), true, expected);

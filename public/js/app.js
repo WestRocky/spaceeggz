@@ -20,6 +20,9 @@ window.AgentBox.App = (function () {
   let gateLockBanner = null;
   let activeTrack = null;
   let roomPreviewLocked = false;
+  let labLoadError = null;
+  let moduleLoadInFlight = null;
+  const loadedScripts = {};
 
   function formatRoomCode(roomId) {
     const raw = String(roomId || '').trim().toLowerCase();
@@ -48,12 +51,22 @@ window.AgentBox.App = (function () {
     if (room && room.routes && room.routes.room) return room.routes.room;
     const beginner = String(roomId || '').match(/^beginner-0([1-9])$/);
     if (beginner) return `/beginner/0${beginner[1]}`;
+    const builder = String(roomId || '').match(/^builder-0([1-9])$/);
+    if (builder) return `/builder/0${builder[1]}`;
     const num = String(roomId || 'room-00').replace('room-', '');
     return `/room/${num}`;
   }
 
   function isBeginnerRoom(roomId) {
     return String(roomId || '').startsWith('beginner-');
+  }
+
+  function isBuilderRoom(roomId) {
+    return String(roomId || '').startsWith('builder-');
+  }
+
+  function isPracticeRoom(roomId) {
+    return isBeginnerRoom(roomId) || isBuilderRoom(roomId);
   }
 
   function catalogRooms() {
@@ -131,6 +144,7 @@ window.AgentBox.App = (function () {
     'learning-path': 'rooms',
     rooms: 'rooms',
     beginner: 'rooms',
+    builder: 'rooms',
     intermediate: 'rooms',
     mastery: 'rooms',
     'ops-tracker': 'tracker',
@@ -208,6 +222,11 @@ window.AgentBox.App = (function () {
     if (/^beginner(?:\/|$)/i.test(path) && path !== 'beginner') {
       return { view: 'not-found', roomId: null, handle: null, track: 'beginner' };
     }
+    const builderMatch = path.match(/^builder\/0([1-3])$/);
+    if (builderMatch) return { view: 'room', roomId: `builder-0${builderMatch[1]}`, handle: null, track: 'builder' };
+    if (/^builder(?:\/|$)/i.test(path) && path !== 'builder') {
+      return { view: 'not-found', roomId: null, handle: null, track: 'builder' };
+    }
     const powMatch = path.match(/^room\/(?:room-)?0([0-9])\/pow$/);
     if (powMatch) return { view: 'pow', roomId: `room-0${powMatch[1]}`, handle: null, track: null };
     const roomMatch = path.match(/^room\/(?:room-)?0([0-9])$/);
@@ -218,7 +237,7 @@ window.AgentBox.App = (function () {
       return { view: 'operator', roomId: null, handle: decodeURIComponent(operatorMatch[1]) };
     }
     if (HASH_VIEWS[path]) {
-      const track = (path === 'beginner' || path === 'intermediate' || path === 'mastery') ? path : null;
+      const track = (path === 'beginner' || path === 'builder' || path === 'intermediate' || path === 'mastery') ? path : null;
       return { view: HASH_VIEWS[path], roomId: null, handle: null, track };
     }
     return { view: 'not-found', roomId: null, handle: null, track: null };
@@ -241,6 +260,7 @@ window.AgentBox.App = (function () {
     if (currentView === 'placement') return '/placement';
     if (currentView === 'rooms') {
       if (activeTrack === 'beginner') return '/beginner';
+      if (activeTrack === 'builder') return '/builder';
       if (activeTrack === 'intermediate') return '/intermediate';
       if (activeTrack === 'mastery') return '/mastery';
       return '/learning-path';
@@ -529,13 +549,13 @@ window.AgentBox.App = (function () {
   function powHref(roomId) {
     const room = registryRoom(roomId);
     if (room && room.routes && room.routes.pow) return room.routes.pow;
-    if (isBeginnerRoom(roomId)) return '';
+    if (isPracticeRoom(roomId)) return '';
     const num = String(roomId || 'room-00').replace('room-', '');
     return `/room/${num}/pow`;
   }
 
   function renderPowButton(room) {
-    if (isBeginnerRoom(room.id) || !powHref(room.id)) {
+    if (isPracticeRoom(room.id) || !powHref(room.id)) {
       return `<span class="tag tag-muted" data-beginner-no-pow="${escapeHtml(room.id)}">No CI attestation</span>`;
     }
     return `<a class="btn btn-sm btn-cyan" data-view-pow="${escapeHtml(room.id)}" href="${escapeHtml(powHref(room.id))}">View PoW Artifact</a>`;
@@ -595,7 +615,7 @@ window.AgentBox.App = (function () {
             <span class="mono hq-track-start">5 modules · required bridge unless you already know the prerequisites</span>
           </a>
         </div>
-        <p class="muted" data-foundations-chooser-note>After Beginner, complete the <a href="/foundations">Engineering Foundations Primer</a> before Intermediate ROOM-00 unless you already know Python, pytest, and Git. Use the <a href="/placement">placement diagnostic</a> for an untimed recommendation. It does not unlock rooms.</p>
+        <p class="muted" data-foundations-chooser-note>After Beginner, complete the <a href="/foundations">Engineering Foundations Primer</a> and the <a href="/builder">Builder track</a> before Intermediate ROOM-00 unless you already know the prerequisites. Use the <a href="/placement">placement diagnostic</a> for an untimed recommendation. It does not unlock rooms.</p>
       </section>
     `;
   }
@@ -739,7 +759,7 @@ window.AgentBox.App = (function () {
           <p>
             Free, hands-on rooms for fail-closed verifiers, secret hygiene, cryptographic approval gates,
             LangGraph routing, and metered eval telemetry. Start with ${escapeHtml(split.sentence)}.
-            A pre-flight Python and Git primer sits between Beginner and Intermediate.
+            A pre-flight Python and Git primer sits between Beginner and Builder. ROOM-00 starts the security track.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="${escapeHtml(roomRoute(heroRoomTarget))}" data-open-room="${heroRoomTarget}" data-hq-hero-room-cta>${heroRoomLabel}</a>
@@ -800,7 +820,7 @@ window.AgentBox.App = (function () {
         <div>
           <div class="eyebrow">CONTINUE // EXPLORE OR AUDIT</div>
           <h2>Inspect the Proof of Work or start the Learning Path</h2>
-          <p class="muted">Review CI-verified artifacts, live-model benchmarks, and control mappings in the Example portfolio, or follow 3 Beginner Lessons, the Foundations Primer, and 10 Production Rooms (ROOM-00–09).</p>
+          <p class="muted">Review CI-verified artifacts, live-model benchmarks, and control mappings in the Example portfolio, or follow Beginner, Foundations, Builder, and 10 Production Rooms (ROOM-00–09).</p>
         </div>
         <div class="hero-actions hq-continue-actions">
           <a class="btn btn-primary" href="/start-here" data-nav="start">Start Here Orientation →</a>
@@ -845,7 +865,7 @@ window.AgentBox.App = (function () {
             <strong>${escapeHtml((registryApi() && registryApi().curriculumLabel && registryApi().curriculumLabel()) || '3 Beginner Lessons · 5 Foundations Primer Modules · 10 Production Rooms (ROOM-00–09)')}</strong>
           </p>
           <p class="muted" style="margin:6px 0 0;font-size:13px;">
-            Beginner rooms stay unlocked and have no CI attestation. After BEGINNER-03, complete the Engineering Foundations Primer before ROOM-00 unless you already know Python, pytest, and Git. Sequential pacing guardrails keep ROOM-01 through ROOM-09 submission and attestation locked until the previous production room reaches 3/3 local completion. Locked production rooms can still be opened as a read-only preview. Tamper-evident verification runs separately via GitHub PoW CI receipts.
+            Beginner and Builder rooms stay unlocked for practice and have no CI attestation. After BEGINNER-03, complete the Engineering Foundations Primer and Builder track before ROOM-00 unless you already know the prerequisites. Sequential pacing guardrails keep ROOM-01 through ROOM-09 submission and attestation locked until the previous production room has server-verified grades or a verified CI attestation. Locked production rooms can still be opened as a read-only preview. Tamper-evident verification runs separately via GitHub PoW CI receipts.
           </p>
           <nav class="track-switcher" aria-label="Learning tracks" data-track-switcher>
             <a class="btn btn-sm ${!activeTrack ? 'btn-primary' : ''}" href="/learning-path">All tracks</a>
@@ -1066,17 +1086,17 @@ window.AgentBox.App = (function () {
   }
 
   function renderFlagDock(room, st) {
-    if (isBeginnerRoom(room.id)) {
+    if (isPracticeRoom(room.id)) {
       return `
       <section class="panel" data-beginner-no-ci="${escapeHtml(room.id)}">
         <div class="panel-header">
           <div>
-            <div class="eyebrow">BEGINNER PRACTICE</div>
+            <div class="eyebrow">${room.track === 'builder' || String(room.id).startsWith('builder-') ? 'BUILDER PRACTICE' : 'BEGINNER PRACTICE'}</div>
             <h3>No CI artifact gate</h3>
           </div>
           <span class="tag tag-muted">UNATTESTED</span>
         </div>
-        <p class="muted">Answer the checks in this room to record local progress. This beginner room has no CI test file, no Cosign signature, and it does not count toward CI-Verified Rooms.</p>
+        <p class="muted">Answer the checks in this room to record local progress. This practice room has no CI test file, no Cosign signature, and it does not count toward CI-Verified Rooms.</p>
       </section>
     `;
     }
@@ -1124,15 +1144,21 @@ window.AgentBox.App = (function () {
     const st = Store.getState();
     const rooms = catalogRooms();
     const room = rooms.find(r => r.id === activeRoomId) || DATA.rooms.find(r => r.id === activeRoomId) || DATA.rooms[0];
+    const labModule = registryApi() && typeof registryApi().labModuleForRoom === 'function'
+      ? registryApi().labModuleForRoom(room.id)
+      : null;
+    if (labModule && !moduleGlobalReady(labModule.globalName)) {
+      return renderLabLoadState('error');
+    }
     const prog = Store.getRoomProgress(room);
     const roomIdx = rooms.findIndex(r => r.id === room.id);
     const prevRoom = rooms[roomIdx - 1];
     const nextRoom = rooms[roomIdx + 1];
     const gate = checkRoomGate(room.id);
     roomPreviewLocked = gate.status === 'LOCKED';
-    const nextHref = room.id === 'beginner-03' ? '/foundations' : (nextRoom ? roomRoute(nextRoom.id) : '');
-    const nextLabel = room.id === 'beginner-03' ? 'Next: Foundations Primer ›' : 'Next ›';
-    const prevHref = room.id === 'room-00' ? '/foundations' : (prevRoom ? roomRoute(prevRoom.id) : '');
+    const nextHref = room.id === 'beginner-03' ? '/foundations' : room.id === 'builder-03' ? '/room/00' : (nextRoom ? roomRoute(nextRoom.id) : '');
+    const nextLabel = room.id === 'beginner-03' ? 'Next: Foundations Primer ›' : room.id === 'builder-03' ? 'Next: ROOM-00 ›' : 'Next ›';
+    const prevHref = room.id === 'room-00' ? '/builder/03' : room.id === 'builder-01' ? '/foundations' : (prevRoom ? roomRoute(prevRoom.id) : '');
 
     return `
       <div class="room-topbar">
@@ -1180,7 +1206,7 @@ window.AgentBox.App = (function () {
         </section>
       ` : ''}
 
-      ${room.id === 'beginner-03' ? '<p class="muted" data-foundations-skip>Next is the <a href="/foundations">Engineering Foundations Primer</a>. <a href="/room/00">Skip to ROOM-00 if you already know Python, pytest, and Git</a>.</p>' : ''}
+      ${room.id === 'beginner-03' ? '<p class="muted" data-foundations-skip>Next is the <a href="/foundations">Engineering Foundations Primer</a>, then the <a href="/builder">Builder track</a>. <a href="/room/00">Skip to ROOM-00 if you already know Python, pytest, Git, and agent loops</a>.</p>' : ''}
 
       ${window.AgentBox.renderRoomPrimer ? window.AgentBox.renderRoomPrimer(room.id) : ''}
 
@@ -1978,6 +2004,7 @@ window.AgentBox.App = (function () {
     if (link.target === '_blank' || link.hasAttribute('download')) return;
     const href = link.getAttribute('href');
     if (!href) return;
+    if (link.hasAttribute('data-full-reload')) return;
     if (href.startsWith('#') && !href.startsWith('#/')) return;
     let url;
     try {
@@ -2045,6 +2072,81 @@ window.AgentBox.App = (function () {
     `;
   }
 
+  function moduleGlobalReady(globalName) {
+    return Boolean(window.AgentBox && window.AgentBox[globalName]);
+  }
+
+  function currentRouteModules() {
+    const registry = registryApi();
+    if (registry && typeof registry.routeModulesFor === 'function') {
+      return registry.routeModulesFor(currentView, currentView === 'room' ? activeRoomId : null) || [];
+    }
+    return [];
+  }
+
+  function currentRouteModulesReady() {
+    return currentRouteModules().every((item) => moduleGlobalReady(item.globalName));
+  }
+
+  function loadClassicScript(src) {
+    if (loadedScripts[src]) return loadedScripts[src];
+    loadedScripts[src] = new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing) {
+        if (existing.dataset.loaded === '1' || document.readyState !== 'loading') {
+          resolve();
+          return;
+        }
+        existing.addEventListener('load', () => {
+          existing.dataset.loaded = '1';
+          resolve();
+        }, { once: true });
+        existing.addEventListener('error', () => reject(new Error(`Failed to load ${src}`)), { once: true });
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = false;
+      script.onload = () => {
+        script.dataset.loaded = '1';
+        resolve();
+      };
+      script.onerror = () => reject(new Error(`Failed to load ${src}`));
+      document.head.appendChild(script);
+    });
+    return loadedScripts[src];
+  }
+
+  async function ensureCurrentRouteModules() {
+    const modules = currentRouteModules();
+    for (const item of modules) {
+      if (moduleGlobalReady(item.globalName)) continue;
+      await loadClassicScript(item.src);
+      if (!moduleGlobalReady(item.globalName)) {
+        throw new Error(`Loaded ${item.src} but ${item.globalName} is unavailable.`);
+      }
+    }
+  }
+
+  function renderLabLoadState(kind) {
+    const path = pathForState();
+    if (kind === 'error') {
+      return `
+        <section class="panel" data-lab-load-error role="alert">
+          <div class="eyebrow">LAB MODULE</div>
+          <h1>This lab could not be loaded</h1>
+          <p class="muted">The lesson module failed to load, so the lab was not left empty. Reload this page to try again.</p>
+          <p><a class="btn btn-primary" href="${escapeHtml(path)}" data-full-reload>Reload this page</a></p>
+        </section>
+      `;
+    }
+    return `
+      <section class="panel" data-lab-load-pending role="status">
+        <p class="muted">Loading this lesson…</p>
+      </section>
+    `;
+  }
+
   function render() {
     const main = document.getElementById('main-content');
     if (!main) return;
@@ -2052,6 +2154,35 @@ window.AgentBox.App = (function () {
     if (renderedRoute !== null && route !== renderedRoute) cleanupTransientRouteUi();
     renderedRoute = route;
     applyPageMeta();
+
+    if (labLoadError) {
+      main.innerHTML = renderLabLoadState('error');
+      refreshHud();
+      return;
+    }
+    if (!currentRouteModulesReady()) {
+      main.innerHTML = renderLabLoadState('pending');
+      refreshHud();
+      if (!moduleLoadInFlight) {
+        const pendingView = currentView;
+        const pendingRoom = activeRoomId;
+        moduleLoadInFlight = ensureCurrentRouteModules()
+          .then(() => {
+            labLoadError = null;
+          })
+          .catch((err) => {
+            labLoadError = err || new Error('Lab module failed to load.');
+          })
+          .finally(() => {
+            moduleLoadInFlight = null;
+            if (pendingView !== currentView || pendingRoom !== activeRoomId) {
+              labLoadError = null;
+            }
+            render();
+          });
+      }
+      return;
+    }
 
     if (currentView === 'dashboard') main.innerHTML = renderDashboard();
     else if (currentView === 'start') main.innerHTML = renderStartHere();
@@ -2254,7 +2385,11 @@ window.AgentBox.App = (function () {
           }
           rememberExplanation(qid, result.explanation);
           if (result.correct) {
-            Store.markQuestionSolved(q, room, { selectedIndex: idx, verified: true });
+            const accepted = typeof grader.acceptVerifiedSolve === 'function'
+              ? await grader.acceptVerifiedSolve(qid)
+              : false;
+            if (accepted) Store.markQuestionSolved(q, room, { selectedIndex: idx, verified: true });
+            else toast('Unlock stays closed', 'A correct grade needs a signed receipt or a signed-in account before it can unlock progress.', 'err');
             render();
           } else {
             btn.classList.add('selected-wrong');
@@ -2290,7 +2425,11 @@ window.AgentBox.App = (function () {
           }
           rememberExplanation(qid, result.explanation);
           if (result.correct) {
-            Store.markQuestionSolved(q, room, { submission: val, verified: true });
+            const accepted = typeof grader.acceptVerifiedSolve === 'function'
+              ? await grader.acceptVerifiedSolve(qid)
+              : false;
+            if (accepted) Store.markQuestionSolved(q, room, { submission: val, verified: true });
+            else toast('Unlock stays closed', 'A correct grade needs a signed receipt or a signed-in account before it can unlock progress.', 'err');
             render();
           } else {
             Sound.play('error');
@@ -2478,10 +2617,8 @@ window.AgentBox.App = (function () {
             receiptVerified: true,
             status: 'verified'
           });
-          if (room.id === 'room-00') {
-            const powQ = findQuestion(room, 'r00-t3-pow');
-            if (powQ) Store.markQuestionSolved(powQ, room);
-          }
+          const powQ = (room.tasks || []).flatMap((task) => task.questions || []).find((question) => String(question.id || '').endsWith('-t3-pow'));
+          if (powQ) Store.markQuestionSolved(powQ, room, { verified: true });
           Sound.play('success');
           toast('Artifact Verified', `${room.code} now has a signed CI receipt.`);
           render();
@@ -2627,6 +2764,7 @@ window.AgentBox.App = (function () {
   }
 
   function navigate(view) {
+    labLoadError = null;
     if (view !== 'rooms') gateLockBanner = null;
     currentView = view;
     if (view === 'rooms') activeTrack = null;
@@ -2651,6 +2789,7 @@ window.AgentBox.App = (function () {
   }
 
   function openRoom(roomId) {
+    labLoadError = null;
     const gate = checkRoomGate(roomId);
     roomPreviewLocked = gate.status === 'LOCKED';
     gateLockBanner = roomPreviewLocked ? buildGateLockMessage(roomId, gate) : null;
@@ -2678,6 +2817,7 @@ window.AgentBox.App = (function () {
   }
 
   function applyRoute() {
+    labLoadError = null;
     redirectLegacyHash();
     const parsed = parseHash(readRoute());
     applyingRoute = true;
@@ -2861,6 +3001,16 @@ window.AgentBox.App = (function () {
     window.AgentBox.AttackBox.init();
 
     hydrateLocalReceipts();
+    if (window.AgentBox.GradeClient && typeof window.AgentBox.GradeClient.loadVerifiedSolves === 'function') {
+      try {
+        const verified = await window.AgentBox.GradeClient.loadVerifiedSolves();
+        window.AgentBox.Store.applyVerifiedSolves(verified);
+      } catch (_) {
+        window.AgentBox.Store.applyVerifiedSolves({});
+      }
+    } else {
+      window.AgentBox.Store.applyVerifiedSolves({});
+    }
     redirectLegacyHash();
     applyRoute();
   }

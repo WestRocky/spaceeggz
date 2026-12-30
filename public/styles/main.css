@@ -83,6 +83,41 @@ html, body {
   outline-offset: 2px;
 }
 
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 1000;
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .bg-rain, .bg-glow, .bg-grid {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .main-nav {
+    max-width: 100%;
+    overflow-x: auto;
+    flex-wrap: wrap;
+  }
+}
+
 /* Ambient wet-asphalt grid, rain, and neon alley glow */
 .bg-grid {
   position: fixed;

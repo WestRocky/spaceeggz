@@ -40,7 +40,7 @@ for (const room of rooms) {
       throw new Error(`${surface} ${room.id} projected a different title: ${row.title}`);
     }
   }
-  if (room.track === "beginner") {
+  if (room.track === "beginner" || room.track === "builder") {
     const matrix = project(room, "ci-matrix");
     if (matrix.attested !== false || matrix.testFile) {
       throw new Error(`${room.id} CI matrix must stay unattested with no test file`);
@@ -49,7 +49,7 @@ for (const room of rooms) {
 }
 
 const trackIds = tracks.map((track) => track.id).join(",");
-if (trackIds !== "beginner,intermediate,mastery") {
+if (trackIds !== "beginner,builder,intermediate,mastery") {
   throw new Error(`unexpected track order: ${trackIds}`);
 }
 

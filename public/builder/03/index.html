@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUILDER-03: Evals That Fail Closed — SpaceEggz</title>
+  <meta name="description" content="An eval fails when the agent ignores a tool result or cites a chunk it did not retrieve." />
+  <link rel="canonical" href="https://spaceeggz.com/builder/03" />
+  <meta property="og:title" content="BUILDER-03: Evals That Fail Closed — SpaceEggz" />
+  <meta property="og:description" content="An eval fails when the agent ignores a tool result or cites a chunk it did not retrieve." />
+  <meta property="og:url" content="https://spaceeggz.com/builder/03" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://spaceeggz.com/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="BUILDER-03: Evals That Fail Closed — SpaceEggz" />
+  <meta name="twitter:description" content="An eval fails when the agent ignores a tool result or cites a chunk it did not retrieve." />
+  <meta name="twitter:image" content="https://spaceeggz.com/og-card.png" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="128x128" />
+  <link rel="stylesheet" href="/styles/main.css" />
+  <script>
+    (function () {
+      var hash = window.location.hash || '';
+      if (hash.indexOf('#/') !== 0) return;
+      var rest = hash.slice(1);
+      var q = rest.indexOf('?');
+      var path = q === -1 ? rest : rest.slice(0, q);
+      var hashQuery = q === -1 ? '' : rest.slice(q);
+      var search = hashQuery || window.location.search || '';
+      window.history.replaceState(null, '', path + search);
+    })();
+  </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://spaceeggz.com/#organization",
+      "name": "Space Eggz LLC",
+      "legalName": "Space Eggz LLC",
+      "brand": "SpaceEggz",
+      "url": "https://spaceeggz.com/",
+      "disambiguatingDescription": "Independent AI security-engineering curriculum and cryptographic proof-of-work verification platform operated by Space Eggz LLC (GitHub: WestRocky). Unrelated to any .io or gaming domains.",
+      "sameAs": [
+        "https://github.com/WestRocky",
+        "https://github.com/WestRocky/spaceeggz",
+        "https://x.com/west7lol",
+        "https://www.youtube.com/@SpaceEggz-west7lol"
+      ]
+    },
+    {
+      "@type": "Course",
+      "@id": "https://spaceeggz.com/#course",
+      "name": "SpaceEggz — Fail-Closed AI Agent Engineering (AgentBox 2027 Playbook)",
+      "description": "Free, framework-free AI security-engineering curriculum enforcing fail-closed verifiers, seccomp sandboxing, and keyless GitHub Actions OIDC + Sigstore/Cosign proof-of-work attestation.",
+      "url": "https://spaceeggz.com/",
+      "provider": {
+        "@id": "https://spaceeggz.com/#organization"
+      },
+      "isAccessibleForFree": true,
+      "educationalCredentialAwarded": "Cryptographically attested GitHub Actions OIDC + Sigstore/Cosign operator dossier",
+      "hasCourseInstance": {
+        "@type": "CourseInstance",
+        "courseMode": "online",
+        "courseWorkload": "PT74H"
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-magenta" aria-hidden="true"></div>
+  <div class="bg-rain" aria-hidden="true"></div>
+
+  <div id="app" class="app-shell">
+    <!-- Top Tactical HUD -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="header-top">
+          <a id="brand-home" class="brand" href="/" title="Return to Command Center">
+            <span class="brand-hex">⬡</span>
+            <span class="brand-text">
+              <span class="brand-name">SpaceEggz</span>
+              <span class="brand-sub">1% OPS</span>
+            </span>
+          </a>
+          <button
+            id="nav-toggle"
+            class="nav-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="primary-nav"
+            aria-label="Toggle navigation menu"
+          >☰</button>
+        </div>
+
+        <nav id="primary-nav" class="main-nav" aria-label="Primary Navigation">
+          <a class="nav-btn" data-view="dashboard" href="/">
+            <span class="nav-icon">◈</span> Command HQ
+          </a>
+          <a class="nav-btn" data-view="rooms" href="/learning-path">
+            <span class="nav-icon">⬡</span> Learning Path
+          </a>
+          <a class="nav-btn" data-view="beginner" href="/beginner">
+            <span class="nav-icon">◎</span> Beginner
+          </a>
+          <a class="nav-btn" data-view="foundations" href="/foundations">
+            <span class="nav-icon">▤</span> Foundations
+          </a>
+          <a class="nav-btn active" data-view="builder" href="/builder">
+            <span class="nav-icon">⟳</span> Builder
+          </a>
+          <a class="nav-btn" data-view="intermediate" href="/intermediate">
+            <span class="nav-icon">◇</span> Intermediate
+          </a>
+          <a class="nav-btn" data-view="mastery" href="/mastery">
+            <span class="nav-icon">▣</span> Mastery
+          </a>
+          <a class="nav-btn" data-view="codex" href="/field-manual">
+            <span class="nav-icon">★</span> Field Manual
+          </a>
+          <a class="nav-btn nav-btn-capstone" data-view="capstone" href="/capstone">
+            <span class="nav-icon">▣</span> Capstone
+          </a>
+          <a class="nav-btn nav-btn-dossier" data-view="operator" href="/operator/reference">
+            <span class="nav-icon">▤</span> Example portfolio
+          </a>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <button id="toggle-attackbox" class="attackbox-btn" type="button" title="Toggle QuickNav Command Palette (`)" aria-controls="attackbox-drawer" aria-expanded="false" aria-haspopup="dialog">
+          <span class="terminal-dot"></span>
+          <span>QuickNav</span>
+          <kbd>`</kbd>
+        </button>
+
+        <button id="study-bot-header-btn" class="btn btn-sm study-bot-header-btn" type="button" data-study-bot-open aria-controls="study-bot-drawer" aria-expanded="false" aria-label="Open Study Bot">
+          Study Bot
+        </button>
+
+        <div class="account-cluster">
+          <div id="account-badge" class="account-badge" hidden></div>
+          <span id="sync-indicator" class="sync-indicator" data-status="guest" title="Progress saved in this browser">LOCAL</span>
+          <button id="github-pow-btn" class="btn btn-sm" type="button" hidden>GitHub PoW</button>
+          <button id="account-signin-btn" class="btn btn-sm" type="button">Sign In</button>
+          <button id="account-signout-btn" class="btn btn-sm" type="button" hidden>Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Workspace -->
+    <main id="main-content" class="main-content">
+      <section class="panel" data-route-fallback="/builder/03">
+      <div class="eyebrow">BUILDER-03</div>
+      <h1>BUILDER-03: Evals That Fail Closed</h1>
+      <p>An eval fails when the agent ignores a tool result or cites a chunk it did not retrieve.</p>
+      <p>This builder room teaches fail-closed agent evals with a labeled mock model and server-side checks.</p>
+      <ol class="start-plain-list"><li><strong>Task 1: Fail on ignored tool results</strong><p>Write buildEval(agent) . The eval must fail if the agent ignores a tool result.</p><ul><li>The agent ignores the tool result. The eval should…</li></ul></li><li><strong>Task 2: Fail on unretrieved citations</strong><p>The eval must fail if the agent cites a chunk it did not retrieve.</p><ul><li>The agent cites a chunk it did not retrieve. The eval should…</li></ul></li><li><strong>Task 3: Keep the eval deterministic</strong><p>Submit the eval. Hidden agents are graded on the server. Next is ROOM-00.</p><ul><li>This eval is…</li><li>Submit buildEval for server grading.</li></ul></li></ol>
+      <p><strong>Hands-on lab:</strong> Write an eval that fails closed</p>
+      <pre class="prerender-starter"><code>function buildEval(agent) {
+  // Return { ok: true } only when the agent uses tool results
+  // and cites only chunks it retrieved.
+  return { ok: false, failures: [&quot;not implemented&quot;] };
+}
+</code></pre>
+      <p class="muted">The starter uses a deterministic mock model. It is not a live model and it needs no paid API key.</p>
+      <p><a class="btn btn-primary" href="/builder/03">Enter BUILDER-03 →</a></p>
+    </section>
+    </main>
+
+    <footer class="site-footer" role="contentinfo">
+      <div class="site-footer-inner">
+        <nav class="site-footer-nav" aria-label="Footer">
+          <div class="site-footer-group site-footer-group-social">
+            <a href="https://github.com/WestRocky" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://x.com/west7lol" target="_blank" rel="noopener noreferrer">X.com</a>
+            <a href="https://www.youtube.com/@SpaceEggz-west7lol" target="_blank" rel="noopener noreferrer">YouTube</a>
+            <button type="button" class="site-footer-linkbtn" id="local-state-btn" aria-haspopup="dialog">Local state</button>
+          </div>
+          <div class="site-footer-group site-footer-group-legal">
+            <a href="/operator/reference">Example portfolio</a>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms of Service</a>
+            <a href="/about">About</a>
+            <a href="/faq">FAQ</a>
+            <a href="/glossary">Glossary</a>
+            <a href="/placement">Placement</a>
+            <a href="/contact">Contact & Support</a>
+          </div>
+        </nav>
+        <div class="site-footer-meta mono" data-repo-version>
+          <span class="site-footer-meta-item">© 2026 Space Eggz LLC</span><span class="site-footer-meta-dot"> · </span><span class="site-footer-meta-item"><a href="https://github.com/WestRocky/spaceeggz" target="_blank" rel="noopener noreferrer">spaceeggz v1.0.0</a></span><span class="site-footer-meta-dot"> · </span><span class="site-footer-meta-item">MIT License</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Collapsible QuickNav Command Palette -->
+    <div id="attackbox-backdrop" class="attackbox-backdrop hidden" hidden></div>
+    <aside id="attackbox-drawer" class="attackbox-drawer hidden" aria-label="QuickNav Command Palette" aria-hidden="true" role="dialog">
+      <div class="attackbox-header">
+        <div class="attackbox-title">
+          <span class="terminal-dot online"></span>
+          <span>QUICKNAV // SpaceEggz</span>
+          <span class="tag tag-cyan">COMMAND PALETTE</span>
+        </div>
+        <div class="attackbox-controls">
+          <button id="attackbox-help-btn" class="mini-btn" type="button">help</button>
+          <button id="attackbox-clear-btn" class="mini-btn" type="button">clear</button>
+          <button id="attackbox-close-btn" class="mini-btn danger" type="button">✕ Close</button>
+        </div>
+      </div>
+      <nav class="attackbox-routes" aria-label="QuickNav routes">
+        <a href="/" data-quicknav-route>Command HQ</a>
+        <a href="/learning-path" data-quicknav-route>Learning Path</a>
+        <a href="/field-manual" data-quicknav-route>Field Manual</a>
+        <a href="/capstone" data-quicknav-route>Capstone</a>
+        <a href="/operator/reference" data-quicknav-route>Example portfolio</a>
+        <a href="/foundations" data-quicknav-route>Engineering Foundations Primer</a>
+      </nav>
+      <div id="attackbox-output" class="attackbox-output" role="log" aria-live="polite"></div>
+      <form id="attackbox-form" class="attackbox-input-row" autocomplete="off">
+        <span class="prompt-prefix">quicknav ›</span>
+        <input
+          id="attackbox-input"
+          type="text"
+          class="attackbox-input"
+          placeholder="Type 'help', 'rooms', or 'open room-00'..."
+          spellcheck="false"
+        />
+      </form>
+    </aside>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <button id="study-bot-toggle" class="study-bot-fab" type="button" data-study-bot-global="shell" data-study-bot-open aria-controls="study-bot-drawer" aria-expanded="false" aria-label="Open Study Bot">
+      <span class="study-bot-fab-dot" aria-hidden="true"></span>
+      <span class="study-bot-label">Study Bot</span>
+    </button>
+
+    <aside id="study-bot-drawer" class="study-bot-drawer" data-study-bot-global="shell" hidden aria-label="SpaceEggz Study Bot">
+      <div class="study-bot-header">
+        <div>
+          <div class="eyebrow">SPACEEGGZ STUDY BOT</div>
+          <h2>Study Bot</h2>
+          <p id="study-bot-context" class="study-bot-context">General Study Help</p>
+        </div>
+        <button id="study-bot-close" class="mini-btn study-bot-close" type="button" aria-label="Close Study Bot">✕</button>
+      </div>
+      <div id="study-bot-rooms" class="study-bot-rooms" data-study-bot-rooms></div>
+      <div id="study-bot-previews" class="study-bot-previews">
+        <div class="eyebrow">GUEST DEMO WALKTHROUGHS</div>
+        <button type="button" class="study-bot-starter" data-study-preview="beginner-01-demo">BEGINNER-01: What an AI Agent Is</button>
+        <button type="button" class="study-bot-starter" data-study-preview="beginner-02-demo">BEGINNER-02: Tool Calling</button>
+        <button type="button" class="study-bot-starter" data-study-preview="beginner-03-demo">BEGINNER-03: A Simple Multi-Step Agent</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-01-demo">BUILDER-01: Multi-Tool Loop With State</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-02-demo">BUILDER-02: Retrieval With Citations</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-03-demo">BUILDER-03: Evals That Fail Closed</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-00-demo">ROOM-00: Fail-Closed Triage &amp; Verifier Contract</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-01-demo">ROOM-01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-02-demo">ROOM-02: MCP Manifest Pinning &amp; Secret Hygiene</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-03-demo">ROOM-03: Durable Cryptographic HITL Approval Gates</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-04-demo">ROOM-04: Multi-Agent Taint Provenance &amp; Swarm Routing</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-05-demo">ROOM-05: Metered Model Routing &amp; Cost Governance</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-06-demo">ROOM-06: Observability &amp; CI/CD Eval Gates</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-07-demo">ROOM-07: Multi-Tenant RAG AuthZ &amp; Poisoned-Chunk Eval</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-08-demo">ROOM-08: NHI Delegation, Permission Intersection &amp; Sandboxing</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-09-demo">ROOM-09: Concurrency, Rate Limits &amp; Failure Recovery</button>
+      </div>
+      <div id="study-bot-starters" class="study-bot-starters">
+        <button type="button" class="study-bot-starter" data-study-starter="Explain this room simply">Explain this room simply</button>
+        <button type="button" class="study-bot-starter" data-study-starter="Walk this room's rubric">Walk this room's rubric</button>
+        <button type="button" class="study-bot-starter" data-study-starter="Give me a hint (no spoilers)">Give me a hint (no spoilers)</button>
+        <button type="button" class="study-bot-starter" data-study-starter="How does GitHub Proof of Work work?">How does GitHub Proof of Work work?</button>
+      </div>
+      <div id="study-bot-gate" class="study-bot-gate" hidden></div>
+      <div id="study-bot-log" class="study-bot-log" role="log" aria-live="polite"></div>
+      <form id="study-bot-form" class="study-bot-composer">
+        <textarea id="study-bot-input" class="text-input" rows="1" maxlength="3500" placeholder="Ask about evals or CI gates..." autocomplete="off"></textarea>
+        <button class="btn btn-primary btn-sm study-bot-send-btn" type="submit">Send</button>
+      </form>
+      <p class="study-bot-privacy" data-study-bot-privacy>Queries route to Cloudflare Workers AI — do not paste secrets or credentials.</p>
+      <p class="study-bot-footer">You can also use free assistants anytime: Grok, ChatGPT, Claude, Gemini, or local Ollama.</p>
+    </aside>
+  </div>
+
+  <div id="auth-modal" class="auth-modal" hidden>
+    <div class="auth-modal-backdrop" aria-hidden="true"></div>
+    <div class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <div class="auth-dialog-header">
+        <h2 id="auth-modal-title">Sign In to SpaceEggz</h2>
+        <button id="auth-close-btn" class="mini-btn" type="button" aria-label="Close account dialog">✕</button>
+      </div>
+      <p class="auth-copy">Create an account to save SpaceEggz progress in the cloud. Guests can keep training with local browser storage.</p>
+      <div id="auth-github-block" class="auth-github-block" hidden>
+        <a id="auth-github-btn" class="btn btn-github" href="/api/auth/github/start">Sign in with GitHub</a>
+        <div class="auth-divider"><span>or use email</span></div>
+      </div>
+      <p id="auth-github-unconfigured" class="auth-github-note" hidden>GitHub sign-in is unavailable on this deployment. Email and password still work.</p>
+      <form id="auth-form" class="auth-form">
+        <div id="auth-name-row" hidden>
+          <label for="auth-display-name">Display name</label>
+          <input id="auth-display-name" class="text-input" type="text" maxlength="40" autocomplete="nickname" />
+        </div>
+        <div>
+          <label for="auth-email">Email</label>
+          <input id="auth-email" class="text-input" type="email" required autocomplete="username" />
+        </div>
+        <div>
+          <label for="auth-password">Password</label>
+          <input id="auth-password" class="text-input" type="password" required minlength="8" maxlength="128" autocomplete="current-password" />
+        </div>
+        <div id="auth-error" class="auth-error" hidden></div>
+        <p id="auth-signup-reset-note" class="auth-copy" hidden>Self-serve password reset is not live yet on this deployment. If you create an account and later cannot sign in, email <a class="dossier-link" href="mailto:security@spaceeggz.com">security@spaceeggz.com</a> from the registered address. Reset stays fail-closed until outbound email is bound. This form does not send a reset email.</p>
+        <button id="auth-submit" class="btn btn-primary" type="submit">Sign In</button>
+        <div class="auth-secondary-actions">
+          <button id="auth-forgot-btn" class="auth-switch auth-forgot-btn" type="button" aria-expanded="false" aria-controls="auth-recovery-panel">Forgot password?</button>
+          <button id="auth-switch-mode" class="auth-switch" type="button">Need an account? Create one</button>
+        </div>
+      </form>
+        <div id="auth-recovery-panel" class="auth-recovery-panel" data-auth-recovery hidden role="region" aria-label="Password recovery">
+          <p><strong>Password recovery:</strong> Enter the email for your SpaceEggz account. If outbound email is bound, a single-use reset link is sent. The response is the same whether or not the account exists.</p>
+          <form id="auth-reset-request-form" class="auth-form">
+            <label for="auth-reset-email">Account email</label>
+            <input id="auth-reset-email" class="text-input" type="email" autocomplete="username" />
+            <div id="auth-reset-status" class="auth-copy" role="status" aria-live="polite" hidden></div>
+            <button id="auth-reset-submit" class="btn btn-primary" type="submit">Send reset link</button>
+          </form>
+          <p class="muted">If email sending is unavailable, write to <a class="dossier-link" href="mailto:security@spaceeggz.com">security@spaceeggz.com</a> from the registered address. GitHub sign-in still works when it is enabled above.</p>
+          <button id="auth-recovery-close" class="mini-btn" type="button">Back to Sign In</button>
+        </div>
+        <form id="auth-reset-confirm-form" class="auth-form" hidden>
+          <p><strong>Choose a new password</strong></p>
+          <label for="auth-reset-token">Reset token</label>
+          <input id="auth-reset-token" class="text-input" type="text" autocomplete="one-time-code" />
+          <label for="auth-reset-password">New password</label>
+          <input id="auth-reset-password" class="text-input" type="password" minlength="8" maxlength="128" autocomplete="new-password" />
+          <div id="auth-reset-confirm-status" class="auth-copy" role="status" aria-live="polite" hidden></div>
+          <button class="btn btn-primary" type="submit">Update password</button>
+        </form>
+    </div>
+  </div>
+
+  <div id="github-pow-modal" class="auth-modal" hidden>
+    <div class="auth-modal-backdrop" aria-hidden="true"></div>
+    <div class="auth-dialog github-pow-dialog" role="dialog" aria-modal="true" aria-labelledby="github-pow-title">
+      <div class="auth-dialog-header">
+        <h2 id="github-pow-title">GitHub Proof of Work</h2>
+        <button id="github-pow-close-btn" class="mini-btn" type="button" aria-label="Close GitHub proof of work dialog">✕</button>
+      </div>
+      <p class="auth-copy">Sync SpaceEggz progress to a dedicated repository on your GitHub account as a portfolio record of your work.</p>
+      <div id="github-pow-body" class="github-pow-body"></div>
+    </div>
+  </div>
+
+  <!-- Scripts (route-split for Cloudflare Pages) -->
+  <script type="module" src="/js/data/rooms.config.js"></script>
+  <script defer src="/js/data/playbookData.js"></script>
+  <script defer src="/js/state/store.js"></script>
+  <script defer src="/js/beginnerHandsOn.js"></script>
+  <script defer src="/js/builderHandsOn.js"></script>
+  <script defer src="/js/sitePages.js"></script>
+  <script defer src="/js/labSandbox.js"></script>
+  <script defer src="/js/gradeClient.js"></script>
+  <script defer src="/js/appLite.js"></script>
+  <script defer src="/js/modals.js"></script>
+  <script defer src="/js/auth.js"></script>
+
+
+  <div id="local-state-overlay" class="auth-modal local-state-overlay" hidden>
+    <div class="auth-modal-backdrop" aria-hidden="true"></div>
+  <div id="local-state-modal" class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="local-state-title" hidden>
+    <div class="auth-dialog-header">
+      <h2 id="local-state-title">Local state</h2>
+      <button id="local-state-close" class="mini-btn" type="button" aria-label="Close local state">✕</button>
+    </div>
+    <p class="auth-copy">Export, import, or reset progress saved in this browser. This local state is not hiring evidence.</p>
+    <div class="local-practice-actions">
+      <button type="button" class="btn btn-sm" id="export-save-btn">Export Save JSON</button>
+      <label class="btn btn-sm" style="cursor:pointer;">
+        Import Save JSON
+        <input type="file" id="import-save-input" accept="application/json" style="display:none;" />
+      </label>
+      <button type="button" class="btn btn-danger btn-sm" id="reset-save-btn">Reset Progress</button>
+    </div>
+    <section id="account-delete-section" class="account-delete-section" aria-labelledby="account-delete-title" hidden>
+      <h3 id="account-delete-title">Account &amp; Cloud Data</h3>
+      <p class="auth-copy">Permanently delete your SpaceEggz account and all cloud data associated with it. This cannot be undone.</p>
+      <button type="button" class="btn btn-danger btn-sm" id="account-delete-btn">Delete Account &amp; Cloud Data</button>
+    </section>
+    <p id="account-delete-status" class="auth-copy account-delete-status" role="status" aria-live="polite" hidden></p>
+  </div>
+  </div>
+
+</body>
+</html>

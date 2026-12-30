@@ -170,7 +170,7 @@ test('ROOM-06 and ROOM-09 render the offline crucible workspace', () => {
   for (const r of app.DATA.rooms.filter((item) => String(item.id).startsWith('room-') && Number(item.id.slice(-2)) < 6)) {
     for (const t of r.tasks) for (const q of t.questions) solved[q.id] = true;
   }
-  app.Store.hydrate({ solvedQuestions: solved });
+  app.Store.hydrate({ solvedQuestions: solved, verifiedSolves: solved });
   app.App.openRoom('room-06');
   assert.match(app.html(), /LOCAL RUNNABLE PYTHON CRUCIBLE/);
   assert.match(app.html(), /verify_room06\.py/);

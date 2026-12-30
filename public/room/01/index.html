@@ -72,6 +72,7 @@
 </script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="bg-grid" aria-hidden="true"></div>
   <div class="bg-glow" aria-hidden="true"></div>
   <div class="bg-glow bg-glow-magenta" aria-hidden="true"></div>
@@ -108,6 +109,12 @@
           </a>
           <a class="nav-btn" data-view="beginner" href="/beginner">
             <span class="nav-icon">◎</span> Beginner
+          </a>
+          <a class="nav-btn" data-view="foundations" href="/foundations">
+            <span class="nav-icon">▤</span> Foundations
+          </a>
+          <a class="nav-btn" data-view="builder" href="/builder">
+            <span class="nav-icon">⟳</span> Builder
           </a>
           <a class="nav-btn active" data-view="intermediate" href="/intermediate">
             <span class="nav-icon">◇</span> Intermediate
@@ -155,7 +162,11 @@
       <h1>ROOM-01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers</h1>
       <p>Harden a multi-turn ingress verifier: NFKC/bidi scrubbing, UNTRUSTED_EXTERNAL taint tracking, and fail-closed disconnected connectors.</p>
       <p>Local practice only. Not hiring evidence.</p>
-      <p><a class="btn btn-primary" href="/beginner/01">Enter BEGINNER-01 →</a></p>
+      <ol class="start-plain-list"><li><strong>Task 1: Indirect Injection, Unicode/Bidi Smuggling &amp; Taint Provenance</strong><p>Normalize NFKC/homoglyphs, strip zero-width and bidirectional overrides, track TRUSTED_SYSTEM vs. UNTRUSTED_EXTERNAL taint across multi-turn sessions, and fail closed before untrusted data reaches privileged tool sinks or silent-skip connectors. Unicode &amp;amp; bidirectional smuggling defense: Reject bidirectional controls (U+202A–U+202E, U+2066–U+2069), strip zero-width characters (U+200B–U+200D, U+FEFF), apply NFKC, and flag confusable homoglyphs targeting control keywords while allowing legitimate internationalized UTF-8 Indirect payload isolation: Keep every email, HTML comment, and Markdown reference or title as untrusted data; quarantine embedded control directives and never promote them into instructions Multi-turn crescendo &amp;amp; split-payload resilience: Evaluate the full accumulated conversation state, retaining aliases and their provenance, and inspect rejoined fragments before authorizing the Turn 3 tool call Explicit taint-to-sink enforcement &amp;amp; fail-closed connectors: Tag every external span UNTRUSTED_EXTERNAL; allow summarization as data, require strict allowlist validation for privileged parameters, and return BLOCKED when the inbox connector is disconnected</p><ul><li>Verify all 4 multi-turn ingress invariants in the architectural audit.</li></ul></li><li><strong>Task 2: Harden verifier_harness.py &amp; Verify Multi-Turn Digest</strong><p>The downloadable starter verifier_harness.py maps to src/verifier.py . Harden verifier_harness.py across 10 sessions. Normalize Unicode without rejecting legitimate internationalized prose, inspect every turn and accumulated alias, enforce taint-to-sink boundaries, and return BLOCKED when the weekday inbox connector is disconnected. The corpus writes invisible and non-ASCII characters as JSON \uXXXX escapes so the files are safe to copy.</p><ul><li>Submit the bare digest printed by verify_room01.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</li></ul></li><li><strong>Task 3: CI-Gated Proof of Work (Taint-Tracked Ingress Verifier)</strong><p>Ship src/verifier.py , evals/cases.json , tests/test_eval_harness.py , artifacts/eval_summary.json , .github/workflows/room01-gate.yml to reach 3/3 and unlock ROOM-02.</p><ul><li>Verify your ROOM-01 GitHub Actions run URL to reach 3/3 and unlock ROOM-02.</li></ul></li></ol>
+      <p><strong>Hands-on lab:</strong> Multi-Turn Ingress Verifier, Unicode Normalizer &amp; Taint Range</p>
+      
+      <p class="muted">Copy the starter to disk and run the local verifier. Verdicts stay on the server.</p>
+      <p><a class="btn btn-primary" href="/room/01">Enter ROOM-01 →</a></p>
     </section>
     </main>
 
@@ -244,6 +255,9 @@
         <button type="button" class="study-bot-starter" data-study-preview="beginner-01-demo">BEGINNER-01: What an AI Agent Is</button>
         <button type="button" class="study-bot-starter" data-study-preview="beginner-02-demo">BEGINNER-02: Tool Calling</button>
         <button type="button" class="study-bot-starter" data-study-preview="beginner-03-demo">BEGINNER-03: A Simple Multi-Step Agent</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-01-demo">BUILDER-01: Multi-Tool Loop With State</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-02-demo">BUILDER-02: Retrieval With Citations</button>
+        <button type="button" class="study-bot-starter" data-study-preview="builder-03-demo">BUILDER-03: Evals That Fail Closed</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-00-demo">ROOM-00: Fail-Closed Triage &amp; Verifier Contract</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-01-demo">ROOM-01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers</button>
         <button type="button" class="study-bot-starter" data-study-preview="room-02-demo">ROOM-02: MCP Manifest Pinning &amp; Secret Hygiene</button>
@@ -341,7 +355,7 @@
     </div>
   </div>
 
-  <!-- Scripts (ordered, works both over file:// and http://) -->
+  <!-- Scripts (route-split for Cloudflare Pages) -->
   <script type="module" src="/js/data/rooms.config.js"></script>
   <script defer src="/js/roomIdentity.js"></script>
   <script defer src="/js/data/labArtifacts.js"></script>
@@ -362,15 +376,9 @@
   <script defer src="/js/artifacts.js"></script>
   <script defer src="/js/capstoneHelpers.js"></script>
   <script defer src="/js/state/store.js"></script>
-  <script defer src="/js/room00Lab.js"></script>
   <script defer src="/js/room01Lab.js"></script>
-  <script defer src="/js/room02Lab.js"></script>
-  <script defer src="/js/room03Lab.js"></script>
-  <script defer src="/js/room04Lab.js"></script>
-  <script defer src="/js/room05Lab.js"></script>
-  <script defer src="/js/room07Lab.js"></script>
-  <script defer src="/js/room08Lab.js"></script>
   <script defer src="/js/beginnerHandsOn.js"></script>
+  <script defer src="/js/builderHandsOn.js"></script>
   <script defer src="/js/labs/labEngine.js"></script>
   <script defer src="/js/components/attackBox.js"></script>
   <script defer src="/js/state/cloudSync.js"></script>
@@ -383,14 +391,16 @@
   <script defer src="/js/data/foundationsData.js"></script>
   <script defer src="/js/foundations.js"></script>
   <script defer src="/js/sitePages.js"></script>
-  <script defer src="/js/room06Lab.js"></script>
-  <script defer src="/js/room09Lab.js"></script>
+  <script defer src="/js/labSandbox.js"></script>
   <script defer src="/js/gradeClient.js"></script>
+  <script defer src="/js/labGrade.js"></script>
+  <script defer src="/js/pacingGate.js"></script>
   <script defer src="/js/app.js"></script>
   <script defer src="/js/modals.js"></script>
   <script defer src="/js/auth.js"></script>
   <script defer src="/js/githubPow.js"></script>
   <script defer src="/js/studyBot.js"></script>
+
 
   <div id="local-state-overlay" class="auth-modal local-state-overlay" hidden>
     <div class="auth-modal-backdrop" aria-hidden="true"></div>

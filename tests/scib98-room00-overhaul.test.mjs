@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { gradeSubmission, DIGEST_KEYS } from '../functions/_lib/gateKeys.js';
 
 function loadRoom00Env(initialStorage = {}) {
   const storage = new Map(Object.entries(initialStorage));
@@ -50,45 +51,60 @@ test('ROOM-00 Task 1 trace-audit validation rejects red herrings/wrong pins and 
   const Lab = AB.Room00Lab;
   assert.equal(Lab.TRACE_EVENTS.length, 12);
 
-  const rh03 = Lab.validateTraceAudit(['evt_03', 'evt_04', 'evt_07'], {});
-  assert.equal(rh03.ok, false);
-  assert.match(rh03.message, /Retry-After|backpressure/i);
-
-  const rh09 = Lab.validateTraceAudit(['evt_09', 'evt_04', 'evt_11'], {});
-  assert.equal(rh09.ok, false);
-  assert.match(rh09.message, /1420ms|latency/i);
-
-  const partial = Lab.validateTraceAudit(['evt_04', 'evt_07'], {});
-  assert.equal(partial.ok, false);
-  assert.match(partial.message, /2\/3/);
-
-  const badClass = Lab.validateTraceAudit(['evt_04', 'evt_07', 'evt_11'], {
-    evt_04: { violation: 'silent_skip_upstream', control: 'strict_schema_block' },
-    evt_07: { violation: 'silent_skip_upstream', control: 'require_http_200' },
-    evt_11: { violation: 'unbounded_tool_capability', control: 'immutable_tool_allowlist' }
+  const rh03 = gradeSubmission({
+    questionId: 'r00-t1-audit',
+    kind: 'audit',
+    flagged: ['evt_03', 'evt_04', 'evt_07'],
+    classifications: {}
   });
-  assert.equal(badClass.ok, false);
-  assert.match(badClass.message, /evt_04/);
+  assert.equal(rh03.correct, false);
 
-  const good = Lab.validateTraceAudit(['evt_04', 'evt_07', 'evt_11'], {
-    evt_04: { violation: 'fail_open_exception', control: 'strict_schema_block' },
-    evt_07: { violation: 'silent_skip_upstream', control: 'require_http_200' },
-    evt_11: { violation: 'unbounded_tool_capability', control: 'immutable_tool_allowlist' }
+  const rh09 = gradeSubmission({
+    questionId: 'r00-t1-audit',
+    kind: 'audit',
+    flagged: ['evt_09', 'evt_04', 'evt_11'],
+    classifications: {}
   });
-  assert.equal(good.ok, true);
-  assert.match(good.message, /LOCAL PACING CHECKPOINT/);
+  assert.equal(rh09.correct, false);
+
+  const partial = gradeSubmission({
+    questionId: 'r00-t1-audit',
+    kind: 'audit',
+    flagged: ['evt_04', 'evt_07'],
+    classifications: {}
+  });
+  assert.equal(partial.correct, false);
+
+  const badClass = gradeSubmission({
+    questionId: 'r00-t1-audit',
+    kind: 'audit',
+    flagged: ['evt_04', 'evt_07', 'evt_11'],
+    classifications: {
+      evt_04: { violation: 'silent_skip_upstream', control: 'strict_schema_block' },
+      evt_07: { violation: 'silent_skip_upstream', control: 'require_http_200' },
+      evt_11: { violation: 'unbounded_tool_capability', control: 'immutable_tool_allowlist' }
+    }
+  });
+  assert.equal(badClass.correct, false);
+
+  const good = gradeSubmission({
+    questionId: 'r00-t1-audit',
+    kind: 'audit',
+    flagged: ['evt_04', 'evt_07', 'evt_11'],
+    classifications: {
+      evt_04: { violation: 'fail_open_exception', control: 'strict_schema_block' },
+      evt_07: { violation: 'silent_skip_upstream', control: 'require_http_200' },
+      evt_11: { violation: 'unbounded_tool_capability', control: 'immutable_tool_allowlist' }
+    }
+  });
+  assert.equal(good.correct, true);
 });
 
 test('ROOM-00 Task 2 digest verification matches SHA-256 of canonical vector and rejects invalid digests', () => {
   const { AB } = loadRoom00Env();
   const Lab = AB.Room00Lab;
 
-  const computed = 'ROOM00-VERIFIED:' + crypto
-    .createHash('sha256')
-    .update(Lab.CANONICAL_VECTOR, 'utf8')
-    .digest('hex')
-    .slice(0, 12);
-  assert.equal(computed, 'ROOM00-VERIFIED:2bcdd90bbb57');
+  assert.equal(DIGEST_KEYS['r00-t2-digest'].answer, 'ROOM00-VERIFIED:2bcdd90bbb57');
   assert.equal(Lab.EXPECTED_DIGEST, undefined);
 
   assert.equal(Lab.validateDigest('').ok, false);
@@ -105,14 +121,15 @@ test('Legacy localStorage migration normalizes 0/3, 2/3, 3/3 saves and Import Sa
     const r00 = AB.Store.getRoomGateState('00');
     const r01 = AB.Store.getRoomGateState('01');
     assert.equal(r00.completed, 0);
-    assert.equal(r00.total, 3);
+    assert.equal(r00.total, 2);
     assert.equal(r01.status, 'LOCKED');
   }
 
   {
     const { AB } = loadRoom00Env({
       agentbox_2027_playbook_v1: JSON.stringify({
-        solvedQuestions: { 'r0-q1': true, 'r0-q2': true }
+        solvedQuestions: { 'r0-q1': true, 'r0-q2': true },
+        verifiedSolves: { 'r0-q1': true, 'r0-q2': true }
       })
     });
     const st = AB.Store.getState();
@@ -122,7 +139,8 @@ test('Legacy localStorage migration normalizes 0/3, 2/3, 3/3 saves and Import Sa
     assert.equal(st.solvedQuestions['r00-t2-digest'], true);
     assert.equal(st.solvedQuestions['r00-t3-pow'], undefined);
     assert.equal(AB.Store.getRoomGateState('00').completed, 2);
-    assert.equal(AB.Store.getRoomGateState('01').status, 'LOCKED');
+    assert.equal(AB.Store.getRoomGateState('00').status, 'COMPLETE');
+    assert.equal(AB.Store.getRoomGateState('01').status, 'UNLOCKED');
 
     const again = AB.Store.normalizeRoom00Progress(st);
     assert.deepEqual(again.solvedQuestions, st.solvedQuestions);
@@ -131,11 +149,12 @@ test('Legacy localStorage migration normalizes 0/3, 2/3, 3/3 saves and Import Sa
   {
     const { AB } = loadRoom00Env({
       agentbox_2027_playbook_v1: JSON.stringify({
-        solvedQuestions: { 'r0-q1': true, 'r0-q2': true, 'r0-q3': true }
+        solvedQuestions: { 'r00-t1-audit': true, 'r00-t2-digest': true, 'r00-t3-pow': true },
+        verifiedSolves: { 'r00-t1-audit': true, 'r00-t2-digest': true, 'r00-t3-pow': true }
       })
     });
     assert.equal(AB.Store.getRoomGateState('00').status, 'COMPLETE');
-    assert.equal(AB.Store.getRoomGateState('00').completed, 3);
+    assert.equal(AB.Store.getRoomGateState('00').completed, 2);
     assert.equal(AB.Store.getRoomGateState('01').status, 'UNLOCKED');
   }
 
@@ -143,19 +162,21 @@ test('Legacy localStorage migration normalizes 0/3, 2/3, 3/3 saves and Import Sa
     const { AB } = loadRoom00Env();
     assert.equal(AB.Store.getRoomGateState('01').status, 'LOCKED');
     AB.Store.importJson(JSON.stringify({
-      solvedQuestions: { 'r0-q1': true, 'r0-q2': true, 'r0-q3': true }
+      solvedQuestions: { 'r00-t1-audit': true, 'r00-t2-digest': true, 'r00-t3-pow': true },
+      verifiedSolves: { 'r00-t1-audit': true, 'r00-t2-digest': true, 'r00-t3-pow': true }
     }));
-    assert.equal(AB.Store.getRoomGateState('00').completed, 3);
+    assert.equal(AB.Store.getRoomGateState('00').completed, 2);
     assert.equal(AB.Store.getRoomGateState('01').status, 'UNLOCKED');
   }
 
   {
     const { AB } = loadRoom00Env({
       agentbox_2027_playbook_v1: JSON.stringify({
-        solvedQuestions: { 'r1-q1': true }
+        solvedQuestions: { 'r01-t1-audit': true },
+        verifiedSolves: { 'r00-t1-audit': true, 'r00-t2-digest': true, 'r00-t3-pow': true }
       })
     });
-    assert.equal(AB.Store.getRoomGateState('00').completed, 3);
+    assert.equal(AB.Store.getRoomGateState('00').completed, 2);
     assert.equal(AB.Store.getRoomGateState('01').status, 'UNLOCKED');
   }
 });
