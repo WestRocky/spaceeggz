@@ -134,9 +134,9 @@ export const ROOMS = [
       'OpenTelemetry / Langfuse span tracing for LLM and tool calls',
       'Cost-per-task attribution with workflow_id and model_name',
       'Golden + adversarial eval suites with deterministic scoring',
-      'Fail-closed GitHub Actions merge gates at a 95% pass-rate threshold'
+      'Fail-closed GitHub Actions merge gates requiring 100% security and fail-closed invariant passes'
     ],
-    questionIds: ['r6-q1', 'r6-q2', 'r6-q3'],
+    questionIds: ['r06-t1-audit', 'r06-t2-digest', 'r06-t3-pow'],
     badgeId: 'production-ops'
   },
   {
@@ -184,7 +184,7 @@ export const ROOMS = [
       'Circuit breakers around dead upstream APIs',
       'Dead-letter queues and graceful degradation under 429/500 storms'
     ],
-    questionIds: ['r9-q1', 'r9-q2', 'r9-q3'],
+    questionIds: ['r09-t1-audit', 'r09-t2-digest', 'r09-t3-pow'],
     badgeId: 'reliability-lead'
   }
 ];

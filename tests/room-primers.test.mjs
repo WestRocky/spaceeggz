@@ -119,7 +119,7 @@ const EXPECTED = {
       ['Span Tracing (OpenTelemetry / Langfuse):', 'Logging every LLM/tool call, latency (ms), and token count per run.'],
       ['Cost-Per-Task Attribution:', 'Tagging traces with <code>workflow_id</code>, <code>user_tier</code>, and <code>model_name</code> to isolate spend spikes.'],
       ['Golden Cases:', 'A version-controlled set of 20–50 realistic + adversarial test cases.'],
-      ['CI/CD Regression Gate:', 'Automated GitHub Actions tests blocking merges whenever pass rate drops below threshold (≥ 95%).']
+      ['CI/CD Regression Gate:', 'Automated GitHub Actions tests blocking merges when security or fail-closed invariants fail, tests skip, or required JUnit XML is missing.']
     ]
   },
   'room-07': {

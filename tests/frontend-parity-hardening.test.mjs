@@ -82,7 +82,7 @@ test('ROOM-00 Task 3, Verified Artifact Gate, and PoW blueprint share one contra
     '<sha256 of .github/workflows/room01-gate.yml at head_sha>');
 
   const other = AB.DATA.rooms.find((r) => r.id === 'room-01');
-  assert.match(sandbox.renderGateForTest(other, state), /25 tests/);
+  assert.match(sandbox.renderGateForTest(other, state), /50 tests/);
   assert.doesNotMatch(AB.Room00Lab.NAIVE_HANDLER_PYTHON, /evt_04|evt_07|evt_11|BUG [123]/);
 });
 

@@ -99,7 +99,7 @@ check_manifest "/llms.txt"    "text/(plain|markdown)"     "^# SpaceEggz"
 check_manifest "/sitemap.xml" "(application|text)/xml"    "<urlset"
 
 # 2. Audit canonical History API routes, including the new track and beginner room routes
-for route in "/" "/start-here" "/foundations" "/capstone" "/operator/reference" "/learning-path" "/beginner" "/beginner/01" "/beginner/02" "/beginner/03" "/intermediate" "/mastery" "/field-manual" "/privacy" "/terms" "/contact" "/room/00" "/room/00/pow" "/room/01" "/room/01/pow" "/room/02" "/room/02/pow" "/room/03" "/room/03/pow" "/room/04" "/room/04/pow" "/room/05" "/room/05/pow" "/room/06" "/room/06/pow" "/room/07" "/room/07/pow" "/room/08" "/room/08/pow" "/room/09" "/room/09/pow"; do
+for route in "/" "/start-here" "/foundations" "/capstone" "/operator/reference" "/learning-path" "/beginner" "/beginner/01" "/beginner/02" "/beginner/03" "/intermediate" "/mastery" "/field-manual" "/privacy" "/terms" "/contact" "/about" "/faq" "/glossary" "/placement" "/room/00" "/room/00/pow" "/room/01" "/room/01/pow" "/room/02" "/room/02/pow" "/room/03" "/room/03/pow" "/room/04" "/room/04/pow" "/room/05" "/room/05/pow" "/room/06" "/room/06/pow" "/room/07" "/room/07/pow" "/room/08" "/room/08/pow" "/room/09" "/room/09/pow"; do
   check_route "$route"
 done
 

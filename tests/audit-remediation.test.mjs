@@ -155,7 +155,7 @@ test('B2 joke distractors and telegraphed answers are gone', () => {
   const r5 = rooms['room-05'].tasks[0];
   const r9 = rooms['room-09'].tasks[0];
   const r4q1 = r4.questions.find((q) => q.id === 'r04-t1-audit');
-  const r9q1 = r9.questions.find((q) => q.id === 'r9-q1');
+  const r9q1 = r9.questions.find((q) => q.id === 'r09-t1-audit');
 
   assert.equal(r4q1.type, 'security-audit');
   assert.match(r4.intel, /Immutable cross-agent taint provenance/);
@@ -164,8 +164,8 @@ test('B2 joke distractors and telegraphed answers are gone', () => {
 
   assert.equal(r5.questions[0].id, 'r05-t1-audit');
 
-  assert.equal(r9q1.options.includes('Re-enqueue the message indefinitely without an idempotency key'), true);
-  assert.equal(r9q1.options.some((opt) => /hope the customer notices/.test(opt)), false);
+  assert.equal(r9q1.id, 'r09-t1-audit');
+  assert.equal(r9.questions[0].type, 'reliability-audit');
 });
 
 test('B3 reference dossier and evidence labels require signed receipts', () => {
@@ -201,16 +201,16 @@ test('B3 reference dossier and evidence labels require signed receipts', () => {
   assert.doesNotMatch(brief, /Verified Schema Pass Rate/);
 });
 
-test('B polish LAB 06 log, canonical YAML hash, and room aliases', () => {
+test('B polish LAB 06 log, canonical YAML hash, and room aliases', async () => {
   const engine = readFileSync('public/js/labs/labEngine.js', 'utf8');
   assert.doesNotMatch(engine, /leave the CI bypass trap off/);
 
-  const data = loadPlaybook();
-  const hash = createHash('sha256').update(data.agentEvalsYml).digest('hex');
-  assert.equal(hash, CANONICAL_YAML_SHA256);
-  assert.match(data.agentEvalsYml, /--min-tests 25/);
-  assert.match(data.agentEvalsYml, /--require test_fail_closed/);
-  assert.doesNotMatch(data.agentEvalsYml, /OPENAI_API_KEY/);
+  const { workflowSnippet } = await import('../public/js/data/rooms.config.js');
+  const yaml = workflowSnippet('room-06');
+  assert.match(yaml, /tests\/test_observability_gate\.py/);
+  assert.match(yaml, /room06-gate/);
+  assert.doesNotMatch(yaml, /OPENAI_API_KEY/);
+  assert.doesNotMatch(yaml, /actions\/checkout@v4/);
 
   const App = loadAppHelpers();
   for (const num of ['00', '01', '02', '03', '04', '05', '06', '07', '08', '09']) {

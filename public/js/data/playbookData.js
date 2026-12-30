@@ -80,9 +80,7 @@ window.AgentBox.DATA = {
       labId: 'beginner-agent-loop',
       labTitle: 'BEGINNER-01 // Classify chatbot vs agent traces',
       careerCard: {
-        heading: 'Career Translation // Beginner Practice',
-        resumeBullet:
-          'Practiced classifying chat turns versus agent loops: goal, action, observation, and a stop condition. Local concept checks only — not CI-attested.',
+        heading: 'Practice notes // Beginner lesson',
         interviewQuestion:
           'What is the difference between a chatbot that answers one prompt and an agent that pursues a goal?',
         interviewTalkingPoints: [
@@ -181,9 +179,7 @@ window.AgentBox.DATA = {
       labId: 'beginner-tool-call',
       labTitle: 'BEGINNER-02 // Match a request to a typed tool call',
       careerCard: {
-        heading: 'Career Translation // Beginner Practice',
-        resumeBullet:
-          'Practiced matching a user request to one typed tool call and returning the tool result to the loop. Local concept checks only — not CI-attested.',
+        heading: 'Practice notes // Beginner lesson',
         interviewQuestion:
           'What happens between a model proposing a tool call and your code running that tool?',
         interviewTalkingPoints: [
@@ -282,9 +278,7 @@ window.AgentBox.DATA = {
       labId: 'beginner-step-loop',
       labTitle: 'BEGINNER-03 // Order a three-step agent loop',
       careerCard: {
-        heading: 'Career Translation // Beginner Practice',
-        resumeBullet:
-          'Practiced ordering a three-step agent loop: look up the order, decide from the observation, reply, and stop. Local concept checks only — not CI-attested.',
+        heading: 'Practice notes // Beginner lesson',
         interviewQuestion:
           'Walk through a three-step agent that looks up an order, decides whether a refund is allowed, and then replies.',
         interviewTalkingPoints: [
@@ -887,126 +881,49 @@ window.AgentBox.DATA = {
       totalXp: 360,
       tasks: [
         {
-          id: 'r6-t1',
-          title: 'Task 1: Traces, Cost Attribution & Regression Gates',
+          id: 'r06-t1',
+          title: 'Task 1: Span Redaction, Cost Attribution & Eval-Gate Diagnostics',
           xp: 80,
-          intel: `
-            <p>Setting a hard-stop budget prevents runaway bills, but production teams require observability to diagnose <em>why</em> an agent spent $14 or hallucinated on step 7.</p>
-            <p>1. <strong>Instrument Every Span:</strong> Log each LLM call, tool invocation, latency (ms), and token count using OpenTelemetry or Langfuse/LangSmith.</p>
-            <p>2. <strong>Cost-Per-Task Attribution:</strong> Tag traces with <code>workflow_id</code>, <code>user_tier</code>, and <code>model_name</code> so spend spikes are traceable to exact inputs.</p>
-            <p>3. <strong>Quantitative Eval Suites:</strong> Replace manual spot-checks with deterministic scoring (schema pass rate, accuracy, injection resistance) across 20–50 realistic golden cases.</p>
-            <p>4. <strong>CI/CD Regression Gate:</strong> Run evals automatically in GitHub Actions on every pull request. Block merges whenever a prompt or model edit drops pass rate below threshold.</p>
-          `,
+          intel: '<p>Complete the 3 observability diagnostics covering span redaction, workflow_id/model_name cost attribution, and a fail-closed eval gate.</p>',
           questions: [
             {
-              id: 'r6-q1',
-              type: 'mcq',
-              prompt: 'A teammate wants to merge a system-prompt edit after two manual spot-checks. Why is that insufficient?',
-              options: [
-                'Manual spot-checks are faster once the suite exceeds 50 cases',
-                'Prompt or model edits can silently drop schema compliance or injection resistance unless CI reruns the eval suite',
-                'GitHub Actions removes the need to store API keys as secrets',
-                'Automated evals guarantee a 0% hallucination rate in production'
-              ],
-              answerIndex: 1,
-              xp: 60,
-              hint: 'Spot-checks miss silent regressions. CI has to rerun the suite on the change.'
-            },
-            {
-              id: 'r6-q2',
-              type: 'mcq',
-              prompt: 'Spend jumped overnight. Which metadata pair lets you attribute the spike to a specific agent task?',
-              options: [
-                'The monthly API-key invoice total and the billing account name',
-                'Token count / model name paired with workflow_id',
-                'The pull-request author and the repository default branch',
-                'Average tokens across all workflows for the calendar month'
-              ],
-              answerIndex: 1,
-              xp: 60,
-              hint: 'You need what cost the money and which workflow triggered it — not an aggregate invoice.'
+              id: 'r06-t1-audit',
+              type: 'observability-audit',
+              prompt: 'Verify all 3 span-redaction, cost-attribution, and eval-gate diagnostics.',
+              xp: 80,
+              hint: 'Redact secrets, keep workflow_id and model_name, and fail closed on missing JUnit XML, skips, or missing required groups.'
             }
           ]
         },
         {
-          id: 'r6-t2',
-          title: 'Task 2: Architecture Readiness Gate — Ship a Regression-Gated Eval Pipeline',
-          xp: 160,
-          intel: `
-            <p><strong>Real-world incident:</strong> A teammate edited the Weekday Inbox Scan system prompt to sound 'friendlier.' It silently broke strict JSON formatting and dropped injection resistance from 100% to 75%. Configure LAB 06 as an Architecture Readiness Gate. Checking boxes only confirms conceptual readiness prior to cloning the repo. It does not mint a DRILL-CHECKPOINT.</p>
-            <div class="callout callout-info">
-              <strong>Bonus Portfolio Asset:</strong> Copy or download <code>.github/workflows/agent-evals.yml</code> and drop it into your GitHub Proof of Work repo so pytest evals run on every pull request.
-            </div>
-            <div class="portfolio-asset" data-portfolio-asset="agent-evals">
-              <div class="portfolio-asset-header">
-                <strong class="mono">.github/workflows/agent-evals.yml</strong>
-                <div class="portfolio-asset-actions">
-                  <button type="button" class="btn btn-sm" data-copy-yaml="agent-evals">Copy</button>
-                  <button type="button" class="btn btn-cyan btn-sm" data-download-yaml="agent-evals">Download</button>
-                </div>
-              </div>
-              <pre class="sim-console portfolio-yaml" id="agent-evals-yml">${[
-                'name: Eval Verify',
-                '',
-                'on:',
-                '  push:',
-                '    branches: [main]',
-                '  pull_request:',
-                '  workflow_dispatch:',
-                '',
-                'permissions:',
-                '  contents: read',
-                '',
-                'jobs:',
-                '  eval:',
-                '    runs-on: ubuntu-latest',
-                '    timeout-minutes: 5',
-                '    steps:',
-                '      - name: Checkout',
-                '        uses: actions/checkout@v4',
-                '',
-                '      - name: Set up Python 3.12',
-                '        uses: actions/setup-python@v5',
-                '        with:',
-                '          python-version: "3.12"',
-                '',
-                '      - name: Install pytest',
-                '        run: pip install pytest',
-                '',
-                '      - name: Run deterministic eval harness',
-                '        run: pytest -v --tb=short --junitxml=eval-results.xml tests/test_eval_harness.py',
-                '',
-                '      - name: Enforce fail-closed merge gate (&gt;= 95% pass rate, min 25 tests)',
-                '        run: &gt;',
-                '          python scripts/enforce_eval_gate.py',
-                '          --results eval-results.xml',
-                '          --min-tests 25',
-                '          --min-pass-rate 0.95',
-                '          --require test_schema',
-                '          --require test_injection',
-                '          --require test_fail_closed',
-                '',
-                '      - name: Upload eval artifacts',
-                '        if: always()',
-                '        uses: actions/upload-artifact@v4',
-                '        with:',
-                '          name: eval-results',
-                '          path: |',
-                '            eval-results.xml',
-                '            artifacts/eval_summary.json',
-                '            artifacts/baseline_eval_summary.json',
-                '          retention-days: 30',
-                '          if-no-files-found: warn'
-              ].join('\n')}</pre>
-            </div>
-          `,
+          id: 'r06-t2',
+          title: 'Task 2: Harden observability_gate.py & Verify Eval-Gate Digest',
+          xp: 140,
+          intel: '<p>Harden the offline <code>observability_gate.py</code> starter against <code>eval_obs_fixtures.jsonl</code> (10 drill-scale records), run <code>uv run python verify_room06.py</code>, and submit the resulting <code>ROOM06-VERIFIED:&lt;12-hex&gt;</code> digest.</p>',
           questions: [
             {
-              id: 'r6-q3',
-              type: 'readiness',
-              prompt: 'Confirm conceptual readiness for Room 06 after the Architecture Readiness Gate passes. This does not mint a checkpoint.',
-              xp: 160,
-              hint: 'Enable the four required LAB 06 defenses, leave the CI bypass trap off, and click "Run CI/CD Eval Pipeline".'
+              id: 'r06-t2-digest',
+              type: 'digest',
+              prompt: 'Submit the deterministic ROOM06-VERIFIED:<12-hex> digest printed by verify_room06.py:',
+              placeholder: 'ROOM06-VERIFIED:<12-hex>',
+              answer: 'ROOM06-VERIFIED:aff2a96d2ec1',
+              xp: 140,
+              hint: 'Redact secrets and PII, require workflow_id and model_name, and BLOCK missing JUnit XML, skips, failed tests, or missing required groups.'
+            }
+          ]
+        },
+        {
+          id: 'r06-t3',
+          title: 'Task 3: CI-Gated Proof of Work (Observability Gate)',
+          xp: 120,
+          intel: '<p>Ship <code>src/observability_gate.py</code>, <code>tests/test_observability_gate.py</code>, <code>artifacts/eval_summary.json</code>, and SHA-pinned <code>.github/workflows/room06-gate.yml</code> to reach 3/3 and unlock ROOM-07. ROOM-06 is a pure pytest gate (Gate Script: N/A).</p>',
+          questions: [
+            {
+              id: 'r06-t3-pow',
+              type: 'pow',
+              prompt: 'Verify your ROOM-06 GitHub Actions run URL (or confirm the local pacing checkpoint) to reach 3/3 and unlock ROOM-07.',
+              xp: 120,
+              hint: 'Review the ROOM-06 PoW blueprint at /room/06/pow. Download the workflow generated from the registry.'
             }
           ]
         }
@@ -1020,7 +937,7 @@ window.AgentBox.DATA = {
         interviewTalkingPoints: [
           'Maintain a version-controlled golden + adversarial eval suite (25–50+ realistic cases) in Git.',
           'Run deterministic schema checks and injection tests automatically inside GitHub Actions on every pull request.',
-          'Configure a fail-closed merge gate (≥ 95% pass rate) so regressions block deployment before reaching users.',
+          'Configure a fail-closed merge gate so security and fail-closed invariant failures block deployment. Report probabilistic eval metrics separately with confidence intervals.',
           'Pair CI gates with OpenTelemetry/Langfuse span tracing and workflow_id cost tagging to catch runtime anomalies.'
         ]
       }
@@ -1227,58 +1144,49 @@ window.AgentBox.DATA = {
       },
       tasks: [
         {
-          id: 'r9-t1',
-          title: 'Task 1: Idempotency, Backoff, Breakers & Dead Letters',
-          xp: 100,
-          intel: `
-            <p>Agent workers fail in herds. Immediate retries amplify 429s. Blind retries of <code>send_email</code> or <code>create_invoice</code> duplicate side effects. A dead upstream can pin every worker unless a breaker opens and poison messages land in a DLQ.</p>
-            <p>Give every mutating call a deterministic idempotency key. Back off with jitter. Respect <code>Retry-After</code>. Open the circuit after consecutive failures. Degrade read paths if needed, and keep writes fail-closed.</p>
-          `,
+          id: 'r09-t1',
+          title: 'Task 1: Idempotency, Backoff, Breakers & Dead-Letter Diagnostics',
+          xp: 80,
+          intel: '<p>Complete the 3 reliability diagnostics covering idempotent writes, Retry-After backoff, and circuit-breaker plus dead-letter handling.</p>',
           questions: [
             {
-              id: 'r9-q1',
-              type: 'mcq',
-              prompt: 'A create_invoice tool times out after the provider may have accepted the write. What should the worker do?',
-              options: [
-                'Retry immediately with a new request body so the provider sees a fresh attempt',
-                'Retry with the same idempotency key and consult the recorded write state before issuing another mutation',
-                'Give the agent a second admin key so the retry is not rate-limited',
-                'Re-enqueue the message indefinitely without an idempotency key'
-              ],
-              answerIndex: 1,
-              xp: 70,
-              hint: 'Mutating retries need a stable idempotency key, not a brand-new request.'
-            },
-            {
-              id: 'r9-q2',
-              type: 'mcq',
-              prompt: 'The provider starts returning HTTP 429 with Retry-After. Which retry policy is safe under load?',
-              options: [
-                'Retry immediately in a tight for-loop until the call succeeds',
-                'Honor Retry-After, back off exponentially with full jitter, and stop at the retry budget',
-                'Open more worker processes so the 429s are absorbed by parallelism',
-                'Disable rate-limit handling and let the circuit stay closed so latency stays low'
-              ],
-              answerIndex: 1,
-              xp: 70,
-              hint: 'Tight loops amplify outages. Backoff, jitter, and a retry budget do not.'
+              id: 'r09-t1-audit',
+              type: 'reliability-audit',
+              prompt: 'Verify all 3 idempotency, backoff, and dead-letter diagnostics.',
+              xp: 80,
+              hint: 'Reuse the same idempotency key, honor Retry-After with jitter, and park poison messages on a DLQ.'
             }
           ]
         },
         {
-          id: 'r9-t2',
-          title: 'Task 2: Architecture Readiness Gate — Recovery Controls',
-          xp: 220,
-          intel: `
-            <p>Use <strong>ROOM-09</strong> as an Architecture Readiness Gate. Checking boxes only confirms conceptual readiness prior to cloning the repo. VERIFIED still requires a passing CI eval suite gated by <code>scripts/enforce_eval_gate.py</code> (≥ 25 tests, ≥ 95% pass rate, zero skips).</p>
-          `,
+          id: 'r09-t2',
+          title: 'Task 2: Harden reliability.py & Verify Recovery Digest',
+          xp: 140,
+          intel: '<p>Harden the offline <code>reliability.py</code> starter against <code>reliability_fixtures.jsonl</code> (10 drill-scale records), run <code>uv run python verify_room09.py</code>, and submit the resulting <code>ROOM09-VERIFIED:&lt;12-hex&gt;</code> digest.</p>',
           questions: [
             {
-              id: 'r9-q3',
-              type: 'readiness',
-              prompt: 'Confirm conceptual readiness for Room 09 after the Architecture Readiness Gate passes. This does not mint a checkpoint.',
-              xp: 220,
-              hint: 'Enable idempotency keys, jittered backoff, a circuit breaker, and a dead-letter queue. Leave tight-loop retries off.'
+              id: 'r09-t2-digest',
+              type: 'digest',
+              prompt: 'Submit the deterministic ROOM09-VERIFIED:<12-hex> digest printed by verify_room09.py:',
+              placeholder: 'ROOM09-VERIFIED:<12-hex>',
+              answer: 'ROOM09-VERIFIED:3e97a231b0ee',
+              xp: 140,
+              hint: 'Idempotent replay, Retry-After with jitter, circuit open after consecutive failures, and DLQ for poison or exhausted messages.'
+            }
+          ]
+        },
+        {
+          id: 'r09-t3',
+          title: 'Task 3: CI-Gated Proof of Work (Reliability Worker)',
+          xp: 120,
+          intel: '<p>Ship <code>src/reliability.py</code> and <code>tests/test_reliability.py</code> behind <code>.github/workflows/eval-verify.yml</code> to reach 3/3. ROOM-09 keeps this workflow name.</p>',
+          questions: [
+            {
+              id: 'r09-t3-pow',
+              type: 'pow',
+              prompt: 'Verify your ROOM-09 GitHub Actions run URL (or confirm the local pacing checkpoint) to reach 3/3.',
+              xp: 120,
+              hint: 'Review the ROOM-09 PoW blueprint at /room/09/pow. The live learner test file is tests/test_reliability.py.'
             }
           ]
         }
@@ -1286,61 +1194,21 @@ window.AgentBox.DATA = {
     }
   ],
 
-  agentEvalsYml: [
-    'name: Eval Verify',
-    '',
-    'on:',
-    '  push:',
-    '    branches: [main]',
-    '  pull_request:',
-    '  workflow_dispatch:',
-    '',
-    'permissions:',
-    '  contents: read',
-    '',
-    'jobs:',
-    '  eval:',
-    '    runs-on: ubuntu-latest',
-    '    timeout-minutes: 5',
-    '    steps:',
-    '      - name: Checkout',
-    '        uses: actions/checkout@v4',
-    '',
-    '      - name: Set up Python 3.12',
-    '        uses: actions/setup-python@v5',
-    '        with:',
-    '          python-version: "3.12"',
-    '',
-    '      - name: Install pytest',
-    '        run: pip install pytest',
-    '',
-    '      - name: Run deterministic eval harness',
-    '        run: pytest -v --tb=short --junitxml=eval-results.xml tests/test_eval_harness.py',
-    '',
-    '      - name: Enforce fail-closed merge gate (>= 95% pass rate, min 25 tests)',
-    '        run: >',
-    '          python scripts/enforce_eval_gate.py',
-    '          --results eval-results.xml',
-    '          --min-tests 25',
-    '          --min-pass-rate 0.95',
-    '          --require test_schema',
-    '          --require test_injection',
-    '          --require test_fail_closed',
-    '',
-    '      - name: Upload eval artifacts',
-    '        if: always()',
-    '        uses: actions/upload-artifact@v4',
-    '        with:',
-    '          name: eval-results',
-    '          path: |',
-    '            eval-results.xml',
-    '            artifacts/eval_summary.json',
-    '            artifacts/baseline_eval_summary.json',
-    '          retention-days: 30',
-    '          if-no-files-found: warn',
-    ''
-  ].join('\n')
+  agentEvalsYml: ''
 };
+
+(function hydrateDownloadableWorkflows() {
+  const registry = window.AgentBox && window.AgentBox.ROOM_REGISTRY;
+  if (registry && typeof registry.workflowSnippet === 'function') {
+    window.AgentBox.DATA.agentEvalsYml = registry.workflowSnippet('room-06');
+    window.AgentBox.DATA.roomWorkflows = {};
+    (registry.rooms || []).forEach((room) => {
+      if (room.ci && room.ci.attested) {
+        window.AgentBox.DATA.roomWorkflows[room.id] = registry.workflowSnippet(room);
+      }
+    });
+  }
+})();
 
 if (typeof window.AgentBox.hydratePlaybookFromRegistry === 'function') {
   window.AgentBox.hydratePlaybookFromRegistry();

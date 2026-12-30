@@ -73,6 +73,21 @@ function applyMeta(html, meta) {
       /<p>Free, hands-on rooms for fail-closed verifiers[\s\S]*?<\/p>/,
       `<p>${escapeHtml(meta.description)}</p>`
     );
+    out = out.replace(
+      /<section class="hero-banner" data-command-hq-fallback>[\s\S]*?<\/section>/,
+      `<section class="panel" data-route-fallback="${escapeHtml(meta.path)}"><div class="eyebrow">SPACEEGGZ</div><h1>${escapeHtml(meta.h1)}</h1><p>${escapeHtml(meta.description)}</p></section>`
+    );
+    const learning = meta.path !== "/" && meta.path !== "/field-manual" && meta.path !== "/capstone" && !meta.path.startsWith("/operator/") && !["/privacy", "/terms", "/contact", "/about"].includes(meta.path);
+    out = out.replace('class="nav-btn active" data-view="dashboard"', 'class="nav-btn" data-view="dashboard"');
+    if (learning) {
+      out = out.replace('class="nav-btn" data-view="rooms"', 'class="nav-btn active" data-view="rooms"');
+    } else if (meta.path === "/field-manual" || meta.path === "/glossary") {
+      out = out.replace('class="nav-btn" data-view="codex"', 'class="nav-btn active" data-view="codex"');
+    } else if (meta.path === "/capstone") {
+      out = out.replace('class="nav-btn nav-btn-capstone" data-view="capstone"', 'class="nav-btn nav-btn-capstone active" data-view="capstone"');
+    } else if (meta.path.startsWith("/operator/")) {
+      out = out.replace('class="nav-btn nav-btn-dossier" data-view="operator"', 'class="nav-btn nav-btn-dossier active" data-view="operator"');
+    }
   }
   return out;
 }
@@ -158,6 +173,10 @@ const llms = `# SpaceEggz — Fail-Closed AI Agent Engineering
 - [Field Manual](https://spaceeggz.com/field-manual): Pattern catalog.
 - [Capstone](https://spaceeggz.com/capstone): Personal Capstone portfolio track and full-suite verification.
 - [Reference Operator Profile](https://spaceeggz.com/operator/reference): Live benchmark tables and verifiable Cosign-attested run artifacts.
+- [About](https://spaceeggz.com/about): Operator, attestation model, roadmap, and claims the site does not make yet.
+- [FAQ](https://spaceeggz.com/faq): Frequently asked questions.
+- [Glossary](https://spaceeggz.com/glossary): Terms used across the rooms, generated from the registry.
+- [Placement diagnostic](https://spaceeggz.com/placement): Untimed self-assessment that recommends a starting point without unlocking rooms.
 ${rooms
   .map((room) => `- [${room.code}: ${room.title}](https://spaceeggz.com${room.routes.room})${room.routes.pow ? ` · [PoW](https://spaceeggz.com${room.routes.pow})` : ""}`)
   .join("\n")}

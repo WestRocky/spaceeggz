@@ -17,7 +17,8 @@ import {
   forbiddenTitles,
   assertRegistry,
   project,
-  ciRooms
+  ciRooms,
+  workflowSnippet
 } from "../public/js/data/rooms.config.js";
 
 assertRegistry();
@@ -62,6 +63,9 @@ if (repoRoot) {
     "public/js/operatorProfile.js",
     "public/js/app.js",
     "public/js/components/attackBox.js",
+    "public/js/powBlueprint.js",
+    "public/js/capstone.js",
+    "public/llms.txt",
     "public/index.html"
   ];
   const problems = [];
@@ -135,6 +139,35 @@ if (repoRoot) {
     for (const phrase of beginnerInventedCi) {
       if (text.includes(phrase)) {
         problems.push(`${rel} invents beginner attestation copy: ${phrase}`);
+      }
+    }
+  }
+
+  const driftSurfaces = [
+    "public/js/data/playbookData.js",
+    "public/js/data/powBlueprints.js",
+    "public/js/studyBot.js",
+    "public/js/operatorProfile.js",
+    "public/js/app.js",
+    "public/llms.txt"
+  ];
+  for (const room of ciRooms()) {
+    const snippet = workflowSnippet(room);
+    if (snippet.includes("actions/checkout@v") || snippet.includes("tests/test_eval_harness.py") && room.id === "room-06") {
+      problems.push(`${room.id} generated workflow drifted from the registry contract`);
+    }
+    for (const rel of driftSurfaces) {
+      const abs = resolve(repoRoot, rel);
+      if (!existsSync(abs)) continue;
+      const text = readFileSync(abs, "utf8");
+      if (room.id === "room-06" && rel.includes("playbookData") && (text.includes(".github/workflows/agent-evals.yml") || text.includes("actions/checkout@v4"))) {
+        problems.push(`${rel} still publishes the contradicted ROOM-06 workflow`);
+      }
+      if (room.id === "room-06" && rel.endsWith("app.js") && text.includes("download = 'agent-evals.yml'")) {
+        problems.push(`${rel} still downloads agent-evals.yml for ROOM-06`);
+      }
+      if (room.id === "room-09" && text.includes("tests/test_reliability_hardening.py") && !/Historical|historical/.test(text)) {
+        problems.push(`${rel} cites tests/test_reliability_hardening.py without labeling it as a historical run`);
       }
     }
   }

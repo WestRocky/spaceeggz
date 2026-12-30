@@ -133,11 +133,13 @@ test('Phase 1: curated talks are unique across rooms', () => {
   }
 });
 
-test('Phase 2: Rooms 02-09 Task 2 is an Architecture Readiness Gate and checkbox labs mint no flags', () => {
+test('Phase 2: Rooms 06 and 09 Task 2 is an offline Python crucible and checkbox labs mint no flags', () => {
   const AgentBox = loadPlaybook();
-  for (const room of AgentBox.DATA.rooms.filter((item) => String(item.id).startsWith('room-') && !['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-07', 'room-08'].includes(item.id))) {
+  for (const room of AgentBox.DATA.rooms.filter((item) => item.id === 'room-06' || item.id === 'room-09')) {
     const task2 = room.tasks[1];
-    assert.match(task2.title, /Architecture Readiness Gate/);
+    assert.match(task2.title, /Task 2:/);
+    assert.equal(task2.questions[0].type, 'digest');
+    assert.doesNotMatch(task2.title, /Architecture Readiness Gate/);
   }
   const engine = readFileSync('public/js/labs/labEngine.js', 'utf8');
   assert.match(engine, /Checking boxes only confirms conceptual readiness prior to cloning the repo/);

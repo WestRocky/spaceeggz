@@ -96,6 +96,13 @@ window.AgentBox.PowBlueprint = (function () {
           <ul class="pow-file-list">
             ${spec.files.map((file) => `<li><code>${escapeHtml(file)}</code></li>`).join('')}
           </ul>
+          ${(() => {
+            const registry = window.AgentBox.ROOM_REGISTRY;
+            if (!registry || typeof registry.workflowSnippet !== 'function') return '';
+            const yaml = registry.workflowSnippet(room.id);
+            const workflow = (registry.roomById(room.id).ci && registry.roomById(room.id).ci.workflow) || '';
+            return `<div class="portfolio-asset" data-registry-workflow="${escapeHtml(room.id)}"><div class="portfolio-asset-header"><strong class="mono">${escapeHtml(workflow)}</strong></div><pre class="sim-console portfolio-yaml">${escapeHtml(yaml)}</pre><p class="muted">Generated from the canonical room registry so workflow, test file, and gate script cannot drift.</p></div>`;
+          })()}
           <pre class="pow-tree" aria-label="Expected repository structure">${escapeHtml(spec.tree.join('\n'))}</pre>
         </section>
 

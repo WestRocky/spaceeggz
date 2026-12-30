@@ -388,8 +388,10 @@ const ROOMS = [
       sourceFiles: ["src/observability_gate.py"],
       testFile: "tests/test_observability_gate.py",
       groups: ["test_eval_harness_and_gates", "test_telemetry_redaction"],
-      minimumTests: null,
-      artifact: "artifacts/eval_summary.json"
+      minimumTests: 15,
+      artifact: "artifacts/eval_summary.json",
+      gateScript: null,
+      purePytest: true
     }
   },
   {
@@ -500,9 +502,16 @@ const ROOMS = [
       sourceFiles: ["src/reliability.py"],
       testFile: "tests/test_reliability.py",
       groups: ["test_schema", "test_injection", "test_fail_closed", "test_reliability"],
-      minimumTests: null,
+      minimumTests: 15,
       artifact: null,
-      workflowException: "Only mastery room whose gate file is not roomNN-gate.yml."
+      gateScript: "scripts/enforce_eval_gate.py",
+      workflowException: "Only mastery room whose gate file is not roomNN-gate.yml.",
+      historicalCi: {
+        jobId: "161301325005",
+        runId: "52163383061",
+        testFile: "tests/test_reliability_hardening.py",
+        label: "Historical reference-pipeline run. The live learner contract uses tests/test_reliability.py."
+      }
     }
   }
 ];
@@ -540,19 +549,16 @@ const ROOM_COPY = {
   "beginner-01": {
     summary: "An agent is a loop: a goal, an action, an observation, and a stop condition. A single chat reply is not an agent.",
     disclaimer: "This beginner room teaches what an agent loop is, with local checks only.",
-    careerTemplate: "Practiced classifying chat turns versus agent loops: goal, action, observation, and a stop condition. Local concept checks only — not CI-attested.",
     buildsOn: []
   },
   "beginner-02": {
     summary: "The model proposes a tool name and arguments. The harness validates that call, runs the tool, and returns the result.",
     disclaimer: "This beginner room teaches tool calling with local checks only.",
-    careerTemplate: "Practiced matching a user request to one typed tool call and returning the tool result to the loop. Local concept checks only — not CI-attested.",
     buildsOn: ["beginner-01"]
   },
   "beginner-03": {
     summary: "A small agent looks up a fact, decides from that observation, replies, and stops.",
     disclaimer: "This beginner room teaches a multi-step agent loop with local checks only.",
-    careerTemplate: "Practiced ordering a three-step agent loop: look up the order, decide from the observation, reply, and stop. Local concept checks only — not CI-attested.",
     buildsOn: ["beginner-02"]
   },
   "room-00": {
@@ -618,8 +624,26 @@ const SITE_PAGES = [
   { path: "/operator/reference", title: "Example portfolio — SpaceEggz", description: "Reference operator portfolio with live benchmark tables and inspectable CI artifacts.", h1: "Example portfolio" },
   { path: "/privacy", title: "Privacy Policy — SpaceEggz", description: "How Space Eggz LLC handles SpaceEggz account, local-state, and Study Bot data.", h1: "Privacy Policy" },
   { path: "/terms", title: "Terms of Service — SpaceEggz", description: "Terms of Service for the SpaceEggz curriculum operated by Space Eggz LLC in Colorado, USA.", h1: "Terms of Service" },
-  { path: "/contact", title: "Contact & Support — SpaceEggz", description: "Contact SpaceEggz at security@spaceeggz.com or privacy@spaceeggz.com.", h1: "Contact & Support" }
+  { path: "/contact", title: "Contact & Support — SpaceEggz", description: "Contact SpaceEggz at security@spaceeggz.com or privacy@spaceeggz.com.", h1: "Contact & Support" },
+  { path: "/about", title: "About — SpaceEggz", description: "Space Eggz LLC (Colorado, USA) builds and operates SpaceEggz, its public repositories, and the attestation model.", h1: "About SpaceEggz" },
+  { path: "/faq", title: "FAQ — SpaceEggz", description: "Answers about SpaceEggz rooms, Proof of Work, accounts, and what the curriculum does not claim.", h1: "Frequently asked questions" },
+  { path: "/glossary", title: "Glossary — SpaceEggz", description: "Terms used across SpaceEggz beginner lessons, Foundations, and ROOM-00 through ROOM-09.", h1: "Glossary" },
+  { path: "/placement", title: "Placement diagnostic — SpaceEggz", description: "Untimed self-assessment that recommends a starting point without unlocking rooms or skipping sequential submission locks.", h1: "Placement diagnostic" }
 ];
+
+const ACTION_PINS = {
+  checkout: { uses: "actions/checkout@11d5960a326750d5838078e36cf38b85af677262", comment: "v4" },
+  setupPython: { uses: "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065", comment: "v5" },
+  uploadArtifact: { uses: "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02", comment: "v4" }
+};
+
+const CAPSTONE_GATE = {
+  minimumTests: 50,
+  securityPassRate: 1,
+  maxSkips: 0,
+  requiredGroups: ["test_schema", "test_injection", "test_fail_closed"],
+  probabilisticNote: "Probabilistic eval metrics such as schema pass rate on live-model cases are reported separately with confidence intervals. They do not relax the 100% security and fail-closed invariant gate."
+};
 
 function durationLabelFor(room) {
   if (room.track === "beginner") {
@@ -635,7 +659,6 @@ for (const room of ROOMS) {
   room.buildsOn = copy.buildsOn || [];
   room.durationLabel = durationLabelFor(room);
   if (copy.disclaimer) room.disclaimer = copy.disclaimer;
-  if (copy.careerTemplate) room.careerTemplate = copy.careerTemplate;
 }
 
 const byId = Object.fromEntries(ROOMS.map((room) => [room.id, room]));
@@ -767,6 +790,129 @@ function curriculumLabel() {
   const hours = curriculumHours();
   const total = hours.productionTotalHours;
   return `3 Beginner Lessons · ${FOUNDATIONS_STAGE.moduleCount} Foundations Primer Modules · 10 Production Rooms (ROOM-00–09) · ~${total[0]}–${total[1]}h production engineering + Capstone`;
+}
+
+function workflowSnippet(roomOrId) {
+  const room = typeof roomOrId === "string" ? roomById(roomOrId) : roomOrId;
+  if (!room || !room.ci || !room.ci.attested || !room.ci.workflow || !room.ci.testFile) {
+    throw new Error(`No downloadable workflow for ${room && room.id}`);
+  }
+  const workflowName = room.ci.workflow.split("/").pop().replace(/\.yml$/, "");
+  const gateScript = room.ci.gateScript === undefined
+    ? (room.id === "room-06" ? null : "scripts/enforce_eval_gate.py")
+    : room.ci.gateScript;
+  const minTests = room.ci.minimumTests || 15;
+  const artifact = room.ci.artifact;
+  const lines = [
+    `name: ${workflowName}`,
+    "",
+    "on:",
+    "  push:",
+    "    branches: [main]",
+    "  pull_request:",
+    "  workflow_dispatch:",
+    "",
+    "permissions:",
+    "  contents: read",
+    "",
+    "jobs:",
+    "  gate:",
+    "    runs-on: ubuntu-latest",
+    "    timeout-minutes: 10",
+    "    steps:",
+    "      - name: Checkout",
+    `        uses: ${ACTION_PINS.checkout.uses} # ${ACTION_PINS.checkout.comment}`,
+    "",
+    "      - name: Set up Python 3.12",
+    `        uses: ${ACTION_PINS.setupPython.uses} # ${ACTION_PINS.setupPython.comment}`,
+    "        with:",
+    "          python-version: \"3.12\"",
+    "",
+    "      - name: Install uv and pytest",
+    "        run: |",
+    "          python -m pip install uv",
+    "          uv venv",
+    "          uv pip install pytest",
+    "",
+    "      - name: Run deterministic room tests",
+    `        run: uv run pytest -v --tb=short --junitxml=eval-results.xml ${room.ci.testFile}`
+  ];
+  if (gateScript) {
+    lines.push(
+      "",
+      "      - name: Enforce fail-closed merge gate",
+      "        run: >",
+      `          uv run python ${gateScript}`,
+      "          --results eval-results.xml",
+      `          --min-tests ${minTests}`,
+      "          --min-pass-rate 1.0",
+      "          --max-skips 0",
+      ...((room.ci.groups || []).map((group) => `          --require ${group}`))
+    );
+  } else {
+    lines.push(
+      "",
+      "      - name: Fail closed on skips or missing JUnit XML",
+      "        run: |",
+      "          test -s eval-results.xml",
+      "          python - <<'PY'",
+      "          import xml.etree.ElementTree as ET",
+      "          root = ET.parse('eval-results.xml').getroot()",
+      "          suites = [root] if root.tag == 'testsuite' else list(root)",
+      "          skipped = sum(int(s.attrib.get('skipped', 0)) for s in suites)",
+      "          failed = sum(int(s.attrib.get('failures', 0)) + int(s.attrib.get('errors', 0)) for s in suites)",
+      "          tests = sum(int(s.attrib.get('tests', 0)) for s in suites)",
+      `          assert tests >= ${minTests}, tests`,
+      "          assert skipped == 0, skipped",
+      "          assert failed == 0, failed",
+      "          PY"
+    );
+  }
+  lines.push(
+    "",
+    "      - name: Upload eval artifacts",
+    "        if: always()",
+    `        uses: ${ACTION_PINS.uploadArtifact.uses} # ${ACTION_PINS.uploadArtifact.comment}`,
+    "        with:",
+    "          name: eval-results",
+    "          path: |",
+    "            eval-results.xml"
+  );
+  if (artifact) lines.push(`            ${artifact}`);
+  lines.push(
+    "          retention-days: 30",
+    "          if-no-files-found: error",
+    ""
+  );
+  return lines.join("\n");
+}
+
+function glossaryTerms() {
+  const terms = [
+    { term: "Fail-closed", definition: "A control that rejects the request when a check is missing, malformed, or inconclusive, instead of allowing it through.", rooms: ["room-00"] },
+    { term: "Taint tracking", definition: "Labeling untrusted external content so later tools cannot treat it as trusted instructions.", rooms: ["room-01", "room-04"] },
+    { term: "MCP lockfile", definition: "A pinned SHA-256 manifest of Model Context Protocol tools so a schema rug-pull fails closed.", rooms: ["room-02"] },
+    { term: "HITL approval gate", definition: "A human-in-the-loop challenge bound to an HMAC or Ed25519 signature, TTL, and single-use nonce.", rooms: ["room-03"] },
+    { term: "Metered routing", definition: "Choosing a model tier from provider-metered tokens and enforcing spend caps before dispatch.", rooms: ["room-05"] },
+    { term: "Eval gate", definition: "A CI check that fails the merge when required pytest groups fail, skip, or omit JUnit XML.", rooms: ["room-06"] },
+    { term: "Pre-retrieval AuthZ", definition: "Filtering RAG documents by tenant, role, and clearance before similarity scoring.", rooms: ["room-07"] },
+    { term: "NHI", definition: "A non-human identity such as a workload token. Effective scope is the intersection of user RBAC, agent policy, and task grant.", rooms: ["room-08"] },
+    { term: "Idempotency key", definition: "A stable key that makes a duplicate mutating request a no-op instead of a second write.", rooms: ["room-09"] },
+    { term: "Dead-letter queue", definition: "A holding queue for poison or retry-exhausted messages so workers do not drop them or loop forever.", rooms: ["room-09"] },
+    { term: "Proof of Work", definition: "A GitHub Actions run, commit SHA, and inspectable artifacts that a reviewer can audit. Local browser checkpoints are not hiring evidence.", rooms: [] },
+    { term: "Drill-scale corpus", definition: "The small synthetic fixture packs used in the rooms. They teach the control, not production-scale traffic.", rooms: [] },
+    { term: "Sequential lock", definition: "ROOM-01 through ROOM-09 stay locked for submission and attestation until the previous production room is 3/3. Read-only previews remain available.", rooms: [] },
+    { term: "Control Mapping Targets", definition: "Regulatory alignment notes on the operator dossier. Control Mapping Targets only — not a certification.", rooms: [] }
+  ];
+  for (const room of ROOMS) {
+    terms.push({
+      term: `${room.code}: ${room.title}`,
+      definition: room.summary,
+      rooms: [room.id],
+      route: room.routes.room
+    });
+  }
+  return terms;
 }
 
 function publicRoutes() {
@@ -918,6 +1064,32 @@ function assertRegistry() {
       if (room.id === "room-09" && room.ci.workflow !== ".github/workflows/eval-verify.yml") {
         errors.push("room-09 workflow must remain .github/workflows/eval-verify.yml");
       }
+      if (room.id === "room-06" && room.ci.workflow !== ".github/workflows/room06-gate.yml") {
+        errors.push("room-06 workflow must remain .github/workflows/room06-gate.yml");
+      }
+      if (room.id === "room-06" && room.ci.testFile !== "tests/test_observability_gate.py") {
+        errors.push("room-06 test file must remain tests/test_observability_gate.py");
+      }
+      if (room.id === "room-09" && room.ci.testFile !== "tests/test_reliability.py") {
+        errors.push("room-09 test file must remain tests/test_reliability.py");
+      }
+      if (room.ci.attested) {
+        const snippet = workflowSnippet(room);
+        if (!snippet.includes(room.ci.workflow.split("/").pop().replace(/\.yml$/, ""))) {
+          errors.push(`${room.id} workflow snippet is missing the registry workflow name`);
+        }
+        if (!snippet.includes(room.ci.testFile)) {
+          errors.push(`${room.id} workflow snippet is missing ${room.ci.testFile}`);
+        }
+        if (/@[vV][0-9]/.test(snippet) || /uses: actions\/[a-z-]+@v/.test(snippet)) {
+          errors.push(`${room.id} workflow snippet still uses a mutable action tag`);
+        }
+        const uses = [...snippet.matchAll(/uses: ([^\s]+)/g)].map((match) => match[1]);
+        for (const ref of uses) {
+          const sha = ref.split("@")[1] || "";
+          if (!/^[0-9a-f]{40}$/.test(sha)) errors.push(`${room.id} action is not pinned to a 40-char SHA: ${ref}`);
+        }
+      }
       const seenGroup = new Set();
       for (const group of room.ci.groups || []) {
         if (seenGroup.has(group)) errors.push(`${room.id} duplicate CI group ${group}`);
@@ -974,6 +1146,10 @@ const api = {
   pageMeta,
   foundationsStage: FOUNDATIONS_STAGE,
   sitePages: SITE_PAGES,
+  actionPins: ACTION_PINS,
+  capstoneGate: CAPSTONE_GATE,
+  workflowSnippet,
+  glossaryTerms,
   assertRegistry,
   assertSurfaceCopy
 };
@@ -1000,6 +1176,10 @@ export {
   pageMeta,
   FOUNDATIONS_STAGE as foundationsStage,
   SITE_PAGES as sitePages,
+  ACTION_PINS as actionPins,
+  CAPSTONE_GATE as capstoneGate,
+  workflowSnippet,
+  glossaryTerms,
   assertRegistry,
   assertSurfaceCopy
 };

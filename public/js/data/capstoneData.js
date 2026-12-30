@@ -77,6 +77,36 @@ window.AgentBox.CAPSTONE = {
         successCriteria: 'Each meeting produces a list of action items with owners and dates, and overdue items are flagged for review.',
         safetyRule: 'Never message teammates, reassign work, or mark tasks done without human approval.'
       }
+    },
+    {
+      id: 'airgap-triage',
+      title: 'Air-Gapped Document Triage',
+      domain: 'Public-sector brief',
+      briefOnly: true,
+      blurb: 'Brief only: triage classified-style documents with RBAC and a cryptographic audit chain. No grader is claimed for this starter.',
+      charter: {
+        title: 'Air-Gapped Document Triage',
+        domain: 'Public-sector brief',
+        problem: 'Document triage in an air-gapped setting needs RBAC and a tamper-evident audit chain.',
+        targetUser: 'A reviewer evaluating a learner-designed containment architecture.',
+        successCriteria: 'The brief names roles, deny-by-default retrieval, and an append-only audit chain.',
+        safetyRule: 'Never export documents or skip the audit chain. This starter is a brief only; no grader is claimed.'
+      }
+    },
+    {
+      id: 'ir-containment',
+      title: 'Incident-Response Containment Agent',
+      domain: 'Incident response brief',
+      briefOnly: true,
+      blurb: 'Brief only: contain an incident with blast-radius caps. No grader is claimed for this starter.',
+      charter: {
+        title: 'Incident-Response Containment Agent',
+        domain: 'Incident response brief',
+        problem: 'An autonomous containment agent can widen an incident if blast radius is unbounded.',
+        targetUser: 'A reviewer evaluating containment limits and human approval.',
+        successCriteria: 'The brief names blast-radius caps, fail-closed writes, and human approval for destructive actions.',
+        safetyRule: 'Never isolate hosts or revoke credentials without explicit human approval. This starter is a brief only; no grader is claimed.'
+      }
     }
   ],
   milestones: [

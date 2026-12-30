@@ -129,7 +129,7 @@ window.AgentBox.ROOM_PRIMERS = {
       <li><strong>Span Tracing (OpenTelemetry / Langfuse):</strong> Logging every LLM/tool call, latency (ms), and token count per run.</li>
       <li><strong>Cost-Per-Task Attribution:</strong> Tagging traces with <code>workflow_id</code>, <code>user_tier</code>, and <code>model_name</code> to isolate spend spikes.</li>
       <li><strong>Golden Cases:</strong> A version-controlled set of 20–50 realistic + adversarial test cases.</li>
-      <li><strong>CI/CD Regression Gate:</strong> Automated GitHub Actions tests blocking merges whenever pass rate drops below threshold (≥ 95%).</li>
+      <li><strong>CI/CD Regression Gate:</strong> Automated GitHub Actions tests blocking merges when security or fail-closed invariants fail, tests skip, or required JUnit XML is missing.</li>
     </ul>
   </div>
 </details>

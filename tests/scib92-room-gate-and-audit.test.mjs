@@ -224,7 +224,7 @@ test('Part B audit fixes: QuickNav, Badges/Dossier copy, telemetry, footer middo
   assert.ok(op.includes('<code>schema_structured_output</code>'));
   assert.ok(op.includes('<code>prompt_injection_boundary</code>'));
   assert.ok(op.includes('<code>fail_closed_connector</code>'));
-  assert.match(html, /Example portfolio<\/a>\s*<a href="\/privacy">Privacy Policy<\/a>\s*<a href="\/terms">Terms of Service<\/a>\s*<a href="\/contact">Contact & Support<\/a>/);
+  assert.match(html, /Example portfolio<\/a>\s*<a href="\/privacy">Privacy Policy<\/a>\s*<a href="\/terms">Terms of Service<\/a>\s*<a href="\/about">About<\/a>\s*<a href="\/faq">FAQ<\/a>\s*<a href="\/glossary">Glossary<\/a>\s*<a href="\/contact">Contact & Support<\/a>/);
 
   assert.ok(pb.includes('Fail-Closed Triage & Verifier Contract'));
   assert.ok(pb.includes('maps to <code>src/verifier.py</code>'));

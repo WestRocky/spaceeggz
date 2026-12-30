@@ -11,6 +11,7 @@ export function createMemoryD1() {
   db.exec(readFileSync(new URL('../../migrations/0005_rate_limit.sql', import.meta.url), 'utf8'));
   db.exec(readFileSync(new URL('../../migrations/0006_tier2_attestations.sql', import.meta.url), 'utf8'));
   db.exec(readFileSync(new URL('../../migrations/0007_tier2_grading_runs.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('../../migrations/0008_password_reset.sql', import.meta.url), 'utf8'));
 
   function wrap(sql, params = []) {
     return {

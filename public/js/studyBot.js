@@ -67,7 +67,7 @@ window.AgentBox.StudyBot = (function () {
         '{"ok":false,"status":422,"error":"Canonical SHA-256 mismatch","files":["scripts/enforce_eval_gate.py",".github/workflows/eval-verify.yml"]}',
         'git show HEAD:scripts/enforce_eval_gate.py | sha256sum  -> 9f3a...c21e',
         'allowlist EXPECTED_GATE_SCRIPT_SHA256                 -> 11bc...90aa',
-        'The gate compares the workflow and enforce_eval_gate.py bytes at the claimed commit against the canonical allowlist. A 422 means the candidate edited the gate, pointed at the wrong path, or submitted a SHA that does not contain the pinned files. Fix: restore the canonical workflow and gate script, rerun pytest with JUnit XML, keep ≥25 tests / ≥95% pass / zero skips / required groups, then resubmit the run URL and commit SHA. A passing self-hosted run is still Tier 1 Self-Verified / Unattested.'
+        'The gate compares the workflow and enforce_eval_gate.py bytes at the claimed commit against the canonical allowlist. A 422 means the candidate edited the gate, pointed at the wrong path, or submitted a SHA that does not contain the pinned files. Fix: restore the canonical workflow and gate script, rerun pytest with JUnit XML, keep ≥50 capstone tests / 100% security and fail-closed passes / zero skips / required groups, then resubmit the run URL and commit SHA. A passing self-hosted run is still Tier 1 Self-Verified / Unattested.'
       ].join('\n')
     },
     'room-08-seccomp-ssrf': {
@@ -99,7 +99,7 @@ window.AgentBox.StudyBot = (function () {
   const PUBLIC_STARTERS = {
     'how does github proof of work work?': [
       'GitHub Proof of Work turns your real repository and CI runs into inspectable engineering evidence on your SpaceEggz operator portfolio:',
-      '1. Fork or clone the Capstone template and implement the room controls plus a hardened eval suite (≥ 25 tests, ≥ 95% pass rate, zero skips, covering test_schema, test_injection, and test_fail_closed).',
+      '1. Fork or clone the Capstone template and implement the room controls plus a hardened eval suite (≥ 50 tests, 100% passes on test_schema, test_injection, and test_fail_closed, zero skips). Probabilistic eval metrics are reported separately with confidence intervals.',
       '2. Push to GitHub so GitHub Actions executes scripts/enforce_eval_gate.py and produces a passing workflow run tied to your commit SHA.',
       '3. Submit the passing workflow run URL in the room Artifact Gate (Tier 1 — CI-Checked Self-Hosted Repo) to pin the commit SHA and inspectable JSON artifacts to your operator portfolio.',
       '4. Optional GitHub PoW Sync can also publish a clean README summary to your own portfolio repo, and Tier 2 external OIDC/Cosign attestation independently signs held-out grader runs.',
@@ -245,14 +245,9 @@ window.AgentBox.StudyBot = (function () {
     if (!signedIn()) {
       setComposerEnabled(true);
       const pending = gate.dataset.heldQuery || '';
-      if (!pending && !gate.dataset.guestPrompt) {
-        gate.hidden = true;
-        gate.innerHTML = '';
-        return;
-      }
       gate.hidden = false;
       gate.innerHTML = `
-        <p>Guest demo walkthroughs stay open with no sign-in. Live custom Workers AI prompts require a signed-in SpaceEggz account so the free quota stays available for members.</p>
+        <p data-study-bot-guest-notice>Demo-only notice: guest walkthroughs stay open with no sign-in. Custom questions need a signed-in account. Sign in before you submit a custom question, or keep using the demo walkthroughs.</p>
         ${pending ? `<p class="study-bot-pending"><strong>Custom query held:</strong> ${escapeHtml(pending)}</p>` : ''}
         <button type="button" class="btn btn-primary" id="study-bot-signin">Sign In</button>
       `;
@@ -377,6 +372,8 @@ window.AgentBox.StudyBot = (function () {
         gate.dataset.guestPrompt = '1';
         gate.dataset.heldQuery = message;
       }
+      appendMessage('user', message);
+      appendMessage('assistant', 'Custom Study Bot questions need a signed-in account. Guest demo walkthroughs stay available. Sign in to send this question.');
       if (input) input.value = '';
       try {
         sessionStorage.setItem('spaceeggz-study-bot-held-query', message);

@@ -107,10 +107,10 @@
         </div>
 
         <nav id="primary-nav" class="main-nav" aria-label="Primary Navigation">
-          <a class="nav-btn active" data-view="dashboard" href="/">
+          <a class="nav-btn" data-view="dashboard" href="/">
             <span class="nav-icon">◈</span> Command HQ
           </a>
-          <a class="nav-btn" data-view="rooms" href="/learning-path">
+          <a class="nav-btn active" data-view="rooms" href="/learning-path">
             <span class="nav-icon">⬡</span> Learning Path
           </a>
           <a class="nav-btn" data-view="codex" href="/field-manual">
@@ -148,17 +148,7 @@
 
     <!-- Main Dynamic Workspace -->
     <main id="main-content" class="main-content">
-      <section class="hero-banner" data-command-hq-fallback>
-        <div class="hero-copy">
-          <div class="eyebrow">FREE HANDS-ON ROOMS</div>
-          <h1>Start Here</h1>
-          <p>Four-step orientation and prerequisites checklist before the SpaceEggz rooms.</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="/room/00" role="button">Enter Room 00 →</a>
-            <a class="btn btn-sm" href="/operator/reference" role="button">View example portfolio</a>
-          </div>
-        </div>
-      </section>
+      <section class="panel" data-route-fallback="/start-here"><div class="eyebrow">SPACEEGGZ</div><h1>Start Here</h1><p>Four-step orientation and prerequisites checklist before the SpaceEggz rooms.</p></section>
     </main>
 
     <footer class="site-footer" role="contentinfo">
@@ -174,6 +164,9 @@
             <a href="/operator/reference">Example portfolio</a>
             <a href="/privacy">Privacy Policy</a>
             <a href="/terms">Terms of Service</a>
+            <a href="/about">About</a>
+            <a href="/faq">FAQ</a>
+            <a href="/glossary">Glossary</a>
             <a href="/contact">Contact & Support</a>
           </div>
         </nav>
@@ -298,16 +291,27 @@
           <button id="auth-forgot-btn" class="auth-switch auth-forgot-btn" type="button" aria-expanded="false" aria-controls="auth-recovery-panel">Forgot password?</button>
           <button id="auth-switch-mode" class="auth-switch" type="button">Need an account? Create one</button>
         </div>
-        <div id="auth-recovery-panel" class="auth-recovery-panel" data-auth-recovery hidden role="region" aria-label="Password recovery guidance">
-          <p><strong>Password recovery:</strong> Automated outbound password-reset email is not yet bound on this deployment.</p>
-          <ul class="auth-recovery-list">
-            <li>If GitHub OAuth is enabled above, use <strong>Sign in with GitHub</strong> to access your account.</li>
-            <li>For manual account recovery or deletion assistance, email <a class="dossier-link" href="mailto:security@spaceeggz.com">security@spaceeggz.com</a> from your registered address.</li>
-            <li>You can also continue training in local browser storage without signing in.</li>
-          </ul>
+      </form>
+        <div id="auth-recovery-panel" class="auth-recovery-panel" data-auth-recovery hidden role="region" aria-label="Password recovery">
+          <p><strong>Password recovery:</strong> Enter the email for your SpaceEggz account. If outbound email is bound, a single-use reset link is sent. The response is the same whether or not the account exists.</p>
+          <form id="auth-reset-request-form" class="auth-form">
+            <label for="auth-reset-email">Account email</label>
+            <input id="auth-reset-email" class="text-input" type="email" autocomplete="username" />
+            <div id="auth-reset-status" class="auth-copy" role="status" aria-live="polite" hidden></div>
+            <button id="auth-reset-submit" class="btn btn-primary" type="submit">Send reset link</button>
+          </form>
+          <p class="muted">If email sending is unavailable, write to <a class="dossier-link" href="mailto:security@spaceeggz.com">security@spaceeggz.com</a> from the registered address. GitHub sign-in still works when it is enabled above.</p>
           <button id="auth-recovery-close" class="mini-btn" type="button">Back to Sign In</button>
         </div>
-      </form>
+        <form id="auth-reset-confirm-form" class="auth-form" hidden>
+          <p><strong>Choose a new password</strong></p>
+          <label for="auth-reset-token">Reset token</label>
+          <input id="auth-reset-token" class="text-input" type="text" autocomplete="one-time-code" />
+          <label for="auth-reset-password">New password</label>
+          <input id="auth-reset-password" class="text-input" type="password" minlength="8" maxlength="128" autocomplete="new-password" />
+          <div id="auth-reset-confirm-status" class="auth-copy" role="status" aria-live="polite" hidden></div>
+          <button class="btn btn-primary" type="submit">Update password</button>
+        </form>
     </div>
   </div>
 
@@ -363,6 +367,9 @@
   <script defer src="/js/utils/viewMode.js"></script>
   <script defer src="/js/data/foundationsData.js"></script>
   <script defer src="/js/foundations.js"></script>
+  <script defer src="/js/sitePages.js"></script>
+  <script defer src="/js/room06Lab.js"></script>
+  <script defer src="/js/room09Lab.js"></script>
   <script defer src="/js/app.js"></script>
   <script defer src="/js/modals.js"></script>
   <script defer src="/js/auth.js"></script>

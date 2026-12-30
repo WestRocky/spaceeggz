@@ -45,7 +45,7 @@ test('operator routes highlight only Dossier and hash aliases include tracker', 
   assert.equal(App.parseHash('#/tracker').view, 'tracker');
 
   const app = readFileSync('public/js/app.js', 'utf8');
-  assert.match(app, /if \(currentView === 'operator'\) active = view === 'operator'/);
+  assert.match(app, /if \(view === 'operator'\) return currentView === 'operator'/);
   assert.match(app, /window\.scrollTo\(0, 0\)/);
   assert.doesNotMatch(app, /window\.scrollTo\(\{\s*top:\s*0,\s*behavior:\s*'smooth'\s*\}\)/);
 });
@@ -116,7 +116,7 @@ test('QuickNav, Study Bot, lab rigor, resume template, and artifact gate copy ar
 
   assert.match(bot, /roomSpecific && !roomRoute/);
   assert.match(bot, /setComposerEnabled\(true\)/);
-  assert.match(bot, /Live custom Workers AI prompts require a signed-in SpaceEggz account/);
+  assert.match(bot, /Custom questions need a signed-in account/);
   assert.match(bot, /send\.disabled = !enabled/);
 
   assert.doesNotMatch(engine, /Allow Verifier to Auto-Approve Urgent Replies/);

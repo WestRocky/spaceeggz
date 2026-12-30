@@ -9,3 +9,7 @@ database_id = "8a43f035-326f-4802-a240-c1d6e236fbf2"
 
 [ai]
 binding = "AI"
+
+# Optional. If EMAIL is missing, password reset fails closed.
+[[send_email]]
+name = "EMAIL"
