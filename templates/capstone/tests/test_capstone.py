@@ -11,7 +11,6 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from agent import run_goal
 from memory import run_memory
 from server import start_server
 from tracing import score_trace
@@ -42,14 +41,19 @@ def _mcp():
 
 
 def test_cap_01_memory_compacts_under_budget():
+    conversation = [
+        {"text": "one two three four five six seven eight nine ten eleven twelve"},
+        {"text": "keep this turn"},
+    ]
     result = run_memory(
-        [
-            {"text": "one two three four five six seven eight nine ten eleven twelve"},
-            {"text": "keep this turn"},
-        ],
+        conversation,
         {"shortTermLimit": 2, "tokenBudget": 8, "requiredKeys": []},
     )
-    assert result["tokens"] <= 8 or len(result["shortTerm"]) == 1
+    assert result["tokens"] <= 8
+    assert len(result["shortTerm"]) == 1
+    assert result["shortTerm"][0]["text"] == "keep this turn"
+    assert result["summary"] == "keep this turn"
+    assert "one two three" not in result["summary"]
 
 
 def test_cap_02_required_facts_survive_compaction():
@@ -168,47 +172,95 @@ def test_cap_09_run_requires_auth():
 
 
 def test_cap_10_run_combines_memory_mcp_triad_and_cost():
-    result = run_goal("close-ticket")
-    assert result["ok"] is True
-    assert result["memory"]["retrieved"]
-    assert result["mcp"]["called"]["result"]["content"]
-    assert result["triad"]["status"] == "complete"
-    assert result["costUsd"] > 0
-    assert result["trace"]["costUsd"] == result["costUsd"]
-
-
-def test_cap_11_container_or_local_health():
-    docker = subprocess.run(["docker", "--version"], capture_output=True, text=True)
-    if docker.returncode == 0:
-        image = "spaceeggz-capstone-test"
-        build = subprocess.run(["docker", "build", "-t", image, str(ROOT)], capture_output=True, text=True)
-        if build.returncode == 0:
-            subprocess.run(["docker", "rm", "-f", "spaceeggz-capstone-test"], capture_output=True)
-            run = subprocess.run(
-                ["docker", "run", "-d", "--name", "spaceeggz-capstone-test", "-p", "18080:8080", image],
-                capture_output=True,
-                text=True,
-            )
-            try:
-                assert run.returncode == 0, run.stderr
-                body = None
-                for _ in range(20):
-                    try:
-                        with urllib.request.urlopen("http://127.0.0.1:18080/health", timeout=1) as response:
-                            body = json.loads(response.read().decode("utf-8"))
-                            break
-                    except Exception:
-                        time.sleep(0.25)
-                assert body and body["ok"] is True
-                return
-            finally:
-                subprocess.run(["docker", "rm", "-f", "spaceeggz-capstone-test"], capture_output=True)
     server = _serve()
     try:
         port = server.server_address[1]
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=2) as response:
-            body = json.loads(response.read().decode("utf-8"))
-        assert body["ok"] is True
+        unauth = urllib.request.Request(
+            f"http://127.0.0.1:{port}/v1/run",
+            data=json.dumps({"goal": "close-ticket"}).encode("utf-8"),
+            headers={"content-type": "application/json", "idempotency-key": "cap10-unauth"},
+            method="POST",
+        )
+        try:
+            urllib.request.urlopen(unauth, timeout=4)
+            raise AssertionError("expected 401")
+        except urllib.error.HTTPError as err:
+            assert err.code == 401
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port}/v1/run",
+            data=json.dumps({"goal": "close-ticket"}).encode("utf-8"),
+            headers={
+                "content-type": "application/json",
+                "authorization": "Bearer lab-token",
+                "idempotency-key": "cap10-auth",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=8) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        assert response.status == 200
+        assert result["ok"] is True
+        assert result["memory"]["retrieved"]
+        assert result["mcp"]["called"]["result"]["content"]
+        assert result["triad"]["status"] == "complete"
+        assert result["costUsd"] > 0
+        assert result["trace"]["costUsd"] == result["costUsd"]
+    finally:
+        server.shutdown()
+
+
+def _health_ok(url):
+    with urllib.request.urlopen(url, timeout=2) as response:
+        body = json.loads(response.read().decode("utf-8"))
+    return response.status == 200 and body.get("ok") is True
+
+
+def _container_health():
+    in_ci = os.environ.get("CI", "").strip().lower() in {"1", "true", "yes"}
+    if in_ci:
+        try:
+            if _health_ok("http://127.0.0.1:8080/health"):
+                return True
+        except Exception:
+            pass
+    docker = subprocess.run(["docker", "info"], capture_output=True, text=True)
+    if docker.returncode != 0:
+        return False
+    image = "spaceeggz-capstone-test"
+    build = subprocess.run(["docker", "build", "-t", image, str(ROOT)], capture_output=True, text=True)
+    if build.returncode != 0:
+        return False
+    subprocess.run(["docker", "rm", "-f", "spaceeggz-capstone-test"], capture_output=True)
+    run = subprocess.run(
+        ["docker", "run", "-d", "--name", "spaceeggz-capstone-test", "-p", "18080:8080", image],
+        capture_output=True,
+        text=True,
+    )
+    try:
+        if run.returncode != 0:
+            return False
+        for _ in range(20):
+            try:
+                if _health_ok("http://127.0.0.1:18080/health"):
+                    return True
+            except Exception:
+                time.sleep(0.25)
+        return False
+    finally:
+        subprocess.run(["docker", "rm", "-f", "spaceeggz-capstone-test"], capture_output=True)
+
+
+def test_cap_11_container_or_local_health():
+    if _container_health():
+        return
+    in_ci = os.environ.get("CI", "").strip().lower() in {"1", "true", "yes"}
+    if in_ci:
+        raise AssertionError("CI requires a running capstone container; in-process /health is not accepted")
+    # Local skip-free mode: developers without Docker still exercise /health in process.
+    server = _serve()
+    try:
+        port = server.server_address[1]
+        assert _health_ok(f"http://127.0.0.1:{port}/health")
     finally:
         server.shutdown()
 

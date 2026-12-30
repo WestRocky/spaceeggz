@@ -152,6 +152,28 @@ test('BUILDER-03 through BUILDER-08 UI copy and completion logic agree that only
   assert.equal(completionRecordsFromSolves(practiceOnly).builderTrackComplete, false);
 });
 
+function hoursCount(html) {
+  return [...html.matchAll(/data-curriculum-hours/g)].length;
+}
+
+test('prerendered homepage and learning path each contain exactly one hours element', () => {
+  assert.equal(hoursCount(htmlFor('/')), 1);
+  assert.equal(hoursCount(htmlFor('/learning-path')), 1);
+});
+
+test('running prerender twice produces identical output', () => {
+  const first = spawnSync(process.execPath, ['scripts/prerender-routes.mjs'], { encoding: 'utf8' });
+  assert.equal(first.status, 0, first.stdout + first.stderr);
+  const homeAfterFirst = readFileSync('public/index.html', 'utf8');
+  const pathAfterFirst = readFileSync('public/learning-path/index.html', 'utf8');
+  const second = spawnSync(process.execPath, ['scripts/prerender-routes.mjs'], { encoding: 'utf8' });
+  assert.equal(second.status, 0, second.stdout + second.stderr);
+  assert.equal(readFileSync('public/index.html', 'utf8'), homeAfterFirst);
+  assert.equal(readFileSync('public/learning-path/index.html', 'utf8'), pathAfterFirst);
+  assert.equal(hoursCount(homeAfterFirst), 1);
+  assert.equal(hoursCount(pathAfterFirst), 1);
+});
+
 test('hours on the learning path come only from sourced registry estimates', () => {
   const hours = curriculumHours();
   const label = curriculumLabel();

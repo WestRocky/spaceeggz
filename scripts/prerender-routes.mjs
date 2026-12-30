@@ -430,7 +430,7 @@ function fallbackHtml(meta) {
     return `<section class="panel" data-route-fallback="/learning-path">
       <div class="eyebrow">LEARNING PATH</div>
       <h1>Learning Path</h1>
-      <p>${escapeHtml(curriculumLabel())}</p>
+      <p data-curriculum-hours>${escapeHtml(curriculumLabel())}</p>
       <p>Beginner rooms and BUILDER-01 through BUILDER-02 stay unlocked for practice and have no CI attestation. BUILDER-03 through BUILDER-08 require verified practice CI runs, which are not Cosign attestations. After BEGINNER-03, complete the Engineering Foundations Primer and Builder track before ROOM-00 unless you already know the prerequisites. ROOM-01 through ROOM-09 stay locked for submission until the previous production room is complete. Locked rooms remain available as read-only previews.</p>
       ${sections}
       ${fallbackButton(path)}
@@ -653,13 +653,14 @@ function applyMeta(html, meta) {
       `<h1>${escapeHtml(meta.h1)}</h1>`
     );
     out = out.replace(
-      /<div class="hero-copy">[\s\S]*?<p>[\s\S]*?<\/p>(?:\s*<p class="muted" data-curriculum-hours>[\s\S]*?<\/p>)?/,
+      /<div class="hero-copy">[\s\S]*?<p>[\s\S]*?<\/p>(?:\s*<p class="muted" data-curriculum-hours>[\s\S]*?<\/p>)*/,
       `<div class="hero-copy">
           <div class="eyebrow">FREE HANDS-ON ROOMS</div>
           <h1>${escapeHtml(meta.h1)}</h1>
           <p>Start with ${escapeHtml(split.sentence)}. Foundations Primer comes after Beginner and before Builder.</p>
           <p class="muted" data-curriculum-hours>${escapeHtml(curriculumLabel())}</p>`
     );
+    out = out.replace(/(<p class="muted" data-curriculum-hours>[\s\S]*?<\/p>)(?:\s*<p class="muted" data-curriculum-hours>[\s\S]*?<\/p>)+/g, "$1");
   }
   if (meta.path !== "/") {
     out = out.replace(

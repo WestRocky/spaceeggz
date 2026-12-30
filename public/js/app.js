@@ -901,7 +901,7 @@ window.AgentBox.App = (function () {
         <div>
           <div class="eyebrow">LEARNING PATH // 3 BEGINNER · FOUNDATIONS · 10 PRODUCTION</div>
           <h1>${activeTrack ? `${escapeHtml((tracks.find((track) => track.id === activeTrack) || {}).label || 'Learning Path')} Track` : 'Learning Path'}</h1>
-          <p class="mono lp-effort-summary" data-lp-effort-summary style="margin:6px 0 0;font-size:12.5px;color:var(--neon-cyan);">
+          <p class="mono lp-effort-summary" data-lp-effort-summary data-curriculum-hours style="margin:6px 0 0;font-size:12.5px;color:var(--neon-cyan);">
             <strong>${escapeHtml((registryApi() && registryApi().curriculumLabel && registryApi().curriculumLabel()) || '3 Beginner Lessons · 5 Foundations Primer Modules · 10 Production Rooms (ROOM-00–09)')}</strong>
           </p>
           <p class="muted" style="margin:6px 0 0;font-size:13px;">
