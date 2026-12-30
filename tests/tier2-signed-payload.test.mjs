@@ -220,7 +220,7 @@ test('verified detached ingest persists and GET returns the Rekor log index', as
 test('raw payload string with 0.0 and 1.0 is forwarded byte-for-byte to the Cosign verifier', async () => {
   const raw = haveRun9
     ? readFileSync(RUN9_DIR + 'tier2-attestation.json', 'utf8')
-    : JSON.stringify(signedAttestation(), null, 2) + '\n';
+    : JSON.stringify(signedAttestation(), null, 2).replace('"pass_rate": 1', '"pass_rate": 1.0').replace('"fpr": 0', '"fpr": 0.0') + '\n';
   const bundle = haveRun9
     ? readFileSync(RUN9_DIR + 'tier2-attestation.sigstore.json', 'utf8')
     : JSON.stringify(BUNDLE);

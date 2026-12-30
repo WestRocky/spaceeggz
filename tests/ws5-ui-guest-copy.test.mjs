@@ -125,7 +125,7 @@ test('QuickNav closes on route change, Escape, backdrop, and narrow viewports', 
   assert.match(html, /aria-controls="attackbox-drawer"/);
   assert.match(html, /data-quicknav-route/);
   assert.match(html, /aria-hidden="true"/);
-  assert.match(attack, /hashchange[\s\S]*close\(\)/);
+  assert.match(attack, /popstate[\s\S]*close\(\)/);
   assert.match(attack, /e\.key === 'Escape'/);
   assert.match(attack, /restoreFocus: true/);
   assert.match(attack, /aria-expanded/);

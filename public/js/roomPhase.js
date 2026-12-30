@@ -95,7 +95,7 @@ window.AgentBox = window.AgentBox || {};
           <span class="tag tag-cyan">CI-GATED</span>
         </div>
         <p class="muted">Implement the ${escapeHtml(room.code)} controls in your own GitHub repository and pass the CI eval gate (<code>${escapeHtml(config.requiredGate)}</code>) in GitHub Actions. This repository work is the Proof of Work a reviewer can open; browser checks above do not substitute for it.</p>
-        <a class="btn btn-sm btn-cyan" data-view-pow="${escapeHtml(room.id)}" href="#/room/${escapeHtml(num)}/pow">Open the ${escapeHtml(room.code)} PoW blueprint</a>
+        <a class="btn btn-sm btn-cyan" data-view-pow="${escapeHtml(room.id)}" href="/room/${escapeHtml(num)}/pow">Open the ${escapeHtml(room.code)} PoW blueprint</a>
       </section>
     `;
   }

@@ -604,7 +604,7 @@
   }
 
   function renderVerificationNote() {
-    return '<p class="muted trust-boundary-note" data-trust-boundary-note><strong>Verification trust boundary:</strong> The example portfolio is a self-maintained reference pipeline. Its keyless OIDC + Cosign signature proves build provenance, not independent grading. Tier 2 applies to an independent learner repository (<code>&lt;learner-org&gt;/&lt;repo&gt;</code>) that receives a signed <code>blind_grade_verdict.sigstore.json</code> from <code>WestRocky/spaceeggz-grader</code>. Reviewers can reproduce the reference locally; see <a class="dossier-link" href="#/operator/reference">Trust Boundary &amp; Independent Verification</a>.</p>';
+    return '<p class="muted trust-boundary-note" data-trust-boundary-note><strong>Verification trust boundary:</strong> The example portfolio is a self-maintained reference pipeline. Its keyless OIDC + Cosign signature proves build provenance, not independent grading. Tier 2 applies to an independent learner repository (<code>&lt;learner-org&gt;/&lt;repo&gt;</code>) that receives a signed <code>blind_grade_verdict.sigstore.json</code> from <code>WestRocky/spaceeggz-grader</code>. Reviewers can reproduce the reference locally; see <a class="dossier-link" href="/operator/reference">Trust Boundary &amp; Independent Verification</a>.</p>';
   }
 
   function pytestSummary() {

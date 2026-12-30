@@ -56,12 +56,27 @@ test('QuickNav reports the actual lock and redirect for blocked rooms', () => {
   const start = app.indexOf('  function checkRoomGate(roomId) {');
   const end = app.indexOf('  function openPow(roomId) {');
   assert.ok(start >= 0 && end > start);
-  c.history = { replaceState(_a, _b, hash) { c.location.hash = hash; } };
+  c.location.pathname = '/';
+  c.history = {
+    replaceState(_a, _b, url) {
+      c.location.pathname = String(url).split('?')[0];
+      c.location.hash = '';
+    },
+    pushState(_a, _b, url) {
+      c.location.pathname = String(url).split('?')[0];
+      c.location.hash = '';
+    }
+  };
   vm.runInContext(
     'var gateLockBanner, currentView, activeRoomId;' +
     'function buildGateLockMessage() { return "locked"; }' +
     'function closeMobileNav() {} function render() {} function scrollViewToTop() {}' +
-    'function writeHash() { window.location.hash = "#/room/" + activeRoomId.slice(-2); }' +
+    'function readRoute() { return window.location.pathname || "/"; }' +
+    'function normalizePath(route) { const raw = String(route || "").replace(/^\\/+/, "").replace(/\\/+$/, ""); return raw ? "/" + raw : "/"; }' +
+    'function currentSearch() { return ""; }' +
+    'function applyHistoryUrl(url) { window.history.replaceState(null, "", url); }' +
+    'function writeRoute() { window.history.pushState(null, "", "/room/" + activeRoomId.slice(-2)); }' +
+    'function writeHash() { writeRoute(); }' +
     app.slice(start, end) +
     'window.AgentBox.App = { openRoom };', c);
   const run = (cmd) => {
@@ -71,12 +86,12 @@ test('QuickNav reports the actual lock and redirect for blocked rooms', () => {
   };
 
   const blocked = run('open room-03');
-  assert.equal(c.location.hash, '#/learning-path');
-  assert.match(blocked, /Locked: ROOM-03\. Requires ROOM-02 \(0\/3 completed\)\. Redirected to #\/learning-path\./);
+  assert.equal(c.location.pathname, '/learning-path');
+  assert.match(blocked, /Locked: ROOM-03\. Requires ROOM-02 \(0\/3 completed\)\. Redirected to \/learning-path\./);
   assert.doesNotMatch(blocked, /Navigated to ROOM-03/);
 
   const allowed = run('open room-00');
-  assert.equal(c.location.hash, '#/room/00');
+  assert.equal(c.location.pathname, '/room/00');
   assert.match(allowed, /Navigated to ROOM-00:/);
   assert.doesNotMatch(allowed, /Locked:/);
 });

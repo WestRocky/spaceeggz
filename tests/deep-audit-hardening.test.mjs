@@ -48,7 +48,7 @@ test('/data/live_benchmark.json stays under 10 KB and clarifies unsplit CI artif
 test('#/room/01/pow through #/room/09/pow are accessible in read-only preview mode while room task locks remain enforced', () => {
   const storage = new Map();
   const mainEl = { innerHTML: '', querySelectorAll: () => [], querySelector: () => null };
-  const locationObj = { hash: '#/learning-path', pathname: '/', search: '' };
+  const locationObj = { hash: '', pathname: '/learning-path', search: '' };
   const ctx = {
     window: {
       AgentBox: {},
@@ -56,8 +56,8 @@ test('#/room/01/pow through #/room/09/pow are accessible in read-only preview mo
       addEventListener: () => {},
       scrollTo: () => {},
       history: {
-        replaceState: (_s, _t, url) => { locationObj.hash = String(url); },
-        pushState: (_s, _t, url) => { locationObj.hash = String(url); }
+        replaceState: (_s, _t, url) => { locationObj.pathname = String(url).split('?')[0]; locationObj.hash = ''; },
+        pushState: (_s, _t, url) => { locationObj.pathname = String(url).split('?')[0]; locationObj.hash = ''; }
       },
       localStorage: {
         getItem: (k) => (storage.has(k) ? storage.get(k) : null),
@@ -105,13 +105,13 @@ test('#/room/01/pow through #/room/09/pow are accessible in read-only preview mo
   const AB = ctx.window.AgentBox;
   for (let i = 1; i <= 9; i++) {
     const id = `room-0${i}`;
-    const hash = `#/room/0${i}/pow`;
+    const path = `/room/0${i}/pow`;
     AB.App.openPow(id);
-    assert.equal(locationObj.hash, hash, `openPow(${id}) should stay on ${hash}`);
+    assert.equal(locationObj.pathname, path, `openPow(${id}) should stay on ${path}`);
     assert.ok(mainEl.innerHTML.includes(`data-pow-readonly-banner="${id}"`), `${id} PoW should render read-only banner`);
 
     AB.App.openRoom(id);
-    assert.equal(locationObj.hash, '#/learning-path', `openRoom(${id}) must remain locked`);
+    assert.equal(locationObj.pathname, '/learning-path', `openRoom(${id}) must remain locked`);
   }
 });
 

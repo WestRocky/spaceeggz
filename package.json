@@ -8,11 +8,13 @@
     "db:migrate:local": "wrangler d1 migrations apply spaceeggz-agentbox-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply spaceeggz-agentbox-db --remote",
     "test": "node --test tests/*.test.mjs",
+    "test:routing": "playwright test tests/routing.spec.mjs",
     "verify": "node scripts/verify.mjs",
     "verify:tier2": "node scripts/verify-tier2-bundle.mjs",
     "verify:room08": "node scripts/verify-room08-companion.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "wrangler": "^4.54.0"
   },
   "version": "1.0.0",

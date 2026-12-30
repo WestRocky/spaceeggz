@@ -279,7 +279,7 @@ window.AgentBox.Labs = (function () {
   ];
 
   function renderGapMatcher() {
-    return '<div class="callout callout-info">ROOM-00 now runs the dedicated <strong>Fail-Closed Triage &amp; Verifier Contract</strong> workspace directly on <code>#/room/00</code>.</div>';
+    return '<div class="callout callout-info">ROOM-00 now runs the dedicated <strong>Fail-Closed Triage &amp; Verifier Contract</strong> workspace directly on <code>/room/00</code>.</div>';
   }
 
   function renderInboxShield() {

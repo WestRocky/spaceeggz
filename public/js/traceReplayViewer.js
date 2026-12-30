@@ -656,7 +656,7 @@
             '<dt>Latency</dt><dd class="mono">' + esc(item.latencyMs.toFixed(4)) + ' ms <span class="muted">(local capture, median of 21 runs)</span></dd>' +
             (item.harnessStatus ? '<dt>Harness result</dt><dd><code>' + esc(item.harnessStatus) + '</code></dd>' : '') +
           '</dl>' +
-          '<p class="trace-links"><a class="dossier-link" href="#/room/' + esc(item.room) + '">ROOM-' + esc(item.room) + ' syllabus</a> · ' +
+          '<p class="trace-links"><a class="dossier-link" href="/room/' + esc(item.room) + '">ROOM-' + esc(item.room) + ' syllabus</a> · ' +
           '<a class="dossier-link" href="' + REPO + '/blob/' + TEST_COMMIT + '/' + esc(s.testFile) + '" target="_blank" rel="noopener noreferrer">Repository test file</a></p>' +
         '</div>' +
       '</div>' +

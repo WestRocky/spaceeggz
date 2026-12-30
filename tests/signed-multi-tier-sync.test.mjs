@@ -157,5 +157,5 @@ test('repository contains no unresolved release placeholders', () => {
 test('static shell uses the Room 00 call to action before hydration', () => {
   const html = read('public/index.html');
   assert.equal(html.split('Start Lab 1').length - 1, 0);
-  assert.ok(html.includes('<a class="btn btn-primary" href="#/room/00" role="button">Enter Room 00 →</a>'));
+  assert.ok(html.includes('<a class="btn btn-primary" href="/room/00" role="button">Enter Room 00 →</a>'));
 });

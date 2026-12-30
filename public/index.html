@@ -3,11 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SpaceEggz</title>
+  <title>SpaceEggz — Fail-Closed AI Agent Engineering</title>
+  <meta name="description" content="Free, hands-on AI security-engineering curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work." />
+  <link rel="canonical" href="https://spaceeggz.com/" />
+  <meta property="og:title" content="SpaceEggz — Fail-Closed AI Agent Engineering" />
+  <meta property="og:description" content="Free, hands-on AI security-engineering curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work." />
+  <meta property="og:url" content="https://spaceeggz.com/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="SpaceEggz — Fail-Closed AI Agent Engineering" />
+  <meta name="twitter:description" content="Free, hands-on AI security-engineering curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work." />
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon.png" type="image/png" sizes="128x128" />
   <link rel="stylesheet" href="/styles/main.css" />
+  <script>
+    (function () {
+      var hash = window.location.hash || '';
+      if (hash.indexOf('#/') !== 0) return;
+      var rest = hash.slice(1);
+      var q = rest.indexOf('?');
+      var path = q === -1 ? rest : rest.slice(0, q);
+      var hashQuery = q === -1 ? '' : rest.slice(q);
+      var search = hashQuery || window.location.search || '';
+      window.history.replaceState(null, '', path + search);
+    })();
+  </script>
 </head>
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
@@ -85,8 +106,8 @@
           <h1>Learn to build AI agents that fail safely.</h1>
           <p>Free, hands-on rooms for fail-closed verifiers, secret hygiene, cryptographic approval gates, LangGraph routing, and metered eval telemetry. A pre-flight Python and Git primer is included for motivated builders; the 10-room crucible enforces production security-engineering standards with CI-verified proof of work.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#/room/00" role="button">Enter Room 00 →</a>
-            <a class="btn btn-sm" href="#/operator/reference" role="button">View example portfolio</a>
+            <a class="btn btn-primary" href="/room/00" role="button">Enter Room 00 →</a>
+            <a class="btn btn-sm" href="/operator/reference" role="button">View example portfolio</a>
           </div>
         </div>
       </section>
@@ -102,10 +123,10 @@
             <button type="button" class="site-footer-linkbtn" id="local-state-btn" aria-haspopup="dialog">Local state</button>
           </div>
           <div class="site-footer-group site-footer-group-legal">
-            <a href="#/operator/reference">Example portfolio</a>
-            <a href="#/privacy">Privacy Policy</a>
-            <a href="#/terms">Terms of Service</a>
-            <a href="#/contact">Contact & Support</a>
+            <a href="/operator/reference">Example portfolio</a>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms of Service</a>
+            <a href="/contact">Contact & Support</a>
           </div>
         </nav>
         <div class="site-footer-meta mono" data-repo-version>
@@ -130,12 +151,12 @@
         </div>
       </div>
       <nav class="attackbox-routes" aria-label="QuickNav routes">
-        <a href="#/command-hq" data-quicknav-route>Command HQ</a>
-        <a href="#/learning-path" data-quicknav-route>Learning Path</a>
-        <a href="#/field-manual" data-quicknav-route>Field Manual</a>
-        <a href="#/capstone" data-quicknav-route>Capstone</a>
-        <a href="#/operator/reference" data-quicknav-route>Example portfolio</a>
-        <a href="#/foundations" data-quicknav-route>Engineering Foundations Primer</a>
+        <a href="/command-hq" data-quicknav-route>Command HQ</a>
+        <a href="/learning-path" data-quicknav-route>Learning Path</a>
+        <a href="/field-manual" data-quicknav-route>Field Manual</a>
+        <a href="/capstone" data-quicknav-route>Capstone</a>
+        <a href="/operator/reference" data-quicknav-route>Example portfolio</a>
+        <a href="/foundations" data-quicknav-route>Engineering Foundations Primer</a>
       </nav>
       <div id="attackbox-output" class="attackbox-output" role="log" aria-live="polite"></div>
       <form id="attackbox-form" class="attackbox-input-row" autocomplete="off">

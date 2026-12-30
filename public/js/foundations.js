@@ -159,7 +159,7 @@
       '<li><strong>Data is not commands:</strong> Treat retrieved web pages, tickets, and tool outputs as untrusted data; validate schemas and enforce allowlists outside the model.</li>',
       '</ol>',
       '</div></details>',
-      '<p class="foundations-cta"><a class="btn btn-primary" href="#/room/00" data-foundations-room00>Ready for the Harness? Enter ROOM-00 →</a></p>',
+      '<p class="foundations-cta"><a class="btn btn-primary" href="/room/00" data-foundations-room00>Ready for the Harness? Enter ROOM-00 →</a></p>',
       '</article>'
     ].join('');
   }

@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
+function routePath(route) {
+  const raw = String(route || '/');
+  if (raw.startsWith('#/')) return raw.slice(1).split('?')[0] || '/';
+  return raw.split('?')[0] || '/';
+}
+
 function createSandbox(initialHash = '#/command-hq') {
   const storage = new Map();
   const mainEl = {
@@ -12,12 +18,16 @@ function createSandbox(initialHash = '#/command-hq') {
     addEventListener: () => {}
   };
   const replacedHashes = [];
-  const locationObj = { hash: initialHash };
+  const locationObj = { hash: '', pathname: routePath(initialHash), search: '' };
+  const applyUrl = (url) => {
+    const next = String(url);
+    replacedHashes.push(next);
+    locationObj.pathname = routePath(next);
+    locationObj.hash = '';
+  };
   const historyObj = {
-    replaceState: (_state, _title, url) => {
-      replacedHashes.push(url);
-      locationObj.hash = url;
-    }
+    replaceState: (_state, _title, url) => applyUrl(url),
+    pushState: (_state, _title, url) => applyUrl(url)
   };
   const documentObj = {
     getElementById: (id) => (id === 'main-content' ? mainEl : null),
@@ -130,22 +140,22 @@ test('hash router guard blocks locked room & PoW routes via replaceState and re-
   assert.equal(AgentBox.App.parseHash('#/room/01/pow/extra').view, 'room-invalid');
 
   AgentBox.App.openRoom('room-04');
-  assert.equal(locationObj.hash, '#/learning-path');
-  assert.ok(replacedHashes.includes('#/learning-path'));
+  assert.equal(locationObj.pathname, '/learning-path');
+  assert.ok(replacedHashes.includes('/learning-path'));
   assert.ok(mainEl.innerHTML.includes('ROOM-04 is locked. Complete ROOM-03 (0/3 done — 3/3 remaining) to continue sequentially.'));
 
   // Read-only Reviewer Preview allows inspecting locked PoW blueprints while room workspace stays locked
   AgentBox.App.openPow('room-01');
-  assert.equal(locationObj.hash, '#/room/01/pow');
+  assert.equal(locationObj.pathname, '/room/01/pow');
   assert.ok(mainEl.innerHTML.includes('data-pow-readonly-banner="room-01"'));
 
   solveRoom(AgentBox, 'room-00', 3);
   AgentBox.App.openRoom('room-01');
-  assert.equal(locationObj.hash, '#/room/01');
+  assert.equal(locationObj.pathname, '/room/01');
 
   storage.clear();
   AgentBox.App.openRoom('room-01');
-  assert.equal(locationObj.hash, '#/learning-path');
+  assert.equal(locationObj.pathname, '/learning-path');
   assert.ok(mainEl.innerHTML.includes('ROOM-01 is locked'));
 });
 
@@ -197,13 +207,13 @@ test('Part B audit fixes: QuickNav, Badges/Dossier copy, telemetry, footer middo
   const qnEnd = html.indexOf('</nav>', qnStart);
   const quicknavSection = html.slice(qnStart, qnEnd);
   assert.equal((quicknavSection.match(/>Field Manual<\/a>/g) || []).length, 1);
-  assert.equal(quicknavSection.includes('href="#/codex"'), false);
+  assert.equal(quicknavSection.includes('href="/codex"'), false);
   assert.ok(app.includes("codex: 'codex'"));
 
   assert.equal(app.includes('The Engineering Codex stays readable'), false);
   assert.ok(app.includes('The Field Manual stays readable without an account.'));
   assert.ok(attackBox.includes('jumping across rooms, Example portfolio, and audit views'));
-  assert.ok(powBp.includes('href="#/operator/reference">Example portfolio</a>'));
+  assert.ok(powBp.includes('href="/operator/reference">Example portfolio</a>'));
   assert.equal(powBp.includes('>Dossier</a>'), false);
 
   assert.ok(app.includes('$${Number(structured.costPer1kSuccessUsd).toFixed(4)} / 1K runs'));
@@ -213,7 +223,7 @@ test('Part B audit fixes: QuickNav, Badges/Dossier copy, telemetry, footer middo
   assert.ok(op.includes('<code>schema_structured_output</code>'));
   assert.ok(op.includes('<code>prompt_injection_boundary</code>'));
   assert.ok(op.includes('<code>fail_closed_connector</code>'));
-  assert.match(html, /Example portfolio<\/a>\s*<a href="#\/privacy">Privacy Policy<\/a>\s*<a href="#\/terms">Terms of Service<\/a>\s*<a href="#\/contact">Contact & Support<\/a>/);
+  assert.match(html, /Example portfolio<\/a>\s*<a href="\/privacy">Privacy Policy<\/a>\s*<a href="\/terms">Terms of Service<\/a>\s*<a href="\/contact">Contact & Support<\/a>/);
 
   assert.ok(pb.includes('Fail-Closed Triage & Verifier Contract'));
   assert.ok(pb.includes('maps to <code>src/verifier.py</code>'));

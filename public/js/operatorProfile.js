@@ -1298,7 +1298,7 @@ window.AgentBox.OperatorProfile = (function () {
       return `
         <div class="dossier-mode-banner" data-dossier-mode="reference">
           <span>Viewing Reference Showcase</span>
-          <a href="#/operator/me" class="dossier-mode-link">Open My Local Draft &rarr;</a>
+          <a href="/operator/me" class="dossier-mode-link">Open My Local Draft &rarr;</a>
         </div>
       `;
     }
@@ -1306,7 +1306,7 @@ window.AgentBox.OperatorProfile = (function () {
       return `
         <div class="dossier-mode-banner" data-dossier-mode="local">
           <span>Local browser draft (not shareable)</span>
-          <a href="#/operator/reference" class="dossier-mode-link">View Example portfolio &rarr;</a>
+          <a href="/operator/reference" class="dossier-mode-link">View Example portfolio &rarr;</a>
         </div>
       `;
     }
@@ -1663,9 +1663,9 @@ window.AgentBox.OperatorProfile = (function () {
     const data = profile || localDossier();
     const shareMode = data.shareability || (data.showcase ? 'reference' : (data.localOnly ? 'local' : 'public'));
     const shareCopy = shareMode === 'local'
-      ? 'LOCAL-ONLY BROWSER STATE (#/operator/me). This view is not a shareable public URL. Sunday Reviews and imported JSON stay labeled local and do not create Verified Engineering Standing.'
+      ? 'LOCAL-ONLY BROWSER STATE (/operator/me). This view is not a shareable public URL. Sunday Reviews and imported JSON stay labeled local and do not create Verified Engineering Standing.'
       : (shareMode === 'reference'
-        ? 'REFERENCE SHOWCASE (#/operator/reference). Auditable example portfolio for guests, wired to the public agentbox-capstone-template repository. This is not your workspace and not a visitor score.'
+        ? 'REFERENCE SHOWCASE (/operator/reference). Auditable example portfolio for guests, wired to the public agentbox-capstone-template repository. This is not your workspace and not a visitor score.'
         : (verifiedTier2Attestations(data).length
           ? 'SHAREABLE OPERATOR PORTFOLIO. This URL is the public profile for the signed-in operator handle. A server-verified Tier 2 OIDC/Cosign attestation is attached from the locked external grader.'
           : 'SHAREABLE OPERATOR PORTFOLIO. This URL is the public profile for the signed-in operator handle. CI-checked artifacts are the primary standing signal and remain Self-Verified / Unattested unless a live Tier 2 runner attests them.'));
