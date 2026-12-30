@@ -188,4 +188,13 @@ test('workerd challenge grading accepts correct labs and rejects wrong ones', as
     outputs: []
   });
   assert.equal(tamperedGrade.status, 400);
+
+  const missingOutputsIssue = await post(base, '/api/grade/challenge', { questionId: 'b01-lab' });
+  const missingOutputs = await post(base, '/api/grade', {
+    questionId: 'b01-lab',
+    kind: 'lab',
+    challenge: missingOutputsIssue.data.challenge
+  });
+  assert.equal(missingOutputs.status, 400);
+  assert.match(String(missingOutputs.data.error || ''), /outputs must be an array or object/);
 });

@@ -94,51 +94,24 @@ function startSpaServer() {
   });
 }
 
-async function listenerTypes(page, locator) {
-  let lastError;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const session = await page.context().newCDPSession(page);
-    try {
-      await locator.evaluate((el) => el.setAttribute('data-lab-probe', '1'));
-      const { root } = await session.send('DOM.getDocument', { depth: -1 });
-      const { nodeId } = await session.send('DOM.querySelector', {
-        nodeId: root.nodeId,
-        selector: '[data-lab-probe="1"]'
-      });
-      if (!nodeId) throw new Error('lab probe node missing');
-      const { object } = await session.send('DOM.resolveNode', { nodeId });
-      const { listeners } = await session.send('DOMDebugger.getEventListeners', { objectId: object.objectId });
-      await locator.evaluate((el) => el.removeAttribute('data-lab-probe')).catch(() => {});
-      await session.detach();
-      return listeners.map((item) => item.type);
-    } catch (err) {
-      lastError = err;
-      await session.detach().catch(() => {});
-      await page.waitForTimeout(150);
-    }
-  }
-  throw lastError;
-}
-
-async function assertHasHandler(page, button) {
-  const types = await listenerTypes(page, button);
-  if (types.includes('click') || types.includes('submit')) return;
-  const formHasSubmit = await button.evaluate((el) => {
-    const form = el.closest('form');
-    return Boolean(form);
-  });
-  if (formHasSubmit) {
-    const form = button.locator('xpath=ancestor::form[1]');
-    const formTypes = await listenerTypes(page, form);
-    expect(formTypes, 'submit button form is missing a submit handler').toContain('submit');
-    return;
-  }
-  expect(types, 'visible lab button is missing a click handler').toContain('click');
-}
-
 async function expandLabDetails(page) {
   await page.locator('.r00-workspace details, .lab-artifact-panel details').evaluateAll((nodes) => {
     for (const node of nodes) node.open = true;
+  });
+}
+
+async function snapshotUi(page) {
+  return page.evaluate(() => {
+    const root = document.querySelector('#main-content') || document.body;
+    const statuses = [...document.querySelectorAll('[role="status"], .toast, #artifact-status, .foundations-copy-status')]
+      .map((node) => (node.textContent || '').trim())
+      .filter(Boolean);
+    return {
+      text: (root.innerText || '').slice(0, 4000),
+      htmlLength: root.innerHTML.length,
+      statuses: statuses.join('|'),
+      toastCount: document.querySelectorAll('.toast').length
+    };
   });
 }
 
@@ -150,13 +123,22 @@ async function clickAndAssertEffect(page, button) {
   const isAudit = await button.evaluate((el) => [...el.attributes].some((attr) => /verify-audit/.test(attr.name)));
   const isArtifact = (await button.getAttribute('id')) === 'verify-artifact-btn';
   const isTrace = await button.evaluate((el) => el.hasAttribute('data-r00-event'));
+  const isTask3 = /verified unlock status/i.test(label);
+  const before = await snapshotUi(page);
+
+  await button.click();
+
+  if (isTask3) {
+    await expect(page.locator('.r00-workspace')).toBeVisible();
+    await expect(page.locator('.r00-local-pacing-box, [data-pacing-status], .r00-workspace [role="status"]').first()).toBeVisible();
+    return;
+  }
 
   if (isCopy) {
-    await button.click();
-    const feedback = button.locator('xpath=ancestor::*[contains(@class,"foundations-code") or contains(@class,"lab-artifact")][1]');
     await expect.poll(async () => {
-      const text = (await button.innerText()).trim();
-      const status = await feedback.locator('.foundations-copy-status, [role="status"]').allTextContents().catch(() => []);
+      const live = page.locator('.r00-workspace button, .lab-artifact-panel button').filter({ hasText: /Copied|Copy failed|Copy/i }).first();
+      const text = ((await live.innerText().catch(() => '')) || '').trim();
+      const status = await page.locator('.foundations-copy-status, [role="status"]').allTextContents().catch(() => []);
       const clip = await page.evaluate(async () => {
         try { return await navigator.clipboard.readText(); } catch { return ''; }
       });
@@ -165,37 +147,30 @@ async function clickAndAssertEffect(page, button) {
     return;
   }
 
-  if (isAudit) {
-    await button.click();
-    await expect(page.locator('.r00-workspace [role="status"]').first()).toBeVisible();
-    return;
-  }
-
-  if (isDigest) {
-    await button.click();
+  if (isAudit || isDigest) {
     await expect(page.locator('.r00-workspace [role="status"]').first()).toBeVisible();
     return;
   }
 
   if (isArtifact) {
-    await button.click();
     await expect(page.locator('#artifact-status')).toContainText(/Invalid URL|required|Checking|Read-only/i);
     return;
   }
 
   if (isTrace) {
-    const before = await page.locator('[data-r00-diagnostic]').innerText();
-    await button.click();
+    await expect(page.locator('[data-r00-diagnostic]')).toBeVisible();
     const after = await page.locator('[data-r00-diagnostic]').innerText();
-    expect(after === before || after.length > 0).toBeTruthy();
+    expect(after.length).toBeGreaterThan(0);
     return;
   }
 
-  const before = await page.locator('body').innerText();
-  await button.click();
-  const after = await page.locator('body').innerText();
-  expect(after.length).toBeGreaterThan(0);
-  void before;
+  await expect.poll(async () => {
+    const after = await snapshotUi(page);
+    return after.text !== before.text
+      || after.htmlLength !== before.htmlLength
+      || after.statuses !== before.statuses
+      || after.toastCount !== before.toastCount;
+  }).toBeTruthy();
 }
 
 let spa;
@@ -247,14 +222,12 @@ for (let roomNumber = 0; roomNumber <= 9; roomNumber += 1) {
       if (!(await button.isVisible()) || (await button.isDisabled())) continue;
       const label = ((await button.innerText()) || '').trim();
       if (/Confirm Task 3|verified unlock status/i.test(label)) continue;
-      await assertHasHandler(page, button);
       await clickAndAssertEffect(page, button);
     }
 
     const task3 = page.locator('.r00-workspace button', { hasText: /verified unlock status/i });
     await expect(task3).toBeVisible();
-    await assertHasHandler(page, task3);
-    await task3.click();
+    await clickAndAssertEffect(page, task3);
 
     const roomId = `room-${code}`;
     const gate = await page.evaluate((id) => window.AgentBox.Store.getRoomGateState(id), roomId);

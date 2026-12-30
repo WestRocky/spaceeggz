@@ -63,7 +63,35 @@ window.AgentBox.GradeClient = (function () {
     };
   }
 
-  async function loadVerifiedSolves() {
+  function notifyVerifyRetry(message) {
+    const text = message || 'Receipt verification is busy. Your solves are saved and will apply when you retry.';
+    const app = window.AgentBox && window.AgentBox.App;
+    if (app && typeof app.toast === 'function') {
+      app.toast('Retry verification', text, 'warn');
+    }
+    const host = document.getElementById('main-content');
+    if (host && !host.querySelector('[data-grade-verify-retry]')) {
+      const note = document.createElement('p');
+      note.setAttribute('data-grade-verify-retry', '1');
+      note.setAttribute('role', 'status');
+      note.textContent = text;
+      host.insertBefore(note, host.firstChild);
+    }
+  }
+
+  async function verifyReceiptBatch(receipts, roomId) {
+    const payload = { receipts };
+    if (roomId) payload.roomId = roomId;
+    const res = await fetch('/api/grade/verify', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    return res;
+  }
+
+  async function loadVerifiedSolves(roomId) {
     const verified = {};
     try {
       const res = await fetch('/api/grade', { credentials: 'same-origin' });
@@ -78,12 +106,16 @@ window.AgentBox.GradeClient = (function () {
     const receipts = readReceipts();
     if (!receipts.length) return verified;
     try {
-      const res = await fetch('/api/grade/verify', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ receipts })
-      });
+      let res = await verifyReceiptBatch(receipts, roomId);
+      if (res.status === 429) {
+        notifyVerifyRetry('Receipt verification hit a rate limit. Your solves are saved. Retry in a moment.');
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        res = await verifyReceiptBatch(receipts, roomId);
+      }
+      if (res.status === 429) {
+        notifyVerifyRetry('Receipt verification is still rate limited. Your solves stay saved and will apply on the next retry.');
+        return verified;
+      }
       if (!res.ok) return verified;
       const data = await res.json();
       if (data && data.verifiedSolves && typeof data.verifiedSolves === 'object') {

@@ -20,6 +20,9 @@ window.AgentBox.App = (function () {
   let gateLockBanner = null;
   let activeTrack = null;
   let roomPreviewLocked = false;
+  let labLoadError = null;
+  let moduleLoadInFlight = null;
+  const loadedScripts = {};
 
   function formatRoomCode(roomId) {
     const raw = String(roomId || '').trim().toLowerCase();
@@ -1141,6 +1144,12 @@ window.AgentBox.App = (function () {
     const st = Store.getState();
     const rooms = catalogRooms();
     const room = rooms.find(r => r.id === activeRoomId) || DATA.rooms.find(r => r.id === activeRoomId) || DATA.rooms[0];
+    const labModule = registryApi() && typeof registryApi().labModuleForRoom === 'function'
+      ? registryApi().labModuleForRoom(room.id)
+      : null;
+    if (labModule && !moduleGlobalReady(labModule.globalName)) {
+      return renderLabLoadState('error');
+    }
     const prog = Store.getRoomProgress(room);
     const roomIdx = rooms.findIndex(r => r.id === room.id);
     const prevRoom = rooms[roomIdx - 1];
@@ -1995,6 +2004,7 @@ window.AgentBox.App = (function () {
     if (link.target === '_blank' || link.hasAttribute('download')) return;
     const href = link.getAttribute('href');
     if (!href) return;
+    if (link.hasAttribute('data-full-reload')) return;
     if (href.startsWith('#') && !href.startsWith('#/')) return;
     let url;
     try {
@@ -2062,6 +2072,81 @@ window.AgentBox.App = (function () {
     `;
   }
 
+  function moduleGlobalReady(globalName) {
+    return Boolean(window.AgentBox && window.AgentBox[globalName]);
+  }
+
+  function currentRouteModules() {
+    const registry = registryApi();
+    if (registry && typeof registry.routeModulesFor === 'function') {
+      return registry.routeModulesFor(currentView, currentView === 'room' ? activeRoomId : null) || [];
+    }
+    return [];
+  }
+
+  function currentRouteModulesReady() {
+    return currentRouteModules().every((item) => moduleGlobalReady(item.globalName));
+  }
+
+  function loadClassicScript(src) {
+    if (loadedScripts[src]) return loadedScripts[src];
+    loadedScripts[src] = new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing) {
+        if (existing.dataset.loaded === '1' || document.readyState !== 'loading') {
+          resolve();
+          return;
+        }
+        existing.addEventListener('load', () => {
+          existing.dataset.loaded = '1';
+          resolve();
+        }, { once: true });
+        existing.addEventListener('error', () => reject(new Error(`Failed to load ${src}`)), { once: true });
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = false;
+      script.onload = () => {
+        script.dataset.loaded = '1';
+        resolve();
+      };
+      script.onerror = () => reject(new Error(`Failed to load ${src}`));
+      document.head.appendChild(script);
+    });
+    return loadedScripts[src];
+  }
+
+  async function ensureCurrentRouteModules() {
+    const modules = currentRouteModules();
+    for (const item of modules) {
+      if (moduleGlobalReady(item.globalName)) continue;
+      await loadClassicScript(item.src);
+      if (!moduleGlobalReady(item.globalName)) {
+        throw new Error(`Loaded ${item.src} but ${item.globalName} is unavailable.`);
+      }
+    }
+  }
+
+  function renderLabLoadState(kind) {
+    const path = pathForState();
+    if (kind === 'error') {
+      return `
+        <section class="panel" data-lab-load-error role="alert">
+          <div class="eyebrow">LAB MODULE</div>
+          <h1>This lab could not be loaded</h1>
+          <p class="muted">The lesson module failed to load, so the lab was not left empty. Reload this page to try again.</p>
+          <p><a class="btn btn-primary" href="${escapeHtml(path)}" data-full-reload>Reload this page</a></p>
+        </section>
+      `;
+    }
+    return `
+      <section class="panel" data-lab-load-pending role="status">
+        <p class="muted">Loading this lesson…</p>
+      </section>
+    `;
+  }
+
   function render() {
     const main = document.getElementById('main-content');
     if (!main) return;
@@ -2069,6 +2154,35 @@ window.AgentBox.App = (function () {
     if (renderedRoute !== null && route !== renderedRoute) cleanupTransientRouteUi();
     renderedRoute = route;
     applyPageMeta();
+
+    if (labLoadError) {
+      main.innerHTML = renderLabLoadState('error');
+      refreshHud();
+      return;
+    }
+    if (!currentRouteModulesReady()) {
+      main.innerHTML = renderLabLoadState('pending');
+      refreshHud();
+      if (!moduleLoadInFlight) {
+        const pendingView = currentView;
+        const pendingRoom = activeRoomId;
+        moduleLoadInFlight = ensureCurrentRouteModules()
+          .then(() => {
+            labLoadError = null;
+          })
+          .catch((err) => {
+            labLoadError = err || new Error('Lab module failed to load.');
+          })
+          .finally(() => {
+            moduleLoadInFlight = null;
+            if (pendingView !== currentView || pendingRoom !== activeRoomId) {
+              labLoadError = null;
+            }
+            render();
+          });
+      }
+      return;
+    }
 
     if (currentView === 'dashboard') main.innerHTML = renderDashboard();
     else if (currentView === 'start') main.innerHTML = renderStartHere();
@@ -2650,6 +2764,7 @@ window.AgentBox.App = (function () {
   }
 
   function navigate(view) {
+    labLoadError = null;
     if (view !== 'rooms') gateLockBanner = null;
     currentView = view;
     if (view === 'rooms') activeTrack = null;
@@ -2674,6 +2789,7 @@ window.AgentBox.App = (function () {
   }
 
   function openRoom(roomId) {
+    labLoadError = null;
     const gate = checkRoomGate(roomId);
     roomPreviewLocked = gate.status === 'LOCKED';
     gateLockBanner = roomPreviewLocked ? buildGateLockMessage(roomId, gate) : null;
@@ -2701,6 +2817,7 @@ window.AgentBox.App = (function () {
   }
 
   function applyRoute() {
+    labLoadError = null;
     redirectLegacyHash();
     const parsed = parseHash(readRoute());
     applyingRoute = true;

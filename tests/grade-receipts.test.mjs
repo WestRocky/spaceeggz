@@ -78,3 +78,36 @@ test('grade returns a receipt when the secret is set and omits it when the secre
   });
   assert.equal(closed.status, 503);
 });
+
+test('lab submissions without array or object outputs return 400', async () => {
+  const env = { GRADE_RECEIPT_SECRET: 'local-test-receipt-secret' };
+  for (const outputs of [undefined, null, 'nope', 3, true]) {
+    const payload = {
+      questionId: 'b01-lab',
+      kind: 'lab',
+      challenge: { payload: {}, signature: '00' }
+    };
+    if (outputs !== undefined) payload.outputs = outputs;
+    const res = await grade.onRequestPost({
+      request: jsonRequest('/api/grade', payload),
+      env
+    });
+    assert.equal(res.status, 400, `outputs ${JSON.stringify(outputs)} should be 400`);
+    const body = await res.json();
+    assert.match(String(body.error || ''), /outputs must be an array or object/);
+  }
+});
+
+test('verify accepts a batch of receipts in one request', async () => {
+  const env = { GRADE_RECEIPT_SECRET: 'local-test-receipt-secret' };
+  const first = await mintReceipt(env, 'b01-q1');
+  const second = await mintReceipt(env, 'r00-t2-digest');
+  const verified = await verify.onRequestPost({
+    request: jsonRequest('/api/grade/verify', { receipts: [first, second], roomId: 'beginner-01' }),
+    env
+  });
+  assert.equal(verified.status, 200);
+  const body = await verified.json();
+  assert.equal(body.verifiedSolves['b01-q1'], true);
+  assert.equal(body.verifiedSolves['r00-t2-digest'], true);
+});

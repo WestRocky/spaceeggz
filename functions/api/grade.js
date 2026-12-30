@@ -56,6 +56,9 @@ export async function onRequestPost(context) {
     let graded;
     if (body.kind === 'lab' || body.kind === 'code' || isLabQuestion(questionId)) {
       if (!receiptSecret(env)) return error('Lab challenges are unavailable.', 503);
+      if (body.outputs == null || typeof body.outputs !== 'object') {
+        return error('outputs must be an array or object.', 400);
+      }
       const consumed = await consumeChallenge(env, questionId, body.challenge);
       if (!consumed.ok) return error(consumed.error, consumed.status || 400);
       graded = gradeLabOutputs(questionId, consumed.bundle, body.outputs);

@@ -166,8 +166,9 @@ for (const [r, e] of Object.entries(EXPECTED)) {
 
     assert.ok(AB.ROOM_PRIMERS['room-' + r].includes(e.title.replaceAll('&', '&amp;')));
     assert.equal(AB.ROOM_VIDEOS['room' + r].label, 'Room ' + r + ' // ' + e.title);
-    const index = read('public/index.html');
-    assert.ok(index.includes('/js/room' + r + 'Lab.js'));
+    const roomPage = read('public/room/' + r + '/index.html');
+    assert.ok(roomPage.includes('/js/room' + r + 'Lab.js'));
+    assert.equal(read('public/index.html').includes('/js/room' + r + 'Lab.js'), false);
     const app = read('public/js/app.js');
     assert.ok(app.includes('window.AgentBox.Room' + r + 'Lab.renderWorkspace'));
     assert.ok(app.includes('window.AgentBox.Room' + r + 'Lab.bindWorkspace'));

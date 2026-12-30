@@ -623,6 +623,44 @@ function gradedQuestionIdsFor(roomOrId) {
   return room && Array.isArray(room.gradedQuestionIds) ? room.gradedQuestionIds.slice() : [];
 }
 
+function labModuleForRoom(roomOrId) {
+  const room = typeof roomOrId === "string" ? roomById(roomOrId) : roomOrId;
+  if (!room) return null;
+  if (room.track === "beginner") {
+    return { src: "/js/beginnerHandsOn.js", globalName: "BeginnerHandsOn" };
+  }
+  if (room.track === "builder") {
+    return { src: "/js/builderHandsOn.js", globalName: "BuilderHandsOn" };
+  }
+  const match = String(room.id || "").match(/^room-0([0-9])$/);
+  if (!match) return null;
+  return { src: `/js/room0${match[1]}Lab.js`, globalName: `Room0${match[1]}Lab` };
+}
+
+function routeModulesFor(view, roomId) {
+  const modules = [];
+  const add = (src, globalName) => {
+    if (!modules.some((item) => item.src === src)) modules.push({ src, globalName });
+  };
+  if (view === "faq" || view === "about" || view === "glossary" || view === "placement") {
+    add("/js/sitePages.js", "SitePages");
+  }
+  if (view === "placement") {
+    add("/js/labSandbox.js", "LabSandbox");
+    add("/js/gradeClient.js", "GradeClient");
+  }
+  if (view === "room" && roomId) {
+    const lab = labModuleForRoom(roomId);
+    if (lab) add(lab.src, lab.globalName);
+    if (String(roomId).startsWith("beginner-") || String(roomId).startsWith("builder-")) {
+      add("/js/labs/labEngine.js", "Labs");
+    }
+    add("/js/labSandbox.js", "LabSandbox");
+    add("/js/gradeClient.js", "GradeClient");
+  }
+  return modules;
+}
+
 /** Strings that must never be rendered as that room's title. */
 const FORBIDDEN_TITLES = {
   "room-01": ["Secret Hygiene & Pre-Commit Redaction"],
@@ -1313,6 +1351,8 @@ const api = {
   workflowSnippet,
   glossaryTerms,
   gradedQuestionIdsFor,
+  labModuleForRoom,
+  routeModulesFor,
   assertRegistry,
   assertSurfaceCopy
 };
@@ -1345,6 +1385,8 @@ export {
   workflowSnippet,
   glossaryTerms,
   gradedQuestionIdsFor,
+  labModuleForRoom,
+  routeModulesFor,
   assertRegistry,
   assertSurfaceCopy
 };

@@ -7,13 +7,14 @@ export async function onRequestPost(context) {
   try {
     assertSameOrigin(request);
     if (env.DB) {
-      await checkRateLimit(env.DB, request, 'grade-verify', 40);
+      await checkRateLimit(env.DB, request, 'grade-verify', 200);
     }
-    const body = await readJson(request, 16_384);
+    const body = await readJson(request, 32_768);
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return error('Request body must be a JSON object.', 400);
     }
-    const checked = await verifyReceiptList(env, body.receipts);
+    const receipts = Array.isArray(body.receipts) ? body.receipts : [];
+    const checked = await verifyReceiptList(env, receipts);
     if (!checked.ok) {
       return error(checked.error || 'Receipt verification is unavailable.', 503);
     }

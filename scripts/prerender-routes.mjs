@@ -347,17 +347,15 @@ function scriptsFor(path) {
   <script defer src="/js/modals.js"></script>
   <script defer src="/js/auth.js"></script>`;
   }
-  if (/^\/room\/0[0-9]/.test(path)) {
-    const num = path.match(/^\/room\/0([0-9])/)[1];
-    return FULL_SCRIPTS
-      .split("\n")
-      .filter((line) => {
-        const match = line.match(/room0([0-9])Lab\.js/);
-        return !match || match[1] === num;
-      })
-      .join("\n");
-  }
-  return FULL_SCRIPTS;
+  const roomMatch = path.match(/^\/room\/0([0-9])/);
+  const keepRoom = roomMatch ? roomMatch[1] : null;
+  return FULL_SCRIPTS
+    .split("\n")
+    .filter((line) => {
+      const match = line.match(/room0([0-9])Lab\.js/);
+      return !match || match[1] === keepRoom;
+    })
+    .join("\n");
 }
 
 function applyMeta(html, meta) {
