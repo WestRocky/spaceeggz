@@ -106,7 +106,38 @@ test('verified-run copy lists verifier fields and never invents a run URL, run I
     assert.match(text, /recent successful run/);
     assert.match(text, /Capstone — verified build/);
     assert.match(text, /not a certification/);
+    assert.match(text, /Example: a real passing run from Dec 30, 2026/);
+    assert.match(text, /proof repository was made private after verification/);
+    assert.match(text, /No solution code is published/);
+    assert.match(text, /52856726955/);
+    assert.match(text, /70443c7/);
+    assert.match(text, /12 tests/);
+    assert.match(text, /\/img\/capstone-proof\/github-run\.webp/);
+    assert.match(text, /\/img\/capstone-proof\/github-tests\.webp/);
+    assert.match(text, /\/img\/capstone-proof\/spaceeggz-verified\.webp/);
+    assert.match(text, /loading="lazy"/);
+    assert.doesNotMatch(text, /No public example run is published yet/);
     assert.doesNotMatch(text, /https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/actions\/runs\/\d+/);
     assert.doesNotMatch(text, /sha256:[0-9a-f]{64}/);
   }
+});
+
+test('Builder verified-run sections keep the unpublished-example wording', () => {
+  for (const n of ['03', '04', '05', '06', '07', '08']) {
+    const html = mainContent(htmlFor(`/builder/${n}`));
+    assert.match(html, /No public example run is published yet/);
+    assert.doesNotMatch(html, /\/img\/capstone-proof\//);
+  }
+  const app = readFileSync('public/js/app.js', 'utf8');
+  const appLite = readFileSync('public/js/appLite.js', 'utf8');
+  const handsOn = readFileSync('public/js/builderHandsOn.js', 'utf8');
+  for (const text of [app, appLite, handsOn]) {
+    assert.match(text, /No public example run is published yet/);
+  }
+});
+
+test('capstone verified-build panel links meet the site high-contrast dark-mode style', () => {
+  const dossier = readFileSync('public/styles/dossier.css', 'utf8');
+  assert.match(dossier, /\.capstone-verified-primary a:not\(\.btn\)/);
+  assert.match(dossier, /color: var\(--neon-cyan, #14f1c9\)/);
 });

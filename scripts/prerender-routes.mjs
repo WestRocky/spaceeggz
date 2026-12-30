@@ -198,13 +198,32 @@ function foundationsSkipNoteHtml() {
       </section>`;
 }
 
+function capstoneProofHtml() {
+  return `<p>Example: a real passing run from Dec 30, 2026. GitHub Actions run 52856726955 on commit 70443c7 recorded 12 tests. The proof repository was made private after verification so it can't serve as an answer key. No solution code is published. The verifier checks the fields below. SpaceEggz does not invent a run URL, run ID, digest, or sample output.</p>
+        <figure class="capstone-proof">
+          <img src="/img/capstone-proof/github-run.webp" width="1400" height="642" loading="lazy" decoding="async" alt="GitHub Actions summary for workflow capstone-build.yml showing Success on commit 70443c7 on main and the eval-results artifact." />
+          <figcaption>GitHub Actions summary for run 52856726955: Success, commit 70443c7, workflow capstone-build.yml, and the eval-results artifact.</figcaption>
+        </figure>
+        <figure class="capstone-proof">
+          <img src="/img/capstone-proof/github-tests.webp" width="1400" height="174" loading="lazy" decoding="async" alt="Close-up of the eval-results JUnit artifact from the passing capstone-build.yml run." />
+          <figcaption>Close-up of the eval-results artifact from that passing run.</figcaption>
+        </figure>
+        <figure class="capstone-proof">
+          <img src="/img/capstone-proof/spaceeggz-verified.webp" width="1400" height="358" loading="lazy" decoding="async" alt="spaceeggz.com/capstone after verifying the example run while signed out, showing Capstone — verified build. This record is not a certification." />
+          <figcaption>Live spaceeggz.com/capstone after verifying that run while signed out: Capstone — verified build. This record is not a certification.</figcaption>
+        </figure>`;
+}
+
 function verifiedRunLooksLikeHtml(kind) {
   const record = kind === "capstone"
     ? "a non-certifying <strong>Capstone — verified build</strong> record"
     : "the lesson marked complete from that verified CI run";
+  const intro = kind === "capstone"
+    ? capstoneProofHtml()
+    : `<p>No public example run is published yet. The verifier checks the fields below. SpaceEggz does not invent a run URL, run ID, digest, or sample output.</p>`;
   return `<section class="panel" data-verified-run-looks-like="${escapeHtml(kind)}">
         <h2>What a verified run looks like</h2>
-        <p>No public example run is published yet. The verifier checks the fields below. SpaceEggz does not invent a run URL, run ID, digest, or sample output.</p>
+        ${intro}
         <dl class="verified-run-fields">
           <dt>Repository</dt><dd>The repository must be public.</dd>
           <dt>Workflow hash</dt><dd>The pinned lesson workflow at the run <code>head_sha</code> must match the template hash.</dd>
