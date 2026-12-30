@@ -52,7 +52,7 @@ function roomsCliOutput(rooms) {
 
 test('every room has recruiter-facing titles, codenames, and pacing metadata', () => {
   const AgentBox = loadAgentBox();
-  for (const room of AgentBox.DATA.rooms) {
+  for (const room of AgentBox.DATA.rooms.filter((item) => String(item.id).startsWith('room-'))) {
     const [title, codename] = TITLES[room.id];
     assert.equal(room.title, title);
     assert.equal(room.codename, codename);
@@ -79,7 +79,7 @@ test('QuickNav rooms command prints pacing and never prints undefined', () => {
   assert.match(output, /Pacing: Retrieval Evals/);
   assert.match(output, /Pacing: Sandboxing/);
   assert.match(output, /Pacing: Reliability/);
-  for (const room of AgentBox.DATA.rooms) {
+  for (const room of AgentBox.DATA.rooms.filter((item) => String(item.id).startsWith('room-'))) {
     assert.match(output, new RegExp(room.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   }
 });

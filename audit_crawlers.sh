@@ -90,8 +90,8 @@ check_manifest "/robots.txt"  "text/plain"                "Sitemap:[[:space:]]*h
 check_manifest "/llms.txt"    "text/(plain|markdown)"     "^# SpaceEggz"
 check_manifest "/sitemap.xml" "(application|text)/xml"    "<urlset"
 
-# 2. Audit all five canonical History API routes
-for route in "/" "/start-here" "/foundations" "/capstone" "/operator/reference"; do
+# 2. Audit canonical History API routes, including the new track and beginner room routes
+for route in "/" "/start-here" "/foundations" "/capstone" "/operator/reference" "/learning-path" "/beginner" "/beginner/01" "/beginner/02" "/beginner/03" "/intermediate" "/mastery"; do
   check_route "$route"
 done
 

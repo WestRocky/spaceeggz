@@ -135,7 +135,7 @@ test('Phase 1: curated talks are unique across rooms', () => {
 
 test('Phase 2: Rooms 02-09 Task 2 is an Architecture Readiness Gate and checkbox labs mint no flags', () => {
   const AgentBox = loadPlaybook();
-  for (const room of AgentBox.DATA.rooms.filter((item) => !['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-07', 'room-08'].includes(item.id))) {
+  for (const room of AgentBox.DATA.rooms.filter((item) => String(item.id).startsWith('room-') && !['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-07', 'room-08'].includes(item.id))) {
     const task2 = room.tasks[1];
     assert.match(task2.title, /Architecture Readiness Gate/);
   }

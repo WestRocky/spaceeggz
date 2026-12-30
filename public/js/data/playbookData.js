@@ -18,6 +18,9 @@ window.AgentBox.DATA = {
 
   badges: [
     { id: 'first-blood', icon: '🩸', name: 'First checkpoint', desc: 'Solved your first task or confirmed your first readiness gate.', xp: 50 },
+    { id: 'beginner-agent-loop', icon: '◎', name: 'Agent Loop', desc: 'Completed BEGINNER-01: What an AI Agent Is.', xp: 40 },
+    { id: 'beginner-tool-call', icon: '⌘', name: 'Tool Call', desc: 'Completed BEGINNER-02: Tool Calling.', xp: 40 },
+    { id: 'beginner-step-loop', icon: '↻', name: 'Step Loop', desc: 'Completed BEGINNER-03: A Simple Multi-Step Agent.', xp: 40 },
     { id: 'one-percent-doctrine', icon: '🎯', name: 'Fail-Closed Triage', desc: 'Completed ROOM-00: Fail-Closed Triage & Verifier Contract.', xp: 100 },
     { id: 'inbox-shield', icon: '🛡️', name: 'Fail-closed ingress', desc: 'Completed ROOM-01: Indirect Multi-Turn Injection & Taint-Tracked Verifiers.', xp: 150 },
     { id: 'clean-skill', icon: '📜', name: 'Zero-Secret Committer', desc: 'Completed ROOM-02: MCP Manifest Pinning & Secret Hygiene.', xp: 150 },
@@ -33,6 +36,9 @@ window.AgentBox.DATA = {
   ],
 
   milestones: [
+    { id: 'm-beginner01', title: 'BEGINNER-01: What an AI Agent Is', roomId: 'beginner-01', defaultStatus: 'Not started' },
+    { id: 'm-beginner02', title: 'BEGINNER-02: Tool Calling', roomId: 'beginner-02', defaultStatus: 'Not started' },
+    { id: 'm-beginner03', title: 'BEGINNER-03: A Simple Multi-Step Agent', roomId: 'beginner-03', defaultStatus: 'Not started' },
     { id: 'm-room00', title: 'Room 00: Fail-Closed Triage & Verifier Contract', roomId: 'room-00', defaultStatus: 'Not started' },
     { id: 'm-drill1', title: 'Room 01: Indirect Multi-Turn Injection & Taint-Tracked Verifiers', roomId: 'room-01', defaultStatus: 'Not started' },
     { id: 'm-drill15', title: 'Room 02: MCP Manifest Pinning & Secret Hygiene', roomId: 'room-02', defaultStatus: 'Not started' },
@@ -52,6 +58,311 @@ window.AgentBox.DATA = {
   ],
 
   rooms: [
+    /* ======================================================================
+       BEGINNER-01: WHAT AN AI AGENT IS
+       Local concept room. No CI attestation.
+       ====================================================================== */
+    {
+      id: 'beginner-01',
+      code: 'BEGINNER-01',
+      trackBadge: 'BEGINNER-01 // AGENT BASICS',
+      title: 'What an AI Agent Is',
+      subtitle: 'An agent is a loop: a model, a goal, tools or actions, and a stop condition. A single chat reply is not an agent.',
+      durationLabel: '25m brief · 1–2h practice',
+      codename: 'Agent Loop',
+      pacing: 'BEGINNER-01',
+      pillar: 'AGENT BASICS',
+      drill: 'BEGINNER-01',
+      difficulty: 'Easy',
+      estimatedMin: 25,
+      icon: '◎',
+      badgeId: 'beginner-agent-loop',
+      labId: 'beginner-agent-loop',
+      labTitle: 'BEGINNER-01 // Classify chatbot vs agent traces',
+      careerCard: {
+        heading: 'Career Translation // Beginner Practice',
+        resumeBullet:
+          'This beginner room is local practice. Do not claim CI attestation, Cosign signatures, or production metrics from it.',
+        interviewQuestion:
+          'What is the difference between a chatbot that answers one prompt and an agent that pursues a goal?',
+        interviewTalkingPoints: [
+          'An agent keeps a goal, chooses the next action, and stops when the goal or a budget is met.',
+          'A single model reply with no action loop is a chatbot turn, not an agent run.',
+          'Tools, memory, and retries only matter if the loop can observe the result and decide again.'
+        ]
+      },
+      tasks: [
+        {
+          id: 'b01-t1',
+          title: 'Task 1: Name the parts of an agent loop',
+          xp: 20,
+          intel: '<p>An AI agent is software that pursues a goal across more than one step. A typical loop is: read the goal, decide the next action, take that action, observe the result, and either continue or stop.</p><p>A chatbot can still use a model. The difference is the loop. If the system answers once and never acts on the world, it is a chat turn. If it can call a tool, read the tool result, and decide again, it is acting as an agent.</p><p>Keep the claim small. This room does not grade a repository and does not mint a CI receipt.</p>',
+          questions: [
+            {
+              id: 'b01-q1',
+              type: 'mcq',
+              prompt: 'Which description is an AI agent rather than a single chat reply?',
+              options: [
+                'A model that returns one paragraph and then waits for the next human message',
+                'A loop that keeps a goal, chooses an action, observes the result, and stops on a budget or success',
+                'A CSS theme that changes the chat bubble color',
+                'A saved transcript of yesterday\'s conversation'
+              ],
+              answerIndex: 1,
+              xp: 20,
+              hint: 'Look for a goal, an action, an observation, and a stop condition.'
+            }
+          ]
+        },
+        {
+          id: 'b01-t2',
+          title: 'Task 2: Classify two traces in the practice lab',
+          xp: 20,
+          intel: '<p>Open the lab and mark each trace as a chat turn or an agent loop. Use only what the trace shows: did the system act, observe, and continue?</p>',
+          questions: [
+            {
+              id: 'b01-q2',
+              type: 'mcq',
+              prompt: 'Trace B calls <code>lookup_order</code>, reads the tool result, then decides whether to refund. What is Trace B?',
+              options: [
+                'A chat turn, because a model wrote the first sentence',
+                'An agent loop, because it acted, observed a tool result, and decided again',
+                'A CI artifact, because the trace mentioned an order id',
+                'A Cosign signature'
+              ],
+              answerIndex: 1,
+              xp: 20,
+              hint: 'The tool result changed the next decision. That is the loop.'
+            }
+          ]
+        },
+        {
+          id: 'b01-t3',
+          title: 'Task 3: Check the stop condition',
+          xp: 20,
+          intel: '<p>Every agent needs a stop condition: the goal is done, the step budget is spent, or a human must approve the next action. Without a stop, the loop can retry forever.</p>',
+          questions: [
+            {
+              id: 'b01-q3',
+              type: 'mcq',
+              prompt: 'Why does an agent loop need a stop condition?',
+              options: [
+                'Stop conditions make the model temperature lower',
+                'Without a stop, the loop can keep acting after the goal is done or the budget is spent',
+                'Stop conditions replace the need for a goal',
+                'A stop condition is only required after CI attestation'
+              ],
+              answerIndex: 1,
+              xp: 20,
+              hint: 'The loop has to know when to halt.'
+            }
+          ]
+        }
+      ]
+    },
+    /* ======================================================================
+       BEGINNER-02: TOOL CALLING
+       ====================================================================== */
+    {
+      id: 'beginner-02',
+      code: 'BEGINNER-02',
+      trackBadge: 'BEGINNER-02 // TOOL CALLING',
+      title: 'Tool Calling',
+      subtitle: 'The model proposes a tool name and arguments. Your code validates that call, runs the tool, and returns the result to the loop.',
+      durationLabel: '30m brief · 1–2h practice',
+      codename: 'Tool Call',
+      pacing: 'BEGINNER-02',
+      pillar: 'TOOL CALLING',
+      drill: 'BEGINNER-02',
+      difficulty: 'Easy',
+      estimatedMin: 30,
+      icon: '⌘',
+      badgeId: 'beginner-tool-call',
+      labId: 'beginner-tool-call',
+      labTitle: 'BEGINNER-02 // Match a request to a typed tool call',
+      careerCard: {
+        heading: 'Career Translation // Beginner Practice',
+        resumeBullet:
+          'This beginner room is local practice. Do not claim CI attestation, Cosign signatures, or production metrics from it.',
+        interviewQuestion:
+          'What happens between a model proposing a tool call and your code running that tool?',
+        interviewTalkingPoints: [
+          'The model proposes a name and arguments; it does not get to run the tool by itself.',
+          'The harness checks that the tool is allowed and that the arguments match the schema.',
+          'The tool result goes back into the loop as an observation, not as a hidden side channel.'
+        ]
+      },
+      tasks: [
+        {
+          id: 'b02-t1',
+          title: 'Task 1: Separate proposal from execution',
+          xp: 20,
+          intel: '<p>Tool calling is a contract. The model emits a structured proposal such as <code>{"name":"lookup_order","arguments":{"order_id":"A19"}}</code>. Your harness decides whether that proposal is allowed.</p><p>If the name is unknown, or the arguments are the wrong type, reject the call. Do not guess a nearby tool and do not run free-form text as code.</p>',
+          questions: [
+            {
+              id: 'b02-q1',
+              type: 'mcq',
+              prompt: 'Who should execute a tool after the model proposes it?',
+              options: [
+                'The model, by writing shell commands into the chat transcript',
+                'The harness, after it checks the tool name and argument schema',
+                'The browser theme, because the button was clicked',
+                'A Cosign verifier'
+              ],
+              answerIndex: 1,
+              xp: 20,
+              hint: 'The model proposes. The harness decides and runs.'
+            }
+          ]
+        },
+        {
+          id: 'b02-t2',
+          title: 'Task 2: Match a request to one typed tool',
+          xp: 20,
+          intel: '<p>Use the lab to match each user request to exactly one tool. A weather question is not a refund. An order lookup needs an order id, not a city name.</p>',
+          questions: [
+            {
+              id: 'b02-q2',
+              type: 'mcq',
+              prompt: 'The user asks, "What is the status of order A19?" Which tool call is the honest match?',
+              options: [
+                '<code>get_weather({ city: "A19" })</code>',
+                '<code>lookup_order({ order_id: "A19" })</code>',
+                '<code>refund_order({})</code> with no order id',
+                '<code>run_shell({ cmd: "status A19" })</code>'
+              ],
+              answerIndex: 1,
+              xp: 20,
+              hint: 'Match the request to the tool whose arguments fit the question.'
+            }
+          ]
+        },
+        {
+          id: 'b02-t3',
+          title: 'Task 3: Return the tool result to the loop',
+          xp: 20,
+          intel: '<p>After the tool runs, the result is an observation. The next model turn should see that observation. Hiding the result, or treating a tool error as success, breaks the loop.</p>',
+          questions: [
+            {
+              id: 'b02-q3',
+              type: 'mcq',
+              prompt: 'The lookup tool returns <code>{"status":"shipped"}</code>. What should the agent do next?',
+              options: [
+                'Ignore the result and invent a delivery date',
+                'Feed the tool result back into the loop so the next decision uses the observation',
+                'Treat any tool output as a CI receipt',
+                'Call every remaining tool to be safe'
+              ],
+              answerIndex: 1,
+              xp: 20,
+              hint: 'The result is the next observation.'
+            }
+          ]
+        }
+      ]
+    },
+    /* ======================================================================
+       BEGINNER-03: A SIMPLE MULTI-STEP AGENT
+       ====================================================================== */
+    {
+      id: 'beginner-03',
+      code: 'BEGINNER-03',
+      trackBadge: 'BEGINNER-03 // MULTI-STEP LOOP',
+      title: 'A Simple Multi-Step Agent',
+      subtitle: 'A small agent can look up a fact, decide, and then answer. Each step uses the previous observation. Stop when the goal is met.',
+      durationLabel: '35m brief · 1–2h practice',
+      codename: 'Step Loop',
+      pacing: 'BEGINNER-03',
+      pillar: 'MULTI-STEP LOOP',
+      drill: 'BEGINNER-03',
+      difficulty: 'Easy',
+      estimatedMin: 35,
+      icon: '↻',
+      badgeId: 'beginner-step-loop',
+      labId: 'beginner-step-loop',
+      labTitle: 'BEGINNER-03 // Order a three-step agent loop',
+      careerCard: {
+        heading: 'Career Translation // Beginner Practice',
+        resumeBullet:
+          'This beginner room is local practice. Do not claim CI attestation, Cosign signatures, or production metrics from it.',
+        interviewQuestion:
+          'Walk through a three-step agent that looks up an order, decides whether a refund is allowed, and then replies.',
+        interviewTalkingPoints: [
+          'Step 1 gathers the missing fact with a tool.',
+          'Step 2 decides using that observation, not a guess.',
+          'Step 3 answers or acts, then stops. Extra steps after the goal is met are waste, not intelligence.'
+        ]
+      },
+      tasks: [
+        {
+          id: 'b03-t1',
+          title: 'Task 1: Put the steps in order',
+          xp: 20,
+          intel: '<p>A simple multi-step agent for "Can I refund order A19?" is:</p><ol><li>Call <code>lookup_order</code> for A19.</li><li>Read the status and decide whether a refund is allowed.</li><li>Reply with that decision and stop.</li></ol><p>Answering before the lookup is a guess. Looking up again after the reply is a loop with no stop.</p>',
+          questions: [
+            {
+              id: 'b03-q1',
+              type: 'mcq',
+              prompt: 'What is the correct first step for "Can I refund order A19?"',
+              options: [
+                'Reply "yes" immediately so the user is not waiting',
+                'Look up order A19 and wait for the tool result',
+                'Refund every recent order',
+                'Submit a CI workflow'
+              ],
+              answerIndex: 1,
+              xp: 20,
+              hint: 'The agent does not yet know the order status.'
+            }
+          ]
+        },
+        {
+          id: 'b03-t2',
+          title: 'Task 2: Use the observation, then stop',
+          xp: 20,
+          intel: '<p>Use the lab to order the three steps. After the lookup returns <code>status: delivered_40_days_ago</code>, the decision step can refuse the refund. The reply step should state that decision. Then the loop stops.</p>',
+          questions: [
+            {
+              id: 'b03-q2',
+              type: 'mcq',
+              prompt: 'The lookup says the order was delivered 40 days ago, and refunds are allowed only within 30 days. What should the agent do?',
+              options: [
+                'Refund anyway because the user asked',
+                'Refuse the refund, explain the 30-day rule, and stop',
+                'Call lookup_order again with no new information',
+                'Claim a CI-verified refund policy'
+              ],
+              answerIndex: 1,
+              xp: 20,
+              hint: 'Use the observation. Then stop.'
+            }
+          ]
+        },
+        {
+          id: 'b03-t3',
+          title: 'Task 3: Know when this track ends',
+          xp: 20,
+          intel: '<p>You now have the beginner loop: goal, tool call, observation, decision, stop. Intermediate rooms start at ROOM-00, where the same loop is wrapped in a fail-closed verifier. This beginner room still has no CI test file and no attestation.</p>',
+          questions: [
+            {
+              id: 'b03-q3',
+              type: 'mcq',
+              prompt: 'After this beginner track, where does the Intermediate track start?',
+              options: [
+                'ROOM-04, because production security comes first',
+                'ROOM-00, Fail-Closed Triage & Verifier Contract',
+                'A new syllabus that replaces ROOM-00 through ROOM-09',
+                'The Capstone, with no rooms in between'
+              ],
+              answerIndex: 1,
+              xp: 20,
+              hint: 'Intermediate starts at the first production room, ROOM-00.'
+            }
+          ]
+        }
+      ]
+    },
+
     /* ======================================================================
        ROOM 00: FAIL-CLOSED TRIAGE & VERIFIER CONTRACT
        ====================================================================== */

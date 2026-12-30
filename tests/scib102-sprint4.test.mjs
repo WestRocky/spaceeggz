@@ -73,7 +73,7 @@ test('canonical provenance contains exactly 11 artifacts and only recorded main 
   assert.doesNotMatch(read('public/js/data/provenanceManifest.js'), /Matrix Spec Ready · Awaiting Run/);
 
   for (const [i, row] of m.artifacts.entries()) {
-    if (i < 10) assert.equal(row.title, AB.DATA.rooms[i].title);
+    if (i < 10) assert.equal(row.title, AB.DATA.rooms.filter((room) => String(room.id).startsWith('room-'))[i].title);
     const expected = EXPECTED_JOBS[row.artifactId];
     assert.ok(expected, row.artifactId);
     assert.equal(row.status, 'CI Matrix · OIDC');
@@ -247,11 +247,12 @@ test('sequential room locks, Field Manual redirects, and Foundations remain inta
     assert.equal(AB.Store.getRoomGateState('room-' + String(n).padStart(2, '0')).status, 'LOCKED');
   }
   const solved = {};
+  const productionRooms = AB.DATA.rooms.filter((room) => String(room.id).startsWith('room-'));
   for (let n = 0; n < 9; n++) {
-    const questions = AB.DATA.rooms[n].tasks.flatMap((t) => t.questions);
+    const questions = productionRooms[n].tasks.flatMap((t) => t.questions);
     questions.slice(0, -1).forEach((q) => { solved[q.id] = true; });
     AB.Store.hydrate({ solvedQuestions: { ...solved } });
-    const next = AB.DATA.rooms[n + 1].id;
+    const next = productionRooms[n + 1].id;
     assert.equal(AB.Store.getRoomGateState(next).status, 'LOCKED');
     solved[questions.at(-1).id] = true;
     AB.Store.hydrate({ solvedQuestions: { ...solved } });

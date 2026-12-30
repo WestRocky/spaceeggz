@@ -148,7 +148,14 @@ const DIRECT_ROUTES = [
   { path: '/capstone', heading: /Build a production agent project as you learn/i },
   { path: '/operator/reference', heading: /Example portfolio|Reference Showcase|SpaceEggz/i },
   { path: '/operator/WestRocky', heading: /WestRocky|Operator/i },
-  { path: '/room/08', heading: /ROOM-08|Room 08|Sandbox/i }
+  { path: '/room/08', heading: /ROOM-08|Room 08|Sandbox/i },
+  { path: '/learning-path', heading: /Learning Path/i },
+  { path: '/beginner', heading: /Beginner Track/i },
+  { path: '/beginner/01', heading: /What an AI Agent Is/i },
+  { path: '/beginner/02', heading: /Tool Calling/i },
+  { path: '/beginner/03', heading: /A Simple Multi-Step Agent/i },
+  { path: '/intermediate', heading: /Intermediate Track/i },
+  { path: '/mastery', heading: /Mastery Track/i }
 ];
 
 test.describe('History API routing', () => {
@@ -205,6 +212,34 @@ test.describe('History API routing', () => {
     await expect.poll(() => new URL(page.url()).pathname).toBe('/foundations');
     await expect(page.locator('#main-content')).toContainText(/Engineering Foundations Primer/i);
     expect(diagnostics.consoleErrors).toEqual([]);
+  });
+
+  test('homepage chooser routes new, building, and production learners to the matching track', async ({ page }) => {
+    const diagnostics = await attachDiagnostics(page);
+    await page.goto(spa.base + '/', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-homepage-chooser]')).toBeVisible();
+
+    await page.locator('[data-homepage-choice="beginner"]').click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/beginner');
+    await expect(page.locator('#main-content')).toContainText(/What an AI Agent Is/i);
+
+    await page.goto(spa.base + '/', { waitUntil: 'networkidle' });
+    await page.locator('[data-homepage-choice="intermediate"]').click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/intermediate');
+    await expect(page.locator('#main-content')).toContainText(/Fail-Closed Triage/i);
+
+    await page.goto(spa.base + '/', { waitUntil: 'networkidle' });
+    await page.locator('[data-homepage-choice="mastery"]').click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/mastery');
+    await expect(page.locator('#main-content')).toContainText(/Multi-Agent Taint Provenance/i);
+    expect(diagnostics.consoleErrors).toEqual([]);
+  });
+
+  test('legacy hash beginner routes normalize to clean History API paths', async ({ page }) => {
+    await page.goto(spa.base + '/#/beginner/02', { waitUntil: 'networkidle' });
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/beginner/02');
+    expect(new URL(page.url()).hash).toBe('');
+    await expect(page.locator('#main-content')).toContainText(/Tool Calling/i);
   });
 
   test('static manifests are served directly with non-HTML content types', async ({ request }) => {

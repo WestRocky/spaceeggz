@@ -85,7 +85,7 @@ test('Honest dual time-framing badges across all 10 rooms + Learning Path effort
     'room-08': '90m brief · 8–10h crucible',
     'room-09': '90m brief · 8–10h crucible'
   };
-  for (const room of AB.DATA.rooms) {
+  for (const room of AB.DATA.rooms.filter((item) => String(item.id).startsWith('room-'))) {
     assert.equal(room.durationLabel, expected[room.id], `${room.id} dual duration badge`);
   }
   const app = readFileSync('public/js/app.js', 'utf8');

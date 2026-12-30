@@ -246,11 +246,12 @@ test('ROOM-01 through ROOM-09 remain strictly sequential at 3/3', () => {
   }
   for (let n = 0; n < 9; n++) {
     const solved = through(AB, n);
-    const current = AB.DATA.rooms[n];
+    const productionRooms = AB.DATA.rooms.filter((room) => String(room.id).startsWith('room-'));
+    const current = productionRooms[n];
     const lastQuestion = current.tasks.at(-1).questions.at(-1).id;
     delete solved[lastQuestion];
     AB.Store.hydrate({ solvedQuestions: solved });
-    const next = AB.DATA.rooms[n + 1].id;
+    const next = productionRooms[n + 1].id;
     assert.equal(AB.Store.getRoomGateState(next).status, 'LOCKED', next + ' with 2/3');
     solved[lastQuestion] = true;
     AB.Store.hydrate({ solvedQuestions: solved });
