@@ -13,10 +13,12 @@ import {
   curriculumLabel,
   curriculumSplit,
   glossaryTerms,
+  gradingPlanFor,
   pageMeta,
   publicRoutes,
   rooms,
   roomsForTrack,
+  stylesForRoute,
   tracks
 } from "../public/js/data/rooms.config.js";
 
@@ -79,7 +81,7 @@ const FAQS = [
   ["Who operates SpaceEggz?", "Space Eggz LLC (Colorado, USA) builds and operates spaceeggz.com, the public curriculum repositories, and the attestation model."],
   ["Is SpaceEggz free?", "Yes. The rooms on spaceeggz.com are free to use. GitHub and optional AI assistants have their own plans if you choose to use them."],
   ["What is Proof of Work?", "Proof of Work is a public GitHub Actions run, commit SHA, and inspectable artifacts. Local browser checkpoints are pacing tools, not hiring evidence."],
-  ["Are beginner rooms CI-attested?", "No. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-03 are local concept checks with no CI test file and no Cosign signature."],
+  ["Are beginner rooms CI-attested?", "No. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-03 are server-graded practice with no CI test file and no Cosign signature."],
   ["Can I skip rooms?", "Read-only previews stay available. Submission and attestation stay sequential. The placement diagnostic recommends a starting point and does not unlock rooms."],
   ["Where is my progress saved?", "Guests keep progress in this browser. Signed-in progress also saves to the SpaceEggz cloud account."],
   ["How do I reset a password?", "Use Forgot password? in Sign In. If outbound email is not bound on this deployment, the form fails closed and you can email security@spaceeggz.com from the registered address."],
@@ -126,9 +128,12 @@ function fallbackButton(path) {
 
 function lessonBody(room) {
   const content = playbookRoom(room.id);
-  const tasks = ((content && content.tasks) || []).map((task) => {
+  const plan = gradingPlanFor(room);
+  const tasks = ((content && content.tasks) || []).map((task, idx, list) => {
     const prompts = (task.questions || []).map((question) => `<li>${escapeHtml(stripTags(question.prompt || question.id))}</li>`).join("");
-    return `<li><strong>${escapeHtml(task.title)}</strong>${task.intel ? `<p>${escapeHtml(stripTags(task.intel))}</p>` : ""}${prompts ? `<ul>${prompts}</ul>` : ""}</li>`;
+    const ciTask = plan && plan.ciGate && idx === list.length - 1;
+    const label = plan ? (ciTask ? plan.ciLabel : plan.practiceLabel) : "";
+    return `<li><strong>${escapeHtml(task.title)}</strong>${label ? ` <span class="tag ${ciTask ? "tag-cyan" : "tag-muted"}" data-task-grade-kind="${ciTask ? "ci" : "server"}">${escapeHtml(label)}</span>` : ""}${task.intel ? `<p>${escapeHtml(stripTags(task.intel))}</p>` : ""}${prompts ? `<ul>${prompts}</ul>` : ""}</li>`;
   }).join("");
   const starter = starterFor(room);
   const mockNote = room.track === "beginner" || room.track === "builder"
@@ -237,7 +242,8 @@ function fallbackHtml(meta) {
       <div class="eyebrow">${escapeHtml(lesson.code)}</div>
       <h1>${escapeHtml(meta.h1)}</h1>
       <p>${escapeHtml(lesson.summary)}</p>
-      <p>${escapeHtml(lesson.disclaimer || "Local practice only. Not hiring evidence.")}</p>
+      <p>${escapeHtml(lesson.disclaimer || "Server-graded practice. Not hiring evidence.")}</p>
+      ${gradingPlanFor(lesson) ? `<p class="muted" data-grading-plan="${escapeHtml(lesson.id)}">${escapeHtml(gradingPlanFor(lesson).summary)}</p>` : ""}
       ${lessonBody(lesson)}
       ${fallbackButton(path)}
     </section>`;
@@ -324,6 +330,29 @@ const FULL_SCRIPTS = `  <script type="module" src="/js/data/rooms.config.js"></s
   <script defer src="/js/githubPow.js"></script>
   <script defer src="/js/studyBot.js"></script>`;
 
+const HOME_SCRIPTS = `  <script type="module" src="/js/data/rooms.config.js"></script>
+  <script defer src="/js/roomIdentity.js"></script>
+  <script defer src="/js/data/playbookData.js"></script>
+  <script defer src="/js/data/badges.js"></script>
+  <script defer src="/js/data/provenanceManifest.js"></script>
+  <script defer src="/js/data/referenceTelemetry.js"></script>
+  <script defer src="/js/state/store.js"></script>
+  <script defer src="/js/components/attackBox.js"></script>
+  <script defer src="/js/utils/viewMode.js"></script>
+  <script defer src="/js/sitePages.js"></script>
+  <script defer src="/js/gradeClient.js"></script>
+  <script defer src="/js/app.js"></script>
+  <script defer src="/js/modals.js"></script>
+  <script defer src="/js/auth.js"></script>
+  <script defer src="/js/githubPow.js"></script>
+  <script defer src="/js/studyBot.js"></script>`;
+
+function stylesheetsFor(path) {
+  return stylesForRoute(path)
+    .map((href) => `  <link rel="stylesheet" href="${href}" />`)
+    .join("\n");
+}
+
 function scriptsFor(path) {
   const light = path === "/privacy" || path === "/terms" || path === "/about" || path === "/faq" || path === "/glossary" || path === "/contact";
   const practice = path === "/beginner" || path.startsWith("/beginner/") || path === "/builder" || path.startsWith("/builder/") || path === "/placement";
@@ -347,6 +376,7 @@ function scriptsFor(path) {
   <script defer src="/js/modals.js"></script>
   <script defer src="/js/auth.js"></script>`;
   }
+  if (path === "/") return HOME_SCRIPTS;
   const roomMatch = path.match(/^\/room\/0([0-9])/);
   const keepRoom = roomMatch ? roomMatch[1] : null;
   return FULL_SCRIPTS
@@ -396,8 +426,12 @@ function applyMeta(html, meta) {
   if (meta.path === "/") {
     const split = curriculumSplit();
     out = out.replace(
-      /Start with [^<]+A pre-flight Python and Git primer sits between Beginner and (?:Intermediate|Builder)\./,
-      `Start with ${split.sentence}. A pre-flight Python and Git primer sits between Beginner and Builder.`
+      /<h1>[^<]*<\/h1>/,
+      `<h1>${escapeHtml(meta.h1)}</h1>`
+    );
+    out = out.replace(
+      /<p>\s*(?:Free, hands-on rooms for|The learning path is)[\s\S]*?<\/p>/,
+      `<p>Start with ${split.sentence}. A pre-flight Python and Git primer sits between Beginner and Builder.</p>`
     );
   }
   if (meta.path !== "/") {
@@ -435,6 +469,10 @@ function applyMeta(html, meta) {
       out = out.replace('class="nav-btn nav-btn-dossier" data-view="operator"', 'class="nav-btn nav-btn-dossier active" data-view="operator"');
     }
   }
+  out = out.replace(
+    /(?:  <link rel="stylesheet" href="\/styles\/[^"]+" \/>\n)+/,
+    `${stylesheetsFor(meta.path)}\n`
+  );
   out = out.replace(
     /<!-- Scripts \([^)]*\) -->[\s\S]*?(?=\n\n  <div id="local-state-overlay")/,
     `<!-- Scripts (route-split for Cloudflare Pages) -->\n${scriptsFor(meta.path)}\n`
@@ -506,7 +544,7 @@ const llms = `# SpaceEggz — Fail-Closed AI Agent Engineering
 > SpaceEggz (https://spaceeggz.com) is a free, hands-on AI security-engineering curriculum operated by Space Eggz LLC (GitHub: WestRocky). It teaches builders to engineer AI agents that fail safely through fail-closed verifiers, secret hygiene, cryptographic approval gates, LangGraph routing, and metered eval telemetry—backed by CI-verified proof of work rather than self-reported certificates. Unrelated to any .io or gaming domains.
 
 ## Core Pedagogical Model
-- **${curriculumSplit().sentence}.** ${curriculumLabel()} Beginner and Builder rooms are local concept checks with no CI attestation. The Foundations Primer and Builder track sit between BEGINNER-03 and ROOM-00.
+- **${curriculumSplit().sentence}.** ${curriculumLabel()} Beginner and Builder rooms are server-graded practice with no CI attestation. The Foundations Primer and Builder track sit between BEGINNER-03 and ROOM-00.
 - **Fail-Closed Verification & Harnessed Tool Use:** Eval gates reject skipped, malformed, or unapproved agent actions; approvals, secret hygiene, and sandbox boundaries sit outside the model so prompts cannot bypass them.
 - **Auditable Telemetry & Cryptographic Attestation:** Pass rates, latency, and metered cost are recorded from CI artifacts. Passing runs are attested via keyless GitHub Actions OIDC and Sigstore/Cosign signatures.
 

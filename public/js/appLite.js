@@ -21,9 +21,11 @@
     const lab = String(room.labId || '').startsWith('builder-')
       ? (window.AgentBox.BuilderHandsOn ? window.AgentBox.BuilderHandsOn.render(room.labId) : '')
       : (window.AgentBox.BeginnerHandsOn ? window.AgentBox.BeginnerHandsOn.render(room.labId) : '');
-    const tasks = (content.tasks || []).map((task) => `
+    const plan = registry() && typeof registry().gradingPlanFor === 'function' ? registry().gradingPlanFor(roomId) : null;
+    const tasks = (content.tasks || []).map((task, idx) => `
       <section class="panel">
         <h2>${escapeHtml(task.title)}</h2>
+        ${plan ? `<p class="muted" data-task-grade-kind="${plan.ciGate && idx === content.tasks.length - 1 ? 'ci' : 'server'}">${escapeHtml(plan.ciGate && idx === content.tasks.length - 1 ? plan.ciLabel : plan.practiceLabel)}</p>` : ''}
         <div>${task.intel || ''}</div>
         ${(task.questions || []).filter((q) => q.type === 'mcq').map((q) => `
           <article class="panel">
@@ -39,6 +41,7 @@
           <div class="eyebrow">${escapeHtml(room.code)}</div>
           <h1>${escapeHtml(room.code)}: ${escapeHtml(room.title)}</h1>
           <p class="muted">${escapeHtml(room.summary)}</p>
+          ${plan ? `<p class="muted" data-grading-plan="${escapeHtml(room.id)}">${escapeHtml(plan.summary)}</p>` : ''}
         </div>
       </section>
       ${tasks}

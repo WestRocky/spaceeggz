@@ -169,7 +169,7 @@ async function attachDiagnostics(page) {
 }
 
 const DIRECT_ROUTES = [
-  { path: '/', heading: /Learn to build AI agents that fail safely/i },
+  { path: '/', heading: /Start with Beginner, then Builder, then the security tracks/i },
   { path: '/start-here', heading: /Start Here/i },
   { path: '/foundations', heading: /Engineering Foundations Primer/i },
   { path: '/capstone', heading: /Build a production agent project as you learn/i },

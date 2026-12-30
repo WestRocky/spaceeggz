@@ -280,7 +280,7 @@ function primerHtml(html) {
 }
 
 test('index.html loads roomPrimers.js alongside roomVideos.js', () => {
-  const html = readFileSync('public/index.html', 'utf8');
+  const html = readFileSync('public/room/00/index.html', 'utf8');
   const videosAt = html.indexOf('src="/js/data/roomVideos.js"');
   const primersAt = html.indexOf('src="/js/data/roomPrimers.js"');
   assert.ok(videosAt >= 0, 'roomVideos.js is included');

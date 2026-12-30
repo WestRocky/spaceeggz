@@ -18,7 +18,8 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon.png" type="image/png" sizes="128x128" />
-  <link rel="stylesheet" href="/styles/main.css" />
+  <link rel="stylesheet" href="/styles/core.css" />
+  <link rel="stylesheet" href="/styles/room.css" />
   <script>
     (function () {
       var hash = window.location.hash || '';
@@ -161,8 +162,9 @@
       <div class="eyebrow">ROOM-06</div>
       <h1>ROOM-06: Observability &amp; CI/CD Eval Gates</h1>
       <p>Scrub OpenTelemetry spans in src/observability_gate.py, attribute workflow_id/model_name cost, and fail CI on eval regressions via artifacts/eval_summary.json.</p>
-      <p>Local practice only. Not hiring evidence.</p>
-      <ol class="start-plain-list"><li><strong>Task 1: Span Redaction, Cost Attribution &amp; Eval-Gate Diagnostics</strong><p>Complete the 3 observability diagnostics covering span redaction, workflow_id/model_name cost attribution, and a fail-closed eval gate.</p><ul><li>Verify all 3 span-redaction, cost-attribution, and eval-gate diagnostics.</li></ul></li><li><strong>Task 2: Harden observability_gate.py &amp; Verify Eval-Gate Digest</strong><p>Harden the offline observability_gate.py starter against eval_obs_fixtures.jsonl (10 drill-scale records), run uv run python verify_room06.py , and submit the resulting bare digest. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</p><ul><li>Submit the bare digest printed by verify_room06.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</li></ul></li><li><strong>Task 3: CI-Gated Proof of Work (Observability Gate)</strong><p>Ship src/observability_gate.py , tests/test_observability_gate.py , artifacts/eval_summary.json , and SHA-pinned .github/workflows/room06-gate.yml to reach 3/3 and unlock ROOM-07. ROOM-06 is a pure pytest gate (Gate Script: N/A).</p><ul><li>Verify your ROOM-06 GitHub Actions run URL to reach 3/3 and unlock ROOM-07.</li></ul></li></ol>
+      <p>Server-graded practice. Not hiring evidence.</p>
+      <p class="muted" data-grading-plan="room-06">Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate.</p>
+      <ol class="start-plain-list"><li><strong>Task 1: Span Redaction, Cost Attribution &amp; Eval-Gate Diagnostics</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Complete the 3 observability diagnostics covering span redaction, workflow_id/model_name cost attribution, and a fail-closed eval gate.</p><ul><li>Verify all 3 span-redaction, cost-attribution, and eval-gate diagnostics.</li></ul></li><li><strong>Task 2: Harden observability_gate.py &amp; Verify Eval-Gate Digest</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Harden the offline observability_gate.py starter against eval_obs_fixtures.jsonl (10 drill-scale records), run uv run python verify_room06.py , and submit the resulting bare digest. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</p><ul><li>Submit the bare digest printed by verify_room06.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</li></ul></li><li><strong>Task 3: CI-Gated Proof of Work (Observability Gate)</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">CI attestation gate</span><p>Ship src/observability_gate.py , tests/test_observability_gate.py , artifacts/eval_summary.json , and SHA-pinned .github/workflows/room06-gate.yml to reach 3/3 and unlock ROOM-07. ROOM-06 is a pure pytest gate (Gate Script: N/A).</p><ul><li>Verify your ROOM-06 GitHub Actions run URL to reach 3/3 and unlock ROOM-07.</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> Observability &amp; CI/CD Eval Gate</p>
       <pre class="prerender-starter"><code>&quot;&quot;&quot;ROOM-06 starter (intentionally vulnerable observability gate).&quot;&quot;&quot;
 def evaluate_event(record):

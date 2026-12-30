@@ -197,6 +197,19 @@ node scripts/compute-canonical-hashes.mjs --github owner/repo@main
 
 Set `EXPECTED_WORKFLOW_SHA256`, `EXPECTED_GATE_SCRIPT_SHA256`, and `VERIFICATION_SIGNING_SECRET` on the Pages project.
 
+### Grade receipt secret rotation
+
+Guest solve receipts are HMAC-signed with `GRADE_RECEIPT_SECRET`. Each receipt carries key version `kid` (`GRADE_RECEIPT_KEY_ID`, default `v1`) and an expiry 180 days after issue. Verification fails closed when the secret is missing, the signature is wrong, the key version is unknown, or the receipt is expired.
+
+To rotate without silently dropping still-valid progress:
+
+1. Set `GRADE_RECEIPT_SECRET_PREVIOUS` to the current secret and `GRADE_RECEIPT_PREVIOUS_KEY_ID` to the current key id.
+2. Set `GRADE_RECEIPT_SECRET` to the new secret and `GRADE_RECEIPT_KEY_ID` to a new id such as `v2`.
+3. Leave the previous secret in place until outstanding receipts reach their 180-day expiry.
+4. Remove `GRADE_RECEIPT_SECRET_PREVIOUS` and `GRADE_RECEIPT_PREVIOUS_KEY_ID` after that window.
+
+Signed-in progress lives in D1 `gate_results` and does not depend on receipt signatures. No D1 migration is required for rotation.
+
 Use two separate GitHub fine-grained PATs. Do not combine them:
 
 - `GITHUB_TOKEN` — read-only (`Contents: Read`, `Actions: Read`). Used only by artifact/workflow verification (`functions/_lib/verifyArtifact.js`, `functions/_lib/evalArtifact.js`). Required to download the immutable `eval-results` JSON artifact. Never used for grader dispatch.

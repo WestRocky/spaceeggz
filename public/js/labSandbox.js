@@ -77,7 +77,7 @@ window.AgentBox.LabSandbox = (function () {
             };
             return exported(item.goal, mockModel, tools, { maxSteps: item.maxSteps });
           }
-          if (data.questionId === 'bld02-lab') return exported(item.query, bundle.chunks);
+          if (data.questionId === 'bld02-lab') return exported(item.query, bundle.corpus);
           if (data.questionId === 'bld03-lab') {
             const result = exported(agents()[item.agent]);
             return typeof result === 'function' ? result() : result;

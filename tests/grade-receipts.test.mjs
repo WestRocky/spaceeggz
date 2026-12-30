@@ -22,6 +22,9 @@ test('guest receipts mint only when the secret is present and reject forgeries',
   const env = { GRADE_RECEIPT_SECRET: 'local-test-receipt-secret' };
   const receipt = await mintReceipt(env, 'b01-q1');
   assert.equal(receipt.payload.questionId, 'b01-q1');
+  assert.equal(receipt.payload.v, 2);
+  assert.equal(receipt.payload.kid, 'v1');
+  assert.equal(typeof receipt.payload.exp, 'string');
   const ok = await verifyReceipt(env, receipt);
   assert.equal(ok.ok, true);
 
@@ -110,4 +113,27 @@ test('verify accepts a batch of receipts in one request', async () => {
   const body = await verified.json();
   assert.equal(body.verifiedSolves['b01-q1'], true);
   assert.equal(body.verifiedSolves['r00-t2-digest'], true);
+});
+
+test('receipts expire and a previous key still verifies during rotation', async () => {
+  const env = { GRADE_RECEIPT_SECRET: 'local-test-receipt-secret', GRADE_RECEIPT_KEY_ID: 'v1' };
+  const receipt = await mintReceipt(env, 'b01-q1');
+  const expired = {
+    payload: { ...receipt.payload, exp: new Date(Date.now() - 1000).toISOString() },
+    signature: receipt.signature
+  };
+  assert.equal((await verifyReceipt(env, expired)).ok, false);
+
+  const rotated = {
+    GRADE_RECEIPT_SECRET: 'rotated-receipt-secret',
+    GRADE_RECEIPT_KEY_ID: 'v2',
+    GRADE_RECEIPT_SECRET_PREVIOUS: 'local-test-receipt-secret',
+    GRADE_RECEIPT_PREVIOUS_KEY_ID: 'v1'
+  };
+  const stillValid = await verifyReceipt(rotated, receipt);
+  assert.equal(stillValid.ok, true);
+  const fresh = await mintReceipt(rotated, 'b01-q1');
+  assert.equal(fresh.payload.kid, 'v2');
+  assert.equal((await verifyReceipt(rotated, fresh)).ok, true);
+  assert.equal((await verifyReceipt({ GRADE_RECEIPT_SECRET: 'rotated-receipt-secret', GRADE_RECEIPT_KEY_ID: 'v2' }, receipt)).ok, false);
 });

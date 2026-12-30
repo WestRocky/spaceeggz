@@ -85,7 +85,7 @@ test('primary top navigation bar includes Foundations and Builder', () => {
   assert.match(html, /data-quicknav-route>Engineering Foundations Primer/);
   const app = readFileSync('public/js/app.js', 'utf8');
   assert.match(app, /Missing any of these\? Complete the Engineering Foundations Primer →/);
-  assert.match(app, /Learn to build AI agents that fail safely\./);
+  assert.match(app, /Start with Beginner, then Builder, then the security tracks\./);
 });
 
 test('spaceeggz_foundations_v1 local state never leaks into Public Dossier artifacts or AgentBox.Store', () => {
@@ -355,7 +355,7 @@ test('Foundations preserves local checkbox progress, boundary banner, Graduation
 });
 
 test('Foundations lesson data loads before its renderer and stays out of telemetry and dossiers', () => {
-  const index = readFileSync('public/index.html', 'utf8');
+  const index = readFileSync('public/foundations/index.html', 'utf8');
   const dataAt = index.indexOf('src="/js/data/foundationsData.js"');
   const renderAt = index.indexOf('src="/js/foundations.js"');
   assert.ok(dataAt >= 0 && renderAt > dataAt);

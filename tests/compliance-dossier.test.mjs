@@ -242,7 +242,7 @@ test('reference and local dossiers render the Regulatory and Risk Alignment sect
   assert.match(app, /operatorHandle === 'reference'/);
   assert.match(app, /operatorHandle === 'me'/);
   assert.match(app, /OperatorProfile.bind\(root\)/);
-  const html = readFileSync('public/index.html', 'utf8');
+  const html = readFileSync('public/operator/reference/index.html', 'utf8');
   assert.match(html, /\/js\/data\/complianceMappings\.js/);
   assert.ok(html.indexOf('complianceMappings.js') < html.indexOf('operatorProfile.js'));
 });

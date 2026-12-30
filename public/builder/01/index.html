@@ -18,7 +18,8 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon.png" type="image/png" sizes="128x128" />
-  <link rel="stylesheet" href="/styles/main.css" />
+  <link rel="stylesheet" href="/styles/core.css" />
+  <link rel="stylesheet" href="/styles/practice.css" />
   <script>
     (function () {
       var hash = window.location.hash || '';
@@ -162,7 +163,8 @@
       <h1>BUILDER-01: Multi-Tool Loop With State</h1>
       <p>A real loop keeps state, calls more than one tool, honors max steps, and handles tool errors.</p>
       <p>This builder room teaches a multi-tool loop with a labeled mock model and server-side checks.</p>
-      <ol class="start-plain-list"><li><strong>Task 1: Keep state across tool calls</strong><p>Write runAgentLoop(goal, mockModel, tools, options) . The mock model is deterministic and labeled as a mock. No paid API key is required.</p><ul><li>What must a multi-tool loop keep between steps?</li></ul></li><li><strong>Task 2: Handle tool errors</strong><p>If a tool throws or returns an error, the loop records the failure and stops.</p><ul><li>A tool throws. What should the loop do?</li></ul></li><li><strong>Task 3: Honor the step budget</strong><p>Submit the hands-on loop. Server grading uses hidden goals. This room has no CI attestation.</p><ul><li>The mock model keeps requesting tools. What stops the loop?</li><li>Submit runAgentLoop for server grading.</li></ul></li></ol>
+      <p class="muted" data-grading-plan="builder-01">Every task in this lesson is server-graded practice. This lesson has no CI attestation gate.</p>
+      <ol class="start-plain-list"><li><strong>Task 1: Keep state across tool calls</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Write runAgentLoop(goal, mockModel, tools, options) . The mock model is deterministic and labeled as a mock. No paid API key is required.</p><ul><li>What must a multi-tool loop keep between steps?</li></ul></li><li><strong>Task 2: Handle tool errors</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>If a tool throws or returns an error, the loop records the failure and stops.</p><ul><li>A tool throws. What should the loop do?</li></ul></li><li><strong>Task 3: Honor the step budget</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Submit the hands-on loop. Server grading uses hidden goals. This room has no CI attestation.</p><ul><li>The mock model keeps requesting tools. What stops the loop?</li><li>Submit runAgentLoop for server grading.</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> Write a multi-tool loop with state</p>
       <pre class="prerender-starter"><code>function runAgentLoop(goal, mockModel, tools, options) {
   // mockModel is a deterministic mock, not a live paid model.

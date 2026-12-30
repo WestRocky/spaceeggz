@@ -1,0 +1,81 @@
+fieldset,
+.beginner-lab fieldset,
+.beginner-trace {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  margin: 10px 0;
+  padding: 10px 12px;
+}
+
+.beginner-choice-row,
+.beginner-lab-actions,
+.beginner-step-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.beginner-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.beginner-match-row select,
+.beginner-lab select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-primary);
+}
+
+[data-foundations-chooser-note] a,
+[data-foundations-skip] a {
+  color: var(--neon-cyan);
+}
+
+.beginner-match-row {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.beginner-step-list {
+  padding-left: 18px;
+}
+
+.beginner-step {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.beginner-lab-feedback.is-pass { color: var(--lime); }
+.beginner-lab-feedback.is-fail { color: var(--crimson-bright); }
+
+.beginner-code {
+  width: 100%;
+  min-height: 220px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.beginner-code-label {
+  display: block;
+  margin: 10px 0 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}

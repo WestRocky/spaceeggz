@@ -47,9 +47,9 @@ try {
   await waitFor('http://127.0.0.1:8788/');
   const home = await fetch('http://127.0.0.1:8788/');
   const homeHtml = await home.text();
-  if (!homeHtml.includes('AGENTBOX')) throw new Error('Root page is not AgentBox');
+  if (!homeHtml.includes('SpaceEggz')) throw new Error('Root page is not SpaceEggz');
   if (homeHtml.includes('west@agentbox')) throw new Error('AgentBox still has personal prompt');
-  if (!homeHtml.includes('/favicon.ico') || !homeHtml.includes('/styles/main.css')) {
+  if (!homeHtml.includes('/favicon.ico') || !homeHtml.includes('/styles/core.css')) {
     throw new Error('Root AgentBox page is missing favicon or stylesheet links');
   }
 

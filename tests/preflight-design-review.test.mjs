@@ -167,7 +167,8 @@ test('Fix 2: jump link intercepts clicks so the SPA hash route is preserved', ()
   const app = readFileSync('public/js/app.js', 'utf8');
   assert.match(app, /root\.querySelectorAll\('\[data-phase-jump\]'\)\.forEach\(link => \{\s*link\.addEventListener\('click', \(event\) => \{\s*event\.preventDefault\(\);\s*const target = document\.getElementById\(link\.dataset\.phaseJump\);\s*if \(target\) target\.scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\);/);
   const index = readFileSync('public/index.html', 'utf8');
-  assert.ok(index.indexOf('/js/roomPhase.js') < index.indexOf('/js/app.js'), 'roomPhase.js loads before app.js');
+  const roomHtml = readFileSync('public/room/00/index.html', 'utf8');
+  assert.ok(roomHtml.indexOf('/js/roomPhase.js') < roomHtml.indexOf('/js/app.js'), 'roomPhase.js loads before app.js');
   const css = readFileSync('public/styles/main.css', 'utf8');
   for (const rule of ['.room-phase-banner {', '.room-phase-header {', '.phase-pill--preflight {', '.phase-jump-link {', '.phase-jump-link:hover {', '.room-phase-disclaimer {']) {
     assert.ok(css.includes(rule), `${rule} present`);

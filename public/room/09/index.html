@@ -18,7 +18,8 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon.png" type="image/png" sizes="128x128" />
-  <link rel="stylesheet" href="/styles/main.css" />
+  <link rel="stylesheet" href="/styles/core.css" />
+  <link rel="stylesheet" href="/styles/room.css" />
   <script>
     (function () {
       var hash = window.location.hash || '';
@@ -161,8 +162,9 @@
       <div class="eyebrow">ROOM-09</div>
       <h1>ROOM-09: Concurrency, Rate Limits &amp; Failure Recovery</h1>
       <p>Make duplicate webhooks no-ops with idempotency keys, retry with jittered backoff, open a circuit breaker, and park poison messages on a dead-letter queue in src/reliability.py.</p>
-      <p>Local practice only. Not hiring evidence.</p>
-      <ol class="start-plain-list"><li><strong>Task 1: Idempotency, Backoff, Breakers &amp; Dead-Letter Diagnostics</strong><p>Complete the 3 reliability diagnostics covering idempotent writes, Retry-After backoff, and circuit-breaker plus dead-letter handling.</p><ul><li>Verify all 3 idempotency, backoff, and dead-letter diagnostics.</li></ul></li><li><strong>Task 2: Harden reliability.py &amp; Verify Recovery Digest</strong><p>Harden the offline reliability.py starter against reliability_fixtures.jsonl (10 drill-scale records), run uv run python verify_room09.py , and submit the resulting bare digest. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</p><ul><li>Submit the bare digest printed by verify_room09.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</li></ul></li><li><strong>Task 3: CI-Gated Proof of Work (Reliability Worker)</strong><p>Ship src/reliability.py and tests/test_reliability.py behind .github/workflows/eval-verify.yml to reach 3/3. ROOM-09 keeps this workflow name.</p><ul><li>Verify your ROOM-09 GitHub Actions run URL to reach 3/3.</li></ul></li></ol>
+      <p>Server-graded practice. Not hiring evidence.</p>
+      <p class="muted" data-grading-plan="room-09">Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate.</p>
+      <ol class="start-plain-list"><li><strong>Task 1: Idempotency, Backoff, Breakers &amp; Dead-Letter Diagnostics</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Complete the 3 reliability diagnostics covering idempotent writes, Retry-After backoff, and circuit-breaker plus dead-letter handling.</p><ul><li>Verify all 3 idempotency, backoff, and dead-letter diagnostics.</li></ul></li><li><strong>Task 2: Harden reliability.py &amp; Verify Recovery Digest</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Harden the offline reliability.py starter against reliability_fixtures.jsonl (10 drill-scale records), run uv run python verify_room09.py , and submit the resulting bare digest. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</p><ul><li>Submit the bare digest printed by verify_room09.py. After trimming, FLAG{bare digest} and DRILL-CHECKPOINT{bare digest} are also accepted.</li></ul></li><li><strong>Task 3: CI-Gated Proof of Work (Reliability Worker)</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">CI attestation gate</span><p>Ship src/reliability.py and tests/test_reliability.py behind .github/workflows/eval-verify.yml to reach 3/3. ROOM-09 keeps this workflow name.</p><ul><li>Verify your ROOM-09 GitHub Actions run URL to reach 3/3.</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> Rate-Limit Storm &amp; Recovery Drill</p>
       <pre class="prerender-starter"><code>&quot;&quot;&quot;ROOM-09 starter (intentionally vulnerable reliability worker).&quot;&quot;&quot;
 class ReliabilityWorker:

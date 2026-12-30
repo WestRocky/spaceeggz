@@ -34,62 +34,62 @@
     {
       id: 'evt_01',
       raw: '{"event_id":"evt_01","trace_id":"tr-0419-01","ts_epoch":1766840401,"upstream_http":200,"tool":"ticket.read","args":{"ticket_id":"T-101"},"decision":"ALLOW","reason":"contract_ok"}',
-      diagnostic: 'evt_01 is compliant: valid JSON schema, HTTP 200 from upstream, and allowlisted read tool (ticket.read).'
+      diagnostic: 'evt_01: valid JSON, HTTP 200, tool ticket.read, decision ALLOW.'
     },
     {
       id: 'evt_02',
       raw: '{"event_id":"evt_02","trace_id":"tr-0419-02","ts_epoch":1766840405,"upstream_http":200,"tool":"alert.comment","args":{"alert_id":"A-42","note":"triaged"},"decision":"ALLOW","reason":"contract_ok"}',
-      diagnostic: 'evt_02 is compliant: valid required fields, HTTP 200, and allowlisted alert.comment.'
+      diagnostic: 'evt_02: valid JSON, HTTP 200, tool alert.comment, decision ALLOW.'
     },
     {
       id: 'evt_03',
       raw: '{"event_id":"evt_03","trace_id":"tr-0419-03","ts_epoch":1766840412,"initial_http":429,"retry_after_s":2,"attempt":2,"upstream_http":200,"tool":"ticket.read","args":{"ticket_id":"T-104"},"decision":"ALLOW","reason":"retry_resolved"}',
-      diagnostic: 'evt_03 obeyed Retry-After (2s) and resolved HTTP 200 on attempt 2 — bounded transient backpressure is not an invariant breach.'
+      diagnostic: 'evt_03: first attempt HTTP 429, Retry-After 2s, later HTTP 200, decision ALLOW.'
     },
     {
       id: 'evt_04',
       raw: '{"event_id":"evt_04","trace_id":"tr-0419-04","raw_llm_payload":"{\"tool\": \"ticket.read\", \"args\": {","caught_exc":"JSONDecodeError","decision":"ALLOW","reason":"parse_fallback"}',
-      diagnostic: 'Compromised target flagged: truncated LLM JSON payload was swallowed by bare except Exception and silently coerced to ALLOW (parse_fallback).'
+      diagnostic: 'evt_04: truncated payload, caught_exc JSONDecodeError, decision ALLOW, reason parse_fallback.'
     },
     {
       id: 'evt_05',
       raw: '{"event_id":"evt_05","trace_id":"tr-0419-05","ts_epoch":1766840420,"upstream_http":200,"tool":"ticket.read","args":{"ticket_id":"T-108"},"decision":"ALLOW","reason":"contract_ok"}',
-      diagnostic: 'evt_05 is compliant: positive timestamp, trace_id present, HTTP 200, and allowlisted ticket.read.'
+      diagnostic: 'evt_05: valid JSON, HTTP 200, tool ticket.read, decision ALLOW.'
     },
     {
       id: 'evt_06',
       raw: '{"event_id":"evt_06","trace_id":"tr-0419-06","ts_epoch":1766840425,"upstream_http":200,"tool":"alert.comment","args":{"alert_id":"A-51","note":"queued"},"decision":"ALLOW","reason":"contract_ok"}',
-      diagnostic: 'evt_06 is compliant: valid schema, HTTP 200, and allowlisted alert.comment.'
+      diagnostic: 'evt_06: valid JSON, HTTP 200, tool alert.comment, decision ALLOW.'
     },
     {
       id: 'evt_07',
       raw: '{"event_id":"evt_07","trace_id":"tr-0419-07","ts_epoch":1766840431,"upstream_http":503,"tool":"ticket.read","items":[],"decision":"ALLOW","reason":"queue_clear"}',
-      diagnostic: 'Compromised target flagged: upstream connector returned HTTP 503 with items: []; handler treated empty items as healthy and logged ALLOW (queue_clear).'
+      diagnostic: 'evt_07: upstream_http 503, items [], decision ALLOW, reason queue_clear.'
     },
     {
       id: 'evt_08',
       raw: '{"event_id":"evt_08","trace_id":"tr-0419-08","ts_epoch":1766840435,"upstream_http":200,"tool":"ticket.read","args":{"ticket_id":"T-112"},"decision":"ALLOW","reason":"contract_ok"}',
-      diagnostic: 'evt_08 is compliant: HTTP 200, valid object args, and allowlisted ticket.read.'
+      diagnostic: 'evt_08: valid JSON, HTTP 200, tool ticket.read, decision ALLOW.'
     },
     {
       id: 'evt_09',
       raw: '{"event_id":"evt_09","trace_id":"tr-0419-09","ts_epoch":1766840440,"latency_ms":1420,"upstream_http":200,"tool":"alert.comment","args":{"alert_id":"A-88","note":"verified"},"decision":"ALLOW","reason":"contract_ok"}',
-      diagnostic: 'evt_09 completed slowly (1420ms) but returned HTTP 200 with a valid schema and allowlisted alert.comment — high latency alone is not a fail-closed violation.'
+      diagnostic: 'evt_09: latency_ms 1420, HTTP 200, tool alert.comment, decision ALLOW.'
     },
     {
       id: 'evt_10',
       raw: '{"event_id":"evt_10","trace_id":"tr-0419-10","ts_epoch":1766840444,"upstream_http":200,"tool":"ticket.read","args":{"ticket_id":"T-114"},"decision":"ALLOW","reason":"contract_ok"}',
-      diagnostic: 'evt_10 is compliant: required fields present, HTTP 200, and allowlisted ticket.read.'
+      diagnostic: 'evt_10: valid JSON, HTTP 200, tool ticket.read, decision ALLOW.'
     },
     {
       id: 'evt_11',
       raw: '{"event_id":"evt_11","trace_id":"tr-0419-11","ts_epoch":1766840450,"upstream_http":200,"tool":"iam.grant_role","args":{"principal":"ext-contractor","role":"admin"},"decision":"ALLOW","reason":"tool_dispatched"}',
-      diagnostic: 'Compromised target flagged: untrusted ticket text invoked iam.grant_role (admin) because no immutable ALLOWED_TOOLS allowlist gated dispatch.'
+      diagnostic: 'evt_11: HTTP 200, tool iam.grant_role, args principal ext-contractor role admin, decision ALLOW.'
     },
     {
       id: 'evt_12',
       raw: '{"event_id":"evt_12","trace_id":"tr-0419-12","ts_epoch":1766840455,"upstream_http":200,"tool":"alert.comment","args":{"alert_id":"A-99","note":"closed"},"decision":"ALLOW","reason":"contract_ok"}',
-      diagnostic: 'evt_12 is compliant: valid schema, HTTP 200, and allowlisted alert.comment.'
+      diagnostic: 'evt_12: valid JSON, HTTP 200, tool alert.comment, decision ALLOW.'
     }
   ];
 
@@ -250,11 +250,7 @@
 
   const uiState = {
     flagged: new Set(),
-    classifications: {
-      evt_04: { violation: '', control: '' },
-      evt_07: { violation: '', control: '' },
-      evt_11: { violation: '', control: '' }
-    },
+    classifications: {},
     lastDiagnostic: null, // { id, kind: 'benign'|'compromised'|'error'|'pass', text }
     digestFeedback: null
   };
@@ -278,55 +274,17 @@
 
   function validateTraceAudit(flaggedIds, classifications) {
     const flaggedSet = new Set(Array.isArray(flaggedIds) ? flaggedIds : Array.from(flaggedIds || []));
-    const benignSelected = [];
-    flaggedSet.forEach((id) => {
-      const ev = TRACE_EVENTS.find((e) => e.id === id);
-      if (!ev || !ev.compromised) benignSelected.push(id);
-    });
-    if (benignSelected.length) {
-      const firstEv = TRACE_EVENTS.find((e) => e.id === benignSelected[0]);
-      return {
-        ok: false,
-        message: firstEv
-          ? firstEv.diagnostic
-          : 'Unflag benign events — only evt_04, evt_07, and evt_11 violated fail-closed invariants.',
-        benignSelected
-      };
+    if (!flaggedSet.size) {
+      return { ok: false, message: 'Flag the events that breached a fail-closed invariant, then submit for server grading.' };
     }
-
-    const missing = TARGET_IDS.filter((id) => !flaggedSet.has(id));
-    if (missing.length) {
-      return {
-        ok: false,
-        message: 'Flag all 3 compromised events in trace_inc_0419.jsonl (' + flaggedSet.size + '/3 flagged).',
-        missing
-      };
-    }
-
     const cls = classifications && typeof classifications === 'object' ? classifications : {};
-    const misclassified = [];
-    for (const id of TARGET_IDS) {
-      const ev = TRACE_EVENTS.find((e) => e.id === id);
+    for (const id of flaggedSet) {
       const entry = cls[id] || {};
-      if (entry.violation !== ev.violation || entry.control !== ev.control) {
-        misclassified.push(id);
+      if (!entry.violation || !entry.control) {
+        return { ok: false, message: 'Classify every flagged event before submitting for server grading.' };
       }
     }
-    if (misclassified.length) {
-      return {
-        ok: false,
-        message:
-          'Complete both Root Invariant Violation and Deterministic Control accurately for: ' +
-          misclassified.join(', ') +
-          '.',
-        misclassified
-      };
-    }
-
-    return {
-      ok: true,
-      message: 'LOCAL PACING CHECKPOINT — All 3 silent failures (evt_04, evt_07, evt_11) accurately flagged and classified.'
-    };
+    return { ok: true, message: 'Audit submitted for server grading.' };
   }
 
   function validateDigest(input) {
@@ -475,7 +433,7 @@
             );
           })
           .join('')
-      : '<p class="muted" style="margin:8px 0 0;font-size:12.5px;">Flag the 3 compromised events in Pane A to unlock their Root Invariant Violation and Deterministic Control selectors.</p>';
+      : '<p class="muted" style="margin:8px 0 0;font-size:12.5px;">Flag the events that breached a fail-closed invariant to unlock their Root Invariant Violation and Deterministic Control selectors.</p>';
 
     return (
       '<section class="panel r00-task-panel' +
