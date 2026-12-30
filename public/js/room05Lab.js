@@ -346,7 +346,35 @@
         }
         if (typeof rerender === 'function') rerender();
       });
-    };
+    }
+
+    const task3Btn = root.querySelector('[data-r05-task3-local-check]');
+    if (task3Btn) {
+      task3Btn.addEventListener('click', () => {
+        const q = findQ('r05-t3-pow');
+        if (q && Store) Store.markQuestionSolved(q, room);
+        if (Sound) Sound.play('success');
+        if (typeof rerender === 'function') rerender();
+      });
+    }
+
+    root.querySelectorAll('[data-r05-copy]').forEach((btn) => {
+      if (btn.getAttribute('data-r05-copy-bound') === 'true') return;
+      btn.setAttribute('data-r05-copy-bound', 'true');
+      btn.addEventListener('click', async () => {
+        const wrapper = btn.closest('.foundations-code');
+        const code = wrapper && wrapper.querySelector('pre code');
+        if (!code) return;
+        const ok = await copyText(code.textContent);
+        btn.textContent = ok ? 'Copied' : 'Copy failed';
+        const status = wrapper.querySelector('.foundations-copy-status');
+        if (status) status.textContent = ok ? 'Copied to clipboard.' : 'Copy failed.';
+        globalScope.setTimeout(() => {
+          btn.textContent = 'Copy';
+          if (status) status.textContent = '';
+        }, 1600);
+      });
+    });
   }
 
   globalScope.AgentBox = globalScope.AgentBox || {};

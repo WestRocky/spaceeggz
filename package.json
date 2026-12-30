@@ -9,7 +9,7 @@
     "db:migrate:remote": "wrangler d1 migrations apply spaceeggz-agentbox-db --remote",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "prerender": "node scripts/prerender-routes.mjs",
-    "test:routing": "playwright test tests/routing.spec.mjs",
+    "test:routing": "playwright test tests/routing.spec.mjs tests/lab-buttons.spec.mjs",
     "verify": "node scripts/verify.mjs",
     "verify:tier2": "node scripts/verify-tier2-bundle.mjs",
     "verify:room08": "node scripts/verify-room08-companion.mjs"
