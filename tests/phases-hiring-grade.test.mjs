@@ -111,10 +111,10 @@ test('Phase 1: drill numbering has no gap and FAQ matches Command HQ prerequisit
   assert.match(DATA.rooms.find((room) => room.id === 'room-03').subtitle, /TOCTOU/);
   assert.match(DATA.rooms.find((room) => room.id === 'room-04').subtitle, /hard hop\/checkpoint integrity bounds/);
   assert.match(DATA.rooms.find((room) => room.id === 'room-05').subtitle, /metered token usage/);
-  assert.match(DATA.rooms.find((room) => room.id === 'room-06').subtitle, /Instrument agent traces/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-06').subtitle, /observability_gate\.py/);
   assert.match(DATA.rooms.find((room) => room.id === 'room-07').subtitle, /Recall@K/);
   assert.match(DATA.rooms.find((room) => room.id === 'room-08').subtitle, /intersecting User RBAC, Agent Policy, and Task Grants/);
-  assert.match(DATA.rooms.find((room) => room.id === 'room-09').subtitle, /Idempotency keys/);
+  assert.match(DATA.rooms.find((room) => room.id === 'room-09').subtitle, /idempotency keys/);
   const app = readFileSync('public/js/app.js', 'utf8');
   assert.match(app, /Who should NOT start here\?/);
   assert.match(app, /NOT A WEEKEND CHECKLIST/);

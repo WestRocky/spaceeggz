@@ -12,7 +12,7 @@ window.AgentBox.AttackBox = (function () {
   const toggleBtn = () => document.getElementById('toggle-attackbox');
 
   const ROUTES = {
-    'command-hq': '/command-hq',
+    'command-hq': '/',
     'learning-path': '/learning-path',
     'start-here': '/start-here',
     'foundations': '/foundations',
@@ -167,10 +167,7 @@ window.AgentBox.AttackBox = (function () {
             const required = gate.blockedByRoomId
               ? ' Requires ' + (prerequisite ? (prerequisite.code || prerequisite.id) : gate.blockedByRoomId) + ' (' + gate.completed + '/' + gate.total + ' completed).'
               : '';
-            const destination = currentPath() === '/learning-path'
-              ? ' Redirected to /learning-path.'
-              : '';
-            println('Locked: ' + room.code + '.' + required + destination, 'log-err');
+            println('Read-only preview: ' + room.code + '.' + required + ' Submission stays locked.', 'log-err');
           } else {
             const projected = typeof window.AgentBox.roomProject === 'function'
               ? window.AgentBox.roomProject(room.id, 'quicknav')

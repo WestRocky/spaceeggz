@@ -319,19 +319,18 @@ test('route changes close every modal and clear transient QuickNav output', asyn
   env.hashChange('#/learning-path');
   openAll();
   env.hashChange('#/room/03');
-  assert.equal(env.c.location.pathname, '/learning-path');
+  assert.equal(env.c.location.pathname, '/room/03');
   assertClosed();
   assert.equal(env.output(), '');
 
   AB.AttackBox.runCommand('help');
   AB.AttackBox.runCommand('open room-03');
-  // Already on Learning Path: the lock message is still reported.
-  assert.match(env.output(), /Locked: ROOM-03/);
+  assert.match(env.output(), /Read-only preview: ROOM-03/);
 
   env.hashChange('#/command-hq');
   AB.AttackBox.runCommand('help');
   AB.AttackBox.runCommand('open room-03');
-  assert.match(env.output(), /Locked: ROOM-03\. Requires ROOM-02/);
+  assert.match(env.output(), /Read-only preview: ROOM-03\. Requires ROOM-02/);
   assert.doesNotMatch(env.output(), /Available commands/);
 
   AB.AttackBox.runCommand('open room-00');

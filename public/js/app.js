@@ -19,6 +19,7 @@ window.AgentBox.App = (function () {
   let routeCleanupCount = 0;
   let gateLockBanner = null;
   let activeTrack = null;
+  let roomPreviewLocked = false;
 
   function formatRoomCode(roomId) {
     const raw = String(roomId || '').trim().toLowerCase();
@@ -59,7 +60,20 @@ window.AgentBox.App = (function () {
     if (reg && Array.isArray(reg.rooms)) {
       return reg.rooms.map((identity) => {
         const content = (DATA.rooms || []).find((room) => room.id === identity.id) || {};
-        return { ...content, ...identity, title: identity.title };
+        return {
+          ...content,
+          ...identity,
+          title: identity.title,
+          subtitle: identity.summary || content.subtitle,
+          durationLabel: identity.durationLabel || content.durationLabel,
+          disclaimer: identity.disclaimer || content.disclaimer,
+          careerCard: content.careerCard
+            ? {
+                ...content.careerCard,
+                resumeBullet: identity.careerTemplate || content.careerCard.resumeBullet
+              }
+            : content.careerCard
+        };
       });
     }
     return DATA.rooms || [];
@@ -186,13 +200,13 @@ window.AgentBox.App = (function () {
     const beginnerMatch = path.match(/^beginner\/0([1-3])$/);
     if (beginnerMatch) return { view: 'room', roomId: `beginner-0${beginnerMatch[1]}`, handle: null, track: 'beginner' };
     if (/^beginner(?:\/|$)/i.test(path) && path !== 'beginner') {
-      return { view: 'room-invalid', roomId: null, handle: null, track: 'beginner' };
+      return { view: 'not-found', roomId: null, handle: null, track: 'beginner' };
     }
     const powMatch = path.match(/^room\/(?:room-)?0([0-9])\/pow$/);
     if (powMatch) return { view: 'pow', roomId: `room-0${powMatch[1]}`, handle: null, track: null };
     const roomMatch = path.match(/^room\/(?:room-)?0([0-9])$/);
     if (roomMatch) return { view: 'room', roomId: `room-0${roomMatch[1]}`, handle: null, track: null };
-    if (/^room(?:\/|$)/i.test(path)) return { view: 'room-invalid', roomId: null, handle: null, track: null };
+    if (/^room(?:\/|$)/i.test(path)) return { view: 'not-found', roomId: null, handle: null, track: null };
     const operatorMatch = path.match(/^operator\/([^/]+)$/);
     if (operatorMatch) {
       return { view: 'operator', roomId: null, handle: decodeURIComponent(operatorMatch[1]) };
@@ -201,7 +215,7 @@ window.AgentBox.App = (function () {
       const track = (path === 'beginner' || path === 'intermediate' || path === 'mastery') ? path : null;
       return { view: HASH_VIEWS[path], roomId: null, handle: null, track };
     }
-    return { view: 'dashboard', roomId: null, handle: null, track: null };
+    return { view: 'not-found', roomId: null, handle: null, track: null };
   }
 
   function pathForState() {
@@ -229,6 +243,7 @@ window.AgentBox.App = (function () {
     if (currentView === 'privacy') return '/privacy';
     if (currentView === 'terms') return '/terms';
     if (currentView === 'contact') return '/contact';
+    if (currentView === 'not-found') return normalizePath(readRoute() || '/');
     return '/';
   }
 
@@ -530,6 +545,7 @@ window.AgentBox.App = (function () {
             `;
           }).join('')}
         </div>
+        <p class="muted" data-foundations-chooser-note>After Beginner, complete the <a href="/foundations">Engineering Foundations Primer</a> before Intermediate ROOM-00 unless you already know Python, pytest, and Git.</p>
       </section>
     `;
   }
@@ -672,8 +688,8 @@ window.AgentBox.App = (function () {
             with CI-verified proof of work.
           </p>
           <div class="hero-actions">
-            <button type="button" class="btn btn-primary" data-open-room="${heroRoomTarget}" data-hq-hero-room-cta>${heroRoomLabel}</button>
-            <button type="button" class="btn btn-sm" data-open-dossier="${publicDossierHandle()}">View example portfolio</button>
+            <a class="btn btn-primary" href="${escapeHtml(roomRoute(heroRoomTarget))}" data-open-room="${heroRoomTarget}" data-hq-hero-room-cta>${heroRoomLabel}</a>
+            <a class="btn btn-sm" href="/operator/${escapeHtml(publicDossierHandle())}" data-open-dossier="${publicDossierHandle()}">View example portfolio</a>
           </div>
           ${renderHomepageChooser()}
           <a class="hero-start-link" href="/start-here">New to SpaceEggz? Start the 4-step orientation →</a>
@@ -701,7 +717,7 @@ window.AgentBox.App = (function () {
         <div class="panel-header">
           <div>
             <div class="eyebrow">FAILURE POST-MORTEM // SILENT-SKIP UPSTREAM CONNECTOR BUG</div>
-            <h3>Architectural post-mortem</h3>
+            <h2>Architectural post-mortem</h2>
           </div>
           <span class="tag tag-amber">FAIL-CLOSED</span>
         </div>
@@ -723,19 +739,19 @@ window.AgentBox.App = (function () {
             <dd>Deterministic disconnect-simulation eval injecting HTTP <code>401</code>, <code>503</code>, and socket timeouts, asserting <code>status == "BLOCKED"</code> (<code>CONNECTOR_UNREACHABLE</code>) while permitting <code>status == "OK_EMPTY"</code> only with a valid authenticated cursor receipt.</dd>
           </div>
         </dl>
-        <button type="button" class="btn btn-primary btn-sm" data-open-room="${postmortemRoomTarget}" data-hq-postmortem-room-cta>${postmortemRoomLabel}</button>
+        <a class="btn btn-primary btn-sm" href="${escapeHtml(roomRoute(postmortemRoomTarget))}" data-open-room="${postmortemRoomTarget}" data-hq-postmortem-room-cta>${postmortemRoomLabel}</a>
       </section>
 
       <section class="panel hq-cta-panel" data-hq-direct-ctas>
         <div>
           <div class="eyebrow">CONTINUE // EXPLORE OR AUDIT</div>
-          <h2>Inspect the Proof of Work or Start the 10-Room Learning Path</h2>
-          <p class="muted">Review CI-verified artifacts, live-model benchmarks, and control mappings in the Example portfolio, or work through all 10 fail-closed engineering rooms in the Learning Path.</p>
+          <h2>Inspect the Proof of Work or start the Learning Path</h2>
+          <p class="muted">Review CI-verified artifacts, live-model benchmarks, and control mappings in the Example portfolio, or follow 3 Beginner Lessons, the Foundations Primer, and 10 Production Rooms (ROOM-00–09).</p>
         </div>
         <div class="hero-actions hq-continue-actions">
-          <button type="button" class="btn btn-primary" data-nav="start">Start Here Orientation →</button>
-          <button type="button" class="btn btn-cyan" data-nav="rooms">Learning Path (10 Rooms) →</button>
-          <button type="button" class="btn" data-open-dossier="${publicDossierHandle()}">Example portfolio</button>
+          <a class="btn btn-primary" href="/start-here" data-nav="start">Start Here Orientation →</a>
+          <a class="btn btn-cyan" href="/learning-path" data-nav="rooms">Learning Path →</a>
+          <a class="btn" href="/operator/${escapeHtml(publicDossierHandle())}" data-open-dossier="${publicDossierHandle()}">Example portfolio</a>
           <button type="button" class="btn" id="dash-open-attackbox"><kbd>\`</kbd> Open QuickNav</button>
         </div>
       </section>
@@ -769,17 +785,18 @@ window.AgentBox.App = (function () {
     return `
       <div class="page-header">
         <div>
-          <div class="eyebrow">LEARNING PATH // ${rooms.length} ROOMS</div>
+          <div class="eyebrow">LEARNING PATH // 3 BEGINNER · FOUNDATIONS · 10 PRODUCTION</div>
           <h1>${activeTrack ? `${escapeHtml((tracks.find((track) => track.id === activeTrack) || {}).label || 'Learning Path')} Track` : 'Learning Path'}</h1>
           <p class="mono lp-effort-summary" data-lp-effort-summary style="margin:6px 0 0;font-size:12.5px;color:var(--neon-cyan);">
-            <strong>Beginner → Intermediate → Mastery · 10 Sequential Rooms · ~65–80h verifiable repo engineering + Capstone</strong>
+            <strong>${escapeHtml((registryApi() && registryApi().curriculumLabel && registryApi().curriculumLabel()) || '3 Beginner Lessons · 5 Foundations Primer Modules · 10 Production Rooms (ROOM-00–09)')}</strong>
           </p>
           <p class="muted" style="margin:6px 0 0;font-size:13px;">
-            Beginner rooms stay unlocked and have no CI attestation. Sequential pacing guardrails (browser <code>localStorage</code>) unlock ROOM-01 through ROOM-09 after the previous production room reaches 3/3 local completion. Tamper-evident verification runs separately via GitHub PoW CI receipts.
+            Beginner rooms stay unlocked and have no CI attestation. After BEGINNER-03, complete the Engineering Foundations Primer before ROOM-00 unless you already know Python, pytest, and Git. Sequential pacing guardrails keep ROOM-01 through ROOM-09 submission and attestation locked until the previous production room reaches 3/3 local completion. Locked production rooms can still be opened as a read-only preview. Tamper-evident verification runs separately via GitHub PoW CI receipts.
           </p>
           <nav class="track-switcher" aria-label="Learning tracks" data-track-switcher>
             <a class="btn btn-sm ${!activeTrack ? 'btn-primary' : ''}" href="/learning-path">All tracks</a>
             ${tracks.map((track) => `<a class="btn btn-sm ${activeTrack === track.id ? 'btn-primary' : ''}" href="${escapeHtml(track.route)}" data-track-link="${escapeHtml(track.id)}">${escapeHtml(track.label)}</a>`).join('')}
+            <a class="btn btn-sm" href="/foundations" data-track-link="foundations">Foundations Primer</a>
           </nav>
         </div>
       </div>
@@ -790,7 +807,24 @@ window.AgentBox.App = (function () {
         const track = tracks.find((item) => item.id === trackId);
         const trackFiltered = trackId ? filtered.filter((room) => room.track === trackId) : filtered;
         if (!trackFiltered.length) return '';
+        const foundations = registryApi() && registryApi().foundationsStage;
+        const foundationsBlock = (!activeTrack && trackId === 'intermediate' && foundations) ? `
+      <section class="track-section" data-track-section="foundations">
+        <div class="track-section-header">
+          <h2>${escapeHtml(foundations.label)}</h2>
+          <p class="muted">${escapeHtml(foundations.summary)}</p>
+        </div>
+        <article class="room-card" data-foundations-bridge>
+          <div class="room-title">Engineering Foundations Primer</div>
+          <p class="room-desc">Bridge from beginner concepts to ROOM-00: Python 3.12+ and pytest, JSON Schema and Pydantic, resilient HTTP/LLM calls, CLI forensics, Git/CI, and a first tool-calling agent loop.</p>
+          <div class="room-card-actions">
+            <a class="btn btn-sm btn-primary" href="/foundations">Open Foundations Primer</a>
+            <a class="btn btn-sm" href="/room/00">Skip to ROOM-00 if you already know Python, pytest, and Git</a>
+          </div>
+        </article>
+      </section>` : '';
         return `
+      ${foundationsBlock}
       <section class="track-section" data-track-section="${escapeHtml(trackId)}">
         <div class="track-section-header">
           <h2>${escapeHtml((track && track.label) || trackId)}</h2>
@@ -819,6 +853,7 @@ window.AgentBox.App = (function () {
                 <div class="room-title">${escapeHtml(registryTitle(r, 'learning-path'))}</div>
                 <p class="room-desc">${r.subtitle}</p>
                 <span class="tag tag-muted">${escapeHtml(registryPillar(r))}</span>
+                ${(r.buildsOn && r.buildsOn.length) ? `<p class="muted" data-builds-on="${escapeHtml(r.id)}">Builds on ${r.buildsOn.map((id) => escapeHtml(formatRoomCode(id))).join(', ')}</p>` : ''}
               </div>
 
               <div class="room-progress-wrap">
@@ -849,8 +884,9 @@ window.AgentBox.App = (function () {
               <div class="room-card-actions">
                 ${isLocked
                   ? `<button type="button" class="btn btn-sm room-locked-btn" disabled aria-disabled="true" data-room-locked-cta="${r.id}">LOCKED · Complete ${escapeHtml(prevCode)} (${gate.remaining}/${gate.total} remaining)</button>
+                     <a class="btn btn-sm" href="${escapeHtml(roomRoute(r.id))}" data-open-room="${escapeHtml(r.id)}" data-room-preview-cta="${escapeHtml(r.id)}">Preview brief (Read-Only) →</a>
                      <a class="btn btn-sm btn-cyan" data-view-pow="${escapeHtml(r.id)}" data-pow-reviewer-preview="${escapeHtml(r.id)}" href="${escapeHtml(powHref(r.id))}">Reviewer Preview (Read-Only) →</a>`
-                  : `<button type="button" class="btn btn-sm btn-primary" data-open-room="${r.id}">Enter Room</button>
+                  : `<a class="btn btn-sm btn-primary" href="${escapeHtml(roomRoute(r.id))}" data-open-room="${r.id}">Enter Room</a>
                      ${renderPowButton(r)}`
                 }
               </div>
@@ -880,23 +916,27 @@ window.AgentBox.App = (function () {
         </div>
 
         ${q.type === 'mcq' ? `
-          <div class="mcq-options">
+          <fieldset class="mcq-options" role="radiogroup" aria-labelledby="prompt-${escapeHtml(q.id)}">
+            <legend class="sr-only" id="prompt-${escapeHtml(q.id)}">${q.prompt}</legend>
             ${optionOrder(q).map((optIdx, position) => {
               const opt = q.options[optIdx];
+              const checked = solved && optIdx === q.answerIndex;
               return `
               <button
                 type="button"
-                class="mcq-btn ${solved && optIdx === q.answerIndex ? 'selected-correct' : ''}"
+                class="mcq-btn ${checked ? 'selected-correct' : ''}"
                 data-mcq-qid="${q.id}"
                 data-mcq-idx="${optIdx}"
-                ${solved ? 'disabled' : ''}
+                role="radio"
+                aria-checked="${checked ? 'true' : 'false'}"
+                ${solved || roomPreviewLocked ? 'disabled' : ''}
               >
                 <span class="mono" style="opacity:0.6;margin-right:6px;">[${String.fromCharCode(65 + position)}]</span>
                 ${opt}
               </button>
             `;
             }).join('')}
-          </div>
+          </fieldset>
         ` : `
           <form class="flag-form" data-flag-qid="${q.id}">
             <input
@@ -1034,11 +1074,16 @@ window.AgentBox.App = (function () {
     const roomIdx = rooms.findIndex(r => r.id === room.id);
     const prevRoom = rooms[roomIdx - 1];
     const nextRoom = rooms[roomIdx + 1];
+    const gate = checkRoomGate(room.id);
+    roomPreviewLocked = gate.status === 'LOCKED';
+    const nextHref = room.id === 'beginner-03' ? '/foundations' : (nextRoom ? roomRoute(nextRoom.id) : '');
+    const nextLabel = room.id === 'beginner-03' ? 'Next: Foundations Primer ›' : 'Next ›';
+    const prevHref = room.id === 'room-00' ? '/foundations' : (prevRoom ? roomRoute(prevRoom.id) : '');
 
     return `
       <div class="room-topbar">
         <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" data-nav="rooms">← All Rooms</button>
+          <a class="btn btn-sm" href="/learning-path" data-nav="rooms" aria-label="All rooms">← All Rooms</a>
           <div class="room-icon-box">${room.icon}</div>
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1047,7 +1092,7 @@ window.AgentBox.App = (function () {
               ${room.durationLabel ? `<span class="tag tag-muted">${room.durationLabel}</span>` : ''}
               ${room.due ? `<span class="tag tag-muted">${formatDueTag(room.due)}</span>` : ''}
             </div>
-            <h2 style="margin-top:3px;">${escapeHtml(registryTitle(room, 'learning-path'))}</h2>
+            <h1 style="margin-top:3px;">${escapeHtml(registryTitle(room, 'learning-path'))}</h1>
             ${['room-01', 'room-02', 'room-04', 'room-07', 'room-08'].includes(room.id) ? '<p class="mono muted" data-room-lab-focus style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;">' + escapeHtml(room.labTitle) + '</p><p class="muted" data-room-core-concept style="margin:6px 0 0;font-size:13px;overflow-wrap:anywhere;">' + escapeHtml(room.subtitle) + '</p>' : ''}
             
           </div>
@@ -1063,10 +1108,25 @@ window.AgentBox.App = (function () {
               <div class="progress-fill" style="width:${prog.pct}%"></div>
             </div>
           </div>
-          ${prevRoom ? `<button type="button" class="btn btn-sm" data-open-room="${prevRoom.id}" title="${prevRoom.title}">‹ Prev</button>` : ''}
-          ${nextRoom ? `<button type="button" class="btn btn-cyan btn-sm" data-open-room="${nextRoom.id}" title="${nextRoom.title}">Next ›</button>` : ''}
+          ${prevHref ? `<a class="btn btn-sm" href="${escapeHtml(prevHref)}" ${prevRoom && room.id !== 'room-00' ? `data-open-room="${prevRoom.id}"` : ''} title="${prevRoom ? prevRoom.title : 'Foundations Primer'}" aria-label="Previous room">‹ Prev</a>` : ''}
+          ${nextHref ? `<a class="btn btn-cyan btn-sm" href="${escapeHtml(nextHref)}" ${nextRoom && room.id !== 'beginner-03' ? `data-open-room="${nextRoom.id}"` : ''} title="${room.id === 'beginner-03' ? 'Foundations Primer' : (nextRoom && nextRoom.title) || ''}" aria-label="Next room">${nextLabel}</a>` : ''}
         </div>
       </div>
+
+      ${roomPreviewLocked ? `
+        <section class="panel pow-readonly-banner" role="note" data-room-preview-banner="${escapeHtml(room.id)}">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">READ-ONLY PREVIEW</div>
+              <h2>Sequential submission lock active</h2>
+            </div>
+            <span class="tag tag-cyan">READ-ONLY</span>
+          </div>
+          <p>${escapeHtml(buildGateLockMessage(room.id, gate))} You can read this brief and inspect the interactive drill. Task submission, progress credit, and Proof of Work attestation stay locked.</p>
+        </section>
+      ` : ''}
+
+      ${room.id === 'beginner-03' ? '<p class="muted" data-foundations-skip>Next is the <a href="/foundations">Engineering Foundations Primer</a>. <a href="/room/00">Skip to ROOM-00 if you already know Python, pytest, and Git</a>.</p>' : ''}
 
       ${window.AgentBox.renderRoomPrimer ? window.AgentBox.renderRoomPrimer(room.id) : ''}
 
@@ -1129,7 +1189,7 @@ window.AgentBox.App = (function () {
               <span class="tag tag-cyan">${isBeginnerRoom(room.id) ? 'BEGINNER PRACTICE' : 'INTERACTIVE SANDBOX / PRE-FLIGHT DRILL'}</span>
             </div>
             <div class="lab-body" id="active-lab-body">
-              ${window.AgentBox.Labs.render(room.labId)}
+              ${window.AgentBox.Labs && window.AgentBox.Labs.render ? window.AgentBox.Labs.render(room.labId) : ''}
             </div>
           </div>
           ${renderFlagDock(room, st)}
@@ -1175,7 +1235,7 @@ window.AgentBox.App = (function () {
             <div class="career-card-label">Resume bullet template</div>
             <p class="muted" style="margin:0 0 8px;">Fill in your own measured failure mode, mitigation, latency/cost delta, and CI link. Do not paste a pre-written claim.</p>
             <p class="career-card-bullet" data-career-bullet>${escapeHtml(card.resumeBullet || '')}</p>
-            <button type="button" class="btn btn-sm btn-cyan" data-copy-career-bullet>Copy Template</button>
+            ${card.resumeBullet ? '<button type="button" class="btn btn-sm btn-cyan" data-copy-career-bullet>Copy Template</button>' : ''}
           </div>
           <div class="career-card-block">
             <div class="career-card-label">Interview question</div>
@@ -1874,17 +1934,66 @@ window.AgentBox.App = (function () {
     navigateTo(next);
   }
 
+  function upsertMeta(selector, attr, value) {
+    if (!document.head) return;
+    let el = document.head.querySelector(selector);
+    if (!el) {
+      el = document.createElement(selector.startsWith('link') ? 'link' : 'meta');
+      if (selector.includes('canonical')) el.setAttribute('rel', 'canonical');
+      else if (selector.includes('og:')) el.setAttribute('property', selector.match(/property="([^"]+)"/)?.[1] || '');
+      else if (selector.includes('name=')) el.setAttribute('name', selector.match(/name="([^"]+)"/)?.[1] || '');
+      document.head.appendChild(el);
+    }
+    el.setAttribute(attr, value);
+  }
+
+  function applyPageMeta() {
+    const reg = registryApi();
+    const path = pathForState();
+    const meta = currentView === 'not-found'
+      ? {
+          title: 'Page not found — SpaceEggz',
+          description: 'That SpaceEggz route does not exist.',
+          canonical: 'https://spaceeggz.com/'
+        }
+      : ((reg && typeof reg.pageMeta === 'function' && reg.pageMeta(path)) || {
+          title: 'SpaceEggz — Fail-Closed AI Agent Engineering',
+          description: 'Free, hands-on AI security-engineering curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.',
+          canonical: 'https://spaceeggz.com/'
+        });
+    document.title = meta.title;
+    upsertMeta('meta[name="description"]', 'content', meta.description);
+    upsertMeta('link[rel="canonical"]', 'href', meta.canonical);
+    upsertMeta('meta[property="og:title"]', 'content', meta.title);
+    upsertMeta('meta[property="og:description"]', 'content', meta.description);
+    upsertMeta('meta[property="og:url"]', 'content', meta.canonical);
+    upsertMeta('meta[name="twitter:title"]', 'content', meta.title);
+    upsertMeta('meta[name="twitter:description"]', 'content', meta.description);
+  }
+
+  function renderNotFound() {
+    return `
+      <section class="page-header" data-not-found>
+        <div>
+          <div class="eyebrow">HTTP 404</div>
+          <h1>Page not found</h1>
+          <p class="muted">That route is not part of the SpaceEggz curriculum. Use the Learning Path or return to Command HQ.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/">Command HQ</a>
+            <a class="btn btn-cyan" href="/learning-path">Learning Path</a>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
   function render() {
     const main = document.getElementById('main-content');
     if (!main) return;
     const route = hashForState();
     if (renderedRoute !== null && route !== renderedRoute) cleanupTransientRouteUi();
     renderedRoute = route;
-    if (currentView === 'codex') document.title = 'Field Manual — SpaceEggz';
-    else if (currentView === 'privacy') document.title = 'Privacy Policy — SpaceEggz';
-    else if (currentView === 'terms') document.title = 'Terms of Service — SpaceEggz';
-    else if (currentView === 'contact') document.title = 'Contact & Support — SpaceEggz';
-    else document.title = 'SpaceEggz';
+    applyPageMeta();
 
     if (currentView === 'dashboard') main.innerHTML = renderDashboard();
     else if (currentView === 'start' || currentView === 'faq') main.innerHTML = renderStartHere();
@@ -1908,6 +2017,9 @@ window.AgentBox.App = (function () {
       : '<section class="panel"><p>Proof of Work blueprint renderer is unavailable.</p></section>';
     else if (currentView === 'privacy' || currentView === 'terms' || currentView === 'contact') {
       main.innerHTML = renderGovernancePage(currentView);
+    }
+    else if (currentView === 'not-found') {
+      main.innerHTML = renderNotFound();
     }
 
     refreshHud();
@@ -1940,6 +2052,7 @@ window.AgentBox.App = (function () {
     // Navigation & open room buttons
     root.querySelectorAll('[data-open-room]').forEach(el => {
       el.addEventListener('click', (event) => {
+        event.preventDefault();
         event.stopPropagation();
         Sound.play('click');
         openRoom(el.dataset.openRoom);
@@ -2055,6 +2168,10 @@ window.AgentBox.App = (function () {
           const idx = parseInt(btn.dataset.mcqIdx, 10);
           const q = findQuestion(room, qid);
           if (!q) return;
+          if (roomPreviewLocked) {
+            toast('Read-only preview', 'Submission stays locked until the previous room is complete.', 'err');
+            return;
+          }
           if (idx === q.answerIndex) {
             Store.markQuestionSolved(q, room);
             render();
@@ -2074,6 +2191,10 @@ window.AgentBox.App = (function () {
           const q = findQuestion(room, qid);
           const inp = form.querySelector('input');
           if (!q || !inp) return;
+          if (roomPreviewLocked) {
+            toast('Read-only preview', 'Submission stays locked until the previous room is complete.', 'err');
+            return;
+          }
           const val = inp.value.trim();
           const checkpoint = window.AgentBox.DrillCheckpoint;
           const matched = checkpoint && typeof checkpoint.matches === 'function'
@@ -2193,7 +2314,19 @@ window.AgentBox.App = (function () {
       if (room.id === 'room-04' && window.AgentBox.Room04Lab && typeof window.AgentBox.Room04Lab.bindWorkspace === 'function') {
         window.AgentBox.Room04Lab.bindWorkspace(root, { Store, Sound, room, render });
       }
+      if (roomPreviewLocked) {
+        root.querySelectorAll('button, input, select, textarea').forEach((el) => {
+          const label = `${el.textContent || ''} ${el.getAttribute('aria-label') || ''} ${el.id || ''}`;
+          if (/verify|submit|confirm task|local-check|verify-artifact/i.test(label) || el.id === 'verify-artifact-btn') {
+            el.disabled = true;
+          }
+        });
+      }
       root.querySelector('#verify-artifact-btn')?.addEventListener('click', async () => {
+        if (roomPreviewLocked) {
+          toast('Read-only preview', 'Proof of Work attestation stays locked until the previous room is complete.', 'err');
+          return;
+        }
         const runInput = root.querySelector('#artifact-run-url');
         const userInput = root.querySelector('#artifact-github-username');
         const status = root.querySelector('#artifact-status');
@@ -2420,19 +2553,8 @@ window.AgentBox.App = (function () {
 
   function openRoom(roomId) {
     const gate = checkRoomGate(roomId);
-    if (gate.status === 'LOCKED') {
-      gateLockBanner = buildGateLockMessage(roomId, gate);
-      currentView = 'rooms';
-      closeMobileNav();
-      if (normalizePath(readRoute()) !== '/learning-path') {
-        applyHistoryUrl('/learning-path' + currentSearch(), true);
-      }
-      activeTrack = null;
-      render();
-      scrollViewToTop();
-      return;
-    }
-    gateLockBanner = null;
+    roomPreviewLocked = gate.status === 'LOCKED';
+    gateLockBanner = roomPreviewLocked ? buildGateLockMessage(roomId, gate) : null;
     activeRoomId = roomId;
     currentView = 'room';
     closeMobileNav();
@@ -2462,10 +2584,9 @@ window.AgentBox.App = (function () {
     applyingRoute = true;
     let redirectedLocked = false;
     activeTrack = parsed.track || null;
-    if (parsed.view === 'room-invalid') {
-      gateLockBanner = 'Unknown room route. Choose an unlocked room on the Learning Path to continue sequentially.';
-      currentView = 'rooms';
-      redirectedLocked = true;
+    if (parsed.view === 'not-found' || parsed.view === 'room-invalid') {
+      gateLockBanner = null;
+      currentView = 'not-found';
     } else if (parsed.view === 'pow' && parsed.roomId) {
       // Read-only Proof-of-Work specifications are always inspectable by reviewers;
       // learner task execution and room workspaces remain sequentially gated below.
@@ -2478,16 +2599,10 @@ window.AgentBox.App = (function () {
       currentView = 'pow';
     } else if (parsed.view === 'room' && parsed.roomId) {
       const gate = checkRoomGate(parsed.roomId);
-      if (gate.status === 'LOCKED') {
-        gateLockBanner = buildGateLockMessage(parsed.roomId, gate);
-        currentView = 'rooms';
-        activeTrack = null;
-        redirectedLocked = true;
-      } else {
-        gateLockBanner = null;
-        activeRoomId = parsed.roomId;
-        currentView = 'room';
-      }
+      roomPreviewLocked = gate.status === 'LOCKED';
+      gateLockBanner = roomPreviewLocked ? buildGateLockMessage(parsed.roomId, gate) : null;
+      activeRoomId = parsed.roomId;
+      currentView = 'room';
     } else if (parsed.view === 'operator') {
       gateLockBanner = null;
       operatorHandle = parsed.handle || 'me';
@@ -2563,8 +2678,10 @@ window.AgentBox.App = (function () {
       window.AgentBox.Sound.play('click');
     });
     document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (event) => {
         window.AgentBox.Sound.play('click');
+        if (btn.tagName === 'A') return;
+        event.preventDefault();
         navigate(btn.dataset.view);
       });
     });

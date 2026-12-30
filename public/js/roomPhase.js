@@ -103,7 +103,7 @@ window.AgentBox = window.AgentBox || {};
           </div>
           <span class="tag tag-muted">UNATTESTED</span>
         </div>
-        <p class="muted">This beginner room teaches the agent loop with local checks only. It has no CI test file, no Cosign signature, and it does not count toward CI-Verified Rooms.</p>
+        <p class="muted">${escapeHtml(room.disclaimer || 'This beginner room uses local checks only.')} It has no CI test file, no Cosign signature, and it does not count toward CI-Verified Rooms.</p>
       </section>
     `;
     }

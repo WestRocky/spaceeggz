@@ -26,7 +26,7 @@ test('ROOM-06 data matches Production Ops schema, quizzes, flag, YAML asset, and
   assert.equal(room.due, undefined);
   assert.equal(room.dueDate, undefined);
   assert.equal(room.title, 'Observability & CI/CD Eval Gates');
-  assert.equal(room.subtitle, 'Instrument agent traces, attribute token costs, and block bad prompt regressions in GitHub Actions.');
+  assert.equal(room.subtitle, 'Scrub OpenTelemetry spans in src/observability_gate.py, attribute workflow_id/model_name cost, and fail CI on eval regressions via artifacts/eval_summary.json.');
   assert.equal(room.codename, 'Production Ops');
   assert.equal(room.pacing, 'Production Ops');
   assert.equal(room.totalXp, 360);
@@ -148,8 +148,8 @@ test('LAB 06 sandbox copy, 7-room navigation, counters, tracker, career card, an
   assert.ok(drill4 > -1 && drill6 === drill4 + 1);
 
   assert.match(app, /Enter Room 00 →/);
-  assert.match(app, /Learning Path \(10 Rooms\)/);
-  assert.match(app, /LEARNING PATH \/\/ \$\{rooms\.length\} ROOMS/);
+  assert.match(app, /Learning Path →/);
+  assert.match(app, /LEARNING PATH \/\/ 3 BEGINNER · FOUNDATIONS · 10 PRODUCTION/);
   assert.match(app, /data-open-room="\$\{nextRoom\.id\}"/);
   assert.match(app, /Next ›/);
   assert.match(app, /‹ Prev/);

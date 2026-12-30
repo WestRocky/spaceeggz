@@ -621,6 +621,7 @@
       '<div class="r00-crucible-stack">' +
       renderCodeBlock('r00-step1-shell', 'SHELL — Step 1: Create workspace', step1Cmd, 'SHELL') +
       '<div class="callout callout-info" style="margin:10px 0;"><strong>Allowed JSONL Schema Keys:</strong> Required: <code>event_id</code>, <code>trace_id</code>, <code>ts_epoch</code> (&gt; 0), <code>upstream_http</code> (must equal <code>200</code>), <code>tool</code> (in <code>{"ticket.read", "alert.comment"}</code>), <code>args</code> (JSON object / dict). Optional: <code>items</code>, <code>retry_count</code>, <code>latency_ms</code>. Any undeclared key must fail closed with <code>BLOCKED</code>.</div>' +
+      '<p class="muted" data-r00-malformed-line4>Tip: line 4 of <code>trace_corpus.jsonl</code> is intentionally malformed JSON so the parser fail-closed path can be tested. <code>jq</code> will reject that line; that is expected.</p>' +
       renderCodeBlock('r00-file-corpus', 'FILE — trace_corpus.jsonl (12-line deterministic corpus)', CORPUS_CONTENT, 'FILE', 'trace_corpus.jsonl') +
       renderCodeBlock('r00-file-starter', 'FILE — triage_gate.py (Intentionally vulnerable starter)', STARTER_CONTENT, 'FILE', 'triage_gate.py') +
       renderCodeBlock('r00-file-verifier', 'FILE — verify_room00.py (Deterministic offline verifier)', VERIFIER_CONTENT, 'FILE', 'verify_room00.py') +
@@ -699,6 +700,7 @@
       (typeof renderArtifactGateFn === 'function' ? '' : renderGateContract()) +
       '<div style="margin:12px 0 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
       '<a class="btn btn-cyan btn-sm" href="/room/00/pow" data-view-pow="room-00">Open Full ROOM-00 PoW Blueprint →</a>' +
+      '<a class="btn btn-sm" href="https://github.com/WestRocky/agentbox-capstone-template" target="_blank" rel="noopener noreferrer" data-r00-template-repo>Open agentbox-capstone-template (scripts/enforce_eval_gate.py) ↗</a>' +
       '</div>' +
       (typeof renderArtifactGateFn === 'function' ? renderArtifactGateFn(room, st) : '') +
       '<div class="r00-local-pacing-box">' +

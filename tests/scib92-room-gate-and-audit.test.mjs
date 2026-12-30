@@ -135,13 +135,13 @@ test('getRoomGateState enforces sequential 3/3 local completion without requirin
 
 test('hash router guard blocks locked room & PoW routes via replaceState and re-evaluates after localStorage clear', () => {
   const { AgentBox, mainEl, locationObj, replacedHashes, storage } = createSandbox('#/room/04');
-  assert.equal(AgentBox.App.parseHash('#/room/99').view, 'room-invalid');
-  assert.equal(AgentBox.App.parseHash('#/room/abc').view, 'room-invalid');
-  assert.equal(AgentBox.App.parseHash('#/room/01/pow/extra').view, 'room-invalid');
+  assert.equal(AgentBox.App.parseHash('#/room/99').view, 'not-found');
+  assert.equal(AgentBox.App.parseHash('#/room/abc').view, 'not-found');
+  assert.equal(AgentBox.App.parseHash('#/room/01/pow/extra').view, 'not-found');
 
   AgentBox.App.openRoom('room-04');
-  assert.equal(locationObj.pathname, '/learning-path');
-  assert.ok(replacedHashes.includes('/learning-path'));
+  assert.equal(locationObj.pathname, '/room/04');
+  assert.ok(mainEl.innerHTML.includes('data-room-preview-banner="room-04"'));
   assert.ok(mainEl.innerHTML.includes('ROOM-04 is locked. Complete ROOM-03 (0/3 done — 3/3 remaining) to continue sequentially.'));
 
   // Read-only Reviewer Preview allows inspecting locked PoW blueprints while room workspace stays locked
@@ -155,7 +155,8 @@ test('hash router guard blocks locked room & PoW routes via replaceState and re-
 
   storage.clear();
   AgentBox.App.openRoom('room-01');
-  assert.equal(locationObj.pathname, '/learning-path');
+  assert.equal(locationObj.pathname, '/room/01');
+  assert.ok(mainEl.innerHTML.includes('data-room-preview-banner="room-01"'));
   assert.ok(mainEl.innerHTML.includes('ROOM-01 is locked'));
 });
 

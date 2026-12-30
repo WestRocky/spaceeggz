@@ -450,6 +450,14 @@ window.AgentBox.Store = (function () {
   }
 
   function markQuestionSolved(question, room) {
+    if (room && typeof getRoomGateState === 'function') {
+      const gate = getRoomGateState(room.id);
+      if (gate && gate.status === 'LOCKED') {
+        window.AgentBox.App && window.AgentBox.App.toast
+          && window.AgentBox.App.toast('Read-only preview', 'Submission stays locked until the previous room is complete.', 'err');
+        return false;
+      }
+    }
     if (state.solvedQuestions[question.id]) return false;
     state.solvedQuestions[question.id] = true;
     const hintPenalty = state.revealedHints[question.id] ? 10 : 0;

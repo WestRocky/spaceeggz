@@ -1099,6 +1099,12 @@ window.AgentBox.Capstone = (function () {
       const portfolioEl = root.querySelector('#tier2-v2-portfolio-link');
       if (!authGate || !opPanel) return;
 
+      if (!signedIn()) {
+        authGate.hidden = false;
+        opPanel.hidden = true;
+        return;
+      }
+
       try {
         const res = await fetch('/api/capstone/runs', { credentials: 'same-origin' });
         if (!res.ok) {

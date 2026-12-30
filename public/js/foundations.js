@@ -106,7 +106,7 @@
 
   function moduleCard(mod, state) {
     return [
-      '<details class="panel foundations-module" data-foundations-module="' + mod.id + '"' + (mod.id === 'p1' ? ' open' : '') + '>',
+      '<details class="panel foundations-module" data-foundations-module="' + mod.id + '" id="' + mod.id + '"' + (mod.id === 'p1' ? ' open' : '') + '>',
       '<summary><span class="mono">' + mod.code + ' // ' + escapeHtml(mod.title) + '</span></summary>',
       '<div class="foundations-module-body">',
       '<h3>Objective</h3><p>' + escapeHtml(mod.objective) + '</p>',
@@ -135,8 +135,13 @@
       '</section>',
       MODULES.map((mod) => moduleCard(mod, state)).join(''),
       '<section class="panel foundations-gate" data-foundations-gate>',
-      '<div class="panel-header"><div><div class="eyebrow">BEFORE ROOM-00</div><h2>Graduation Gate: Pre-Flight Check</h2></div></div>',
+      '<div class="panel-header"><div><div class="eyebrow">BEFORE ROOM-00</div><h2>Graduation Gate: Build your first tool-calling agent</h2></div></div>',
+      '<p>This milestone is the bridge from BEGINNER-03 to ROOM-00. Build a tiny tool-calling agent loop before the fail-closed security rooms.</p>',
       '<ol class="foundations-gate-list">',
+      '<li>Write an LLM API loop (or a local mock <code>/v1/chat/completions</code> server) that keeps a goal, proposes a tool call, and stops on success or a step budget.</li>',
+      '<li>Validate every tool proposal against a strict schema: allowed name, required argument types, and no extra keys. Reject unknown tools instead of guessing.</li>',
+      '<li>Keep conversation state: append the tool result as the next observation before the following model turn.</li>',
+      '<li>Add simple eval assertions: happy-path lookup, schema rejection, and a stop condition after the reply.</li>',
       '<li>Build a 60-line CLI validator against a local mock HTTP endpoint (randomly returning valid JSON, malformed JSON, or 429).</li>',
       '<li>Enforce a strict Pydantic schema so malformed payloads log cleanly and exit with code 1.</li>',
       '<li>Implement bounded retry logic (max 2 retries with backoff) for 429 responses.</li>',

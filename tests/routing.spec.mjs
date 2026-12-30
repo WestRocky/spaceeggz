@@ -16,7 +16,8 @@ const types = {
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
-  '.jsonl': 'application/jsonl; charset=utf-8'
+  '.jsonl': 'application/jsonl; charset=utf-8',
+  '.png': 'image/png'
 };
 
 function loadPlaybook() {
@@ -91,6 +92,27 @@ function startSpaServer() {
       return;
     }
 
+    const directoryIndex = normalize(join(publicRoot, relative, 'index.html'));
+    if (directoryIndex.startsWith(publicRoot) && existsSync(directoryIndex) && statSync(directoryIndex).isFile()) {
+      const body = readFileSync(directoryIndex);
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(body);
+      return;
+    }
+
+    if (pathname === '/command-hq' || pathname === '/command-hq/') {
+      res.writeHead(302, { location: '/' });
+      res.end();
+      return;
+    }
+
+    if (/^\/operator\/[A-Za-z0-9._-]+$/.test(pathname)) {
+      const html = readFileSync(join(publicRoot, 'index.html'));
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(html);
+      return;
+    }
+
     const looksLikeFile = extname(pathname) !== '';
     if (looksLikeFile) {
       res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
@@ -98,9 +120,9 @@ function startSpaServer() {
       return;
     }
 
-    const html = readFileSync(join(publicRoot, 'index.html'));
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    res.end(html);
+    const notFound = readFileSync(join(publicRoot, '404.html'));
+    res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' });
+    res.end(notFound);
   });
 
   return new Promise((resolve) => {
@@ -155,7 +177,15 @@ const DIRECT_ROUTES = [
   { path: '/beginner/02', heading: /Tool Calling/i },
   { path: '/beginner/03', heading: /A Simple Multi-Step Agent/i },
   { path: '/intermediate', heading: /Intermediate Track/i },
-  { path: '/mastery', heading: /Mastery Track/i }
+  { path: '/mastery', heading: /Mastery Track/i },
+  { path: '/field-manual', heading: /Field Manual/i },
+  { path: '/privacy', heading: /Privacy Policy/i },
+  { path: '/terms', heading: /Terms of Service/i },
+  { path: '/contact', heading: /Contact/i },
+  { path: '/room/00', heading: /Fail-Closed Triage/i },
+  { path: '/room/00/pow', heading: /Fail-Closed Triage/i },
+  { path: '/room/03', heading: /HITL Approval Gates|read-only preview|Sequential/i },
+  { path: '/room/09/pow', heading: /Concurrency, Rate Limits/i }
 ];
 
 test.describe('History API routing', () => {
@@ -254,5 +284,33 @@ test.describe('History API routing', () => {
     expect(sitemap.headers()['content-type'] || '').toMatch(/application\/xml|text\/xml/);
     expect(await sitemap.text()).toContain('<urlset');
     expect(await sitemap.text()).not.toContain('<!DOCTYPE html>');
+    expect(await sitemap.text()).toContain('https://spaceeggz.com/room/00');
+    expect(await sitemap.text()).toContain('https://spaceeggz.com/field-manual');
+    expect(await sitemap.text()).toContain('https://spaceeggz.com/privacy');
+  });
+
+  test('unknown routes return HTTP 404 and a dedicated not-found view', async ({ page, request }) => {
+    const response = await request.get(spa.base + '/nonexistent-route-404-check');
+    expect(response.status()).toBe(404);
+    const html = await response.text();
+    expect(html).toContain('Page not found');
+
+    await page.goto(spa.base + '/nonexistent-route-404-check', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-not-found]')).toBeVisible();
+    await expect(page.locator('h1')).toContainText(/Page not found/i);
+  });
+
+  test('prerendered routes expose unique titles and canonicals before hydration', async ({ request }) => {
+    const beginner = await request.get(spa.base + '/beginner/01');
+    expect(beginner.status()).toBe(200);
+    const beginnerHtml = await beginner.text();
+    expect(beginnerHtml).toContain('<title>BEGINNER-01: What an AI Agent Is — SpaceEggz</title>');
+    expect(beginnerHtml).toContain('rel="canonical" href="https://spaceeggz.com/beginner/01"');
+
+    const pow = await request.get(spa.base + '/room/05/pow');
+    expect(pow.status()).toBe(200);
+    const powHtml = await pow.text();
+    expect(powHtml).toContain('ROOM-05 Proof of Work');
+    expect(powHtml).toContain('rel="canonical" href="https://spaceeggz.com/room/05/pow"');
   });
 });
