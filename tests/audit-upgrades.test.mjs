@@ -18,6 +18,7 @@ import {
   enforceCapstoneGates,
   enforceTier2MetricGates
 } from '../functions/_lib/attestation.js';
+import { DIGEST_KEYS } from '../functions/_lib/gateKeys.js';
 
 const requestReset = await import('../functions/api/auth/password-reset/request.js');
 const confirmReset = await import('../functions/api/auth/password-reset/confirm.js');
@@ -77,8 +78,10 @@ test('ROOM-06 and ROOM-09 now use the 3-task crucible question ids', () => {
   assert.equal(room09.tasks.length, 3);
   assert.equal(room06.tasks[1].questions[0].id, 'r06-t2-digest');
   assert.equal(room09.tasks[1].questions[0].id, 'r09-t2-digest');
-  assert.equal(room06.tasks[1].questions[0].answer, 'ROOM06-VERIFIED:aff2a96d2ec1');
-  assert.equal(room09.tasks[1].questions[0].answer, 'ROOM09-VERIFIED:3e97a231b0ee');
+  assert.equal(room06.tasks[1].questions[0].answer, undefined);
+  assert.equal(room09.tasks[1].questions[0].answer, undefined);
+  assert.equal(DIGEST_KEYS['r06-t2-digest'].answer, 'ROOM06-VERIFIED:aff2a96d2ec1');
+  assert.equal(DIGEST_KEYS['r09-t2-digest'].answer, 'ROOM09-VERIFIED:3e97a231b0ee');
   assert.doesNotMatch(JSON.stringify(room06.tasks), /Architecture Readiness Gate/);
   assert.doesNotMatch(JSON.stringify(room09.tasks), /Architecture Readiness Gate/);
 });

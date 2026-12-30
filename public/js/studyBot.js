@@ -341,6 +341,51 @@ window.AgentBox.StudyBot = (function () {
     document.body.classList.remove('study-bot-open');
   }
 
+  function registryRooms() {
+    const registry = window.AgentBox.ROOM_REGISTRY;
+    return registry && Array.isArray(registry.rooms) ? registry.rooms : [];
+  }
+
+  function previewForRoom(room) {
+    const existing = Object.entries(PREVIEWS).find(([id]) => id.startsWith(room.id) || (room.studyBotWalkthroughs || []).includes(id));
+    if (existing) {
+      return { id: `${room.id}-demo`, question: existing[1].question, answer: existing[1].answer };
+    }
+    return {
+      id: `${room.id}-demo`,
+      question: `${room.code}: what does ${room.title} teach?`,
+      answer: `${room.code} — ${room.title}: ${room.summary} ${room.track === 'beginner' ? 'This beginner room is local practice only. It has no CI test file and no Cosign signature.' : 'Local browser checkpoints are pacing tools, not hiring evidence.'}`
+    };
+  }
+
+  function guestDemos() {
+    const seen = new Set();
+    return registryRooms().map((room) => {
+      const preview = previewForRoom(room);
+      if (seen.has(room.id)) return null;
+      seen.add(room.id);
+      PREVIEWS[preview.id] = preview;
+      return { room, preview };
+    }).filter(Boolean);
+  }
+
+  function renderGuestDemos() {
+    const host = $('study-bot-previews');
+    if (!host) return;
+    const demos = guestDemos();
+    host.innerHTML = `
+      <div class="eyebrow">GUEST DEMO WALKTHROUGHS</div>
+      ${demos.map(({ room, preview }) => `
+        <button type="button" class="study-bot-starter" data-study-preview="${escapeHtml(preview.id)}">${escapeHtml(room.code)}: ${escapeHtml(room.title)}</button>
+      `).join('')}
+    `;
+    host.querySelectorAll('[data-study-preview]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        showPreview(btn.dataset.studyPreview);
+      });
+    });
+  }
+
   function showPreview(id) {
     const preview = PREVIEWS[id];
     if (!preview) return;
@@ -511,11 +556,7 @@ window.AgentBox.StudyBot = (function () {
         send(prompt);
       });
     });
-    document.querySelectorAll('[data-study-preview]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        showPreview(btn.dataset.studyPreview);
-      });
-    });
+    renderGuestDemos();
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
         close();
@@ -548,5 +589,5 @@ window.AgentBox.StudyBot = (function () {
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { open, close, refreshStatus, openWithPrompt, renderGate, PREVIEWS };
+  return { open, close, refreshStatus, openWithPrompt, renderGate, renderGuestDemos, guestDemos, PREVIEWS };
 })();

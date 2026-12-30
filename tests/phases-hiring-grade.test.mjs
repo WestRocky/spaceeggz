@@ -139,7 +139,7 @@ test('Phase 1: every Study Bot trigger is wired and QuickNav links cannot fall b
   assert.match(bot, /bindStudyBotToggle\('study-bot-toggle'\)/);
   assert.match(bot, /data-study-bot-open/);
   assert.match(bot, /Walk this room's rubric|contextualPrompt/);
-  assert.match(html, /data-study-preview="room-01-homoglyph"/);
+  assert.match(html, /data-study-preview="room-01-demo"/);
   assert.match(html, /data-study-starter="Walk this room's rubric"/);
   assert.match(css, /\.attackbox-routes a:visited[\s\S]*color:\s*#34d399/);
   assert.match(css, /\.attackbox-routes a:hover[\s\S]*color:\s*#a7f3d0/);

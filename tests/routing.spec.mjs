@@ -54,6 +54,11 @@ function startSpaServer() {
         res.end(JSON.stringify({ configured: false, signedIn: false, linked: false, repos: [] }));
         return;
       }
+      if (pathname === '/api/grade') {
+        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: true, correct: false, explanation: 'Mock grader.', verifiedSolves: {} }));
+        return;
+      }
       if (pathname.startsWith('/api/operator/')) {
         const handle = decodeURIComponent(pathname.slice('/api/operator/'.length));
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });

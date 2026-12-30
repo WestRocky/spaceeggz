@@ -23,7 +23,7 @@ test('ROOM-06 data matches the 3-task crucible and registry workflow', () => {
   assert.equal(room.tasks[0].questions[0].id, 'r06-t1-audit');
   assert.equal(room.tasks[1].questions[0].id, 'r06-t2-digest');
   assert.equal(room.tasks[2].questions[0].id, 'r06-t3-pow');
-  assert.equal(room.tasks[1].questions[0].answer, 'ROOM06-VERIFIED:aff2a96d2ec1');
+  assert.equal(room.tasks[1].questions[0].answer, undefined);
   assert.match(AgentBox.DATA.agentEvalsYml, /tests\/test_observability_gate\.py/);
   assert.match(AgentBox.DATA.agentEvalsYml, /room06-gate/);
   assert.doesNotMatch(AgentBox.DATA.agentEvalsYml, /actions\/checkout@v4/);

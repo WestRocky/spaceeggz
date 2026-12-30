@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { validateVerificationSpec } from '../functions/_lib/artifacts.js';
+import { MCQ_KEYS } from '../functions/_lib/gateKeys.js';
 
 const ROOM_IDS = ['room-00', 'room-01', 'room-02', 'room-03', 'room-04', 'room-05', 'room-06', 'room-07', 'room-08', 'room-09'];
 const DIFFICULTY_RANK = { Easy: 0, Medium: 1, Hard: 2, Principal: 3 };
@@ -53,7 +54,7 @@ test('MCQs drop joke distractors and Task 1 prose does not bold the correct opti
       for (const option of question.options) {
         assert.equal(JOKE_DISTRACTORS.includes(option), false, `${question.id} still has joke distractor: ${option}`);
       }
-      const correct = question.options[question.answerIndex];
+      const correct = question.options[MCQ_KEYS[question.id].answerIndex];
       const bolded = [...intel.matchAll(/<(?:strong|b)>([\s\S]*?)<\/(?:strong|b)>/g)].map((match) => match[1].replace(/<[^>]+>/g, ''));
       assert.equal(bolded.some((chunk) => chunk.includes(correct)), false, `${question.id} answer is bolded in Task 1`);
     }

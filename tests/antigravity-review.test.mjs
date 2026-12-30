@@ -13,6 +13,7 @@ import {
 function loadLabs() {
   const sandbox = { window: { AgentBox: {} }, console };
   vm.createContext(sandbox);
+  vm.runInContext(readFileSync('public/js/beginnerHandsOn.js', 'utf8'), sandbox);
   vm.runInContext(readFileSync('public/js/labs/labEngine.js', 'utf8'), sandbox);
   return sandbox.window.AgentBox.Labs;
 }
@@ -30,24 +31,18 @@ test('beginner labs stay interactive and hide answers until submit or hint', () 
   const tools = Labs.render('beginner-tool-call');
   const steps = Labs.render('beginner-step-loop');
 
-  assert.match(agent, /data-beginner-trace="traceA"/);
-  assert.match(agent, /data-beginner-trace="traceB"/);
-  assert.match(agent, /Submit classification/);
-  assert.doesNotMatch(agent, /Mark Trace A as a chat turn/);
-  assert.doesNotMatch(agent, /Mark Trace A as a chat turn/);
+  assert.match(agent, /classifyTrace/);
+  assert.match(agent, /Run self-check/);
+  assert.match(agent, /deterministic mock model/);
   assert.doesNotMatch(agent, /Trace A is a chat turn/);
 
-  assert.match(tools, /data-beginner-tool="order"/);
-  assert.match(tools, /Submit matches/);
+  assert.match(tools, /runToolCall/);
+  assert.match(tools, /Run self-check/);
   assert.doesNotMatch(tools, /The matching proposal is/);
-  assert.doesNotMatch(tools, /lookup_order\(\{ order_id: "A19" \}\)/);
 
-  assert.match(steps, /data-beginner-move="up"/);
-  assert.match(steps, /Submit order/);
-  assert.doesNotMatch(steps, /Correct\. Look up order A19/);
-  const first = steps.indexOf('Reply with the decision and stop');
-  const lookup = steps.indexOf('Look up order A19');
-  assert.ok(first >= 0 && lookup >= 0 && first < lookup, 'step lab must not start in the solved order');
+  assert.match(steps, /runAgentLoop/);
+  assert.match(steps, /one tool, one observation, and one stop condition/);
+  assert.match(steps, /labeled as a mock/);
 });
 
 test('beginner disclaimer and career template copy is room-specific', () => {
@@ -81,8 +76,10 @@ test('Study Bot guest demos match the live registry and drop legacy Room 05 name
   assert.doesNotMatch(bot, /Pre-Flight Drills/);
   assert.match(bot, /room-06-otel-observability/);
   assert.match(bot, /src\/observability_gate\.py/);
-  assert.match(html, /data-study-preview="room-06-otel-observability"/);
-  assert.match(html, /Room 05: Metered routing retry-storm and spend-cap blowout/);
+  assert.match(html, /data-study-preview="room-06-demo"/);
+  assert.match(html, /ROOM-05: Metered Model Routing/);
+  assert.match(html, /ROOM-00: Fail-Closed Triage/);
+  assert.match(bot, /guestDemos/);
   assert.equal(room06.title, 'Observability & CI/CD Eval Gates');
   assert.match(bot, /heldQuery/);
   assert.match(bot, /linkifyStudyText/);

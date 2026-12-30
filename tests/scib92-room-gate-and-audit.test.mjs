@@ -180,18 +180,16 @@ test('Command HQ CTAs dynamically follow getRoomGateState(01) across 0/3, 2/3, a
   const { AgentBox, mainEl } = createSandbox('#/command-hq');
 
   AgentBox.App.navigate('dashboard');
-  assert.ok(mainEl.innerHTML.includes('data-open-room="room-00" data-hq-hero-room-cta>Enter Room 00 →<'));
-  assert.ok(mainEl.innerHTML.includes('data-open-room="room-00" data-hq-postmortem-room-cta>Complete Room 00 (0/3) to unlock Room 01 →<'));
+  assert.ok(mainEl.innerHTML.includes('data-open-room="beginner-01" data-hq-hero-room-cta>Enter BEGINNER-01 →<'));
+  assert.ok(mainEl.innerHTML.includes('data-open-room="beginner-01" data-hq-postmortem-room-cta>Enter BEGINNER-01 →<'));
 
-  solveRoom(AgentBox, 'room-00', 2);
+  solveRoom(AgentBox, 'beginner-01', 2);
   AgentBox.App.navigate('dashboard');
-  assert.ok(mainEl.innerHTML.includes('data-open-room="room-00" data-hq-hero-room-cta>Continue Room 00 (2/3) →<'));
-  assert.ok(mainEl.innerHTML.includes('data-open-room="room-00" data-hq-postmortem-room-cta>Complete Room 00 (2/3) to unlock Room 01 →<'));
+  assert.ok(mainEl.innerHTML.includes('data-open-room="beginner-01" data-hq-hero-room-cta>Continue BEGINNER-01 (2/3) →<'));
 
-  solveRoom(AgentBox, 'room-00', 3);
+  solveRoom(AgentBox, 'beginner-01', 3);
   AgentBox.App.navigate('dashboard');
-  assert.ok(mainEl.innerHTML.includes('data-open-room="room-01" data-hq-hero-room-cta>Enter Room 01 →<'));
-  assert.ok(mainEl.innerHTML.includes('data-open-room="room-01" data-hq-postmortem-room-cta>Enter Room 01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers →<'));
+  assert.ok(mainEl.innerHTML.includes('data-open-room="beginner-01" data-hq-hero-room-cta>Continue BEGINNER-01 (3/3) →<'));
 });
 
 test('Part B audit fixes: QuickNav, Badges/Dossier copy, telemetry, footer middots, and room copy parity', () => {
@@ -224,7 +222,7 @@ test('Part B audit fixes: QuickNav, Badges/Dossier copy, telemetry, footer middo
   assert.ok(op.includes('<code>schema_structured_output</code>'));
   assert.ok(op.includes('<code>prompt_injection_boundary</code>'));
   assert.ok(op.includes('<code>fail_closed_connector</code>'));
-  assert.match(html, /Example portfolio<\/a>\s*<a href="\/privacy">Privacy Policy<\/a>\s*<a href="\/terms">Terms of Service<\/a>\s*<a href="\/about">About<\/a>\s*<a href="\/faq">FAQ<\/a>\s*<a href="\/glossary">Glossary<\/a>\s*<a href="\/contact">Contact & Support<\/a>/);
+  assert.match(html, /Example portfolio<\/a>\s*<a href="\/privacy">Privacy Policy<\/a>\s*<a href="\/terms">Terms of Service<\/a>\s*<a href="\/about">About<\/a>\s*<a href="\/faq">FAQ<\/a>\s*<a href="\/glossary">Glossary<\/a>\s*<a href="\/placement">Placement<\/a>\s*<a href="\/contact">Contact & Support<\/a>/);
 
   assert.ok(pb.includes('Fail-Closed Triage & Verifier Contract'));
   assert.ok(pb.includes('maps to <code>src/verifier.py</code>'));

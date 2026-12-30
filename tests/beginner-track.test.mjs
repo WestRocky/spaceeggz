@@ -67,6 +67,8 @@ function loadApp(initialPath = '/') {
     roomByRoute: registry.roomByRoute,
     ciRooms: registry.ciRooms,
     project: registry.project,
+    curriculumSplit: registry.curriculumSplit,
+    curriculumLabel: registry.curriculumLabel,
     assertRegistry: registry.assertRegistry,
     assertSurfaceCopy: registry.assertSurfaceCopy
   };

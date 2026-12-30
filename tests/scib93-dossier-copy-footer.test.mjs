@@ -35,6 +35,7 @@ test('shared footer splits social/utility, portfolio/legal, and version rows wit
     ['/about', 'About'],
     ['/faq', 'FAQ'],
     ['/glossary', 'Glossary'],
+    ['/placement', 'Placement'],
     ['/contact', 'Contact & Support']
   ]);
   assert.equal(legal[1].includes('·'), false, 'legal row uses flex gap without literal middots');

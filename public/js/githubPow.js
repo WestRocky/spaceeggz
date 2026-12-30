@@ -44,7 +44,12 @@ window.AgentBox.GitHubPow = (function () {
     const note = $('auth-github-unconfigured');
     const available = status.configured === true;
     if (block) block.hidden = !available;
-    if (note) note.hidden = available;
+    if (note) {
+      note.hidden = available;
+      if (!available) {
+        note.textContent = 'GitHub sign-in is unavailable on this deployment. Email and password still work.';
+      }
+    }
     if (typeof document.querySelectorAll === 'function') {
       document.querySelectorAll('[data-github-oauth]').forEach((el) => { el.hidden = !available; });
     }
@@ -60,7 +65,7 @@ window.AgentBox.GitHubPow = (function () {
 
     if (!status.configured) {
       body.innerHTML = `
-        <p class="github-pow-note">GitHub proof of work is not configured on this deployment yet. An operator needs to add the GitHub App secrets first.</p>
+        <p class="github-pow-note">GitHub proof of work is unavailable on this deployment. Email sign-in still works. Hiring evidence still comes from a candidate-owned GitHub Actions run.</p>
       `;
       return;
     }

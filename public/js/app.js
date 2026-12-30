@@ -46,6 +46,8 @@ window.AgentBox.App = (function () {
   function roomRoute(roomId) {
     const room = registryRoom(roomId);
     if (room && room.routes && room.routes.room) return room.routes.room;
+    const beginner = String(roomId || '').match(/^beginner-0([1-9])$/);
+    if (beginner) return `/beginner/0${beginner[1]}`;
     const num = String(roomId || 'room-00').replace('room-', '');
     return `/room/${num}`;
   }
@@ -378,8 +380,17 @@ window.AgentBox.App = (function () {
 
   function navIsActive(view) {
     if (view === 'dashboard') return currentView === 'dashboard';
+    if (view === 'beginner') return activeTrack === 'beginner' || String(activeRoomId || '').startsWith('beginner-');
+    if (view === 'intermediate') {
+      const room = registryRoom(activeRoomId);
+      return activeTrack === 'intermediate' || (room && room.track === 'intermediate' && (currentView === 'room' || currentView === 'pow'));
+    }
+    if (view === 'mastery') {
+      const room = registryRoom(activeRoomId);
+      return activeTrack === 'mastery' || (room && room.track === 'mastery' && (currentView === 'room' || currentView === 'pow'));
+    }
     if (view === 'rooms') {
-      return currentView === 'rooms' || currentView === 'room' || currentView === 'pow' || currentView === 'foundations' || currentView === 'start' || currentView === 'placement';
+      return (currentView === 'rooms' && !activeTrack) || currentView === 'foundations' || currentView === 'start' || currentView === 'placement';
     }
     if (view === 'codex') return currentView === 'codex' || currentView === 'glossary';
     if (view === 'capstone') return currentView === 'capstone';
@@ -533,6 +544,30 @@ window.AgentBox.App = (function () {
   /* ========================================================================
      VIEW 1: COMMAND HQ (DASHBOARD)
      ======================================================================== */
+  const HOMEPAGE_TRACK_KEY = 'spaceeggz-homepage-track';
+
+  function homepageTrackChoice() {
+    try {
+      const stored = localStorage.getItem(HOMEPAGE_TRACK_KEY);
+      if (stored === 'beginner' || stored === 'intermediate' || stored === 'mastery') return stored;
+    } catch (_) {}
+    return 'beginner';
+  }
+
+  function rememberHomepageTrack(trackId) {
+    if (trackId !== 'beginner' && trackId !== 'intermediate' && trackId !== 'mastery') return;
+    try { localStorage.setItem(HOMEPAGE_TRACK_KEY, trackId); } catch (_) {}
+  }
+
+  function rememberExplanation(questionId, explanation) {
+    const Store = window.AgentBox.Store;
+    if (!Store || !questionId) return;
+    const state = Store.getState();
+    state.gradeExplanations = state.gradeExplanations || {};
+    state.gradeExplanations[questionId] = String(explanation || '');
+    Store.save();
+  }
+
   function renderHomepageChooser() {
     const reg = registryApi();
     const tracks = (reg && Array.isArray(reg.tracks)) ? reg.tracks : [];
@@ -545,7 +580,7 @@ window.AgentBox.App = (function () {
             const start = registryRow(track.startRoomId, 'learning-path');
             const startTitle = (start && start.title) || '';
             return `
-              <a class="hq-track-card" href="${escapeHtml(track.route)}" data-homepage-choice="${escapeHtml(track.id)}">
+              <a class="hq-track-card" href="${escapeHtml(track.route)}" data-homepage-choice="${escapeHtml(track.id)}" data-homepage-track="${escapeHtml(track.id)}">
                 <span class="hq-track-choice">${escapeHtml(track.homepageChoice)}</span>
                 <strong>${escapeHtml(track.label)}</strong>
                 <span class="muted">${escapeHtml(track.summary)}</span>
@@ -678,18 +713,23 @@ window.AgentBox.App = (function () {
     `;
 
     const Store = window.AgentBox.Store;
-    const room01Gate = Store && typeof Store.getRoomGateState === 'function'
-      ? Store.getRoomGateState('room-01')
-      : { status: 'LOCKED', blockedByRoomId: 'room-00', completed: 0, total: 3, remaining: 3 };
-    const room01Locked = room01Gate.status === 'LOCKED';
-    const heroRoomTarget = room01Locked ? 'room-00' : 'room-01';
-    const heroRoomLabel = room01Locked
-      ? (room01Gate.completed === 0 ? 'Enter Room 00 →' : `Continue Room 00 (${room01Gate.completed}/${room01Gate.total}) →`)
-      : (room01Gate.completed > 0 ? 'Continue Room 01 →' : 'Enter Room 01 →');
-    const postmortemRoomTarget = room01Locked ? 'room-00' : 'room-01';
-    const postmortemRoomLabel = room01Locked
-      ? `Complete Room 00 (${room01Gate.completed}/${room01Gate.total}) to unlock Room 01 →`
-      : `Enter Room 01: ${escapeHtml(registryTitle({ id: 'room-01', title: 'Indirect Multi-Turn Injection & Taint-Tracked Verifiers' }, 'learning-path'))} →`;
+    const split = (registryApi() && typeof registryApi().curriculumSplit === 'function')
+      ? registryApi().curriculumSplit()
+      : { sentence: 'beginner lessons, then Intermediate, then Mastery' };
+    const chosenTrackId = homepageTrackChoice();
+    const chosenTrack = ((registryApi() && registryApi().tracks) || []).find((track) => track.id === chosenTrackId)
+      || ((registryApi() && registryApi().tracks) || [])[0]
+      || { id: 'beginner', startRoomId: 'beginner-01', label: 'Beginner' };
+    const startRoom = registryRoom(chosenTrack.startRoomId) || registryRoom('beginner-01') || { id: 'beginner-01', code: 'BEGINNER-01' };
+    const startGate = Store && typeof Store.getRoomGateState === 'function'
+      ? Store.getRoomGateState(startRoom.id)
+      : { completed: 0, total: 3 };
+    const heroRoomTarget = startRoom.id || 'beginner-01';
+    const heroRoomLabel = startGate.completed > 0
+      ? `Continue ${startRoom.code} (${startGate.completed}/${startGate.total}) →`
+      : `Enter ${startRoom.code} →`;
+    const postmortemRoomTarget = heroRoomTarget;
+    const postmortemRoomLabel = heroRoomLabel;
 
     return `
       <section class="hero-banner">
@@ -698,9 +738,8 @@ window.AgentBox.App = (function () {
           <h1>Learn to build AI agents that fail safely.</h1>
           <p>
             Free, hands-on rooms for fail-closed verifiers, secret hygiene, cryptographic approval gates,
-            LangGraph routing, and metered eval telemetry. A pre-flight Python and Git primer is included
-            for motivated builders; the 10-room crucible enforces production security-engineering standards
-            with CI-verified proof of work.
+            LangGraph routing, and metered eval telemetry. Start with ${escapeHtml(split.sentence)}.
+            A pre-flight Python and Git primer sits between Beginner and Intermediate.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="${escapeHtml(roomRoute(heroRoomTarget))}" data-open-room="${heroRoomTarget}" data-hq-hero-room-cta>${heroRoomLabel}</a>
@@ -935,7 +974,7 @@ window.AgentBox.App = (function () {
             <legend class="sr-only" id="prompt-${escapeHtml(q.id)}">${q.prompt}</legend>
             ${optionOrder(q).map((optIdx, position) => {
               const opt = q.options[optIdx];
-              const checked = solved && optIdx === q.answerIndex;
+              const checked = solved && Number(st.solvedChoices && st.solvedChoices[q.id]) === optIdx;
               return `
               <button
                 type="button"
@@ -958,7 +997,7 @@ window.AgentBox.App = (function () {
               type="text"
               class="text-input"
               placeholder="${q.placeholder || 'DRILL-CHECKPOINT{...}'}"
-              value="${solved ? q.answer : ''}"
+              value="${solved ? escapeHtml((st.solvedSubmissions && st.solvedSubmissions[q.id]) || q.placeholder || '') : ''}"
               ${solved ? 'disabled' : ''}
               spellcheck="false"
             />
@@ -975,7 +1014,7 @@ window.AgentBox.App = (function () {
           ${solved ? '<span class="mono" style="color:var(--neon-cyan);font-size:11px;">PRACTICE</span>' : ''}
         </div>
         ${hintShown ? `<div class="hint-box">💡 ${q.hint}</div>` : ''}
-        ${solved && q.rationale ? `<div class="answer-rationale" data-answer-rationale="${q.id}"><strong>Rationale:</strong> ${q.rationale}</div>` : ''}
+        ${solved && st.gradeExplanations && st.gradeExplanations[q.id] ? `<div class="answer-rationale" data-answer-rationale="${q.id}"><strong>Explanation:</strong> ${escapeHtml(st.gradeExplanations[q.id])}</div>` : ''}
       </div>
     `;
   }
@@ -2074,6 +2113,12 @@ window.AgentBox.App = (function () {
     });
 
     // Navigation & open room buttons
+    root.querySelectorAll('[data-homepage-track]').forEach((el) => {
+      el.addEventListener('click', () => {
+        rememberHomepageTrack(el.dataset.homepageTrack);
+      });
+    });
+
     root.querySelectorAll('[data-open-room]').forEach(el => {
       el.addEventListener('click', (event) => {
         event.preventDefault();
@@ -2185,9 +2230,9 @@ window.AgentBox.App = (function () {
         });
       });
 
-      // MCQ submissions
+      // MCQ submissions — graded on the server. Fail closed if /api/grade errors.
       root.querySelectorAll('[data-mcq-qid]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const qid = btn.dataset.mcqQid;
           const idx = parseInt(btn.dataset.mcqIdx, 10);
           const q = findQuestion(room, qid);
@@ -2196,20 +2241,32 @@ window.AgentBox.App = (function () {
             toast('Read-only preview', 'Submission stays locked until the previous room is complete.', 'err');
             return;
           }
-          if (idx === q.answerIndex) {
-            Store.markQuestionSolved(q, room);
+          const grader = window.AgentBox.GradeClient;
+          if (!grader || typeof grader.grade !== 'function') {
+            toast('Grading unavailable', 'The submission was not accepted.', 'err');
+            return;
+          }
+          const result = await grader.grade({ questionId: qid, kind: 'mcq', selectedIndex: idx });
+          if (!result.ok) {
+            Sound.play('error');
+            toast('Grading unavailable', result.error || 'The submission was not accepted.', 'err');
+            return;
+          }
+          rememberExplanation(qid, result.explanation);
+          if (result.correct) {
+            Store.markQuestionSolved(q, room, { selectedIndex: idx, verified: true });
             render();
           } else {
             btn.classList.add('selected-wrong');
             Sound.play('error');
-            toast('Incorrect Answer', 'Check the task intel or reveal a hint and try again.', 'err');
+            toast('Incorrect Answer', result.explanation || 'Check the task intel or reveal a hint and try again.', 'err');
           }
         });
       });
 
-      // Flag submissions
+      // Flag submissions — graded on the server. Fail closed if /api/grade errors.
       root.querySelectorAll('[data-flag-qid]').forEach(form => {
-        form.addEventListener('submit', e => {
+        form.addEventListener('submit', async e => {
           e.preventDefault();
           const qid = form.dataset.flagQid;
           const q = findQuestion(room, qid);
@@ -2220,16 +2277,24 @@ window.AgentBox.App = (function () {
             return;
           }
           const val = inp.value.trim();
-          const checkpoint = window.AgentBox.DrillCheckpoint;
-          const matched = checkpoint && typeof checkpoint.matches === 'function'
-            ? checkpoint.matches(val, q.answer)
-            : val.toUpperCase() === q.answer.toUpperCase();
-          if (matched) {
-            Store.markQuestionSolved(q, room);
+          const grader = window.AgentBox.GradeClient;
+          if (!grader || typeof grader.grade !== 'function') {
+            toast('Grading unavailable', 'The submission was not accepted.', 'err');
+            return;
+          }
+          const result = await grader.grade({ questionId: qid, kind: 'digest', submission: val });
+          if (!result.ok) {
+            Sound.play('error');
+            toast('Grading unavailable', result.error || 'The submission was not accepted.', 'err');
+            return;
+          }
+          rememberExplanation(qid, result.explanation);
+          if (result.correct) {
+            Store.markQuestionSolved(q, room, { submission: val, verified: true });
             render();
           } else {
             Sound.play('error');
-            toast('Invalid Drill Checkpoint', 'That local checkpoint does not match. Complete the Interactive Sandbox / Pre-Flight Drill to mint it.', 'err');
+            toast('Invalid Drill Checkpoint', result.explanation || 'That local checkpoint does not match.', 'err');
           }
         });
       });

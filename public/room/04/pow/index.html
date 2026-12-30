@@ -103,8 +103,17 @@
           <a class="nav-btn" data-view="dashboard" href="/">
             <span class="nav-icon">◈</span> Command HQ
           </a>
-          <a class="nav-btn active" data-view="rooms" href="/learning-path">
+          <a class="nav-btn" data-view="rooms" href="/learning-path">
             <span class="nav-icon">⬡</span> Learning Path
+          </a>
+          <a class="nav-btn" data-view="beginner" href="/beginner">
+            <span class="nav-icon">◎</span> Beginner
+          </a>
+          <a class="nav-btn" data-view="intermediate" href="/intermediate">
+            <span class="nav-icon">◇</span> Intermediate
+          </a>
+          <a class="nav-btn active" data-view="mastery" href="/mastery">
+            <span class="nav-icon">▣</span> Mastery
           </a>
           <a class="nav-btn" data-view="codex" href="/field-manual">
             <span class="nav-icon">★</span> Field Manual
@@ -141,7 +150,7 @@
 
     <!-- Main Dynamic Workspace -->
     <main id="main-content" class="main-content">
-      <section class="panel" data-route-fallback="/room/04/pow"><div class="eyebrow">SPACEEGGZ</div><h1>Multi-Agent Taint Provenance &amp; Swarm Routing</h1><p>ROOM-04 Proof of Work blueprint: Preserve UNTRUSTED_EXTERNAL taint across Researcher → Builder → Verifier handoffs, typed edges, hop budgets, and checkpoint integrity.</p></section>
+      <section class="panel" data-route-fallback="/room/04/pow"><div class="eyebrow">SPACEEGGZ</div><h1>Multi-Agent Taint Provenance &amp; Swarm Routing</h1><p>ROOM-04 Proof of Work blueprint: Preserve UNTRUSTED_EXTERNAL taint across Researcher → Builder → Verifier handoffs, typed edges, hop budgets, and checkpoint integrity.</p><p><a class="btn btn-primary" href="/beginner/01">Enter BEGINNER-01 →</a></p></section>
     </main>
 
     <footer class="site-footer" role="contentinfo">
@@ -160,6 +169,7 @@
             <a href="/about">About</a>
             <a href="/faq">FAQ</a>
             <a href="/glossary">Glossary</a>
+            <a href="/placement">Placement</a>
             <a href="/contact">Contact & Support</a>
           </div>
         </nav>
@@ -225,15 +235,19 @@
       <div id="study-bot-rooms" class="study-bot-rooms" data-study-bot-rooms></div>
       <div id="study-bot-previews" class="study-bot-previews">
         <div class="eyebrow">GUEST DEMO WALKTHROUGHS</div>
-        <button type="button" class="study-bot-starter" data-study-preview="beginner-01-agent-loop">Beginner 01: What an AI Agent Is</button>
-        <button type="button" class="study-bot-starter" data-study-preview="beginner-02-tool-call">Beginner 02: Tool Calling</button>
-        <button type="button" class="study-bot-starter" data-study-preview="beginner-03-step-loop">Beginner 03: A Simple Multi-Step Agent</button>
-        <button type="button" class="study-bot-starter" data-study-preview="room-01-homoglyph">Room 01: Unicode homoglyph / bidi obfuscation bypass</button>
-        <button type="button" class="study-bot-starter" data-study-preview="room-05-token-budget">Room 05: Metered routing retry-storm and spend-cap blowout</button>
-        <button type="button" class="study-bot-starter" data-study-preview="room-06-otel-observability">Room 06: OpenTelemetry span leak and eval-gate regression</button>
-        <button type="button" class="study-bot-starter" data-study-preview="room-06-sha-mismatch">Room 06: HTTP 422 SHA-256 anti-tamper mismatch</button>
-        <button type="button" class="study-bot-starter" data-study-preview="room-08-seccomp-ssrf">Room 08: seccomp EPERM and IMDS SSRF containment</button>
-        <button type="button" class="study-bot-starter" data-study-preview="room-09-webhook-dlq">Room 09: Duplicate-webhook race and DLQ replay</button>
+        <button type="button" class="study-bot-starter" data-study-preview="beginner-01-demo">BEGINNER-01: What an AI Agent Is</button>
+        <button type="button" class="study-bot-starter" data-study-preview="beginner-02-demo">BEGINNER-02: Tool Calling</button>
+        <button type="button" class="study-bot-starter" data-study-preview="beginner-03-demo">BEGINNER-03: A Simple Multi-Step Agent</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-00-demo">ROOM-00: Fail-Closed Triage &amp; Verifier Contract</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-01-demo">ROOM-01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-02-demo">ROOM-02: MCP Manifest Pinning &amp; Secret Hygiene</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-03-demo">ROOM-03: Durable Cryptographic HITL Approval Gates</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-04-demo">ROOM-04: Multi-Agent Taint Provenance &amp; Swarm Routing</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-05-demo">ROOM-05: Metered Model Routing &amp; Cost Governance</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-06-demo">ROOM-06: Observability &amp; CI/CD Eval Gates</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-07-demo">ROOM-07: Multi-Tenant RAG AuthZ &amp; Poisoned-Chunk Eval</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-08-demo">ROOM-08: NHI Delegation, Permission Intersection &amp; Sandboxing</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-09-demo">ROOM-09: Concurrency, Rate Limits &amp; Failure Recovery</button>
       </div>
       <div id="study-bot-starters" class="study-bot-starters">
         <button type="button" class="study-bot-starter" data-study-starter="Explain this room simply">Explain this room simply</button>
@@ -264,7 +278,7 @@
         <a id="auth-github-btn" class="btn btn-github" href="/api/auth/github/start">Sign in with GitHub</a>
         <div class="auth-divider"><span>or use email</span></div>
       </div>
-      <p id="auth-github-unconfigured" class="auth-github-note" hidden>GitHub sign-in is not configured on this deployment yet. Email and password still work.</p>
+      <p id="auth-github-unconfigured" class="auth-github-note" hidden>GitHub sign-in is unavailable on this deployment. Email and password still work.</p>
       <form id="auth-form" class="auth-form">
         <div id="auth-name-row" hidden>
           <label for="auth-display-name">Display name</label>
@@ -279,6 +293,7 @@
           <input id="auth-password" class="text-input" type="password" required minlength="8" maxlength="128" autocomplete="current-password" />
         </div>
         <div id="auth-error" class="auth-error" hidden></div>
+        <p id="auth-signup-reset-note" class="auth-copy" hidden>Self-serve password reset is not live yet on this deployment. If you create an account and later cannot sign in, email <a class="dossier-link" href="mailto:security@spaceeggz.com">security@spaceeggz.com</a> from the registered address. Reset stays fail-closed until outbound email is bound. This form does not send a reset email.</p>
         <button id="auth-submit" class="btn btn-primary" type="submit">Sign In</button>
         <div class="auth-secondary-actions">
           <button id="auth-forgot-btn" class="auth-switch auth-forgot-btn" type="button" aria-expanded="false" aria-controls="auth-recovery-panel">Forgot password?</button>
@@ -349,6 +364,7 @@
   <script defer src="/js/room05Lab.js"></script>
   <script defer src="/js/room07Lab.js"></script>
   <script defer src="/js/room08Lab.js"></script>
+  <script defer src="/js/beginnerHandsOn.js"></script>
   <script defer src="/js/labs/labEngine.js"></script>
   <script defer src="/js/components/attackBox.js"></script>
   <script defer src="/js/state/cloudSync.js"></script>
@@ -363,6 +379,7 @@
   <script defer src="/js/sitePages.js"></script>
   <script defer src="/js/room06Lab.js"></script>
   <script defer src="/js/room09Lab.js"></script>
+  <script defer src="/js/gradeClient.js"></script>
   <script defer src="/js/app.js"></script>
   <script defer src="/js/modals.js"></script>
   <script defer src="/js/auth.js"></script>

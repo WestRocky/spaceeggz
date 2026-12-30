@@ -60,7 +60,7 @@ test('Room 08 Task 1 overview states delegation and isolation invariants', () =>
   assert.match(intel, /DNS-rebinding TOCTOU/);
   assert.equal(task.questions[0].id, 'r08-t1-audit');
   const app = readFileSync('public/js/app.js', 'utf8');
-  assert.match(app, /solved && q\.rationale/);
+  assert.match(app, /solved && st\.gradeExplanations/);
   assert.match(app, /data-answer-rationale/);
 });
 

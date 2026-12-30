@@ -14,7 +14,18 @@ export async function onRequestGet(context) {
       .bind(user.id)
       .first();
 
-    if (!row) return json({ progress: null, updatedAt: null });
+    if (!row) {
+      const verifiedRows = await env.DB.prepare(
+        'SELECT question_id FROM gate_results WHERE user_id = ?'
+      )
+        .bind(user.id)
+        .all();
+      const verifiedSolves = {};
+      for (const item of verifiedRows.results || []) {
+        if (item && item.question_id) verifiedSolves[item.question_id] = true;
+      }
+      return json({ progress: null, updatedAt: null, verifiedSolves });
+    }
 
     let progress = null;
     try {
@@ -22,7 +33,16 @@ export async function onRequestGet(context) {
     } catch {
       progress = null;
     }
-    return json({ progress, updatedAt: row.updated_at });
+    const verifiedRows = await env.DB.prepare(
+      'SELECT question_id FROM gate_results WHERE user_id = ?'
+    )
+      .bind(user.id)
+      .all();
+    const verifiedSolves = {};
+    for (const item of verifiedRows.results || []) {
+      if (item && item.question_id) verifiedSolves[item.question_id] = true;
+    }
+    return json({ progress, updatedAt: row.updated_at, verifiedSolves });
   } catch {
     return error('Unable to load progress.', 500);
   }

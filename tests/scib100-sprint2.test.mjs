@@ -113,7 +113,7 @@ for (const [r, e] of Object.entries(EXPECTED)) {
     assert.equal(data.labTitle, e.lab);
     assert.deepEqual(Array.from(data.tasks, (t) => t.title), e.tasks);
     assert.deepEqual(Array.from(data.tasks.flatMap((t) => t.questions), (q) => q.id), ids(r));
-    assert.equal(data.tasks[1].questions[0].answer, e.digest);
+    assert.equal(data.tasks[1].questions[0].answer, undefined);
 
     assert.equal(lab.INVARIANTS.length, e.audits);
     assert.equal(lab.verifyAudit({}).ok, false);

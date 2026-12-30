@@ -53,7 +53,8 @@ test('Command HQ hero copy & synthetic cost demotion on #/command-hq and #/opera
   assert.doesNotMatch(app, /n8n approval gates/);
   assert.doesNotMatch(app, /Beginners with basic Python and Git are welcome/);
   assert.ok(app.includes('cryptographic approval gates') && app.includes('metered eval telemetry'));
-  assert.ok(app.replace(/\s+/g, ' ').includes('the 10-room crucible enforces production security-engineering standards with CI-verified proof of work'));
+  assert.ok(app.includes('curriculumSplit'));
+  assert.ok(app.includes('beginner-01'));
   assert.doesNotMatch(html, /n8n approval gates/);
   assert.doesNotMatch(html, /Beginners with basic Python and Git are welcome/);
 

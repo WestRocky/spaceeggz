@@ -156,12 +156,12 @@ test('Study Bot closes on navigation and offers five guest demo walkthroughs', (
   assert.match(bot, /room-06-sha-mismatch/);
   assert.match(bot, /room-08-seccomp-ssrf/);
   assert.match(bot, /room-09-webhook-dlq/);
-  assert.match(html, /data-study-preview="room-01-homoglyph"/);
-  assert.match(html, /data-study-preview="room-05-token-budget"/);
-  assert.match(html, /data-study-preview="room-06-otel-observability"/);
-  assert.match(html, /data-study-preview="room-06-sha-mismatch"/);
-  assert.match(html, /data-study-preview="room-08-seccomp-ssrf"/);
-  assert.match(html, /data-study-preview="room-09-webhook-dlq"/);
+  assert.match(html, /data-study-preview="room-01-demo"/);
+  assert.match(html, /data-study-preview="room-05-demo"/);
+  assert.match(html, /data-study-preview="room-06-demo"/);
+  assert.match(html, /data-study-preview="room-00-demo"/);
+  assert.match(html, /data-study-preview="room-08-demo"/);
+  assert.match(html, /data-study-preview="room-09-demo"/);
   assert.match(css, /@media \(min-width: 1440px\)[\s\S]*body\.study-bot-open \.main-content[\s\S]*padding-right:\s*min\(400px, 100vw\)/);
   assert.doesNotMatch(css, /body\.study-bot-open \.app-shell/);
   assert.match(css, /\.study-bot-drawer[\s\S]*top:\s*var\(--topbar-height/);
@@ -224,7 +224,7 @@ test('command HQ hydrates interactive fallback markup immediately', () => {
   assert.match(html, /data-command-hq-fallback/);
   assert.match(html, /role="button"/);
   assert.match(html, /View example portfolio/);
-  assert.match(html, /Enter Room 00 →/);
+  assert.match(html, /Enter BEGINNER-01 →/);
   const app = readFileSync('public/js/app.js', 'utf8');
   assert.doesNotMatch(app, /IntersectionObserver/);
   assert.match(app, /document.addEventListener\('DOMContentLoaded', init\)/);

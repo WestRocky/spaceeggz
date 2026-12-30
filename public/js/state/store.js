@@ -74,6 +74,10 @@ window.AgentBox.Store = (function () {
     return {
       xp: 0,
       solvedQuestions: {},   // questionId -> true
+      solvedChoices: {},     // questionId -> selected MCQ index after a server-verified solve
+      solvedSubmissions: {}, // questionId -> digest text after a server-verified solve
+      verifiedSolves: {},    // questionId -> true from /api/grade
+      gradeExplanations: {}, // questionId -> explanation returned after grading
       revealedHints: {},     // questionId -> true
       unlockedBadges: {},    // badgeId -> ISO timestamp
       milestones,
@@ -270,6 +274,10 @@ window.AgentBox.Store = (function () {
       ...base,
       ...parsed,
       milestones: { ...base.milestones, ...(parsed.milestones || {}) },
+      solvedChoices: { ...base.solvedChoices, ...(parsed.solvedChoices || {}) },
+      solvedSubmissions: { ...base.solvedSubmissions, ...(parsed.solvedSubmissions || {}) },
+      verifiedSolves: { ...base.verifiedSolves, ...(parsed.verifiedSolves || {}) },
+      gradeExplanations: { ...base.gradeExplanations, ...(parsed.gradeExplanations || {}) },
       targetChecks: { ...base.targetChecks, ...(parsed.targetChecks || {}) },
       experiments: Array.isArray(parsed.experiments) ? parsed.experiments : base.experiments,
       verifiedArtifacts: distrustVerifiedArtifacts({ ...base.verifiedArtifacts, ...(parsed.verifiedArtifacts || {}) })
@@ -464,7 +472,16 @@ window.AgentBox.Store = (function () {
     return badge;
   }
 
-  function markQuestionSolved(question, room) {
+  function applyVerifiedSolves(verified) {
+    const incoming = verified && typeof verified === 'object' ? verified : {};
+    state.verifiedSolves = { ...(state.verifiedSolves || {}), ...incoming };
+    Object.keys(incoming).forEach((id) => {
+      if (incoming[id]) state.solvedQuestions[id] = true;
+    });
+    save();
+  }
+
+  function markQuestionSolved(question, room, meta = {}) {
     if (room && typeof getRoomGateState === 'function') {
       const gate = getRoomGateState(room.id);
       if (gate && gate.status === 'LOCKED') {
@@ -475,6 +492,18 @@ window.AgentBox.Store = (function () {
     }
     if (state.solvedQuestions[question.id]) return false;
     state.solvedQuestions[question.id] = true;
+    if (meta && Number.isInteger(meta.selectedIndex)) {
+      state.solvedChoices = state.solvedChoices || {};
+      state.solvedChoices[question.id] = meta.selectedIndex;
+    }
+    if (meta && typeof meta.submission === 'string') {
+      state.solvedSubmissions = state.solvedSubmissions || {};
+      state.solvedSubmissions[question.id] = meta.submission;
+    }
+    if (meta && meta.verified) {
+      state.verifiedSolves = state.verifiedSolves || {};
+      state.verifiedSolves[question.id] = true;
+    }
     const hintPenalty = state.revealedHints[question.id] ? 10 : 0;
     const earned = Math.max(10, question.xp - hintPenalty);
     state.xp += earned;
@@ -682,6 +711,7 @@ window.AgentBox.Store = (function () {
     getRankInfo,
     awardBadge,
     markQuestionSolved,
+    applyVerifiedSolves,
     revealHint,
     setMilestoneStatus,
     setTargetCheck,

@@ -133,7 +133,7 @@ for (const [r, e] of Object.entries(EXPECTED)) {
     assert.equal(data.labTitle, e.lab);
     assert.deepEqual(Array.from(data.tasks, (t) => t.title), e.tasks);
     assert.deepEqual(Array.from(data.tasks.flatMap((t) => t.questions), (q) => q.id), ids(r));
-    assert.equal(data.tasks[1].questions[0].answer, e.digest);
+    assert.equal(data.tasks[1].questions[0].answer, undefined);
 
     assert.equal(lab.INVARIANTS.length, e.audits);
     assert.equal(lab.verifyAudit({}).ok, false);
@@ -275,7 +275,7 @@ test('Locked syllabus drawers render upgraded Sprint 3 metadata and deliverables
   assert.match(read('public/js/roomPhase.js'), /Phase 2 · Engineering Crucible \(GitHub Repo · CI-Gated\)/);
   assert.match(read('public/js/studyBot.js'), /Room 01 — Indirect Multi-Turn Injection & Taint-Tracked Verifiers/);
   assert.match(read('public/js/studyBot.js'), /Room 04 — Multi-Agent Taint Provenance & Swarm Routing/);
-  assert.match(read('public/index.html'), /Room 01: Unicode homoglyph \/ bidi obfuscation bypass/);
+  assert.match(read('public/index.html'), /ROOM-01: Indirect Multi-Turn Injection/);
 });
 
 test('Server-side progress accepts upgraded and legacy Sprint 3 question IDs', async () => {

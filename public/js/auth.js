@@ -77,6 +77,8 @@ window.AgentBox.Auth = (function () {
     if (submit) submit.textContent = mode === 'register' ? 'Create Account' : 'Sign In';
     if (nameRow) nameRow.hidden = mode !== 'register';
     if (forgotBtn) forgotBtn.hidden = mode === 'register';
+    const signupNote = $('auth-signup-reset-note');
+    if (signupNote) signupNote.hidden = mode !== 'register';
     if (mode === 'register') setRecoveryOpen(false);
     if (switchBtn) {
       switchBtn.textContent = mode === 'register'

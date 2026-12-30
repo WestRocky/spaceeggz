@@ -103,10 +103,19 @@
           <a class="nav-btn" data-view="dashboard" href="/">
             <span class="nav-icon">◈</span> Command HQ
           </a>
-          <a class="nav-btn active" data-view="rooms" href="/learning-path">
+          <a class="nav-btn" data-view="rooms" href="/learning-path">
             <span class="nav-icon">⬡</span> Learning Path
           </a>
-          <a class="nav-btn" data-view="codex" href="/field-manual">
+          <a class="nav-btn" data-view="beginner" href="/beginner">
+            <span class="nav-icon">◎</span> Beginner
+          </a>
+          <a class="nav-btn" data-view="intermediate" href="/intermediate">
+            <span class="nav-icon">◇</span> Intermediate
+          </a>
+          <a class="nav-btn" data-view="mastery" href="/mastery">
+            <span class="nav-icon">▣</span> Mastery
+          </a>
+          <a class="nav-btn active" data-view="codex" href="/field-manual">
             <span class="nav-icon">★</span> Field Manual
           </a>
           <a class="nav-btn nav-btn-capstone" data-view="capstone" href="/capstone">
@@ -141,7 +150,12 @@
 
     <!-- Main Dynamic Workspace -->
     <main id="main-content" class="main-content">
-      <section class="panel" data-route-fallback="/glossary"><div class="eyebrow">SPACEEGGZ</div><h1>Glossary</h1><p>Terms used across SpaceEggz beginner lessons, Foundations, and ROOM-00 through ROOM-09.</p></section>
+      <section class="panel" data-route-fallback="/glossary">
+      <div class="eyebrow">GLOSSARY // REGISTRY TERMS</div>
+      <h1>Glossary</h1>
+      <dl class="glossary-list"><div class="glossary-item"><dt>Fail-closed</dt><dd>A control that rejects the request when a check is missing, malformed, or inconclusive, instead of allowing it through.</dd></div><div class="glossary-item"><dt>Taint tracking</dt><dd>Labeling untrusted external content so later tools cannot treat it as trusted instructions.</dd></div><div class="glossary-item"><dt>MCP lockfile</dt><dd>A pinned SHA-256 manifest of Model Context Protocol tools so a schema rug-pull fails closed.</dd></div><div class="glossary-item"><dt>HITL approval gate</dt><dd>A human-in-the-loop challenge bound to an HMAC or Ed25519 signature, TTL, and single-use nonce.</dd></div><div class="glossary-item"><dt>Metered routing</dt><dd>Choosing a model tier from provider-metered tokens and enforcing spend caps before dispatch.</dd></div><div class="glossary-item"><dt>Eval gate</dt><dd>A CI check that fails the merge when required pytest groups fail, skip, or omit JUnit XML.</dd></div><div class="glossary-item"><dt>Pre-retrieval AuthZ</dt><dd>Filtering RAG documents by tenant, role, and clearance before similarity scoring.</dd></div><div class="glossary-item"><dt>NHI</dt><dd>A non-human identity such as a workload token. Effective scope is the intersection of user RBAC, agent policy, and task grant.</dd></div><div class="glossary-item"><dt>Idempotency key</dt><dd>A stable key that makes a duplicate mutating request a no-op instead of a second write.</dd></div><div class="glossary-item"><dt>Dead-letter queue</dt><dd>A holding queue for poison or retry-exhausted messages so workers do not drop them or loop forever.</dd></div><div class="glossary-item"><dt>Proof of Work</dt><dd>A GitHub Actions run, commit SHA, and inspectable artifacts that a reviewer can audit. Local browser checkpoints are not hiring evidence.</dd></div><div class="glossary-item"><dt>Drill-scale corpus</dt><dd>The small synthetic fixture packs used in the rooms. They teach the control, not production-scale traffic.</dd></div><div class="glossary-item"><dt>Sequential lock</dt><dd>ROOM-01 through ROOM-09 stay locked for submission and attestation until the previous production room is 3/3. Read-only previews remain available.</dd></div><div class="glossary-item"><dt>Control Mapping Targets</dt><dd>Regulatory alignment notes on the operator dossier. Control Mapping Targets only — not a certification.</dd></div><div class="glossary-item"><dt>BEGINNER-01: What an AI Agent Is</dt><dd>An agent is a loop: a goal, an action, an observation, and a stop condition. A single chat reply is not an agent.</dd></div><div class="glossary-item"><dt>BEGINNER-02: Tool Calling</dt><dd>The model proposes a tool name and arguments. The harness validates that call, runs the tool, and returns the result.</dd></div><div class="glossary-item"><dt>BEGINNER-03: A Simple Multi-Step Agent</dt><dd>A small agent looks up a fact, decides from that observation, replies, and stops.</dd></div><div class="glossary-item"><dt>ROOM-00: Fail-Closed Triage &amp; Verifier Contract</dt><dd>Forensic JSONL trace triage, a strict fail-closed Python verifier contract, and the first CI-gated proof of work.</dd></div><div class="glossary-item"><dt>ROOM-01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers</dt><dd>Harden a multi-turn ingress verifier: NFKC/bidi scrubbing, UNTRUSTED_EXTERNAL taint tracking, and fail-closed disconnected connectors.</dd></div><div class="glossary-item"><dt>ROOM-02: MCP Manifest Pinning &amp; Secret Hygiene</dt><dd>Pin MCP tool manifests by canonical SHA-256 and scan Git history so schema rug-pulls and leaked secrets fail closed.</dd></div><div class="glossary-item"><dt>ROOM-03: Durable Cryptographic HITL Approval Gates</dt><dd>Bind high-impact actions to HMAC/Ed25519-signed approval challenges with TTLs and single-use nonces.</dd></div><div class="glossary-item"><dt>ROOM-04: Multi-Agent Taint Provenance &amp; Swarm Routing</dt><dd>Preserve UNTRUSTED_EXTERNAL taint across Researcher → Builder → Verifier handoffs, typed edges, hop budgets, and checkpoint integrity.</dd></div><div class="glossary-item"><dt>ROOM-05: Metered Model Routing &amp; Cost Governance</dt><dd>Meter prompt/cached/completion tokens in src/metered_router.py, halt retry storms, and emit artifacts/eval_telemetry.json spend caps.</dd></div><div class="glossary-item"><dt>ROOM-06: Observability &amp; CI/CD Eval Gates</dt><dd>Scrub OpenTelemetry spans in src/observability_gate.py, attribute workflow_id/model_name cost, and fail CI on eval regressions via artifacts/eval_summary.json.</dd></div><div class="glossary-item"><dt>ROOM-07: Multi-Tenant RAG AuthZ &amp; Poisoned-Chunk Eval</dt><dd>Enforce pre-retrieval tenant/role/clearance ACLs, quarantine poisoned chunks, and record Recall@3 / MRR in artifacts/rag_eval_summary.json.</dd></div><div class="glossary-item"><dt>ROOM-08: NHI Delegation, Permission Intersection &amp; Sandboxing</dt><dd>Intersect User_RBAC ∩ Agent_Policy ∩ Task_Grant, mediate MCP responses, and contain egress/IMDS with seccomp in src/tool_sandbox_policy.py.</dd></div><div class="glossary-item"><dt>ROOM-09: Concurrency, Rate Limits &amp; Failure Recovery</dt><dd>Make duplicate webhooks no-ops with idempotency keys, retry with jittered backoff, open a circuit breaker, and park poison messages on a dead-letter queue in src/reliability.py.</dd></div></dl>
+      <p><a class="btn btn-primary" href="/beginner/01">Enter BEGINNER-01 →</a></p>
+    </section>
     </main>
 
     <footer class="site-footer" role="contentinfo">
@@ -160,6 +174,7 @@
             <a href="/about">About</a>
             <a href="/faq">FAQ</a>
             <a href="/glossary">Glossary</a>
+            <a href="/placement">Placement</a>
             <a href="/contact">Contact & Support</a>
           </div>
         </nav>
@@ -225,15 +240,19 @@
       <div id="study-bot-rooms" class="study-bot-rooms" data-study-bot-rooms></div>
       <div id="study-bot-previews" class="study-bot-previews">
         <div class="eyebrow">GUEST DEMO WALKTHROUGHS</div>
-        <button type="button" class="study-bot-starter" data-study-preview="beginner-01-agent-loop">Beginner 01: What an AI Agent Is</button>
-        <button type="button" class="study-bot-starter" data-study-preview="beginner-02-tool-call">Beginner 02: Tool Calling</button>
-        <button type="button" class="study-bot-starter" data-study-preview="beginner-03-step-loop">Beginner 03: A Simple Multi-Step Agent</button>
-        <button type="button" class="study-bot-starter" data-study-preview="room-01-homoglyph">Room 01: Unicode homoglyph / bidi obfuscation bypass</button>
-        <button type="button" class="study-bot-starter" data-study-preview="room-05-token-budget">Room 05: Metered routing retry-storm and spend-cap blowout</button>
-        <button type="button" class="study-bot-starter" data-study-preview="room-06-otel-observability">Room 06: OpenTelemetry span leak and eval-gate regression</button>
-        <button type="button" class="study-bot-starter" data-study-preview="room-06-sha-mismatch">Room 06: HTTP 422 SHA-256 anti-tamper mismatch</button>
-        <button type="button" class="study-bot-starter" data-study-preview="room-08-seccomp-ssrf">Room 08: seccomp EPERM and IMDS SSRF containment</button>
-        <button type="button" class="study-bot-starter" data-study-preview="room-09-webhook-dlq">Room 09: Duplicate-webhook race and DLQ replay</button>
+        <button type="button" class="study-bot-starter" data-study-preview="beginner-01-demo">BEGINNER-01: What an AI Agent Is</button>
+        <button type="button" class="study-bot-starter" data-study-preview="beginner-02-demo">BEGINNER-02: Tool Calling</button>
+        <button type="button" class="study-bot-starter" data-study-preview="beginner-03-demo">BEGINNER-03: A Simple Multi-Step Agent</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-00-demo">ROOM-00: Fail-Closed Triage &amp; Verifier Contract</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-01-demo">ROOM-01: Indirect Multi-Turn Injection &amp; Taint-Tracked Verifiers</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-02-demo">ROOM-02: MCP Manifest Pinning &amp; Secret Hygiene</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-03-demo">ROOM-03: Durable Cryptographic HITL Approval Gates</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-04-demo">ROOM-04: Multi-Agent Taint Provenance &amp; Swarm Routing</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-05-demo">ROOM-05: Metered Model Routing &amp; Cost Governance</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-06-demo">ROOM-06: Observability &amp; CI/CD Eval Gates</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-07-demo">ROOM-07: Multi-Tenant RAG AuthZ &amp; Poisoned-Chunk Eval</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-08-demo">ROOM-08: NHI Delegation, Permission Intersection &amp; Sandboxing</button>
+        <button type="button" class="study-bot-starter" data-study-preview="room-09-demo">ROOM-09: Concurrency, Rate Limits &amp; Failure Recovery</button>
       </div>
       <div id="study-bot-starters" class="study-bot-starters">
         <button type="button" class="study-bot-starter" data-study-starter="Explain this room simply">Explain this room simply</button>
@@ -264,7 +283,7 @@
         <a id="auth-github-btn" class="btn btn-github" href="/api/auth/github/start">Sign in with GitHub</a>
         <div class="auth-divider"><span>or use email</span></div>
       </div>
-      <p id="auth-github-unconfigured" class="auth-github-note" hidden>GitHub sign-in is not configured on this deployment yet. Email and password still work.</p>
+      <p id="auth-github-unconfigured" class="auth-github-note" hidden>GitHub sign-in is unavailable on this deployment. Email and password still work.</p>
       <form id="auth-form" class="auth-form">
         <div id="auth-name-row" hidden>
           <label for="auth-display-name">Display name</label>
@@ -279,6 +298,7 @@
           <input id="auth-password" class="text-input" type="password" required minlength="8" maxlength="128" autocomplete="current-password" />
         </div>
         <div id="auth-error" class="auth-error" hidden></div>
+        <p id="auth-signup-reset-note" class="auth-copy" hidden>Self-serve password reset is not live yet on this deployment. If you create an account and later cannot sign in, email <a class="dossier-link" href="mailto:security@spaceeggz.com">security@spaceeggz.com</a> from the registered address. Reset stays fail-closed until outbound email is bound. This form does not send a reset email.</p>
         <button id="auth-submit" class="btn btn-primary" type="submit">Sign In</button>
         <div class="auth-secondary-actions">
           <button id="auth-forgot-btn" class="auth-switch auth-forgot-btn" type="button" aria-expanded="false" aria-controls="auth-recovery-panel">Forgot password?</button>
@@ -349,6 +369,7 @@
   <script defer src="/js/room05Lab.js"></script>
   <script defer src="/js/room07Lab.js"></script>
   <script defer src="/js/room08Lab.js"></script>
+  <script defer src="/js/beginnerHandsOn.js"></script>
   <script defer src="/js/labs/labEngine.js"></script>
   <script defer src="/js/components/attackBox.js"></script>
   <script defer src="/js/state/cloudSync.js"></script>
@@ -363,6 +384,7 @@
   <script defer src="/js/sitePages.js"></script>
   <script defer src="/js/room06Lab.js"></script>
   <script defer src="/js/room09Lab.js"></script>
+  <script defer src="/js/gradeClient.js"></script>
   <script defer src="/js/app.js"></script>
   <script defer src="/js/modals.js"></script>
   <script defer src="/js/auth.js"></script>
