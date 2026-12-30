@@ -1880,13 +1880,10 @@ window.AgentBox.App = (function () {
             </div>
             <span class="tag tag-cyan">SPACEEGGZ v1.0.0</span>
           </div>
-          <p class="mono muted"><strong>Effective Date:</strong> December 27, 2026 · <strong>Operator / Data Controller:</strong> Space Eggz LLC (a Colorado limited liability company), operating SpaceEggz.</p>
-          <p>SpaceEggz loads no third-party advertising trackers or behavioral analytics scripts. Below is a complete accounting of the data handled by the site:</p>
+          <p class="mono muted"><strong>Effective Date:</strong> ${escapeHtml((registryApi() && registryApi().privacyPolicy && registryApi().privacyPolicy.effectiveDate) || 'December 27, 2026')} · <strong>Operator / Data Controller:</strong> ${escapeHtml((registryApi() && registryApi().privacyPolicy && registryApi().privacyPolicy.operator) || 'Space Eggz LLC (a Colorado limited liability company), operating SpaceEggz.')}</p>
+          <p>${escapeHtml((registryApi() && registryApi().privacyPolicy && registryApi().privacyPolicy.intro) || '')}</p>
           <ul class="start-plain-list">
-            <li><strong>Account &amp; Authentication Data:</strong> If you register with email and password, your email address and password hash are stored in Cloudflare D1. If you sign in with GitHub, your GitHub username and OAuth profile metadata (plus session records and Study Bot rate-limit counters) are stored in Cloudflare D1 solely to operate your account.</li>
-            <li><strong>Local Browser State:</strong> Room drill progress, Foundations checks, milestone toggles, and weekly reviews are stored locally in your browser via <code>localStorage</code> and are not transmitted unless you sign in or export them.</li>
-            <li><strong>Study Bot Queries:</strong> Custom Study Bot prompts are sent to Cloudflare Workers AI (<code>@cf/meta/llama-3.1-8b-instruct-fast</code>) to generate replies. <strong>Do not paste secrets, API keys, credentials, or sensitive personal data into Study Bot.</strong></li>
-            <li><strong>Public Proof of Work (PoW) Artifacts:</strong> Public GitHub repository URLs, commit SHAs, and GitHub Actions workflow run links that you voluntarily submit for verification are stored and displayed as part of your operator portfolio.</li>
+            ${(registryApi() && typeof registryApi().renderPrivacyPolicyList === 'function') ? registryApi().renderPrivacyPolicyList() : ''}
           </ul>
           <h2>Data Deletion &amp; Privacy Requests</h2>
           <p>You can manage or remove your data as follows:</p>
@@ -2072,6 +2069,22 @@ window.AgentBox.App = (function () {
     upsertMeta('meta[property="og:url"]', 'content', meta.canonical);
     upsertMeta('meta[name="twitter:title"]', 'content', meta.title);
     upsertMeta('meta[name="twitter:description"]', 'content', meta.description);
+    setRobotsMeta(currentView === 'public-profile');
+  }
+
+  function setRobotsMeta(noindex) {
+    if (!document.head) return;
+    let robots = document.head.querySelector('meta[name="robots"]');
+    if (noindex) {
+      if (!robots) {
+        robots = document.createElement('meta');
+        robots.setAttribute('name', 'robots');
+        document.head.appendChild(robots);
+      }
+      robots.setAttribute('content', 'noindex,nofollow');
+      return;
+    }
+    if (robots) robots.remove();
   }
 
   function renderNotFound() {
@@ -2268,10 +2281,14 @@ window.AgentBox.App = (function () {
     if (currentView === 'placement' && window.AgentBox.SitePages) window.AgentBox.SitePages.bind(main);
     if (currentView === 'portfolio' && window.AgentBox.SitePages) window.AgentBox.SitePages.bindPortfolio(main);
     if (currentView === 'public-profile' && window.AgentBox.SitePages) {
+      setRobotsMeta(true);
       fetch(`/api/u/${encodeURIComponent(operatorHandle || '')}`).then((res) => res.json()).then((data) => {
-        main.innerHTML = window.AgentBox.SitePages.renderPublicProfile(data && data.profile);
+        const profile = data && data.profile;
+        main.innerHTML = window.AgentBox.SitePages.renderPublicProfile(profile);
+        setRobotsMeta(!(profile && profile.allowIndex === true));
       }).catch(() => {
         main.innerHTML = window.AgentBox.SitePages.renderPublicProfile(null);
+        setRobotsMeta(true);
       });
     }
   }

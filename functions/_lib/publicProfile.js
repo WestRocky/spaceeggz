@@ -16,6 +16,19 @@ export function normalizeDisplayName(value) {
   return name;
 }
 
+export async function loadPublicProfileGate(db, handle) {
+  const normalized = normalizeHandle(handle);
+  if (!normalized) return null;
+  const row = await db.prepare(
+    'SELECT handle, published, allow_index FROM public_profiles WHERE handle = ?'
+  ).bind(normalized).first();
+  if (!row || row.published !== 1) return null;
+  return {
+    handle: row.handle,
+    allowIndex: row.allow_index === 1
+  };
+}
+
 export async function loadPublicProfile(db, handle, env = {}) {
   const normalized = normalizeHandle(handle);
   if (!normalized) return null;

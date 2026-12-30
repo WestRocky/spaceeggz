@@ -39,3 +39,6 @@ jobs:
 
       - name: Check homepage counts against the registry
         run: node scripts/check-homepage-counts.mjs
+
+      - name: Check privacy policy drift
+        run: node scripts/check-privacy-policy-drift.mjs

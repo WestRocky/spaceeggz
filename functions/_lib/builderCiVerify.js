@@ -5,6 +5,7 @@
  * Never reads the grader dispatch token. Never accepts client claims.
  */
 
+import { sha256Hex } from './crypto.js';
 import { extractNamedFileFromZip } from './evalArtifact.js';
 import { mintReceipt } from './gradeReceipt.js';
 import { getUserFromRequest } from './session.js';
@@ -12,6 +13,8 @@ import { getUserFromRequest } from './session.js';
 const RUN_URL_RE = /^https:\/\/github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)\/actions\/runs\/(\d+)\/?$/;
 const RECENT_MS = 90 * 24 * 60 * 60 * 1000;
 const GITHUB_TIMEOUT_MS = 8000;
+const MAX_ARTIFACT_BYTES = 1_000_000;
+const HEAD_SHA_RE = /^[0-9a-f]{40}$/;
 
 export const BUILDER_CI_GATES = Object.freeze({
   'builder-03': {
@@ -20,6 +23,7 @@ export const BUILDER_CI_GATES = Object.freeze({
     questionId: 'bld03-ci',
     workflow: '.github/workflows/builder-03-evals.yml',
     templatePath: 'templates/builder-03-evals/.github/workflows/builder-03-evals.yml',
+    workflowSha256: 'e5ec1b990a3006221db16008a43a5fdace6c0dc0739b1832e50e3cff4471b85b',
     minimumTests: 20,
     exactTests: 20,
     artifact: 'eval-results',
@@ -52,8 +56,9 @@ export const BUILDER_CI_GATES = Object.freeze({
     questionId: 'bld04-ci',
     workflow: '.github/workflows/builder-04-memory.yml',
     templatePath: 'templates/builder-04-memory/.github/workflows/builder-04-memory.yml',
+    workflowSha256: 'e53f3c648bf58d1adb2eaa153c6c26b81badd0b2153a345ed83697fc72c12f06',
     minimumTests: 8,
-    exactTests: null,
+    exactTests: 8,
     artifact: 'eval-results',
     requiredIds: [
       'test_mem_01_keeps_short_term_limit',
@@ -72,8 +77,9 @@ export const BUILDER_CI_GATES = Object.freeze({
     questionId: 'bld05-ci',
     workflow: '.github/workflows/builder-05-mcp.yml',
     templatePath: 'templates/builder-05-mcp-server/.github/workflows/builder-05-mcp.yml',
+    workflowSha256: 'd7ec6e9970575d80c7c20928f65764b5d21b738fc37579ee43c28649772787e0',
     minimumTests: 8,
-    exactTests: null,
+    exactTests: 8,
     artifact: 'eval-results',
     requiredIds: [
       'initialize handshake',
@@ -92,8 +98,9 @@ export const BUILDER_CI_GATES = Object.freeze({
     questionId: 'bld06-ci',
     workflow: '.github/workflows/builder-06-orchestration.yml',
     templatePath: 'templates/builder-06-orchestration/.github/workflows/builder-06-orchestration.yml',
+    workflowSha256: '2cfab23aed43a422412f55f3e06c2a00650ba5acd96af4bdef1172b472ecaab6',
     minimumTests: 8,
-    exactTests: null,
+    exactTests: 8,
     artifact: 'eval-results',
     requiredIds: [
       'test_triad_01_planner_assigns_ready_tasks',
@@ -112,8 +119,9 @@ export const BUILDER_CI_GATES = Object.freeze({
     questionId: 'bld07-ci',
     workflow: '.github/workflows/builder-07-tracing.yml',
     templatePath: 'templates/builder-07-tracing/.github/workflows/builder-07-tracing.yml',
+    workflowSha256: 'a33fc3517a88481f1f1e0404b85c3c5d55d6f428d32612457b52532f51640d62',
     minimumTests: 8,
-    exactTests: null,
+    exactTests: 8,
     artifact: 'eval-results',
     requiredIds: [
       'test_trace_01_builds_span_tree',
@@ -132,8 +140,9 @@ export const BUILDER_CI_GATES = Object.freeze({
     questionId: 'bld08-ci',
     workflow: '.github/workflows/builder-08-deploy.yml',
     templatePath: 'templates/builder-08-deploy/.github/workflows/builder-08-deploy.yml',
+    workflowSha256: '8543f386eac2d581e51a70bd21ebf6b936f9fee3a4e548c23bc6db513224f07c',
     minimumTests: 8,
-    exactTests: null,
+    exactTests: 8,
     artifact: 'eval-results',
     requiredIds: [
       'health endpoint is open',
@@ -206,16 +215,6 @@ function parseRunUrl(url) {
   return { ok: true, owner: match[1], repo: match[2], runId: match[3] };
 }
 
-function countJunitTests(xml) {
-  const text = String(xml || '');
-  const suites = [...text.matchAll(/<testsuite\b[^>]*>/g)];
-  if (!suites.length) return 0;
-  return suites.reduce((sum, match) => {
-    const tests = match[0].match(/\btests="(\d+)"/);
-    return sum + (tests ? Number(tests[1]) : 0);
-  }, 0);
-}
-
 function junitCaseNames(xml) {
   return [...String(xml || '').matchAll(/<testcase\b[^>]*\bname="([^"]+)"/g)].map((match) => match[1]);
 }
@@ -224,14 +223,20 @@ function junitHasSkipOrFail(xml) {
   return /<(skipped|failure|error)\b/.test(String(xml || ''));
 }
 
-function countLogTests(logText) {
-  const text = String(logText || '');
-  const collected = text.match(/collected\s+(\d+)\s+items/);
-  if (collected) return Number(collected[1]);
-  const nodePass = text.match(/# tests\s+(\d+)/);
-  if (nodePass) return Number(nodePass[1]);
-  const passed = text.match(/(\d+)\s+passed/);
-  return passed ? Number(passed[1]) : 0;
+function decodeGithubFile(body) {
+  if (!body || body.encoding !== 'base64' || typeof body.content !== 'string') return '';
+  try {
+    const binary = atob(String(body.content).replace(/\s+/g, ''));
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return '';
+  }
+}
+
+function junitLooksParseable(xml) {
+  const text = String(xml || '');
+  return /<testsuites?\b/.test(text) && /<testcase\b/.test(text);
 }
 
 async function recordSolve(env, request, questionId) {
@@ -287,8 +292,29 @@ export async function verifyBuilderCiRun(body, env, request, fetchImpl = fetch) 
     return fail(422, 'The GitHub Actions run is not recent enough to verify.');
   }
 
-  let tests = 0;
-  let xml = '';
+  const headSha = String(run.head_sha || '').trim().toLowerCase();
+  if (!HEAD_SHA_RE.test(headSha)) {
+    return fail(422, 'The GitHub Actions run is missing a head commit SHA.');
+  }
+  const workflowRes = await githubFetch(
+    `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/contents/${gate.workflow}?ref=${headSha}`,
+    env,
+    fetchImpl,
+    gate.code
+  );
+  if (!workflowRes.ok) {
+    if (workflowRes.status === 404) return fail(422, 'The workflow file was not found at the run head SHA.');
+    return workflowRes;
+  }
+  const workflowJson = await readJson(workflowRes.response);
+  if (!workflowJson.ok) return workflowJson;
+  const workflowText = decodeGithubFile(workflowJson.body);
+  if (!workflowText) return fail(422, 'The workflow file at the run head SHA could not be read.');
+  const workflowHash = await sha256Hex(workflowText);
+  if (workflowHash !== gate.workflowSha256) {
+    return fail(422, 'The workflow file at the run head SHA does not match the pinned lesson template.');
+  }
+
   const artifactsRes = await githubFetch(
     `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/actions/runs/${parsed.runId}/artifacts`,
     env,
@@ -300,60 +326,44 @@ export async function verifyBuilderCiRun(body, env, request, fetchImpl = fetch) 
   if (!artifactsJson.ok) return artifactsJson;
   const artifacts = Array.isArray(artifactsJson.body?.artifacts) ? artifactsJson.body.artifacts : [];
   const artifact = artifacts.find((item) => item && item.name === gate.artifact && item.expired !== true);
-  if (artifact && artifact.id) {
-    const zipRes = await githubFetch(
-      `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/actions/artifacts/${artifact.id}/zip`,
-      env,
-      fetchImpl,
-      gate.code
-    );
-    if (!zipRes.ok) return zipRes;
-    const zipBytes = new Uint8Array(await zipRes.response.arrayBuffer());
-    const extracted = await extractNamedFileFromZip(zipBytes, ['eval-results.xml', 'artifacts/eval-results.xml'], { parseJson: false });
-    if (extracted.ok) {
-      xml = extracted.text;
-      tests = countJunitTests(xml);
-    }
+  if (!artifact || !artifact.id) {
+    return fail(422, 'The eval-results JUnit artifact is missing.');
+  }
+  if (String(artifact.name) !== gate.artifact) {
+    return fail(422, 'The eval-results JUnit artifact has the wrong name.');
   }
 
-  if (tests < gate.minimumTests) {
-    const jobsRes = await githubFetch(
-      `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/actions/runs/${parsed.runId}/jobs`,
-      env,
-      fetchImpl,
-      gate.code
-    );
-    if (!jobsRes.ok) return jobsRes;
-    const jobsJson = await readJson(jobsRes.response);
-    if (!jobsJson.ok) return jobsJson;
-    const jobs = Array.isArray(jobsJson.body?.jobs) ? jobsJson.body.jobs : [];
-    for (const job of jobs) {
-      if (!job || !job.id) continue;
-      const logRes = await githubFetch(
-        `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/actions/jobs/${job.id}/logs`,
-        env,
-        fetchImpl,
-        gate.code
-      );
-      if (!logRes.ok) continue;
-      const logText = await logRes.response.text();
-      tests = Math.max(tests, countLogTests(logText));
+  const zipRes = await githubFetch(
+    `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/actions/artifacts/${artifact.id}/zip`,
+    env,
+    fetchImpl,
+    gate.code
+  );
+  if (!zipRes.ok) return zipRes;
+  const declaredSize = Number(zipRes.response.headers.get('content-length') || artifact.size_in_bytes || 0);
+  if (Number.isFinite(declaredSize) && declaredSize > MAX_ARTIFACT_BYTES) {
+    return fail(422, 'The eval-results artifact is oversized.');
+  }
+  const zipBytes = new Uint8Array(await zipRes.response.arrayBuffer());
+  if (!zipBytes.length || zipBytes.length > MAX_ARTIFACT_BYTES) {
+    return fail(422, zipBytes.length ? 'The eval-results artifact is oversized.' : 'The eval-results artifact is empty.');
+  }
+  const extracted = await extractNamedFileFromZip(zipBytes, ['eval-results.xml'], { parseJson: false });
+  if (!extracted.ok) {
+    return fail(422, extracted.error || 'The eval-results JUnit artifact is missing or unparseable.');
+  }
+  const xml = extracted.text;
+  if (!junitLooksParseable(xml)) {
+    return fail(422, 'The eval-results JUnit artifact is unparseable.');
+  }
+  if (junitHasSkipOrFail(xml)) return fail(422, 'The run artifact reports a skipped, failed, or errored test.');
+  const names = junitCaseNames(xml);
+  for (const required of gate.requiredIds) {
+    if (!names.includes(required)) {
+      return fail(422, `The run is missing required test ${required}.`);
     }
   }
-
-  if (xml) {
-    if (junitHasSkipOrFail(xml)) return fail(422, 'The run artifact reports a skipped, failed, or errored test.');
-    const names = junitCaseNames(xml);
-    for (const required of gate.requiredIds) {
-      if (!names.includes(required)) {
-        return fail(422, `The run is missing required test ${required}.`);
-      }
-    }
-    if (gate.exactTests != null && names.length !== gate.exactTests) {
-      return fail(422, `The run must report exactly ${gate.exactTests} eval cases.`);
-    }
-  }
-
+  const tests = names.length;
   if (gate.exactTests != null && tests !== gate.exactTests) {
     return fail(422, `The run must report exactly ${gate.exactTests} eval cases.`);
   }

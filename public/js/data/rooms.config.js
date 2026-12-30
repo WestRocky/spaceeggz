@@ -1160,6 +1160,44 @@ const FOUNDATIONS_STAGE = {
   summary: "Python 3.12+ and pytest, JSON Schema and Pydantic, resilient HTTP/LLM calls, CLI forensics, Git/CI, and a first tool-calling agent loop."
 };
 
+const PRIVACY_POLICY = {
+  effectiveDate: "December 27, 2026",
+  operator: "Space Eggz LLC (a Colorado limited liability company), operating SpaceEggz.",
+  intro: "SpaceEggz loads no third-party advertising trackers or behavioral analytics scripts. Below is a complete accounting of the data handled by the site:",
+  items: [
+    {
+      title: "Account &amp; Authentication Data:",
+      body: "If you register with email and password, your email address and password hash are stored in Cloudflare D1. If you sign in with GitHub, your GitHub username and OAuth profile metadata (plus session records and Study Bot rate-limit counters) are stored in Cloudflare D1 solely to operate your account."
+    },
+    {
+      title: "Local Browser State:",
+      body: "Room drill progress, Foundations checks, milestone toggles, and weekly reviews are stored locally in your browser via localStorage and are not transmitted unless you sign in or export them."
+    },
+    {
+      title: "Study Bot Queries:",
+      body: "Custom Study Bot prompts are sent to Cloudflare Workers AI (<code>@cf/meta/llama-3.1-8b-instruct-fast</code>) to generate replies. Do not paste secrets, API keys, credentials, or sensitive personal data into Study Bot."
+    },
+    {
+      title: "Public Proof of Work (PoW) Artifacts:",
+      body: "Public GitHub repository URLs, commit SHAs, and GitHub Actions workflow run links that you voluntarily submit for verification are stored and displayed as part of your operator portfolio."
+    },
+    {
+      title: "Optional public profile:",
+      body: "If you opt in, SpaceEggz publishes a profile at <code>/u/&lt;handle&gt;</code> that lists only server-verified completions and linked verified GitHub runs. The page shows your handle. It shows a display name only if you type one. It does not show your email or account name unless you type that name yourself. Publishing is off by default. You can unpublish at any time. Profiles stay noindex until you choose otherwise."
+    }
+  ]
+};
+
+function privacyPolicyItems() {
+  return PRIVACY_POLICY.items.map((item) => ({ title: item.title, body: item.body }));
+}
+
+function renderPrivacyPolicyList() {
+  return PRIVACY_POLICY.items
+    .map((item) => `<li><strong>${item.title}</strong> ${item.body}</li>`)
+    .join("");
+}
+
 const SITE_PAGES = [
   { path: "/", title: "SpaceEggz — Fail-Closed AI Agent Engineering", description: "Free, hands-on AI security-engineering curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.", h1: "Start with Beginner, then Builder, then the security tracks." },
   { path: "/portfolio", title: "Public portfolio settings — SpaceEggz", description: "Opt in to a public SpaceEggz profile that lists only server-verified completions.", h1: "Public portfolio" },
@@ -1765,6 +1803,9 @@ const api = {
   curriculumLabel,
   curriculumSplit,
   homepageSeo,
+  privacyPolicy: PRIVACY_POLICY,
+  privacyPolicyItems,
+  renderPrivacyPolicyList,
   publicRoutes,
   pageMeta,
   foundationsStage: FOUNDATIONS_STAGE,
@@ -1803,6 +1844,9 @@ export {
   curriculumLabel,
   curriculumSplit,
   homepageSeo,
+  PRIVACY_POLICY as privacyPolicy,
+  privacyPolicyItems,
+  renderPrivacyPolicyList,
   publicRoutes,
   pageMeta,
   FOUNDATIONS_STAGE as foundationsStage,

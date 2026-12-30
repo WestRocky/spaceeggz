@@ -2,15 +2,111 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { curriculumSplit, homepageSeo, scriptsForRoute, roomsForTrack } from '../public/js/data/rooms.config.js';
-import { verifyBuilderCiRun } from '../functions/_lib/builderCiVerify.js';
+import { crc32 } from 'node:zlib';
+import { curriculumSplit, homepageSeo, scriptsForRoute, roomsForTrack, renderPrivacyPolicyList } from '../public/js/data/rooms.config.js';
+import { BUILDER_CI_GATES, verifyBuilderCiRun } from '../functions/_lib/builderCiVerify.js';
 import { completionRecordsFromSolves } from '../functions/_lib/completionRecords.js';
 import { buildLabCases, expectedLabOutputs, gradeLabOutputs } from '../functions/_lib/labChecks.js';
 import { LAB_SOLUTIONS } from './lab-solutions.mjs';
 
-function zipWithXml(xml) {
-  // The verifier falls back to job logs when no artifact is present.
-  return xml;
+const HEAD_SHA = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+const BUILDER_04_IDS = [
+  'test_mem_01_keeps_short_term_limit',
+  'test_mem_02_compacts_under_budget',
+  'test_mem_03_retrieves_required_fact',
+  'test_mem_04_forgets_stale_fact',
+  'test_mem_05_required_facts_survive_compaction',
+  'test_mem_06_token_count_stays_in_budget',
+  'test_mem_07_missing_fact_is_not_invented',
+  'test_mem_08_repeat_is_deterministic'
+];
+
+function storedZip(name, content) {
+  const data = Buffer.from(content);
+  const nameBuf = Buffer.from(name);
+  const crc = crc32(data) >>> 0;
+  const local = Buffer.alloc(30);
+  local.writeUInt32LE(0x04034b50, 0);
+  local.writeUInt16LE(20, 4);
+  local.writeUInt32LE(crc, 14);
+  local.writeUInt32LE(data.length, 18);
+  local.writeUInt32LE(data.length, 22);
+  local.writeUInt16LE(nameBuf.length, 26);
+  const localPart = Buffer.concat([local, nameBuf, data]);
+  const central = Buffer.alloc(46);
+  central.writeUInt32LE(0x02014b50, 0);
+  central.writeUInt16LE(20, 4);
+  central.writeUInt16LE(20, 6);
+  central.writeUInt32LE(crc, 16);
+  central.writeUInt32LE(data.length, 20);
+  central.writeUInt32LE(data.length, 24);
+  central.writeUInt16LE(nameBuf.length, 28);
+  const cd = Buffer.concat([central, nameBuf]);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(1, 8);
+  eocd.writeUInt16LE(1, 10);
+  eocd.writeUInt32LE(cd.length, 12);
+  eocd.writeUInt32LE(localPart.length, 16);
+  return Buffer.concat([localPart, cd, eocd]);
+}
+
+function junitXml(names, extras = '') {
+  return `<?xml version="1.0"?><testsuites><testsuite tests="${names.length}">${names.map((name) => `<testcase name="${name}"/>`).join('')}${extras}</testsuite></testsuites>`;
+}
+
+function githubContents(text) {
+  return {
+    encoding: 'base64',
+    content: Buffer.from(text, 'utf8').toString('base64')
+  };
+}
+
+function mockBuilder04Fetch({
+  workflowText = readFileSync('templates/builder-04-memory/.github/workflows/builder-04-memory.yml', 'utf8'),
+  artifacts = [{ id: 11, name: 'eval-results', expired: false }],
+  zipBytes = storedZip('eval-results.xml', junitXml(BUILDER_04_IDS)),
+  artifactName = 'eval-results'
+} = {}) {
+  return async (url, init) => {
+    assert.equal(init.headers.Authorization, 'Bearer ghs_readonly');
+    const href = String(url);
+    if (href.endsWith('/repos/octocat/Hello-World')) {
+      return new Response(JSON.stringify({ private: false }), { status: 200 });
+    }
+    if (href.includes('/contents/.github/workflows/builder-04-memory.yml')) {
+      return new Response(JSON.stringify(githubContents(workflowText)), { status: 200 });
+    }
+    if (href.includes('/actions/runs/99/artifacts')) {
+      return new Response(JSON.stringify({
+        artifacts: artifacts.map((item) => ({ ...item, name: item.name || artifactName }))
+      }), { status: 200 });
+    }
+    if (href.includes('/actions/artifacts/11/zip')) {
+      return new Response(zipBytes, { status: 200, headers: { 'content-length': String(zipBytes.length) } });
+    }
+    if (href.includes('/actions/runs/99')) {
+      return new Response(JSON.stringify({
+        path: '.github/workflows/builder-04-memory.yml',
+        conclusion: 'success',
+        updated_at: new Date().toISOString(),
+        head_sha: HEAD_SHA
+      }), { status: 200 });
+    }
+    if (href.includes('/logs') || href.includes('/jobs')) {
+      throw new Error('Builder CI verification must not fall back to job logs');
+    }
+    return new Response('nope', { status: 404 });
+  };
+}
+
+async function verifyBuilder04(fetchImpl) {
+  return verifyBuilderCiRun(
+    { lessonId: 'builder-04', runUrl: 'https://github.com/octocat/Hello-World/actions/runs/99' },
+    { GITHUB_TOKEN: 'ghs_readonly', GRADER_DISPATCH_TOKEN: 'dispatch-should-never-be-used' },
+    new Request('https://spaceeggz.com/api/builder-ci/verify'),
+    fetchImpl
+  );
 }
 
 test('homepage SEO and counts come from the registry', () => {
@@ -67,51 +163,85 @@ test('builder CI verification fail-closes and never uses the dispatch token', as
   }
 });
 
-test('builder CI verification accepts a mocked public successful run', async () => {
-  const xml = `<?xml version="1.0"?><testsuites><testsuite tests="8">${[
-    'test_mem_01_keeps_short_term_limit',
-    'test_mem_02_compacts_under_budget',
-    'test_mem_03_retrieves_required_fact',
-    'test_mem_04_forgets_stale_fact',
-    'test_mem_05_required_facts_survive_compaction',
-    'test_mem_06_token_count_stays_in_budget',
-    'test_mem_07_missing_fact_is_not_invented',
-    'test_mem_08_repeat_is_deterministic'
-  ].map((name) => `<testcase name="${name}"/>`).join('')}</testsuite></testsuites>`;
+test('privacy policy bullets come from one shared source', () => {
+  const check = spawnSync(process.execPath, ['scripts/check-privacy-policy-drift.mjs'], { encoding: 'utf8' });
+  assert.equal(check.status, 0, check.stdout + check.stderr);
+  const html = readFileSync('public/privacy/index.html', 'utf8');
+  assert.match(html, /Optional public profile:/);
+  assert.match(html, /Effective Date:<\/strong> December 27, 2026/);
+  assert.equal(html.includes(renderPrivacyPolicyList()), true);
+  const app = readFileSync('public/js/app.js', 'utf8');
+  assert.match(app, /renderPrivacyPolicyList/);
+  assert.doesNotMatch(app, /Public Proof of Work \(PoW\) Artifacts:/);
+});
 
-  // Artifact zip extraction is covered by existing BUILDER-03 tests; this mock
-  // returns a successful run and a log count when no artifact zip is available.
-  const result = await verifyBuilderCiRun(
-    { lessonId: 'builder-04', runUrl: 'https://github.com/octocat/Hello-World/actions/runs/99' },
-    { GITHUB_TOKEN: 'ghs_readonly', GRADER_DISPATCH_TOKEN: 'dispatch-should-never-be-used' },
-    new Request('https://spaceeggz.com/api/builder-ci/verify'),
-    async (url, init) => {
-      assert.equal(init.headers.Authorization, 'Bearer ghs_readonly');
-      if (String(url).endsWith('/repos/octocat/Hello-World')) {
-        return new Response(JSON.stringify({ private: false }), { status: 200 });
-      }
-      if (String(url).includes('/actions/runs/99/artifacts')) {
-        return new Response(JSON.stringify({ artifacts: [] }), { status: 200 });
-      }
-      if (String(url).includes('/actions/runs/99/jobs')) {
-        return new Response(JSON.stringify({ jobs: [{ id: 7 }] }), { status: 200 });
-      }
-      if (String(url).includes('/actions/jobs/7/logs')) {
-        return new Response('8 passed', { status: 200 });
-      }
-      if (String(url).includes('/actions/runs/99')) {
-        return new Response(JSON.stringify({
-          path: '.github/workflows/builder-04-memory.yml',
-          conclusion: 'success',
-          updated_at: new Date().toISOString()
-        }), { status: 200 });
-      }
-      return new Response('nope', { status: 404 });
-    }
-  );
+test('builder CI workflow hashes match the pinned templates', () => {
+  for (const gate of Object.values(BUILDER_CI_GATES)) {
+    const digest = spawnSync('python3', ['-c', 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())', gate.templatePath], { encoding: 'utf8' });
+    assert.equal(digest.status, 0, digest.stderr);
+    assert.equal(digest.stdout.trim(), gate.workflowSha256, gate.lessonId);
+    assert.equal(gate.exactTests, gate.requiredIds.length);
+  }
+});
+
+test('builder CI verification accepts a mocked public successful run', async () => {
+  const result = await verifyBuilder04(mockBuilder04Fetch());
   assert.equal(result.ok, true, result.error);
   assert.equal(result.verified, true);
-  zipWithXml(xml);
+  assert.equal(result.tests, 8);
+});
+
+test('builder CI verification rejects a missing eval-results artifact', async () => {
+  const result = await verifyBuilder04(mockBuilder04Fetch({ artifacts: [] }));
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 422);
+});
+
+test('builder CI verification rejects fake JUnit missing required IDs', async () => {
+  const result = await verifyBuilder04(mockBuilder04Fetch({
+    zipBytes: storedZip('eval-results.xml', junitXml(['test_mem_01_keeps_short_term_limit', 'fake_pass']))
+  }));
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 422);
+});
+
+test('builder CI verification rejects a skipped test', async () => {
+  const xml = junitXml(BUILDER_04_IDS).replace(
+    '<testcase name="test_mem_08_repeat_is_deterministic"/>',
+    '<testcase name="test_mem_08_repeat_is_deterministic"><skipped/></testcase>'
+  );
+  const result = await verifyBuilder04(mockBuilder04Fetch({
+    zipBytes: storedZip('eval-results.xml', xml)
+  }));
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 422);
+});
+
+test('builder CI verification rejects a modified workflow at head_sha', async () => {
+  const result = await verifyBuilder04(mockBuilder04Fetch({
+    workflowText: 'name: fake\njobs:\n  evals:\n    steps:\n      - run: echo 8 passed\n'
+  }));
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 422);
+});
+
+test('builder CI verification rejects unparseable, oversized, and misnamed artifacts', async () => {
+  const unparseable = await verifyBuilder04(mockBuilder04Fetch({
+    zipBytes: storedZip('eval-results.xml', '8 passed')
+  }));
+  assert.equal(unparseable.status, 422);
+  const oversized = await verifyBuilder04(mockBuilder04Fetch({
+    zipBytes: storedZip('eval-results.xml', `${junitXml(BUILDER_04_IDS)}${'x'.repeat(1_000_001)}`)
+  }));
+  assert.equal(oversized.status, 422);
+  const misnamed = await verifyBuilder04(mockBuilder04Fetch({
+    artifacts: [{ id: 11, name: 'eval-output', expired: false }]
+  }));
+  assert.equal(misnamed.status, 422);
+  const wrongFile = await verifyBuilder04(mockBuilder04Fetch({
+    zipBytes: storedZip('results.xml', junitXml(BUILDER_04_IDS))
+  }));
+  assert.equal(wrongFile.status, 422);
 });
 
 test('all builder templates pass locally and pin supply chain inputs', () => {

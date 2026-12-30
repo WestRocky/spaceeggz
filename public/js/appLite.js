@@ -69,19 +69,27 @@
     } else if (/^\/u\/[A-Za-z0-9._-]+$/.test(path) && pages) {
       const handle = path.slice(3);
       main.innerHTML = '<section class="panel"><p class="muted">Loading public profile…</p></section>';
-      fetch(`/api/u/${encodeURIComponent(handle)}`).then((res) => res.json()).then((data) => {
-        main.innerHTML = pages.renderPublicProfile(data && data.profile);
-        if (data && data.profile && data.profile.allowIndex !== true) {
-          let robots = document.querySelector('meta[name="robots"]');
+      const setRobots = (noindex) => {
+        let robots = document.querySelector('meta[name="robots"]');
+        if (noindex) {
           if (!robots) {
             robots = document.createElement('meta');
             robots.name = 'robots';
             document.head.appendChild(robots);
           }
           robots.content = 'noindex,nofollow';
+          return;
         }
+        if (robots) robots.remove();
+      };
+      setRobots(true);
+      fetch(`/api/u/${encodeURIComponent(handle)}`).then((res) => res.json()).then((data) => {
+        const profile = data && data.profile;
+        main.innerHTML = pages.renderPublicProfile(profile);
+        setRobots(!(profile && profile.allowIndex === true));
       }).catch(() => {
         main.innerHTML = pages.renderPublicProfile(null);
+        setRobots(true);
       });
     } else if (path === '/beginner' || path === '/builder') {
       const track = path.slice(1);
