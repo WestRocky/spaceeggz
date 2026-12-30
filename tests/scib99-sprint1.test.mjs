@@ -136,7 +136,7 @@ test('ROOM-05 interactive cost-governance audit, digest verification, and zero H
   assert.equal(r05.labTitle, 'ROOM-05 // Metered Cascade Router & Spend Circuit Breakers');
   assert.equal(r05.tasks.length, 3);
   assert.equal(r05.tasks.reduce((n, t) => n + t.questions.length, 0), 3);
-  assert.equal(AB.ROOM_VIDEOS.room05.label, 'Room 05 // Cost Governance & Eval Telemetry');
+  assert.equal(AB.ROOM_VIDEOS.room05.label, 'Room 05 // Metered Model Routing & Cost Governance');
 
   const pb = readFileSync('public/js/data/playbookData.js', 'utf8');
   assert.doesNotMatch(pb, /Home Lab Auditor/);

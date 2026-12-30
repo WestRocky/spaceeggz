@@ -88,7 +88,7 @@ test('Ops Tracker uses Room 00: through Room 09: labels and unclipped Train butt
   for (const code of ['Room 00:', 'Room 01:', 'Room 02:', 'Room 03:', 'Room 04:', 'Room 05:', 'Room 06:', 'Room 07:', 'Room 08:', 'Room 09:']) {
     assert.equal(titles.some((title) => title.startsWith(code)), true, code);
   }
-  assert.equal(titles.includes('Room 01: Harden multi-turn ingress and taint tracking'), true);
+  assert.equal(titles.includes('Room 01: Indirect Multi-Turn Injection & Taint-Tracked Verifiers'), true);
   assert.equal(titles.some((title) => /Drill |Buffer/.test(title)), false);
 
   const css = readFileSync('public/styles/main.css', 'utf8');

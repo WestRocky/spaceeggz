@@ -18,31 +18,31 @@ window.AgentBox.DATA = {
 
   badges: [
     { id: 'first-blood', icon: '🩸', name: 'First checkpoint', desc: 'Solved your first task or confirmed your first readiness gate.', xp: 50 },
-    { id: 'one-percent-doctrine', icon: '🎯', name: 'Fail-Closed Triage', desc: 'Completed Room 00: Fail-Closed Triage & Verifier Contract.', xp: 100 },
-    { id: 'inbox-shield', icon: '🛡️', name: 'Fail-closed ingress', desc: 'Hardened ROOM-01 (Weekday Inbox Scan) against silent-skip & prompt injection.', xp: 150 },
-    { id: 'clean-skill', icon: '📜', name: 'Zero-Secret Committer', desc: 'Extracted a portable Markdown skill and passed the Git secret scanner (Module 02).', xp: 150 },
-    { id: 'zero-trust-flow', icon: '🔒', name: 'n8n Gatekeeper', desc: 'Survived all 6 chaos tests in the n8n Fail-Closed Approval Lab (Module 03).', xp: 175 },
-    { id: 'swarm-commander', icon: '⚙️', name: 'Swarm verification', desc: 'Caught both a factual mistake and an injection inside budget in LangGraph (Module 04).', xp: 200 },
-    { id: 'eval-scientist', icon: '📊', name: 'Eval Scientist', desc: 'Audited the Home Lab and completed the 5x5 multi-model scorecard (Module 05).', xp: 225 },
-    { id: 'production-ops', icon: '📡', name: 'Production Ops Lead', desc: 'Shipped Module 06: OpenTelemetry tracing, cost attribution, and a fail-closed CI/CD eval gate.', xp: 250 },
-    { id: 'retrieval-scientist', icon: '📚', name: 'Retrieval Scientist', desc: 'Measured Recall@K, MRR, and groundedness, and blocked indirect context poisoning in Room 07.', xp: 260 },
-    { id: 'sandbox-warden', icon: '🧱', name: 'Sandbox Warden', desc: 'Contained tool-use blast radius with isolation, egress allowlists, and capability tokens in Room 08.', xp: 275 },
-    { id: 'reliability-lead', icon: '🧯', name: 'Reliability Lead', desc: 'Shipped idempotency, jittered backoff, circuit breakers, and dead-letter queues in Room 09.', xp: 290 },
+    { id: 'one-percent-doctrine', icon: '🎯', name: 'Fail-Closed Triage', desc: 'Completed ROOM-00: Fail-Closed Triage & Verifier Contract.', xp: 100 },
+    { id: 'inbox-shield', icon: '🛡️', name: 'Fail-closed ingress', desc: 'Completed ROOM-01: Indirect Multi-Turn Injection & Taint-Tracked Verifiers.', xp: 150 },
+    { id: 'clean-skill', icon: '📜', name: 'Zero-Secret Committer', desc: 'Completed ROOM-02: MCP Manifest Pinning & Secret Hygiene.', xp: 150 },
+    { id: 'zero-trust-flow', icon: '🔒', name: 'n8n Gatekeeper', desc: 'Completed ROOM-03: Durable Cryptographic HITL Approval Gates.', xp: 175 },
+    { id: 'swarm-commander', icon: '⚙️', name: 'Swarm verification', desc: 'Completed ROOM-04: Multi-Agent Taint Provenance & Swarm Routing.', xp: 200 },
+    { id: 'eval-scientist', icon: '📊', name: 'Eval Scientist', desc: 'Completed ROOM-05: Metered Model Routing & Cost Governance.', xp: 225 },
+    { id: 'production-ops', icon: '📡', name: 'Production Ops Lead', desc: 'Completed ROOM-06: Observability & CI/CD Eval Gates.', xp: 250 },
+    { id: 'retrieval-scientist', icon: '📚', name: 'Retrieval Scientist', desc: 'Completed ROOM-07: Multi-Tenant RAG AuthZ & Poisoned-Chunk Eval.', xp: 260 },
+    { id: 'sandbox-warden', icon: '🧱', name: 'Sandbox Warden', desc: 'Completed ROOM-08: NHI Delegation, Permission Intersection & Sandboxing.', xp: 275 },
+    { id: 'reliability-lead', icon: '🧯', name: 'Reliability Lead', desc: 'Completed ROOM-09: Concurrency, Rate Limits & Failure Recovery.', xp: 290 },
     { id: 'terminal-hacker', icon: '💻', name: 'QuickNav Operator', desc: 'Discovered the hidden checkpoint inside the QuickNav Command Palette.', xp: 100 },
     { id: 'playbook-master', icon: '👑', name: '1% Certified', desc: 'Achieved 100% completion across all 10 Rooms.', xp: 300 }
   ],
 
   milestones: [
     { id: 'm-room00', title: 'Room 00: Fail-Closed Triage & Verifier Contract', roomId: 'room-00', defaultStatus: 'Not started' },
-    { id: 'm-drill1', title: 'Room 01: Harden multi-turn ingress and taint tracking', roomId: 'room-01', defaultStatus: 'Not started' },
-    { id: 'm-drill15', title: 'Room 02: Pin MCP tool manifests and enforce Git secret hygiene', roomId: 'room-02', defaultStatus: 'Not started' },
-    { id: 'm-drill2', title: 'Room 03: n8n fail-closed approval gate and code checks', roomId: 'room-03', defaultStatus: 'Not started' },
-    { id: 'm-drill3', title: 'Room 04: Multi-agent taint provenance and verified routing', roomId: 'room-04', defaultStatus: 'Not started' },
-    { id: 'm-drill4', title: 'Room 05: Eval scorecard across 2 to 3 models', roomId: 'room-05', defaultStatus: 'Not started' },
-    { id: 'm-drill6', title: 'Room 06: Production observability, cost attribution, and CI/CD eval gate', roomId: 'room-06', defaultStatus: 'Not started' },
-    { id: 'm-room07', title: 'Room 07: Pre-retrieval multi-tenant RBAC, Recall@K, and context-poisoning defenses', roomId: 'room-07', defaultStatus: 'Not started' },
-    { id: 'm-room08', title: 'Room 08: NHI permission intersection, MCP mediation, egress allowlists, and seccomp', roomId: 'room-08', defaultStatus: 'Not started' },
-    { id: 'm-room09', title: 'Room 09: Idempotency, backoff, circuit breakers, and dead-letter queues', roomId: 'room-09', defaultStatus: 'Not started' }
+    { id: 'm-drill1', title: 'Room 01: Indirect Multi-Turn Injection & Taint-Tracked Verifiers', roomId: 'room-01', defaultStatus: 'Not started' },
+    { id: 'm-drill15', title: 'Room 02: MCP Manifest Pinning & Secret Hygiene', roomId: 'room-02', defaultStatus: 'Not started' },
+    { id: 'm-drill2', title: 'Room 03: Durable Cryptographic HITL Approval Gates', roomId: 'room-03', defaultStatus: 'Not started' },
+    { id: 'm-drill3', title: 'Room 04: Multi-Agent Taint Provenance & Swarm Routing', roomId: 'room-04', defaultStatus: 'Not started' },
+    { id: 'm-drill4', title: 'Room 05: Metered Model Routing & Cost Governance', roomId: 'room-05', defaultStatus: 'Not started' },
+    { id: 'm-drill6', title: 'Room 06: Observability & CI/CD Eval Gates', roomId: 'room-06', defaultStatus: 'Not started' },
+    { id: 'm-room07', title: 'Room 07: Multi-Tenant RAG AuthZ & Poisoned-Chunk Eval', roomId: 'room-07', defaultStatus: 'Not started' },
+    { id: 'm-room08', title: 'Room 08: NHI Delegation, Permission Intersection & Sandboxing', roomId: 'room-08', defaultStatus: 'Not started' },
+    { id: 'm-room09', title: 'Room 09: Concurrency, Rate Limits & Failure Recovery', roomId: 'room-09', defaultStatus: 'Not started' }
   ],
 
   references: [
@@ -1030,3 +1030,7 @@ window.AgentBox.DATA = {
     ''
   ].join('\n')
 };
+
+if (typeof window.AgentBox.hydratePlaybookFromRegistry === 'function') {
+  window.AgentBox.hydratePlaybookFromRegistry();
+}

@@ -118,7 +118,7 @@ window.AgentBox.ROOM_PRIMERS = {
 
   'room-06': `
 <details class="room-primer">
-  <summary>06 // Orientation &amp; Analogy — Production Ops &amp; CI/CD Evals</summary>
+  <summary>06 // Orientation &amp; Analogy — Observability &amp; CI/CD Eval Gates</summary>
   <div class="room-primer-body">
     <p class="primer-label">Simple Mental Model (Building on Room 05: Franchising &amp; Automated Inspectors)</p>
     <p class="primer-analogy">
@@ -173,7 +173,7 @@ window.AgentBox.ROOM_PRIMERS = {
 
   'room-09': `
 <details class="room-primer">
-  <summary>09 // Orientation &amp; Analogy — Failure Recovery</summary>
+  <summary>09 // Orientation &amp; Analogy — Concurrency, Rate Limits &amp; Failure Recovery</summary>
   <div class="room-primer-body">
     <p class="primer-label">Simple Mental Model (The Ticket Rail)</p>
     <p class="primer-analogy">
@@ -192,5 +192,14 @@ window.AgentBox.ROOM_PRIMERS = {
 };
 
 window.AgentBox.renderRoomPrimer = function renderRoomPrimer(roomId) {
-  return window.AgentBox.ROOM_PRIMERS[String(roomId || '')] || '';
+  const html = window.AgentBox.ROOM_PRIMERS[String(roomId || '')] || '';
+  const projected = typeof window.AgentBox.roomProject === 'function'
+    ? window.AgentBox.roomProject(roomId, 'learning-path')
+    : null;
+  if (!html || !projected || !projected.title) return html;
+  const escaped = String(projected.title)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  return html.replace(/<summary>(\d{2} \/\/ [^—]+ — )[^<]*<\/summary>/, `<summary>$1${escaped}</summary>`);
 };

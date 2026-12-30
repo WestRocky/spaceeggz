@@ -43,7 +43,14 @@ window.AgentBox.OperatorProfile = (function () {
         : (verified ? entry.jobUrl : entry.workflowSpecUrl);
       return {
         roomId: entry.artifactId,
-        title: entry.title,
+        title: (function () {
+          const project = window.AgentBox.roomProject;
+          if (typeof project === 'function' && entry.roomKey) {
+            const row = project(entry.roomKey, 'portfolio-trace');
+            if (row && row.title) return row.title;
+          }
+          return entry.title;
+        })(),
         type: verified ? 'json' : 'pending',
         url: evidence,
         artifactUrl: evidence,

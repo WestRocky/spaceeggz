@@ -555,6 +555,21 @@
     }
     return value;
   }
+  function hydrateTraceLabels() {
+    const project = scope.AgentBox && scope.AgentBox.roomProject;
+    if (typeof project !== 'function') return;
+    scenarios.forEach((scenario) => {
+      if (scenario.id === 'room-07-08') {
+        const rag = project('room-07', 'portfolio-trace');
+        const nhi = project('room-08', 'portfolio-trace');
+        if (rag && nhi) scenario.label = rag.title + ' / ' + nhi.title + ' (ROOM-07 / ROOM-08)';
+        return;
+      }
+      const row = project(scenario.id, 'portfolio-trace');
+      if (row && row.title) scenario.label = row.title + ' (ROOM-' + String(scenario.room || '').padStart(2, '0') + ')';
+    });
+  }
+  hydrateTraceLabels();
   freeze(scenarios);
 
   function initialState() { return { scenario: 0, step: 0 }; }

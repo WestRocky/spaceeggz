@@ -138,7 +138,11 @@ window.AgentBox.AttackBox = (function () {
         DATA.rooms.forEach(r => {
           const pacing = String(r.pacing || r.track || r.drill || '').trim();
           const pacingLabel = pacing ? `Pacing: ${pacing}` : 'Pacing: Self-paced';
-          println(`  ${r.id}  (${r.difficulty})  ${pacingLabel} — ${r.title}`);
+          const projected = typeof window.AgentBox.roomProject === 'function'
+            ? window.AgentBox.roomProject(r.id, 'quicknav')
+            : null;
+          const title = (projected && projected.title) || r.title;
+          println(`  ${r.id}  (${r.difficulty})  ${pacingLabel} — ${title}`);
         });
         println('Tip: run `open room-01` to jump directly into ROOM-01.', 'log-dim');
         break;
@@ -162,7 +166,10 @@ window.AgentBox.AttackBox = (function () {
               : '';
             println('Locked: ' + room.code + '.' + required + destination, 'log-err');
           } else {
-            println(`Navigated to ${room.code}: ${room.title}`, 'log-ok');
+            const projected = typeof window.AgentBox.roomProject === 'function'
+              ? window.AgentBox.roomProject(room.id, 'quicknav')
+              : null;
+            println(`Navigated to ${room.code}: ${(projected && projected.title) || room.title}`, 'log-ok');
           }
         }
         break;
