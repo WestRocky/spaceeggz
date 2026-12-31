@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: /(routing|lab-buttons|lab-unlock-workerd|spa-nav-workerd|placement|mobile-overflow|nav-active|prerender-noscript|round26-homepage|round27-copy-consistency|round28-security-headers)\.spec\.mjs/,
+  testMatch: /(routing|lab-buttons|lab-unlock-workerd|spa-nav-workerd|placement|mobile-overflow|nav-active|prerender-noscript|round26-homepage|round27-copy-consistency|round28-security-headers|round29-privacy-disclosures)\.spec\.mjs/,
   timeout: 120000,
   fullyParallel: false,
   reporter: [['list']],

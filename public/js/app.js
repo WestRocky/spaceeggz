@@ -1990,11 +1990,19 @@ window.AgentBox.App = (function () {
             </div>
             <span class="tag tag-cyan">SPACEEGGZ v1.0.0</span>
           </div>
-          <p class="mono muted"><strong>Effective Date:</strong> ${escapeHtml((registryApi() && registryApi().privacyPolicy && registryApi().privacyPolicy.effectiveDate) || 'December 30, 2026')} · <strong>Operator / Data Controller:</strong> ${escapeHtml((registryApi() && registryApi().privacyPolicy && registryApi().privacyPolicy.operator) || 'Space Eggz LLC (a Colorado limited liability company), operating SpaceEggz.')}</p>
+          <p class="mono muted"><strong>Effective Date:</strong> ${escapeHtml((registryApi() && registryApi().privacyPolicy && registryApi().privacyPolicy.effectiveDate) || 'December 31, 2026')} · <strong>Operator / Data Controller:</strong> ${escapeHtml((registryApi() && registryApi().privacyPolicy && registryApi().privacyPolicy.operator) || 'Space Eggz LLC (a Colorado limited liability company), operating SpaceEggz.')}</p>
           <p>${escapeHtml((registryApi() && registryApi().privacyPolicy && registryApi().privacyPolicy.intro) || '')}</p>
           <ul class="start-plain-list">
             ${(registryApi() && typeof registryApi().renderPrivacyPolicyList === 'function') ? registryApi().renderPrivacyPolicyList() : ''}
           </ul>
+          <h2>Cookies</h2>
+          <p>SpaceEggz sets cookies only for sign-in and security. These cookies are not used for advertising or analytics. A signed-out visit sets no cookie. Until you sign in, room drill progress, Foundations checks, milestone toggles, and weekly reviews stay in this browser via localStorage.</p>
+          <ul class="start-plain-list">
+            <li><strong>spaceeggz_session:</strong> Set when you sign in or create an account with email and password, and when GitHub sign-in or GitHub account linking succeeds. It is HttpOnly and SameSite=Lax, with Path=/. It is Secure in production (HTTPS) and omitted on local HTTP. It lasts 14 days (Max-Age=1209600). Sign-out and Delete Account &amp; Cloud Data clear it.</li>
+            <li><strong>spaceeggz_github_oauth:</strong> Set when GitHub sign-in or GitHub account linking starts. It stores a short-lived OAuth state value for 10 minutes (Max-Age=600). It is HttpOnly and SameSite=Lax, with Path=/. It is Secure in production (HTTPS) and omitted on local HTTP. The GitHub callback clears it.</li>
+          </ul>
+          <p>SpaceEggz sets no other cookies.</p>
+          <p>Cloudflare hosts and serves spaceeggz.com. As part of its service, Cloudflare may inject an email-obfuscation script (<code>/cdn-cgi/.../email-decode.min.js</code>) and Network Error Logging (NEL) reporting headers. These are not advertising or behavioral analytics. See the <a class="dossier-link" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare Privacy Policy</a>.</p>
           <h2>Data Deletion &amp; Privacy Requests</h2>
           <p>You can manage or remove your data as follows:</p>
           <ul class="start-plain-list">

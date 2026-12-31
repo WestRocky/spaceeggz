@@ -188,7 +188,7 @@ test('privacy policy bullets come from one shared source', () => {
   assert.equal(check.status, 0, check.stdout + check.stderr);
   const html = readFileSync('public/privacy/index.html', 'utf8');
   assert.match(html, /Optional public profile:/);
-  assert.match(html, /Effective Date:<\/strong> December 30, 2026/);
+  assert.match(html, /Effective Date:<\/strong> December 31, 2026/);
   assert.equal(html.includes(renderPrivacyPolicyList()), true);
   const app = readFileSync('public/js/app.js', 'utf8');
   assert.match(app, /renderPrivacyPolicyList/);

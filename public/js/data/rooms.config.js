@@ -1330,7 +1330,7 @@ function trackNextFooterHtml(path) {
 }
 
 const PRIVACY_POLICY = {
-  effectiveDate: "December 30, 2026",
+  effectiveDate: "December 31, 2026",
   operator: "Space Eggz LLC (a Colorado limited liability company), operating SpaceEggz.",
   intro: "SpaceEggz loads no third-party advertising trackers or behavioral analytics scripts. Below is a complete accounting of the data handled by the site:",
   items: [

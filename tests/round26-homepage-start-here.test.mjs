@@ -200,6 +200,6 @@ test('footer, license, privacy date, and security contact stay in place', () => 
   const privacy = htmlFor('/privacy');
   assert.match(index, /MIT License/);
   assert.match(index, /© 2026 Space Eggz LLC/);
-  assert.match(privacy, /Effective Date:<\/strong> December 30, 2026/);
+  assert.match(privacy, /Effective Date:<\/strong> December 31, 2026/);
   assert.equal(readFileSync('public/.well-known/security.txt', 'utf8').includes('Contact:'), true);
 });
