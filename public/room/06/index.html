@@ -163,6 +163,7 @@
       <div class="eyebrow">ROOM-06</div>
       <h1>ROOM-06: Observability &amp; CI/CD Eval Gates</h1>
       <p data-room-scope="room-06">You attack only your own build and this room's lab. Do not run security or adversarial testing techniques from these rooms against systems you do not own or lack explicit written authorization to test.</p>
+      <p data-room-jargon-gloss="room-06">OpenTelemetry is an open standard for traces, metrics, and logs. A span is one timed step in a trace. In this room, scrub means remove or redact secrets and PII from a span before it is exported or stored. PII (personally identifiable information) is data that can identify a person. This room redacts it from spans along with secrets.</p>
       <p>Scrub OpenTelemetry spans in src/observability_gate.py, attribute workflow_id/model_name cost, and fail CI on eval regressions via artifacts/eval_summary.json.</p>
       <p>Server-graded practice. Not hiring evidence.</p>
       <p class="muted" data-grading-plan="room-06">Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate.</p>

@@ -46,6 +46,7 @@ import {
   builderIndexAttackMap,
   roomBuilderMap,
   placementSkipSentence,
+  roomJargonGlossFor,
   roomJargonGlossHtml
 } from "../public/js/data/rooms.config.js";
 import {
@@ -123,7 +124,7 @@ const roomPageCopy = (() => {
   const sandbox = {
     window: {
       AgentBox: {
-        ROOM_REGISTRY: { roomBuilderMap, roomJargonGlossHtml }
+        ROOM_REGISTRY: { roomBuilderMap, roomJargonGlossFor, roomJargonGlossHtml }
       }
     },
     console
