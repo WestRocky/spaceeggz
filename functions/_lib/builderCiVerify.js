@@ -269,6 +269,47 @@ export const BUILDER_CI_GATES = Object.freeze({
       'container health endpoint responds',
       'required test manifest is intact'
     ]
+  },
+  'builder-live': {
+    lessonId: 'builder-live',
+    code: 'BUILDER-LIVE',
+    questionId: 'bldlive-ci',
+    workflow: '.github/workflows/builder-live-model.yml',
+    templatePath: 'templates/builder-live-model/.github/workflows/builder-live-model.yml',
+    workflowSha256: 'b0cb1f94bfe1570cc53587ae9988db6e07b1f156241455f3f1122f1ef7e8d94a',
+    minimumTests: 8,
+    exactTests: 8,
+    artifact: 'eval-results',
+    evidenceArtifact: 'model-evidence',
+    modelTag: 'qwen2.5:0.5b-instruct',
+    modelDigest: 'a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67',
+    runtimeVersion: '0.40.26',
+    minimumModelCalls: 6,
+    implementationFiles: [
+      {
+        path: 'agent.py',
+        starterSha256: '3bba8ef54a1fa314ac325f6d51a054cb9ed74fb9c96673bcf90ebde5f727786e',
+        referenceSha256: '4c9c80577450eb21a0d8bd7ae908005e5dbaac9861892d18e2a82417bf970917',
+        starterFingerprint: '05a99c59eee939eb8d4476dad3c3e45c67caf316f7daab7a5bd95ee899826753',
+        referenceFingerprint: 'f0f3adfd360b8788912c2f8bbb1b48179f37c74432949ee274bf89625239d2dd'
+      }
+    ],
+    pinnedFiles: [
+      { path: 'tests/test_live_model.py', templatePath: 'templates/builder-live-model/tests/test_live_model.py', sha256: '03a3347df0c33d451516b8f6a56c8217b9e57fcb8764ed8bb1b16477503d5adc' },
+      { path: 'required_tests.json', templatePath: 'templates/builder-live-model/required_tests.json', sha256: 'de377b6baf72972481096f00cfc0182943378a03abd45045059bdfa33455fa04' },
+      { path: 'scripts/check_required_tests.py', templatePath: 'templates/builder-live-model/scripts/check_required_tests.py', sha256: '695873964871279d88bab08893506eb76072ed0ba5d3c2ed08e85fd20441a725' },
+      { path: 'scripts/model_proxy.py', templatePath: 'templates/builder-live-model/scripts/model_proxy.py', sha256: '3bfc3b37b8d976dcdc732503790adad29741c4fd620756fd6a34cebe0a21245b' }
+    ],
+    requiredIds: [
+      'test_live_01_proxy_records_chat_calls',
+      'test_live_02_responses_name_pinned_model',
+      'test_live_03_lookup_includes_tool_token',
+      'test_live_04_second_item_includes_tool_token',
+      'test_live_05_unknown_tool_is_rejected',
+      'test_live_06_max_steps_stops',
+      'test_live_07_second_model_call_includes_tool_result',
+      'test_live_08_evidence_matches_pinned_digest'
+    ]
   }
 });
 
@@ -857,6 +898,49 @@ export async function verifyBuilderCiRun(body, env, request, fetchImpl = fetch) 
   }
   if (tests < gate.minimumTests) {
     return fail(422, `The run must report at least ${gate.minimumTests} eval cases.`);
+  }
+
+  if (gate.evidenceArtifact) {
+    const evidence = artifacts.find((item) => item && item.name === gate.evidenceArtifact && item.expired !== true);
+    if (!evidence || !evidence.id) {
+      return fail(422, 'The model-evidence artifact is missing.');
+    }
+    const evidenceZipRes = await githubFetch(
+      `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/actions/artifacts/${evidence.id}/zip`,
+      env,
+      fetchImpl,
+      gate.code
+    );
+    if (!evidenceZipRes.ok) return evidenceZipRes;
+    const evidenceDeclared = Number(evidenceZipRes.response.headers.get('content-length') || evidence.size_in_bytes || 0);
+    if (Number.isFinite(evidenceDeclared) && evidenceDeclared > MAX_ARTIFACT_BYTES) {
+      return fail(422, 'The model-evidence artifact is oversized.');
+    }
+    const evidenceZip = new Uint8Array(await evidenceZipRes.response.arrayBuffer());
+    if (!evidenceZip.length || evidenceZip.length > MAX_ARTIFACT_BYTES) {
+      return fail(422, evidenceZip.length ? 'The model-evidence artifact is oversized.' : 'The model-evidence artifact is empty.');
+    }
+    const extractedEvidence = await extractNamedFileFromZip(evidenceZip, ['model-evidence.json'], { parseJson: true });
+    if (!extractedEvidence.ok) {
+      return fail(422, extractedEvidence.error || 'The model-evidence artifact is missing or unparseable.');
+    }
+    const evidenceJson = extractedEvidence.json;
+    if (!evidenceJson || typeof evidenceJson !== 'object' || Array.isArray(evidenceJson)) {
+      return fail(422, 'The model-evidence artifact is missing or unparseable.');
+    }
+    if (String(evidenceJson.modelTag || '') !== String(gate.modelTag || '')) {
+      return fail(422, 'The model-evidence artifact does not name the pinned model tag.');
+    }
+    if (String(evidenceJson.modelDigest || '') !== String(gate.modelDigest || '')) {
+      return fail(422, 'The model-evidence artifact digest does not match the pinned model digest.');
+    }
+    if (String(evidenceJson.runtimeVersion || '') !== String(gate.runtimeVersion || '')) {
+      return fail(422, 'The model-evidence artifact runtime version does not match the pinned runtime.');
+    }
+    const callCount = Number(evidenceJson.callCount);
+    if (!Number.isInteger(callCount) || callCount < Number(gate.minimumModelCalls || 1)) {
+      return fail(422, 'The model-evidence artifact does not record enough model calls.');
+    }
   }
 
   const prerequisite = gate.lessonId === 'capstone'

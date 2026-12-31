@@ -190,6 +190,7 @@ const DIRECT_ROUTES = [
   { path: '/builder/06', heading: /Multi-Agent Orchestration/i },
   { path: '/builder/07', heading: /Tracing/i },
   { path: '/builder/08', heading: /Deploy an Agent/i },
+  { path: '/builder/live', heading: /Pinned Open Model/i },
   { path: '/intermediate', heading: /Intermediate Track/i },
   { path: '/mastery', heading: /Mastery Track/i },
   { path: '/field-manual', heading: /Field Manual/i },

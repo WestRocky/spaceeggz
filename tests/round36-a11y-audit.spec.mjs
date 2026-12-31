@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { LAB_SOLUTIONS } from './lab-solutions.mjs';
 
-const PAGES = ['/', '/start-here', '/beginner/01', '/learning-path', '/builder/03', '/room/01'];
+const PAGES = ['/', '/start-here', '/beginner/01', '/learning-path', '/builder/03', '/builder/live', '/room/01'];
 const WIDTHS = [1280, 390];
 
 function freePort() {
@@ -37,6 +37,8 @@ async function waitForPageReady(page, path) {
     await page.locator('#beginner-code-beginner-agent-loop').waitFor({ timeout: 20000 });
   } else if (path === '/builder/03') {
     await page.locator('[data-builder-hands-on], #builder-code-builder-evals').first().waitFor({ timeout: 20000 });
+  } else if (path === '/builder/live') {
+    await page.locator('[data-builder-live-setup], main h1').first().waitFor({ timeout: 20000 });
   } else if (path === '/room/01') {
     await page.locator('a[aria-label^="Previous room"]').waitFor({ timeout: 20000 });
   } else {

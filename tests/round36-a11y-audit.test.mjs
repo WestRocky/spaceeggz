@@ -8,6 +8,7 @@ const pages = [
   'public/beginner/01/index.html',
   'public/learning-path/index.html',
   'public/builder/03/index.html',
+  'public/builder/live/index.html',
   'public/room/01/index.html'
 ];
 

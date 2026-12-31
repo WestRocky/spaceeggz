@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { CAPSTONE_CI_GATE } from '../functions/_lib/builderCiVerify.js';
 
-const BUILDER_SCOPE = 'Grading uses a deterministic practice model. Nothing graded on SpaceEggz calls OpenAI, Anthropic, or any other live model. Optional local Ollama practice is unverified and is not graded.';
+const BUILDER_SCOPE = 'Grading uses a deterministic practice model. Except the optional BUILDER-LIVE lab, nothing graded on SpaceEggz calls OpenAI, Anthropic, or any other live model. Optional local Ollama practice is unverified and is not graded.';
 const CAPSTONE_SCOPE = 'The Capstone — verified build record proves that the 12 required tests passed in a public GitHub Actions run of the pinned capstone-build.yml workflow on your repository, including building and running the container in CI. It is not a deployed or hosted service, not proof of use with a live model, and not a certificate.';
 const PORTFOLIO_SCOPE = 'A count such as 12/12 means those required tests passed in that run. It does not show that a live model was used or that a service is running.';
 const LIVE_MODEL_RE = /openai|anthropic|ollama|api\.openai|chat\/completions/i;
@@ -45,6 +45,7 @@ function walkFiles(dir, acc = []) {
 }
 
 test('graded paths do not call a live model, and optional Ollama stays unverified practice', () => {
+  // BUILDER-LIVE is the optional exception and is checked separately.
   const labChecks = readFileSync('functions/_lib/labChecks.js', 'utf8');
   const labSandbox = readFileSync('public/js/labSandbox.js', 'utf8');
   const grade = readFileSync('functions/api/grade.js', 'utf8');
@@ -79,6 +80,7 @@ test('graded paths do not call a live model, and optional Ollama stays unverifie
   }
 
   for (const path of templateFiles) {
+    if (path.includes('templates/builder-live-model/')) continue;
     const text = readFileSync(path, 'utf8');
     assert.doesNotMatch(text, LIVE_MODEL_RE, path);
   }
