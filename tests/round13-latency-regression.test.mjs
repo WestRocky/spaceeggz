@@ -153,6 +153,8 @@ test('modified BUILDER-03 baseline_results.json fails verification closed', asyn
     }
   );
   assert.equal(result.status, 422);
+  assert.equal(result.ok, false);
+  assert.notEqual(result.verified, true);
   assert.match(result.error, /Template test files were modified/);
 });
 

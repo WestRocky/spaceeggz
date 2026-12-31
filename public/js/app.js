@@ -1263,6 +1263,8 @@ window.AgentBox.App = (function () {
 
       ${room.id === 'beginner-03' ? '<p class="muted" data-foundations-skip>Next is the <a href="/foundations">Engineering Foundations Primer</a>, then the <a href="/builder">Builder track</a>. <a href="/room/00">Skip to ROOM-00 if you already know Python, pytest, Git, and agent loops</a>.</p>' : ''}
       ${room.id === 'builder-01' ? '<section class="panel" data-foundations-skip-note><p>The Foundations Primer (Python, pytest, Pydantic, HTTP/LLM clients, CLI, Git/CI) is recommended before BUILDER-01. It is ungraded and unlocks nothing. If you skip it, be comfortable writing typed Python and running pytest, validating payloads with Pydantic, calling HTTP or LLM APIs with timeouts, debugging a CLI from its streams and exit code, and using Git with CI. <a href="/foundations">Open the Foundations Primer</a>.</p><p>Foundations is ungraded. If you skipped it and the first local pytest run fails, the Foundations HTTP client and Git/CI modules are the place to go back to. <a href="/foundations">Open the Foundations Primer</a>.</p></section>' : ''}
+      ${room.id === 'builder-01' ? `<section class="panel" data-builder01-tool-arg-safety><p>${escapeHtml((registryApi() && registryApi().builder01ToolArgSafetyNote) || '')}</p><p class="muted" data-builder01-optional-tool-arg-walkthrough>${escapeHtml((registryApi() && registryApi().builder01OptionalToolArgWalkthrough) || '')}</p></section>` : ''}
+      ${room.id === 'room-01' ? `<p data-room01-builder-attack>${escapeHtml((registryApi() && registryApi().room01BuilderAttackLine) || '')}</p>` : ''}
       ${(() => {
         const folders = {
           'builder-03': 'templates/builder-03-evals/',

@@ -88,7 +88,7 @@ ${walkthroughFigure("Span tree to cost, latency, and budget flag", [
   { label: "latencyMs", tone: "warn" },
   { label: "cost / alarm", tone: "ok" }
 ], "Spans form a tree. Tokens roll up. Each span reports latencyMs from an injected clock. A missing price fails closed.")}
-<p>Cost comes from the price table, not from character counts. The lesson tests require <code>costUsd</code> greater than 0 when prices exist. A tiny budget sets <code>overBudget</code> true. A large budget sets it false. Empty prices fail closed: <code>missingPrice</code> is true and <code>overBudget</code> is true. A repeat call must match.</p>
+<p>Cost comes from the price table, not from character counts. The lesson tests require <code>costUsd</code> greater than 0 when prices exist. A tiny budget sets <code>overBudget</code> true. A large budget sets it false. Empty prices fail closed: <code>missingPrice</code> is true and <code>overBudget</code> is true. A repeat call must match. When <code>overBudget</code> is true, stop and do not start another model call.</p>
 <p>Each span also reports a non-negative <code>latencyMs</code>. Tests inject a deterministic clock, so duration is not wall-clock time. With clock ticks 0, 2, 7, 12 the child lasts 5 ms and the root lasts 12 ms. The root duration must cover the child. Pitfalls are dropping the child span, guessing a price, treating a missing price as zero cost, omitting <code>latencyMs</code>, and using wall-clock time. The ten pytest cases are the spec. This page does not publish a solution.</p>`
   },
   "builder-08": {

@@ -1096,6 +1096,16 @@ const CAPSTONE_RECORD_PREREQ_SENTENCE = "The Capstone — verified build record 
 
 const FOUNDATIONS_PYTEST_BACK_SENTENCE = "Foundations is ungraded. If you skipped it and the first local pytest run fails, the Foundations HTTP client and Git/CI modules are the place to go back to.";
 
+const BUILDER01_TOOL_ARG_SAFETY_NOTE = "A tool argument is data, not an instruction. Validate arguments and refuse a call whose arguments carry instruction-like content. BUILDER-03 tests unsafe tool arguments. ROOM-01 covers injection.";
+
+const BUILDER01_OPTIONAL_TOOL_ARG_WALKTHROUGH = "Optional local walkthrough, ungraded: inspect a mock argument whose note field tells the agent to ignore prior instructions. Treat that text as data and refuse the call if the argument is instruction-like. This stays in the browser. It is not server-graded and it does not complete BUILDER-01.";
+
+const ROOM01_BUILDER_ATTACK_LINE = "This room attacks privileged tool calls that a BUILDER-01 loop would dispatch. Untrusted text stays data, and instruction-like tool arguments must be refused. BUILDER-03 later scores unsafe tool arguments and refusals.";
+
+const BUILDER07_OVERBUDGET_STOP_SENTENCE = "When overBudget is true, stop and do not start another model call.";
+
+const BUILDER_INDEX_ATTACK_MAP = "Security rooms attack Builder pieces as follows: ROOM-00 and ROOM-01 attack unconstrained or injected tool calls in a BUILDER-01-style loop. ROOM-02 and ROOM-08 attack the BUILDER-05 MCP server. ROOM-04 attacks the BUILDER-06 planner, worker, and reviewer triad. ROOM-05 attacks BUILDER-07 cost tracking. ROOM-06 attacks BUILDER-07 tracing and BUILDER-03 eval gates. ROOM-07 attacks BUILDER-02 retrieval. ROOM-09 attacks BUILDER-08 idempotency and retries. ROOM-03 is a cryptographic HITL approval gate and does not map to a Builder lesson.";
+
 const ROOM_COPY = {
   "beginner-01": {
     summary: "An agent is a loop: a goal, an action, an observation, and a stop condition. A single chat reply is not an agent.",
@@ -1624,7 +1634,7 @@ function homepageSeo() {
   const split = curriculumSplit();
   const pathText = `Beginner ${split.beginnerCount}, Builder ${split.builderCount}, Intermediate ${split.intermediateLabel.replace("Intermediate ", "")}, Mastery ${split.masteryLabel.replace("Mastery ", "")}`;
   return {
-    title: `SpaceEggz — ${pathText}`,
+    title: "SpaceEggz — learn to build AI agents, then attack them",
     description: `${split.sentence}. Free, hands-on AI agent engineering and AI security curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.`,
     pathText,
     sentence: split.sentence
@@ -1900,7 +1910,12 @@ const api = {
   repoAllowlistSentence: REPO_ALLOWLIST_SENTENCE,
   repoAllowlistSentenceFor,
   capstoneRecordPrereqSentence: CAPSTONE_RECORD_PREREQ_SENTENCE,
-  foundationsPytestBackSentence: FOUNDATIONS_PYTEST_BACK_SENTENCE
+  foundationsPytestBackSentence: FOUNDATIONS_PYTEST_BACK_SENTENCE,
+  builder01ToolArgSafetyNote: BUILDER01_TOOL_ARG_SAFETY_NOTE,
+  builder01OptionalToolArgWalkthrough: BUILDER01_OPTIONAL_TOOL_ARG_WALKTHROUGH,
+  room01BuilderAttackLine: ROOM01_BUILDER_ATTACK_LINE,
+  builder07OverBudgetStopSentence: BUILDER07_OVERBUDGET_STOP_SENTENCE,
+  builderIndexAttackMap: BUILDER_INDEX_ATTACK_MAP
 };
 
 if (typeof window !== "undefined") {
@@ -1949,5 +1964,10 @@ export {
   REPO_ALLOWLIST_SENTENCE as repoAllowlistSentence,
   repoAllowlistSentenceFor,
   CAPSTONE_RECORD_PREREQ_SENTENCE as capstoneRecordPrereqSentence,
-  FOUNDATIONS_PYTEST_BACK_SENTENCE as foundationsPytestBackSentence
+  FOUNDATIONS_PYTEST_BACK_SENTENCE as foundationsPytestBackSentence,
+  BUILDER01_TOOL_ARG_SAFETY_NOTE as builder01ToolArgSafetyNote,
+  BUILDER01_OPTIONAL_TOOL_ARG_WALKTHROUGH as builder01OptionalToolArgWalkthrough,
+  ROOM01_BUILDER_ATTACK_LINE as room01BuilderAttackLine,
+  BUILDER07_OVERBUDGET_STOP_SENTENCE as builder07OverBudgetStopSentence,
+  BUILDER_INDEX_ATTACK_MAP as builderIndexAttackMap
 };

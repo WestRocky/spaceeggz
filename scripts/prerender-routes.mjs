@@ -32,7 +32,11 @@ import {
   repoAllowlistSentence,
   repoAllowlistSentenceFor,
   capstoneRecordPrereqSentence,
-  foundationsPytestBackSentence
+  foundationsPytestBackSentence,
+  builder01ToolArgSafetyNote,
+  builder01OptionalToolArgWalkthrough,
+  room01BuilderAttackLine,
+  builderIndexAttackMap
 } from "../public/js/data/rooms.config.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -206,6 +210,13 @@ function foundationsSkipNoteHtml() {
       </section>`;
 }
 
+function builder01ToolArgSafetyHtml() {
+  return `<section class="panel" data-builder01-tool-arg-safety>
+        <p>${escapeHtml(builder01ToolArgSafetyNote)}</p>
+        <p class="muted" data-builder01-optional-tool-arg-walkthrough>${escapeHtml(builder01OptionalToolArgWalkthrough)}</p>
+      </section>`;
+}
+
 function capstoneProofHtml() {
   return `<p>Example: a real passing run from Dec 30, 2026. GitHub Actions run 52856726955 on commit 70443c7 recorded 12 tests. The proof repository was made private after verification so it can't serve as an answer key. No solution code is published. The verifier checks the fields below. SpaceEggz does not invent a run URL, run ID, digest, or sample output.</p>
         <figure class="capstone-proof">
@@ -310,7 +321,7 @@ function lessonBody(room) {
       </section>`
     : "";
   return `${room.id === "room-00" ? `<section class="panel" data-room00-builder-notice><p><strong>Builder track recommended.</strong> Finish BUILDER-01 through BUILDER-08 first unless you already build agents. ROOM-00 stays open. This is a self-claim. It is not a placement result. <a href="/builder">Open the Builder track →</a></p></section>` : ""}
-      ${room.id === "builder-01" ? foundationsSkipNoteHtml() : ""}${room.id === "room-04" ? room04RoleMapHtml() : ""}
+      ${room.id === "builder-01" ? foundationsSkipNoteHtml() : ""}${room.id === "builder-01" ? builder01ToolArgSafetyHtml() : ""}${room.id === "room-01" ? `<p data-room01-builder-attack>${escapeHtml(room01BuilderAttackLine)}</p>` : ""}${room.id === "room-04" ? room04RoleMapHtml() : ""}
       ${builderChecklistHtml(room)}${builderTemplateFolder(room) ? verifiedRunLooksLikeHtml(room.id) : ""}
       <ol class="start-plain-list">${tasks}</ol>
       <p><strong>Hands-on lab:</strong> ${escapeHtml(room.labTitle)}</p>
@@ -404,7 +415,7 @@ function fallbackHtml(meta) {
       <div class="eyebrow">TRACK</div>
       <h1>${escapeHtml(meta.h1)}</h1>
       <p>${escapeHtml(meta.description)}</p>
-      ${trackList(track.id)}
+      ${trackList(track.id)}${path === "/builder" ? `\n      <p data-builder-attack-map>${escapeHtml(builderIndexAttackMap)}</p>` : ""}
       ${fallbackButton(path)}
     </section>`;
   }
