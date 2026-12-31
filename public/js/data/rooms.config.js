@@ -1163,6 +1163,19 @@ const BUILDER07_OVERBUDGET_STOP_SENTENCE = "When overBudget is true, stop and do
 
 const BUILDER_INDEX_ATTACK_MAP = "Security rooms relate to Builder pieces as follows: ROOM-00 is a fail-closed JSONL triage and verifier-contract lesson. It does not attack a Builder lesson. ROOM-01 attacks unconstrained or injected tool calls in a BUILDER-01-style loop. ROOM-02 attacks the BUILDER-05 MCP server supply chain by pinning tool manifests. ROOM-03 is a cryptographic HITL approval gate and does not map to a Builder lesson; a BUILDER-01-style loop that reaches a high-impact tool should stop and wait for a signed approval. ROOM-04 attacks the BUILDER-06 planner, worker, and reviewer triad. ROOM-05 attacks BUILDER-07 cost tracking. ROOM-06 attacks BUILDER-07 tracing and BUILDER-03 eval gates. ROOM-07 attacks BUILDER-02 retrieval. ROOM-08 mediates MCP responses from a BUILDER-05-style server; its seccomp and IMDS containment are container and host-level controls, not BUILDER-08 HTTP-server checks. ROOM-09 attacks BUILDER-08 idempotency and retries.";
 
+const ROOM_BUILDER_MAP = Object.freeze({
+  "ROOM-00": Object.freeze([]),
+  "ROOM-01": Object.freeze(["BUILDER-01"]),
+  "ROOM-02": Object.freeze(["BUILDER-05"]),
+  "ROOM-03": Object.freeze([]),
+  "ROOM-04": Object.freeze(["BUILDER-06"]),
+  "ROOM-05": Object.freeze(["BUILDER-07"]),
+  "ROOM-06": Object.freeze(["BUILDER-07", "BUILDER-03"]),
+  "ROOM-07": Object.freeze(["BUILDER-02"]),
+  "ROOM-08": Object.freeze(["BUILDER-05"]),
+  "ROOM-09": Object.freeze(["BUILDER-08"])
+});
+
 const ROOM_COPY = {
   "beginner-01": {
     summary: "An agent is a loop: a goal, an action, an observation, and a stop condition. A single chat reply is not an agent.",
@@ -2044,6 +2057,7 @@ const api = {
   room01BuilderAttackLine: ROOM01_BUILDER_ATTACK_LINE,
   builder07OverBudgetStopSentence: BUILDER07_OVERBUDGET_STOP_SENTENCE,
   builderIndexAttackMap: BUILDER_INDEX_ATTACK_MAP,
+  roomBuilderMap: ROOM_BUILDER_MAP,
   beginnerLessonPlainSentence: BEGINNER_LESSON_PLAIN_SENTENCE,
   placementSkipSentence: PLACEMENT_SKIP_SENTENCE,
   beginner03MockModelSentence: BEGINNER03_MOCK_MODEL_SENTENCE,
@@ -2121,6 +2135,7 @@ export {
   ROOM01_BUILDER_ATTACK_LINE as room01BuilderAttackLine,
   BUILDER07_OVERBUDGET_STOP_SENTENCE as builder07OverBudgetStopSentence,
   BUILDER_INDEX_ATTACK_MAP as builderIndexAttackMap,
+  ROOM_BUILDER_MAP as roomBuilderMap,
   BEGINNER_LESSON_PLAIN_SENTENCE as beginnerLessonPlainSentence,
   PLACEMENT_SKIP_SENTENCE as placementSkipSentence,
   BEGINNER03_MOCK_MODEL_SENTENCE as beginner03MockModelSentence,

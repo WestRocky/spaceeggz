@@ -76,6 +76,20 @@ test('static pages expose full public content without JavaScript', async ({ page
   await expect(page.locator('main')).toContainText('Tier 2');
   await expect(page.locator('main')).toContainText('Extra files fail verification with a 422');
   await expect(page.locator('main')).toContainText('Prerequisite completion not checked (signed out).');
+  const capstoneRecordSentence = 'A verified run is the public record. It is not a certificate, and it is not a placement.';
+  const capstoneText = await page.locator('main').innerText();
+  expect(capstoneText.split(capstoneRecordSentence).length - 1).toBe(1);
+
+  await page.goto(`${spa.base}/portfolio`);
+  await expect(page.locator('main')).toContainText("Example: the site's own capstone proof run, not a learner.");
+  const portfolioText = await page.locator('main').innerText();
+  const buildThenAttack = 'On SpaceEggz, the security rooms attack the pieces you built:';
+  const learnerRecord = "This example is the site's own capstone proof run, not a learner, and it is not a certification.";
+  expect(portfolioText.split(buildThenAttack).length - 1).toBe(1);
+  expect(portfolioText.split(learnerRecord).length - 1).toBe(1);
+  expect(portfolioText).toContain('ROOM-01 attacks the BUILDER-01 loop');
+  expect(portfolioText).toContain('ROOM-04 attacks the BUILDER-06 triad');
+  expect(portfolioText).toContain('ROOM-00 and ROOM-03 have no Builder lesson');
 
   for (const n of ['03', '04', '05', '06', '07', '08']) {
     await page.goto(`${spa.base}/builder/${n}`);

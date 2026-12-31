@@ -41,6 +41,7 @@ import {
   capstoneTriadGuardrailSentence,
   room01BuilderAttackLine,
   builderIndexAttackMap,
+  roomBuilderMap,
   placementSkipSentence,
   roomJargonGlossHtml
 } from "../public/js/data/rooms.config.js";
@@ -51,6 +52,28 @@ const template = readFileSync(resolve(publicRoot, "index.html"), "utf8")
   .replace(/\n?\s*<section class="hq-track-chooser" data-homepage-chooser>[\s\S]*?<\/section>/, "");
 const hours = curriculumHours();
 const lastmod = "2026-12-30";
+
+const ROOM_BUILDER_PAIR_COPY = Object.freeze({
+  "ROOM-01": "ROOM-01 attacks the BUILDER-01 loop",
+  "ROOM-02": "ROOM-02 attacks the BUILDER-05 MCP server",
+  "ROOM-04": "ROOM-04 attacks the BUILDER-06 triad",
+  "ROOM-05": "ROOM-05 attacks BUILDER-07 cost tracking",
+  "ROOM-06": "ROOM-06 attacks BUILDER-07 tracing and BUILDER-03 eval gates",
+  "ROOM-07": "ROOM-07 attacks BUILDER-02 retrieval",
+  "ROOM-08": "ROOM-08 mediates MCP responses from a BUILDER-05-style server",
+  "ROOM-09": "ROOM-09 attacks BUILDER-08 idempotency and retries"
+});
+
+function portfolioBuildThenAttackSentence() {
+  const pairs = Object.keys(roomBuilderMap)
+    .filter((room) => (roomBuilderMap[room] || []).length)
+    .map((room) => ROOM_BUILDER_PAIR_COPY[room]);
+  const last = pairs[pairs.length - 1];
+  return `On SpaceEggz, the security rooms attack the pieces you built: ${pairs.slice(0, -1).join(", ")}, and ${last}. ROOM-00 and ROOM-03 have no Builder lesson.`;
+}
+
+const PORTFOLIO_LEARNER_RECORD_SENTENCE = "This example is the site's own capstone proof run, not a learner, and it is not a certification. An optional public profile lists a learner's server-verified completions, including ROOM-00 through ROOM-09 digest verified and BUILDER-01 through BUILDER-08 lab verified.";
+const CAPSTONE_VERIFIED_RUN_PUBLIC_RECORD_SENTENCE = "A verified run is the public record. It is not a certificate, and it is not a placement.";
 
 function loadBrowserModule(rel) {
   const sandbox = { window: { AgentBox: {} }, console };
@@ -280,6 +303,8 @@ function exampleCompletionRecordHtml() {
           <img src="/img/capstone-proof/spaceeggz-verified.webp" width="1400" height="358" loading="lazy" decoding="async" alt="spaceeggz.com/capstone after verifying the example run while signed out, showing Capstone — verified build. This record is not a certification." />
           <figcaption>Live spaceeggz.com/capstone after verifying that run while signed out: Capstone — verified build. This record is not a certification.</figcaption>
         </figure>
+        <p data-portfolio-build-then-attack>${escapeHtml(portfolioBuildThenAttackSentence())}</p>
+        <p data-portfolio-learner-record>${escapeHtml(PORTFOLIO_LEARNER_RECORD_SENTENCE)}</p>
       </section>`;
 }
 
@@ -317,7 +342,7 @@ function verifiedRunLooksLikeHtml(kind) {
           <dt>Skips and failures</dt><dd>The artifact must report zero skips and zero failures.</dd>
           <dt>Run status</dt><dd>The run must be a recent successful run of the pinned workflow.</dd>
         </dl>
-        <p>After success, the learner sees ${record}. That record is not a certification. Control Mapping Targets only — not a certification.</p>
+        <p>After success, the learner sees ${record}. That record is not a certification. Control Mapping Targets only — not a certification.</p>${kind === "capstone" ? `\n        <p data-capstone-verified-run-public-record>${escapeHtml(CAPSTONE_VERIFIED_RUN_PUBLIC_RECORD_SENTENCE)}</p>` : ""}
         <p data-changed-files-record>${escapeHtml(changedFilesRecordSentence)}</p>${kind === "capstone" ? `\n        <p data-capstone-record-prereq>${escapeHtml(capstoneRecordPrereqSentence)}</p>` : ""}
       </section>`;
 }
@@ -965,7 +990,7 @@ writeFileSync(
 
 const llms = `# SpaceEggz — Fail-Closed AI Agent Engineering
 
-> SpaceEggz (https://spaceeggz.com) is a free, hands-on AI agent engineering and AI security curriculum operated by Space Eggz LLC (GitHub: WestRocky). It teaches builders to engineer AI agents that fail safely through fail-closed verifiers, secret hygiene, cryptographic approval gates, LangGraph routing, and metered eval telemetry—backed by CI-verified proof of work rather than self-reported certificates. Unrelated to any .io or gaming domains.
+> SpaceEggz (https://spaceeggz.com) is a free, hands-on AI agent engineering and AI security curriculum operated by Space Eggz LLC (GitHub: WestRocky). It teaches builders to engineer AI agents that fail safely through fail-closed verifiers, secret hygiene, cryptographic approval gates, planner, worker, and reviewer routing, and metered eval telemetry—backed by CI-verified proof of work rather than self-reported certificates. Unrelated to any .io or gaming domains.
 
 ## Core Pedagogical Model
 - **${curriculumSplit().sentence}.** ${curriculumLabel()} Beginner and Builder rooms are server-graded practice with no Cosign attestation. BUILDER-03 through BUILDER-08 also require a verified practice CI run. The Foundations Primer and Builder track sit between BEGINNER-03 and ROOM-00. ROOM-00 stays reachable without Builder completion.

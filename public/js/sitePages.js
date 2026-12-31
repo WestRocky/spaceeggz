@@ -230,7 +230,30 @@ window.AgentBox.SitePages = (function () {
     });
   }
 
+  const ROOM_BUILDER_PAIR_COPY = {
+    'ROOM-01': 'ROOM-01 attacks the BUILDER-01 loop',
+    'ROOM-02': 'ROOM-02 attacks the BUILDER-05 MCP server',
+    'ROOM-04': 'ROOM-04 attacks the BUILDER-06 triad',
+    'ROOM-05': 'ROOM-05 attacks BUILDER-07 cost tracking',
+    'ROOM-06': 'ROOM-06 attacks BUILDER-07 tracing and BUILDER-03 eval gates',
+    'ROOM-07': 'ROOM-07 attacks BUILDER-02 retrieval',
+    'ROOM-08': 'ROOM-08 mediates MCP responses from a BUILDER-05-style server',
+    'ROOM-09': 'ROOM-09 attacks BUILDER-08 idempotency and retries'
+  };
+
+  function portfolioBuildThenAttackSentence() {
+    const registry = window.AgentBox && window.AgentBox.ROOM_REGISTRY;
+    const map = (registry && registry.roomBuilderMap) || {};
+    const pairs = Object.keys(ROOM_BUILDER_PAIR_COPY)
+      .filter((room) => ((map[room] && map[room].length) || (!map[room] && ROOM_BUILDER_PAIR_COPY[room])))
+      .map((room) => ROOM_BUILDER_PAIR_COPY[room]);
+    const last = pairs[pairs.length - 1];
+    return 'On SpaceEggz, the security rooms attack the pieces you built: ' + pairs.slice(0, -1).join(', ') + ', and ' + last + '. ROOM-00 and ROOM-03 have no Builder lesson.';
+  }
+
   function exampleCompletionRecordHtml() {
+    const buildThenAttack = portfolioBuildThenAttackSentence();
+    const learnerRecord = "This example is the site's own capstone proof run, not a learner, and it is not a certification. An optional public profile lists a learner's server-verified completions, including ROOM-00 through ROOM-09 digest verified and BUILDER-01 through BUILDER-08 lab verified.";
     return `
       <section class="panel" data-example-completion-record>
         <h2>Example: the site's own capstone proof run, not a learner.</h2>
@@ -253,6 +276,8 @@ window.AgentBox.SitePages = (function () {
           <img src="/img/capstone-proof/spaceeggz-verified.webp" width="1400" height="358" loading="lazy" decoding="async" alt="spaceeggz.com/capstone after verifying the example run while signed out, showing Capstone — verified build. This record is not a certification." />
           <figcaption>Live spaceeggz.com/capstone after verifying that run while signed out: Capstone — verified build. This record is not a certification.</figcaption>
         </figure>
+        <p data-portfolio-build-then-attack>${escapeHtml(buildThenAttack)}</p>
+        <p data-portfolio-learner-record>${escapeHtml(learnerRecord)}</p>
       </section>
     `;
   }
