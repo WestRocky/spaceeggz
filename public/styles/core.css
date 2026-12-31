@@ -3066,6 +3066,30 @@ body.modal-open {
   overflow-wrap: anywhere;
 }
 
+.room-stuck-hints,
+.room-stuck-hints p,
+.room-stuck-hints h2,
+.room-stuck-hint,
+.room-stuck-hint summary,
+.room-stuck-hint p,
+[data-completions-practice-records] {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.room-stuck-hint {
+  margin: 8px 0 12px;
+}
+
+.room-stuck-hint summary {
+  cursor: pointer;
+}
+
+.room-stuck-hint-label {
+  margin: 12px 0 4px;
+  font-weight: 700;
+}
+
 .lesson-walkthrough-flow {
   display: flex;
   flex-wrap: wrap;

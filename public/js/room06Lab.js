@@ -63,7 +63,7 @@
     const fb = uiState.auditFeedback;
     return (
       '<section class="panel r00-task-panel' + (solved ? ' is-complete' : '') + '" data-06-task="1">' +
-      '<div class="panel-header"><div><div class="eyebrow">TASK 1 OF 3 // DIAGNOSTIC (ZERO-LOGIN)</div><h3>Task 1: Span Redaction, Cost Attribution &amp; Eval-Gate Diagnostics</h3></div>' +
+      '<div class="panel-header"><div><div class="eyebrow">TASK 1 OF 3 // DIAGNOSTIC (ZERO-LOGIN)</div><h3>Task 1: Redact spans, attribute cost, and fail the eval gate closed</h3></div>' +
       '<span class="tag ' + (solved ? 'tag-green' : 'tag-cyan') + '">' + (solved ? '✓ 1/3 COMPLETE' : '1/3 · OPEN') + '</span></div>' +
       '<div class="r00-classify-list">' +
       DIAGNOSTICS.map((d) => {

@@ -63,7 +63,7 @@
     const fb = uiState.auditFeedback;
     return (
       '<section class="panel r00-task-panel' + (solved ? ' is-complete' : '') + '" data-09-task="1">' +
-      '<div class="panel-header"><div><div class="eyebrow">TASK 1 OF 3 // DIAGNOSTIC (ZERO-LOGIN)</div><h3>Task 1: Idempotency, Backoff, Breakers &amp; Dead-Letter Diagnostics</h3></div>' +
+      '<div class="panel-header"><div><div class="eyebrow">TASK 1 OF 3 // DIAGNOSTIC (ZERO-LOGIN)</div><h3>Task 1: Make writes idempotent, bound retries, and park poison messages</h3></div>' +
       '<span class="tag ' + (solved ? 'tag-green' : 'tag-cyan') + '">' + (solved ? '✓ 1/3 COMPLETE' : '1/3 · OPEN') + '</span></div>' +
       '<div class="r00-classify-list">' +
       DIAGNOSTICS.map((d) => {
