@@ -834,9 +834,7 @@ function gradingPlanFor(roomOrId) {
     ciGate: attested || practiceGate,
     ciLabel: attested ? "CI attestation gate" : practiceGate ? "Verified practice CI run" : "No CI attestation gate",
     summary: attested
-      ? (/^room-0[2-8]$/.test(String(room.id || ""))
-        ? "Tasks 1 and 2 are server-graded practice. For Task 3, submit your GitHub Actions run URL. That run is the CI attestation gate."
-        : "Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate.")
+      ? "Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate."
       : practiceGate
         ? "The verified GitHub Actions run of your copy of the lesson template is the only completion step. Concept checks and the browser lab are optional practice and do not complete this lesson. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it."
         : room.track === "beginner"

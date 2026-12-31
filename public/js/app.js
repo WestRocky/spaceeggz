@@ -1321,7 +1321,6 @@ window.AgentBox.App = (function () {
               return plan ? `<p class="muted" data-grading-plan="${escapeHtml(room.id)}">${escapeHtml(plan.summary)}</p>` : '';
             })()}
             ${['room-01', 'room-02', 'room-04', 'room-07', 'room-08'].includes(room.id) ? '<p class="mono muted" data-room-lab-focus style="margin:6px 0 0;font-size:12px;overflow-wrap:anywhere;">' + escapeHtml(room.labTitle) + '</p><p class="muted" data-room-core-concept style="margin:6px 0 0;font-size:13px;overflow-wrap:anywhere;">' + escapeHtml(room.subtitle) + '</p>' : ''}
-            ${room.id === 'room-02' && window.AgentBox && window.AgentBox.RoomPageCopy && window.AgentBox.RoomPageCopy.room02Sha256Gloss ? '<p data-room02-sha256-gloss>' + escapeHtml(window.AgentBox.RoomPageCopy.room02Sha256Gloss) + '</p>' : ''}
             
           </div>
         </div>
