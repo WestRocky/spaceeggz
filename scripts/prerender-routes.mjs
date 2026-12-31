@@ -987,11 +987,15 @@ const llms = `# SpaceEggz — Fail-Closed AI Agent Engineering
 - [Mastery](https://spaceeggz.com/mastery): ROOM-04 through ROOM-09.
 - [Field Manual](https://spaceeggz.com/field-manual): Pattern catalog.
 - [Capstone](https://spaceeggz.com/capstone): Personal Capstone portfolio track and full-suite verification.
-- [Reference Operator Profile](https://spaceeggz.com/operator/reference): Live benchmark tables and verifiable Cosign-attested run artifacts.
+- [Example portfolio](https://spaceeggz.com/operator/reference): Live benchmark tables and verifiable Cosign-attested run artifacts.
+- [Example completion record](https://spaceeggz.com/portfolio): The site's own capstone proof run, not a learner. Verified build, not a certification. Signed-in learners can also opt in to a public profile.
 - [About](https://spaceeggz.com/about): Operator, attestation model, roadmap, and claims the site does not make yet.
 - [FAQ](https://spaceeggz.com/faq): Frequently asked questions.
 - [Glossary](https://spaceeggz.com/glossary): Terms used across the rooms, generated from the registry.
 - [Placement diagnostic](https://spaceeggz.com/placement): Untimed self-assessment that recommends a starting point without unlocking rooms.
+- [Privacy Policy](https://spaceeggz.com/privacy): How Space Eggz LLC handles SpaceEggz account, local-state, and Study Bot data.
+- [Terms of Service](https://spaceeggz.com/terms): Terms of Service for the SpaceEggz curriculum operated by Space Eggz LLC in Colorado, USA.
+- [Contact & Support](https://spaceeggz.com/contact): Contact SpaceEggz at security@spaceeggz.com or privacy@spaceeggz.com.
 ${rooms
   .map((room) => `- [${room.code}: ${room.title}](https://spaceeggz.com${room.routes.room})${room.routes.pow ? ` · [PoW](https://spaceeggz.com${room.routes.pow})` : ""}`)
   .join("\n")}

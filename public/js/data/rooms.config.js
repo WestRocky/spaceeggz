@@ -1375,7 +1375,7 @@ function renderPrivacyPolicyList() {
 
 const SITE_PAGES = [
   { path: "/", title: "SpaceEggz — Fail-Closed AI Agent Engineering", description: "Free, hands-on AI agent engineering and AI security curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.", h1: "Start with Beginner, then Foundations Primer, then Builder, then the security tracks." },
-  { path: "/portfolio", title: "Public portfolio settings — SpaceEggz", description: "Opt in to a public SpaceEggz profile that lists only server-verified completions.", h1: "Public portfolio" },
+  { path: "/portfolio", title: "Example completion record — SpaceEggz", description: "Example of the site's own capstone proof run, not a learner, and how optional public SpaceEggz profiles list only server-verified completions.", h1: "Public portfolio" },
   { path: "/start-here", title: "Start Here — SpaceEggz", description: "Four-step orientation and prerequisites checklist before the SpaceEggz rooms.", h1: "Start Here" },
   { path: "/learning-path", title: "Learning Path — SpaceEggz", description: "Beginner lessons, Foundations Primer, Builder lessons, and ten sequential production rooms from ROOM-00 through ROOM-09.", h1: "Learning Path" },
   { path: "/beginner", title: "Beginner Track — SpaceEggz", description: "Three local beginner lessons: what an agent is, tool calling, and a simple multi-step loop.", h1: "Beginner Track" },
@@ -1393,7 +1393,7 @@ const SITE_PAGES = [
   { path: "/faq", title: "FAQ — SpaceEggz", description: "Answers about SpaceEggz rooms, Proof of Work, accounts, and what the curriculum does not claim.", h1: "Frequently asked questions" },
   { path: "/glossary", title: "Glossary — SpaceEggz", description: "Terms used across SpaceEggz beginner lessons, Foundations, and ROOM-00 through ROOM-09.", h1: "Glossary" },
   { path: "/placement", title: "Placement diagnostic — SpaceEggz", description: "Untimed self-assessment that recommends a starting point without unlocking rooms or skipping sequential submission locks.", h1: "Placement diagnostic" },
-  { path: "/portfolio", title: "Public portfolio settings — SpaceEggz", description: "Opt in to a public SpaceEggz profile that lists only server-verified completions.", h1: "Public portfolio" }
+  { path: "/portfolio", title: "Example completion record — SpaceEggz", description: "Example of the site's own capstone proof run, not a learner, and how optional public SpaceEggz profiles list only server-verified completions.", h1: "Public portfolio" }
 ];
 
 const ACTION_PINS = {
