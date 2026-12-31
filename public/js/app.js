@@ -884,6 +884,74 @@ window.AgentBox.App = (function () {
   /* ========================================================================
      VIEW 2: LEARNING PATH / ROOMS CATALOG
      ======================================================================== */
+  function builderVerifiedRunComplete(room, state) {
+    const match = String(room && room.id || '').match(/^builder-0([3-8])$/);
+    if (!match) return false;
+    const ciId = `bld0${match[1]}-ci`;
+    const solved = (state && state.solvedQuestions) || {};
+    const verified = (state && state.verifiedSolves) || {};
+    if (solved[ciId] || verified[ciId]) return true;
+    const Store = window.AgentBox.Store;
+    if (Store && typeof Store.getVerifiedRoomProgressForState === 'function') {
+      const progress = Store.getVerifiedRoomProgressForState(room, state);
+      return Boolean(progress && progress.complete);
+    }
+    return false;
+  }
+
+  function learningPathItemComplete(room) {
+    const Store = window.AgentBox.Store;
+    if (!Store || !room) return false;
+    if (typeof Store.reloadFromStorage === 'function') Store.reloadFromStorage();
+    const state = typeof Store.getState === 'function' ? Store.getState() : {};
+    if (/^builder-0[3-8]$/.test(String(room.id || ''))) {
+      return builderVerifiedRunComplete(room, state);
+    }
+    if (typeof Store.getRoomProgress !== 'function') return false;
+    const progress = Store.getRoomProgress(room);
+    return Boolean(progress && progress.complete);
+  }
+
+  function nextLearningPathItem() {
+    const rooms = catalogRooms();
+    if (!rooms.length) return null;
+    let anyComplete = false;
+    for (const room of rooms) {
+      if (learningPathItemComplete(room)) {
+        anyComplete = true;
+        continue;
+      }
+      return { room, started: anyComplete };
+    }
+    return null;
+  }
+
+  function applyLearningPathContinueMarker(main) {
+    if (!main || typeof main.querySelector !== 'function' || typeof main.insertBefore !== 'function' || typeof document.createElement !== 'function') return;
+    if (typeof main.querySelectorAll === 'function') {
+      main.querySelectorAll('[data-lp-continue-marker]').forEach((node) => node.remove());
+      main.querySelectorAll('.is-continue-target').forEach((node) => node.classList.remove('is-continue-target'));
+    }
+    const next = nextLearningPathItem();
+    if (!next || !next.room) return;
+    const href = (next.room.routes && next.room.routes.room) || roomRoute(next.room.id);
+    const label = `${next.started ? 'Continue' : 'Start'}: ${next.room.code}`;
+    const marker = document.createElement('p');
+    marker.setAttribute('data-lp-continue-marker', next.room.id);
+    marker.className = 'lp-continue-marker';
+    const link = document.createElement('a');
+    link.href = href;
+    link.textContent = label;
+    marker.appendChild(link);
+    const saveLine = main.querySelector('[data-lp-progress-save]');
+    if (saveLine && saveLine.parentNode) saveLine.parentNode.insertBefore(marker, saveLine.nextSibling);
+    else main.insertBefore(marker, main.firstChild);
+    const card = main.querySelector(`[data-room-id="${next.room.id}"]`);
+    if (card && card.classList && typeof card.classList.add === 'function') {
+      card.classList.add('is-continue-target');
+    }
+  }
+
   function renderRoomsCatalog() {
     const Store = window.AgentBox.Store;
     const DATA = window.AgentBox.DATA;
@@ -913,6 +981,7 @@ window.AgentBox.App = (function () {
           <p class="mono lp-effort-summary" data-lp-effort-summary data-curriculum-hours style="margin:6px 0 0;font-size:12.5px;color:var(--neon-cyan);">
             <strong>${escapeHtml((registryApi() && registryApi().curriculumLabel && registryApi().curriculumLabel()) || '3 Beginner Lessons · 5 Foundations Primer Modules · 10 Production Rooms (ROOM-00–09)')}</strong>
           </p>
+          <p class="muted" data-lp-progress-save style="margin:6px 0 0;font-size:13px;">Guest progress stays in this browser. Sign in to save it to your account.</p>
           <p class="muted" style="margin:6px 0 0;font-size:13px;">
             Beginner rooms and BUILDER-01 through BUILDER-02 stay unlocked for practice and have no CI attestation. BUILDER-03 through BUILDER-08 require verified practice CI runs, which are not Cosign attestations. After BEGINNER-03, complete the Engineering Foundations Primer and Builder track before ROOM-00 unless you already know the prerequisites. Sequential pacing guardrails keep ROOM-01 through ROOM-09 submission and attestation locked until the previous production room has server-verified grades or a verified CI attestation. Locked production rooms can still be opened as a read-only preview. Tamper-evident verification runs separately via GitHub PoW CI receipts.
           </p>
@@ -2395,6 +2464,7 @@ window.AgentBox.App = (function () {
 
     refreshHud();
     bindViewEvents(main);
+    if (currentView === 'rooms') applyLearningPathContinueMarker(main);
     if (window.AgentBox.Provenance && window.AgentBox.Provenance.hydrateBenchmark) window.AgentBox.Provenance.hydrateBenchmark(main);
     if (currentView === 'foundations' && window.AgentBox.Foundations) window.AgentBox.Foundations.bind(main);
     if (currentView === 'placement' && window.AgentBox.SitePages) window.AgentBox.SitePages.bind(main);
