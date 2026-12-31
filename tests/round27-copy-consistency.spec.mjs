@@ -21,6 +21,7 @@ const ABOUT_SENTENCES = [
   'Foundations is a local walkthrough.',
   'BUILDER-03 through BUILDER-08 run in your own public repo with CI.'
 ];
+const FAQ_DIRECT = 'No. BEGINNER-01 through BEGINNER-03 are checked in your browser, with no GitHub step.';
 const FAQ_LEAD = 'BUILDER-03 through BUILDER-08 need a verified GitHub Actions run. Optional BUILDER-LIVE also needs a verified GitHub Actions run and is not required to finish Builder. The rest of Beginner and Builder do not.';
 
 function startSpaServer() {
@@ -100,6 +101,9 @@ async function assertAboutAndFaq(page) {
   expect(about).not.toContain('Foundations and Builder in your own public repo with CI.');
   await page.goto(`${spa.base}/faq`);
   const faq = await mainText(page);
+  expect(faq.split(FAQ_DIRECT).length - 1).toBe(1);
+  expect(faq.indexOf(FAQ_DIRECT)).toBeGreaterThanOrEqual(0);
+  expect(faq.indexOf(FAQ_DIRECT)).toBeLessThan(faq.indexOf(FAQ_LEAD));
   expect(faq.split(FAQ_LEAD).length - 1).toBe(1);
   expect(faq.indexOf(FAQ_LEAD)).toBeGreaterThanOrEqual(0);
 }
