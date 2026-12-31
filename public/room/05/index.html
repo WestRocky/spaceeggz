@@ -162,9 +162,12 @@
       <section class="panel" data-route-fallback="/room/05">
       <div class="eyebrow">ROOM-05</div>
       <h1>ROOM-05: Metered Model Routing &amp; Cost Governance</h1>
+      <p data-room-scope="room-05">You attack only your own build and this room's lab. Do not run security or adversarial testing techniques from these rooms against systems you do not own or lack explicit written authorization to test.</p>
+      <p data-room-jargon-gloss="room-05">429 is the HTTP status for too many requests. Retry-After is the response header that tells the client how long to wait before retrying. frontier means this room's larger, higher-cost reasoning tier, frontier-reasoning, as opposed to the small-fast tier.</p>
       <p>Meter prompt/cached/completion tokens in src/metered_router.py, halt retry storms, and emit artifacts/eval_telemetry.json spend caps.</p>
       <p>Server-graded practice. Not hiring evidence.</p>
       <p class="muted" data-grading-plan="room-05">Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate.</p>
+      <p data-room-builds-on="room-05">Builds on: BUILDER-07 is recommended background for this room. This room unlocks after ROOM-04 is verified. Completing a Builder lesson is not a lock.</p>
       
       <section class="panel lesson-walkthrough room-defense-walkthrough" data-room-defense-walkthrough="room-05"><h2>How this defense works</h2><p>The threat is unmetered spend and uneven safety across model tiers. Routine work sent to a frontier model burns budget. An unguarded retry loop on a 429 burns more. A weaker tier can also fail open on a tool the stronger tier would block.</p>
 <figure class="lesson-walkthrough-figure"><div class="lesson-walkthrough-flow" role="img" aria-label="Metered cascade with spend breakers"><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">intent</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-warn"><span class="lesson-walkthrough-label">tier route</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-warn"><span class="lesson-walkthrough-label">meter + caps</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-ok"><span class="lesson-walkthrough-label">allowlist</span></div></div><figcaption>Routine work can stay on the small tier. Tokens are priced from provider meters. Spend caps, retry limits, and the tool allowlist apply before dispatch.</figcaption></figure>
@@ -419,6 +422,7 @@ def route_event(record: dict) -&gt; dict:
   <script defer src="/js/data/roomPrimers.js"></script>
   <script defer src="/js/data/roomDefenseWalkthroughs.js"></script>
   <script defer src="/js/data/roomStuckHints.js"></script>
+  <script defer src="/js/data/roomPageCopy.js"></script>
   <script defer src="/js/artifacts.js"></script>
   <script defer src="/js/components/attackBox.js"></script>
   <script defer src="/js/utils/viewMode.js"></script>

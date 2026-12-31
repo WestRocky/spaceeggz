@@ -119,6 +119,23 @@ const roomDefense = loadBrowserModule("public/js/data/roomDefenseWalkthroughs.js
 const renderRoomDefenseWalkthroughHtml = roomDefense.renderRoomDefenseWalkthroughHtml;
 const roomStuckHints = loadBrowserModule("public/js/data/roomStuckHints.js");
 const renderRoomStuckHintsHtml = roomStuckHints.renderRoomStuckHintsHtml;
+const roomPageCopy = (() => {
+  const sandbox = {
+    window: {
+      AgentBox: {
+        ROOM_REGISTRY: { roomBuilderMap, roomJargonGlossHtml }
+      }
+    },
+    console
+  };
+  sandbox.window.window = sandbox.window;
+  vm.createContext(sandbox);
+  vm.runInContext(readFileSync(resolve(root, "public/js/data/roomPageCopy.js"), "utf8"), sandbox);
+  return sandbox.window.AgentBox.RoomPageCopy;
+})();
+const roomScopeLineHtml = roomPageCopy.roomScopeLineHtml;
+const roomBuildsOnHtml = roomPageCopy.roomBuildsOnHtml;
+const roomPageJargonGlossHtml = roomPageCopy.roomPageJargonGlossHtml;
 const codexEntries = loadBrowserModule("public/js/data/codexEntries.js").CODEX_ENTRIES;
 
 function playbookRoom(id) {
@@ -636,9 +653,9 @@ function fallbackHtml(meta) {
     return `<section class="panel" data-route-fallback="${escapeHtml(path)}">
       <div class="eyebrow">${escapeHtml(lesson.code)}</div>
       <h1>${escapeHtml(meta.h1)}</h1>
-      ${roomJargonGlossHtml(lesson.id) ? `${roomJargonGlossHtml(lesson.id)}\n      ` : ""}<p>${escapeHtml(lesson.summary)}</p>
+      ${roomScopeLineHtml(lesson.id) ? `${roomScopeLineHtml(lesson.id)}\n      ` : ""}${roomPageJargonGlossHtml(lesson.id) ? `${roomPageJargonGlossHtml(lesson.id)}\n      ` : ""}<p>${escapeHtml(lesson.summary)}</p>
       <p>${escapeHtml(lesson.disclaimer || "Server-graded practice. Not hiring evidence.")}</p>${builderTemplateFolder(lesson) ? `\n      <p data-repo-allowlist>${escapeHtml(repoAllowlistSentenceFor(lesson.id))}</p>` : ""}
-      ${gradingPlanFor(lesson) ? `<p class="muted" data-grading-plan="${escapeHtml(lesson.id)}">${escapeHtml(gradingPlanFor(lesson).summary)}</p>` : ""}
+      ${gradingPlanFor(lesson) ? `<p class="muted" data-grading-plan="${escapeHtml(lesson.id)}">${escapeHtml(gradingPlanFor(lesson).summary)}</p>` : ""}${roomBuildsOnHtml(lesson.id) ? `\n      ${roomBuildsOnHtml(lesson.id)}` : ""}
       ${renderLessonWalkthroughHtml(lesson.id) ? `${renderLessonWalkthroughHtml(lesson.id)}\n      ` : ""}${lessonBody(lesson)}
       ${fallbackButton(path)}
     </section>`;

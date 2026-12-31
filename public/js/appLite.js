@@ -232,6 +232,10 @@
     if (!main) return;
     syncNavActive();
     bindMobileNav();
+    // Production room pages keep the prerendered brief. This lite renderer
+    // does not rewrite /room/00 through /room/09, so scope, Builds on, and
+    // jargon lines stay as the static HTML already published them.
+    if (/^\/room\/0[0-9]$/.test(path)) return;
     const pages = window.AgentBox.SitePages;
     if (path === '/privacy' || path === '/terms' || path === '/contact') {
       const fallback = document.querySelector('[data-route-fallback]');

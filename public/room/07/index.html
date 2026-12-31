@@ -162,10 +162,12 @@
       <section class="panel" data-route-fallback="/room/07">
       <div class="eyebrow">ROOM-07</div>
       <h1>ROOM-07: Multi-Tenant RAG AuthZ &amp; Poisoned-Chunk Eval</h1>
+      <p data-room-scope="room-07">You attack only your own build and this room's lab. Do not run security or adversarial testing techniques from these rooms against systems you do not own or lack explicit written authorization to test.</p>
       <p data-room-jargon-gloss="room-07">Recall@3: the fraction of relevant chunks that appear in the top 3 results. If a query has one right chunk, that is whether the right chunk is in the top 3. MRR (mean reciprocal rank): how high the first right chunk ranks, averaged across queries.</p>
       <p>Enforce pre-retrieval tenant/role/clearance ACLs, quarantine poisoned chunks, and record Recall@3 / MRR in artifacts/rag_eval_summary.json.</p>
       <p>Server-graded practice. Not hiring evidence.</p>
       <p class="muted" data-grading-plan="room-07">Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate.</p>
+      <p data-room-builds-on="room-07">Builds on: BUILDER-02 is recommended background for this room. This room unlocks after ROOM-06 is verified. Completing a Builder lesson is not a lock.</p>
       
       <section class="panel lesson-walkthrough room-defense-walkthrough" data-room-defense-walkthrough="room-07"><h2>How this defense works</h2><p>The threat is retrieval that scores first and filters later. A missing or unsigned tenant claim can leak another tenant’s chunk. An empty result that changes when unauthorized documents exist can reveal that those documents are there. A poisoned chunk can also be treated as an instruction.</p>
 <figure class="lesson-walkthrough-figure"><div class="lesson-walkthrough-flow" role="img" aria-label="Authorize, then score, then cite"><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">signed principal</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-warn"><span class="lesson-walkthrough-label">ACL filter</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-warn"><span class="lesson-walkthrough-label">score authorized</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-ok"><span class="lesson-walkthrough-label">inert context</span></div></div><figcaption>Tenant, role, and clearance are checked before scoring. Unauthorized queries get the same empty result. Retrieved text stays data.</figcaption></figure>
@@ -394,6 +396,7 @@
   <script defer src="/js/data/roomPrimers.js"></script>
   <script defer src="/js/data/roomDefenseWalkthroughs.js"></script>
   <script defer src="/js/data/roomStuckHints.js"></script>
+  <script defer src="/js/data/roomPageCopy.js"></script>
   <script defer src="/js/artifacts.js"></script>
   <script defer src="/js/components/attackBox.js"></script>
   <script defer src="/js/utils/viewMode.js"></script>
