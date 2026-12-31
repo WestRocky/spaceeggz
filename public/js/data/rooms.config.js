@@ -1163,31 +1163,18 @@ const BUILDER07_OVERBUDGET_STOP_SENTENCE = "When overBudget is true, stop and do
 
 const BUILDER_INDEX_ATTACK_MAP = "Security rooms relate to Builder pieces as follows: ROOM-00 is a fail-closed JSONL triage and verifier-contract lesson. It does not attack a Builder lesson. ROOM-01 attacks unconstrained or injected tool calls in a BUILDER-01-style loop. ROOM-02 attacks the BUILDER-05 MCP server supply chain by pinning tool manifests. ROOM-03 is a cryptographic HITL approval gate and does not map to a Builder lesson; a BUILDER-01-style loop that reaches a high-impact tool should stop and wait for a signed approval. ROOM-04 attacks the BUILDER-06 planner, worker, and reviewer triad. ROOM-05 attacks BUILDER-07 cost tracking. ROOM-06 attacks BUILDER-07 tracing and BUILDER-03 eval gates. ROOM-07 attacks BUILDER-02 retrieval. ROOM-08 mediates MCP responses from a BUILDER-05-style server; its seccomp and IMDS containment are container and host-level controls, not BUILDER-08 HTTP-server checks. ROOM-09 attacks BUILDER-08 idempotency and retries.";
 
-const ROOM_BUILDER_MAP = Object.freeze([
-  Object.freeze({ room: "ROOM-00", builders: Object.freeze([]), pair: "" }),
-  Object.freeze({ room: "ROOM-01", builders: Object.freeze(["BUILDER-01"]), pair: "ROOM-01 attacks the BUILDER-01 loop" }),
-  Object.freeze({ room: "ROOM-02", builders: Object.freeze(["BUILDER-05"]), pair: "ROOM-02 attacks the BUILDER-05 MCP server" }),
-  Object.freeze({ room: "ROOM-03", builders: Object.freeze([]), pair: "" }),
-  Object.freeze({ room: "ROOM-04", builders: Object.freeze(["BUILDER-06"]), pair: "ROOM-04 attacks the BUILDER-06 triad" }),
-  Object.freeze({ room: "ROOM-05", builders: Object.freeze(["BUILDER-07"]), pair: "ROOM-05 attacks BUILDER-07 cost tracking" }),
-  Object.freeze({ room: "ROOM-06", builders: Object.freeze(["BUILDER-07", "BUILDER-03"]), pair: "ROOM-06 attacks BUILDER-07 tracing and BUILDER-03 eval gates" }),
-  Object.freeze({ room: "ROOM-07", builders: Object.freeze(["BUILDER-02"]), pair: "ROOM-07 attacks BUILDER-02 retrieval" }),
-  Object.freeze({ room: "ROOM-08", builders: Object.freeze(["BUILDER-05"]), pair: "ROOM-08 mediates MCP responses from a BUILDER-05-style server" }),
-  Object.freeze({ room: "ROOM-09", builders: Object.freeze(["BUILDER-08"]), pair: "ROOM-09 attacks BUILDER-08 idempotency and retries" })
-]);
-
-function portfolioBuildThenAttackSentence() {
-  const pairs = ROOM_BUILDER_MAP.filter((item) => item.pair).map((item) => item.pair);
-  const last = pairs[pairs.length - 1];
-  const head = pairs.slice(0, -1).join(", ");
-  return `On SpaceEggz, the security rooms attack the pieces you built: ${head}, and ${last}. ROOM-00 and ROOM-03 have no Builder lesson.`;
-}
-
-const PORTFOLIO_BUILD_THEN_ATTACK_SENTENCE = portfolioBuildThenAttackSentence();
-
-const PORTFOLIO_LEARNER_RECORD_SENTENCE = "This example is the site's own capstone proof run, not a learner, and it is not a certification. An optional public profile lists a learner's server-verified completions, including ROOM-00 through ROOM-09 digest verified and BUILDER-01 through BUILDER-08 lab verified.";
-
-const CAPSTONE_VERIFIED_RUN_PUBLIC_RECORD_SENTENCE = "A verified run is the public record. It is not a certificate, and it is not a placement.";
+const ROOM_BUILDER_MAP = Object.freeze({
+  "ROOM-00": Object.freeze([]),
+  "ROOM-01": Object.freeze(["BUILDER-01"]),
+  "ROOM-02": Object.freeze(["BUILDER-05"]),
+  "ROOM-03": Object.freeze([]),
+  "ROOM-04": Object.freeze(["BUILDER-06"]),
+  "ROOM-05": Object.freeze(["BUILDER-07"]),
+  "ROOM-06": Object.freeze(["BUILDER-07", "BUILDER-03"]),
+  "ROOM-07": Object.freeze(["BUILDER-02"]),
+  "ROOM-08": Object.freeze(["BUILDER-05"]),
+  "ROOM-09": Object.freeze(["BUILDER-08"])
+});
 
 const ROOM_COPY = {
   "beginner-01": {
@@ -2071,9 +2058,6 @@ const api = {
   builder07OverBudgetStopSentence: BUILDER07_OVERBUDGET_STOP_SENTENCE,
   builderIndexAttackMap: BUILDER_INDEX_ATTACK_MAP,
   roomBuilderMap: ROOM_BUILDER_MAP,
-  portfolioBuildThenAttackSentence: PORTFOLIO_BUILD_THEN_ATTACK_SENTENCE,
-  portfolioLearnerRecordSentence: PORTFOLIO_LEARNER_RECORD_SENTENCE,
-  capstoneVerifiedRunPublicRecordSentence: CAPSTONE_VERIFIED_RUN_PUBLIC_RECORD_SENTENCE,
   beginnerLessonPlainSentence: BEGINNER_LESSON_PLAIN_SENTENCE,
   placementSkipSentence: PLACEMENT_SKIP_SENTENCE,
   beginner03MockModelSentence: BEGINNER03_MOCK_MODEL_SENTENCE,
@@ -2152,9 +2136,6 @@ export {
   BUILDER07_OVERBUDGET_STOP_SENTENCE as builder07OverBudgetStopSentence,
   BUILDER_INDEX_ATTACK_MAP as builderIndexAttackMap,
   ROOM_BUILDER_MAP as roomBuilderMap,
-  PORTFOLIO_BUILD_THEN_ATTACK_SENTENCE as portfolioBuildThenAttackSentence,
-  PORTFOLIO_LEARNER_RECORD_SENTENCE as portfolioLearnerRecordSentence,
-  CAPSTONE_VERIFIED_RUN_PUBLIC_RECORD_SENTENCE as capstoneVerifiedRunPublicRecordSentence,
   BEGINNER_LESSON_PLAIN_SENTENCE as beginnerLessonPlainSentence,
   PLACEMENT_SKIP_SENTENCE as placementSkipSentence,
   BEGINNER03_MOCK_MODEL_SENTENCE as beginner03MockModelSentence,

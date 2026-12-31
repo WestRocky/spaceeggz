@@ -2,13 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import {
-  builderIndexAttackMap,
-  capstoneVerifiedRunPublicRecordSentence,
-  portfolioBuildThenAttackSentence,
-  portfolioLearnerRecordSentence,
-  roomBuilderMap
-} from '../public/js/data/rooms.config.js';
+import { builderIndexAttackMap, roomBuilderMap } from '../public/js/data/rooms.config.js';
 
 const EXPECTED_MAP = {
   'ROOM-00': [],
@@ -22,6 +16,25 @@ const EXPECTED_MAP = {
   'ROOM-08': ['BUILDER-05'],
   'ROOM-09': ['BUILDER-08']
 };
+
+const PAIR_COPY = {
+  'ROOM-01': 'ROOM-01 attacks the BUILDER-01 loop',
+  'ROOM-02': 'ROOM-02 attacks the BUILDER-05 MCP server',
+  'ROOM-04': 'ROOM-04 attacks the BUILDER-06 triad',
+  'ROOM-05': 'ROOM-05 attacks BUILDER-07 cost tracking',
+  'ROOM-06': 'ROOM-06 attacks BUILDER-07 tracing and BUILDER-03 eval gates',
+  'ROOM-07': 'ROOM-07 attacks BUILDER-02 retrieval',
+  'ROOM-08': 'ROOM-08 mediates MCP responses from a BUILDER-05-style server',
+  'ROOM-09': 'ROOM-09 attacks BUILDER-08 idempotency and retries'
+};
+
+const BUILD_THEN_ATTACK = (() => {
+  const pairs = Object.values(PAIR_COPY);
+  return `On SpaceEggz, the security rooms attack the pieces you built: ${pairs.slice(0, -1).join(', ')}, and ${pairs[pairs.length - 1]}. ROOM-00 and ROOM-03 have no Builder lesson.`;
+})();
+
+const LEARNER_RECORD = "This example is the site's own capstone proof run, not a learner, and it is not a certification. An optional public profile lists a learner's server-verified completions, including ROOM-00 through ROOM-09 digest verified and BUILDER-01 through BUILDER-08 lab verified.";
+const CAPSTONE_RECORD = 'A verified run is the public record. It is not a certificate, and it is not a placement.';
 
 function htmlFor(route) {
   return readFileSync(route === '/' ? 'public/index.html' : `public${route}/index.html`, 'utf8');
@@ -48,24 +61,9 @@ function countOccurrences(haystack, needle) {
   return count;
 }
 
-function loadBrowser(rel) {
-  const sandbox = { window: { AgentBox: {} }, console };
-  vm.createContext(sandbox);
-  vm.runInContext(readFileSync(rel, 'utf8'), sandbox);
-  return sandbox.window.AgentBox;
-}
-
-function registryApi() {
-  return {
-    portfolioBuildThenAttackSentence,
-    portfolioLearnerRecordSentence,
-    capstoneVerifiedRunPublicRecordSentence
-  };
-}
-
 function loadPortfolioRenderer() {
   const sandbox = {
-    window: { AgentBox: { ROOM_REGISTRY: registryApi() } },
+    window: { AgentBox: { ROOM_REGISTRY: { roomBuilderMap } } },
     console,
     fetch: async () => ({ json: async () => ({ ok: false }) })
   };
@@ -78,7 +76,7 @@ function loadPortfolioRenderer() {
 function loadCapstoneRenderer() {
   const sandbox = {
     window: {
-      AgentBox: { ROOM_REGISTRY: registryApi() },
+      AgentBox: {},
       localStorage: { getItem() { return null; }, setItem() {} }
     },
     console,
@@ -94,9 +92,9 @@ function loadCapstoneRenderer() {
 }
 
 test('registry room-to-Builder map matches the published attack map', () => {
-  assert.equal(roomBuilderMap.length, 10);
-  for (const entry of roomBuilderMap) {
-    assert.deepEqual([...entry.builders], EXPECTED_MAP[entry.room], entry.room);
+  assert.deepEqual(Object.keys(roomBuilderMap), Object.keys(EXPECTED_MAP));
+  for (const [room, builders] of Object.entries(EXPECTED_MAP)) {
+    assert.deepEqual([...roomBuilderMap[room]], builders, room);
   }
   assert.match(builderIndexAttackMap, /ROOM-00 is a fail-closed JSONL triage and verifier-contract lesson\. It does not attack a Builder lesson/);
   assert.match(builderIndexAttackMap, /ROOM-01 attacks unconstrained or injected tool calls in a BUILDER-01-style loop/);
@@ -108,17 +106,19 @@ test('registry room-to-Builder map matches the published attack map', () => {
   assert.match(builderIndexAttackMap, /ROOM-07 attacks BUILDER-02 retrieval/);
   assert.match(builderIndexAttackMap, /ROOM-08 mediates MCP responses from a BUILDER-05-style server/);
   assert.match(builderIndexAttackMap, /ROOM-09 attacks BUILDER-08 idempotency and retries/);
-  assert.match(portfolioBuildThenAttackSentence, /ROOM-01 attacks the BUILDER-01 loop/);
-  assert.match(portfolioBuildThenAttackSentence, /ROOM-04 attacks the BUILDER-06 triad/);
-  assert.match(portfolioBuildThenAttackSentence, /ROOM-00 and ROOM-03 have no Builder lesson/);
-  for (const entry of roomBuilderMap) {
-    if (!entry.pair) {
-      assert.equal(entry.builders.length, 0, entry.room);
+  for (const [room, builders] of Object.entries(roomBuilderMap)) {
+    if (!builders.length) {
+      assert.equal(PAIR_COPY[room], undefined, room);
       continue;
     }
-    assert.equal(portfolioBuildThenAttackSentence.includes(entry.pair), true, entry.pair);
-    for (const builder of entry.builders) {
-      assert.equal(entry.pair.includes(builder) || entry.room === 'ROOM-08', true, `${entry.room} ${builder}`);
+    const pair = PAIR_COPY[room];
+    assert.equal(typeof pair, 'string', room);
+    for (const builder of builders) {
+      if (room === 'ROOM-08') {
+        assert.match(pair, /BUILDER-05/);
+      } else {
+        assert.equal(pair.includes(builder), true, `${room} ${builder}`);
+      }
     }
   }
 });
@@ -131,36 +131,35 @@ test('public profile labels list room digests and Builder labs', () => {
   for (const n of ['01', '02', '03', '04', '05', '06', '07', '08']) {
     assert.match(profile, new RegExp(`'bld${n}-lab': 'BUILDER-${n} lab verified'`));
   }
-  assert.match(portfolioLearnerRecordSentence, /ROOM-00 through ROOM-09 digest verified/);
-  assert.match(portfolioLearnerRecordSentence, /BUILDER-01 through BUILDER-08 lab verified/);
-  assert.match(portfolioLearnerRecordSentence, /not a learner/);
-  assert.match(portfolioLearnerRecordSentence, /not a certification/);
+  assert.match(LEARNER_RECORD, /ROOM-00 through ROOM-09 digest verified/);
+  assert.match(LEARNER_RECORD, /BUILDER-01 through BUILDER-08 lab verified/);
+  assert.match(LEARNER_RECORD, /not a learner/);
+  assert.match(LEARNER_RECORD, /not a certification/);
 });
 
 test('new portfolio and capstone sentences appear once in prerendered HTML', () => {
   const portfolio = decode(htmlFor('/portfolio'));
   const capstone = decode(htmlFor('/capstone'));
-  assert.equal(countOccurrences(portfolio, portfolioBuildThenAttackSentence), 1);
-  assert.equal(countOccurrences(portfolio, portfolioLearnerRecordSentence), 1);
-  assert.equal(countOccurrences(capstone, capstoneVerifiedRunPublicRecordSentence), 1);
+  assert.equal(countOccurrences(portfolio, BUILD_THEN_ATTACK), 1);
+  assert.equal(countOccurrences(portfolio, LEARNER_RECORD), 1);
+  assert.equal(countOccurrences(capstone, CAPSTONE_RECORD), 1);
   assert.match(portfolio, /data-portfolio-build-then-attack/);
   assert.match(portfolio, /data-portfolio-learner-record/);
   assert.match(capstone, /data-capstone-verified-run-public-record/);
   assert.match(portfolio, /Example: the site's own capstone proof run, not a learner\./);
   assert.match(portfolio, /Verified build, not a certification\./);
-  for (const entry of roomBuilderMap) {
-    if (!entry.pair) continue;
-    assert.equal(portfolio.includes(entry.pair), true, entry.pair);
+  for (const pair of Object.values(PAIR_COPY)) {
+    assert.equal(portfolio.includes(pair), true, pair);
   }
-  assert.doesNotMatch(htmlFor('/builder/03'), new RegExp(capstoneVerifiedRunPublicRecordSentence.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.equal(decode(htmlFor('/builder/03')).includes(CAPSTONE_RECORD), false);
 });
 
 test('JS-on portfolio and capstone renderers keep each new sentence once', () => {
   const portfolio = decode(loadPortfolioRenderer());
   const capstone = decode(loadCapstoneRenderer());
-  assert.equal(countOccurrences(portfolio, portfolioBuildThenAttackSentence), 1);
-  assert.equal(countOccurrences(portfolio, portfolioLearnerRecordSentence), 1);
-  assert.equal(countOccurrences(capstone, capstoneVerifiedRunPublicRecordSentence), 1);
+  assert.equal(countOccurrences(portfolio, BUILD_THEN_ATTACK), 1);
+  assert.equal(countOccurrences(portfolio, LEARNER_RECORD), 1);
+  assert.equal(countOccurrences(capstone, CAPSTONE_RECORD), 1);
 });
 
 test('llms.txt has no LangGraph and names planner, worker, and reviewer routing', () => {

@@ -585,7 +585,7 @@ window.AgentBox.Capstone = (function () {
           <dt>Run status</dt><dd>The run must be a recent successful run of the pinned workflow.</dd>
         </dl>
         <p>After success, the learner sees a non-certifying <strong>Capstone — verified build</strong> record. That record is not a certification. Control Mapping Targets only — not a certification.</p>
-        <p data-capstone-verified-run-public-record>${escapeHtml((window.AgentBox.ROOM_REGISTRY && window.AgentBox.ROOM_REGISTRY.capstoneVerifiedRunPublicRecordSentence) || "A verified run is the public record. It is not a certificate, and it is not a placement.")}</p>
+        <p data-capstone-verified-run-public-record>A verified run is the public record. It is not a certificate, and it is not a placement.</p>
         <p data-changed-files-record>${escapeHtml((window.AgentBox.ROOM_REGISTRY && window.AgentBox.ROOM_REGISTRY.changedFilesRecordSentence) || "The verified-build record lists implementation files that differ from the starter as \"Files changed from the starter: …\". When that list could not be computed, the record shows \"Changed files not recorded\".")}</p>
         <p data-capstone-record-prereq>${escapeHtml((window.AgentBox.ROOM_REGISTRY && window.AgentBox.ROOM_REGISTRY.capstoneRecordPrereqSentence) || "The Capstone — verified build record lists any recommended rooms (BUILDER-08, ROOM-00 through ROOM-09) that were not completed at verification, using the note \"Verified build. Recommended rooms not yet completed at verification: …\". A signed-out verify shows \"Prerequisite completion not checked (signed out).\"")}</p>
       </section>
