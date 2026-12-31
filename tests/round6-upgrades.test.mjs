@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { crc32 } from 'node:zlib';
 import { curriculumSplit, homepageSeo, scriptsForRoute, roomsForTrack, renderPrivacyPolicyList } from '../public/js/data/rooms.config.js';
 import { BUILDER_CI_GATES, verifyBuilderCiRun } from '../functions/_lib/builderCiVerify.js';
+import { pinnedTemplateText } from './helpers/pinnedTemplateFiles.mjs';
 import { completionRecordsFromSolves } from '../functions/_lib/completionRecords.js';
 import { buildLabCases, expectedLabOutputs, gradeLabOutputs } from '../functions/_lib/labChecks.js';
 import { LAB_SOLUTIONS } from './lab-solutions.mjs';
@@ -79,6 +80,10 @@ function mockBuilder04Fetch({
     }
     if (href.includes('/contents/memory.py')) {
       return new Response(JSON.stringify(githubContents('learner memory implementation\n')), { status: 200 });
+    }
+    const pinned = pinnedTemplateText(BUILDER_CI_GATES['builder-04'], href);
+    if (pinned != null) {
+      return new Response(JSON.stringify(githubContents(pinned)), { status: 200 });
     }
     if (href.includes('/actions/runs/99/artifacts')) {
       return new Response(JSON.stringify({
@@ -194,6 +199,12 @@ test('builder CI workflow hashes match the pinned templates', () => {
     assert.equal(digest.status, 0, digest.stderr);
     assert.equal(digest.stdout.trim(), gate.workflowSha256, gate.lessonId);
     assert.equal(gate.exactTests, gate.requiredIds.length);
+    assert.equal(Array.isArray(gate.pinnedFiles) && gate.pinnedFiles.length >= 3, true, gate.lessonId);
+    for (const file of gate.pinnedFiles) {
+      const fileDigest = spawnSync('python3', ['-c', 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())', file.templatePath], { encoding: 'utf8' });
+      assert.equal(fileDigest.status, 0, fileDigest.stderr);
+      assert.equal(fileDigest.stdout.trim(), file.sha256, `${gate.lessonId} ${file.path}`);
+    }
   }
 });
 

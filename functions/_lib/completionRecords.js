@@ -41,6 +41,22 @@ export const CAPSTONE_RECOMMENDED_ROOMS = Object.freeze([
 ]);
 
 export const SIGNED_OUT_PREREQUISITE_NOTE = 'Prerequisite completion not checked (signed out).';
+export const UNCHECKED_PREREQUISITE_NOTE = 'Prerequisite completion not checked.';
+
+const detailColumnCache = new WeakMap();
+
+export async function gateResultsHaveDetailColumn(db) {
+  if (!db) return false;
+  if (detailColumnCache.has(db)) return detailColumnCache.get(db);
+  try {
+    const rows = await db.prepare('PRAGMA table_info(gate_results)').all();
+    const hasDetail = (rows.results || []).some((row) => row && row.name === 'detail');
+    detailColumnCache.set(db, hasDetail);
+    return hasDetail;
+  } catch {
+    return false;
+  }
+}
 
 function allPresent(required, solved) {
   return required.every((id) => solved && solved[id] === true);
@@ -75,7 +91,9 @@ export function parseCapstoneDetail(detail) {
 
 export function prerequisiteNoteFromCapstoneDetail(detail) {
   const parsed = parseCapstoneDetail(detail);
-  if (!parsed || parsed.prerequisiteCheck !== 'checked') return '';
+  if (!parsed) return '';
+  if (parsed.prerequisiteCheck === 'unchecked') return UNCHECKED_PREREQUISITE_NOTE;
+  if (parsed.prerequisiteCheck !== 'checked') return '';
   return capstonePrerequisiteNote({
     signedIn: true,
     incomplete: parsed.recommendedIncomplete
@@ -136,6 +154,7 @@ export async function loadVerifiedSolves(db, userId) {
 
 export async function loadCapstoneDetail(db, userId) {
   if (!db || !userId) return null;
+  if (!(await gateResultsHaveDetailColumn(db))) return null;
   const row = await db.prepare(
     'SELECT detail FROM gate_results WHERE user_id = ? AND question_id = ?'
   ).bind(userId, 'capstone-ci').first();

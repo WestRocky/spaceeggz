@@ -19,7 +19,7 @@ The tasks use inventory, invoices, shipping, booking, payments, retrieval, and o
 
 `evals.py` `evaluate(agent)` runs all 20 tasks and returns per-task results. It fails closed when a task is missing, duplicated, or renamed, or when the agent raises an error.
 
-`tests/test_agent_evals.py` has exactly 20 pytest cases. Each test runs its own corresponding task against the learner agent and asserts the expected behavior.
+`tests/test_agent_evals.py` has exactly 20 pytest cases. Each test runs its own corresponding task against the learner agent and asserts the expected behavior. Keep the test files, `required_tests.json`, and tamper-check scripts unmodified.
 
 `required_tests.json` pins those 20 test IDs. `scripts/check_required_tests.py` fails CI if any required test is deleted, skipped, or renamed.
 

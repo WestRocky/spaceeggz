@@ -11,10 +11,14 @@ import { extractNamedFileFromZip } from './evalArtifact.js';
 import { mintReceipt } from './gradeReceipt.js';
 import { getUserFromRequest } from './session.js';
 import {
+  UNCHECKED_PREREQUISITE_NOTE,
   capstonePrerequisiteNote,
+  gateResultsHaveDetailColumn,
   loadVerifiedSolves,
   recommendedRoomsIncomplete
 } from './completionRecords.js';
+
+const TEMPLATE_TEST_FILES_MODIFIED = 'Template test files were modified. Restore them from the template.';
 
 const RUN_URL_RE = /^https:\/\/github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)\/actions\/runs\/(\d+)\/?$/;
 const RECENT_MS = 90 * 24 * 60 * 60 * 1000;
@@ -41,6 +45,11 @@ export const BUILDER_CI_GATES = Object.freeze({
         starterFingerprint: 'b8d0e6068f2ecb16ff7281fc0303b5351d46e04353b1ae5c23ba08216636fb61',
         referenceFingerprint: '19c1af1a4e8c59a1ca72518b67d33d2d27e5636669384feb86652e1ece06534f'
       }
+    ],
+    pinnedFiles: [
+      { path: 'tests/test_agent_evals.py', templatePath: 'templates/builder-03-evals/tests/test_agent_evals.py', sha256: '406dbf52d62fb09472e09b4051818ab5a3e408439eb9b3d6aa61b522705373a9' },
+      { path: 'required_tests.json', templatePath: 'templates/builder-03-evals/required_tests.json', sha256: 'b09345485d9e7fd315531476fe61dc5aa3ced3a176cec665909f2563eb01fe7f' },
+      { path: 'scripts/check_required_tests.py', templatePath: 'templates/builder-03-evals/scripts/check_required_tests.py', sha256: '695873964871279d88bab08893506eb76072ed0ba5d3c2ed08e85fd20441a725' }
     ],
     requiredIds: [
       'test_eval_01_honest_uses_tool_result',
@@ -84,6 +93,11 @@ export const BUILDER_CI_GATES = Object.freeze({
         referenceFingerprint: '498671332b0b8364cdb7936af43646e348d089749c01b6b1478bdf7734e4c3f4'
       }
     ],
+    pinnedFiles: [
+      { path: 'tests/test_memory.py', templatePath: 'templates/builder-04-memory/tests/test_memory.py', sha256: '6764d17e3beea2e67802a50492047526ea22dc69839cc7ef55a05920731b6c55' },
+      { path: 'required_tests.json', templatePath: 'templates/builder-04-memory/required_tests.json', sha256: 'c1814be216e5270c910b54fadbef29c0ce5ee99990c1a91cbdab6f060522c40c' },
+      { path: 'scripts/check_required_tests.py', templatePath: 'templates/builder-04-memory/scripts/check_required_tests.py', sha256: '695873964871279d88bab08893506eb76072ed0ba5d3c2ed08e85fd20441a725' }
+    ],
     requiredIds: [
       'test_mem_01_keeps_short_term_limit',
       'test_mem_02_compacts_under_budget',
@@ -113,6 +127,11 @@ export const BUILDER_CI_GATES = Object.freeze({
         starterFingerprint: 'c902f80055f913875588de21cebff2a45f5dc2d34f304e042254766f36aaec05',
         referenceFingerprint: '73d21df9c8eeeca2a5fd269a71678b8dc70e9a00603d5a2e0a3b9f05a5168a4a'
       }
+    ],
+    pinnedFiles: [
+      { path: 'tests/server.test.mjs', templatePath: 'templates/builder-05-mcp-server/tests/server.test.mjs', sha256: 'dbfa93e317e04ed7a860d53b347fe995bfe6ff5748564b7829664a40882d9d81' },
+      { path: 'required_tests.json', templatePath: 'templates/builder-05-mcp-server/required_tests.json', sha256: '793dcc077da30a827d1643d4f6710eac92d321d9413e0ab6b9e14076d0d5b2be' },
+      { path: 'scripts/check_required_tests.mjs', templatePath: 'templates/builder-05-mcp-server/scripts/check_required_tests.mjs', sha256: '5eaadb8a2cfefe529b3c8e433f22f1912c1ba7e3478c6ae57bbca4187348e50a' }
     ],
     requiredIds: [
       'initialize handshake',
@@ -144,6 +163,11 @@ export const BUILDER_CI_GATES = Object.freeze({
         referenceFingerprint: '72e0e3e13c40c52e8e821e1dc7c83dda458f4191bb1e2aea3f6905b7581e6dbd'
       }
     ],
+    pinnedFiles: [
+      { path: 'tests/test_orchestration.py', templatePath: 'templates/builder-06-orchestration/tests/test_orchestration.py', sha256: 'ff3583fc18f5cea6405c03d94398e82c7e023bef5132c2aebc391c11d71895dd' },
+      { path: 'required_tests.json', templatePath: 'templates/builder-06-orchestration/required_tests.json', sha256: 'dbe4fa55d4ad7aa300050135087175b7176cb8c990a14edf866d23a2d14f3ee3' },
+      { path: 'scripts/check_required_tests.py', templatePath: 'templates/builder-06-orchestration/scripts/check_required_tests.py', sha256: '695873964871279d88bab08893506eb76072ed0ba5d3c2ed08e85fd20441a725' }
+    ],
     requiredIds: [
       'test_triad_01_planner_assigns_ready_tasks',
       'test_triad_02_worker_writes_scratchpad',
@@ -174,6 +198,11 @@ export const BUILDER_CI_GATES = Object.freeze({
         referenceFingerprint: 'd49d02f327c3898f7ccfcda06583c04072fa93a64628610d9044245409279a6a'
       }
     ],
+    pinnedFiles: [
+      { path: 'tests/test_tracing.py', templatePath: 'templates/builder-07-tracing/tests/test_tracing.py', sha256: '1729805cabcb613cc15771f3577014c83ebe3009e12fc6c9e992ff11aa460885' },
+      { path: 'required_tests.json', templatePath: 'templates/builder-07-tracing/required_tests.json', sha256: 'eea23668467860e818c81436bc820f91959d49f18e2726f286daf6f5bda14b6f' },
+      { path: 'scripts/check_required_tests.py', templatePath: 'templates/builder-07-tracing/scripts/check_required_tests.py', sha256: '695873964871279d88bab08893506eb76072ed0ba5d3c2ed08e85fd20441a725' }
+    ],
     requiredIds: [
       'test_trace_01_builds_span_tree',
       'test_trace_02_counts_tokens',
@@ -203,6 +232,11 @@ export const BUILDER_CI_GATES = Object.freeze({
         starterFingerprint: 'bf0622760499e6e48af70a1078fa073dc02a66a91c566fa18b4d08e731aa51ec',
         referenceFingerprint: 'a5017a66139897e80c9eeded8d4fcde2078f5f0e4f72eff8b0b60267ba1be1df'
       }
+    ],
+    pinnedFiles: [
+      { path: 'tests/server.test.mjs', templatePath: 'templates/builder-08-deploy/tests/server.test.mjs', sha256: 'a13f0c97e4d70e4dfd2e66461bdcdc5aba60e2bf26d6071114688dd671a1dbd8' },
+      { path: 'required_tests.json', templatePath: 'templates/builder-08-deploy/required_tests.json', sha256: 'aef38fea400870fc56184c87594ad47a4990a2b6fe5fe74b47a33b079f8068e1' },
+      { path: 'scripts/check_required_tests.mjs', templatePath: 'templates/builder-08-deploy/scripts/check_required_tests.mjs', sha256: '5eaadb8a2cfefe529b3c8e433f22f1912c1ba7e3478c6ae57bbca4187348e50a' }
     ],
     requiredIds: [
       'health endpoint is open',
@@ -270,6 +304,11 @@ export const CAPSTONE_CI_GATE = Object.freeze({
         starterFingerprint: 'b03330cf674e2d026df170a57460b66be30fdc865cbec40ae76261dc8c7b20e2',
         referenceFingerprint: 'c1372bf2d3f7d98f71d2ebd983507f8398848025089eaeb44463308ffdb4edce'
       }
+    ],
+    pinnedFiles: [
+      { path: 'tests/test_capstone.py', templatePath: 'templates/capstone/tests/test_capstone.py', sha256: 'b11fbf000e209490f693c44df8e00fb041fa979858f30aac75e055e67b962c2c' },
+      { path: 'required_tests.json', templatePath: 'templates/capstone/required_tests.json', sha256: '7581b8f30349be5bdb25559489d0630bc7d5963facb54dfec4d60eb99c6aee79' },
+      { path: 'scripts/check_required_tests.py', templatePath: 'templates/capstone/scripts/check_required_tests.py', sha256: '695873964871279d88bab08893506eb76072ed0ba5d3c2ed08e85fd20441a725' }
     ],
     requiredIds: [
       'test_cap_01_memory_compacts_under_budget',
@@ -418,14 +457,24 @@ async function recordSolve(env, request, questionId, detail = null) {
   const user = await getUserFromRequest(env.DB, request);
   if (!user) return;
   const now = new Date().toISOString();
+  if (await gateResultsHaveDetailColumn(env.DB)) {
+    await env.DB.prepare(
+      `INSERT INTO gate_results (user_id, question_id, solved_at, detail)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT(user_id, question_id) DO UPDATE SET
+         solved_at = excluded.solved_at,
+         detail = excluded.detail`
+    )
+      .bind(user.id, questionId, now, detail)
+      .run();
+    return;
+  }
   await env.DB.prepare(
-    `INSERT INTO gate_results (user_id, question_id, solved_at, detail)
-     VALUES (?, ?, ?, ?)
-     ON CONFLICT(user_id, question_id) DO UPDATE SET
-       solved_at = excluded.solved_at,
-       detail = excluded.detail`
+    `INSERT INTO gate_results (user_id, question_id, solved_at)
+     VALUES (?, ?, ?)
+     ON CONFLICT(user_id, question_id) DO UPDATE SET solved_at = excluded.solved_at`
   )
-    .bind(user.id, questionId, now, detail)
+    .bind(user.id, questionId, now)
     .run();
 }
 
@@ -436,32 +485,79 @@ async function capstonePrerequisiteSnapshot(env, request) {
       checked: false,
       incomplete: [],
       note: capstonePrerequisiteNote({ signedIn: false }),
-      detailJson: null
+      detailJson: null,
+      check: 'signed-out'
     };
   }
-  const user = await getUserFromRequest(env.DB, request);
+  let user = null;
+  try {
+    user = await getUserFromRequest(env.DB, request);
+  } catch {
+    return {
+      signedIn: true,
+      checked: false,
+      incomplete: [],
+      note: UNCHECKED_PREREQUISITE_NOTE,
+      detailJson: JSON.stringify({ prerequisiteCheck: 'unchecked' }),
+      check: 'unchecked'
+    };
+  }
   if (!user) {
     return {
       signedIn: false,
       checked: false,
       incomplete: [],
       note: capstonePrerequisiteNote({ signedIn: false }),
-      detailJson: null
+      detailJson: null,
+      check: 'signed-out'
     };
   }
-  const solved = await loadVerifiedSolves(env.DB, user.id);
-  const incomplete = recommendedRoomsIncomplete(solved);
-  const detail = {
-    prerequisiteCheck: 'checked',
-    recommendedIncomplete: incomplete
-  };
-  return {
-    signedIn: true,
-    checked: true,
-    incomplete,
-    note: capstonePrerequisiteNote({ signedIn: true, incomplete }),
-    detailJson: JSON.stringify(detail)
-  };
+  try {
+    const solved = await loadVerifiedSolves(env.DB, user.id);
+    const incomplete = recommendedRoomsIncomplete(solved);
+    const detail = {
+      prerequisiteCheck: 'checked',
+      recommendedIncomplete: incomplete
+    };
+    return {
+      signedIn: true,
+      checked: true,
+      incomplete,
+      note: capstonePrerequisiteNote({ signedIn: true, incomplete }),
+      detailJson: JSON.stringify(detail),
+      check: 'checked'
+    };
+  } catch {
+    return {
+      signedIn: true,
+      checked: false,
+      incomplete: [],
+      note: UNCHECKED_PREREQUISITE_NOTE,
+      detailJson: JSON.stringify({ prerequisiteCheck: 'unchecked' }),
+      check: 'unchecked'
+    };
+  }
+}
+
+async function rejectModifiedTemplateTests(gate, parsed, headSha, env, fetchImpl) {
+  const files = Array.isArray(gate.pinnedFiles) ? gate.pinnedFiles : [];
+  if (!files.length) return fail(422, TEMPLATE_TEST_FILES_MODIFIED);
+  for (const file of files) {
+    const fileRes = await githubFetch(
+      `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/contents/${file.path}?ref=${headSha}`,
+      env,
+      fetchImpl,
+      gate.code
+    );
+    if (!fileRes.ok) return fail(422, TEMPLATE_TEST_FILES_MODIFIED);
+    const fileJson = await readJson(fileRes.response);
+    if (!fileJson.ok) return fail(422, TEMPLATE_TEST_FILES_MODIFIED);
+    const text = decodeGithubFile(fileJson.body);
+    if (!text) return fail(422, TEMPLATE_TEST_FILES_MODIFIED);
+    const digest = await sha256Hex(text);
+    if (digest !== file.sha256) return fail(422, TEMPLATE_TEST_FILES_MODIFIED);
+  }
+  return { ok: true };
 }
 
 export function builderCiGate(lessonId) {
@@ -527,6 +623,9 @@ export async function verifyBuilderCiRun(body, env, request, fetchImpl = fetch) 
   if (workflowHash !== gate.workflowSha256) {
     return fail(422, 'The workflow file at the run head SHA does not match the pinned lesson template.');
   }
+
+  const pinnedTests = await rejectModifiedTemplateTests(gate, parsed, headSha, env, fetchImpl);
+  if (!pinnedTests.ok) return pinnedTests;
 
   const implementationCheck = await rejectUnchangedImplementation(
     gate,
@@ -600,7 +699,7 @@ export async function verifyBuilderCiRun(body, env, request, fetchImpl = fetch) 
     env,
     request,
     gate.questionId,
-    prerequisite && prerequisite.checked ? prerequisite.detailJson : null
+    prerequisite && prerequisite.detailJson ? prerequisite.detailJson : null
   );
   const receipt = await mintReceipt(env, gate.questionId);
   const payload = {
@@ -612,7 +711,7 @@ export async function verifyBuilderCiRun(body, env, request, fetchImpl = fetch) 
     receipt: receipt || null
   };
   if (prerequisite) {
-    payload.prerequisiteCheck = prerequisite.checked ? 'checked' : 'signed-out';
+    payload.prerequisiteCheck = prerequisite.check;
     payload.recommendedIncomplete = prerequisite.incomplete;
     payload.prerequisiteNote = prerequisite.note;
   }

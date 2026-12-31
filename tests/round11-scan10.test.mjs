@@ -15,6 +15,7 @@ import {
 import { loadPublicProfile } from '../functions/_lib/publicProfile.js';
 import { onRequestGet as completionRecords } from '../functions/api/completion-records.js';
 import { fingerprintImplementation } from '../functions/_lib/implFingerprint.js';
+import { pinnedTemplateText } from './helpers/pinnedTemplateFiles.mjs';
 
 const REFERENCE_COMMIT = 'd3aa85e90cb3c0dc870fb86c561c876cc21d1fb4';
 const HEAD_SHA = 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee';
@@ -81,6 +82,10 @@ function mockCapstoneFetch() {
       if (href.includes(`/contents/${file}`)) {
         return new Response(JSON.stringify(githubContents(`learner ${file} implementation\n`)), { status: 200 });
       }
+    }
+    const pinned = pinnedTemplateText(CAPSTONE_CI_GATE, href);
+    if (pinned != null) {
+      return new Response(JSON.stringify(githubContents(pinned)), { status: 200 });
     }
     if (href.includes('/actions/runs/77/artifacts')) {
       return new Response(JSON.stringify({ artifacts: [{ id: 21, name: 'eval-results', expired: false }] }), { status: 200 });
