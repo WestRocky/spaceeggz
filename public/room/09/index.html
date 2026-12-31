@@ -163,6 +163,7 @@
       <div class="eyebrow">ROOM-09</div>
       <h1>ROOM-09: Concurrency, Rate Limits &amp; Failure Recovery</h1>
       <p data-room-scope="room-09">You attack only your own build and this room's lab. Do not run security or adversarial testing techniques from these rooms against systems you do not own or lack explicit written authorization to test.</p>
+      <p data-room-jargon-gloss="room-09">An idempotency key is a stable key on a mutating write so a duplicate delivery is a no-op instead of a second write. Jittered backoff means retry waits that grow and include randomness so clients do not retry in lockstep. This room also honors Retry-After and uses full jitter. A circuit breaker stops calling a failing dependency for a while after repeated failures. This room opens it after consecutive upstream failures. A dead-letter queue (DLQ) is where poison or exhausted messages that will not be retried automatically are set aside for inspection. 429 is the HTTP status for too many requests. Retry-After is the response header that tells the client how long to wait before retrying.</p>
       <p>Make duplicate webhooks no-ops with idempotency keys, retry with jittered backoff, open a circuit breaker, and park poison messages on a dead-letter queue in src/reliability.py.</p>
       <p>Server-graded practice. Not hiring evidence.</p>
       <p class="muted" data-grading-plan="room-09">Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate.</p>
