@@ -21,6 +21,8 @@ The tasks use inventory, invoices, shipping, booking, payments, retrieval, and o
 
 `tests/test_agent_evals.py` has exactly 20 pytest cases. Each test runs its own corresponding task against the learner agent and asserts the expected behavior. Keep the test files, `required_tests.json`, and tamper-check scripts unmodified. Do not add extra Python or JavaScript helper modules. Notes belong in `docs/`.
 
+Verification allows the starter files, plus `README.md`, `LICENSE`, `.gitignore`, `.gitattributes`, and notes under `docs/` whose names end in `.md`, `.png`, `.jpg`, `.svg`, or `.txt`. Extra files fail verification with a 422, including `conftest.py`, `pytest.ini`, `pyproject.toml`, `setup.cfg`, `tox.ini`, `sitecustomize.py`, `usercustomize.py`, `.npmrc`, files ending in `.pth`, helper modules, extra `package.json` files, `node_modules`, `.pytest_cache`, symlinks, and submodules. Put all implementation in the starter's existing implementation file `agent.py`.
+
 `required_tests.json` pins those 20 test IDs. `scripts/check_required_tests.py` fails CI if any required test is deleted, skipped, or renamed.
 
 The pinned workflow `.github/workflows/builder-03-evals.yml` is unchanged. Learners who already copied that workflow do not need to replace it.

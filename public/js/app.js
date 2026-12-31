@@ -1261,7 +1261,7 @@ window.AgentBox.App = (function () {
       ` : ''}
 
       ${room.id === 'beginner-03' ? '<p class="muted" data-foundations-skip>Next is the <a href="/foundations">Engineering Foundations Primer</a>, then the <a href="/builder">Builder track</a>. <a href="/room/00">Skip to ROOM-00 if you already know Python, pytest, Git, and agent loops</a>.</p>' : ''}
-      ${room.id === 'builder-01' ? '<section class="panel" data-foundations-skip-note><p>The Foundations Primer (Python, pytest, Pydantic, HTTP/LLM clients, CLI, Git/CI) is recommended before BUILDER-01. It is ungraded and unlocks nothing. If you skip it, be comfortable writing typed Python and running pytest, validating payloads with Pydantic, calling HTTP or LLM APIs with timeouts, debugging a CLI from its streams and exit code, and using Git with CI. <a href="/foundations">Open the Foundations Primer</a>.</p></section>' : ''}
+      ${room.id === 'builder-01' ? '<section class="panel" data-foundations-skip-note><p>The Foundations Primer (Python, pytest, Pydantic, HTTP/LLM clients, CLI, Git/CI) is recommended before BUILDER-01. It is ungraded and unlocks nothing. If you skip it, be comfortable writing typed Python and running pytest, validating payloads with Pydantic, calling HTTP or LLM APIs with timeouts, debugging a CLI from its streams and exit code, and using Git with CI. <a href="/foundations">Open the Foundations Primer</a>.</p><p>Foundations is ungraded. If you skipped it and the first local pytest run fails, the Foundations HTTP client and Git/CI modules are the place to go back to. <a href="/foundations">Open the Foundations Primer</a>.</p></section>' : ''}
       ${(() => {
         const folders = {
           'builder-03': 'templates/builder-03-evals/',
@@ -1286,6 +1286,7 @@ window.AgentBox.App = (function () {
         </section>
         ${window.AgentBox && typeof window.AgentBox.renderLessonWalkthroughHtml === 'function' ? window.AgentBox.renderLessonWalkthroughHtml(room.id) : ''}
         ${room.disclaimer ? `<p>${escapeHtml(room.disclaimer)}</p>` : ''}
+        <p data-repo-allowlist>${escapeHtml((registryApi() && registryApi().repoAllowlistSentence) || '')}</p>
         <section class="panel" data-verified-run-looks-like="${escapeHtml(room.id)}">
           <h2>What a verified run looks like</h2>
           <p>No public example run is published yet. The verifier checks that the repository is public, the pinned workflow hash at the run <code>head_sha</code> matches the template, the <code>eval-results</code> JUnit artifact is present, the exact required test IDs are present, skips and failures are zero, and the run is a recent successful run. After success, the lesson is marked complete from that verified CI run. That completion is not a certification. Control Mapping Targets only — not a certification.</p>

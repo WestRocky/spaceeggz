@@ -243,9 +243,9 @@ export const BUILDER_CI_GATES = Object.freeze({
     implementationFiles: [
       {
         path: 'server.mjs',
-        starterSha256: '446d09ec9d82183ca80fd8576ae2225826f3d5fc143193444392c5ebbac2cd5d',
+        starterSha256: '07f373de7b810b10b2c2ece93d9ccfe9250eb5eab3add913669b80b8d0a946bb',
         referenceSha256: '2e37a66517df2ce03183a804aa88f83573004bbee6729ae0d5ace70eebd0a8d3',
-        starterFingerprint: 'bf0622760499e6e48af70a1078fa073dc02a66a91c566fa18b4d08e731aa51ec',
+        starterFingerprint: '02140fd084b479a2030b8af9c0a723739848c35c0a2c7dc0741d01fa06a1f079',
         referenceFingerprint: 'a5017a66139897e80c9eeded8d4fcde2078f5f0e4f72eff8b0b60267ba1be1df'
       }
     ],

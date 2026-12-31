@@ -28,7 +28,10 @@ import {
   navViewForPath,
   tracks,
   capstoneGate,
-  copyCheckSentence
+  copyCheckSentence,
+  repoAllowlistSentence,
+  capstoneRecordPrereqSentence,
+  foundationsPytestBackSentence
 } from "../public/js/data/rooms.config.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -198,6 +201,7 @@ function builderChecklistHtml(room) {
 function foundationsSkipNoteHtml() {
   return `<section class="panel" data-foundations-skip-note>
         <p>The Foundations Primer (Python, pytest, Pydantic, HTTP/LLM clients, CLI, Git/CI) is recommended before BUILDER-01. It is ungraded and unlocks nothing. If you skip it, be comfortable writing typed Python and running pytest, validating payloads with Pydantic, calling HTTP or LLM APIs with timeouts, debugging a CLI from its streams and exit code, and using Git with CI. <a href="/foundations">Open the Foundations Primer</a>.</p>
+        <p>${escapeHtml(foundationsPytestBackSentence)} <a href="/foundations">Open the Foundations Primer</a>.</p>
       </section>`;
 }
 
@@ -235,7 +239,7 @@ function verifiedRunLooksLikeHtml(kind) {
           <dt>Skips and failures</dt><dd>The artifact must report zero skips and zero failures.</dd>
           <dt>Run status</dt><dd>The run must be a recent successful run of the pinned workflow.</dd>
         </dl>
-        <p>After success, the learner sees ${record}. That record is not a certification. Control Mapping Targets only — not a certification.</p>
+        <p>After success, the learner sees ${record}. That record is not a certification. Control Mapping Targets only — not a certification.</p>${kind === "capstone" ? `\n        <p data-capstone-record-prereq>${escapeHtml(capstoneRecordPrereqSentence)}</p>` : ""}
       </section>`;
 }
 
@@ -301,6 +305,7 @@ function lessonBody(room) {
         <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
         <p>The only completion step is a verified GitHub Actions run of your copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/${escapeHtml(folder.replace(/\/$/, ""))}">${escapeHtml(folder)}</a>. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation. Concept checks and the browser lab are optional practice. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
         <p>${escapeHtml(copyCheckSentence)}</p>
+        <p data-repo-allowlist>${escapeHtml(repoAllowlistSentence)}</p>
       </section>`
     : "";
   return `${room.id === "room-00" ? `<section class="panel" data-room00-builder-notice><p><strong>Builder track recommended.</strong> Finish BUILDER-01 through BUILDER-08 first unless you already build agents. ROOM-00 stays open. This is a self-claim. It is not a placement result. <a href="/builder">Open the Builder track →</a></p></section>` : ""}
@@ -408,7 +413,7 @@ function fallbackHtml(meta) {
       <div class="eyebrow">${escapeHtml(lesson.code)}</div>
       <h1>${escapeHtml(meta.h1)}</h1>
       <p>${escapeHtml(lesson.summary)}</p>
-      <p>${escapeHtml(lesson.disclaimer || "Server-graded practice. Not hiring evidence.")}</p>
+      <p>${escapeHtml(lesson.disclaimer || "Server-graded practice. Not hiring evidence.")}</p>${builderTemplateFolder(lesson) ? `\n      <p data-repo-allowlist>${escapeHtml(repoAllowlistSentence)}</p>` : ""}
       ${gradingPlanFor(lesson) ? `<p class="muted" data-grading-plan="${escapeHtml(lesson.id)}">${escapeHtml(gradingPlanFor(lesson).summary)}</p>` : ""}
       ${renderLessonWalkthroughHtml(lesson.id) ? `${renderLessonWalkthroughHtml(lesson.id)}\n      ` : ""}${lessonBody(lesson)}
       ${fallbackButton(path)}
@@ -521,6 +526,7 @@ function fallbackHtml(meta) {
       <h2>Verified build</h2>
       <p>Copy <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/capstone">templates/capstone</a> into one public repository. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation. The repo must combine memory with compaction, at least one MCP tool with a stdio conformance test, a planner/worker/reviewer triad, tracing with cost output, and a container that serves <code>/health</code> and <code>/v1/run</code>. Keep the pinned workflow and required-test manifest. A verified GitHub Actions run that uploads the <code>eval-results</code> JUnit artifact issues a non-certifying <strong>Capstone — verified build</strong> record. BUILDER-08 and ROOM-00 through ROOM-09 are recommended first. They are not a hard lock.</p>
       <p>${escapeHtml(copyCheckSentence)}</p>
+      <p data-repo-allowlist>${escapeHtml(repoAllowlistSentence)}</p>
       <p>Implementation code runs inside the learner's own CI, so a determined learner could still tamper with the test run from inside their implementation files, which is why the record is a verified build, not a certification.</p>
       </section>
       ${renderLessonWalkthroughHtml("capstone")}

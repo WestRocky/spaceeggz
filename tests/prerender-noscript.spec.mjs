@@ -71,4 +71,12 @@ test('static pages expose full public content without JavaScript', async ({ page
   await expect(page.locator('main')).toContainText('Inbox & Support Triage Helper');
   await expect(page.locator('main')).toContainText('Tier 1');
   await expect(page.locator('main')).toContainText('Tier 2');
+  await expect(page.locator('main')).toContainText('Extra files fail verification with a 422');
+  await expect(page.locator('main')).toContainText('Prerequisite completion not checked (signed out).');
+
+  for (const n of ['03', '04', '05', '06', '07', '08']) {
+    await page.goto(`${spa.base}/builder/${n}`);
+    await expect(page.locator('main')).toContainText('Extra files fail verification with a 422');
+    await expect(page.locator('main')).toContainText('Put all implementation in the starter\'s existing implementation file(s).');
+  }
 });
