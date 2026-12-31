@@ -111,6 +111,13 @@
 .codex-pattern.bad .codex-pattern-label { color: var(--crimson); }
 .codex-pattern.good .codex-pattern-label { color: var(--lime); }
 
+[data-capstone-setup] pre,
+[data-capstone-setup] pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .codex-pattern pre {
   margin: 0;
   padding: 10px;

@@ -17,6 +17,7 @@ window.AgentBox.SitePages = (function () {
     { q: 'Are beginner rooms CI-attested?', a: 'BUILDER-03 through BUILDER-08 need a verified GitHub Actions run. The rest of Beginner and Builder do not. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-08 are server-graded practice with no Cosign signature. That practice gate is not hiring evidence, and ROOM-00 stays reachable without Builder completion.' },
     { q: 'Can I skip rooms?', a: 'Read-only previews stay available. Submission and attestation stay sequential. The placement diagnostic recommends a starting point and does not unlock rooms.' },
     { q: 'Where is my progress saved?', a: 'Guests keep progress in this browser. Signed-in progress also saves to the SpaceEggz cloud account.' },
+    { q: 'What does a public profile show?', a: 'A published profile at /u/<handle> shows your handle, a display name only if you typed one, server-verified completions, and linked verified GitHub runs. It does not show your email. Publishing is off by default. Profiles stay noindex until you choose Allow search engines to index this profile on /portfolio. A public profile is a completion record. It is not a certificate, not a certification, and not a placement.' },
     { q: 'How do I reset a password?', a: 'Use Forgot password? in Sign In. If outbound email is not bound on this deployment, the form fails closed and you can email security@spaceeggz.com from the registered address.' },
     { q: 'What does SpaceEggz not claim yet?', a: 'There is no third-party audit yet, no employer partners yet, and no verified graduate outcomes yet. Control Mapping Targets only — not a certification.' }
   ];
@@ -283,6 +284,25 @@ window.AgentBox.SitePages = (function () {
     `;
   }
 
+  function portfolioPublicProfileHowtoHtml() {
+    return `
+      <section class="panel" data-portfolio-public-profile-howto>
+        <h2>Turn on your public profile</h2>
+        <p>Publishing is off by default. Sign in, then open <a href="/portfolio">/portfolio</a>. After that page loads with JavaScript, the settings form on <code>/portfolio</code> is the publish control.</p>
+        <ol class="start-plain-list">
+          <li>Check <strong>Publish my public profile</strong>.</li>
+          <li>Choose a handle. Publishing requires a handle of 3 to 32 characters using lowercase letters, numbers, and hyphens. The handle cannot start or end with a hyphen. If that handle is already taken, save fails.</li>
+          <li>Optionally type a display name. The public page shows a display name only if you type one. A display name cannot contain @.</li>
+          <li>Leave <strong>Allow search engines to index this profile</strong> unchecked unless you want search engines to index the page. Profiles stay noindex until you choose otherwise.</li>
+          <li>Click <strong>Save portfolio settings</strong>.</li>
+          <li>The public profile URL is <code>/u/&lt;handle&gt;</code>. That page shows your handle, the optional display name, server-verified completions, and linked verified GitHub runs. It shows no email.</li>
+          <li>Click <strong>Unpublish</strong> to take the page down. Unpublish also turns indexing off.</li>
+        </ol>
+        <p>When you share it, describe it as a verified completion record, not a certificate or certification.</p>
+      </section>
+    `;
+  }
+
   function renderPortfolioSettings() {
     return `
       <section class="page-header">
@@ -292,6 +312,7 @@ window.AgentBox.SitePages = (function () {
           <p class="muted">Publishing is off by default. A public page lists only server-verified completions and linked verified GitHub runs. It shows no email and no real name unless you type one. You can unpublish at any time. Profiles stay noindex until you choose otherwise.</p>
         </div>
       </section>
+      ${portfolioPublicProfileHowtoHtml()}
       ${exampleCompletionRecordHtml()}
       <form class="panel" data-portfolio-form>
         <label class="beginner-choice"><input type="checkbox" name="published" /> Publish my public profile</label>

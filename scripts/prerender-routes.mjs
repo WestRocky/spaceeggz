@@ -194,6 +194,7 @@ const FAQS = [
   ["Are beginner rooms CI-attested?", "BUILDER-03 through BUILDER-08 need a verified GitHub Actions run. The rest of Beginner and Builder do not. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-08 are server-graded practice with no Cosign signature. That practice gate is not hiring evidence, and ROOM-00 stays reachable without Builder completion."],
   ["Can I skip rooms?", "Read-only previews stay available. Submission and attestation stay sequential. The placement diagnostic recommends a starting point and does not unlock rooms."],
   ["Where is my progress saved?", "Guests keep progress in this browser. Signed-in progress also saves to the SpaceEggz cloud account."],
+  ["What does a public profile show?", "A published profile at /u/<handle> shows your handle, a display name only if you typed one, server-verified completions, and linked verified GitHub runs. It does not show your email. Publishing is off by default. Profiles stay noindex until you choose Allow search engines to index this profile on /portfolio. A public profile is a completion record. It is not a certificate, not a certification, and not a placement."],
   ["How do I reset a password?", "Use Forgot password? in Sign In. If outbound email is not bound on this deployment, the form fails closed and you can email security@spaceeggz.com from the registered address."],
   ["What does SpaceEggz not claim yet?", "There is no third-party audit yet, no employer partners yet, and no verified graduate outcomes yet. Control Mapping Targets only — not a certification."]
 ];
@@ -406,6 +407,45 @@ function builder01ToolArgSafetyHtml() {
         <p>${escapeHtml(builder01ToolArgSafetyNote)}</p>
         <p data-builder01-schema-guidance>${escapeHtml(builder01SchemaGuidanceSentence)}</p>
         <p class="muted" data-builder01-optional-tool-arg-walkthrough>${escapeHtml(builder01OptionalToolArgWalkthrough)}</p>
+      </section>`;
+}
+
+function portfolioPublicProfileHowtoHtml() {
+  return `<section class="panel" data-portfolio-public-profile-howto>
+        <h2>Turn on your public profile</h2>
+        <p>Publishing is off by default. Sign in, then open <a href="/portfolio">/portfolio</a>. After that page loads with JavaScript, the settings form on <code>/portfolio</code> is the publish control.</p>
+        <ol class="start-plain-list">
+          <li>Check <strong>Publish my public profile</strong>.</li>
+          <li>Choose a handle. Publishing requires a handle of 3 to 32 characters using lowercase letters, numbers, and hyphens. The handle cannot start or end with a hyphen. If that handle is already taken, save fails.</li>
+          <li>Optionally type a display name. The public page shows a display name only if you type one. A display name cannot contain @.</li>
+          <li>Leave <strong>Allow search engines to index this profile</strong> unchecked unless you want search engines to index the page. Profiles stay noindex until you choose otherwise.</li>
+          <li>Click <strong>Save portfolio settings</strong>.</li>
+          <li>The public profile URL is <code>/u/&lt;handle&gt;</code>. That page shows your handle, the optional display name, server-verified completions, and linked verified GitHub runs. It shows no email.</li>
+          <li>Click <strong>Unpublish</strong> to take the page down. Unpublish also turns indexing off.</li>
+        </ol>
+        <p>When you share it, describe it as a verified completion record, not a certificate or certification.</p>
+      </section>`;
+}
+
+function capstoneSetupHtml() {
+  return `<section class="panel" data-capstone-setup>
+        <h2>Set up your repo</h2>
+        <p>The capstone starter is the folder <code>templates/capstone</code> inside <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/capstone" target="_blank" rel="noopener noreferrer">WestRocky/spaceeggz on GitHub</a>.</p>
+        <ol class="start-plain-list">
+          <li>Copy every file from that folder, including <code>.github/workflows/capstone-build.yml</code>.</li>
+          <li>Create a new public GitHub repository. Put the copied files at the root of that repository, so <code>agent.py</code> and <code>.github/workflows/capstone-build.yml</code> are at the top level.</li>
+          <li>Leave <code>.github/workflows/capstone-build.yml</code> unchanged. Verification hashes that workflow at the run head commit and requires the hash to match the lesson template.</li>
+          <li>Implement <code>agent.py</code>, <code>memory.py</code>, <code>mcp_server.py</code>, <code>triad.py</code>, <code>tracing.py</code>, and <code>server.py</code>. Each of those files must differ from the shipped starter. Leave <code>tests/test_capstone.py</code>, <code>required_tests.json</code>, and <code>scripts/check_required_tests.py</code> unchanged. Leave <code>Dockerfile</code> unchanged. You may keep <code>README.md</code>, and you may add <code>LICENSE</code>, <code>.gitignore</code>, <code>.gitattributes</code>, and notes under <code>docs/</code> whose names end in <code>.md</code>, <code>.png</code>, <code>.jpg</code>, <code>.svg</code>, or <code>.txt</code>. Other extra files fail verification with a 422.</li>
+          <li>From the repository root, run the tests locally. The template workflow installs pytest 8.3.4, runs the tamper check, builds the digest-pinned container, starts that container, checks <code>/health</code> and <code>/v1/run</code>, and then runs the required test file. Docker is required for the GitHub Actions job:
+            <pre class="prerender-starter"><code>python -m pip install pytest==8.3.4
+python scripts/check_required_tests.py
+docker build -t spaceeggz-capstone .
+python -m pytest -v tests/test_capstone.py</code></pre>
+            A fresh copy fails these tests until you implement the six files. A passing local run is practice. The capstone completes only after a verified GitHub Actions run.</li>
+          <li>Commit and push to <code>main</code>. Open the successful Actions run for <code>capstone-build.yml</code>.</li>
+          <li>Submit that run URL on this page in the form <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/actions/runs/&lt;run_id&gt;</code>. The repository must be public.</li>
+        </ol>
+        <p>Locally, <code>python -m pytest -v tests/test_capstone.py</code> uses Docker when <code>docker info</code> succeeds. If Docker is not available, <code>test_cap_11_container_or_local_health</code> starts an in-process <code>/health</code> server instead. CI does not accept that substitute. A GitHub Actions run of this workflow still needs Docker, because the workflow always builds and runs the container. Capstone verification uses the same practice CI checks as BUILDER-03 through BUILDER-08: a public repository, a matching pinned workflow hash, the <code>eval-results</code> JUnit artifact, the exact required test IDs, and zero skips and failures. It requires exactly 12 tests. After a passing verify, the record also notes any recommended rooms that were not completed at verification. It does not check SLSA provenance or a Cosign signature. A passing run issues a non-certifying Capstone — verified build record. Control Mapping Targets only — not a certification.</p>
       </section>`;
 }
 
@@ -666,6 +706,7 @@ function fallbackHtml(meta) {
       <div class="eyebrow">PUBLIC PORTFOLIO // OPT IN</div>
       <h1>Public portfolio</h1>
       <p>Signed-in learners can opt in to a public profile at <code>/u/&lt;handle&gt;</code>. The page lists only server-verified completions and linked verified GitHub runs. Publishing is off by default. The page shows no email and no real name unless you type one. You can unpublish at any time. Profiles stay noindex until you choose otherwise.</p>
+      ${portfolioPublicProfileHowtoHtml()}
       ${exampleCompletionRecordHtml()}
       ${fallbackButton(path)}
     </section>`;
@@ -779,6 +820,7 @@ function fallbackHtml(meta) {
       <p>Implementation code runs inside the learner's own CI, so a determined learner could still tamper with the test run from inside their implementation files, which is why the record is a verified build, not a certification.</p>
       <p data-changed-files-record>${escapeHtml(changedFilesRecordSentence)}</p>
       </section>
+      ${capstoneSetupHtml()}
       ${renderLessonWalkthroughHtml("capstone")}
       ${verifiedRunLooksLikeHtml("capstone")}
       <h2>Design doc</h2>

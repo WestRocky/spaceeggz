@@ -163,6 +163,20 @@
       <div class="eyebrow">PUBLIC PORTFOLIO // OPT IN</div>
       <h1>Public portfolio</h1>
       <p>Signed-in learners can opt in to a public profile at <code>/u/&lt;handle&gt;</code>. The page lists only server-verified completions and linked verified GitHub runs. Publishing is off by default. The page shows no email and no real name unless you type one. You can unpublish at any time. Profiles stay noindex until you choose otherwise.</p>
+      <section class="panel" data-portfolio-public-profile-howto>
+        <h2>Turn on your public profile</h2>
+        <p>Publishing is off by default. Sign in, then open <a href="/portfolio">/portfolio</a>. After that page loads with JavaScript, the settings form on <code>/portfolio</code> is the publish control.</p>
+        <ol class="start-plain-list">
+          <li>Check <strong>Publish my public profile</strong>.</li>
+          <li>Choose a handle. Publishing requires a handle of 3 to 32 characters using lowercase letters, numbers, and hyphens. The handle cannot start or end with a hyphen. If that handle is already taken, save fails.</li>
+          <li>Optionally type a display name. The public page shows a display name only if you type one. A display name cannot contain @.</li>
+          <li>Leave <strong>Allow search engines to index this profile</strong> unchecked unless you want search engines to index the page. Profiles stay noindex until you choose otherwise.</li>
+          <li>Click <strong>Save portfolio settings</strong>.</li>
+          <li>The public profile URL is <code>/u/&lt;handle&gt;</code>. That page shows your handle, the optional display name, server-verified completions, and linked verified GitHub runs. It shows no email.</li>
+          <li>Click <strong>Unpublish</strong> to take the page down. Unpublish also turns indexing off.</li>
+        </ol>
+        <p>When you share it, describe it as a verified completion record, not a certificate or certification.</p>
+      </section>
       <section class="panel" data-example-completion-record>
         <h2>Example: the site's own capstone proof run, not a learner.</h2>
         <dl class="verified-run-fields">

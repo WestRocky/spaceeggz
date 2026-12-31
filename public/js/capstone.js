@@ -561,6 +561,26 @@ window.AgentBox.Capstone = (function () {
         <p class="muted" data-capstone-ci-note></p>
       </section>
 
+      <section class="panel" data-capstone-setup>
+        <h2>Set up your repo</h2>
+        <p>The capstone starter is the folder <code>templates/capstone</code> inside <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/capstone" target="_blank" rel="noopener noreferrer">WestRocky/spaceeggz on GitHub</a>.</p>
+        <ol class="start-plain-list">
+          <li>Copy every file from that folder, including <code>.github/workflows/capstone-build.yml</code>.</li>
+          <li>Create a new public GitHub repository. Put the copied files at the root of that repository, so <code>agent.py</code> and <code>.github/workflows/capstone-build.yml</code> are at the top level.</li>
+          <li>Leave <code>.github/workflows/capstone-build.yml</code> unchanged. Verification hashes that workflow at the run head commit and requires the hash to match the lesson template.</li>
+          <li>Implement <code>agent.py</code>, <code>memory.py</code>, <code>mcp_server.py</code>, <code>triad.py</code>, <code>tracing.py</code>, and <code>server.py</code>. Each of those files must differ from the shipped starter. Leave <code>tests/test_capstone.py</code>, <code>required_tests.json</code>, and <code>scripts/check_required_tests.py</code> unchanged. Leave <code>Dockerfile</code> unchanged. You may keep <code>README.md</code>, and you may add <code>LICENSE</code>, <code>.gitignore</code>, <code>.gitattributes</code>, and notes under <code>docs/</code> whose names end in <code>.md</code>, <code>.png</code>, <code>.jpg</code>, <code>.svg</code>, or <code>.txt</code>. Other extra files fail verification with a 422.</li>
+          <li>From the repository root, run the tests locally. The template workflow installs pytest 8.3.4, runs the tamper check, builds the digest-pinned container, starts that container, checks <code>/health</code> and <code>/v1/run</code>, and then runs the required test file. Docker is required for the GitHub Actions job:
+            <pre class="prerender-starter"><code>python -m pip install pytest==8.3.4
+python scripts/check_required_tests.py
+docker build -t spaceeggz-capstone .
+python -m pytest -v tests/test_capstone.py</code></pre>
+            A fresh copy fails these tests until you implement the six files. A passing local run is practice. The capstone completes only after a verified GitHub Actions run.</li>
+          <li>Commit and push to <code>main</code>. Open the successful Actions run for <code>capstone-build.yml</code>.</li>
+          <li>Submit that run URL on this page in the form <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/actions/runs/&lt;run_id&gt;</code>. The repository must be public.</li>
+        </ol>
+        <p>Locally, <code>python -m pytest -v tests/test_capstone.py</code> uses Docker when <code>docker info</code> succeeds. If Docker is not available, <code>test_cap_11_container_or_local_health</code> starts an in-process <code>/health</code> server instead. CI does not accept that substitute. A GitHub Actions run of this workflow still needs Docker, because the workflow always builds and runs the container. Capstone verification uses the same practice CI checks as BUILDER-03 through BUILDER-08: a public repository, a matching pinned workflow hash, the <code>eval-results</code> JUnit artifact, the exact required test IDs, and zero skips and failures. It requires exactly 12 tests. After a passing verify, the record also notes any recommended rooms that were not completed at verification. It does not check SLSA provenance or a Cosign signature. A passing run issues a non-certifying Capstone — verified build record. Control Mapping Targets only — not a certification.</p>
+      </section>
+
       <section class="panel" data-verified-run-looks-like="capstone">
         <h2>What a verified run looks like</h2>
         <p>Example: a real passing run from Dec 30, 2026. GitHub Actions run 52856726955 on commit 70443c7 recorded 12 tests. The proof repository was made private after verification so it can't serve as an answer key. No solution code is published. The verifier checks the fields below. SpaceEggz does not invent a run URL, run ID, digest, or sample output.</p>
