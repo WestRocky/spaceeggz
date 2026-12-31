@@ -163,6 +163,28 @@
       <div class="eyebrow">PUBLIC PORTFOLIO // OPT IN</div>
       <h1>Public portfolio</h1>
       <p>Signed-in learners can opt in to a public profile at <code>/u/&lt;handle&gt;</code>. The page lists only server-verified completions and linked verified GitHub runs. Publishing is off by default. The page shows no email and no real name unless you type one. You can unpublish at any time. Profiles stay noindex until you choose otherwise.</p>
+      <section class="panel" data-example-completion-record>
+        <h2>Example: the site's own capstone proof run, not a learner.</h2>
+        <dl class="verified-run-fields">
+          <dt>Lesson</dt><dd>Capstone</dd>
+          <dt>GitHub Actions run</dt><dd>52856726955</dd>
+          <dt>Commit</dt><dd>70443c7462b696bffba69800e603007c974d6547</dd>
+          <dt>Tests</dt><dd>12/12 tests passed</dd>
+        </dl>
+        <p>Verified build, not a certification.</p>
+        <figure class="capstone-proof">
+          <img src="/img/capstone-proof/github-run.webp" width="1400" height="642" loading="lazy" decoding="async" alt="GitHub Actions summary for workflow capstone-build.yml showing Success on commit 70443c7 on main and the eval-results artifact." />
+          <figcaption>GitHub Actions summary for run 52856726955: Success, commit 70443c7, workflow capstone-build.yml, and the eval-results artifact.</figcaption>
+        </figure>
+        <figure class="capstone-proof">
+          <img src="/img/capstone-proof/github-tests.webp" width="1400" height="174" loading="lazy" decoding="async" alt="Close-up of the eval-results JUnit artifact from the passing capstone-build.yml run." />
+          <figcaption>Close-up of the eval-results artifact from that passing run.</figcaption>
+        </figure>
+        <figure class="capstone-proof">
+          <img src="/img/capstone-proof/spaceeggz-verified.webp" width="1400" height="358" loading="lazy" decoding="async" alt="spaceeggz.com/capstone after verifying the example run while signed out, showing Capstone — verified build. This record is not a certification." />
+          <figcaption>Live spaceeggz.com/capstone after verifying that run while signed out: Capstone — verified build. This record is not a certification.</figcaption>
+        </figure>
+      </section>
       <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
     </section>
     </main>

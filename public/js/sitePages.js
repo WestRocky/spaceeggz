@@ -13,7 +13,7 @@ window.AgentBox.SitePages = (function () {
   const FAQS = [
     { q: 'Who operates SpaceEggz?', a: 'Space Eggz LLC (Colorado, USA) builds and operates spaceeggz.com, the public curriculum repositories, and the attestation model.' },
     { q: 'Is SpaceEggz free?', a: 'Yes. The rooms on spaceeggz.com are free to use. GitHub and optional AI assistants have their own plans if you choose to use them.' },
-    { q: 'What is Proof of Work?', a: 'Proof of Work is a public GitHub Actions run, commit SHA, and inspectable artifacts. Local browser checkpoints are pacing tools, not hiring evidence.' },
+    { q: 'What is Proof of Work?', a: 'Proof of Work is a public GitHub Actions run, commit SHA, and inspectable artifacts. Local browser checkpoints are pacing tools, not hiring evidence. A public repo with a verified run is inspectable work. It is not a certification and not a job placement.' },
     { q: 'Are beginner rooms CI-attested?', a: 'No. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-08 are server-graded practice with no Cosign signature. BUILDER-03 through BUILDER-08 also require a verified GitHub Actions run of the learner template. That practice gate is not hiring evidence, and ROOM-00 stays reachable without Builder completion.' },
     { q: 'Can I skip rooms?', a: 'Read-only previews stay available. Submission and attestation stay sequential. The placement diagnostic recommends a starting point and does not unlock rooms.' },
     { q: 'Where is my progress saved?', a: 'Guests keep progress in this browser. Signed-in progress also saves to the SpaceEggz cloud account.' },
@@ -90,6 +90,12 @@ window.AgentBox.SitePages = (function () {
           <li><a href="https://github.com/WestRocky/spaceeggz-preflight-gate" target="_blank" rel="noopener noreferrer">WestRocky/spaceeggz-preflight-gate</a> — Foundations preflight gate</li>
         </ul>
         <p>Social handles already published on this site: <a href="https://github.com/WestRocky" target="_blank" rel="noopener noreferrer">GitHub</a>, <a href="https://x.com/west7lol" target="_blank" rel="noopener noreferrer">X.com</a>, and <a href="https://www.youtube.com/@SpaceEggz-west7lol" target="_blank" rel="noopener noreferrer">YouTube</a>.</p>
+      </section>
+      <section class="panel" data-about-path>
+        <h2>Learning path</h2>
+        <p>Beginner in the browser.</p>
+        <p>Foundations and Builder in your own public repo with CI.</p>
+        <p>Security rooms that attack those Builder pieces, then the capstone.</p>
       </section>
       <section class="panel">
         <h2>Attestation model</h2>
@@ -222,6 +228,33 @@ window.AgentBox.SitePages = (function () {
     });
   }
 
+  function exampleCompletionRecordHtml() {
+    return `
+      <section class="panel" data-example-completion-record>
+        <h2>Example: the site's own capstone proof run, not a learner.</h2>
+        <dl class="verified-run-fields">
+          <dt>Lesson</dt><dd>Capstone</dd>
+          <dt>GitHub Actions run</dt><dd>52856726955</dd>
+          <dt>Commit</dt><dd>70443c7462b696bffba69800e603007c974d6547</dd>
+          <dt>Tests</dt><dd>12/12 tests passed</dd>
+        </dl>
+        <p>Verified build, not a certification.</p>
+        <figure class="capstone-proof">
+          <img src="/img/capstone-proof/github-run.webp" width="1400" height="642" loading="lazy" decoding="async" alt="GitHub Actions summary for workflow capstone-build.yml showing Success on commit 70443c7 on main and the eval-results artifact." />
+          <figcaption>GitHub Actions summary for run 52856726955: Success, commit 70443c7, workflow capstone-build.yml, and the eval-results artifact.</figcaption>
+        </figure>
+        <figure class="capstone-proof">
+          <img src="/img/capstone-proof/github-tests.webp" width="1400" height="174" loading="lazy" decoding="async" alt="Close-up of the eval-results JUnit artifact from the passing capstone-build.yml run." />
+          <figcaption>Close-up of the eval-results artifact from that passing run.</figcaption>
+        </figure>
+        <figure class="capstone-proof">
+          <img src="/img/capstone-proof/spaceeggz-verified.webp" width="1400" height="358" loading="lazy" decoding="async" alt="spaceeggz.com/capstone after verifying the example run while signed out, showing Capstone — verified build. This record is not a certification." />
+          <figcaption>Live spaceeggz.com/capstone after verifying that run while signed out: Capstone — verified build. This record is not a certification.</figcaption>
+        </figure>
+      </section>
+    `;
+  }
+
   function renderPortfolioSettings() {
     return `
       <section class="page-header">
@@ -231,6 +264,7 @@ window.AgentBox.SitePages = (function () {
           <p class="muted">Publishing is off by default. A public page lists only server-verified completions and linked verified GitHub runs. It shows no email and no real name unless you type one. You can unpublish at any time. Profiles stay noindex until you choose otherwise.</p>
         </div>
       </section>
+      ${exampleCompletionRecordHtml()}
       <form class="panel" data-portfolio-form>
         <label class="beginner-choice"><input type="checkbox" name="published" /> Publish my public profile</label>
         <label>Handle <input class="text-input" name="handle" maxlength="32" autocomplete="off" /></label>

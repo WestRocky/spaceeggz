@@ -79,3 +79,26 @@ fieldset,
   font-size: 12px;
   color: var(--text-secondary);
 }
+
+.capstone-proof {
+  margin: 14px 0;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.capstone-proof img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border-subtle, rgba(20, 230, 184, 0.22));
+  border-radius: 8px;
+  background: #081418;
+}
+
+.capstone-proof figcaption {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}

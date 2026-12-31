@@ -392,7 +392,8 @@ window.AgentBox.BuilderHandsOn = (function () {
         if (!res.ok || !data || data.ok !== true || data.verified !== true) {
           state[labId].ciNote = (data && data.error) || `CI verification failed closed. ${gate.code} is not complete.`;
         } else {
-          state[labId].ciNote = 'Verified practice CI run. This is not Cosign-attested hiring evidence.';
+          const changed = data.changedFilesNote ? ' ' + String(data.changedFilesNote) : ' Changed files not recorded';
+          state[labId].ciNote = 'Verified practice CI run. This is not Cosign-attested hiring evidence.' + changed;
           const grader = window.AgentBox.GradeClient;
           if (grader && typeof grader.acceptVerifiedSolve === 'function') {
             await grader.acceptVerifiedSolve(gate.questionId);

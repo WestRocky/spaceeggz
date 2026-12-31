@@ -800,6 +800,7 @@ window.AgentBox.App = (function () {
           <div class="hero-actions">
             <a class="btn btn-primary" href="${escapeHtml(roomRoute(heroRoomTarget))}" data-open-room="${heroRoomTarget}" data-hq-hero-room-cta>${heroRoomLabel}</a>
             <a class="btn btn-sm" href="/operator/${escapeHtml(publicDossierHandle())}" data-open-dossier="${publicDossierHandle()}">View example portfolio</a>
+            <a class="btn btn-sm" href="/portfolio" data-example-completion-record-link>View example completion record</a>
           </div>
           ${renderHomepageChooser()}
           <a class="hero-start-link" href="/start-here">New to SpaceEggz? Start the 4-step orientation →</a>
@@ -2404,7 +2405,7 @@ window.AgentBox.App = (function () {
             box.innerHTML = '<div class="eyebrow">COMPLETION RECORDS</div><p>No completion record is issued yet. Records appear only after server verification. A completion record is not a certification. Control Mapping Targets only — not a certification.</p>';
             return;
           }
-          box.innerHTML = '<div class="eyebrow">COMPLETION RECORDS</div>' + records.map((record) => `<article class="panel"><h2>${escapeHtml(record.title)}</h2><p>${escapeHtml(record.standing)}</p><p>${escapeHtml(record.disclaimer)}</p>${record.prerequisiteNote ? `<p>${escapeHtml(record.prerequisiteNote)}</p>` : ''}</article>`).join('');
+          box.innerHTML = '<div class="eyebrow">COMPLETION RECORDS</div>' + records.map((record) => `<article class="panel"><h2>${escapeHtml(record.title)}</h2><p>${escapeHtml(record.standing)}</p><p>${escapeHtml(record.disclaimer)}</p>${record.prerequisiteNote ? `<p>${escapeHtml(record.prerequisiteNote)}</p>` : ''}${record.changedFilesNote ? `<p>${escapeHtml(record.changedFilesNote)}</p>` : ''}</article>`).join('');
         }).catch(() => {
           box.innerHTML = '<div class="eyebrow">COMPLETION RECORDS</div><p>Completion records are unavailable. Nothing was issued.</p>';
         });
