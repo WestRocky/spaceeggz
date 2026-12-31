@@ -246,8 +246,8 @@ const ROOMS = [
       sourceFiles: ["evals.py", "agent.py"],
       testFile: "tests/test_agent_evals.py",
       groups: [],
-      minimumTests: 20,
-      exactTests: 20,
+      minimumTests: 21,
+      exactTests: 21,
       artifact: "eval-results",
       unavailableReason: "Practice CI gate. Not Cosign-attested hiring evidence."
     }
@@ -358,7 +358,7 @@ const ROOMS = [
     digestPrefix: null,
     starterArtifact: "builder-07-tracing",
     traceReplays: [],
-    ci: practiceCi(".github/workflows/builder-07-tracing.yml", "tests/test_tracing.py", 8, "eval-results")
+    ci: practiceCi(".github/workflows/builder-07-tracing.yml", "tests/test_tracing.py", 10, "eval-results")
   },
   {
     id: "builder-08",
@@ -851,7 +851,7 @@ function scriptsForRoute(path) {
     ];
     if (route.startsWith("/beginner")) scripts.push({ src: "/js/beginnerHandsOn.js" });
     if (route.startsWith("/builder") || route === "/placement") scripts.push({ src: "/js/builderHandsOn.js" });
-    if (/^\/builder\/0[4-8]$/.test(route)) scripts.push({ src: "/js/data/lessonWalkthroughs.js" });
+    if (/^\/builder\/0[3-8]$/.test(route)) scripts.push({ src: "/js/data/lessonWalkthroughs.js" });
     scripts.push(
       { src: "/js/sitePages.js" },
       { src: "/js/labSandbox.js" },
@@ -1113,12 +1113,12 @@ const ROOM_COPY = {
   },
   "builder-02": {
     summary: "Chunk a small corpus, compare BM25 with a tiny hashed embedding, rank with a hybrid score, and cite only retrieved chunk ids.",
-    disclaimer: "This builder room teaches hybrid retrieval. Hidden queries are graded on the server.",
+    disclaimer: "This builder room teaches hybrid retrieval. Hidden queries are graded on the server. This is a teaching ranker (BM25 + small hashed embedding); production retrieval uses a real embedding model and a vector index, which this lesson does not cover.",
     buildsOn: ["builder-01"]
   },
   "builder-03": {
     summary: "An eval fails when the agent ignores a tool result or cites a chunk it did not retrieve.",
-    disclaimer: "This builder room teaches fail-closed agent evals. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-03-evals with at least 20 cases. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.",
+    disclaimer: "This builder room teaches fail-closed agent evals. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-03-evals with at least 21 cases, including a baseline regression check. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.",
     buildsOn: ["builder-02"]
   },
   "builder-04": {
@@ -1143,7 +1143,7 @@ const ROOM_COPY = {
   },
   "builder-08": {
     summary: "Deploy an agent behind HTTP with auth, validation, timeouts, retries, idempotency keys, health checks, and structured logs.",
-    disclaimer: "This builder room teaches serving an agent. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-08-deploy. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.",
+    disclaimer: "This builder room teaches serving an agent. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-08-deploy. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count. This is a single container; it does not cover secrets management, multiple instances, or rollback.",
     buildsOn: ["builder-07"]
   },
   "room-00": {
@@ -1737,8 +1737,8 @@ function assertRegistry() {
         if (!room.ci || room.ci.workflow !== ".github/workflows/builder-03-evals.yml") {
           errors.push("builder-03 must keep the builder-03-evals.yml practice workflow");
         }
-        if (!room.ci || room.ci.testFile !== "tests/test_agent_evals.py" || room.ci.minimumTests < 20) {
-          errors.push("builder-03 must keep the practice eval test file and a 20-case minimum");
+        if (!room.ci || room.ci.testFile !== "tests/test_agent_evals.py" || room.ci.minimumTests < 21) {
+          errors.push("builder-03 must keep the practice eval test file and a 21-case minimum");
         }
       } else if (["builder-04", "builder-05", "builder-06", "builder-07", "builder-08"].includes(room.id)) {
         if (!room.ci || !room.ci.workflow || !room.ci.testFile || room.ci.attested !== false) {

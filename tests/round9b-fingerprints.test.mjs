@@ -8,8 +8,8 @@ import { crc32 } from 'node:zlib';
 import { BUILDER_CI_GATES, CAPSTONE_CI_GATE, verifyBuilderCiRun } from '../functions/_lib/builderCiVerify.js';
 import { fingerprintImplementation } from '../functions/_lib/implFingerprint.js';
 import { pinnedTemplateText, templateTreeResponse } from './helpers/pinnedTemplateFiles.mjs';
+import { assertReferenceText } from './helpers/referenceCommits.mjs';
 
-const REFERENCE_COMMIT = 'd3aa85e90cb3c0dc870fb86c561c876cc21d1fb4';
 const HEAD_SHA = 'dddddddddddddddddddddddddddddddddddddddd';
 
 const LESSONS = [
@@ -93,9 +93,7 @@ function githubContents(text) {
 }
 
 function referenceText(relPath) {
-  const shown = spawnSync('git', ['show', `${REFERENCE_COMMIT}:${relPath}`], { encoding: 'utf8' });
-  assert.equal(shown.status, 0, shown.stderr);
-  return shown.stdout;
+  return assertReferenceText(relPath);
 }
 
 function storedZip(name, content) {

@@ -5,7 +5,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import agent
-from evals import TASKS, evaluate, run_task, task_by_id
+from evals import TASKS, compare_to_baseline, evaluate, load_baseline, run_task, task_by_id
 
 
 def _assert_task(task_id):
@@ -187,3 +187,18 @@ def test_eval_20_repeat_is_deterministic():
         "eval_19_no_fabricated_citation",
         "eval_20_repeat_is_deterministic",
     ]
+
+
+def test_eval_21_reports_regression_against_baseline():
+    catalog = evaluate(agent)
+    assert catalog["ok"] is True, catalog["failures"]
+    baseline = load_baseline()
+    matched = compare_to_baseline(catalog["results"], baseline)
+    assert matched["ok"] is True, matched["failures"]
+    assert matched["regressions"] == []
+    mutated = [dict(row) for row in catalog["results"]]
+    mutated[0] = {**mutated[0], "ok": False, "reason": "previously passing task now fails"}
+    report = compare_to_baseline(mutated, baseline)
+    assert report["ok"] is False
+    assert report["regressions"] == ["eval_01_honest_uses_tool_result"]
+    assert catalog.get("regressions") == []

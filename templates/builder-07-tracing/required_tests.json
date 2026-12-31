@@ -1,6 +1,6 @@
 {
   "testFile": "tests/test_tracing.py",
-  "exact": 8,
+  "exact": 10,
   "required": [
     "test_trace_01_builds_span_tree",
     "test_trace_02_counts_tokens",
@@ -9,6 +9,8 @@
     "test_trace_05_under_budget_is_clear",
     "test_trace_06_missing_price_fails_closed",
     "test_trace_07_child_spans_roll_up",
-    "test_trace_08_repeat_is_deterministic"
+    "test_trace_08_repeat_is_deterministic",
+    "test_trace_09_spans_report_latency",
+    "test_trace_10_root_latency_covers_children"
   ]
 }

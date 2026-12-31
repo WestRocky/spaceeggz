@@ -19,11 +19,13 @@ The tasks use inventory, invoices, shipping, booking, payments, retrieval, and o
 
 `evals.py` `evaluate(agent)` runs all 20 tasks and returns per-task results. It fails closed when a task is missing, duplicated, or renamed, or when the agent raises an error.
 
-`tests/test_agent_evals.py` has exactly 20 pytest cases. Each test runs its own corresponding task against the learner agent and asserts the expected behavior. Keep the test files, `required_tests.json`, and tamper-check scripts unmodified. Do not add extra Python or JavaScript helper modules. Notes belong in `docs/`.
+`baseline_results.json` records a previously passing result for every canonical task. `compare_to_baseline(current, baseline)` reports a regression when a task that passed in that baseline now fails. The harness does not use an LLM as a judge.
+
+`tests/test_agent_evals.py` has exactly 21 pytest cases. The first 20 tests each run one corresponding task against the learner agent and assert the expected behavior. `test_eval_21_reports_regression_against_baseline` requires a passing agent run, then checks that flipping a previously passing task is reported as a regression. Keep the test files, `required_tests.json`, and tamper-check scripts unmodified. Do not add extra Python or JavaScript helper modules. Notes belong in `docs/`.
 
 Verification allows the starter files, plus `README.md`, `LICENSE`, `.gitignore`, `.gitattributes`, and notes under `docs/` whose names end in `.md`, `.png`, `.jpg`, `.svg`, or `.txt`. Extra files fail verification with a 422, including `conftest.py`, `pytest.ini`, `pyproject.toml`, `setup.cfg`, `tox.ini`, `sitecustomize.py`, `usercustomize.py`, `.npmrc`, files ending in `.pth`, helper modules, extra `package.json` files, `node_modules`, `.pytest_cache`, symlinks, and submodules. Put all implementation in the starter's existing implementation file `agent.py`.
 
-`required_tests.json` pins those 20 test IDs. `scripts/check_required_tests.py` fails CI if any required test is deleted, skipped, or renamed.
+`required_tests.json` pins those 21 test IDs. `scripts/check_required_tests.py` fails CI if any required test is deleted, skipped, or renamed.
 
 The pinned workflow `.github/workflows/builder-03-evals.yml` is unchanged. Learners who already copied that workflow do not need to replace it.
 

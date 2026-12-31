@@ -499,6 +499,7 @@ function fallbackHtml(meta) {
       <h1>Learning Path</h1>
       <p data-curriculum-hours>${escapeHtml(curriculumLabel())}</p>
       <p>Beginner rooms and BUILDER-01 through BUILDER-02 stay unlocked for practice and have no CI attestation. BUILDER-03 through BUILDER-08 require verified practice CI runs, which are not Cosign attestations. After BEGINNER-03, complete the Engineering Foundations Primer and Builder track before ROOM-00 unless you already know the prerequisites. ROOM-01 through ROOM-09 stay locked for submission until the previous production room is complete. Locked rooms remain available as read-only previews.</p>
+      <p data-not-in-path>Not in this path: streaming, latency budgets beyond the BUILDER-07 basics, production vector search, multi-instance deploy.</p>
       ${sections}
       ${fallbackButton(path)}
     </section>`;
