@@ -223,6 +223,16 @@ test.describe('History API routing', () => {
     }
   });
 
+  test('JS-on /foundations shows exactly one Continue to Builder button', async ({ page }) => {
+    const response = await page.goto(spa.base + '/foundations', { waitUntil: 'networkidle' });
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('#main-content')).toContainText(/Engineering Foundations Primer/i);
+    const buttons = page.locator('#main-content a.btn.btn-primary[href="/builder"]');
+    await expect(buttons).toHaveCount(1);
+    await expect(buttons).toBeVisible();
+    await expect(buttons).toHaveText('Continue to Builder →');
+  });
+
   test('legacy hash URLs normalize to clean paths and bare anchors stay put', async ({ page }) => {
     const diagnostics = await attachDiagnostics(page);
     await page.goto(spa.base + '/#/capstone', { waitUntil: 'networkidle' });

@@ -182,6 +182,7 @@ window.AgentBox.SitePages = (function () {
           <div class="eyebrow">PLACEMENT // UNTIMED PRACTICAL TASKS</div>
           <h1>Placement diagnostic</h1>
           <p class="muted">Complete six short tasks. Each task is graded on the server. This diagnostic recommends Beginner, Foundations, Builder, Intermediate, Mastery, or ROOM-00. It does not unlock rooms or skip sequential submission locks.</p>
+          <p>This recommends a starting point. It does not unlock a room.</p>
         </div>
       </section>
       <form class="panel" data-placement-form>

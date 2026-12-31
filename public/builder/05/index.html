@@ -192,6 +192,7 @@
           <dt>Run status</dt><dd>The run must be a recent successful run of the pinned workflow.</dd>
         </dl>
         <p>After success, the learner sees the lesson marked complete from that verified CI run. That record is not a certification. Control Mapping Targets only — not a certification.</p>
+        <p data-changed-files-record>The verified-build record lists implementation files that differ from the starter as &quot;Files changed from the starter: …&quot;. When that list could not be computed, the record shows &quot;Changed files not recorded&quot;.</p>
       </section>
       <ol class="start-plain-list"><li><strong>Task 1: List tools</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. tools/list returns the catalog schemas.</p><ul><li>tools/list returns…</li></ul></li><li><strong>Task 2: Validate tool arguments</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Bad arguments return a JSON-RPC error. They do not run the tool.</p><ul><li>A tools/call with the wrong argument type should…</li></ul></li><li><strong>Task 3: Keep JSON-RPC 2.0</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. Hidden JSON-RPC requests are graded on the server. Copy templates/builder-05-mcp-server/ for a free stdio server. The verified GitHub Actions run is the only completion step.</p><ul><li>Every response keeps…</li><li>Check the handleMcp practice answer. This optional check does not complete the lesson.</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> Implement tools/list and tools/call</p>
@@ -210,6 +211,7 @@
       </section>
       
       <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
+      <p data-track-next><a href="/builder/06">Next: BUILDER-06 — Multi-Agent Orchestration</a></p>
     </section>
     </main>
 

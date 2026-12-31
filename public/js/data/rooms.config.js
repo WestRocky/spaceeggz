@@ -1098,6 +1098,8 @@ function repoAllowlistSentenceFor(lessonId) {
 
 const CAPSTONE_RECORD_PREREQ_SENTENCE = "The Capstone — verified build record lists any recommended rooms (BUILDER-08, ROOM-00 through ROOM-09) that were not completed at verification, using the note \"Verified build. Recommended rooms not yet completed at verification: …\". A signed-out verify shows \"Prerequisite completion not checked (signed out).\"";
 
+const CHANGED_FILES_RECORD_SENTENCE = "The verified-build record lists implementation files that differ from the starter as \"Files changed from the starter: …\". When that list could not be computed, the record shows \"Changed files not recorded\".";
+
 const FOUNDATIONS_PYTEST_BACK_SENTENCE = "Foundations is ungraded. If you skip it and the first local pytest run in BUILDER-03 fails, the Foundations walkthrough is the place to go back to.";
 
 const BUILDER01_TOOL_ARG_SAFETY_NOTE = "A tool argument is data, not an instruction. Validate arguments and refuse a call whose arguments carry instruction-like content. BUILDER-03 tests unsafe tool arguments. ROOM-01 covers injection.";
@@ -1219,6 +1221,68 @@ const FOUNDATIONS_STAGE = {
 // Canonical learner order. TRACKS stays the four room tracks; Foundations sits
 // between Beginner and Builder, matching the top nav.
 const LEARNING_PATH_ORDER = ["beginner", "foundations", "builder", "intermediate", "mastery"];
+
+const CAPSTONE_TRACK_ITEM = {
+  id: "capstone",
+  code: "CAPSTONE",
+  title: "Capstone",
+  route: "/capstone"
+};
+
+function escapeTrackHtml(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function lessonTrackSequence() {
+  const items = [];
+  for (const stage of LEARNING_PATH_ORDER) {
+    if (stage === "foundations") {
+      items.push({
+        id: FOUNDATIONS_STAGE.id,
+        code: "FOUNDATIONS",
+        title: FOUNDATIONS_STAGE.label,
+        route: FOUNDATIONS_STAGE.route
+      });
+      continue;
+    }
+    for (const room of roomsForTrack(stage)) {
+      items.push({
+        id: room.id,
+        code: room.code,
+        title: room.title,
+        route: room.routes.room
+      });
+    }
+  }
+  items.push({ ...CAPSTONE_TRACK_ITEM });
+  return items;
+}
+
+function trackItemForPath(path) {
+  const normalized = String(path || "").replace(/\/+$/, "") || "/";
+  return lessonTrackSequence().find((item) => item.route === normalized) || null;
+}
+
+function nextTrackItem(path) {
+  const sequence = lessonTrackSequence();
+  const index = sequence.findIndex((item) => item.route === (String(path || "").replace(/\/+$/, "") || "/"));
+  if (index < 0) return null;
+  return sequence[index + 1] || null;
+}
+
+function trackNextFooterHtml(path) {
+  const current = trackItemForPath(path);
+  if (!current) return "";
+  const next = nextTrackItem(path);
+  if (!next) {
+    return `<p data-track-next data-track-last="${escapeTrackHtml(current.id)}">This is the last item in the track.</p>`;
+  }
+  return `<p data-track-next><a href="${escapeTrackHtml(next.route)}">Next: ${escapeTrackHtml(next.code)} — ${escapeTrackHtml(next.title)}</a></p>`;
+}
 
 const PRIVACY_POLICY = {
   effectiveDate: "December 30, 2026",
@@ -1896,6 +1960,10 @@ const api = {
   pageMeta,
   foundationsStage: FOUNDATIONS_STAGE,
   learningPathOrder: LEARNING_PATH_ORDER,
+  lessonTrackSequence,
+  trackItemForPath,
+  nextTrackItem,
+  trackNextFooterHtml,
   sitePages: SITE_PAGES,
   actionPins: ACTION_PINS,
   capstoneGate: CAPSTONE_GATE,
@@ -1914,6 +1982,7 @@ const api = {
   repoAllowlistSentence: REPO_ALLOWLIST_SENTENCE,
   repoAllowlistSentenceFor,
   capstoneRecordPrereqSentence: CAPSTONE_RECORD_PREREQ_SENTENCE,
+  changedFilesRecordSentence: CHANGED_FILES_RECORD_SENTENCE,
   foundationsPytestBackSentence: FOUNDATIONS_PYTEST_BACK_SENTENCE,
   builder01ToolArgSafetyNote: BUILDER01_TOOL_ARG_SAFETY_NOTE,
   builder01OptionalToolArgWalkthrough: BUILDER01_OPTIONAL_TOOL_ARG_WALKTHROUGH,
@@ -1950,6 +2019,10 @@ export {
   pageMeta,
   FOUNDATIONS_STAGE as foundationsStage,
   LEARNING_PATH_ORDER as learningPathOrder,
+  lessonTrackSequence,
+  trackItemForPath,
+  nextTrackItem,
+  trackNextFooterHtml,
   SITE_PAGES as sitePages,
   ACTION_PINS as actionPins,
   CAPSTONE_GATE as capstoneGate,
@@ -1968,6 +2041,7 @@ export {
   REPO_ALLOWLIST_SENTENCE as repoAllowlistSentence,
   repoAllowlistSentenceFor,
   CAPSTONE_RECORD_PREREQ_SENTENCE as capstoneRecordPrereqSentence,
+  CHANGED_FILES_RECORD_SENTENCE as changedFilesRecordSentence,
   FOUNDATIONS_PYTEST_BACK_SENTENCE as foundationsPytestBackSentence,
   BUILDER01_TOOL_ARG_SAFETY_NOTE as builder01ToolArgSafetyNote,
   BUILDER01_OPTIONAL_TOOL_ARG_WALKTHROUGH as builder01OptionalToolArgWalkthrough,

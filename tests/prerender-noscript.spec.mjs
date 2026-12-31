@@ -65,6 +65,9 @@ test('static pages expose full public content without JavaScript', async ({ page
   await expect(page.locator('main')).toContainText('P1');
   await expect(page.locator('main')).toContainText('P5');
   await expect(page.locator('main')).toContainText('Deliverable');
+  await expect(page.locator('main a.btn.btn-primary[href="/builder"]')).toHaveCount(1);
+  await expect(page.locator('main a.btn.btn-primary[href="/builder"]')).toBeVisible();
+  await expect(page.locator('main a.btn.btn-primary[href="/builder"]')).toHaveText('Continue to Builder →');
 
   await page.goto(`${spa.base}/capstone`);
   await expect(page.locator('main')).toContainText('Capstone Charter');

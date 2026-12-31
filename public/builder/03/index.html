@@ -192,6 +192,7 @@
           <dt>Run status</dt><dd>The run must be a recent successful run of the pinned workflow.</dd>
         </dl>
         <p>After success, the learner sees the lesson marked complete from that verified CI run. That record is not a certification. Control Mapping Targets only — not a certification.</p>
+        <p data-changed-files-record>The verified-build record lists implementation files that differ from the starter as &quot;Files changed from the starter: …&quot;. When that list could not be computed, the record shows &quot;Changed files not recorded&quot;.</p>
       </section>
       <ol class="start-plain-list"><li><strong>Task 1: Fail on ignored tool results</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. The eval must fail if the agent ignores a tool result.</p><ul><li>The agent ignores the tool result. The eval should…</li></ul></li><li><strong>Task 2: Fail on unretrieved citations</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>The eval must fail if the agent cites a chunk it did not retrieve.</p><ul><li>The agent cites a chunk it did not retrieve. The eval should…</li></ul></li><li><strong>Task 3: Keep the eval deterministic</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. Hidden agents are graded on the server. Copy templates/builder-03-evals/ , run the pinned pytest workflow with at least 21 cases, and verify the passing GitHub Actions run. That verified run is the only step that completes BUILDER-03. ROOM-00 stays reachable without it. SpaceEggz will not invent a passing run for you.</p><ul><li>This eval is…</li><li>Check the buildEval practice answer. This optional check does not complete the lesson.</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> Write an eval that fails closed</p>
@@ -210,6 +211,7 @@
       </section>
       
       <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
+      <p data-track-next><a href="/builder/04">Next: BUILDER-04 — Agent Memory &amp; Context Compaction</a></p>
     </section>
     </main>
 

@@ -32,6 +32,8 @@ import {
   repoAllowlistSentence,
   repoAllowlistSentenceFor,
   capstoneRecordPrereqSentence,
+  changedFilesRecordSentence,
+  trackNextFooterHtml,
   foundationsPytestBackSentence,
   builder01ToolArgSafetyNote,
   builder01OptionalToolArgWalkthrough,
@@ -195,7 +197,8 @@ function fallbackButton(path) {
   if (!room) return "";
   const href = room.routes.pow === path ? room.routes.room : room.routes.room;
   if (href === path) {
-    return `<p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>`;
+    return `<p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
+      ${trackNextFooterHtml(path)}`;
   }
   return `<p><a class="btn btn-primary" href="${escapeHtml(href)}">Enter ${escapeHtml(room.code)} →</a></p>`;
 }
@@ -309,7 +312,8 @@ function verifiedRunLooksLikeHtml(kind) {
           <dt>Skips and failures</dt><dd>The artifact must report zero skips and zero failures.</dd>
           <dt>Run status</dt><dd>The run must be a recent successful run of the pinned workflow.</dd>
         </dl>
-        <p>After success, the learner sees ${record}. That record is not a certification. Control Mapping Targets only — not a certification.</p>${kind === "capstone" ? `\n        <p data-capstone-record-prereq>${escapeHtml(capstoneRecordPrereqSentence)}</p>` : ""}
+        <p>After success, the learner sees ${record}. That record is not a certification. Control Mapping Targets only — not a certification.</p>
+        <p data-changed-files-record>${escapeHtml(changedFilesRecordSentence)}</p>${kind === "capstone" ? `\n        <p data-capstone-record-prereq>${escapeHtml(capstoneRecordPrereqSentence)}</p>` : ""}
       </section>`;
 }
 
@@ -507,6 +511,7 @@ function fallbackHtml(meta) {
       <div class="eyebrow">PLACEMENT // UNTIMED PRACTICAL TASKS</div>
       <h1>Placement diagnostic</h1>
       <p>Complete six short tasks. Each task is graded on the server. This diagnostic recommends Beginner, Foundations, Builder, Intermediate, Mastery, or ROOM-00. It does not unlock rooms.</p>
+      <p>This recommends a starting point. It does not unlock a room.</p>
       <ol class="start-plain-list">
         <li>Beginner / Builder task: write <code>classifyTrace(trace)</code>. Hidden traces are graded on the server.
           <pre class="prerender-starter"><code>function classifyTrace(trace) {
@@ -589,7 +594,7 @@ function fallbackHtml(meta) {
       <p>${escapeHtml(foundationsStage.summary)}</p>
       <p>This primer is recommended unless you already know the prerequisites. It is ungraded preparation and does not unlock rooms.</p>
       ${walkthrough}
-      ${fallbackButton(path)}
+      ${trackNextFooterHtml(path)}
     </section>`;
   }
   if (path === "/capstone") {
@@ -605,6 +610,7 @@ function fallbackHtml(meta) {
       <p>${escapeHtml(copyCheckSentence)}</p>
       <p data-repo-allowlist>${escapeHtml(repoAllowlistSentence)}</p>
       <p>Implementation code runs inside the learner's own CI, so a determined learner could still tamper with the test run from inside their implementation files, which is why the record is a verified build, not a certification.</p>
+      <p data-changed-files-record>${escapeHtml(changedFilesRecordSentence)}</p>
       </section>
       ${renderLessonWalkthroughHtml("capstone")}
       ${verifiedRunLooksLikeHtml("capstone")}
@@ -622,6 +628,7 @@ function fallbackHtml(meta) {
       <h2>Tier 1 and Tier 2</h2>
       <p>A passing self-hosted run is Tier 1 · Self-Verified / Unattested. Tier 2 is a Cosign/OIDC bundle from the public grader repository when that attestation exists. SpaceEggz does not invent a signed bundle. Completions are not hiring evidence or certifications. Control Mapping Targets only — not a certification.</p>
       ${fallbackButton(path)}
+      ${trackNextFooterHtml(path)}
     </section>`;
   }
   if (path === "/field-manual") {
