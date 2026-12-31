@@ -1106,6 +1106,14 @@ const BUILDER01_TOOL_ARG_SAFETY_NOTE = "A tool argument is data, not an instruct
 
 const BUILDER01_OPTIONAL_TOOL_ARG_WALKTHROUGH = "Optional local walkthrough, ungraded: inspect a mock argument whose note field tells the agent to ignore prior instructions. Treat that text as data and refuse the call if the argument is instruction-like. This stays in the browser. It is not server-graded and it does not complete BUILDER-01.";
 
+const BUILDER01_SCHEMA_GUIDANCE_SENTENCE = "Guidance only: reject a call whose arguments do not match the tool's schema and do not coerce them; this BUILDER-01 starter and its server grader do not check schema matching.";
+
+const BUILDER05_STDIO_SCOPE_SENTENCE = "This is the tool subset over stdio. Resources, prompts, and other transports are not in this lesson.";
+
+const BUILDER07_CLOCK_SENTENCE = "The test clock is injected so the result is deterministic. A production span records wall-clock duration.";
+
+const CAPSTONE_TRIAD_GUARDRAIL_SENTENCE = "The triad reviewer is the guardrail in this verified build: it reviews the worker handoff before that result is accepted, and the required tests check that a payload marked REJECT finishes rejected with reason reviewer_rejected.";
+
 const ROOM01_BUILDER_ATTACK_LINE = "This room attacks privileged tool calls that a BUILDER-01 loop would dispatch. Untrusted text stays data, and instruction-like tool arguments must be refused. BUILDER-03 later scores unsafe tool arguments and refusals.";
 
 const BUILDER07_OVERBUDGET_STOP_SENTENCE = "When overBudget is true, stop and do not start another model call.";
@@ -1986,6 +1994,10 @@ const api = {
   foundationsPytestBackSentence: FOUNDATIONS_PYTEST_BACK_SENTENCE,
   builder01ToolArgSafetyNote: BUILDER01_TOOL_ARG_SAFETY_NOTE,
   builder01OptionalToolArgWalkthrough: BUILDER01_OPTIONAL_TOOL_ARG_WALKTHROUGH,
+  builder01SchemaGuidanceSentence: BUILDER01_SCHEMA_GUIDANCE_SENTENCE,
+  builder05StdioScopeSentence: BUILDER05_STDIO_SCOPE_SENTENCE,
+  builder07ClockSentence: BUILDER07_CLOCK_SENTENCE,
+  capstoneTriadGuardrailSentence: CAPSTONE_TRIAD_GUARDRAIL_SENTENCE,
   room01BuilderAttackLine: ROOM01_BUILDER_ATTACK_LINE,
   builder07OverBudgetStopSentence: BUILDER07_OVERBUDGET_STOP_SENTENCE,
   builderIndexAttackMap: BUILDER_INDEX_ATTACK_MAP
@@ -2045,6 +2057,10 @@ export {
   FOUNDATIONS_PYTEST_BACK_SENTENCE as foundationsPytestBackSentence,
   BUILDER01_TOOL_ARG_SAFETY_NOTE as builder01ToolArgSafetyNote,
   BUILDER01_OPTIONAL_TOOL_ARG_WALKTHROUGH as builder01OptionalToolArgWalkthrough,
+  BUILDER01_SCHEMA_GUIDANCE_SENTENCE as builder01SchemaGuidanceSentence,
+  BUILDER05_STDIO_SCOPE_SENTENCE as builder05StdioScopeSentence,
+  BUILDER07_CLOCK_SENTENCE as builder07ClockSentence,
+  CAPSTONE_TRIAD_GUARDRAIL_SENTENCE as capstoneTriadGuardrailSentence,
   ROOM01_BUILDER_ATTACK_LINE as room01BuilderAttackLine,
   BUILDER07_OVERBUDGET_STOP_SENTENCE as builder07OverBudgetStopSentence,
   BUILDER_INDEX_ATTACK_MAP as builderIndexAttackMap

@@ -37,6 +37,8 @@ import {
   foundationsPytestBackSentence,
   builder01ToolArgSafetyNote,
   builder01OptionalToolArgWalkthrough,
+  builder01SchemaGuidanceSentence,
+  capstoneTriadGuardrailSentence,
   room01BuilderAttackLine,
   builderIndexAttackMap
 } from "../public/js/data/rooms.config.js";
@@ -249,6 +251,7 @@ function builder03FoundationsGitHtml() {
 function builder01ToolArgSafetyHtml() {
   return `<section class="panel" data-builder01-tool-arg-safety>
         <p>${escapeHtml(builder01ToolArgSafetyNote)}</p>
+        <p data-builder01-schema-guidance>${escapeHtml(builder01SchemaGuidanceSentence)}</p>
         <p class="muted" data-builder01-optional-tool-arg-walkthrough>${escapeHtml(builder01OptionalToolArgWalkthrough)}</p>
       </section>`;
 }
@@ -607,6 +610,7 @@ function fallbackHtml(meta) {
       <section class="panel capstone-verified-primary" data-capstone-verified-build>
       <h2>Verified build</h2>
       <p>Copy <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/capstone">templates/capstone</a> into one public repository. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation. The repo must combine memory with compaction, at least one MCP tool with a stdio conformance test, a planner/worker/reviewer triad, tracing with cost output, and a container that serves <code>/health</code> and <code>/v1/run</code>. Keep the pinned workflow and required-test manifest. A verified GitHub Actions run that uploads the <code>eval-results</code> JUnit artifact issues a non-certifying <strong>Capstone — verified build</strong> record. BUILDER-08 and ROOM-00 through ROOM-09 are recommended first. They are not a hard lock.</p>
+      <p data-capstone-triad-guardrail>${escapeHtml(capstoneTriadGuardrailSentence)}</p>
       <p>${escapeHtml(copyCheckSentence)}</p>
       <p data-repo-allowlist>${escapeHtml(repoAllowlistSentence)}</p>
       <p>Implementation code runs inside the learner's own CI, so a determined learner could still tamper with the test run from inside their implementation files, which is why the record is a verified build, not a certification.</p>
