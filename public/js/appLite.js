@@ -174,7 +174,7 @@
             box.innerHTML = '<p>No completion record is issued yet. A record appears only after every required lesson is server-verified. A completion record is not a certification. Control Mapping Targets only — not a certification.</p>';
             return;
           }
-          box.innerHTML = records.map((record) => `<article class="panel"><h2>${escapeHtml(record.title)}</h2><p>${escapeHtml(record.standing)}</p><p>${escapeHtml(record.disclaimer)}</p></article>`).join('');
+          box.innerHTML = records.map((record) => `<article class="panel"><h2>${escapeHtml(record.title)}</h2><p>${escapeHtml(record.standing)}</p><p>${escapeHtml(record.disclaimer)}</p>${record.prerequisiteNote ? `<p>${escapeHtml(record.prerequisiteNote)}</p>` : ''}</article>`).join('');
         }).catch(() => {
           const box = main.querySelector('[data-completion-records]');
           if (box) box.innerHTML = '<p>Completion records are unavailable. Nothing was issued.</p>';

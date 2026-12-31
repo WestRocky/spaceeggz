@@ -40,7 +40,7 @@ ${walkthroughFigure("Short-term buffer, compaction, required facts, and stale dr
   { label: "compact", sub: "token budget", tone: "warn" },
   { label: "facts", sub: "keep / drop", tone: "ok" }
 ], "Turns enter a bounded buffer. Compaction respects the token budget. Required facts stay. Stale facts leave.")}
-<p>Compaction is the budget path. One test sets <code>tokenBudget</code> to 8 and accepts either <code>tokens</code> at most 8 or a short-term list of length 1. Another test requires the ticket fact to survive that tight budget. A required key that never appeared must not be invented: <code>retrieved</code> stays empty. A repeat call with the same inputs must return an equal result.</p>
+<p>Compaction is the budget path. One test sets <code>tokenBudget</code> to 8 and requires <code>tokens</code> at most 8. The same test also requires a short-term list of length 1. Another test requires the ticket fact to survive that tight budget. A required key that never appeared must not be invented: <code>retrieved</code> stays empty. A repeat call with the same inputs must return an equal result.</p>
 <p>The usual pitfalls are an unbounded short-term list, compacting away a required fact, leaving a stale key in memory, inventing a missing value, and returning a different object on the second call. The eight pytest cases check buffer length, compaction, retrieval, stale drop, required-fact survival, the token ceiling, the missing-key case, and determinism. Read <code>templates/builder-04-memory/tests/test_memory.py</code>. Those tests are the spec. This page does not publish a solution.</p>`
   },
   "builder-05": {

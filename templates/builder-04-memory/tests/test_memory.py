@@ -20,8 +20,10 @@ def test_mem_01_keeps_short_term_limit():
 
 
 def test_mem_02_compacts_under_budget():
-    result = run_memory(CONVERSATION, {"shortTermLimit": 4, "tokenBudget": 8, "requiredKeys": ["city"]})
-    assert result["tokens"] <= 8 or len(result["shortTerm"]) == 1
+    tokenBudget = 8
+    result = run_memory(CONVERSATION, {"shortTermLimit": 4, "tokenBudget": tokenBudget, "requiredKeys": ["city"]})
+    assert result["tokens"] <= tokenBudget
+    assert len(result["shortTerm"]) == 1
 
 
 def test_mem_03_retrieves_required_fact():

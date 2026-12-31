@@ -11,6 +11,7 @@ import {
 } from '../public/js/data/rooms.config.js';
 import { completionRecordsFromSolves } from '../functions/_lib/completionRecords.js';
 import { CAPSTONE_CI_GATE, verifyBuilderCiRun } from '../functions/_lib/builderCiVerify.js';
+import { pinnedTemplateText, templateTreeResponse } from './helpers/pinnedTemplateFiles.mjs';
 
 const HEAD_SHA = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 const LEAN_SCRIPTS = [
@@ -85,6 +86,8 @@ function mockCapstoneFetch({
     if (href.endsWith('/repos/octocat/Capstone')) {
       return new Response(JSON.stringify({ private: privateRepo }), { status: 200 });
     }
+    const tree = templateTreeResponse(CAPSTONE_CI_GATE, href);
+    if (tree) return tree;
     if (href.includes('/contents/.github/workflows/capstone-build.yml')) {
       return new Response(JSON.stringify(githubContents(workflowText)), { status: 200 });
     }
@@ -92,6 +95,10 @@ function mockCapstoneFetch({
       if (href.includes(`/contents/${file}`)) {
         return new Response(JSON.stringify(githubContents(`learner ${file} implementation\n`)), { status: 200 });
       }
+    }
+    const pinned = pinnedTemplateText(CAPSTONE_CI_GATE, href);
+    if (pinned != null) {
+      return new Response(JSON.stringify(githubContents(pinned)), { status: 200 });
     }
     if (href.includes('/actions/runs/77/artifacts')) {
       return new Response(JSON.stringify({ artifacts }), { status: 200 });
@@ -286,6 +293,11 @@ test('capstone template tests pass locally and the workflow hash is pinned', () 
   assert.notEqual(py.status, 0, 'unchanged capstone starter must fail');
   const digest = spawnSync('python3', ['-c', 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())', CAPSTONE_CI_GATE.templatePath], { encoding: 'utf8' });
   assert.equal(digest.stdout.trim(), CAPSTONE_CI_GATE.workflowSha256);
+  assert.equal(Array.isArray(CAPSTONE_CI_GATE.pinnedFiles) && CAPSTONE_CI_GATE.pinnedFiles.length >= 3, true);
+  for (const file of CAPSTONE_CI_GATE.pinnedFiles) {
+    const fileDigest = spawnSync('python3', ['-c', 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())', file.templatePath], { encoding: 'utf8' });
+    assert.equal(fileDigest.stdout.trim(), file.sha256, file.path);
+  }
   const workflow = readFileSync(CAPSTONE_CI_GATE.templatePath, 'utf8');
   assert.match(workflow, /permissions:\n  contents: read/);
   assert.match(workflow, /persist-credentials: false/);

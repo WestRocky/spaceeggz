@@ -2,7 +2,7 @@
 
 Copy this folder into a public GitHub repository. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation of `memory.py`. The suite has 8 required tests and a tamper check. The only completion step is a verified GitHub Actions run. Concept checks and the in-browser lab are optional practice. This is not hiring evidence.
 
-Run the tests locally. They are the spec.
+Run the tests locally. They are the spec. Keep the test files, `required_tests.json`, and tamper-check scripts unmodified. Do not add extra Python or JavaScript helper modules. Notes belong in `docs/`.
 
 The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.
 
@@ -30,7 +30,8 @@ The starter docstring requires a return dict with these keys:
 Fail-closed behavior the tests check:
 
 - `len(shortTerm)` equals `shortTermLimit` when the conversation is longer than that limit
-- under a tight budget, either `tokens` is at most the budget or `shortTerm` has length 1
+- under a tight budget, `tokens` is at most `tokenBudget`
+- under that same tight budget, `shortTerm` has length 1
 - a required key returns the latest non-invented value
 - a fact marked `stale` appears in `forgotten` and is absent from `memory`
 - a required fact still present after compaction remains in `memory`

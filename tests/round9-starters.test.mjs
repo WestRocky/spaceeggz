@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { BUILDER_CI_GATES, CAPSTONE_CI_GATE, verifyBuilderCiRun } from '../functions/_lib/builderCiVerify.js';
+import { pinnedTemplateText, templateTreeResponse } from './helpers/pinnedTemplateFiles.mjs';
 
 const REFERENCE_COMMIT = 'd3aa85e90cb3c0dc870fb86c561c876cc21d1fb4';
 const HEAD_SHA = 'cccccccccccccccccccccccccccccccccccccccc';
@@ -101,6 +102,8 @@ function mockVerifyFetch(gate, files) {
     if (href.endsWith(`/repos/octocat/${gate.lessonId}`)) {
       return new Response(JSON.stringify({ private: false }), { status: 200 });
     }
+    const tree = templateTreeResponse(gate, href);
+    if (tree) return tree;
     if (href.includes(`/contents/${gate.workflow}`)) {
       return new Response(JSON.stringify(githubContents(readFileSync(gate.templatePath, 'utf8'))), { status: 200 });
     }
@@ -108,6 +111,10 @@ function mockVerifyFetch(gate, files) {
       if (href.includes(`/contents/${path}`)) {
         return new Response(JSON.stringify(githubContents(text)), { status: 200 });
       }
+    }
+    const pinned = pinnedTemplateText(gate, href);
+    if (pinned != null) {
+      return new Response(JSON.stringify(githubContents(pinned)), { status: 200 });
     }
     if (href.includes('/actions/runs/55/artifacts') || href.includes('/actions/artifacts/')) {
       throw new Error('implementation defense must fail before artifact download');

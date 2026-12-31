@@ -42,6 +42,7 @@ migrations/0004_capstone.sql
 migrations/0005_rate_limit.sql
 migrations/0006_tier2_attestations.sql
 migrations/0011_public_profiles.sql
+migrations/0012_gate_results_detail.sql
 wrangler.toml           Pages + D1 binding `DB` + Workers AI binding `AI`
 ```
 
@@ -87,6 +88,8 @@ npx wrangler d1 migrations apply spaceeggz-agentbox-db --remote
 `0006_tier2_attestations.sql` is additive. It creates `tier2_attestations` for verified external OIDC/Cosign grader records. Existing operator profiles keep working when the table is empty.
 
 `0011_public_profiles.sql` is additive. It creates `public_profiles` for opt-in public portfolios. Publishing stays off until the signed-in user opts in.
+
+`0012_gate_results_detail.sql` is additive. It adds a nullable `detail` JSON column on `gate_results` so a verified capstone build can record which recommended rooms were still incomplete at verification time. Production has no `d1_migrations` table. Apply this file manually.
 
 ### Study Bot (Cloudflare Workers AI)
 
