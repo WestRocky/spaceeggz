@@ -87,7 +87,7 @@ window.AgentBox.BeginnerHandsOn = (function () {
           <button type="button" class="btn btn-primary btn-sm" data-beginner-run="${escapeHtml(labId)}">Submit for grading</button>
           <button type="button" class="btn btn-sm" data-beginner-copy="${escapeHtml(labId)}">Copy starter</button>
         </div>
-        ${st.result ? `<p class="beginner-lab-feedback ${st.ok ? 'is-pass' : 'is-fail'}" data-beginner-self-check role="status">${escapeHtml(st.result)}</p>` : ''}
+        ${st.result ? `<p class="beginner-lab-feedback ${st.ok ? 'is-pass' : 'is-fail'}" data-beginner-self-check role="status" aria-live="polite">${escapeHtml(st.result)}</p>` : ''}
       </div>
     `;
   }

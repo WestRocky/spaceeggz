@@ -1,4 +1,4 @@
-/* SpaceEggz // Shared focus management for account and local-state dialogs */
+/* SpaceEggz dialog focus management */
 (function () {
   const dialogs = [
     { root: 'auth-modal', close: 'auth-close-btn' },
@@ -56,7 +56,6 @@
         if (open && index === -1) {
           previous.set(d.root, document.activeElement);
           stack.push(d.root);
-          // All dialogs share one layer; the most recently opened dialog must be last in body.
           const overlay = d.root === 'local-state-modal' ? document.getElementById('local-state-overlay') : el;
           if (overlay && (overlay.parentElement !== document.body || document.body.lastElementChild !== overlay)) {
             document.body.appendChild(overlay);
@@ -93,7 +92,6 @@
       backdrop?.addEventListener('click', () => document.getElementById(d.close)?.click());
     });
 
-    // Local state keeps its existing dialog element; the wrapper supplies its backdrop.
     const overlay = document.getElementById('local-state-overlay');
     overlay?.addEventListener('click', (e) => {
       if (e.target === overlay) document.getElementById('local-state-close')?.click();
@@ -146,7 +144,6 @@
     const dots = Array.from(footer.querySelectorAll('.site-footer-meta-dot'));
     function layout() {
       dots.forEach((dot) => dot.classList.remove('is-wrapped'));
-      // If the full row does not fit, lay out each segment without dangling separators.
       const total = items.reduce((sum, item) => sum + item.getBoundingClientRect().width, 0) +
         dots.reduce((sum, dot) => {
           const cs = getComputedStyle(dot);
@@ -162,5 +159,19 @@
   }
   document.addEventListener('DOMContentLoaded', initFooter);
 
+  function markScrollPres() {
+    document.querySelectorAll('pre').forEach((pre) => {
+      if (!pre.getAttribute || (pre.scrollWidth <= pre.clientWidth + 1 && pre.scrollHeight <= pre.clientHeight + 1)) return;
+      if (!pre.hasAttribute('tabindex')) pre.tabIndex = 0;
+      if (!pre.getAttribute('aria-label') && !pre.getAttribute('aria-labelledby')) pre.setAttribute('aria-label', 'Scrollable code sample');
+    });
+  }
+  function initA11yHelpers() {
+    markScrollPres();
+    const main = document.getElementById('main-content');
+    if (main && window.MutationObserver) new MutationObserver(markScrollPres).observe(main, { childList: true, subtree: true });
+    window.addEventListener('resize', markScrollPres);
+  }
   document.addEventListener('DOMContentLoaded', init);
+  document.addEventListener('DOMContentLoaded', initA11yHelpers);
 })();

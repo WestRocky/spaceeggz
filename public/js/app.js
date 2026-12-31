@@ -1334,7 +1334,7 @@ window.AgentBox.App = (function () {
               <div class="progress-fill" style="width:${prog.pct}%"></div>
             </div>
           </div>
-          ${prevHref ? `<a class="btn btn-sm" href="${escapeHtml(prevHref)}" ${prevRoom && room.id !== 'room-00' ? `data-open-room="${prevRoom.id}"` : ''} title="${prevRoom ? prevRoom.title : 'Foundations Primer'}" aria-label="Previous room">‹ Prev</a>` : ''}
+          ${prevHref ? `<a class="btn btn-sm" href="${escapeHtml(prevHref)}" ${prevRoom && room.id !== 'room-00' ? `data-open-room="${prevRoom.id}"` : ''} title="${prevRoom ? prevRoom.title : 'Foundations Primer'}" aria-label="Previous room ‹ Prev">‹ Prev</a>` : ''}
           ${nextHref ? `<a class="btn btn-cyan btn-sm" href="${escapeHtml(nextHref)}" ${nextRoom && room.id !== 'beginner-03' ? `data-open-room="${nextRoom.id}"` : ''} title="${room.id === 'beginner-03' ? 'Foundations Primer' : (nextRoom && nextRoom.title) || ''}" aria-label="Next room">${nextLabel}</a>` : ''}
         </div>
       </div>
