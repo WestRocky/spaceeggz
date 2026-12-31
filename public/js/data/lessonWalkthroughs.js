@@ -1,4 +1,4 @@
-/* SpaceEggz lesson walkthroughs for BUILDER-04 through BUILDER-08 and the capstone. */
+/* SpaceEggz lesson walkthroughs for BUILDER-03 through BUILDER-08 and the capstone. */
 window.AgentBox = window.AgentBox || {};
 
 function escapeWalkthrough(value) {
@@ -31,6 +31,18 @@ function walkthroughFigure(title, steps, caption) {
 }
 
 const LESSON_WALKTHROUGHS = {
+  "builder-03": {
+    heading: "How fail-closed evals and baseline regressions are checked",
+    html: `<p>BUILDER-03 runs 20 fixed tasks from <code>tasks.json</code>. Each task has an id, a category, and an expected behavior. The harness fails closed when a task is missing, duplicated, or renamed, or when the agent raises. Ignored tool results, uncited claims, unretrieved citations, max-step overruns, unsafe tool arguments, and wrong refusals all fail the matching case.</p>
+${walkthroughFigure("Eval run, baseline, and regression report", [
+  { label: "20 tasks" },
+  { label: "evaluate", sub: "per-task ok" },
+  { label: "baseline", sub: "prior pass", tone: "warn" },
+  { label: "regression", tone: "bad" }
+], "The harness scores each task, then compares the run to baseline_results.json. A previously passing task that now fails is a regression.")}
+<p><code>baseline_results.json</code> records that every canonical task previously passed. <code>compare_to_baseline</code> reports a regression when a baseline pass is no longer ok. The comparison uses task ids and boolean results. It does not call a model and it does not use an LLM as a judge. A matching run reports an empty regression list. Flipping one previously passing task must name that task id.</p>
+<p>Pitfalls are treating a current failure as a pass, ignoring the baseline file, and scoring with a live model. The 21 pytest cases are the spec: 20 task checks plus the regression case. This page does not publish a solution.</p>`
+  },
   "builder-04": {
     heading: "How memory and compaction are checked",
     html: `<p>BUILDER-04 keeps two stores. The short-term buffer holds only the last <code>shortTermLimit</code> conversation turns. Long-term memory holds facts keyed by name. A later fact with the same key replaces the earlier value, which is why the city tests expect Boulder after Denver. A fact marked stale is dropped: the tests require <code>old_city</code> in <code>forgotten</code> and absent from <code>memory</code>.</p>
@@ -70,14 +82,14 @@ ${walkthroughFigure("Planner worker reviewer loop", [
   "builder-07": {
     heading: "How spans, cost, and budget alarms are checked",
     html: `<p>BUILDER-07 scores a trace payload. Each span has an id, a parent id, a model name, and prompt and completion token counts. A root span has a null parent. The tests expect <code>roots</code> of <code>["root"]</code> and <code>spanCount</code> of 2 on the fixture. Child spans roll up: the token total is 180, which is 100+50 on the root plus 20+10 on the child.</p>
-${walkthroughFigure("Span tree to cost and budget flag", [
+${walkthroughFigure("Span tree to cost, latency, and budget flag", [
   [{ label: "root span" }, { label: "child span" }],
   { label: "tokens" },
-  { label: "price table", tone: "warn" },
+  { label: "latencyMs", tone: "warn" },
   { label: "cost / alarm", tone: "ok" }
-], "Spans form a tree. Tokens roll up. The price table produces costUsd. A missing price fails closed.")}
+], "Spans form a tree. Tokens roll up. Each span reports latencyMs from an injected clock. A missing price fails closed.")}
 <p>Cost comes from the price table, not from character counts. The lesson tests require <code>costUsd</code> greater than 0 when prices exist. A tiny budget sets <code>overBudget</code> true. A large budget sets it false. Empty prices fail closed: <code>missingPrice</code> is true and <code>overBudget</code> is true. A repeat call must match.</p>
-<p>Pitfalls are dropping the child span from the token total, guessing a price, treating a missing price as zero cost, and leaving <code>overBudget</code> false when the price is missing. The eight pytest cases are the spec. This page does not publish a solution.</p>`
+<p>Each span also reports a non-negative <code>latencyMs</code>. Tests inject a deterministic clock, so duration is not wall-clock time. With clock ticks 0, 2, 7, 12 the child lasts 5 ms and the root lasts 12 ms. The root duration must cover the child. Pitfalls are dropping the child span, guessing a price, treating a missing price as zero cost, omitting <code>latencyMs</code>, and using wall-clock time. The ten pytest cases are the spec. This page does not publish a solution.</p>`
   },
   "builder-08": {
     heading: "How the pinned container and run endpoint are checked",
@@ -89,7 +101,7 @@ ${walkthroughFigure("Health, auth, and the run endpoint", [
   { label: "logs", tone: "warn" }
 ], "The container answers health without auth. Mutating /v1/run fails closed without a bearer token.")}
 <p><code>POST /v1/run</code> fails closed. No authorization returns 401. A bearer token of <code>lab-token</code> with a missing goal returns 400. A missing idempotency key returns 400. When <code>elapsedMs</code> exceeds <code>timeoutMs</code>, the handler returns 504. The first successful call with a key returns 200. A second call with the same key sets <code>replayed</code> true. The starter docstring also requires structured logs on that mutating path.</p>
-<p>Pitfalls are putting auth on <code>/health</code>, accepting a mutating call with no token, ignoring the idempotency key, and treating a timeout as success. The Node tests call <code>handleRequest</code> directly and, when Docker is present, build the image. Those tests are the spec. This page does not publish a solution.</p>`
+<p>Pitfalls are putting auth on <code>/health</code>, accepting a mutating call with no token, ignoring the idempotency key, and treating a timeout as success. The Node tests call <code>handleRequest</code> directly and, when Docker is present, build the image. Those tests are the spec. This is a single container; it does not cover secrets management, multiple instances, or rollback. This page does not publish a solution.</p>`
   },
   capstone: {
     heading: "How the capstone pieces combine",

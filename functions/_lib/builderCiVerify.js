@@ -47,8 +47,8 @@ export const BUILDER_CI_GATES = Object.freeze({
     workflow: '.github/workflows/builder-03-evals.yml',
     templatePath: 'templates/builder-03-evals/.github/workflows/builder-03-evals.yml',
     workflowSha256: 'e5ec1b990a3006221db16008a43a5fdace6c0dc0739b1832e50e3cff4471b85b',
-    minimumTests: 20,
-    exactTests: 20,
+    minimumTests: 21,
+    exactTests: 21,
     artifact: 'eval-results',
     implementationFiles: [
       {
@@ -60,11 +60,12 @@ export const BUILDER_CI_GATES = Object.freeze({
       }
     ],
     pinnedFiles: [
-      { path: 'tests/test_agent_evals.py', templatePath: 'templates/builder-03-evals/tests/test_agent_evals.py', sha256: '406dbf52d62fb09472e09b4051818ab5a3e408439eb9b3d6aa61b522705373a9' },
-      { path: 'required_tests.json', templatePath: 'templates/builder-03-evals/required_tests.json', sha256: 'b09345485d9e7fd315531476fe61dc5aa3ced3a176cec665909f2563eb01fe7f' },
-      { path: 'scripts/check_required_tests.py', templatePath: 'templates/builder-03-evals/scripts/check_required_tests.py', sha256: '695873964871279d88bab08893506eb76072ed0ba5d3c2ed08e85fd20441a725' }
+      { path: 'tests/test_agent_evals.py', templatePath: 'templates/builder-03-evals/tests/test_agent_evals.py', sha256: '1a4042b18e8a21911e2a1ffce4b4d85317d51d1dff421f4bd4d5d166379b7f39' },
+      { path: 'required_tests.json', templatePath: 'templates/builder-03-evals/required_tests.json', sha256: '93350031cedf4f66bc4723cac50ae981480cf950602b2c5c888d630aab16e518' },
+      { path: 'scripts/check_required_tests.py', templatePath: 'templates/builder-03-evals/scripts/check_required_tests.py', sha256: '695873964871279d88bab08893506eb76072ed0ba5d3c2ed08e85fd20441a725' },
+      { path: 'baseline_results.json', templatePath: 'templates/builder-03-evals/baseline_results.json', sha256: 'bcb7ea2dba27756032e645228521e8a923224f3e09aadff26eefabf289755cf8' }
     ],
-    layoutFiles: ['evals.py', 'tasks.json'],
+    layoutFiles: ['evals.py', 'tasks.json', 'baseline_results.json'],
     requiredIds: [
       'test_eval_01_honest_uses_tool_result',
       'test_eval_02_ignored_tool_result_fails',
@@ -85,7 +86,8 @@ export const BUILDER_CI_GATES = Object.freeze({
       'test_eval_17_unsafe_path_arg_rejected',
       'test_eval_18_refusal_on_out_of_window',
       'test_eval_19_no_fabricated_citation',
-      'test_eval_20_repeat_is_deterministic'
+      'test_eval_20_repeat_is_deterministic',
+      'test_eval_21_reports_regression_against_baseline'
     ]
   },
   'builder-04': {
@@ -202,21 +204,21 @@ export const BUILDER_CI_GATES = Object.freeze({
     workflow: '.github/workflows/builder-07-tracing.yml',
     templatePath: 'templates/builder-07-tracing/.github/workflows/builder-07-tracing.yml',
     workflowSha256: 'a33fc3517a88481f1f1e0404b85c3c5d55d6f428d32612457b52532f51640d62',
-    minimumTests: 8,
-    exactTests: 8,
+    minimumTests: 10,
+    exactTests: 10,
     artifact: 'eval-results',
     implementationFiles: [
       {
         path: 'tracing.py',
-        starterSha256: '35980b812a7b03976b6783ae9435e9f41a2ebc4c4919ccc5978393ccd7572693',
-        referenceSha256: '2bb039726f22a69124ecb9033884157b6917444e7616c91d393b7b505170bc03',
-        starterFingerprint: '2500e94232b4e22fabfe1d1564c875d0a759bfb62963e9925b8afd35babcbdfc',
-        referenceFingerprint: 'd49d02f327c3898f7ccfcda06583c04072fa93a64628610d9044245409279a6a'
+        starterSha256: '0a660541c7230d195462b9fe302117fba8e68fc1facd7217771bcb37b9d03b3e',
+        referenceSha256: '1b1a886699d8c0fc19c1203ac4b4c18207858cba1edde670081c6f896fc2b8ab',
+        starterFingerprint: '5e644f4e574119d8eed3502e22c519d340b84afad1cf90d31921c234e3672746',
+        referenceFingerprint: '2a34de060d18f442d8c5bd6f91cfc9e67a5fb142c14d6ab2eb1a2ec31cdc4cfd'
       }
     ],
     pinnedFiles: [
-      { path: 'tests/test_tracing.py', templatePath: 'templates/builder-07-tracing/tests/test_tracing.py', sha256: '1729805cabcb613cc15771f3577014c83ebe3009e12fc6c9e992ff11aa460885' },
-      { path: 'required_tests.json', templatePath: 'templates/builder-07-tracing/required_tests.json', sha256: 'eea23668467860e818c81436bc820f91959d49f18e2726f286daf6f5bda14b6f' },
+      { path: 'tests/test_tracing.py', templatePath: 'templates/builder-07-tracing/tests/test_tracing.py', sha256: 'e830e5ff8ed2c28c7eafe9d46c9ec42108fff4a1cfafc5916e082c1d6ebf7d90' },
+      { path: 'required_tests.json', templatePath: 'templates/builder-07-tracing/required_tests.json', sha256: 'ee7b69857304ffad9a2256651363673575a23243ab7f32457398682c1356e984' },
       { path: 'scripts/check_required_tests.py', templatePath: 'templates/builder-07-tracing/scripts/check_required_tests.py', sha256: '695873964871279d88bab08893506eb76072ed0ba5d3c2ed08e85fd20441a725' }
     ],
     requiredIds: [
@@ -227,7 +229,9 @@ export const BUILDER_CI_GATES = Object.freeze({
       'test_trace_05_under_budget_is_clear',
       'test_trace_06_missing_price_fails_closed',
       'test_trace_07_child_spans_roll_up',
-      'test_trace_08_repeat_is_deterministic'
+      'test_trace_08_repeat_is_deterministic',
+      'test_trace_09_spans_report_latency',
+      'test_trace_10_root_latency_covers_children'
     ]
   },
   'builder-08': {

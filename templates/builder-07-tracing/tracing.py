@@ -5,10 +5,13 @@ own passing implementation.
 """
 
 
-def score_trace(payload):
-    """Build a span tree, count tokens, price model spans, and flag budget alarms.
+def score_trace(payload, clock=None):
+    """Build a span tree, count tokens, price model spans, record latency, and flag budget alarms.
 
-    Contract: return spanCount, roots, tokens, costUsd, overBudget, and
-    missingPrice. A missing price fails closed. A repeat run is deterministic.
+    Contract: return spanCount, roots, tokens, costUsd, overBudget,
+    missingPrice, spans, and latencyMs. Each span needs a non-negative
+    latencyMs. Root duration must cover its children. Duration comes from
+    an injected clock or payload clockMs so a repeat run is deterministic.
+    A missing price fails closed.
     """
     raise NotImplementedError("STARTER: implement score_trace")

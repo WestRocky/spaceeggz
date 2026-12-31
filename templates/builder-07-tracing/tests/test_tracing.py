@@ -9,11 +9,38 @@ from tracing import score_trace
 PAYLOAD = {
     "budgetUsd": 0.01,
     "prices": {"small": {"prompt": 0.001, "completion": 0.002}},
+    "clockMs": [0, 2, 7, 12],
     "spans": [
         {"id": "root", "parentId": None, "model": "small", "promptTokens": 100, "completionTokens": 50},
         {"id": "child", "parentId": "root", "model": "small", "promptTokens": 20, "completionTokens": 10},
     ],
 }
+
+
+class SequenceClock:
+    """Deterministic injected clock. Tests must not use wall-clock time."""
+
+    def __init__(self, ticks):
+        self._ticks = list(ticks)
+        self._index = 0
+
+    def __call__(self):
+        if self._index >= len(self._ticks):
+            raise AssertionError("injected clock exhausted")
+        value = self._ticks[self._index]
+        self._index += 1
+        return value
+
+
+def _span_latency(result, span_id):
+    spans = result.get("spans")
+    assert isinstance(spans, list), "score_trace must return a spans list with latencyMs"
+    match = next((row for row in spans if isinstance(row, dict) and row.get("id") == span_id), None)
+    assert match is not None, f"missing span {span_id}"
+    latency = match.get("latencyMs")
+    assert isinstance(latency, (int, float)) and not isinstance(latency, bool), f"{span_id} latencyMs must be a number"
+    assert latency >= 0, f"{span_id} latencyMs must be non-negative"
+    return float(latency)
 
 
 def test_trace_01_builds_span_tree():
@@ -57,3 +84,23 @@ def test_trace_07_child_spans_roll_up():
 
 def test_trace_08_repeat_is_deterministic():
     assert score_trace(PAYLOAD) == score_trace(PAYLOAD)
+
+
+def test_trace_09_spans_report_latency():
+    clock = SequenceClock([0, 2, 7, 12])
+    result = score_trace(PAYLOAD, clock=clock)
+    root_latency = _span_latency(result, "root")
+    child_latency = _span_latency(result, "child")
+    assert root_latency == 12
+    assert child_latency == 5
+    assert result.get("latencyMs") == root_latency
+
+
+def test_trace_10_root_latency_covers_children():
+    clock = SequenceClock([10, 12, 18, 25])
+    result = score_trace(PAYLOAD, clock=clock)
+    root_latency = _span_latency(result, "root")
+    child_latency = _span_latency(result, "child")
+    assert root_latency >= child_latency
+    assert root_latency == 15
+    assert child_latency == 6

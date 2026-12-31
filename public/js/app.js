@@ -907,6 +907,7 @@ window.AgentBox.App = (function () {
           <p class="muted" style="margin:6px 0 0;font-size:13px;">
             Beginner rooms and BUILDER-01 through BUILDER-02 stay unlocked for practice and have no CI attestation. BUILDER-03 through BUILDER-08 require verified practice CI runs, which are not Cosign attestations. After BEGINNER-03, complete the Engineering Foundations Primer and Builder track before ROOM-00 unless you already know the prerequisites. Sequential pacing guardrails keep ROOM-01 through ROOM-09 submission and attestation locked until the previous production room has server-verified grades or a verified CI attestation. Locked production rooms can still be opened as a read-only preview. Tamper-evident verification runs separately via GitHub PoW CI receipts.
           </p>
+          <p class="muted" data-not-in-path style="margin:6px 0 0;font-size:13px;">Not in this path: streaming, latency budgets beyond the BUILDER-07 basics, production vector search, multi-instance deploy.</p>
           <nav class="track-switcher" aria-label="Learning tracks" data-track-switcher>
             <a class="btn btn-sm ${!activeTrack ? 'btn-primary' : ''}" href="/learning-path">All tracks</a>
             ${((reg && Array.isArray(reg.learningPathOrder)) ? reg.learningPathOrder : ['beginner', 'foundations', 'builder', 'intermediate', 'mastery']).map((id) => {
@@ -1286,7 +1287,7 @@ window.AgentBox.App = (function () {
         </section>
         ${window.AgentBox && typeof window.AgentBox.renderLessonWalkthroughHtml === 'function' ? window.AgentBox.renderLessonWalkthroughHtml(room.id) : ''}
         ${room.disclaimer ? `<p>${escapeHtml(room.disclaimer)}</p>` : ''}
-        <p data-repo-allowlist>${escapeHtml((registryApi() && registryApi().repoAllowlistSentence) || '')}</p>
+        <p data-repo-allowlist>${escapeHtml((registryApi() && ((registryApi().repoAllowlistSentenceFor && registryApi().repoAllowlistSentenceFor(room.id)) || registryApi().repoAllowlistSentence)) || '')}</p>
         <section class="panel" data-verified-run-looks-like="${escapeHtml(room.id)}">
           <h2>What a verified run looks like</h2>
           <p>No public example run is published yet. The verifier checks that the repository is public, the pinned workflow hash at the run <code>head_sha</code> matches the template, the <code>eval-results</code> JUnit artifact is present, the exact required test IDs are present, skips and failures are zero, and the run is a recent successful run. After success, the lesson is marked complete from that verified CI run. That completion is not a certification. Control Mapping Targets only — not a certification.</p>

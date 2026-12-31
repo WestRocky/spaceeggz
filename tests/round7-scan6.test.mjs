@@ -290,7 +290,7 @@ test('browser lab results alone cannot record builder CI completions or issue a 
     const graded = gradeSubmission({ questionId: id, kind: 'lab', outputs: { ok: true } });
     assert.equal(graded.ok, false, id);
   }
-  assert.equal(BUILDER_CI_GATES['builder-03'].exactTests, 20);
+  assert.equal(BUILDER_CI_GATES['builder-03'].exactTests, 21);
 });
 
 test('homepage JavaScript budgets stay bounded before and after deferred boot', () => {

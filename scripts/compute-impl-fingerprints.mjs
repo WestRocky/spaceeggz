@@ -1,16 +1,15 @@
 #!/usr/bin/env node
 /**
  * Dev-only helper: print raw and normalized fingerprints for shipped starters
- * and the d3aa85e9 reference implementations. Reads reference source from git
+ * and the registered reference implementations. Reads reference source from git
  * history and does not write those files into public/ or templates/.
+ * BUILDER-07 uses the latency reference snapshot; other files stay at d3aa85e9.
  */
 
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import { fingerprintImplementation } from '../functions/_lib/implFingerprint.js';
-
-const REFERENCE_COMMIT = 'd3aa85e90cb3c0dc870fb86c561c876cc21d1fb4';
+import { referenceText } from '../tests/helpers/referenceCommits.mjs';
 
 const FILES = [
   ['builder-03', 'agent.py', 'templates/builder-03-evals/agent.py'],
@@ -29,14 +28,6 @@ const FILES = [
 
 function sha256(text) {
   return createHash('sha256').update(text).digest('hex');
-}
-
-function referenceText(relPath) {
-  const shown = spawnSync('git', ['show', `${REFERENCE_COMMIT}:${relPath}`], { encoding: 'utf8' });
-  if (shown.status !== 0) {
-    throw new Error(shown.stderr || `unable to read ${relPath} from ${REFERENCE_COMMIT}`);
-  }
-  return shown.stdout;
 }
 
 for (const [lessonId, filePath, diskPath] of FILES) {

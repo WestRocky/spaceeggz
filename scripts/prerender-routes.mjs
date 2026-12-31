@@ -30,6 +30,7 @@ import {
   capstoneGate,
   copyCheckSentence,
   repoAllowlistSentence,
+  repoAllowlistSentenceFor,
   capstoneRecordPrereqSentence,
   foundationsPytestBackSentence
 } from "../public/js/data/rooms.config.js";
@@ -305,7 +306,7 @@ function lessonBody(room) {
         <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
         <p>The only completion step is a verified GitHub Actions run of your copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/${escapeHtml(folder.replace(/\/$/, ""))}">${escapeHtml(folder)}</a>. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation. Concept checks and the browser lab are optional practice. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
         <p>${escapeHtml(copyCheckSentence)}</p>
-        <p data-repo-allowlist>${escapeHtml(repoAllowlistSentence)}</p>
+        <p data-repo-allowlist>${escapeHtml(repoAllowlistSentenceFor(room.id))}</p>
       </section>`
     : "";
   return `${room.id === "room-00" ? `<section class="panel" data-room00-builder-notice><p><strong>Builder track recommended.</strong> Finish BUILDER-01 through BUILDER-08 first unless you already build agents. ROOM-00 stays open. This is a self-claim. It is not a placement result. <a href="/builder">Open the Builder track →</a></p></section>` : ""}
@@ -413,7 +414,7 @@ function fallbackHtml(meta) {
       <div class="eyebrow">${escapeHtml(lesson.code)}</div>
       <h1>${escapeHtml(meta.h1)}</h1>
       <p>${escapeHtml(lesson.summary)}</p>
-      <p>${escapeHtml(lesson.disclaimer || "Server-graded practice. Not hiring evidence.")}</p>${builderTemplateFolder(lesson) ? `\n      <p data-repo-allowlist>${escapeHtml(repoAllowlistSentence)}</p>` : ""}
+      <p>${escapeHtml(lesson.disclaimer || "Server-graded practice. Not hiring evidence.")}</p>${builderTemplateFolder(lesson) ? `\n      <p data-repo-allowlist>${escapeHtml(repoAllowlistSentenceFor(lesson.id))}</p>` : ""}
       ${gradingPlanFor(lesson) ? `<p class="muted" data-grading-plan="${escapeHtml(lesson.id)}">${escapeHtml(gradingPlanFor(lesson).summary)}</p>` : ""}
       ${renderLessonWalkthroughHtml(lesson.id) ? `${renderLessonWalkthroughHtml(lesson.id)}\n      ` : ""}${lessonBody(lesson)}
       ${fallbackButton(path)}
@@ -499,6 +500,7 @@ function fallbackHtml(meta) {
       <h1>Learning Path</h1>
       <p data-curriculum-hours>${escapeHtml(curriculumLabel())}</p>
       <p>Beginner rooms and BUILDER-01 through BUILDER-02 stay unlocked for practice and have no CI attestation. BUILDER-03 through BUILDER-08 require verified practice CI runs, which are not Cosign attestations. After BEGINNER-03, complete the Engineering Foundations Primer and Builder track before ROOM-00 unless you already know the prerequisites. ROOM-01 through ROOM-09 stay locked for submission until the previous production room is complete. Locked rooms remain available as read-only previews.</p>
+      <p data-not-in-path>Not in this path: streaming, latency budgets beyond the BUILDER-07 basics, production vector search, multi-instance deploy.</p>
       ${sections}
       ${fallbackButton(path)}
     </section>`;

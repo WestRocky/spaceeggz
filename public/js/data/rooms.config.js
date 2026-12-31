@@ -246,8 +246,8 @@ const ROOMS = [
       sourceFiles: ["evals.py", "agent.py"],
       testFile: "tests/test_agent_evals.py",
       groups: [],
-      minimumTests: 20,
-      exactTests: 20,
+      minimumTests: 21,
+      exactTests: 21,
       artifact: "eval-results",
       unavailableReason: "Practice CI gate. Not Cosign-attested hiring evidence."
     }
@@ -358,7 +358,7 @@ const ROOMS = [
     digestPrefix: null,
     starterArtifact: "builder-07-tracing",
     traceReplays: [],
-    ci: practiceCi(".github/workflows/builder-07-tracing.yml", "tests/test_tracing.py", 8, "eval-results")
+    ci: practiceCi(".github/workflows/builder-07-tracing.yml", "tests/test_tracing.py", 10, "eval-results")
   },
   {
     id: "builder-08",
@@ -851,7 +851,7 @@ function scriptsForRoute(path) {
     ];
     if (route.startsWith("/beginner")) scripts.push({ src: "/js/beginnerHandsOn.js" });
     if (route.startsWith("/builder") || route === "/placement") scripts.push({ src: "/js/builderHandsOn.js" });
-    if (/^\/builder\/0[4-8]$/.test(route)) scripts.push({ src: "/js/data/lessonWalkthroughs.js" });
+    if (/^\/builder\/0[3-8]$/.test(route)) scripts.push({ src: "/js/data/lessonWalkthroughs.js" });
     scripts.push(
       { src: "/js/sitePages.js" },
       { src: "/js/labSandbox.js" },
@@ -1085,6 +1085,12 @@ const CANONICAL_PRODUCTION_TITLES = {
 const COPY_CHECK_SENTENCE = "The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.";
 
 const REPO_ALLOWLIST_SENTENCE = "Verification allows the starter files, plus README.md, LICENSE, .gitignore, .gitattributes, and notes under docs/ whose names end in .md, .png, .jpg, .svg, or .txt. Extra files fail verification with a 422, including conftest.py, pytest.ini, pyproject.toml, setup.cfg, tox.ini, sitecustomize.py, usercustomize.py, .npmrc, files ending in .pth, helper modules, extra package.json files, node_modules, .pytest_cache, symlinks, and submodules. Put all implementation in the starter's existing implementation file(s).";
+const BUILDER03_BASELINE_PIN_SENTENCE = "baseline_results.json must not be edited.";
+
+function repoAllowlistSentenceFor(lessonId) {
+  if (lessonId === "builder-03") return `${REPO_ALLOWLIST_SENTENCE} ${BUILDER03_BASELINE_PIN_SENTENCE}`;
+  return REPO_ALLOWLIST_SENTENCE;
+}
 
 const CAPSTONE_RECORD_PREREQ_SENTENCE = "The Capstone — verified build record lists any recommended rooms (BUILDER-08, ROOM-00 through ROOM-09) that were not completed at verification, using the note \"Verified build. Recommended rooms not yet completed at verification: …\". A signed-out verify shows \"Prerequisite completion not checked (signed out).\"";
 
@@ -1113,12 +1119,12 @@ const ROOM_COPY = {
   },
   "builder-02": {
     summary: "Chunk a small corpus, compare BM25 with a tiny hashed embedding, rank with a hybrid score, and cite only retrieved chunk ids.",
-    disclaimer: "This builder room teaches hybrid retrieval. Hidden queries are graded on the server.",
+    disclaimer: "This builder room teaches hybrid retrieval. Hidden queries are graded on the server. This is a teaching ranker (BM25 + small hashed embedding); production retrieval uses a real embedding model and a vector index, which this lesson does not cover.",
     buildsOn: ["builder-01"]
   },
   "builder-03": {
     summary: "An eval fails when the agent ignores a tool result or cites a chunk it did not retrieve.",
-    disclaimer: "This builder room teaches fail-closed agent evals. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-03-evals with at least 20 cases. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.",
+    disclaimer: "This builder room teaches fail-closed agent evals. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-03-evals with at least 21 cases, including a baseline regression check. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.",
     buildsOn: ["builder-02"]
   },
   "builder-04": {
@@ -1143,7 +1149,7 @@ const ROOM_COPY = {
   },
   "builder-08": {
     summary: "Deploy an agent behind HTTP with auth, validation, timeouts, retries, idempotency keys, health checks, and structured logs.",
-    disclaimer: "This builder room teaches serving an agent. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-08-deploy. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.",
+    disclaimer: "This builder room teaches serving an agent. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-08-deploy. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count. This is a single container; it does not cover secrets management, multiple instances, or rollback.",
     buildsOn: ["builder-07"]
   },
   "room-00": {
@@ -1737,8 +1743,8 @@ function assertRegistry() {
         if (!room.ci || room.ci.workflow !== ".github/workflows/builder-03-evals.yml") {
           errors.push("builder-03 must keep the builder-03-evals.yml practice workflow");
         }
-        if (!room.ci || room.ci.testFile !== "tests/test_agent_evals.py" || room.ci.minimumTests < 20) {
-          errors.push("builder-03 must keep the practice eval test file and a 20-case minimum");
+        if (!room.ci || room.ci.testFile !== "tests/test_agent_evals.py" || room.ci.minimumTests < 21) {
+          errors.push("builder-03 must keep the practice eval test file and a 21-case minimum");
         }
       } else if (["builder-04", "builder-05", "builder-06", "builder-07", "builder-08"].includes(room.id)) {
         if (!room.ci || !room.ci.workflow || !room.ci.testFile || room.ci.attested !== false) {
@@ -1892,6 +1898,7 @@ const api = {
   assertSurfaceCopy,
   copyCheckSentence: COPY_CHECK_SENTENCE,
   repoAllowlistSentence: REPO_ALLOWLIST_SENTENCE,
+  repoAllowlistSentenceFor,
   capstoneRecordPrereqSentence: CAPSTONE_RECORD_PREREQ_SENTENCE,
   foundationsPytestBackSentence: FOUNDATIONS_PYTEST_BACK_SENTENCE
 };
@@ -1940,6 +1947,7 @@ export {
   assertSurfaceCopy,
   COPY_CHECK_SENTENCE as copyCheckSentence,
   REPO_ALLOWLIST_SENTENCE as repoAllowlistSentence,
+  repoAllowlistSentenceFor,
   CAPSTONE_RECORD_PREREQ_SENTENCE as capstoneRecordPrereqSentence,
   FOUNDATIONS_PYTEST_BACK_SENTENCE as foundationsPytestBackSentence
 };

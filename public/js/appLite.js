@@ -74,7 +74,7 @@
           <h1>${escapeHtml(room.code)}: ${escapeHtml(room.title)}</h1>
           <p class="muted">${escapeHtml(room.summary)}</p>
           ${room.disclaimer ? `<p>${escapeHtml(room.disclaimer)}</p>` : ''}
-          ${builderFolder(roomId) ? `<p data-repo-allowlist>${escapeHtml((registry() && registry().repoAllowlistSentence) || '')}</p>` : ''}
+          ${builderFolder(roomId) ? `<p data-repo-allowlist>${escapeHtml((registry() && ((registry().repoAllowlistSentenceFor && registry().repoAllowlistSentenceFor(roomId)) || registry().repoAllowlistSentence)) || '')}</p>` : ''}
           ${plan ? `<p class="muted" data-grading-plan="${escapeHtml(room.id)}">${escapeHtml(plan.summary)}</p>` : ''}
         </div>
       </section>

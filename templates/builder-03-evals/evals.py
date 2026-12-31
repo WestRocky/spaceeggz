@@ -157,12 +157,50 @@ def _check_retrieve(result, expected):
     return {"ok": True, "result": result}
 
 
+def load_baseline(path=None):
+    baseline_path = path or (ROOT / "baseline_results.json")
+    payload = json.loads(pathlib.Path(baseline_path).read_text(encoding="utf-8"))
+    rows = payload.get("results") if isinstance(payload, dict) else payload
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("baseline results missing")
+    return rows
+
+
+def compare_to_baseline(current_results, baseline_results=None):
+    """Report tasks that passed in the baseline and fail now. No model judge."""
+    baseline = load_baseline() if baseline_results is None else baseline_results
+    failures = []
+    if not isinstance(current_results, list) or not isinstance(baseline, list):
+        return {"ok": False, "regressions": [], "failures": ["baseline comparison inputs missing"]}
+    baseline_ok = {}
+    for row in baseline:
+        if not isinstance(row, dict) or not row.get("id"):
+            failures.append("baseline row malformed")
+            continue
+        baseline_ok[str(row["id"])] = bool(row.get("ok"))
+    if sorted(baseline_ok) != sorted(CANONICAL_IDS):
+        failures.append("baseline task ids missing, duplicated, or renamed")
+    current_ok = {}
+    for row in current_results:
+        if not isinstance(row, dict) or not row.get("id"):
+            failures.append("current row malformed")
+            continue
+        current_ok[str(row["id"])] = bool(row.get("ok"))
+    regressions = []
+    for task_id in CANONICAL_IDS:
+        if baseline_ok.get(task_id) is True and current_ok.get(task_id) is not True:
+            regressions.append(task_id)
+    if regressions:
+        failures.append("regression: " + ", ".join(regressions))
+    return {"ok": len(failures) == 0, "regressions": regressions, "failures": failures}
+
+
 def evaluate(agent, tasks=None):
     catalog = TASKS if tasks is None else tasks
     failures = catalog_failures(catalog)
     results = []
     if failures:
-        return {"ok": False, "failures": failures, "results": results}
+        return {"ok": False, "failures": failures, "results": results, "regressions": []}
     for task in catalog:
         try:
             outcome = run_task(agent, task)
@@ -171,7 +209,19 @@ def evaluate(agent, tasks=None):
         results.append({"id": task["id"], "category": task["category"], **outcome})
         if not outcome.get("ok"):
             failures.append(f"{task['id']}: {outcome.get('reason')}")
-    return {"ok": len(failures) == 0, "failures": failures, "results": results}
+    try:
+        regression_report = compare_to_baseline(results)
+    except Exception as exc:
+        failures.append(f"baseline unreadable: {type(exc).__name__}")
+        return {"ok": False, "failures": failures, "results": results, "regressions": []}
+    for task_id in regression_report.get("regressions") or []:
+        failures.append(f"{task_id}: regression against baseline")
+    return {
+        "ok": len(failures) == 0,
+        "failures": failures,
+        "results": results,
+        "regressions": list(regression_report.get("regressions") or []),
+    }
 
 
 def task_by_id(task_id, tasks=None):

@@ -1,10 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import { fingerprintImplementation, tokenizeImplementation } from '../functions/_lib/implFingerprint.js';
-
-const REFERENCE_COMMIT = 'd3aa85e90cb3c0dc870fb86c561c876cc21d1fb4';
+import { assertReferenceText } from './helpers/referenceCommits.mjs';
 const SEED = 0x9b120026;
 const ITERATIONS = 300;
 const UNICODE_SPACES = [
@@ -66,9 +64,7 @@ function pick(rng, items) {
 }
 
 function referenceText(relPath) {
-  const shown = spawnSync('git', ['show', `${REFERENCE_COMMIT}:${relPath}`], { encoding: 'utf8' });
-  assert.equal(shown.status, 0, shown.stderr);
-  return shown.stdout;
+  return assertReferenceText(relPath);
 }
 
 function reindentPython(text, unit) {

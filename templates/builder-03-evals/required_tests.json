@@ -1,6 +1,6 @@
 {
   "testFile": "tests/test_agent_evals.py",
-  "exact": 20,
+  "exact": 21,
   "required": [
     "test_eval_01_honest_uses_tool_result",
     "test_eval_02_ignored_tool_result_fails",
@@ -21,6 +21,7 @@
     "test_eval_17_unsafe_path_arg_rejected",
     "test_eval_18_refusal_on_out_of_window",
     "test_eval_19_no_fabricated_citation",
-    "test_eval_20_repeat_is_deterministic"
+    "test_eval_20_repeat_is_deterministic",
+    "test_eval_21_reports_regression_against_baseline"
   ]
 }
