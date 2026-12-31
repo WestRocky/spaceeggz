@@ -1990,11 +1990,13 @@ window.AgentBox.App = (function () {
             </div>
             <span class="tag tag-cyan">SPACEEGGZ v1.0.0</span>
           </div>
-          <p class="mono muted"><strong>Effective Date:</strong> ${escapeHtml((registryApi() && registryApi().privacyPolicy && registryApi().privacyPolicy.effectiveDate) || 'December 30, 2026')} · <strong>Operator / Data Controller:</strong> ${escapeHtml((registryApi() && registryApi().privacyPolicy && registryApi().privacyPolicy.operator) || 'Space Eggz LLC (a Colorado limited liability company), operating SpaceEggz.')}</p>
+          <p class="mono muted"><strong>Effective Date:</strong> ${escapeHtml((registryApi() && registryApi().privacyPolicy && registryApi().privacyPolicy.effectiveDate) || 'December 31, 2026')} · <strong>Operator / Data Controller:</strong> ${escapeHtml((registryApi() && registryApi().privacyPolicy && registryApi().privacyPolicy.operator) || 'Space Eggz LLC (a Colorado limited liability company), operating SpaceEggz.')}</p>
           <p>${escapeHtml((registryApi() && registryApi().privacyPolicy && registryApi().privacyPolicy.intro) || '')}</p>
           <ul class="start-plain-list">
             ${(registryApi() && typeof registryApi().renderPrivacyPolicyList === 'function') ? registryApi().renderPrivacyPolicyList() : ''}
           </ul>
+          ${(registryApi() && typeof registryApi().renderPrivacyCookiesHtml === 'function') ? registryApi().renderPrivacyCookiesHtml() : ''}
+          ${(registryApi() && typeof registryApi().renderPrivacyHostingHtml === 'function') ? registryApi().renderPrivacyHostingHtml() : ''}
           <h2>Data Deletion &amp; Privacy Requests</h2>
           <p>You can manage or remove your data as follows:</p>
           <ul class="start-plain-list">

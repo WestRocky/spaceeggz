@@ -20,6 +20,8 @@ import {
   homepageSeo,
   privacyPolicy,
   renderPrivacyPolicyList,
+  renderPrivacyCookiesHtml,
+  renderPrivacyHostingHtml,
   glossaryTerms,
   gradingPlanFor,
   pageMeta,
@@ -446,6 +448,8 @@ function fallbackHtml(meta) {
       <ul class="start-plain-list">
         ${renderPrivacyPolicyList()}
       </ul>
+      ${renderPrivacyCookiesHtml()}
+      ${renderPrivacyHostingHtml()}
       <h2>Data Deletion &amp; Privacy Requests</h2>
       <p>Sign in and use Local state → Delete Account &amp; Cloud Data, or email privacy@spaceeggz.com. Security disclosures are governed by /.well-known/security.txt.</p>
       ${fallbackButton(path)}
