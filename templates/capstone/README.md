@@ -12,7 +12,7 @@ The suite combines:
 
 Keep the pinned workflow. Completion requires a verified GitHub Actions run that uploads the `eval-results` JUnit artifact. The writing stages on `/capstone` are the design-doc part of this capstone. This record is not a certification.
 
-Run the tests locally. They are the spec. Keep the test files, `required_tests.json`, and tamper-check scripts unmodified.
+Run the tests locally. They are the spec. Keep the test files, `required_tests.json`, and tamper-check scripts unmodified. Do not add extra Python or JavaScript helper modules. Notes belong in `docs/`.
 
 The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.
 

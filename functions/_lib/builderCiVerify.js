@@ -19,6 +19,19 @@ import {
 } from './completionRecords.js';
 
 const TEMPLATE_TEST_FILES_MODIFIED = 'Template test files were modified. Restore them from the template.';
+const TREE_UNREADABLE = 'The repository tree at the run head SHA could not be read.';
+const INERT_ROOT_FILES = new Set(['README.md', 'LICENSE', '.gitignore', '.gitattributes']);
+const DOC_FILE_RE = /^docs\/.+\.(md|png|jpg|svg|txt)$/i;
+const FORBIDDEN_BASENAMES = new Set([
+  'conftest.py',
+  'pytest.ini',
+  'pyproject.toml',
+  'setup.cfg',
+  'tox.ini',
+  'sitecustomize.py',
+  'usercustomize.py',
+  '.npmrc'
+]);
 
 const RUN_URL_RE = /^https:\/\/github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)\/actions\/runs\/(\d+)\/?$/;
 const RECENT_MS = 90 * 24 * 60 * 60 * 1000;
@@ -51,6 +64,7 @@ export const BUILDER_CI_GATES = Object.freeze({
       { path: 'required_tests.json', templatePath: 'templates/builder-03-evals/required_tests.json', sha256: 'b09345485d9e7fd315531476fe61dc5aa3ced3a176cec665909f2563eb01fe7f' },
       { path: 'scripts/check_required_tests.py', templatePath: 'templates/builder-03-evals/scripts/check_required_tests.py', sha256: '695873964871279d88bab08893506eb76072ed0ba5d3c2ed08e85fd20441a725' }
     ],
+    layoutFiles: ['evals.py', 'tasks.json'],
     requiredIds: [
       'test_eval_01_honest_uses_tool_result',
       'test_eval_02_ignored_tool_result_fails',
@@ -98,6 +112,7 @@ export const BUILDER_CI_GATES = Object.freeze({
       { path: 'required_tests.json', templatePath: 'templates/builder-04-memory/required_tests.json', sha256: 'c1814be216e5270c910b54fadbef29c0ce5ee99990c1a91cbdab6f060522c40c' },
       { path: 'scripts/check_required_tests.py', templatePath: 'templates/builder-04-memory/scripts/check_required_tests.py', sha256: '695873964871279d88bab08893506eb76072ed0ba5d3c2ed08e85fd20441a725' }
     ],
+    layoutFiles: ['package.json'],
     requiredIds: [
       'test_mem_01_keeps_short_term_limit',
       'test_mem_02_compacts_under_budget',
@@ -133,6 +148,7 @@ export const BUILDER_CI_GATES = Object.freeze({
       { path: 'required_tests.json', templatePath: 'templates/builder-05-mcp-server/required_tests.json', sha256: '793dcc077da30a827d1643d4f6710eac92d321d9413e0ab6b9e14076d0d5b2be' },
       { path: 'scripts/check_required_tests.mjs', templatePath: 'templates/builder-05-mcp-server/scripts/check_required_tests.mjs', sha256: '5eaadb8a2cfefe529b3c8e433f22f1912c1ba7e3478c6ae57bbca4187348e50a' }
     ],
+    layoutFiles: ['package.json'],
     requiredIds: [
       'initialize handshake',
       'tools/list returns drill tools',
@@ -238,6 +254,7 @@ export const BUILDER_CI_GATES = Object.freeze({
       { path: 'required_tests.json', templatePath: 'templates/builder-08-deploy/required_tests.json', sha256: 'aef38fea400870fc56184c87594ad47a4990a2b6fe5fe74b47a33b079f8068e1' },
       { path: 'scripts/check_required_tests.mjs', templatePath: 'templates/builder-08-deploy/scripts/check_required_tests.mjs', sha256: '5eaadb8a2cfefe529b3c8e433f22f1912c1ba7e3478c6ae57bbca4187348e50a' }
     ],
+    layoutFiles: ['Dockerfile', 'package.json'],
     requiredIds: [
       'health endpoint is open',
       'mutating request needs auth',
@@ -310,6 +327,7 @@ export const CAPSTONE_CI_GATE = Object.freeze({
       { path: 'required_tests.json', templatePath: 'templates/capstone/required_tests.json', sha256: '7581b8f30349be5bdb25559489d0630bc7d5963facb54dfec4d60eb99c6aee79' },
       { path: 'scripts/check_required_tests.py', templatePath: 'templates/capstone/scripts/check_required_tests.py', sha256: '695873964871279d88bab08893506eb76072ed0ba5d3c2ed08e85fd20441a725' }
     ],
+    layoutFiles: ['Dockerfile'],
     requiredIds: [
       'test_cap_01_memory_compacts_under_budget',
     'test_cap_02_required_facts_survive_compaction',
@@ -539,6 +557,77 @@ async function capstonePrerequisiteSnapshot(env, request) {
   }
 }
 
+function templateAllowedPaths(gate) {
+  const allowed = new Set([gate.workflow, ...INERT_ROOT_FILES]);
+  for (const file of gate.pinnedFiles || []) allowed.add(file.path);
+  for (const file of gate.implementationFiles || []) allowed.add(file.path);
+  for (const path of gate.layoutFiles || []) allowed.add(path);
+  return allowed;
+}
+
+function allowedDirectory(path, allowed) {
+  if (path === 'docs' || path.startsWith('docs/')) return true;
+  for (const allowedPath of allowed) {
+    if (allowedPath === path || allowedPath.startsWith(`${path}/`)) return true;
+  }
+  return false;
+}
+
+function explicitlyRejectedPath(path, allowed) {
+  const parts = String(path || '').split('/');
+  const base = parts[parts.length - 1] || '';
+  if (parts.includes('conftest.py') || parts.includes('.pytest_cache') || parts.includes('node_modules')) return true;
+  if (FORBIDDEN_BASENAMES.has(base)) return true;
+  if (base.endsWith('.pth')) return true;
+  if (base === 'package.json' && !allowed.has(path)) return true;
+  return false;
+}
+
+function layoutViolationMessage(paths) {
+  const shown = paths.slice(0, 5).join(', ');
+  return `Repository contains files outside the template layout: ${shown}. Remove them or move notes into docs/.`;
+}
+
+async function rejectUnexpectedRepositoryFiles(gate, parsed, headSha, env, fetchImpl) {
+  const treeRes = await githubFetch(
+    `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/git/trees/${headSha}?recursive=1`,
+    env,
+    fetchImpl,
+    gate.code
+  );
+  if (!treeRes.ok) return fail(422, TREE_UNREADABLE);
+  const treeJson = await readJson(treeRes.response);
+  if (!treeJson.ok) return fail(422, TREE_UNREADABLE);
+  if (treeJson.body && treeJson.body.truncated === true) return fail(422, TREE_UNREADABLE);
+  const entries = Array.isArray(treeJson.body && treeJson.body.tree) ? treeJson.body.tree : null;
+  if (!entries) return fail(422, TREE_UNREADABLE);
+
+  const allowed = templateAllowedPaths(gate);
+  const unexpected = [];
+  for (const entry of entries) {
+    const path = String(entry && entry.path || '');
+    if (!path) continue;
+    const mode = String(entry.mode || '');
+    const type = String(entry.type || '');
+    if (mode === '120000' || mode === '160000' || type === 'commit') {
+      unexpected.push(path);
+      continue;
+    }
+    if (explicitlyRejectedPath(path, allowed)) {
+      unexpected.push(path);
+      continue;
+    }
+    if (type === 'tree' || mode === '040000') {
+      if (!allowedDirectory(path, allowed)) unexpected.push(path);
+      continue;
+    }
+    if (allowed.has(path) || DOC_FILE_RE.test(path)) continue;
+    unexpected.push(path);
+  }
+  if (unexpected.length) return fail(422, layoutViolationMessage(unexpected));
+  return { ok: true };
+}
+
 async function rejectModifiedTemplateTests(gate, parsed, headSha, env, fetchImpl) {
   const files = Array.isArray(gate.pinnedFiles) ? gate.pinnedFiles : [];
   if (!files.length) return fail(422, TEMPLATE_TEST_FILES_MODIFIED);
@@ -623,6 +712,9 @@ export async function verifyBuilderCiRun(body, env, request, fetchImpl = fetch) 
   if (workflowHash !== gate.workflowSha256) {
     return fail(422, 'The workflow file at the run head SHA does not match the pinned lesson template.');
   }
+
+  const layoutCheck = await rejectUnexpectedRepositoryFiles(gate, parsed, headSha, env, fetchImpl);
+  if (!layoutCheck.ok) return layoutCheck;
 
   const pinnedTests = await rejectModifiedTemplateTests(gate, parsed, headSha, env, fetchImpl);
   if (!pinnedTests.ok) return pinnedTests;

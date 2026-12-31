@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { crc32 } from 'node:zlib';
 import { createMemoryD1, insertSession, insertUser } from './helpers/d1.mjs';
-import { pinnedTemplateText } from './helpers/pinnedTemplateFiles.mjs';
+import { pinnedTemplateText, templateTreeResponse } from './helpers/pinnedTemplateFiles.mjs';
 import { BUILDER_CI_GATES, CAPSTONE_CI_GATE, verifyBuilderCiRun } from '../functions/_lib/builderCiVerify.js';
 import { onRequestGet as completionRecords } from '../functions/api/completion-records.js';
 import { loadPublicProfile } from '../functions/_lib/publicProfile.js';
@@ -70,6 +70,8 @@ function mockGateFetch(gate, { tamperPath = '', tamperText = '' } = {}) {
     if (href.endsWith(`/repos/octocat/${gate.lessonId}`)) {
       return new Response(JSON.stringify({ private: false }), { status: 200 });
     }
+    const tree = templateTreeResponse(gate, href);
+    if (tree) return tree;
     if (href.includes(`/contents/${gate.workflow}`)) {
       return new Response(JSON.stringify(githubContents(readFileSync(gate.templatePath, 'utf8'))), { status: 200 });
     }
@@ -240,6 +242,57 @@ test('a missing template test file fails closed with the restore message', async
   assert.equal(result.error, TAMPER_MESSAGE);
 });
 
+function blob(path, mode = '100644', type = 'blob') {
+  return { path, mode, type, sha: 'cccccccccccccccccccccccccccccccccccccccc' };
+}
+
+function mockGateFetchWithTree(gate, extra) {
+  const base = mockGateFetch(gate);
+  return async (url) => {
+    const href = String(url);
+    const tree = templateTreeResponse(gate, href, extra);
+    if (tree) return tree;
+    return base(url);
+  };
+}
+
+test('clean template layouts and docs/notes.md pass tree allowlist checks', async () => {
+  for (const gate of GATES) {
+    const clean = await verifyGate(gate, mockGateFetch(gate));
+    assert.equal(clean.ok, true, `${gate.lessonId} clean: ${clean.error}`);
+    const docs = await verifyGate(gate, mockGateFetchWithTree(gate, { extraEntries: [blob('docs/notes.md')] }));
+    assert.equal(docs.ok, true, `${gate.lessonId} docs: ${docs.error}`);
+  }
+});
+
+test('added hook files, helper configs, links, and tree failures are rejected for every template', async () => {
+  const cases = [
+    { name: 'root conftest', extra: { extraEntries: [blob('conftest.py')] } },
+    { name: 'tests conftest', extra: { extraEntries: [blob('tests/conftest.py')] } },
+    { name: 'pytest.ini', extra: { extraEntries: [blob('pytest.ini')] } },
+    { name: 'pyproject.toml', extra: { extraEntries: [blob('pyproject.toml')] } },
+    { name: 'sitecustomize', extra: { extraEntries: [blob('sitecustomize.py')] } },
+    { name: 'pth', extra: { extraEntries: [blob('evil.pth')] } },
+    { name: 'symlink', extra: { extraEntries: [blob('linked.py', '120000')] } },
+    { name: 'submodule', extra: { extraEntries: [blob('vendor', '160000', 'commit')] } },
+    { name: 'truncated', extra: { treeBody: { truncated: true, tree: [] } } },
+    { name: 'tree error', extra: { treeError: 500 } }
+  ];
+  for (const gate of GATES) {
+    for (const item of cases) {
+      const result = await verifyGate(gate, mockGateFetchWithTree(gate, item.extra));
+      assert.equal(result.status, 422, `${gate.lessonId} ${item.name}`);
+    }
+    if ((gate.layoutFiles || []).includes('package.json') || gate.lessonId === 'builder-05' || gate.lessonId === 'builder-08' || gate.lessonId === 'builder-04') {
+      const extraPkg = await verifyGate(gate, mockGateFetchWithTree(gate, { extraEntries: [blob('tools/package.json')] }));
+      assert.equal(extraPkg.status, 422, `${gate.lessonId} extra package.json`);
+    } else {
+      const extraPkg = await verifyGate(gate, mockGateFetchWithTree(gate, { extraEntries: [blob('package.json')] }));
+      assert.equal(extraPkg.status, 422, `${gate.lessonId} extra package.json`);
+    }
+  }
+});
+
 test('starter READMEs say the template test files must stay unmodified', () => {
   for (const file of [
     'templates/builder-04-memory/README.md',
@@ -251,9 +304,12 @@ test('starter READMEs say the template test files must stay unmodified', () => {
   ]) {
     const text = readFileSync(file, 'utf8');
     assert.match(text, /Run the tests locally\. They are the spec\. Keep the test files, `required_tests.json`, and tamper-check scripts unmodified\./);
+    assert.match(text, /Do not add extra Python or JavaScript helper modules/);
   }
   assert.match(
     readFileSync('templates/builder-03-evals/README.md', 'utf8'),
     /Keep the test files, `required_tests.json`, and tamper-check scripts unmodified\./
   );
+  assert.match(readFileSync('public/capstone/index.html', 'utf8'), /verified build, not a certification/);
+  assert.match(readFileSync('public/js/capstone.js', 'utf8'), /determined learner could still tamper/);
 });

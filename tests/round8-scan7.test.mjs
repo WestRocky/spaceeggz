@@ -11,7 +11,7 @@ import {
 } from '../public/js/data/rooms.config.js';
 import { completionRecordsFromSolves } from '../functions/_lib/completionRecords.js';
 import { CAPSTONE_CI_GATE, verifyBuilderCiRun } from '../functions/_lib/builderCiVerify.js';
-import { pinnedTemplateText } from './helpers/pinnedTemplateFiles.mjs';
+import { pinnedTemplateText, templateTreeResponse } from './helpers/pinnedTemplateFiles.mjs';
 
 const HEAD_SHA = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 const LEAN_SCRIPTS = [
@@ -86,6 +86,8 @@ function mockCapstoneFetch({
     if (href.endsWith('/repos/octocat/Capstone')) {
       return new Response(JSON.stringify({ private: privateRepo }), { status: 200 });
     }
+    const tree = templateTreeResponse(CAPSTONE_CI_GATE, href);
+    if (tree) return tree;
     if (href.includes('/contents/.github/workflows/capstone-build.yml')) {
       return new Response(JSON.stringify(githubContents(workflowText)), { status: 200 });
     }

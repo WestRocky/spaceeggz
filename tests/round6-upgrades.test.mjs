@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { crc32 } from 'node:zlib';
 import { curriculumSplit, homepageSeo, scriptsForRoute, roomsForTrack, renderPrivacyPolicyList } from '../public/js/data/rooms.config.js';
 import { BUILDER_CI_GATES, verifyBuilderCiRun } from '../functions/_lib/builderCiVerify.js';
-import { pinnedTemplateText } from './helpers/pinnedTemplateFiles.mjs';
+import { pinnedTemplateText, templateTreeResponse } from './helpers/pinnedTemplateFiles.mjs';
 import { completionRecordsFromSolves } from '../functions/_lib/completionRecords.js';
 import { buildLabCases, expectedLabOutputs, gradeLabOutputs } from '../functions/_lib/labChecks.js';
 import { LAB_SOLUTIONS } from './lab-solutions.mjs';
@@ -75,6 +75,8 @@ function mockBuilder04Fetch({
     if (href.endsWith('/repos/octocat/Hello-World')) {
       return new Response(JSON.stringify({ private: false }), { status: 200 });
     }
+    const tree = templateTreeResponse(BUILDER_CI_GATES['builder-04'], href);
+    if (tree) return tree;
     if (href.includes('/contents/.github/workflows/builder-04-memory.yml')) {
       return new Response(JSON.stringify(githubContents(workflowText)), { status: 200 });
     }

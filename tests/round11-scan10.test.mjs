@@ -15,7 +15,7 @@ import {
 import { loadPublicProfile } from '../functions/_lib/publicProfile.js';
 import { onRequestGet as completionRecords } from '../functions/api/completion-records.js';
 import { fingerprintImplementation } from '../functions/_lib/implFingerprint.js';
-import { pinnedTemplateText } from './helpers/pinnedTemplateFiles.mjs';
+import { pinnedTemplateText, templateTreeResponse } from './helpers/pinnedTemplateFiles.mjs';
 
 const REFERENCE_COMMIT = 'd3aa85e90cb3c0dc870fb86c561c876cc21d1fb4';
 const HEAD_SHA = 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee';
@@ -75,6 +75,8 @@ function mockCapstoneFetch() {
     if (href.endsWith('/repos/octocat/Capstone')) {
       return new Response(JSON.stringify({ private: false }), { status: 200 });
     }
+    const tree = templateTreeResponse(CAPSTONE_CI_GATE, href);
+    if (tree) return tree;
     if (href.includes('/contents/.github/workflows/capstone-build.yml')) {
       return new Response(JSON.stringify(githubContents(workflowText)), { status: 200 });
     }

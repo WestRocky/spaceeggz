@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { crc32 } from 'node:zlib';
 import { BUILDER_CI_GATES, CAPSTONE_CI_GATE, verifyBuilderCiRun } from '../functions/_lib/builderCiVerify.js';
 import { fingerprintImplementation } from '../functions/_lib/implFingerprint.js';
-import { pinnedTemplateText } from './helpers/pinnedTemplateFiles.mjs';
+import { pinnedTemplateText, templateTreeResponse } from './helpers/pinnedTemplateFiles.mjs';
 
 const REFERENCE_COMMIT = 'd3aa85e90cb3c0dc870fb86c561c876cc21d1fb4';
 const HEAD_SHA = 'dddddddddddddddddddddddddddddddddddddddd';
@@ -177,6 +177,8 @@ function mockFetch(gate, files, { pass = false } = {}) {
     if (href.endsWith(`/repos/octocat/${gate.lessonId}`)) {
       return new Response(JSON.stringify({ private: false }), { status: 200 });
     }
+    const tree = templateTreeResponse(gate, href);
+    if (tree) return tree;
     if (href.includes(`/contents/${gate.workflow}`)) {
       return new Response(JSON.stringify(githubContents(readFileSync(gate.templatePath, 'utf8'))), { status: 200 });
     }
@@ -379,6 +381,8 @@ test('unreadable or unscannable implementation files fail closed', async () => {
       if (href.endsWith(`/repos/octocat/${gate.lessonId}`)) {
         return new Response(JSON.stringify({ private: false }), { status: 200 });
       }
+      const tree = templateTreeResponse(gate, href);
+      if (tree) return tree;
       if (href.includes('/actions/runs/88') && !href.includes('/artifacts')) {
         return new Response(JSON.stringify({
           path: gate.workflow,
@@ -419,6 +423,8 @@ test('GitHub fetch errors while reading implementation files are never a pass', 
       if (href.endsWith(`/repos/octocat/${gate.lessonId}`)) {
         return new Response(JSON.stringify({ private: false }), { status: 200 });
       }
+      const tree = templateTreeResponse(gate, href);
+      if (tree) return tree;
       if (href.includes('/actions/runs/88') && !href.includes('/artifacts')) {
         return new Response(JSON.stringify({
           path: gate.workflow,
