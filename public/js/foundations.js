@@ -224,7 +224,11 @@
       '</ol>',
       '</div></details>',
       '<p class="foundations-cta"><a class="btn btn-primary" href="/room/00" data-foundations-room00>Ready for the Harness? Enter ROOM-00 →</a></p>',
-      '</article>'
+      '</article>',
+      '<p><a class="btn btn-primary" href="/builder">Continue to Builder →</a></p>',
+      (globalScope.AgentBox && globalScope.AgentBox.ROOM_REGISTRY && typeof globalScope.AgentBox.ROOM_REGISTRY.trackNextFooterHtml === 'function'
+        ? globalScope.AgentBox.ROOM_REGISTRY.trackNextFooterHtml('/foundations')
+        : '')
     ].join('');
   }
 

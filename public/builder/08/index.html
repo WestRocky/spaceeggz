@@ -192,6 +192,7 @@
           <dt>Run status</dt><dd>The run must be a recent successful run of the pinned workflow.</dd>
         </dl>
         <p>After success, the learner sees the lesson marked complete from that verified CI run. That record is not a certification. Control Mapping Targets only — not a certification.</p>
+        <p data-changed-files-record>The verified-build record lists implementation files that differ from the starter as &quot;Files changed from the starter: …&quot;. When that list could not be computed, the record shows &quot;Changed files not recorded&quot;.</p>
       </section>
       <ol class="start-plain-list"><li><strong>Task 1: Authenticate and validate</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. Mutating requests need a bearer token, a goal, and an idempotency key.</p><ul><li>POST /v1/run requires…</li></ul></li><li><strong>Task 2: Honor idempotency</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>A duplicate key returns the first result.</p><ul><li>The same idempotency key twice should…</li></ul></li><li><strong>Task 3: Keep health and logs</strong> <span class="tag tag-muted" data-task-grade-kind="server">Server-graded practice</span><p>Optional practice. Doesn't complete this lesson. Hidden requests are graded on the server. Copy templates/builder-08-deploy/ for a pinned container. The verified GitHub Actions run is the only completion step.</p><ul><li>Timeouts, retries, health checks, and logs…</li><li>Check the handleRequest practice answer. This optional check does not complete the lesson.</li></ul></li></ol>
       <p><strong>Hands-on lab:</strong> Implement the authenticated request handler</p>
@@ -209,6 +210,7 @@
       </section>
       
       <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
+      <p data-track-next><a href="/room/00">Next: ROOM-00 — Fail-Closed Triage &amp; Verifier Contract</a></p>
     </section>
     </main>
 

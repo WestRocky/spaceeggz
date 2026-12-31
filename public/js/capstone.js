@@ -549,6 +549,7 @@ window.AgentBox.Capstone = (function () {
         <p>The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.</p>
         <p data-repo-allowlist>${escapeHtml((window.AgentBox.ROOM_REGISTRY && window.AgentBox.ROOM_REGISTRY.repoAllowlistSentence) || "Verification allows the starter files, plus README.md, LICENSE, .gitignore, .gitattributes, and notes under docs/ whose names end in .md, .png, .jpg, .svg, or .txt. Extra files fail verification with a 422, including conftest.py, pytest.ini, pyproject.toml, setup.cfg, tox.ini, sitecustomize.py, usercustomize.py, .npmrc, files ending in .pth, helper modules, extra package.json files, node_modules, .pytest_cache, symlinks, and submodules. Put all implementation in the starter's existing implementation file(s).")}</p>
         <p>Implementation code runs inside the learner's own CI, so a determined learner could still tamper with the test run from inside their implementation files, which is why the record is a verified build, not a certification.</p>
+        <p data-changed-files-record>${escapeHtml((window.AgentBox.ROOM_REGISTRY && window.AgentBox.ROOM_REGISTRY.changedFilesRecordSentence) || "The verified-build record lists implementation files that differ from the starter as \"Files changed from the starter: …\". When that list could not be computed, the record shows \"Changed files not recorded\".")}</p>
         ${window.AgentBox && typeof window.AgentBox.renderLessonWalkthroughHtml === 'function' ? window.AgentBox.renderLessonWalkthroughHtml('capstone') : ''}
         <p class="muted">BUILDER-08 and ROOM-00 through ROOM-09 are recommended first. They are not a hard lock, the same way ROOM-00 treats the Builder track. The writing stages below stay the design-doc part of this capstone. A verified run issues a non-certifying completion record. Control Mapping Targets only — not a certification.</p>
         <label class="beginner-code-label" for="capstone-ci-url">Passing CI run URL</label>
@@ -583,6 +584,7 @@ window.AgentBox.Capstone = (function () {
           <dt>Run status</dt><dd>The run must be a recent successful run of the pinned workflow.</dd>
         </dl>
         <p>After success, the learner sees a non-certifying <strong>Capstone — verified build</strong> record. That record is not a certification. Control Mapping Targets only — not a certification.</p>
+        <p data-changed-files-record>${escapeHtml((window.AgentBox.ROOM_REGISTRY && window.AgentBox.ROOM_REGISTRY.changedFilesRecordSentence) || "The verified-build record lists implementation files that differ from the starter as \"Files changed from the starter: …\". When that list could not be computed, the record shows \"Changed files not recorded\".")}</p>
         <p data-capstone-record-prereq>${escapeHtml((window.AgentBox.ROOM_REGISTRY && window.AgentBox.ROOM_REGISTRY.capstoneRecordPrereqSentence) || "The Capstone — verified build record lists any recommended rooms (BUILDER-08, ROOM-00 through ROOM-09) that were not completed at verification, using the note \"Verified build. Recommended rooms not yet completed at verification: …\". A signed-out verify shows \"Prerequisite completion not checked (signed out).\"")}</p>
       </section>
 
@@ -908,6 +910,8 @@ window.AgentBox.Capstone = (function () {
         </div>
       </div>
       </div>
+      <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
+      ${window.AgentBox.ROOM_REGISTRY && typeof window.AgentBox.ROOM_REGISTRY.trackNextFooterHtml === 'function' ? window.AgentBox.ROOM_REGISTRY.trackNextFooterHtml('/capstone') : '<p data-track-next data-track-last="capstone">This is the last item in the track.</p>'}
     `;
   }
 

@@ -1414,6 +1414,8 @@ window.AgentBox.App = (function () {
       ${window.AgentBox.renderRoomVideosSection ? window.AgentBox.renderRoomVideosSection(room.id) : ''}
       ${room.id === 'builder-02' ? '<section class="panel" data-builder-02-next><p><strong>Next: BUILDER-03.</strong> BUILDER-03 is the first lab that needs a public GitHub repo and a GitHub Actions run. If you have not done the Git and Actions steps, open the <a href="/foundations#p5">Foundations walkthrough</a>.</p></section>' : ''}
       ${renderCareerCard(room)}
+      <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
+      ${registryApi() && typeof registryApi().trackNextFooterHtml === 'function' ? registryApi().trackNextFooterHtml(roomRoute(room.id)) : ''}
     `;
   }
 

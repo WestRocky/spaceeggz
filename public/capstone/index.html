@@ -169,6 +169,7 @@
       <p>The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.</p>
       <p data-repo-allowlist>Verification allows the starter files, plus README.md, LICENSE, .gitignore, .gitattributes, and notes under docs/ whose names end in .md, .png, .jpg, .svg, or .txt. Extra files fail verification with a 422, including conftest.py, pytest.ini, pyproject.toml, setup.cfg, tox.ini, sitecustomize.py, usercustomize.py, .npmrc, files ending in .pth, helper modules, extra package.json files, node_modules, .pytest_cache, symlinks, and submodules. Put all implementation in the starter's existing implementation file(s).</p>
       <p>Implementation code runs inside the learner's own CI, so a determined learner could still tamper with the test run from inside their implementation files, which is why the record is a verified build, not a certification.</p>
+      <p data-changed-files-record>The verified-build record lists implementation files that differ from the starter as &quot;Files changed from the starter: …&quot;. When that list could not be computed, the record shows &quot;Changed files not recorded&quot;.</p>
       </section>
       <section class="panel lesson-walkthrough" data-lesson-walkthrough="capstone"><h2>How the capstone pieces combine</h2><p>The capstone is one public repository with six learner files. <code>memory.py</code> compacts a conversation and keeps required facts. <code>mcp_server.py</code> answers JSON-RPC on stdio, including <code>lookup_fact</code>. <code>triad.py</code> runs planner, worker, and reviewer, and rejects a payload marked REJECT. <code>tracing.py</code> prices a span and emits <code>costUsd</code>. <code>agent.py</code> is the combined goal runner. <code>server.py</code> already serves <code>/health</code>; the learner implements <code>POST /v1/run</code>.</p>
 <figure class="lesson-walkthrough-figure"><div class="lesson-walkthrough-flow" role="img" aria-label="Capstone files joining at /v1/run"><div class="lesson-walkthrough-branch"><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">memory</span></div><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">MCP</span></div><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">triad</span></div><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">tracing</span></div></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-warn"><span class="lesson-walkthrough-label">agent</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-ok"><span class="lesson-walkthrough-label">POST /v1/run</span></div></div><figcaption>Memory, MCP, triad, and tracing feed the agent. The HTTP run endpoint returns the combined result.</figcaption></figure>
@@ -197,6 +198,7 @@
           <dt>Run status</dt><dd>The run must be a recent successful run of the pinned workflow.</dd>
         </dl>
         <p>After success, the learner sees a non-certifying <strong>Capstone — verified build</strong> record. That record is not a certification. Control Mapping Targets only — not a certification.</p>
+        <p data-changed-files-record>The verified-build record lists implementation files that differ from the starter as &quot;Files changed from the starter: …&quot;. When that list could not be computed, the record shows &quot;Changed files not recorded&quot;.</p>
         <p data-capstone-record-prereq>The Capstone — verified build record lists any recommended rooms (BUILDER-08, ROOM-00 through ROOM-09) that were not completed at verification, using the note &quot;Verified build. Recommended rooms not yet completed at verification: …&quot;. A signed-out verify shows &quot;Prerequisite completion not checked (signed out).&quot;</p>
       </section>
       <h2>Design doc</h2>
@@ -213,6 +215,7 @@
       <h2>Tier 1 and Tier 2</h2>
       <p>A passing self-hosted run is Tier 1 · Self-Verified / Unattested. Tier 2 is a Cosign/OIDC bundle from the public grader repository when that attestation exists. SpaceEggz does not invent a signed bundle. Completions are not hiring evidence or certifications. Control Mapping Targets only — not a certification.</p>
       <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
+      <p data-track-next data-track-last="capstone">This is the last item in the track.</p>
     </section>
     </main>
 

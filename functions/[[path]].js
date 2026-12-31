@@ -75,6 +75,25 @@ export async function onRequest(context) {
     return Response.redirect(new URL("/", url.origin), 302);
   }
 
+  const authRedirects = {
+    "/login": "/?auth=login",
+    "/signin": "/?auth=login",
+    "/sign-in": "/?auth=login",
+    "/signup": "/?auth=signup",
+    "/register": "/?auth=signup",
+    "/account": "/?auth=account"
+  };
+  if (authRedirects[path]) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: new URL(authRedirects[path], url.origin).toString(),
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow"
+      }
+    });
+  }
+
   if (path.startsWith("/api/")) {
     return context.next();
   }

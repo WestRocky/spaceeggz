@@ -16,6 +16,19 @@ window.AgentBox.Auth = (function () {
     return user;
   }
 
+  function cloudSync() {
+    return window.AgentBox && window.AgentBox.CloudSync ? window.AgentBox.CloudSync : null;
+  }
+
+  async function waitForCloudSync() {
+    for (let i = 0; i < 40; i += 1) {
+      const sync = cloudSync();
+      if (sync) return sync;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    return cloudSync();
+  }
+
   async function api(path, options = {}) {
     const res = await fetch(path, {
       credentials: 'same-origin',
@@ -93,7 +106,7 @@ window.AgentBox.Auth = (function () {
     const signInBtn = $('account-signin-btn');
     const signOutBtn = $('account-signout-btn');
     const githubBtn = $('github-pow-btn');
-    const syncInfo = window.AgentBox.CloudSync ? window.AgentBox.CloudSync.getStatus() : { status: 'guest' };
+    const syncInfo = cloudSync() ? cloudSync().getStatus() : { status: 'guest' };
 
     if (badge) {
       if (user) {
@@ -135,10 +148,11 @@ window.AgentBox.Auth = (function () {
 
   async function afterAuth(nextUser) {
     user = nextUser;
-    window.AgentBox.CloudSync.setUser(user);
+    const sync = await waitForCloudSync();
+    if (sync) sync.setUser(user);
     renderChrome();
     closeModal();
-    await window.AgentBox.CloudSync.pullAndMerge();
+    if (sync) await sync.pullAndMerge();
     if (window.AgentBox.Capstone) await window.AgentBox.Capstone.onAuthChanged();
     window.AgentBox.App && window.AgentBox.App.render && window.AgentBox.App.render();
     window.AgentBox.App && window.AgentBox.App.toast(
@@ -174,7 +188,7 @@ window.AgentBox.Auth = (function () {
       await api('/api/auth/logout', { method: 'POST', body: '{}' });
     } catch (_) {}
     user = null;
-    window.AgentBox.CloudSync.setUser(null);
+    if (cloudSync()) cloudSync().setUser(null);
     renderChrome();
     window.AgentBox.GitHubPow && window.AgentBox.GitHubPow.refresh && window.AgentBox.GitHubPow.refresh();
     if (window.AgentBox.Capstone) await window.AgentBox.Capstone.onAuthChanged();
@@ -213,7 +227,7 @@ window.AgentBox.Auth = (function () {
         return;
       }
       user = null;
-      window.AgentBox.CloudSync.setUser(null);
+      if (cloudSync()) cloudSync().setUser(null);
       if ($('auth-email')) $('auth-email').value = '';
       if ($('auth-password')) $('auth-password').value = '';
       if ($('auth-display-name')) $('auth-display-name').value = '';
@@ -243,16 +257,17 @@ window.AgentBox.Auth = (function () {
       const { res, data } = await api('/api/auth/me');
       if (res.ok && data.user) {
         user = data.user;
-        window.AgentBox.CloudSync.setUser(user);
+        const sync = await waitForCloudSync();
+        if (sync) sync.setUser(user);
         renderChrome();
-        await window.AgentBox.CloudSync.pullAndMerge();
+        if (sync) await sync.pullAndMerge();
         if (window.AgentBox.Capstone) await window.AgentBox.Capstone.onAuthChanged();
         window.AgentBox.App && window.AgentBox.App.render && window.AgentBox.App.render();
       } else if (window.AgentBox.Capstone) {
         await window.AgentBox.Capstone.pullAndMerge();
       }
     } catch (_) {
-      window.AgentBox.CloudSync.setUser(null);
+      if (cloudSync()) cloudSync().setUser(null);
       renderChrome();
     }
     window.AgentBox.GitHubPow && window.AgentBox.GitHubPow.refresh && window.AgentBox.GitHubPow.refresh();
@@ -341,6 +356,43 @@ window.AgentBox.Auth = (function () {
     if ($('auth-reset-token')) $('auth-reset-token').value = token;
   }
 
+  function openAccountPanel() {
+    const modal = $('local-state-modal');
+    const overlay = $('local-state-overlay');
+    if (modal) modal.hidden = false;
+    if (overlay) overlay.hidden = false;
+  }
+
+  async function maybeOpenAuthFromQuery() {
+    const params = new URLSearchParams(window.location.search || '');
+    const auth = String(params.get('auth') || '').toLowerCase();
+    if (!auth) return;
+    params.delete('auth');
+    const next = `${window.location.pathname}${params.toString() ? `?${params}` : ''}${window.location.hash}`;
+    window.history.replaceState({}, '', next);
+    if (auth === 'signup' || auth === 'register') {
+      openModal('register');
+      return;
+    }
+    if (auth === 'account') {
+      if (!user) {
+        try {
+          const { res, data } = await api('/api/auth/me');
+          if (res.ok && data && data.user) {
+            user = data.user;
+            renderChrome();
+          }
+        } catch (_) {}
+      }
+      if (user) openAccountPanel();
+      else openModal('login');
+      return;
+    }
+    if (auth === 'login' || auth === 'signin' || auth === 'sign-in') {
+      openModal('login');
+    }
+  }
+
   function init() {
     $('account-signin-btn')?.addEventListener('click', () => openModal('login'));
     $('account-signout-btn')?.addEventListener('click', () => signOut());
@@ -369,10 +421,20 @@ window.AgentBox.Auth = (function () {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeModal();
     });
-    bootstrap();
+    const authParam = String(new URLSearchParams(window.location.search || '').get('auth') || '').toLowerCase();
+    if (authParam && authParam !== 'account') {
+      maybeOpenAuthFromQuery();
+      bootstrap();
+    } else {
+      bootstrap().then(() => {
+        maybeOpenAuthFromQuery();
+      }).catch(() => {
+        maybeOpenAuthFromQuery();
+      });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { getUser, renderChrome, openModal, closeModal, signOut, deleteAccount, bootstrap };
+  return { getUser, renderChrome, openModal, closeModal, signOut, deleteAccount, bootstrap, openAccountPanel };
 })();

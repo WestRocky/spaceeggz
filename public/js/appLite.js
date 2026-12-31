@@ -83,10 +83,12 @@
       ${roomId === 'builder-01' ? `<section class="panel" data-builder01-tool-arg-safety><p>${escapeHtml((registry() && registry().builder01ToolArgSafetyNote) || '')}</p><p class="muted" data-builder01-optional-tool-arg-walkthrough>${escapeHtml((registry() && registry().builder01OptionalToolArgWalkthrough) || '')}</p></section>` : ''}
       ${window.AgentBox && typeof window.AgentBox.renderLessonWalkthroughHtml === 'function' ? window.AgentBox.renderLessonWalkthroughHtml(roomId) : ''}
       ${builderChecklist(roomId)}
-      ${builderFolder(roomId) ? `<section class="panel" data-verified-run-looks-like="${escapeHtml(roomId)}"><h2>What a verified run looks like</h2><p>No public example run is published yet. The verifier checks that the repository is public, the pinned workflow hash at the run <code>head_sha</code> matches the template, the <code>eval-results</code> JUnit artifact is present, the exact required test IDs are present, skips and failures are zero, and the run is a recent successful run. After success, the lesson is marked complete from that verified CI run. That completion is not a certification. Control Mapping Targets only — not a certification.</p></section>` : ''}
+      ${builderFolder(roomId) ? `<section class="panel" data-verified-run-looks-like="${escapeHtml(roomId)}"><h2>What a verified run looks like</h2><p>No public example run is published yet. The verifier checks that the repository is public, the pinned workflow hash at the run <code>head_sha</code> matches the template, the <code>eval-results</code> JUnit artifact is present, the exact required test IDs are present, skips and failures are zero, and the run is a recent successful run. After success, the lesson is marked complete from that verified CI run. That completion is not a certification. Control Mapping Targets only — not a certification.</p><p data-changed-files-record>${escapeHtml((registry() && registry().changedFilesRecordSentence) || '')}</p></section>` : ''}
       ${tasks}
       <section class="panel">${lab}</section>
       ${roomId === 'builder-02' ? '<section class="panel" data-builder-02-next><p><strong>Next: BUILDER-03.</strong> BUILDER-03 is the first lab that needs a public GitHub repo and a GitHub Actions run. If you have not done the Git and Actions steps, open the <a href="/foundations#p5">Foundations walkthrough</a>.</p></section>' : ''}
+      <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
+      ${registry() && typeof registry().trackNextFooterHtml === 'function' ? registry().trackNextFooterHtml(path) : ''}
     `;
   }
 
