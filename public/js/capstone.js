@@ -931,7 +931,8 @@ window.AgentBox.Capstone = (function () {
         }
         if (note) {
           const extra = data.prerequisiteNote ? ' ' + String(data.prerequisiteNote) : '';
-          note.textContent = 'Capstone — verified build. This record is not a certification.' + extra;
+          const changed = data.changedFilesNote ? ' ' + String(data.changedFilesNote) : ' Changed files not recorded';
+          note.textContent = 'Capstone — verified build. This record is not a certification.' + extra + changed;
         }
         const grader = window.AgentBox.GradeClient;
         if (grader && typeof grader.acceptVerifiedSolve === 'function') {

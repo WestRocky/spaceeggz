@@ -42,6 +42,19 @@ export const CAPSTONE_RECOMMENDED_ROOMS = Object.freeze([
 
 export const SIGNED_OUT_PREREQUISITE_NOTE = 'Prerequisite completion not checked (signed out).';
 export const UNCHECKED_PREREQUISITE_NOTE = 'Prerequisite completion not checked.';
+export const CHANGED_FILES_UNRECORDED = 'Changed files not recorded';
+export const CHANGED_FILES_LEGACY = 'Changed files not recorded (verified before this field existed).';
+export const BUILDER_CI_QUESTION_IDS = Object.freeze([
+  'bld03-ci', 'bld04-ci', 'bld05-ci', 'bld06-ci', 'bld07-ci', 'bld08-ci'
+]);
+export const BUILDER_CI_LESSON_LABELS = Object.freeze({
+  'bld03-ci': 'BUILDER-03',
+  'bld04-ci': 'BUILDER-04',
+  'bld05-ci': 'BUILDER-05',
+  'bld06-ci': 'BUILDER-06',
+  'bld07-ci': 'BUILDER-07',
+  'bld08-ci': 'BUILDER-08'
+});
 
 const detailColumnCache = new WeakMap();
 
@@ -100,13 +113,65 @@ export function prerequisiteNoteFromCapstoneDetail(detail) {
   });
 }
 
+function safeChangedPath(value) {
+  const path = String(value || '').trim();
+  if (!path || path.length > 120) return '';
+  if (path.includes('..') || path.startsWith('/') || path.includes('\\')) return '';
+  if (!/^[A-Za-z0-9._/-]+$/.test(path)) return '';
+  return path;
+}
+
+export function changedFilesNoteFromDetail(detail, { columnPresent = true } = {}) {
+  if (!columnPresent) return CHANGED_FILES_UNRECORDED;
+  if (detail == null || detail === '') return CHANGED_FILES_LEGACY;
+  const parsed = parseCapstoneDetail(detail);
+  if (!parsed) return CHANGED_FILES_UNRECORDED;
+  const hasField = Object.prototype.hasOwnProperty.call(parsed, 'changedFiles')
+    || Object.prototype.hasOwnProperty.call(parsed, 'changedFilesRecorded');
+  if (!hasField) return CHANGED_FILES_LEGACY;
+  if (parsed.changedFilesRecorded !== true) return CHANGED_FILES_UNRECORDED;
+  if (!Array.isArray(parsed.changedFiles) || !parsed.changedFiles.length) {
+    return CHANGED_FILES_UNRECORDED;
+  }
+  const files = [];
+  for (const item of parsed.changedFiles) {
+    const path = safeChangedPath(item);
+    if (!path) return CHANGED_FILES_UNRECORDED;
+    files.push(path);
+  }
+  return `Files changed from the starter: ${files.join(', ')}`;
+}
+
+export function builderChangedFilesNote(details, { columnPresent = true } = {}) {
+  const map = details && typeof details === 'object' ? details : {};
+  return BUILDER_CI_QUESTION_IDS.map((questionId) => {
+    const label = BUILDER_CI_LESSON_LABELS[questionId] || questionId;
+    const note = changedFilesNoteFromDetail(map[questionId], { columnPresent });
+    return `${label}: ${note}`;
+  }).join(' ');
+}
+
 export function completionRecordsFromSolves(solved, extras = {}) {
   const map = solved && typeof solved === 'object' ? solved : {};
   const builderComplete = allPresent(BUILDER_REQUIRED, map);
   const securityComplete = allPresent(SECURITY_REQUIRED, map);
   const capstoneComplete = map['capstone-ci'] === true;
+  const extrasMap = extras && typeof extras === 'object' ? extras : {};
+  const columnPresent = extrasMap.detailColumnPresent !== false;
+  const gateDetails = extrasMap.gateDetails && typeof extrasMap.gateDetails === 'object'
+    ? extrasMap.gateDetails
+    : {};
+  const capstoneDetail = extrasMap.capstoneDetail != null
+    ? extrasMap.capstoneDetail
+    : (gateDetails['capstone-ci'] != null ? gateDetails['capstone-ci'] : null);
   const prerequisiteNote = capstoneComplete
-    ? prerequisiteNoteFromCapstoneDetail(extras && extras.capstoneDetail)
+    ? prerequisiteNoteFromCapstoneDetail(capstoneDetail)
+    : '';
+  const builderChangedNote = builderComplete
+    ? builderChangedFilesNote(gateDetails, { columnPresent })
+    : '';
+  const capstoneChangedNote = capstoneComplete
+    ? changedFilesNoteFromDetail(capstoneDetail, { columnPresent })
     : '';
   return {
     builderTrackComplete: builderComplete,
@@ -118,7 +183,8 @@ export function completionRecordsFromSolves(solved, extras = {}) {
             id: 'builder-track',
             title: 'Builder Track — completed',
             standing: 'completion record, not a certification',
-            disclaimer: 'Control Mapping Targets only — not a certification'
+            disclaimer: 'Control Mapping Targets only — not a certification',
+            ...(builderChangedNote ? { changedFilesNote: builderChangedNote } : {})
           }
         : null,
       securityComplete
@@ -135,7 +201,8 @@ export function completionRecordsFromSolves(solved, extras = {}) {
             title: 'Capstone — verified build',
             standing: 'completion record, not a certification',
             disclaimer: 'Control Mapping Targets only — not a certification',
-            ...(prerequisiteNote ? { prerequisiteNote } : {})
+            ...(prerequisiteNote ? { prerequisiteNote } : {}),
+            ...(capstoneChangedNote ? { changedFilesNote: capstoneChangedNote } : {})
           }
         : null
     ].filter(Boolean)
@@ -159,4 +226,20 @@ export async function loadCapstoneDetail(db, userId) {
     'SELECT detail FROM gate_results WHERE user_id = ? AND question_id = ?'
   ).bind(userId, 'capstone-ci').first();
   return row && row.detail != null ? row.detail : null;
+}
+
+export async function loadGateDetails(db, userId) {
+  const details = {};
+  if (!db || !userId) return { columnPresent: false, details };
+  const columnPresent = await gateResultsHaveDetailColumn(db);
+  if (!columnPresent) return { columnPresent: false, details };
+  const ids = [...BUILDER_CI_QUESTION_IDS, 'capstone-ci'];
+  const placeholders = ids.map(() => '?').join(', ');
+  const rows = await db.prepare(
+    `SELECT question_id, detail FROM gate_results WHERE user_id = ? AND question_id IN (${placeholders})`
+  ).bind(userId, ...ids).all();
+  for (const row of rows.results || []) {
+    if (row && row.question_id) details[row.question_id] = row.detail != null ? row.detail : null;
+  }
+  return { columnPresent: true, details };
 }

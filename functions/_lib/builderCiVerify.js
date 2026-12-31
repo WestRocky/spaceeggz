@@ -414,12 +414,50 @@ function junitHasSkipOrFail(xml) {
   return /<(skipped|failure|error)\b/.test(String(xml || ''));
 }
 
+async function implementationPathsAtHead(gate, parsed, headSha, env, fetchImpl) {
+  const treeRes = await githubFetch(
+    `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/git/trees/${headSha}?recursive=1`,
+    env,
+    fetchImpl,
+    gate.code
+  );
+  if (!treeRes.ok) return fail(422, TREE_UNREADABLE);
+  const treeJson = await readJson(treeRes.response);
+  if (!treeJson.ok) return fail(422, TREE_UNREADABLE);
+  if (treeJson.body && treeJson.body.truncated === true) return fail(422, TREE_UNREADABLE);
+  const entries = Array.isArray(treeJson.body && treeJson.body.tree) ? treeJson.body.tree : null;
+  if (!entries) return fail(422, TREE_UNREADABLE);
+  const present = new Set();
+  for (const entry of entries) {
+    const path = String(entry && entry.path || '');
+    const type = String(entry && entry.type || '');
+    const mode = String(entry && entry.mode || '');
+    if (!path) continue;
+    if (type === 'blob' || mode === '100644' || mode === '100755') present.add(path);
+  }
+  return { ok: true, present };
+}
+
 async function rejectUnchangedImplementation(gate, parsed, headSha, env, fetchImpl) {
   const files = Array.isArray(gate.implementationFiles) ? gate.implementationFiles : [];
   if (!files.length) {
     return fail(422, `The ${gate.code} verifier is missing the implementation file list.`);
   }
+  const tree = await implementationPathsAtHead(gate, parsed, headSha, env, fetchImpl);
+  if (!tree.ok) {
+    return {
+      ok: false,
+      status: tree.status,
+      error: tree.error,
+      changedFilesRecorded: false,
+      changedFiles: []
+    };
+  }
+  const changedFiles = [];
   for (const file of files) {
+    if (!tree.present.has(file.path)) {
+      return fail(422, `The learner implementation file ${file.path} was not found at the run head SHA.`);
+    }
     const fileRes = await githubFetch(
       `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/contents/${file.path}?ref=${headSha}`,
       env,
@@ -438,14 +476,19 @@ async function rejectUnchangedImplementation(gate, parsed, headSha, env, fetchIm
     if (!text) {
       return fail(422, `The learner implementation file ${file.path} at the run head SHA could not be read.`);
     }
-    const digest = await sha256Hex(text);
+    let digest = '';
+    try {
+      digest = await sha256Hex(text);
+    } catch {
+      return fail(422, `The learner implementation file ${file.path} at the run head SHA could not be read.`);
+    }
     let fingerprint = '';
     try {
       fingerprint = await fingerprintImplementation(file.path, text);
     } catch {
       return fail(422, `The learner implementation file ${file.path} at the run head SHA could not be read.`);
     }
-    if (!fingerprint) {
+    if (!digest || !fingerprint) {
       return fail(422, `The learner implementation file ${file.path} at the run head SHA could not be read.`);
     }
     if (digest === file.starterSha256 || fingerprint === file.starterFingerprint) {
@@ -454,8 +497,36 @@ async function rejectUnchangedImplementation(gate, parsed, headSha, env, fetchIm
     if (digest === file.referenceSha256 || fingerprint === file.referenceFingerprint) {
       return fail(422, `The ${gate.code} implementation file ${file.path} matches a known reference implementation. Completion requires your own passing implementation.`);
     }
+    if (digest !== file.starterSha256 && fingerprint !== file.starterFingerprint) {
+      changedFiles.push(file.path);
+    }
   }
-  return { ok: true };
+  if (changedFiles.length !== files.length) {
+    return {
+      ok: false,
+      status: 422,
+      error: `The ${gate.code} changed-file comparison could not be recorded.`,
+      changedFilesRecorded: false,
+      changedFiles: []
+    };
+  }
+  return { ok: true, changedFilesRecorded: true, changedFiles };
+}
+
+function gateDetailJson({ changedFilesRecorded, changedFiles, prerequisite }) {
+  const detail = {
+    changedFilesRecorded: changedFilesRecorded === true,
+    changedFiles: changedFilesRecorded === true && Array.isArray(changedFiles) ? changedFiles : []
+  };
+  if (prerequisite) {
+    if (prerequisite.check === 'checked') {
+      detail.prerequisiteCheck = 'checked';
+      detail.recommendedIncomplete = Array.isArray(prerequisite.incomplete) ? prerequisite.incomplete : [];
+    } else if (prerequisite.check === 'unchecked') {
+      detail.prerequisiteCheck = 'unchecked';
+    }
+  }
+  return JSON.stringify(detail);
 }
 
 function decodeGithubFile(body) {
@@ -791,11 +862,14 @@ export async function verifyBuilderCiRun(body, env, request, fetchImpl = fetch) 
   const prerequisite = gate.lessonId === 'capstone'
     ? await capstonePrerequisiteSnapshot(env, request)
     : null;
+  const changedFilesRecorded = implementationCheck.changedFilesRecorded === true
+    && Array.isArray(implementationCheck.changedFiles);
+  const changedFiles = changedFilesRecorded ? implementationCheck.changedFiles : [];
   await recordSolve(
     env,
     request,
     gate.questionId,
-    prerequisite && prerequisite.detailJson ? prerequisite.detailJson : null
+    gateDetailJson({ changedFilesRecorded, changedFiles, prerequisite })
   );
   const receipt = await mintReceipt(env, gate.questionId);
   const payload = {
@@ -804,7 +878,12 @@ export async function verifyBuilderCiRun(body, env, request, fetchImpl = fetch) 
     tests,
     workflow: gate.workflow,
     lessonId: gate.lessonId,
-    receipt: receipt || null
+    receipt: receipt || null,
+    changedFilesRecorded,
+    changedFiles,
+    changedFilesNote: changedFilesRecorded && changedFiles.length
+      ? `Files changed from the starter: ${changedFiles.join(', ')}`
+      : 'Changed files not recorded'
   };
   if (prerequisite) {
     payload.prerequisiteCheck = prerequisite.check;

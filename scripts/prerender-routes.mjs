@@ -136,7 +136,7 @@ function escapeHtml(value) {
 const FAQS = [
   ["Who operates SpaceEggz?", "Space Eggz LLC (Colorado, USA) builds and operates spaceeggz.com, the public curriculum repositories, and the attestation model."],
   ["Is SpaceEggz free?", "Yes. The rooms on spaceeggz.com are free to use. GitHub and optional AI assistants have their own plans if you choose to use them."],
-  ["What is Proof of Work?", "Proof of Work is a public GitHub Actions run, commit SHA, and inspectable artifacts. Local browser checkpoints are pacing tools, not hiring evidence."],
+  ["What is Proof of Work?", "Proof of Work is a public GitHub Actions run, commit SHA, and inspectable artifacts. Local browser checkpoints are pacing tools, not hiring evidence. A public repo with a verified run is inspectable work. It is not a certification and not a job placement."],
   ["Are beginner rooms CI-attested?", "No. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-08 are server-graded practice with no Cosign signature. BUILDER-03 through BUILDER-08 also require a verified GitHub Actions run of the learner template. That practice gate is not hiring evidence, and ROOM-00 stays reachable without Builder completion."],
   ["Can I skip rooms?", "Read-only previews stay available. Submission and attestation stay sequential. The placement diagnostic recommends a starting point and does not unlock rooms."],
   ["Where is my progress saved?", "Guests keep progress in this browser. Signed-in progress also saves to the SpaceEggz cloud account."],
@@ -247,6 +247,31 @@ function builder01ToolArgSafetyHtml() {
   return `<section class="panel" data-builder01-tool-arg-safety>
         <p>${escapeHtml(builder01ToolArgSafetyNote)}</p>
         <p class="muted" data-builder01-optional-tool-arg-walkthrough>${escapeHtml(builder01OptionalToolArgWalkthrough)}</p>
+      </section>`;
+}
+
+function exampleCompletionRecordHtml() {
+  return `<section class="panel" data-example-completion-record>
+        <h2>Example: the site's own capstone proof run, not a learner.</h2>
+        <dl class="verified-run-fields">
+          <dt>Lesson</dt><dd>Capstone</dd>
+          <dt>GitHub Actions run</dt><dd>52856726955</dd>
+          <dt>Commit</dt><dd>70443c7462b696bffba69800e603007c974d6547</dd>
+          <dt>Tests</dt><dd>12/12 tests passed</dd>
+        </dl>
+        <p>Verified build, not a certification.</p>
+        <figure class="capstone-proof">
+          <img src="/img/capstone-proof/github-run.webp" width="1400" height="642" loading="lazy" decoding="async" alt="GitHub Actions summary for workflow capstone-build.yml showing Success on commit 70443c7 on main and the eval-results artifact." />
+          <figcaption>GitHub Actions summary for run 52856726955: Success, commit 70443c7, workflow capstone-build.yml, and the eval-results artifact.</figcaption>
+        </figure>
+        <figure class="capstone-proof">
+          <img src="/img/capstone-proof/github-tests.webp" width="1400" height="174" loading="lazy" decoding="async" alt="Close-up of the eval-results JUnit artifact from the passing capstone-build.yml run." />
+          <figcaption>Close-up of the eval-results artifact from that passing run.</figcaption>
+        </figure>
+        <figure class="capstone-proof">
+          <img src="/img/capstone-proof/spaceeggz-verified.webp" width="1400" height="358" loading="lazy" decoding="async" alt="spaceeggz.com/capstone after verifying the example run while signed out, showing Capstone — verified build. This record is not a certification." />
+          <figcaption>Live spaceeggz.com/capstone after verifying that run while signed out: Capstone — verified build. This record is not a certification.</figcaption>
+        </figure>
       </section>`;
 }
 
@@ -411,6 +436,10 @@ function fallbackHtml(meta) {
       <div class="eyebrow">ABOUT // SPACE EGGZ LLC</div>
       <h1>About SpaceEggz</h1>
       <p>Space Eggz LLC (Colorado, USA) builds and operates SpaceEggz, its public repositories, and the attestation model. Contact security@spaceeggz.com and privacy@spaceeggz.com.</p>
+      <h2>Learning path</h2>
+      <p>Beginner in the browser.</p>
+      <p>Foundations and Builder in your own public repo with CI.</p>
+      <p>Security rooms that attack those Builder pieces, then the capstone.</p>
       <h2>Attestation model</h2>
       <p>Tier 1 is a candidate-owned GitHub Actions run. Tier 2 is a Cosign/OIDC bundle from the public grader repository. Beginner rooms are not CI-attested. Control Mapping Targets only — not a certification.</p>
       <h2>What we don't claim yet</h2>
@@ -469,6 +498,7 @@ function fallbackHtml(meta) {
       <div class="eyebrow">PUBLIC PORTFOLIO // OPT IN</div>
       <h1>Public portfolio</h1>
       <p>Signed-in learners can opt in to a public profile at <code>/u/&lt;handle&gt;</code>. The page lists only server-verified completions and linked verified GitHub runs. Publishing is off by default. The page shows no email and no real name unless you type one. You can unpublish at any time. Profiles stay noindex until you choose otherwise.</p>
+      ${exampleCompletionRecordHtml()}
       ${fallbackButton(path)}
     </section>`;
   }

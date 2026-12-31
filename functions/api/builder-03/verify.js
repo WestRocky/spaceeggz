@@ -18,7 +18,10 @@ export async function onRequestPost(context) {
       verified: true,
       tests: result.tests,
       workflow: result.workflow,
-      receipt: result.receipt
+      receipt: result.receipt,
+      changedFilesRecorded: result.changedFilesRecorded,
+      changedFiles: result.changedFiles,
+      changedFilesNote: result.changedFilesNote
     });
   } catch (err) {
     const status = err.status || 500;

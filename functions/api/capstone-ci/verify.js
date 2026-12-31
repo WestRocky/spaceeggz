@@ -22,7 +22,10 @@ export async function onRequestPost(context) {
       receipt: result.receipt,
       prerequisiteCheck: result.prerequisiteCheck,
       recommendedIncomplete: result.recommendedIncomplete,
-      prerequisiteNote: result.prerequisiteNote
+      prerequisiteNote: result.prerequisiteNote,
+      changedFilesRecorded: result.changedFilesRecorded,
+      changedFiles: result.changedFiles,
+      changedFilesNote: result.changedFilesNote
     });
   } catch (err) {
     const status = err.status || 500;
