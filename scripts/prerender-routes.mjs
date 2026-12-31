@@ -266,23 +266,103 @@ function builderChecklistHtml(room) {
       </section>`;
 }
 
-function builder03SetupHtml() {
-  return `<section class="panel" data-builder-03-setup>
+const BUILDER_SETUP_ALLOWLIST = "You may keep <code>README.md</code>, and you may add <code>LICENSE</code>, <code>.gitignore</code>, <code>.gitattributes</code>, and notes under <code>docs/</code> whose names end in <code>.md</code>, <code>.png</code>, <code>.jpg</code>, <code>.svg</code>, or <code>.txt</code>. Other extra files fail verification with a 422.";
+const BUILDER_SETUP_VERIFY_NOTE = "Verification uses the same practice CI checks as the other Builder lessons: a public repository, a matching pinned workflow hash, the <code>eval-results</code> JUnit artifact, the exact required test IDs, and zero skips and failures. It does not check SLSA provenance or a Cosign signature.";
+
+const BUILDER_SETUP_LABS = {
+  "builder-03": {
+    code: "BUILDER-03",
+    attr: "data-builder-03-setup",
+    folder: "templates/builder-03-evals",
+    workflow: ".github/workflows/builder-03-evals.yml",
+    workflowFile: "builder-03-evals.yml",
+    impl: "agent.py",
+    unchanged: "Leave <code>baseline_results.json</code> unchanged.",
+    localLead: "The template workflow installs pytest 8.3.4 and then runs the required test file:",
+    commands: "python -m pip install pytest==8.3.4\npython scripts/check_required_tests.py\npython -m pytest -v tests/test_agent_evals.py",
+    extra: ""
+  },
+  "builder-04": {
+    code: "BUILDER-04",
+    attr: "data-builder-04-setup",
+    folder: "templates/builder-04-memory",
+    workflow: ".github/workflows/builder-04-memory.yml",
+    workflowFile: "builder-04-memory.yml",
+    impl: "memory.py",
+    unchanged: "Leave <code>tests/test_memory.py</code>, <code>required_tests.json</code>, <code>scripts/check_required_tests.py</code>, and <code>package.json</code> unchanged.",
+    localLead: "The template workflow installs pytest 8.3.4, runs the tamper check, and then runs the required test file:",
+    commands: "python -m pip install pytest==8.3.4\npython scripts/check_required_tests.py\npython -m pytest -v tests/test_memory.py",
+    extra: BUILDER_SETUP_VERIFY_NOTE
+  },
+  "builder-05": {
+    code: "BUILDER-05",
+    attr: "data-builder-05-setup",
+    folder: "templates/builder-05-mcp-server",
+    workflow: ".github/workflows/builder-05-mcp.yml",
+    workflowFile: "builder-05-mcp.yml",
+    impl: "server.mjs",
+    unchanged: "Leave <code>tests/server.test.mjs</code>, <code>required_tests.json</code>, <code>scripts/check_required_tests.mjs</code>, and <code>package.json</code> unchanged.",
+    localLead: "The template workflow uses Node 22, runs the tamper check, and then runs the required test file. The workflow does not run npm install:",
+    commands: "node scripts/check_required_tests.mjs\nnode --test tests/server.test.mjs",
+    extra: BUILDER_SETUP_VERIFY_NOTE
+  },
+  "builder-06": {
+    code: "BUILDER-06",
+    attr: "data-builder-06-setup",
+    folder: "templates/builder-06-orchestration",
+    workflow: ".github/workflows/builder-06-orchestration.yml",
+    workflowFile: "builder-06-orchestration.yml",
+    impl: "triad.py",
+    unchanged: "Leave <code>tests/test_orchestration.py</code>, <code>required_tests.json</code>, and <code>scripts/check_required_tests.py</code> unchanged.",
+    localLead: "The template workflow installs pytest 8.3.4, runs the tamper check, and then runs the required test file:",
+    commands: "python -m pip install pytest==8.3.4\npython scripts/check_required_tests.py\npython -m pytest -v tests/test_orchestration.py",
+    extra: BUILDER_SETUP_VERIFY_NOTE
+  },
+  "builder-07": {
+    code: "BUILDER-07",
+    attr: "data-builder-07-setup",
+    folder: "templates/builder-07-tracing",
+    workflow: ".github/workflows/builder-07-tracing.yml",
+    workflowFile: "builder-07-tracing.yml",
+    impl: "tracing.py",
+    unchanged: "Leave <code>tests/test_tracing.py</code>, <code>required_tests.json</code>, and <code>scripts/check_required_tests.py</code> unchanged.",
+    localLead: "The template workflow installs pytest 8.3.4, runs the tamper check, and then runs the required test file:",
+    commands: "python -m pip install pytest==8.3.4\npython scripts/check_required_tests.py\npython -m pytest -v tests/test_tracing.py",
+    extra: BUILDER_SETUP_VERIFY_NOTE
+  },
+  "builder-08": {
+    code: "BUILDER-08",
+    attr: "data-builder-08-setup",
+    folder: "templates/builder-08-deploy",
+    workflow: ".github/workflows/builder-08-deploy.yml",
+    workflowFile: "builder-08-deploy.yml",
+    impl: "server.mjs",
+    unchanged: "Leave <code>tests/server.test.mjs</code>, <code>required_tests.json</code>, <code>scripts/check_required_tests.mjs</code>, <code>Dockerfile</code>, and <code>package.json</code> unchanged.",
+    localLead: "The template workflow uses Node 22, runs the tamper check, builds the digest-pinned container, starts that container, checks <code>/health</code> and <code>/v1/run</code>, and then runs the required test file. The workflow does not run npm install. Docker is required for the GitHub Actions job:",
+    commands: "node scripts/check_required_tests.mjs\ndocker build -t spaceeggz-builder-08 .\nnode --test tests/server.test.mjs",
+    extra: "Locally, <code>node --test tests/server.test.mjs</code> uses Docker when <code>docker --version</code> succeeds. If Docker is not installed, the container health test starts a local Node server instead. A GitHub Actions run of this workflow still needs Docker, because the workflow always builds and runs the container. " + BUILDER_SETUP_VERIFY_NOTE
+  }
+};
+
+function builderSetupHtml(room) {
+  const spec = BUILDER_SETUP_LABS[room.id];
+  if (!spec) return "";
+  const href = `https://github.com/WestRocky/spaceeggz/tree/main/${spec.folder}`;
+  const extra = spec.extra ? `\n        <p>${spec.extra}</p>` : "";
+  return `<section class="panel" data-builder-setup ${spec.attr}>
         <h2>Set up your repo</h2>
-        <p>The BUILDER-03 starter is the folder <code>templates/builder-03-evals</code> inside <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-03-evals" target="_blank" rel="noopener noreferrer">WestRocky/spaceeggz on GitHub</a>.</p>
+        <p>The ${spec.code} starter is the folder <code>${spec.folder}</code> inside <a href="${href}" target="_blank" rel="noopener noreferrer">WestRocky/spaceeggz on GitHub</a>.</p>
         <ol class="start-plain-list">
-          <li>Copy every file from that folder, including <code>.github/workflows/builder-03-evals.yml</code>.</li>
-          <li>Create a new public GitHub repository. Put the copied files at the root of that repository, so <code>agent.py</code> and <code>.github/workflows/builder-03-evals.yml</code> are at the top level.</li>
-          <li>Leave <code>.github/workflows/builder-03-evals.yml</code> unchanged. Verification hashes that workflow at the run head commit and requires the hash to match the lesson template.</li>
-          <li>Implement <code>agent.py</code>. Leave <code>baseline_results.json</code> unchanged. You may keep <code>README.md</code>, and you may add <code>LICENSE</code>, <code>.gitignore</code>, <code>.gitattributes</code>, and notes under <code>docs/</code> whose names end in <code>.md</code>, <code>.png</code>, <code>.jpg</code>, <code>.svg</code>, or <code>.txt</code>. Other extra files fail verification with a 422.</li>
-          <li>From the repository root, run the tests locally. The template workflow installs pytest 8.3.4 and then runs the required test file:
-            <pre class="prerender-starter"><code>python -m pip install pytest==8.3.4
-python scripts/check_required_tests.py
-python -m pytest -v tests/test_agent_evals.py</code></pre>
-            A fresh copy fails these tests until you implement <code>agent.py</code>. A passing local run is practice. The lesson completes only after a verified GitHub Actions run.</li>
-          <li>Commit and push to <code>main</code>. Open the successful Actions run for <code>builder-03-evals.yml</code>.</li>
+          <li>Copy every file from that folder, including <code>${spec.workflow}</code>.</li>
+          <li>Create a new public GitHub repository. Put the copied files at the root of that repository, so <code>${spec.impl}</code> and <code>${spec.workflow}</code> are at the top level.</li>
+          <li>Leave <code>${spec.workflow}</code> unchanged. Verification hashes that workflow at the run head commit and requires the hash to match the lesson template.</li>
+          <li>Implement <code>${spec.impl}</code>. ${spec.unchanged} ${BUILDER_SETUP_ALLOWLIST}</li>
+          <li>From the repository root, run the tests locally. ${spec.localLead}
+            <pre class="prerender-starter"><code>${spec.commands}</code></pre>
+            A fresh copy fails these tests until you implement <code>${spec.impl}</code>. A passing local run is practice. The lesson completes only after a verified GitHub Actions run.</li>
+          <li>Commit and push to <code>main</code>. Open the successful Actions run for <code>${spec.workflowFile}</code>.</li>
           <li>Submit that run URL on this lesson in the form <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/actions/runs/&lt;run_id&gt;</code>. The repository must be public.</li>
-        </ol>
+        </ol>${extra}
       </section>`;
 }
 
@@ -447,7 +527,7 @@ function lessonBody(room) {
     : "";
   return `${room.id === "room-00" ? `<section class="panel" data-room00-builder-notice><p><strong>Builder track recommended.</strong> Finish BUILDER-01 through BUILDER-08 first unless you already build agents. ROOM-00 stays open. This is a self-claim. It is not a placement result. <a href="/builder">Open the Builder track →</a></p></section>` : ""}
       ${room.id === "beginner-03" ? `<p class="muted" data-foundations-skip>Next is the <a href="/foundations">Foundations walkthrough</a>, the bridge to Builder. It teaches the terminal, uv, Python 3.12, pytest, Pydantic, httpx, Git, and GitHub Actions. BUILDER-03 is the first Builder lab that needs a local Python repository.</p>` : ""}${room.id === "builder-01" ? foundationsSkipNoteHtml() : ""}${room.id === "builder-01" ? builder01ToolArgSafetyHtml() : ""}${typeof renderRoomDefenseWalkthroughHtml === "function" ? renderRoomDefenseWalkthroughHtml(room.id) : ""}${room.id === "room-01" ? `<p data-room01-builder-attack>${escapeHtml(room01BuilderAttackLine)}</p>` : ""}${room.id === "room-04" ? room04RoleMapHtml() : ""}
-      ${builderChecklistHtml(room)}${room.id === "builder-03" ? builder03FoundationsGitHtml() : ""}${room.id === "builder-03" ? builder03SetupHtml() : ""}${builderTemplateFolder(room) ? verifiedRunLooksLikeHtml(room.id) : ""}
+      ${builderChecklistHtml(room)}${room.id === "builder-03" ? builder03FoundationsGitHtml() : ""}${builderSetupHtml(room)}${builderTemplateFolder(room) ? verifiedRunLooksLikeHtml(room.id) : ""}
       <ol class="start-plain-list">${tasks}</ol>${/^room-0[0-9]$/.test(room.id) && typeof renderRoomStuckHintsHtml === "function" ? `\n      ${renderRoomStuckHintsHtml(room.id)}` : ""}
       <p><strong>Hands-on lab:</strong> ${escapeHtml(room.labTitle)}</p>
       ${starter ? `<pre class="prerender-starter"><code>${escapeHtml(starter)}</code></pre>` : ""}

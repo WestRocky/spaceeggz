@@ -147,6 +147,85 @@ window.AgentBox.BuilderHandsOn = (function () {
     'builder-deploy': { lessonId: 'builder-08', code: 'BUILDER-08', questionId: 'bld08-ci', folder: 'templates/builder-08-deploy/', workflow: '.github/workflows/builder-08-deploy.yml' }
   };
 
+  const SETUP_ALLOWLIST = 'You may keep <code>README.md</code>, and you may add <code>LICENSE</code>, <code>.gitignore</code>, <code>.gitattributes</code>, and notes under <code>docs/</code> whose names end in <code>.md</code>, <code>.png</code>, <code>.jpg</code>, <code>.svg</code>, or <code>.txt</code>. Other extra files fail verification with a 422.';
+  const SETUP_VERIFY_NOTE = 'Verification uses the same practice CI checks as the other Builder lessons: a public repository, a matching pinned workflow hash, the <code>eval-results</code> JUnit artifact, the exact required test IDs, and zero skips and failures. It does not check SLSA provenance or a Cosign signature.';
+  const SETUP_LABS = {
+    'builder-03': {
+      attr: 'data-builder-03-setup',
+      folder: 'templates/builder-03-evals',
+      workflow: '.github/workflows/builder-03-evals.yml',
+      workflowFile: 'builder-03-evals.yml',
+      impl: 'agent.py',
+      unchanged: 'Leave <code>baseline_results.json</code> unchanged.',
+      localLead: 'The template workflow installs pytest 8.3.4 and then runs the required test file:',
+      commands: 'python -m pip install pytest==8.3.4\npython scripts/check_required_tests.py\npython -m pytest -v tests/test_agent_evals.py',
+      extra: ''
+    },
+    'builder-04': {
+      attr: 'data-builder-04-setup',
+      folder: 'templates/builder-04-memory',
+      workflow: '.github/workflows/builder-04-memory.yml',
+      workflowFile: 'builder-04-memory.yml',
+      impl: 'memory.py',
+      unchanged: 'Leave <code>tests/test_memory.py</code>, <code>required_tests.json</code>, <code>scripts/check_required_tests.py</code>, and <code>package.json</code> unchanged.',
+      localLead: 'The template workflow installs pytest 8.3.4, runs the tamper check, and then runs the required test file:',
+      commands: 'python -m pip install pytest==8.3.4\npython scripts/check_required_tests.py\npython -m pytest -v tests/test_memory.py',
+      extra: SETUP_VERIFY_NOTE
+    },
+    'builder-05': {
+      attr: 'data-builder-05-setup',
+      folder: 'templates/builder-05-mcp-server',
+      workflow: '.github/workflows/builder-05-mcp.yml',
+      workflowFile: 'builder-05-mcp.yml',
+      impl: 'server.mjs',
+      unchanged: 'Leave <code>tests/server.test.mjs</code>, <code>required_tests.json</code>, <code>scripts/check_required_tests.mjs</code>, and <code>package.json</code> unchanged.',
+      localLead: 'The template workflow uses Node 22, runs the tamper check, and then runs the required test file. The workflow does not run npm install:',
+      commands: 'node scripts/check_required_tests.mjs\nnode --test tests/server.test.mjs',
+      extra: SETUP_VERIFY_NOTE
+    },
+    'builder-06': {
+      attr: 'data-builder-06-setup',
+      folder: 'templates/builder-06-orchestration',
+      workflow: '.github/workflows/builder-06-orchestration.yml',
+      workflowFile: 'builder-06-orchestration.yml',
+      impl: 'triad.py',
+      unchanged: 'Leave <code>tests/test_orchestration.py</code>, <code>required_tests.json</code>, and <code>scripts/check_required_tests.py</code> unchanged.',
+      localLead: 'The template workflow installs pytest 8.3.4, runs the tamper check, and then runs the required test file:',
+      commands: 'python -m pip install pytest==8.3.4\npython scripts/check_required_tests.py\npython -m pytest -v tests/test_orchestration.py',
+      extra: SETUP_VERIFY_NOTE
+    },
+    'builder-07': {
+      attr: 'data-builder-07-setup',
+      folder: 'templates/builder-07-tracing',
+      workflow: '.github/workflows/builder-07-tracing.yml',
+      workflowFile: 'builder-07-tracing.yml',
+      impl: 'tracing.py',
+      unchanged: 'Leave <code>tests/test_tracing.py</code>, <code>required_tests.json</code>, and <code>scripts/check_required_tests.py</code> unchanged.',
+      localLead: 'The template workflow installs pytest 8.3.4, runs the tamper check, and then runs the required test file:',
+      commands: 'python -m pip install pytest==8.3.4\npython scripts/check_required_tests.py\npython -m pytest -v tests/test_tracing.py',
+      extra: SETUP_VERIFY_NOTE
+    },
+    'builder-08': {
+      attr: 'data-builder-08-setup',
+      folder: 'templates/builder-08-deploy',
+      workflow: '.github/workflows/builder-08-deploy.yml',
+      workflowFile: 'builder-08-deploy.yml',
+      impl: 'server.mjs',
+      unchanged: 'Leave <code>tests/server.test.mjs</code>, <code>required_tests.json</code>, <code>scripts/check_required_tests.mjs</code>, <code>Dockerfile</code>, and <code>package.json</code> unchanged.',
+      localLead: 'The template workflow uses Node 22, runs the tamper check, builds the digest-pinned container, starts that container, checks <code>/health</code> and <code>/v1/run</code>, and then runs the required test file. The workflow does not run npm install. Docker is required for the GitHub Actions job:',
+      commands: 'node scripts/check_required_tests.mjs\ndocker build -t spaceeggz-builder-08 .\nnode --test tests/server.test.mjs',
+      extra: 'Locally, <code>node --test tests/server.test.mjs</code> uses Docker when <code>docker --version</code> succeeds. If Docker is not installed, the container health test starts a local Node server instead. A GitHub Actions run of this workflow still needs Docker, because the workflow always builds and runs the container. ' + SETUP_VERIFY_NOTE
+    }
+  };
+
+  function setupHtml(roomId) {
+    const spec = SETUP_LABS[roomId];
+    if (!spec) return '';
+    const n = String(roomId).slice(-2);
+    const extra = spec.extra ? `<p>${spec.extra}</p>` : '';
+    return `<section class="panel" data-builder-setup ${spec.attr}><h2>Set up your repo</h2><p>The BUILDER-${n} starter is the folder <code>${spec.folder}</code> inside <a href="https://github.com/WestRocky/spaceeggz/tree/main/${spec.folder}" target="_blank" rel="noopener noreferrer">WestRocky/spaceeggz on GitHub</a>.</p><ol class="start-plain-list"><li>Copy every file from that folder, including <code>${spec.workflow}</code>.</li><li>Create a new public GitHub repository. Put the copied files at the root of that repository, so <code>${spec.impl}</code> and <code>${spec.workflow}</code> are at the top level.</li><li>Leave <code>${spec.workflow}</code> unchanged. Verification hashes that workflow at the run head commit and requires the hash to match the lesson template.</li><li>Implement <code>${spec.impl}</code>. ${spec.unchanged} ${SETUP_ALLOWLIST}</li><li>From the repository root, run the tests locally. ${spec.localLead}<pre class="prerender-starter"><code>${spec.commands}</code></pre>A fresh copy fails these tests until you implement <code>${spec.impl}</code>. A passing local run is practice. The lesson completes only after a verified GitHub Actions run.</li><li>Commit and push to <code>main</code>. Open the successful Actions run for <code>${spec.workflowFile}</code>.</li><li>Submit that run URL on this lesson in the form <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/actions/runs/&lt;run_id&gt;</code>. The repository must be public.</li></ol>${extra}</section>`;
+  }
+
   function evalTemplatePanel(st, labId) {
     const gate = CI_LESSONS[labId];
     if (!gate) return '';
@@ -159,7 +238,7 @@ window.AgentBox.BuilderHandsOn = (function () {
         <p>Paste the passing run URL and verify it. SpaceEggz uses the read-only <code>GITHUB_TOKEN</code> path. If that token is missing or invalid, verification fails closed. ROOM-00 stays reachable without this gate. SpaceEggz does not invent a run for you.</p>
         <div data-verified-run-looks-like="${escapeHtml(gate.lessonId)}">
           <p><strong>What a verified run looks like</strong></p>
-          <p class="muted">No public example run is published yet. The verifier checks that the repository is public, the pinned workflow hash at the run <code>head_sha</code> matches the template, the <code>eval-results</code> JUnit artifact is present, the exact required test IDs are present, skips and failures are zero, and the run is a recent successful run. After success, the lesson is marked complete from that verified CI run. That completion is not a certification.</p>
+          <p class="muted">The verifier checks that the repository is public, the pinned workflow hash at the run <code>head_sha</code> matches the template, the <code>eval-results</code> JUnit artifact is present, the exact required test IDs are present, skips and failures are zero, and the run is a recent successful run. After success, the lesson is marked complete from that verified CI run. That completion is not a certification.</p>
         </div>
         <ol class="start-plain-list">
           <li>Copy <code>${escapeHtml(gate.folder)}</code> into a new public repository.</li>
@@ -434,5 +513,5 @@ window.AgentBox.BuilderHandsOn = (function () {
     });
   }
 
-  return { render, bind, STARTERS, ollamaInstructions };
+  return { render, bind, STARTERS, ollamaInstructions, setupHtml };
 })();
