@@ -79,4 +79,13 @@ test('static pages expose full public content without JavaScript', async ({ page
     await expect(page.locator('main')).toContainText('Extra files fail verification with a 422');
     await expect(page.locator('main')).toContainText('Put all implementation in the starter\'s existing implementation file(s).');
   }
+
+  for (const n of ['00', '01', '02', '03', '04', '05', '06', '07', '08', '09']) {
+    await page.goto(`${spa.base}/room/${n}`);
+    await expect(page.locator('main')).toContainText('How this defense works');
+    await expect(page.locator(`[data-room-builder-link="room-${n}"]`)).toHaveCount(1);
+    const mainText = await page.locator('main').innerText();
+    expect(mainText.indexOf('How this defense works')).toBeGreaterThanOrEqual(0);
+    expect(mainText.indexOf('How this defense works')).toBeLessThan(mainText.indexOf('Task 1:'));
+  }
 });

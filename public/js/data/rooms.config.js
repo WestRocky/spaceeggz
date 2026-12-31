@@ -907,6 +907,7 @@ function scriptsForRoute(path) {
       add("/js/data/labArtifacts.js");
       add("/js/data/roomVideos.js");
       add("/js/data/roomPrimers.js");
+      add("/js/data/roomDefenseWalkthroughs.js");
       add("/js/artifacts.js");
     }
     return finish();
@@ -1045,6 +1046,7 @@ function routeModulesFor(view, roomId) {
       add("/js/labs/labEngine.js", "Labs");
       add("/js/data/labArtifacts.js", "LAB_ARTIFACTS");
       add("/js/data/roomPrimers.js", "ROOM_PRIMERS");
+      add("/js/data/roomDefenseWalkthroughs.js", "ROOM_DEFENSE_WALKTHROUGHS");
       add("/js/data/roomVideos.js", "ROOM_VIDEOS");
     }
     add("/js/labSandbox.js", "LabSandbox");
@@ -1104,7 +1106,7 @@ const ROOM01_BUILDER_ATTACK_LINE = "This room attacks privileged tool calls that
 
 const BUILDER07_OVERBUDGET_STOP_SENTENCE = "When overBudget is true, stop and do not start another model call.";
 
-const BUILDER_INDEX_ATTACK_MAP = "Security rooms attack Builder pieces as follows: ROOM-00 and ROOM-01 attack unconstrained or injected tool calls in a BUILDER-01-style loop. ROOM-02 and ROOM-08 attack the BUILDER-05 MCP server. ROOM-04 attacks the BUILDER-06 planner, worker, and reviewer triad. ROOM-05 attacks BUILDER-07 cost tracking. ROOM-06 attacks BUILDER-07 tracing and BUILDER-03 eval gates. ROOM-07 attacks BUILDER-02 retrieval. ROOM-09 attacks BUILDER-08 idempotency and retries. ROOM-03 is a cryptographic HITL approval gate and does not map to a Builder lesson.";
+const BUILDER_INDEX_ATTACK_MAP = "Security rooms relate to Builder pieces as follows: ROOM-00 is a fail-closed JSONL triage and verifier-contract lesson. It does not attack a Builder lesson. ROOM-01 attacks unconstrained or injected tool calls in a BUILDER-01-style loop. ROOM-02 attacks the BUILDER-05 MCP server supply chain by pinning tool manifests. ROOM-03 is a cryptographic HITL approval gate and does not map to a Builder lesson; a BUILDER-01-style loop that reaches a high-impact tool should stop and wait for a signed approval. ROOM-04 attacks the BUILDER-06 planner, worker, and reviewer triad. ROOM-05 attacks BUILDER-07 cost tracking. ROOM-06 attacks BUILDER-07 tracing and BUILDER-03 eval gates. ROOM-07 attacks BUILDER-02 retrieval. ROOM-08 mediates MCP responses from a BUILDER-05-style server; its seccomp and IMDS containment are container and host-level controls, not BUILDER-08 HTTP-server checks. ROOM-09 attacks BUILDER-08 idempotency and retries.";
 
 const ROOM_COPY = {
   "beginner-01": {

@@ -74,8 +74,10 @@ test('builder index maps security rooms to the Builder pieces they attack', () =
   const appLite = readFileSync('public/js/appLite.js', 'utf8');
   assert.match(page, /data-builder-attack-map/);
   assert.equal(page.includes(builderIndexAttackMap), true);
-  assert.match(page, /ROOM-01 attack unconstrained or injected tool calls in a BUILDER-01-style loop/);
+  assert.match(page, /ROOM-01 attacks unconstrained or injected tool calls in a BUILDER-01-style loop/);
+  assert.match(page, /ROOM-00 is a fail-closed JSONL triage and verifier-contract lesson/);
   assert.match(page, /ROOM-04 attacks the BUILDER-06 planner, worker, and reviewer triad/);
   assert.match(page, /ROOM-03 is a cryptographic HITL approval gate and does not map to a Builder lesson/);
+  assert.doesNotMatch(page, /ROOM-00 and ROOM-01 attack unconstrained or injected tool calls/);
   assert.match(appLite, /data-builder-attack-map/);
 });
