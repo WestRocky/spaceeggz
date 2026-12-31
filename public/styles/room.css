@@ -1399,7 +1399,8 @@
 }
 .foundations-check { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
 .foundations-gate-list { margin: 8px 0 12px 1.2rem; }
-.foundations-counter { margin: 0; }
+.foundations-counter { margin: 0; max-width: 28rem; overflow-wrap: anywhere; }
+.foundations-primer .page-header [data-foundations-module-overview] { margin: 8px 0 0; }
 .hq-prereq-strip [data-foundations-offramp] { display: inline-block; margin-left: 8px; }
 
 .foundations-badge { display: inline-block; margin-right: 4px; padding: 1px 7px; border: 1px solid currentColor; border-radius: 4px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1.5; white-space: nowrap; }

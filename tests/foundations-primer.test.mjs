@@ -69,7 +69,10 @@ test('all 5 modules and the Graduation Gate render objective, deliverable, drill
   assert.match(html, /PRE-FLIGHT PREP · NOT HIRING EVIDENCE/);
   assert.match(html, /Ready for the Harness\? Enter ROOM-00 →/);
   assert.match(html, /href="\/room\/00"/);
-  assert.match(html, /0 \/ 6 local checks/);
+  assert.match(html, /0 of 6 optional local checks\. These don't grade you and don't unlock a room\./);
+  assert.match(html, /data-foundations-module-overview/);
+  assert.match(html, /href="#p1"/);
+  assert.match(html, /href="#p5"/);
 });
 
 test('primary top navigation bar includes Foundations and Builder', () => {
@@ -342,7 +345,7 @@ test('Foundations preserves local checkbox progress, boundary banner, Graduation
   assert.deepEqual(JSON.parse(store.get('spaceeggz_foundations_v1')), {
     p1: false, p2: true, p3: false, p4: false, p5: false, gate: false
   });
-  assert.equal(fake.counter.textContent, '1 / 6 local checks');
+  assert.equal(fake.counter.textContent, '1 of 6 optional local checks. These don\'t grade you and don\'t unlock a room.');
   const html = Foundations.render();
   assert.match(html, /data-foundations-check="p2" checked/);
   assert.match(html, /PRE-FLIGHT PREP · NOT HIRING EVIDENCE/);
@@ -352,7 +355,7 @@ test('Foundations preserves local checkbox progress, boundary banner, Graduation
   fake.input.checked = false;
   fake.listeners.get('input')[0]();
   assert.equal(JSON.parse(store.get('spaceeggz_foundations_v1')).p2, false);
-  assert.equal(fake.counter.textContent, '0 / 6 local checks');
+  assert.equal(fake.counter.textContent, '0 of 6 optional local checks. These don\'t grade you and don\'t unlock a room.');
 });
 
 test('Foundations lesson data loads before its renderer and stays out of telemetry and dossiers', () => {

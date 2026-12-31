@@ -2,6 +2,8 @@
 window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.BeginnerHandsOn = (function () {
+  const HARNESS_GLOSS = "The harness is your code: it checks the model's proposed call, runs the tool, and returns the result. The model never runs the tool itself.";
+
   const STARTERS = {
     'beginner-agent-loop': `function classifyTrace(trace) {
   // Return "chat" if the system answers once and waits.
@@ -135,5 +137,5 @@ window.AgentBox.BeginnerHandsOn = (function () {
     });
   }
 
-  return { render, bind, STARTERS, mockModel, tools };
+  return { render, bind, STARTERS, mockModel, tools, harnessGloss: HARNESS_GLOSS };
 })();

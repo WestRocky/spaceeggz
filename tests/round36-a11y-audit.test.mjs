@@ -9,7 +9,8 @@ const pages = [
   'public/learning-path/index.html',
   'public/builder/03/index.html',
   'public/builder/live/index.html',
-  'public/room/01/index.html'
+  'public/room/01/index.html',
+  'public/room/09/index.html'
 ];
 
 test('audited pages label QuickNav and Study Bot fields', () => {
