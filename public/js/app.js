@@ -1284,6 +1284,8 @@ window.AgentBox.App = (function () {
           <p class="muted" data-optional-practice>Optional practice. Doesn't complete this lesson. Concept checks: ${questionsDone ? 'recorded' : 'not recorded'}. Browser lab: ${st.solvedQuestions[`bld${n}-lab`] ? 'recorded' : 'not recorded'}.</p>
           <p><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Open ${escapeHtml(folder)} on GitHub</a></p>
         </section>
+        ${window.AgentBox && typeof window.AgentBox.renderLessonWalkthroughHtml === 'function' ? window.AgentBox.renderLessonWalkthroughHtml(room.id) : ''}
+        ${room.disclaimer ? `<p>${escapeHtml(room.disclaimer)}</p>` : ''}
         <section class="panel" data-verified-run-looks-like="${escapeHtml(room.id)}">
           <h2>What a verified run looks like</h2>
           <p>No public example run is published yet. The verifier checks that the repository is public, the pinned workflow hash at the run <code>head_sha</code> matches the template, the <code>eval-results</code> JUnit artifact is present, the exact required test IDs are present, skips and failures are zero, and the run is a recent successful run. After success, the lesson is marked complete from that verified CI run. That completion is not a certification. Control Mapping Targets only — not a certification.</p>

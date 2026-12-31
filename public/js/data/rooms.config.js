@@ -851,6 +851,7 @@ function scriptsForRoute(path) {
     ];
     if (route.startsWith("/beginner")) scripts.push({ src: "/js/beginnerHandsOn.js" });
     if (route.startsWith("/builder") || route === "/placement") scripts.push({ src: "/js/builderHandsOn.js" });
+    if (/^\/builder\/0[4-8]$/.test(route)) scripts.push({ src: "/js/data/lessonWalkthroughs.js" });
     scripts.push(
       { src: "/js/sitePages.js" },
       { src: "/js/labSandbox.js" },
@@ -1004,6 +1005,7 @@ function routeModulesFor(view, roomId) {
   }
   if (view === "capstone") {
     add("/js/data/capstoneData.js", "CAPSTONE");
+    add("/js/data/lessonWalkthroughs.js", "LESSON_WALKTHROUGHS");
     add("/js/capstoneHelpers.js", "buildSeniorReviewPrompt");
     add("/js/capstone.js", "Capstone");
   }
@@ -1036,6 +1038,7 @@ function routeModulesFor(view, roomId) {
       add("/js/beginnerHandsOn.js", "BeginnerHandsOn");
       add("/js/labs/labEngine.js", "Labs");
     } else if (String(roomId).startsWith("builder-")) {
+      add("/js/data/lessonWalkthroughs.js", "LESSON_WALKTHROUGHS");
       add("/js/builderHandsOn.js", "BuilderHandsOn");
       add("/js/labs/labEngine.js", "Labs");
     } else {
@@ -1079,6 +1082,8 @@ const CANONICAL_PRODUCTION_TITLES = {
   "room-09": "Concurrency, Rate Limits & Failure Recovery"
 };
 
+const COPY_CHECK_SENTENCE = "The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.";
+
 const ROOM_COPY = {
   "beginner-01": {
     summary: "An agent is a loop: a goal, an action, an observation, and a stop condition. A single chat reply is not an agent.",
@@ -1107,32 +1112,32 @@ const ROOM_COPY = {
   },
   "builder-03": {
     summary: "An eval fails when the agent ignores a tool result or cites a chunk it did not retrieve.",
-    disclaimer: "This builder room teaches fail-closed agent evals. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-03-evals with at least 20 cases. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches fail-closed agent evals. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-03-evals with at least 20 cases. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.",
     buildsOn: ["builder-02"]
   },
   "builder-04": {
     summary: "Keep a short-term buffer, compact under a token budget, retrieve long-term facts, and forget stale ones.",
-    disclaimer: "This builder room teaches agent memory and compaction. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-04-memory. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches agent memory and compaction. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-04-memory. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.",
     buildsOn: ["builder-03"]
   },
   "builder-05": {
     summary: "Serve a minimal MCP server: JSON-RPC 2.0 tools/list and tools/call, input schema validation, and errors.",
-    disclaimer: "This builder room teaches a minimal MCP server. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-05-mcp-server. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches a minimal MCP server. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-05-mcp-server. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.",
     buildsOn: ["builder-04"]
   },
   "builder-06": {
     summary: "Orchestrate planner, worker, and reviewer agents with message passing, handoffs, a shared scratchpad, and termination.",
-    disclaimer: "This builder room teaches the planner, worker, and reviewer system that ROOM-04 attacks. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-06-orchestration. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches the planner, worker, and reviewer system that ROOM-04 attacks. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-06-orchestration. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.",
     buildsOn: ["builder-05"]
   },
   "builder-07": {
     summary: "Emit span trees, count tokens, price a run from a table, and raise a budget alarm.",
-    disclaimer: "This builder room teaches tracing and cost tracking. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-07-tracing. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches tracing and cost tracking. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-07-tracing. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.",
     buildsOn: ["builder-06"]
   },
   "builder-08": {
     summary: "Deploy an agent behind HTTP with auth, validation, timeouts, retries, idempotency keys, health checks, and structured logs.",
-    disclaimer: "This builder room teaches serving an agent. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-08-deploy. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.",
+    disclaimer: "This builder room teaches serving an agent. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-08-deploy. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.",
     buildsOn: ["builder-07"]
   },
   "room-00": {
@@ -1878,7 +1883,8 @@ const api = {
   scriptsForRoute,
   navViewForPath,
   assertRegistry,
-  assertSurfaceCopy
+  assertSurfaceCopy,
+  copyCheckSentence: COPY_CHECK_SENTENCE
 };
 
 if (typeof window !== "undefined") {
@@ -1922,5 +1928,6 @@ export {
   scriptsForRoute,
   navViewForPath,
   assertRegistry,
-  assertSurfaceCopy
+  assertSurfaceCopy,
+  COPY_CHECK_SENTENCE as copyCheckSentence
 };

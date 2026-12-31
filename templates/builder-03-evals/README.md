@@ -2,6 +2,8 @@
 
 This folder is a free starter for the BUILDER-03 lesson. It does not require a paid API key. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation.
 
+The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.
+
 ## What the suite checks
 
 `tasks.json` is the canonical dataset of 20 fixed tasks. Each task has an id, a goal or query, tool responses or a retrieval corpus, expected behavior, and a category:

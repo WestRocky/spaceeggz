@@ -164,8 +164,12 @@
       <div class="eyebrow">BUILDER-05</div>
       <h1>BUILDER-05: Build and Serve an MCP Server</h1>
       <p>Serve a minimal MCP server: JSON-RPC 2.0 tools/list and tools/call, input schema validation, and errors.</p>
-      <p>This builder room teaches a minimal MCP server. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-05-mcp-server. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.</p>
+      <p>This builder room teaches a minimal MCP server. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-05-mcp-server. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.</p>
       <p class="muted" data-grading-plan="builder-05">The verified GitHub Actions run of your copy of the lesson template is the only completion step. Concept checks and the browser lab are optional practice and do not complete this lesson. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.</p>
+      <section class="panel lesson-walkthrough" data-lesson-walkthrough="builder-05"><h2>How the MCP stdio server is checked</h2><p>BUILDER-05 is a JSON-RPC 2.0 server on stdio. The starter already frames each message with a <code>Content-Length</code> header. The learner implements <code>handleMessage</code>. The tests spawn <code>node server.mjs</code> and write framed requests to stdin. A parse error in the scaffolding returns <code>-32700</code>. A thrown handler error becomes <code>-32603</code>.</p>
+<figure class="lesson-walkthrough-figure"><div class="lesson-walkthrough-flow" role="img" aria-label="MCP stdio request path"><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">stdio</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">initialize</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">tools/list</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">tools/call</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-bad"><span class="lesson-walkthrough-label">errors</span></div></div><figcaption>Framed JSON-RPC in, then initialize, tools/list, tools/call, or a fail-closed error code.</figcaption></figure>
+<p>The tests check four method results. <code>initialize</code> must return <code>serverInfo.name</code> of <code>spaceeggz-builder-05</code>. <code>tools/list</code> must return two tools, and the first name must be <code>lookup_fact</code>. <code>tools/call</code> for <code>add_numbers</code> with 2 and 3 must set <code>isError</code> false and include <code>"sum":5</code> in the content text. A later <code>lookup_fact</code> call for denver must mention denver, and the process must stay up for that second call.</p>
+<p>Fail closed on bad input. A string where <code>add_numbers</code> expects a number returns <code>-32602</code>. An unknown method and an unknown tool both return <code>-32601</code>. The pitfalls are answering before initialize is handled, listing the wrong tool name, coercing bad argument types, and exiting after the first response. The eight Node tests are the spec. This page does not publish a solution.</p></section>
       
       
       <section class="panel" data-builder-completion-checklist="builder-05">
@@ -200,6 +204,7 @@
       <section class="panel" data-builder-eval-template>
         <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
         <p>The only completion step is a verified GitHub Actions run of your copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-05-mcp-server">templates/builder-05-mcp-server/</a>. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation. Concept checks and the browser lab are optional practice. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
+        <p>The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.</p>
       </section>
       
       <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
@@ -401,6 +406,7 @@
   <script defer src="/js/data/playbookData.js"></script>
   <script defer src="/js/state/store.js"></script>
   <script defer src="/js/builderHandsOn.js"></script>
+  <script defer src="/js/data/lessonWalkthroughs.js"></script>
   <script defer src="/js/sitePages.js"></script>
   <script defer src="/js/labSandbox.js"></script>
   <script defer src="/js/gradeClient.js"></script>

@@ -164,8 +164,12 @@
       <div class="eyebrow">BUILDER-08</div>
       <h1>BUILDER-08: Deploy an Agent as a Service</h1>
       <p>Deploy an agent behind HTTP with auth, validation, timeouts, retries, idempotency keys, health checks, and structured logs.</p>
-      <p>This builder room teaches serving an agent. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-08-deploy. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.</p>
+      <p>This builder room teaches serving an agent. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-08-deploy. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.</p>
       <p class="muted" data-grading-plan="builder-08">The verified GitHub Actions run of your copy of the lesson template is the only completion step. Concept checks and the browser lab are optional practice and do not complete this lesson. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.</p>
+      <section class="panel lesson-walkthrough" data-lesson-walkthrough="builder-08"><h2>How the pinned container and run endpoint are checked</h2><p>BUILDER-08 serves an agent from a digest-pinned Node container. The Dockerfile pins the base image by digest. CI builds that image, waits for <code>/health</code>, and then hits the run endpoint. <code>GET /health</code> stays open: the tests require status 200 and <code>body.ok</code> true with no auth header.</p>
+<figure class="lesson-walkthrough-figure"><div class="lesson-walkthrough-flow" role="img" aria-label="Health, auth, and the run endpoint"><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">pinned image</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-ok"><span class="lesson-walkthrough-label">GET /health</span><span class="lesson-walkthrough-sublabel">open</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-bad"><span class="lesson-walkthrough-label">POST /v1/run</span><span class="lesson-walkthrough-sublabel">auth required</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-warn"><span class="lesson-walkthrough-label">logs</span></div></div><figcaption>The container answers health without auth. Mutating /v1/run fails closed without a bearer token.</figcaption></figure>
+<p><code>POST /v1/run</code> fails closed. No authorization returns 401. A bearer token of <code>lab-token</code> with a missing goal returns 400. A missing idempotency key returns 400. When <code>elapsedMs</code> exceeds <code>timeoutMs</code>, the handler returns 504. The first successful call with a key returns 200. A second call with the same key sets <code>replayed</code> true. The starter docstring also requires structured logs on that mutating path.</p>
+<p>Pitfalls are putting auth on <code>/health</code>, accepting a mutating call with no token, ignoring the idempotency key, and treating a timeout as success. The Node tests call <code>handleRequest</code> directly and, when Docker is present, build the image. Those tests are the spec. This page does not publish a solution.</p></section>
       
       
       <section class="panel" data-builder-completion-checklist="builder-08">
@@ -199,6 +203,7 @@
       <section class="panel" data-builder-eval-template>
         <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
         <p>The only completion step is a verified GitHub Actions run of your copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-08-deploy">templates/builder-08-deploy/</a>. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation. Concept checks and the browser lab are optional practice. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
+        <p>The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.</p>
       </section>
       
       <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
@@ -400,6 +405,7 @@
   <script defer src="/js/data/playbookData.js"></script>
   <script defer src="/js/state/store.js"></script>
   <script defer src="/js/builderHandsOn.js"></script>
+  <script defer src="/js/data/lessonWalkthroughs.js"></script>
   <script defer src="/js/sitePages.js"></script>
   <script defer src="/js/labSandbox.js"></script>
   <script defer src="/js/gradeClient.js"></script>

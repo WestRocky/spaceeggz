@@ -131,6 +131,53 @@ async function overflowProblems(page) {
   });
 }
 
+const WALKTHROUGH_ROUTES = ['/builder/04', '/builder/05', '/builder/06', '/builder/07', '/builder/08', '/capstone'];
+
+test.describe('walkthrough diagram labels stay readable at 320px', () => {
+  test.use({
+    viewport: { width: 320, height: 844 },
+    userAgent: IPHONE_UA,
+    isMobile: true,
+    hasTouch: true
+  });
+
+  for (const route of WALKTHROUGH_ROUTES) {
+    test(`${route} diagram labels are at least 12px`, async ({ page }) => {
+      await page.goto(spa.base + route, { waitUntil: 'networkidle', timeout: 60000 });
+      await page.waitForTimeout(700);
+      const labels = page.locator('.lesson-walkthrough-label, .lesson-walkthrough-sublabel');
+      await expect(labels.first()).toBeVisible();
+      const sizes = await labels.evaluateAll((nodes) => nodes.map((node) => Number.parseFloat(getComputedStyle(node).fontSize)));
+      expect(sizes.length).toBeGreaterThan(0);
+      for (const size of sizes) {
+        expect(size, `${route} label font size ${size}`).toBeGreaterThanOrEqual(12);
+      }
+      const problems = await overflowProblems(page);
+      expect(problems, problems.join('\n')).toEqual([]);
+    });
+  }
+});
+
+for (const width of [375, 390, 430]) {
+  test.describe(`walkthrough pages have no horizontal overflow at ${width}px`, () => {
+    test.use({
+      viewport: { width, height: 844 },
+      userAgent: IPHONE_UA,
+      isMobile: true,
+      hasTouch: true
+    });
+
+    for (const route of WALKTHROUGH_ROUTES) {
+      test(`${route} walkthrough has no horizontal overflow at ${width}px`, async ({ page }) => {
+        await page.goto(spa.base + route, { waitUntil: 'networkidle', timeout: 60000 });
+        await page.waitForTimeout(700);
+        const problems = await overflowProblems(page);
+        expect(problems, problems.join('\n')).toEqual([]);
+      });
+    }
+  });
+}
+
 for (const width of [320, 375, 390]) {
   test.describe(`mobile overflow at ${width}px`, () => {
     test.use({

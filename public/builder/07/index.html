@@ -164,8 +164,12 @@
       <div class="eyebrow">BUILDER-07</div>
       <h1>BUILDER-07: Tracing &amp; Cost Tracking</h1>
       <p>Emit span trees, count tokens, price a run from a table, and raise a budget alarm.</p>
-      <p>This builder room teaches tracing and cost tracking. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-07-tracing. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion.</p>
+      <p>This builder room teaches tracing and cost tracking. The template is a starter you complete. The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-07-tracing. Concept checks and the browser lab are optional practice. ROOM-00 stays reachable without Builder completion. The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.</p>
       <p class="muted" data-grading-plan="builder-07">The verified GitHub Actions run of your copy of the lesson template is the only completion step. Concept checks and the browser lab are optional practice and do not complete this lesson. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.</p>
+      <section class="panel lesson-walkthrough" data-lesson-walkthrough="builder-07"><h2>How spans, cost, and budget alarms are checked</h2><p>BUILDER-07 scores a trace payload. Each span has an id, a parent id, a model name, and prompt and completion token counts. A root span has a null parent. The tests expect <code>roots</code> of <code>["root"]</code> and <code>spanCount</code> of 2 on the fixture. Child spans roll up: the token total is 180, which is 100+50 on the root plus 20+10 on the child.</p>
+<figure class="lesson-walkthrough-figure"><div class="lesson-walkthrough-flow" role="img" aria-label="Span tree to cost and budget flag"><div class="lesson-walkthrough-branch"><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">root span</span></div><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">child span</span></div></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">tokens</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-warn"><span class="lesson-walkthrough-label">price table</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-ok"><span class="lesson-walkthrough-label">cost / alarm</span></div></div><figcaption>Spans form a tree. Tokens roll up. The price table produces costUsd. A missing price fails closed.</figcaption></figure>
+<p>Cost comes from the price table, not from character counts. The lesson tests require <code>costUsd</code> greater than 0 when prices exist. A tiny budget sets <code>overBudget</code> true. A large budget sets it false. Empty prices fail closed: <code>missingPrice</code> is true and <code>overBudget</code> is true. A repeat call must match.</p>
+<p>Pitfalls are dropping the child span from the token total, guessing a price, treating a missing price as zero cost, and leaving <code>overBudget</code> false when the price is missing. The eight pytest cases are the spec. This page does not publish a solution.</p></section>
       
       
       <section class="panel" data-builder-completion-checklist="builder-07">
@@ -199,6 +203,7 @@
       <section class="panel" data-builder-eval-template>
         <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
         <p>The only completion step is a verified GitHub Actions run of your copy of <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-07-tracing">templates/builder-07-tracing/</a>. The template is a starter you complete. A fresh copy fails the required tests. Completion requires your own passing implementation. Concept checks and the browser lab are optional practice. This practice gate is not a Cosign attestation and it is not hiring evidence.</p>
+        <p>The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.</p>
       </section>
       
       <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
@@ -400,6 +405,7 @@
   <script defer src="/js/data/playbookData.js"></script>
   <script defer src="/js/state/store.js"></script>
   <script defer src="/js/builderHandsOn.js"></script>
+  <script defer src="/js/data/lessonWalkthroughs.js"></script>
   <script defer src="/js/sitePages.js"></script>
   <script defer src="/js/labSandbox.js"></script>
   <script defer src="/js/gradeClient.js"></script>
