@@ -165,8 +165,9 @@
       <p data-room-scope="room-02">You attack only your own build and this room's lab. Do not run security or adversarial testing techniques from these rooms against systems you do not own or lack explicit written authorization to test.</p>
       <p data-room-jargon-gloss="room-02">A rug-pull is a change to a reviewed MCP tool spec after approval: the schema, a default, a description, or the server version. This room pins the reviewed spec and fails closed when that pin no longer matches, including a mid-session change.</p>
       <p>Pin MCP tool manifests by canonical SHA-256 and scan Git history so schema rug-pulls and leaked secrets fail closed.</p>
+      <p data-room02-sha256-gloss>SHA-256 is a hash: the same canonical manifest always gives the same hash, and any change gives a different one. Canonical means the normalized JSON hashed before comparison. This room sorts object keys and uses compact separators, so key order alone does not change the pin.</p>
       <p>Server-graded practice. Not hiring evidence.</p>
-      <p class="muted" data-grading-plan="room-02">Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate.</p>
+      <p class="muted" data-grading-plan="room-02">Tasks 1 and 2 are server-graded practice. For Task 3, submit your GitHub Actions run URL. That run is the CI attestation gate.</p>
       <p data-room-builds-on="room-02">Builds on: BUILDER-05 is recommended background for this room. This room unlocks after ROOM-01 is verified. Completing a Builder lesson is not a lock.</p>
       
       <section class="panel lesson-walkthrough room-defense-walkthrough" data-room-defense-walkthrough="room-02"><h2>How this defense works</h2><p>The threat is MCP supply-chain drift. A remote tool description, default, schema, or server version can change after review. Portable skills can also carry tokens, private keys, or <code>.env</code> files into Git.</p>

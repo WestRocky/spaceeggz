@@ -14,6 +14,8 @@
 
   const room00JsonlGloss = "JSONL (JSON Lines) stores one JSON object on each line. This room triages an overnight trace in that format.";
   const room02RugPullGloss = "A rug-pull is a change to a reviewed MCP tool spec after approval: the schema, a default, a description, or the server version. This room pins the reviewed spec and fails closed when that pin no longer matches, including a mid-session change.";
+  const room02Sha256Gloss = "SHA-256 is a hash: the same canonical manifest always gives the same hash, and any change gives a different one. Canonical means the normalized JSON hashed before comparison. This room sorts object keys and uses compact separators, so key order alone does not change the pin.";
+  const room04LanggraphFilenameGloss = "langgraph_triad_checkpointer.py is the file name. This room uses the planner, worker, and reviewer from BUILDER-06. The LangGraph library is not required. Using langgraph.graph.StateGraph is optional; the local verifier runs with the Python standard library only.";
   const room03HmacGloss = "HMAC (hash-based message authentication code) is a keyed hash that proves a message came from someone holding the shared secret and was not changed. It is a message authentication code, not a public-key signature. This room's offline starter checks HMAC-SHA256.";
   const room03Ed25519Gloss = "Ed25519 is a public-key digital signature algorithm: a private key signs, and the matching public key verifies. This room accepts an HMAC or an Ed25519 signature on the approval challenge.";
   const room03NonceGloss = "A nonce is a value used once so a captured approval cannot be replayed.";
@@ -128,6 +130,8 @@
   const api = {
     room00JsonlGloss,
     room02RugPullGloss,
+    room02Sha256Gloss,
+    room04LanggraphFilenameGloss,
     room03HmacGloss,
     room03Ed25519Gloss,
     room03NonceGloss,
