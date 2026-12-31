@@ -3,10 +3,12 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   privacyPolicy,
-  renderPrivacyPolicyList,
+  renderPrivacyPolicyList
+} from "../public/js/data/rooms.config.js";
+import {
   renderPrivacyCookiesHtml,
   renderPrivacyHostingHtml
-} from "../public/js/data/rooms.config.js";
+} from "./privacy-disclosures.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const expectedList = renderPrivacyPolicyList();
@@ -43,11 +45,14 @@ if (!prerendered.includes(expectedHosting)) {
 if (!appJs.includes("renderPrivacyPolicyList")) {
   problems.push("public/js/app.js does not render the shared privacy policy list");
 }
-if (!appJs.includes("renderPrivacyCookiesHtml")) {
-  problems.push("public/js/app.js does not render the shared Cookies section");
+if (!appJs.includes("<h2>Cookies</h2>")) {
+  problems.push("public/js/app.js does not render the Cookies section");
 }
-if (!appJs.includes("renderPrivacyHostingHtml")) {
-  problems.push("public/js/app.js does not render the shared Cloudflare hosting line");
+if (!appJs.includes("spaceeggz_session") || !appJs.includes("spaceeggz_github_oauth")) {
+  problems.push("public/js/app.js is missing a site cookie name");
+}
+if (!appJs.includes("Cloudflare hosts and serves spaceeggz.com")) {
+  problems.push("public/js/app.js does not render the Cloudflare hosting line");
 }
 if (!appJs.includes("privacyPolicy")) {
   problems.push("public/js/app.js does not read the shared privacy policy source");

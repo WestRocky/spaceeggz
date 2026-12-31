@@ -20,8 +20,6 @@ import {
   homepageSeo,
   privacyPolicy,
   renderPrivacyPolicyList,
-  renderPrivacyCookiesHtml,
-  renderPrivacyHostingHtml,
   glossaryTerms,
   gradingPlanFor,
   pageMeta,
@@ -50,6 +48,10 @@ import {
   placementSkipSentence,
   roomJargonGlossHtml
 } from "../public/js/data/rooms.config.js";
+import {
+  renderPrivacyCookiesHtml,
+  renderPrivacyHostingHtml
+} from "./privacy-disclosures.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const publicRoot = resolve(root, "public");

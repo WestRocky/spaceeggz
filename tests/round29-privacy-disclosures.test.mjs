@@ -4,11 +4,11 @@ import { spawn } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
+import { privacyPolicy } from '../public/js/data/rooms.config.js';
 import {
-  privacyPolicy,
   renderPrivacyCookiesHtml,
   renderPrivacyHostingHtml
-} from '../public/js/data/rooms.config.js';
+} from '../scripts/privacy-disclosures.mjs';
 import { SESSION_COOKIE, SESSION_TTL_SECONDS } from '../functions/_lib/session.js';
 import { OAUTH_STATE_COOKIE, OAUTH_STATE_TTL_SECONDS } from '../functions/_lib/githubOauth.js';
 import { onRequest as applyMiddleware } from '../functions/_middleware.js';
