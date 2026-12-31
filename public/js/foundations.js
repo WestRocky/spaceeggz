@@ -81,6 +81,7 @@
         '<summary>SHELL (create via heredoc)</summary>' +
         '<p>' + inlineText('Optional alternative: paste this entire block into Bash or Zsh from the project root. It overwrites `' + file + '`.') + '</p>' +
         codeBlock(id + '-heredoc', 'SHELL (create via heredoc) — ' + file, script, 'SHELL') +
+        '<p class="muted" data-foundations-windows-heredoc>On Windows, save the FILE block in an editor instead and do not paste this heredoc into PowerShell.</p>' +
         '</details>';
     }
     return html;

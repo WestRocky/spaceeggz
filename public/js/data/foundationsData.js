@@ -66,7 +66,7 @@
     "p1": {
       "mental": [
         {
-          "p": "`uv` creates and manages a project-specific virtual environment in `.venv`. Packages installed for this project stay separate from other projects and from your system Python. `uv add --dev pytest` records pytest as a development dependency in `pyproject.toml` and locks exact versions in `uv.lock`. `uv run` executes a command inside that environment, creating or syncing it when needed, so you do not have to activate it manually."
+          "p": "`uv` creates and manages a project-specific virtual environment in `.venv`. Packages installed for this project stay separate from other projects and from your system Python. `uv add pytest pydantic httpx` records pytest, pydantic, and httpx in `pyproject.toml` and locks exact versions in `uv.lock`. `uv run` executes a command inside that environment, creating or syncing it when needed, so you do not have to activate it manually."
         },
         {
           "p": "Type annotations are contracts between the caller and the function. In `divide(a: int, b: int) -> float`, the caller promises to pass integers and the function promises to return a float. Python does not enforce these annotations automatically at runtime; editors, type checkers, and tests help you find violations. Use explicit checks, such as rejecting a zero divisor, when the program itself must refuse bad input."

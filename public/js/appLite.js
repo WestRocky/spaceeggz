@@ -43,6 +43,7 @@
         <p class="muted" data-optional-practice>Optional practice. Doesn't complete this lesson. Concept checks: ${questionsDone ? 'recorded' : 'not recorded'}. Browser lab: ${labDone ? 'recorded' : 'not recorded'}.</p>
         <p><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Open ${escapeHtml(folder)} on GitHub</a></p>
       </section>
+      ${roomId === 'builder-03' ? '<p data-builder-03-foundations-p5>If you are new to git push or GitHub Actions, follow the <a href="/foundations#p5">Foundations Git and Actions steps (P5)</a>.</p>' : ''}
     `;
   }
 
@@ -85,6 +86,7 @@
       ${builderFolder(roomId) ? `<section class="panel" data-verified-run-looks-like="${escapeHtml(roomId)}"><h2>What a verified run looks like</h2><p>No public example run is published yet. The verifier checks that the repository is public, the pinned workflow hash at the run <code>head_sha</code> matches the template, the <code>eval-results</code> JUnit artifact is present, the exact required test IDs are present, skips and failures are zero, and the run is a recent successful run. After success, the lesson is marked complete from that verified CI run. That completion is not a certification. Control Mapping Targets only — not a certification.</p></section>` : ''}
       ${tasks}
       <section class="panel">${lab}</section>
+      ${roomId === 'builder-02' ? '<section class="panel" data-builder-02-next><p><strong>Next: BUILDER-03.</strong> BUILDER-03 is the first lab that needs a public GitHub repo and a GitHub Actions run. If you have not done the Git and Actions steps, open the <a href="/foundations#p5">Foundations walkthrough</a>.</p></section>' : ''}
     `;
   }
 
