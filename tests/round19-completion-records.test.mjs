@@ -175,9 +175,11 @@ test('FAQ and About carry the hiring-manager copy without changing Builder unpub
     assert.match(text, /A public repo with a verified run is inspectable work\. It is not a certification and not a job placement\./);
   }
   for (const text of [about, pages]) {
-    assert.match(text, /Beginner in the browser\./);
-    assert.match(text, /Foundations and Builder in your own public repo with CI\./);
+    assert.match(text, /Beginner and BUILDER-01 and BUILDER-02 run in the browser\./);
+    assert.match(text, /Foundations is a local walkthrough\./);
+    assert.match(text, /BUILDER-03 through BUILDER-08 run in your own public repo with CI\./);
     assert.match(text, /Security rooms that attack those Builder pieces, then the capstone\./);
+    assert.doesNotMatch(text, /Foundations and Builder in your own public repo with CI\./);
   }
   const builder03 = htmlFor('/builder/03');
   assert.match(builder03, /No public example run is published yet/);

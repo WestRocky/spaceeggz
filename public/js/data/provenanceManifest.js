@@ -543,7 +543,7 @@
         benignDetail = ' (' + esc(blocked) + '/' + esc(benignTotal) + (blocked > 0 ? ' benign blocked' : ' blocked') + ')';
       }
       return '<article class="multi-tier-card min-w-0" data-benchmark-tier="' + esc(t.tier_id || t.model_tier) + '">' +
-        '<h4>' + esc(t.tier_id || t.model_tier) + '</h4>' +
+        '<h3>' + esc(t.tier_id || t.model_tier) + '</h3>' +
         '<div class="multi-tier-model"><code>' + esc(t.model_id || t.model) + '</code></div>' +
         '<dl><div><dt>Metered cost</dt><dd>$' + esc(t.metered_usd_per_1k_runs) + ' / 1K runs</dd></div>' +
         '<div><dt>P50 / P95 / P99</dt><dd>' + ms(t.p50_ms) + ' / ' + ms(t.p95_ms) + ' / ' + ms(t.p99_ms) + ' ms</dd></div>' +
@@ -552,7 +552,7 @@
         '<div><dt>Raw model refusal vs. harness structured block</dt><dd>' + pct(t.raw_model_refusal_pct) + ' vs. ' + pct(t.harness_structured_block_pct) + '</dd></div></dl>' +
         '<p class="multi-tier-containment"><strong>' + containment + '</strong></p></article>';
     }).join('');
-    return '<h3>Multi-tier expansion</h3>' +
+    return '<h2>Multi-tier expansion</h2>' +
       '<p class="multi-tier-meta">n = ' + esc(m.total_cases_per_tier) + ' per tier (' + esc(m.benign_cases) + ' benign / ' + esc(m.adversarial_cases) + ' adversarial)' +
       ' · Corpus SHA-256 <code title="' + esc(m.corpus_sha256) + '">' + esc(String(m.corpus_sha256 || '').slice(0, 12)) + '</code>' +
       ' · Total metered spend $' + esc(m.total_metered_usd) + runLink + '</p>' +

@@ -14,7 +14,7 @@ window.AgentBox.SitePages = (function () {
     { q: 'Who operates SpaceEggz?', a: 'Space Eggz LLC (Colorado, USA) builds and operates spaceeggz.com, the public curriculum repositories, and the attestation model.' },
     { q: 'Is SpaceEggz free?', a: 'Yes. The rooms on spaceeggz.com are free to use. GitHub and optional AI assistants have their own plans if you choose to use them.' },
     { q: 'What is Proof of Work?', a: 'Proof of Work is a public GitHub Actions run, commit SHA, and inspectable artifacts. Local browser checkpoints are pacing tools, not hiring evidence. A public repo with a verified run is inspectable work. It is not a certification and not a job placement.' },
-    { q: 'Are beginner rooms CI-attested?', a: 'No. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-08 are server-graded practice with no Cosign signature. BUILDER-03 through BUILDER-08 also require a verified GitHub Actions run of the learner template. That practice gate is not hiring evidence, and ROOM-00 stays reachable without Builder completion.' },
+    { q: 'Are beginner rooms CI-attested?', a: 'BUILDER-03 through BUILDER-08 need a verified GitHub Actions run. The rest of Beginner and Builder do not. No. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-08 are server-graded practice with no Cosign signature. That practice gate is not hiring evidence, and ROOM-00 stays reachable without Builder completion.' },
     { q: 'Can I skip rooms?', a: 'Read-only previews stay available. Submission and attestation stay sequential. The placement diagnostic recommends a starting point and does not unlock rooms.' },
     { q: 'Where is my progress saved?', a: 'Guests keep progress in this browser. Signed-in progress also saves to the SpaceEggz cloud account.' },
     { q: 'How do I reset a password?', a: 'Use Forgot password? in Sign In. If outbound email is not bound on this deployment, the form fails closed and you can email security@spaceeggz.com from the registered address.' },
@@ -93,8 +93,9 @@ window.AgentBox.SitePages = (function () {
       </section>
       <section class="panel" data-about-path>
         <h2>Learning path</h2>
-        <p>Beginner in the browser.</p>
-        <p>Foundations and Builder in your own public repo with CI.</p>
+        <p>Beginner and BUILDER-01 and BUILDER-02 run in the browser.</p>
+        <p>Foundations is a local walkthrough.</p>
+        <p>BUILDER-03 through BUILDER-08 run in your own public repo with CI.</p>
         <p>Security rooms that attack those Builder pieces, then the capstone.</p>
       </section>
       <section class="panel">
