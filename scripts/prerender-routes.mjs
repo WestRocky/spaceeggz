@@ -860,6 +860,20 @@ function fallbackHtml(meta) {
     </section>`;
   }
   if (path === "/learning-path") {
+    const hours = curriculumHours();
+    const learningPathHours = [
+      `${roomsForTrack("beginner").length} Beginner Lessons`,
+      `${foundationsStage.moduleCount} Foundations Primer Modules`,
+      `${roomsForTrack("builder").length} Builder Lessons`,
+      "10 Production Rooms (ROOM-00–09)"
+    ];
+    if (hours.beginnerTotalMinutes) {
+      learningPathHours.push(`Beginner lessons: about ${hours.beginnerTotalMinutes[0]}–${hours.beginnerTotalMinutes[1]} minutes`);
+    }
+    if (hours.builderTotalMinutes) {
+      learningPathHours.push(`Builder lessons: about ${hours.builderTotalMinutes[0]}–${hours.builderTotalMinutes[1]} minutes`);
+    }
+    learningPathHours.push(`Security rooms ROOM-00 through ROOM-09: about ${hours.productionTotalHours[0]}–${hours.productionTotalHours[1]} hours`);
     const sections = learningPathOrder.map((id) => {
       if (id === "foundations") {
         return `<section class="track-section" data-track-section="foundations"><h2>${escapeHtml(foundationsStage.label)}</h2><p>${escapeHtml(foundationsStage.summary)}</p><p><a href="/foundations">Open Foundations Primer</a></p></section>`;
@@ -871,7 +885,8 @@ function fallbackHtml(meta) {
     return `<section class="panel" data-route-fallback="/learning-path">
       <div class="eyebrow">LEARNING PATH</div>
       <h1>Learning Path</h1>
-      <p data-curriculum-hours>${escapeHtml(curriculumLabel())}</p>
+      <p data-curriculum-hours>${escapeHtml(learningPathHours.join(" · "))}</p>
+      <p data-lp-start-instruction>Start at <a href="/beginner/01">BEGINNER-01</a>, then <a href="/foundations">Foundations Primer</a>, <a href="/builder">Builder</a>, security rooms <a href="/room/00">ROOM-00</a>–<a href="/room/09">ROOM-09</a>, and the <a href="/capstone">capstone</a>. <a href="/builder/live">BUILDER-LIVE</a> is optional and not required.</p>
       <p data-lp-progress-save>Guest progress stays in this browser. Sign in to save it to your account.</p>
       <p>Beginner rooms and BUILDER-01 through BUILDER-02 stay unlocked for practice and have no CI attestation. BUILDER-03 through BUILDER-08 require verified practice CI runs, which are not Cosign attestations. After BEGINNER-03, complete the Engineering Foundations Primer and Builder track before ROOM-00 unless you already know the prerequisites. ROOM-01 through ROOM-09 stay locked for submission until the previous production room is complete. Locked rooms remain available as read-only previews.</p>
       <p data-not-in-path>Not in this path: streaming, latency budgets beyond the BUILDER-07 basics, production vector search, multi-instance deploy.</p>
