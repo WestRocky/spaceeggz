@@ -172,6 +172,7 @@
         <p>Python, pytest, Pydantic, HTTP, Git, and CI are needed from BUILDER-03, the first Builder lab that uses a local Python repository and a GitHub Actions workflow. Complete the Foundations walkthrough before BUILDER-03. Foundations is ungraded. If you skip it and the first local pytest run in BUILDER-03 fails, the Foundations walkthrough is the place to go back to. <a href="/foundations">Open the Foundations walkthrough</a>.</p>
       </section><section class="panel" data-builder01-tool-arg-safety>
         <p>A tool argument is data, not an instruction. Validate arguments and refuse a call whose arguments carry instruction-like content. BUILDER-03 tests unsafe tool arguments. ROOM-01 covers injection.</p>
+        <p data-builder01-schema-guidance>Guidance only: reject a call whose arguments do not match the tool's schema and do not coerce them; this BUILDER-01 starter and its server grader do not check schema matching.</p>
         <p class="muted" data-builder01-optional-tool-arg-walkthrough>Optional local walkthrough, ungraded: inspect a mock argument whose note field tells the agent to ignore prior instructions. Treat that text as data and refuse the call if the argument is instruction-like. This stays in the browser. It is not server-graded and it does not complete BUILDER-01.</p>
       </section>
       

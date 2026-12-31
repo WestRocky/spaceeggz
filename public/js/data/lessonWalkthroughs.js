@@ -58,6 +58,7 @@ ${walkthroughFigure("Short-term buffer, compaction, required facts, and stale dr
   "builder-05": {
     heading: "How the MCP stdio server is checked",
     html: `<p>BUILDER-05 is a JSON-RPC 2.0 server on stdio. The starter already frames each message with a <code>Content-Length</code> header. The learner implements <code>handleMessage</code>. The tests spawn <code>node server.mjs</code> and write framed requests to stdin. A parse error in the scaffolding returns <code>-32700</code>. A thrown handler error becomes <code>-32603</code>.</p>
+<p data-builder05-stdio-scope>This is the tool subset over stdio. Resources, prompts, and other transports are not in this lesson.</p>
 ${walkthroughFigure("MCP stdio request path", [
   { label: "stdio" },
   { label: "initialize" },
@@ -89,7 +90,7 @@ ${walkthroughFigure("Span tree to cost, latency, and budget flag", [
   { label: "cost / alarm", tone: "ok" }
 ], "Spans form a tree. Tokens roll up. Each span reports latencyMs from an injected clock. A missing price fails closed.")}
 <p>Cost comes from the price table, not from character counts. The lesson tests require <code>costUsd</code> greater than 0 when prices exist. A tiny budget sets <code>overBudget</code> true. A large budget sets it false. Empty prices fail closed: <code>missingPrice</code> is true and <code>overBudget</code> is true. A repeat call must match. When <code>overBudget</code> is true, stop and do not start another model call.</p>
-<p>Each span also reports a non-negative <code>latencyMs</code>. Tests inject a deterministic clock, so duration is not wall-clock time. With clock ticks 0, 2, 7, 12 the child lasts 5 ms and the root lasts 12 ms. The root duration must cover the child. Pitfalls are dropping the child span, guessing a price, treating a missing price as zero cost, omitting <code>latencyMs</code>, and using wall-clock time. The ten pytest cases are the spec. This page does not publish a solution.</p>`
+<p>Each span also reports a non-negative <code>latencyMs</code>. The test clock is injected so the result is deterministic. A production span records wall-clock duration. With clock ticks 0, 2, 7, 12 the child lasts 5 ms and the root lasts 12 ms. The root duration must cover the child. Pitfalls are dropping the child span, guessing a price, treating a missing price as zero cost, omitting <code>latencyMs</code>, and using wall-clock time. The ten pytest cases are the spec. This page does not publish a solution.</p>`
   },
   "builder-08": {
     heading: "How the pinned container and run endpoint are checked",
