@@ -91,4 +91,20 @@ test('static pages expose full public content without JavaScript', async ({ page
     expect(mainText.indexOf('How this defense works')).toBeGreaterThanOrEqual(0);
     expect(mainText.indexOf('How this defense works')).toBeLessThan(mainText.indexOf('Task 1:'));
   }
+
+  const beginnerSentence = 'You do this lesson in your browser, and the site checks your answers. There is no GitHub step in this lesson.';
+  for (const n of ['01', '02', '03']) {
+    await page.goto(`${spa.base}/beginner/${n}`);
+    await expect(page.locator('main')).toContainText(beginnerSentence);
+    await expect(page.locator('main h2', { hasText: /^Task 1:/ })).toHaveCount(1);
+    await expect(page.locator('main h2', { hasText: /^Task 2:/ })).toHaveCount(1);
+    await expect(page.locator('main h2', { hasText: /^Task 3:/ })).toHaveCount(1);
+    const html = await page.locator('main').innerHTML();
+    expect(html.split(beginnerSentence).length - 1).toBe(1);
+  }
+  await page.goto(`${spa.base}/beginner/03`);
+  await expect(page.locator('main')).toContainText('The practice model is not a live AI. It always makes the same choice for the same step, and it needs no key.');
+
+  await page.goto(`${spa.base}/placement`);
+  await expect(page.locator('main')).toContainText('It is fine to skip a task you cannot read: leave its starter code in place. All six tasks are still graded, a skipped task counts as not passed, and the recommendation uses which tasks passed.');
 });

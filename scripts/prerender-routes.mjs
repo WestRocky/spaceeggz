@@ -40,7 +40,8 @@ import {
   builder01SchemaGuidanceSentence,
   capstoneTriadGuardrailSentence,
   room01BuilderAttackLine,
-  builderIndexAttackMap
+  builderIndexAttackMap,
+  placementSkipSentence
 } from "../public/js/data/rooms.config.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -357,7 +358,10 @@ function lessonBody(room) {
     const prompts = (task.questions || []).map((question) => `<li>${escapeHtml(stripTags(question.prompt || question.id))}</li>`).join("");
     const attestedCiTask = plan && plan.ciGate && plan.ciLabel === "CI attestation gate" && idx === list.length - 1;
     const label = plan ? (attestedCiTask ? plan.ciLabel : plan.practiceLabel) : "";
-    return `<li><strong>${escapeHtml(task.title)}</strong>${label ? ` <span class="tag ${attestedCiTask ? "tag-cyan" : "tag-muted"}" data-task-grade-kind="${attestedCiTask ? "ci" : "server"}">${escapeHtml(label)}</span>` : ""}${task.intel ? `<p>${escapeHtml(stripTags(task.intel))}</p>` : ""}${prompts ? `<ul>${prompts}</ul>` : ""}</li>`;
+    const titleHtml = room.track === "beginner"
+      ? `<h2>${escapeHtml(task.title)}</h2>`
+      : `<strong>${escapeHtml(task.title)}</strong>`;
+    return `<li>${titleHtml}${label ? ` <span class="tag ${attestedCiTask ? "tag-cyan" : "tag-muted"}" data-task-grade-kind="${attestedCiTask ? "ci" : "server"}">${escapeHtml(label)}</span>` : ""}${task.intel ? `<p>${escapeHtml(stripTags(task.intel))}</p>` : ""}${prompts ? `<ul>${prompts}</ul>` : ""}</li>`;
   }).join("");
   const starter = starterFor(room);
   const mockNote = room.track === "beginner" || room.track === "builder"
@@ -547,6 +551,7 @@ function fallbackHtml(meta) {
 }</code></pre>
         </li>
       </ol>
+      <p data-placement-skip>${escapeHtml(placementSkipSentence)}</p>
       ${fallbackButton(path)}
     </section>`;
   }
