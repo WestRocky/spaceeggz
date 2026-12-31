@@ -53,10 +53,29 @@ function loadBrowserModule(rel) {
   return sandbox.window.AgentBox;
 }
 
+function loadFoundationsWalkthrough() {
+  const sandbox = {
+    window: {
+      AgentBox: {},
+      localStorage: {
+        getItem() { return null; },
+        setItem() {}
+      }
+    },
+    console
+  };
+  sandbox.window.window = sandbox.window;
+  vm.createContext(sandbox);
+  vm.runInContext(readFileSync(resolve(root, "public/js/data/foundationsData.js"), "utf8"), sandbox);
+  vm.runInContext(readFileSync(resolve(root, "public/js/foundations.js"), "utf8"), sandbox);
+  return sandbox.window.AgentBox.Foundations;
+}
+
 const playbook = loadBrowserModule("public/js/data/playbookData.js").DATA;
 const beginnerLabs = loadBrowserModule("public/js/beginnerHandsOn.js").BeginnerHandsOn;
 const builderLabs = loadBrowserModule("public/js/builderHandsOn.js").BuilderHandsOn;
 const foundationsModules = loadBrowserModule("public/js/data/foundationsData.js").FoundationsData.MODULES;
+const foundationsWalkthrough = loadFoundationsWalkthrough();
 const capstone = loadBrowserModule("public/js/data/capstoneData.js").CAPSTONE;
 const walkthroughs = loadBrowserModule("public/js/data/lessonWalkthroughs.js");
 const renderLessonWalkthroughHtml = walkthroughs.renderLessonWalkthroughHtml;
@@ -209,8 +228,8 @@ function builderChecklistHtml(room) {
 
 function foundationsSkipNoteHtml() {
   return `<section class="panel" data-foundations-skip-note>
-        <p>The Foundations Primer (Python, pytest, Pydantic, HTTP/LLM clients, CLI, Git/CI) is recommended before BUILDER-01. It is ungraded and unlocks nothing. If you skip it, be comfortable writing typed Python and running pytest, validating payloads with Pydantic, calling HTTP or LLM APIs with timeouts, debugging a CLI from its streams and exit code, and using Git with CI. <a href="/foundations">Open the Foundations Primer</a>.</p>
-        <p>${escapeHtml(foundationsPytestBackSentence)} <a href="/foundations">Open the Foundations Primer</a>.</p>
+        <p>This BUILDER-01 lab runs in the browser. It needs only the Beginner loop from BEGINNER-01 through BEGINNER-03. Python, pytest, Pydantic, HTTP, Git, and CI are not required for BUILDER-01 or BUILDER-02. <a href="/foundations">Open the Foundations walkthrough</a>.</p>
+        <p>Python, pytest, Pydantic, HTTP, Git, and CI are needed from BUILDER-03, the first Builder lab that uses a local Python repository and a GitHub Actions workflow. Complete the Foundations walkthrough before BUILDER-03. ${escapeHtml(foundationsPytestBackSentence)} <a href="/foundations">Open the Foundations walkthrough</a>.</p>
       </section>`;
 }
 
@@ -325,7 +344,7 @@ function lessonBody(room) {
       </section>`
     : "";
   return `${room.id === "room-00" ? `<section class="panel" data-room00-builder-notice><p><strong>Builder track recommended.</strong> Finish BUILDER-01 through BUILDER-08 first unless you already build agents. ROOM-00 stays open. This is a self-claim. It is not a placement result. <a href="/builder">Open the Builder track →</a></p></section>` : ""}
-      ${room.id === "builder-01" ? foundationsSkipNoteHtml() : ""}${room.id === "builder-01" ? builder01ToolArgSafetyHtml() : ""}${typeof renderRoomDefenseWalkthroughHtml === "function" ? renderRoomDefenseWalkthroughHtml(room.id) : ""}${room.id === "room-01" ? `<p data-room01-builder-attack>${escapeHtml(room01BuilderAttackLine)}</p>` : ""}${room.id === "room-04" ? room04RoleMapHtml() : ""}
+      ${room.id === "beginner-03" ? `<p class="muted" data-foundations-skip>Next is the <a href="/foundations">Foundations walkthrough</a>, the bridge to Builder. It teaches the terminal, uv, Python 3.12, pytest, Pydantic, httpx, Git, and GitHub Actions. BUILDER-03 is the first Builder lab that needs a local Python repository.</p>` : ""}${room.id === "builder-01" ? foundationsSkipNoteHtml() : ""}${room.id === "builder-01" ? builder01ToolArgSafetyHtml() : ""}${typeof renderRoomDefenseWalkthroughHtml === "function" ? renderRoomDefenseWalkthroughHtml(room.id) : ""}${room.id === "room-01" ? `<p data-room01-builder-attack>${escapeHtml(room01BuilderAttackLine)}</p>` : ""}${room.id === "room-04" ? room04RoleMapHtml() : ""}
       ${builderChecklistHtml(room)}${builderTemplateFolder(room) ? verifiedRunLooksLikeHtml(room.id) : ""}
       <ol class="start-plain-list">${tasks}</ol>${/^room-0[0-9]$/.test(room.id) && typeof renderRoomStuckHintsHtml === "function" ? `\n      ${renderRoomStuckHintsHtml(room.id)}` : ""}
       <p><strong>Hands-on lab:</strong> ${escapeHtml(room.labTitle)}</p>
@@ -489,9 +508,11 @@ function fallbackHtml(meta) {
       <h1>Start Here</h1>
       <p>Follow these four steps to get oriented. Completions are practice records, not hiring evidence or certifications.</p>
       <section class="panel engineering-prereqs" data-engineering-prereqs>
-        <h2>Recommended engineering prerequisites</h2>
-        <p>Python 3.12+, Git and GitHub Actions, JSON Schema / Pydantic, CLI debugging, and basic REST/LLM API error handling.</p>
-        <p class="muted">These prerequisites are recommended. They are not a certification requirement. Control Mapping Targets only — not a certification.</p>
+        <h2>Beginner needs only a browser</h2>
+        <p>BEGINNER-01 through BEGINNER-03 run in the browser. You do not need Python, Git, or Pydantic to start.</p>
+        <h2>Before Builder</h2>
+        <p>Python 3.12+, Git and GitHub Actions, JSON Schema / Pydantic, CLI debugging, and basic REST/LLM API error handling. The <a href="/foundations">Foundations walkthrough</a> teaches those tools step by step: terminal, uv, pytest, Pydantic, httpx, Git, and a GitHub Actions pytest workflow. BUILDER-01 and BUILDER-02 stay in the browser. BUILDER-03 is the first Builder lab that needs a local Python repository.</p>
+        <p class="muted">These Builder prerequisites are recommended. They are not a certification requirement. Control Mapping Targets only — not a certification.</p>
       </section>
       <ol class="start-steps">
         <li class="panel start-step"><div class="start-step-num">1</div><div><h2>Sign in</h2><p>Create a free account so progress can follow you. Guests can still try the lessons. Guest progress stays in this browser until you sign in.</p></div></li>
@@ -521,14 +542,13 @@ function fallbackHtml(meta) {
     </section>`;
   }
   if (path === "/foundations") {
-    const modules = (foundationsModules || []).map((mod) => `<article class="panel"><h2>${escapeHtml(mod.code)}: ${escapeHtml(mod.title)}</h2><p><strong>Objective:</strong> ${escapeHtml(mod.objective)}</p><p><strong>Deliverable:</strong> ${escapeHtml(mod.deliverable)}</p></article>`).join("");
+    const walkthrough = foundationsWalkthrough && typeof foundationsWalkthrough.render === "function"
+      ? foundationsWalkthrough.render()
+      : "";
     return `<section class="panel" data-route-fallback="/foundations">
-      <div class="eyebrow">ENGINEERING FOUNDATIONS PRIMER</div>
-      <h1>Engineering Foundations Primer</h1>
       <p>${escapeHtml(foundationsStage.summary)}</p>
       <p>This primer is recommended unless you already know the prerequisites. It is ungraded preparation and does not unlock rooms.</p>
-      ${foundationsSelfCheckHtml()}
-      ${modules}
+      ${walkthrough}
       ${fallbackButton(path)}
     </section>`;
   }

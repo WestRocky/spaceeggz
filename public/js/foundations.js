@@ -3,9 +3,13 @@
   const STORAGE_KEY = 'spaceeggz_foundations_v1';
   const CHECKS = ['p1', 'p2', 'p3', 'p4', 'p5', 'gate'];
 
-  const MODULES = globalScope.AgentBox && globalScope.AgentBox.FoundationsData
-    ? globalScope.AgentBox.FoundationsData.MODULES
-    : [];
+  const DATA = globalScope.AgentBox && globalScope.AgentBox.FoundationsData
+    ? globalScope.AgentBox.FoundationsData
+    : {};
+  const MODULES = DATA.MODULES || [];
+  const SETUP = DATA.SETUP || [];
+  const TROUBLESHOOTING = DATA.TROUBLESHOOTING || [];
+  const WALKTHROUGH = DATA.WALKTHROUGH || {};
 
   function escapeHtml(str) {
     return String(str)
@@ -104,6 +108,47 @@
     return '<section class="foundations-lesson" data-foundations-section="' + key + '"><h3>' + escapeHtml(title) + '</h3>' + body + '</section>';
   }
 
+  function renderBlocks(blocks, prefix) {
+    return (blocks || []).map((block, index) => {
+      if (typeof block.code === 'string') {
+        return codeBlock(prefix + '-' + index, block.label, block.code, block.kind, block.file);
+      }
+      if (block.ul || block.ol) {
+        const tag = block.ol ? 'ol' : 'ul';
+        return '<' + tag + '>' + (block.ol || block.ul).map((item) => '<li>' + inlineText(item) + '</li>').join('') + '</' + tag + '>';
+      }
+      return '<p' + (block.warning ? ' class="foundations-warning"' : '') + '>' + inlineText(block.p || '') + '</p>';
+    }).join('');
+  }
+
+  function setupWalkthrough() {
+    return [
+      '<section class="panel" data-foundations-setup>',
+      '<h2>Before P1: terminal, uv, Python 3.12, and Git</h2>',
+      renderBlocks(SETUP, 'foundations-setup'),
+      '</section>',
+      '<section class="panel" data-foundations-troubleshooting>',
+      '<h2>Troubleshooting</h2>',
+      renderBlocks(TROUBLESHOOTING, 'foundations-troubleshooting'),
+      '</section>'
+    ].join('');
+  }
+
+  function moduleWalkthrough(mod) {
+    const extra = WALKTHROUGH[mod.id];
+    if (!extra) return '';
+    return [
+      '<section class="foundations-lesson" data-foundations-section="tree">',
+      '<h3>File tree</h3>',
+      codeBlock('foundations-' + mod.id + '-tree', 'OUTPUT — ' + mod.code + ' file tree — read only, do NOT paste into terminal', extra.tree, 'OUTPUT'),
+      '</section>',
+      '<section class="foundations-lesson" data-foundations-section="expected">',
+      '<h3>Expected output</h3>',
+      codeBlock('foundations-' + mod.id + '-expected', 'OUTPUT — ' + mod.code + ' sample output — read only, do NOT paste into terminal', extra.sampleOutput, 'OUTPUT'),
+      '</section>'
+    ].join('');
+  }
+
   function moduleCard(mod, state) {
     return [
       '<details class="panel foundations-module" data-foundations-module="' + mod.id + '" id="' + mod.id + '"' + (mod.id === 'p1' ? ' open' : '') + '>',
@@ -112,6 +157,7 @@
       '<h3>Objective</h3><p>' + escapeHtml(mod.objective) + '</p>',
       '<h3>Hands-On Deliverable</h3><p>' + escapeHtml(mod.deliverable) + '</p>',
       '<h3>Deliberate Fault-Injection Drill</h3><p>' + escapeHtml(mod.drill) + '</p>',
+      moduleWalkthrough(mod),
       (mod.sectionOrder ? mod.sectionOrder.map((key) => SECTIONS.find((section) => section[0] === key)) : SECTIONS).map(([key, title]) => lessonSection(mod, key, title)).join(''),
       '<h3>Self-Check Command</h3>' + (mod.commandNote ? '<p>' + inlineText(mod.commandNote) + '</p>' : '') +
         codeBlock('foundations-' + mod.id + '-self-check', 'SHELL — ' + mod.code + ' self-check command', mod.command, 'SHELL'),
@@ -144,6 +190,7 @@
       '<li>I can use a Git branch, a pull request, and a GitHub Actions log.</li>',
       '</ul>',
       '</section>',
+      setupWalkthrough(),
       MODULES.map((mod) => moduleCard(mod, state)).join(''),
       '<section class="panel foundations-gate" data-foundations-gate>',
       '<div class="panel-header"><div><div class="eyebrow">BEFORE ROOM-00</div><h2>Graduation Gate: Build your first tool-calling agent</h2></div></div>',

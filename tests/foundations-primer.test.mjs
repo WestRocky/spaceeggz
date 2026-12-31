@@ -139,7 +139,7 @@ test('Graduation Gate links to the Pre-Flight starter template without leaking i
     }
   }
   for (const dir of ['public', 'functions', 'artifacts']) walk(dir);
-  assert.deepEqual(references.sort(), ['public/js/foundations.js', 'public/js/sitePages.js', 'public/llms.txt']);
+  assert.deepEqual(references.sort(), ['public/foundations/index.html', 'public/js/foundations.js', 'public/js/sitePages.js', 'public/llms.txt']);
 });
 
 function decodeHtml(value) {
@@ -203,19 +203,19 @@ test('Foundations lessons teach the required commands, contracts, and fault dril
   const expected = {
     p1: {
       mental: ['virtual environment', 'Type annotations', 'bottom up', 'first frame in your own code'],
-      commands: ['uv init preflight-p1 && cd preflight-p1', 'uv add --dev pytest'],
+      commands: ['uv init preflight-p1', 'uv add pytest pydantic httpx'],
       reference: ['math_ops.py', 'test_math_ops.py', '@pytest.fixture', 'assert divide(*pair) == 4.0', 'with pytest.raises(ValueError):'],
       fault: ['assert divide("8", 2) == 4.0', "TypeError: unsupported operand type(s) for /: 'str' and 'int'"]
     },
     p2: {
       mental: ['ignores undeclared keys by default', 'fail closed', 'ConfigDict(extra="forbid")', 'model_validate_json()'],
-      commands: ['uv add pydantic'],
+      commands: ['uv add pytest pydantic httpx'],
       reference: ['class Triage(BaseModel)', 'ConfigDict(extra="forbid"', 'Field(ge=0.0, le=1.0)', 'try:', 'except ValidationError as exc:'],
       fault: ['json_invalid', '"confidence": "high"', 'float_type', '"override": true', 'extra_forbidden', 'Extra inputs are not permitted']
     },
     p3: {
       mental: ['cascading hang', '429 Too Many Requests', '503 Service Unavailable', '401 Unauthorized', '400 Bad Request'],
-      commands: ['uv add httpx'],
+      commands: ['uv add pytest pydantic httpx'],
       reference: ['httpx.Client(timeout=3.0', 'max_retries = 2', 'r.status_code == 429', 'except httpx.TimeoutException:', 'return None'],
       fault: ['httpx.MockTransport', '429', '503', 'httpx.ReadTimeout', 'no API key']
     },
@@ -460,11 +460,11 @@ test('P1–P3 follow setup, file creation, and execution order', () => {
   const { Foundations } = loadFoundations();
   const html = Foundations.render();
   const cases = [
-    ['p1', 'SHELL — Step 1: Initialize project & install pytest', 'uv init preflight-p1 && cd preflight-p1\nuv add --dev pytest',
+    ['p1', 'SHELL — Step 1: Initialize project & install pytest', 'uv init preflight-p1\ncd preflight-p1\nuv add pytest pydantic httpx',
       ['math_ops.py', 'test_math_ops.py'], 'SHELL — Step 2: Run tests', 'uv run pytest -v'],
-    ['p2', 'SHELL — Step 1: Install Pydantic', 'uv add pydantic',
+    ['p2', 'SHELL — Step 1: Install Pydantic', 'uv add pytest pydantic httpx',
       ['contract_demo.py'], 'SHELL — Step 2: Run contract check', 'uv run python contract_demo.py'],
-    ['p3', 'SHELL — Step 1: Install httpx', 'uv add httpx',
+    ['p3', 'SHELL — Step 1: Install httpx', 'uv add pytest pydantic httpx',
       ['http_client_demo.py'], 'SHELL — Step 2: Run offline mock demo', 'uv run python http_client_demo.py']
   ];
   for (const [id, setupLabel, setup, files, runLabel, run] of cases) {

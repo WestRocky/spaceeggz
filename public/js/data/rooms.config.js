@@ -1098,7 +1098,7 @@ function repoAllowlistSentenceFor(lessonId) {
 
 const CAPSTONE_RECORD_PREREQ_SENTENCE = "The Capstone — verified build record lists any recommended rooms (BUILDER-08, ROOM-00 through ROOM-09) that were not completed at verification, using the note \"Verified build. Recommended rooms not yet completed at verification: …\". A signed-out verify shows \"Prerequisite completion not checked (signed out).\"";
 
-const FOUNDATIONS_PYTEST_BACK_SENTENCE = "Foundations is ungraded. If you skipped it and the first local pytest run fails, the Foundations HTTP client and Git/CI modules are the place to go back to.";
+const FOUNDATIONS_PYTEST_BACK_SENTENCE = "Foundations is ungraded. If you skip it and the first local pytest run in BUILDER-03 fails, the Foundations walkthrough is the place to go back to.";
 
 const BUILDER01_TOOL_ARG_SAFETY_NOTE = "A tool argument is data, not an instruction. Validate arguments and refuse a call whose arguments carry instruction-like content. BUILDER-03 tests unsafe tool arguments. ROOM-01 covers injection.";
 

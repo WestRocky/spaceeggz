@@ -203,13 +203,13 @@ test('BUILDER-01 says Foundations is ungraded and points a failed first pytest r
   const appLite = readFileSync('public/js/appLite.js', 'utf8');
   for (const text of [html, app, appLite]) {
     assert.match(text, /Foundations is ungraded/);
-    assert.match(text, /first local pytest run fails/);
-    assert.match(text, /HTTP client and Git\/CI modules/);
+    assert.match(text, /first local pytest run in BUILDER-03 fails/);
+    assert.match(text, /Foundations walkthrough/);
     assert.match(text, /href="\/foundations"/);
   }
   assert.match(foundationsPytestBackSentence, /Foundations is ungraded/);
-  assert.match(foundationsPytestBackSentence, /first local pytest run fails/);
-  assert.match(foundationsPytestBackSentence, /HTTP client and Git\/CI modules/);
+  assert.match(foundationsPytestBackSentence, /first local pytest run in BUILDER-03 fails/);
+  assert.match(foundationsPytestBackSentence, /Foundations walkthrough/);
   assert.match(prerender, /foundationsPytestBackSentence/);
   assert.match(prerender, /href="\/foundations"/);
   assert.match(html, /href="\/foundations"/);
