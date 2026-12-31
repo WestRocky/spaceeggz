@@ -2916,11 +2916,11 @@ body.modal-open {
 .pinned-grader-provenance p:last-child { margin-bottom: 0; }
 .pinned-grader-provenance code, .benchmark-expansion code { white-space: normal; overflow-wrap: anywhere; }
 .benchmark-expansion { width: 100%; max-width: 100%; min-width: 0; margin-top: 16px; overflow-wrap: anywhere; }
-.benchmark-expansion h3 { margin: 0 0 8px; }
+.benchmark-expansion h2 { margin: 0 0 8px; font-size: 16px; }
 .multi-tier-scroll { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
 .multi-tier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
 .multi-tier-card { min-width: 0; padding: 12px; border: 1px solid rgba(148, 163, 184, .22); border-radius: 8px; }
-.multi-tier-card h4 { margin: 0 0 6px; }
+.multi-tier-card h3 { margin: 0 0 6px; font-size: inherit; }
 .multi-tier-model { margin-bottom: 10px; }
 .multi-tier-card dl { margin: 0; }
 .multi-tier-card dl > div { padding: 6px 0; border-top: 1px solid rgba(148, 163, 184, .15); }
