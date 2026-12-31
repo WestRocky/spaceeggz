@@ -36,30 +36,6 @@ window.AgentBox.App = (function () {
     return window.AgentBox.ROOM_REGISTRY || null;
   }
 
-  function learningPathEffortLabel() {
-    const reg = registryApi();
-    const hours = (reg && typeof reg.curriculumHours === 'function') ? reg.curriculumHours() : null;
-    const beginnerCount = (reg && typeof reg.roomsForTrack === 'function') ? reg.roomsForTrack('beginner').length : 3;
-    const builderCount = (reg && typeof reg.roomsForTrack === 'function') ? reg.roomsForTrack('builder').length : 8;
-    const foundationsCount = (reg && reg.foundationsStage && reg.foundationsStage.moduleCount) || 5;
-    const parts = [
-      `${beginnerCount} Beginner Lessons`,
-      `${foundationsCount} Foundations Primer Modules`,
-      `${builderCount} Builder Lessons`,
-      '10 Production Rooms (ROOM-00–09)'
-    ];
-    if (hours && hours.beginnerTotalMinutes) {
-      parts.push(`Beginner lessons: about ${hours.beginnerTotalMinutes[0]}–${hours.beginnerTotalMinutes[1]} minutes`);
-    }
-    if (hours && hours.builderTotalMinutes) {
-      parts.push(`Builder lessons: about ${hours.builderTotalMinutes[0]}–${hours.builderTotalMinutes[1]} minutes`);
-    }
-    if (hours && hours.productionTotalHours) {
-      parts.push(`Security rooms ROOM-00 through ROOM-09: about ${hours.productionTotalHours[0]}–${hours.productionTotalHours[1]} hours`);
-    }
-    return parts.join(' · ');
-  }
-
   function registryRoom(roomId) {
     const reg = registryApi();
     if (!reg || typeof reg.roomById !== 'function') return null;
@@ -1002,15 +978,15 @@ window.AgentBox.App = (function () {
         <div>
           <div class="eyebrow">LEARNING PATH // 3 BEGINNER · FOUNDATIONS · 10 PRODUCTION</div>
           <h1>${activeTrack ? `${escapeHtml((tracks.find((track) => track.id === activeTrack) || {}).label || 'Learning Path')} Track` : 'Learning Path'}</h1>
-          <p class="mono lp-effort-summary" data-lp-effort-summary data-curriculum-hours style="margin:6px 0 0;font-size:12.5px;color:var(--neon-cyan);">
-            <strong>${escapeHtml(learningPathEffortLabel())}</strong>
+          <p class="mono lp-effort-summary" data-lp-effort-summary data-curriculum-hours>
+            <strong>${escapeHtml((r => { const h = r && r.curriculumHours && r.curriculumHours(); return h ? `3 Beginner Lessons · 5 Foundations Primer Modules · 8 Builder Lessons · 10 Production Rooms (ROOM-00–09) · Beginner lessons: about ${h.beginnerTotalMinutes.join('–')} minutes · Builder lessons: about ${h.builderTotalMinutes.join('–')} minutes · Security rooms ROOM-00 through ROOM-09: about ${h.productionTotalHours.join('–')} hours` : '3 Beginner Lessons · 5 Foundations Primer Modules · 10 Production Rooms (ROOM-00–09)'; })(registryApi()))}</strong>
           </p>
-          <p data-lp-start-instruction style="margin:6px 0 0;font-size:13px;">Start at <a href="/beginner/01">BEGINNER-01</a>. Then the <a href="/foundations">Foundations Primer</a>, <a href="/builder">Builder</a>, the security rooms (<a href="/room/00">ROOM-00</a> through <a href="/room/09">ROOM-09</a>), and the <a href="/capstone">capstone</a>. <a href="/builder/live">BUILDER-LIVE</a> is optional and not required.</p>
-          <p class="muted" data-lp-progress-save style="margin:6px 0 0;font-size:13px;">Guest progress stays in this browser. Sign in to save it to your account.</p>
+          <p>Start at <a href="/beginner/01">BEGINNER-01</a>, then <a href="/foundations">Foundations Primer</a>, <a href="/builder">Builder</a>, security rooms <a href="/room/00">ROOM-00</a>–<a href="/room/09">ROOM-09</a>, and the <a href="/capstone">capstone</a>. <a href="/builder/live">BUILDER-LIVE</a> is optional and not required.</p>
+          <p class="muted" data-lp-progress-save>Guest progress stays in this browser. Sign in to save it to your account.</p>
           <p class="muted" style="margin:6px 0 0;font-size:13px;">
             Beginner rooms and BUILDER-01 through BUILDER-02 stay unlocked for practice and have no CI attestation. BUILDER-03 through BUILDER-08 require verified practice CI runs, which are not Cosign attestations. After BEGINNER-03, complete the Engineering Foundations Primer and Builder track before ROOM-00 unless you already know the prerequisites. Sequential pacing guardrails keep ROOM-01 through ROOM-09 submission and attestation locked until the previous production room has server-verified grades or a verified CI attestation. Locked production rooms can still be opened as a read-only preview. Tamper-evident verification runs separately via GitHub PoW CI receipts.
           </p>
-          <p class="muted" data-not-in-path style="margin:6px 0 0;font-size:13px;">Not in this path: streaming, latency budgets beyond the BUILDER-07 basics, production vector search, multi-instance deploy.</p>
+          <p class="muted" data-not-in-path>Not in this path: streaming, latency budgets beyond the BUILDER-07 basics, production vector search, multi-instance deploy.</p>
           <nav class="track-switcher" aria-label="Learning tracks" data-track-switcher>
             <a class="btn btn-sm ${!activeTrack ? 'btn-primary' : ''}" href="/learning-path">All tracks</a>
             ${((reg && Array.isArray(reg.learningPathOrder)) ? reg.learningPathOrder : ['beginner', 'foundations', 'builder', 'intermediate', 'mastery']).map((id) => {
