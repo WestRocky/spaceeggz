@@ -579,7 +579,7 @@ test('Foundations preserves lesson content and self-check commands', () => {
     gate: html.match(/<section class="panel foundations-gate"[\s\S]*?<\/section>/)[0]
   };
   const digest = createHash('sha256').update(JSON.stringify(preserved)).digest('hex');
-  assert.equal(digest, 'be8f49de9d047da0cf59460e2b7c59aab5cfb177e6e136d992002c53121bf7b0');
+  assert.equal(digest, '7a8710b33cb382c4c4d2f0b3bafdbd422206553e72ff351d077e5e1c9e5b259a');
   const checks = [
     'uv run pytest -q',
     'uv run python -c "from pydantic import BaseModel, ConfigDict, ValidationError"',

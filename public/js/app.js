@@ -1292,6 +1292,7 @@ window.AgentBox.App = (function () {
           <p class="muted" data-optional-practice>Optional practice. Doesn't complete this lesson. Concept checks: ${questionsDone ? 'recorded' : 'not recorded'}. Browser lab: ${st.solvedQuestions[`bld${n}-lab`] ? 'recorded' : 'not recorded'}.</p>
           <p><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Open ${escapeHtml(folder)} on GitHub</a></p>
         </section>
+        ${room.id === 'builder-03' ? '<p data-builder-03-foundations-p5>If you are new to git push or GitHub Actions, follow the <a href="/foundations#p5">Foundations Git and Actions steps (P5)</a>.</p>' : ''}
         ${window.AgentBox && typeof window.AgentBox.renderLessonWalkthroughHtml === 'function' ? window.AgentBox.renderLessonWalkthroughHtml(room.id) : ''}
         ${room.disclaimer ? `<p>${escapeHtml(room.disclaimer)}</p>` : ''}
         <p data-repo-allowlist>${escapeHtml((registryApi() && ((registryApi().repoAllowlistSentenceFor && registryApi().repoAllowlistSentenceFor(room.id)) || registryApi().repoAllowlistSentence)) || '')}</p>
@@ -1410,6 +1411,7 @@ window.AgentBox.App = (function () {
       ` : ''}
       ${/^room-0[0-9]$/.test(room.id) && window.AgentBox && typeof window.AgentBox.renderRoomStuckHintsHtml === 'function' ? window.AgentBox.renderRoomStuckHintsHtml(room.id) : ''}
       ${window.AgentBox.renderRoomVideosSection ? window.AgentBox.renderRoomVideosSection(room.id) : ''}
+      ${room.id === 'builder-02' ? '<section class="panel" data-builder-02-next><p><strong>Next: BUILDER-03.</strong> BUILDER-03 is the first lab that needs a public GitHub repo and a GitHub Actions run. If you have not done the Git and Actions steps, open the <a href="/foundations#p5">Foundations walkthrough</a>.</p></section>' : ''}
       ${renderCareerCard(room)}
     `;
   }

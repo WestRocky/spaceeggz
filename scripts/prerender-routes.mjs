@@ -233,6 +233,16 @@ function foundationsSkipNoteHtml() {
       </section>`;
 }
 
+function builder02NextNoteHtml() {
+  return `<section class="panel" data-builder-02-next>
+        <p><strong>Next: BUILDER-03.</strong> BUILDER-03 is the first lab that needs a public GitHub repo and a GitHub Actions run. If you have not done the Git and Actions steps, open the <a href="/foundations#p5">Foundations walkthrough</a>.</p>
+      </section>`;
+}
+
+function builder03FoundationsGitHtml() {
+  return `<p data-builder-03-foundations-p5>If you are new to git push or GitHub Actions, follow the <a href="/foundations#p5">Foundations Git and Actions steps (P5)</a>.</p>`;
+}
+
 function builder01ToolArgSafetyHtml() {
   return `<section class="panel" data-builder01-tool-arg-safety>
         <p>${escapeHtml(builder01ToolArgSafetyNote)}</p>
@@ -345,13 +355,13 @@ function lessonBody(room) {
     : "";
   return `${room.id === "room-00" ? `<section class="panel" data-room00-builder-notice><p><strong>Builder track recommended.</strong> Finish BUILDER-01 through BUILDER-08 first unless you already build agents. ROOM-00 stays open. This is a self-claim. It is not a placement result. <a href="/builder">Open the Builder track →</a></p></section>` : ""}
       ${room.id === "beginner-03" ? `<p class="muted" data-foundations-skip>Next is the <a href="/foundations">Foundations walkthrough</a>, the bridge to Builder. It teaches the terminal, uv, Python 3.12, pytest, Pydantic, httpx, Git, and GitHub Actions. BUILDER-03 is the first Builder lab that needs a local Python repository.</p>` : ""}${room.id === "builder-01" ? foundationsSkipNoteHtml() : ""}${room.id === "builder-01" ? builder01ToolArgSafetyHtml() : ""}${typeof renderRoomDefenseWalkthroughHtml === "function" ? renderRoomDefenseWalkthroughHtml(room.id) : ""}${room.id === "room-01" ? `<p data-room01-builder-attack>${escapeHtml(room01BuilderAttackLine)}</p>` : ""}${room.id === "room-04" ? room04RoleMapHtml() : ""}
-      ${builderChecklistHtml(room)}${builderTemplateFolder(room) ? verifiedRunLooksLikeHtml(room.id) : ""}
+      ${builderChecklistHtml(room)}${room.id === "builder-03" ? builder03FoundationsGitHtml() : ""}${builderTemplateFolder(room) ? verifiedRunLooksLikeHtml(room.id) : ""}
       <ol class="start-plain-list">${tasks}</ol>${/^room-0[0-9]$/.test(room.id) && typeof renderRoomStuckHintsHtml === "function" ? `\n      ${renderRoomStuckHintsHtml(room.id)}` : ""}
       <p><strong>Hands-on lab:</strong> ${escapeHtml(room.labTitle)}</p>
       ${starter ? `<pre class="prerender-starter"><code>${escapeHtml(starter)}</code></pre>` : ""}
       ${mockNote}
       ${ciPanel}
-      ${ollama}`;
+      ${ollama}${room.id === "builder-02" ? `\n      ${builder02NextNoteHtml()}` : ""}`;
 }
 
 function trackList(trackId) {
