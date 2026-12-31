@@ -21,7 +21,7 @@ const ABOUT_SENTENCES = [
   'Foundations is a local walkthrough.',
   'BUILDER-03 through BUILDER-08 run in your own public repo with CI.'
 ];
-const FAQ_LEAD = 'BUILDER-03 through BUILDER-08 need a verified GitHub Actions run. The rest of Beginner and Builder do not.';
+const FAQ_LEAD = 'BUILDER-03 through BUILDER-08 need a verified GitHub Actions run. Optional BUILDER-LIVE also needs a verified GitHub Actions run and is not required to finish Builder. The rest of Beginner and Builder do not.';
 
 function startSpaServer() {
   const server = createServer((req, res) => {

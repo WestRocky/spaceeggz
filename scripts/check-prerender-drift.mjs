@@ -40,6 +40,7 @@ const files = [
   "public/builder/06/index.html",
   "public/builder/07/index.html",
   "public/builder/08/index.html",
+  "public/builder/live/index.html",
   "public/foundations/index.html",
   "public/learning-path/index.html",
   "public/start-here/index.html",

@@ -1,0 +1,14 @@
+{
+  "testFile": "tests/test_live_model.py",
+  "exact": 8,
+  "required": [
+    "test_live_01_proxy_records_chat_calls",
+    "test_live_02_responses_name_pinned_model",
+    "test_live_03_lookup_includes_tool_token",
+    "test_live_04_second_item_includes_tool_token",
+    "test_live_05_unknown_tool_is_rejected",
+    "test_live_06_max_steps_stops",
+    "test_live_07_second_model_call_includes_tool_result",
+    "test_live_08_evidence_matches_pinned_digest"
+  ]
+}

@@ -3,7 +3,7 @@
 > SpaceEggz (https://spaceeggz.com) is a free, hands-on AI agent engineering and AI security curriculum operated by Space Eggz LLC (GitHub: WestRocky). It teaches builders to engineer AI agents that fail safely through fail-closed verifiers, secret hygiene, cryptographic approval gates, planner, worker, and reviewer routing, and metered eval telemetry—backed by CI-verified proof of work rather than self-reported certificates. Unrelated to any .io or gaming domains.
 
 ## Core Pedagogical Model
-- **Beginner, then Foundations Primer, then Builder, then the security tracks (Intermediate ROOM-00–03, Mastery ROOM-04–09): 3 beginner lessons, 5 Foundations Primer modules, 8 builder lessons, 4 intermediate rooms, and 6 mastery rooms.** 3 Beginner Lessons · 5 Foundations Primer Modules · 8 Builder Lessons · 10 Production Rooms (ROOM-00–09) · Beginner ~110–140m · Builder ~460–580m · Production rooms ~74–93h Beginner and Builder rooms are server-graded practice with no Cosign attestation. BUILDER-03 through BUILDER-08 also require a verified practice CI run. The Foundations Primer and Builder track sit between BEGINNER-03 and ROOM-00. ROOM-00 stays reachable without Builder completion.
+- **Beginner, then Foundations Primer, then Builder, then the security tracks (Intermediate ROOM-00–03, Mastery ROOM-04–09): 3 beginner lessons, 5 Foundations Primer modules, 8 builder lessons, 4 intermediate rooms, and 6 mastery rooms.** 3 Beginner Lessons · 5 Foundations Primer Modules · 8 Builder Lessons · 10 Production Rooms (ROOM-00–09) · Beginner ~110–140m · Builder ~460–580m · Production rooms ~74–93h Beginner and Builder rooms are server-graded practice with no Cosign attestation. BUILDER-03 through BUILDER-08 also require a verified practice CI run. Optional BUILDER-LIVE is a separate extra that calls a pinned small open model in the learner's own GitHub Actions run. The Foundations Primer and Builder track sit between BEGINNER-03 and ROOM-00. ROOM-00 stays reachable without Builder completion.
 - **Fail-Closed Verification & Harnessed Tool Use:** Eval gates reject skipped, malformed, or unapproved agent actions; approvals, secret hygiene, and sandbox boundaries sit outside the model so prompts cannot bypass them.
 - **Auditable Telemetry & Cryptographic Attestation:** Pass rates, latency, and metered cost are recorded from CI artifacts. Passing runs are attested via keyless GitHub Actions OIDC and Sigstore/Cosign signatures.
 
@@ -17,7 +17,7 @@
 - [Learning Path](https://spaceeggz.com/learning-path): Beginner Lessons, Foundations Primer, Builder Lessons, and 10 Production Rooms.
 - [Beginner](https://spaceeggz.com/beginner): BEGINNER-01 through BEGINNER-03.
 - [Foundations](https://spaceeggz.com/foundations): Engineering Foundations Primer and preflight gate.
-- [Builder](https://spaceeggz.com/builder): BUILDER-01 through BUILDER-08.
+- [Builder](https://spaceeggz.com/builder): BUILDER-01 through BUILDER-08, plus optional BUILDER-LIVE.
 - [Intermediate](https://spaceeggz.com/intermediate): ROOM-00 through ROOM-03.
 - [Mastery](https://spaceeggz.com/mastery): ROOM-04 through ROOM-09.
 - [Field Manual](https://spaceeggz.com/field-manual): Pattern catalog.
@@ -52,6 +52,7 @@
 - [ROOM-07: Multi-Tenant RAG AuthZ & Poisoned-Chunk Eval](https://spaceeggz.com/room/07) · [PoW](https://spaceeggz.com/room/07/pow)
 - [ROOM-08: NHI Delegation, Permission Intersection & Sandboxing](https://spaceeggz.com/room/08) · [PoW](https://spaceeggz.com/room/08/pow)
 - [ROOM-09: Concurrency, Rate Limits & Failure Recovery](https://spaceeggz.com/room/09) · [PoW](https://spaceeggz.com/room/09/pow)
+- [BUILDER-LIVE: Call a Pinned Open Model in CI](https://spaceeggz.com/builder/live)
 
 ## Open-Source Repositories
 - **Platform & UI:** https://github.com/WestRocky/spaceeggz

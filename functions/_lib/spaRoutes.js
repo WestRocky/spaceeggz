@@ -7,6 +7,7 @@ export const SPA_ROUTES = [
   "/beginner",
   "/foundations",
   "/builder",
+  "/builder/live",
   "/intermediate",
   "/mastery",
   "/field-manual",

@@ -65,6 +65,7 @@ export async function loadPublicProfile(db, handle, env = {}) {
     'bld07-ci': 'BUILDER-07 practice CI verified',
     'bld08-lab': 'BUILDER-08 lab verified',
     'bld08-ci': 'BUILDER-08 practice CI verified',
+    'bldlive-ci': 'BUILDER-LIVE optional extra verified',
     'capstone-ci': 'Capstone — verified build',
     'r00-t2-digest': 'ROOM-00 digest verified',
     'r01-t2-digest': 'ROOM-01 digest verified',
@@ -77,7 +78,7 @@ export async function loadPublicProfile(db, handle, env = {}) {
     'r08-t2-digest': 'ROOM-08 digest verified',
     'r09-t2-digest': 'ROOM-09 digest verified'
   };
-  const ciIds = new Set([...BUILDER_CI_QUESTION_IDS, 'capstone-ci']);
+  const ciIds = new Set([...BUILDER_CI_QUESTION_IDS, 'bldlive-ci', 'capstone-ci']);
   for (const [id, label] of Object.entries(labels)) {
     if (!solved[id]) continue;
     if (ciIds.has(id)) {

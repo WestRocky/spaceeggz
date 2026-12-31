@@ -184,7 +184,7 @@
           ${room.disclaimer ? `<p>${escapeHtml(room.disclaimer)}</p>` : ''}
           ${builderFolder(roomId) ? `<p data-repo-allowlist>${escapeHtml((registry() && ((registry().repoAllowlistSentenceFor && registry().repoAllowlistSentenceFor(roomId)) || registry().repoAllowlistSentence)) || '')}</p>` : ''}
           ${plan ? `<p class="muted" data-grading-plan="${escapeHtml(room.id)}">${escapeHtml(plan.summary)}</p>` : ''}
-          ${roomId === 'builder-01' ? '<p data-builder01-grading-scope>Grading uses a deterministic practice model. Nothing graded on SpaceEggz calls OpenAI, Anthropic, or any other live model. Optional local Ollama practice is unverified and is not graded.</p>' : ''}
+          ${roomId === 'builder-01' ? '<p data-builder01-grading-scope>Grading uses a deterministic practice model. Except the optional BUILDER-LIVE lab, nothing graded on SpaceEggz calls OpenAI, Anthropic, or any other live model. Optional local Ollama practice is unverified and is not graded.</p>' : ''}
         </div>
       </section>
       ${roomId === 'builder-01' ? '<section class="panel" data-foundations-skip-note><p>This BUILDER-01 lab runs in the browser. It needs only the Beginner loop from BEGINNER-01 through BEGINNER-03. Python, pytest, Pydantic, HTTP, Git, and CI are not required for BUILDER-01 or BUILDER-02. <a href="/foundations">Open the Foundations walkthrough</a>.</p><p>Python, pytest, Pydantic, HTTP, Git, and CI are needed from BUILDER-03, the first Builder lab that uses a local Python repository and a GitHub Actions workflow. Complete the Foundations walkthrough before BUILDER-03. Foundations is ungraded. If you skip it and the first local pytest run in BUILDER-03 fails, the Foundations walkthrough is the place to go back to. <a href="/foundations">Open the Foundations walkthrough</a>.</p></section>' : ''}
@@ -282,7 +282,7 @@
     } else if (path === '/beginner' || path === '/builder') {
       const track = path.slice(1);
       const rooms = registry() ? registry().roomsForTrack(track) : [];
-      main.innerHTML = `<section class="panel"><h1>${escapeHtml(track === 'builder' ? 'Builder Track' : 'Beginner Track')}</h1>${track === 'builder' ? '<p data-builder-finish-rule>BUILDER-01 and 02 finish in the browser. BUILDER-03 through 08 finish only after a verified GitHub Actions run.</p>' : ''}<ol>${rooms.map((room) => `<li><a href="${escapeHtml(room.routes.room)}">${escapeHtml(room.code)}: ${escapeHtml(room.title)}</a></li>`).join('')}</ol>${track === 'builder' ? `<p data-builder-attack-map>${escapeHtml((registry() && registry().builderIndexAttackMap) || '')}</p>` : ''}</section>` + (track === 'builder' ? '<section class="panel" data-completion-records><p class="muted">Loading completion records…</p></section>' : '');
+      main.innerHTML = `<section class="panel"><h1>${escapeHtml(track === 'builder' ? 'Builder Track' : 'Beginner Track')}</h1>${track === 'builder' ? '<p data-builder-finish-rule>BUILDER-01 and 02 finish in the browser. BUILDER-03 through 08 finish only after a verified GitHub Actions run.</p>' : ''}<ol>${rooms.map((room) => `<li><a href="${escapeHtml(room.routes.room)}">${escapeHtml(room.code)}: ${escapeHtml(room.title)}</a></li>`).join('')}</ol>${track === 'builder' ? '<p data-builder-live-optional><a href="/builder/live">BUILDER-LIVE: Call a Pinned Open Model in CI</a> — Optional extra. Your agent calls a pinned small open model in your own GitHub Actions run. This extra is not required to finish Builder.</p>' : ''}${track === 'builder' ? `<p data-builder-attack-map>${escapeHtml((registry() && registry().builderIndexAttackMap) || '')}</p>` : ''}</section>` + (track === 'builder' ? '<section class="panel" data-completion-records><p class="muted">Loading completion records…</p></section>' : '');
       if (track === 'builder') {
         fetch('/api/completion-records', { credentials: 'same-origin' }).then((res) => res.json()).then((data) => {
           const box = main.querySelector('[data-completion-records]');
@@ -303,6 +303,14 @@
       main.innerHTML = renderPractice(`beginner-0${path.slice(-1)}`);
     } else if (/^\/builder\/0[1-8]$/.test(path)) {
       main.innerHTML = renderPractice(`builder-0${path.slice(-1)}`);
+    } else if (path === '/builder/live') {
+      const fallback = document.querySelector('[data-route-fallback="/builder/live"]');
+      if (!fallback) {
+        main.innerHTML = '<section class="panel"><h1>BUILDER-LIVE: Call a Pinned Open Model in CI</h1><p>Optional Builder extra. Open this page from the Builder index.</p></section>';
+      }
+      const solved = (((window.AgentBox.Store && window.AgentBox.Store.getState()) || {}).solvedQuestions) || {};
+      const item = main.querySelector('[data-check-step="ci"]');
+      if (item) item.textContent = `Verify a GitHub Actions run of your copy of the lesson template. Status: ${solved['bldlive-ci'] ? 'complete' : 'not complete'}.`;
     }
     const beginnerLab = main.querySelector('[data-beginner-hands-on]');
     if (beginnerLab && window.AgentBox.BeginnerHandsOn) {
@@ -312,6 +320,32 @@
     if (builderLab && window.AgentBox.BuilderHandsOn) {
       window.AgentBox.BuilderHandsOn.bind(main, builderLab.dataset.builderHandsOn, render);
     }
+    main.querySelector('[data-builder-live-ci-verify]')?.addEventListener('click', async () => {
+      const input = main.querySelector('[data-builder-live-ci-url]');
+      const note = main.querySelector('[data-builder-live-ci-note]');
+      const value = String((input && input.value) || '').trim();
+      try {
+        const res = await fetch('/api/builder-ci/verify', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lessonId: 'builder-live', runUrl: value })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data || data.ok !== true || data.verified !== true) {
+          if (note) note.textContent = (data && data.error) || 'CI verification failed closed. BUILDER-LIVE is not complete.';
+        } else {
+          const changed = data.changedFilesNote ? ' ' + String(data.changedFilesNote) : ' Changed files not recorded';
+          if (note) note.textContent = 'Verified practice CI run. This optional extra is not Cosign-attested hiring evidence.' + changed;
+          const grader = window.AgentBox.GradeClient;
+          if (grader && typeof grader.acceptVerifiedSolve === 'function') {
+            await grader.acceptVerifiedSolve('bldlive-ci');
+          }
+        }
+      } catch (_) {
+        if (note) note.textContent = 'CI verification is unavailable. BUILDER-LIVE is not complete.';
+      }
+    });
     main.querySelectorAll('[data-mcq-qid]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const grader = window.AgentBox.GradeClient;

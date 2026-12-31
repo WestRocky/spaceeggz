@@ -60,7 +60,9 @@ const template = readFileSync(resolve(publicRoot, "index.html"), "utf8")
   .replace(/\n?\s*<section class="hq-track-chooser" data-homepage-chooser>[\s\S]*?<\/section>/, "");
 const hours = curriculumHours();
 const lastmod = "2026-12-30";
-const BUILDER01_GRADING_SCOPE_SENTENCE = "Grading uses a deterministic practice model. Nothing graded on SpaceEggz calls OpenAI, Anthropic, or any other live model. Optional local Ollama practice is unverified and is not graded.";
+const BUILDER01_GRADING_SCOPE_SENTENCE = "Grading uses a deterministic practice model. Except the optional BUILDER-LIVE lab, nothing graded on SpaceEggz calls OpenAI, Anthropic, or any other live model. Optional local Ollama practice is unverified and is not graded.";
+const BUILDER_LIVE_SCOPE_SENTENCE = "A verified BUILDER-LIVE run proves your agent called this specific small open model in your CI run and passed the required tests. It is not a frontier model, not a hosted service, and not a certificate.";
+const BUILDER_LIVE_OPTIONAL_NOTE = "Optional Builder extra. BUILDER-LIVE is not required to finish the Builder track, does not change room locks, and is not BUILDER-09.";
 const CAPSTONE_VERIFIED_BUILD_SCOPE_SENTENCE = "The Capstone — verified build record proves that the 12 required tests passed in a public GitHub Actions run of the pinned capstone-build.yml workflow on your repository, including building and running the container in CI. It is not a deployed or hosted service, not proof of use with a live model, and not a certificate.";
 const PORTFOLIO_TEST_COUNT_SCOPE_SENTENCE = "A count such as 12/12 means those required tests passed in that run. It does not show that a live model was used or that a service is running.";
 
@@ -194,7 +196,7 @@ const FAQS = [
   ["Who operates SpaceEggz?", "Space Eggz LLC (Colorado, USA) builds and operates spaceeggz.com, the public curriculum repositories, and the attestation model."],
   ["Is SpaceEggz free?", "Yes. The rooms on spaceeggz.com are free to use. GitHub and optional AI assistants have their own plans if you choose to use them."],
   ["What is Proof of Work?", "Proof of Work is a public GitHub Actions run, commit SHA, and inspectable artifacts. Local browser checkpoints are pacing tools, not hiring evidence. A public repo with a verified run is inspectable work. It is not a certification and not a job placement."],
-  ["Are beginner rooms CI-attested?", "BUILDER-03 through BUILDER-08 need a verified GitHub Actions run. The rest of Beginner and Builder do not. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-08 are server-graded practice with no Cosign signature. That practice gate is not hiring evidence, and ROOM-00 stays reachable without Builder completion."],
+  ["Are beginner rooms CI-attested?", "BUILDER-03 through BUILDER-08 need a verified GitHub Actions run. Optional BUILDER-LIVE also needs a verified GitHub Actions run and is not required to finish Builder. The rest of Beginner and Builder do not. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-08 are server-graded practice with no Cosign signature. That practice gate is not hiring evidence, and ROOM-00 stays reachable without Builder completion."],
   ["Can I skip rooms?", "Read-only previews stay available. Submission and attestation stay sequential. The placement diagnostic recommends a starting point and does not unlock rooms."],
   ["Where is my progress saved?", "Guests keep progress in this browser. Signed-in progress also saves to the SpaceEggz cloud account."],
   ["What does a public profile show?", "A published profile at /u/<handle> shows your handle, a display name only if you typed one, server-verified completions, and linked verified GitHub runs. It does not show your email. Publishing is off by default. Profiles stay noindex until you choose Allow search engines to index this profile on /portfolio. A public profile is a completion record. It is not a certificate, not a certification, and not a placement."],
@@ -248,6 +250,9 @@ function fallbackButton(path) {
   }
   if (path === "/operator/reference") {
     return `<p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>`;
+  }
+  if (path === "/builder/live") {
+    return `<p><a class="btn btn-primary" href="/builder">Back to Builder →</a></p>`;
   }
   const room = firstRoomFor(path);
   if (!room) return "";
@@ -604,6 +609,74 @@ function trackList(trackId) {
     .join("")}</ol>`;
 }
 
+function builderLiveOptionalHtml() {
+  return `<p data-builder-live-optional><a href="/builder/live">BUILDER-LIVE: Call a Pinned Open Model in CI</a> — Optional extra. Your agent calls a pinned small open model in your own GitHub Actions run. This extra is not required to finish Builder.</p>`;
+}
+
+function builderLiveLessonHtml() {
+  return `<section class="panel" data-route-fallback="/builder/live">
+      <div class="eyebrow">BUILDER-LIVE</div>
+      <h1>BUILDER-LIVE: Call a Pinned Open Model in CI</h1>
+      <p data-builder-live-optional>${escapeHtml(BUILDER_LIVE_OPTIONAL_NOTE)}</p>
+      <p data-builder-live-scope>${escapeHtml(BUILDER_LIVE_SCOPE_SENTENCE)}</p>
+      <p>This optional extra asks you to implement an agent that calls the pinned model <code>qwen2.5:0.5b-instruct</code> through a logging proxy in your own public GitHub Actions run. The model license is Apache License 2.0. The runtime is Ollama 0.40.26, installed from a SHA-256 checked release tarball. The workflow fails closed on any model digest mismatch.</p>
+      <p class="muted" data-grading-plan="builder-live">The verified GitHub Actions run of your copy of the lesson template is the only completion step for this optional extra. This is not Cosign-attested hiring evidence, and it does not complete BUILDER-01 through BUILDER-08.</p>
+      <p data-repo-allowlist>${escapeHtml(repoAllowlistSentenceFor("builder-live"))}</p>
+      <section class="panel" data-builder-completion-checklist="builder-live">
+        <div class="eyebrow">HOW TO COMPLETE BUILDER-LIVE</div>
+        <ol class="start-plain-list">
+          <li data-check-step="ci">Verify a GitHub Actions run of your copy of the lesson template. This page shows complete or not complete after it loads with JavaScript.</li>
+        </ol>
+        <p><a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-live-model" target="_blank" rel="noopener noreferrer">Open templates/builder-live-model/ on GitHub</a></p>
+      </section>
+      <section class="panel" data-builder-setup data-builder-live-setup>
+        <h2>Set up your repo</h2>
+        <p>The BUILDER-LIVE starter is the folder <code>templates/builder-live-model</code> inside <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-live-model" target="_blank" rel="noopener noreferrer">WestRocky/spaceeggz on GitHub</a>.</p>
+        <ol class="start-plain-list">
+          <li>Copy every file from that folder, including <code>.github/workflows/builder-live-model.yml</code>.</li>
+          <li>Create a new public GitHub repository. Put the copied files at the root of that repository, so <code>agent.py</code> and <code>.github/workflows/builder-live-model.yml</code> are at the top level.</li>
+          <li>Leave <code>.github/workflows/builder-live-model.yml</code> unchanged. Verification hashes that workflow at the run head commit and requires the hash to match the lesson template.</li>
+          <li>Implement <code>agent.py</code>. Leave <code>tests/test_live_model.py</code>, <code>required_tests.json</code>, <code>scripts/check_required_tests.py</code>, and <code>scripts/model_proxy.py</code> unchanged. ${BUILDER_SETUP_ALLOWLIST}</li>
+          <li>From the repository root, run the tests locally after the pinned Ollama runtime and model are installed. The template workflow checks the runtime checksum, fetches the pinned model blobs, starts the logging proxy from the tests, and then runs the required test file:
+            <pre class="prerender-starter"><code>python -m pip install pytest==8.3.4
+python scripts/check_required_tests.py
+python -m pytest -v tests/test_live_model.py</code></pre>
+            A fresh copy fails these tests until you implement <code>agent.py</code>. A passing local run is practice. This optional extra completes only after a verified GitHub Actions run. The tests do not retry a failed case.</li>
+          <li>Commit and push to <code>main</code>. Open the successful Actions run for <code>builder-live-model.yml</code>.</li>
+          <li>Submit that run URL on this lesson in the form <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/actions/runs/&lt;run_id&gt;</code>. The repository must be public.</li>
+        </ol>
+        <p>Verification uses the same practice CI checks as BUILDER-03 through BUILDER-08: a public repository, a matching pinned workflow hash, the <code>eval-results</code> JUnit artifact, the exact required test IDs, and zero skips and failures. It also requires the <code>model-evidence</code> artifact and checks that its model digest equals the pinned digest <code>a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67</code>. It does not check SLSA provenance or a Cosign signature.</p>
+      </section>
+      <section class="panel" data-verified-run-looks-like="builder-live">
+        <h2>What a verified run looks like</h2>
+        <p>No public example run is published yet. The verifier checks the fields below. SpaceEggz does not invent a run URL, run ID, digest, or sample output.</p>
+        <dl class="verified-run-fields">
+          <dt>Repository</dt><dd>The repository must be public.</dd>
+          <dt>Workflow hash</dt><dd>The pinned lesson workflow at the run <code>head_sha</code> must match the template hash.</dd>
+          <dt>Artifact</dt><dd>The <code>eval-results</code> JUnit artifact and the <code>model-evidence</code> JSON artifact must be present and readable.</dd>
+          <dt>Required test IDs</dt><dd>The artifact must include the exact required test IDs from the lesson manifest.</dd>
+          <dt>Model digest</dt><dd>The evidence artifact model digest must equal the pinned digest.</dd>
+          <dt>Skips and failures</dt><dd>The artifact must report zero skips and zero failures.</dd>
+          <dt>Run status</dt><dd>The run must be a recent successful run of the pinned workflow.</dd>
+        </dl>
+        <p>After success, the learner sees this optional extra marked complete from that verified CI run. That record is not a certification. Control Mapping Targets only — not a certification.</p>
+        <p data-changed-files-record>${escapeHtml(changedFilesRecordSentence)}</p>
+      </section>
+      <section class="panel" data-builder-live-verify>
+        <p><strong>Verified practice CI run</strong> <span class="tag tag-cyan" data-task-grade-kind="ci">Verified practice CI run</span></p>
+        <p>Paste the passing run URL and verify it. SpaceEggz uses the read-only <code>GITHUB_TOKEN</code> path. If that token is missing or invalid, verification fails closed. SpaceEggz does not invent a run for you.</p>
+        <label class="beginner-code-label" for="builder-live-ci-url">Passing CI run URL</label>
+        <input id="builder-live-ci-url" class="text-input" data-builder-live-ci-url type="url" placeholder="https://github.com/you/repo/actions/runs/..." />
+        <div class="beginner-lab-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-builder-live-ci-verify>Verify CI run</button>
+        </div>
+        <p class="muted" data-builder-live-ci-note></p>
+      </section>
+      <p><a class="btn btn-primary" href="/builder">Back to Builder →</a></p>
+      <p><a href="/learning-path">Open the learning path →</a></p>
+    </section>`;
+}
+
 function fallbackHtml(meta) {
   const path = meta.path;
   if (path === "/privacy") {
@@ -689,9 +762,12 @@ function fallbackHtml(meta) {
       <div class="eyebrow">TRACK</div>
       <h1>${escapeHtml(meta.h1)}</h1>
       <p>${escapeHtml(meta.description)}</p>
-      ${path === "/builder" ? `<p data-builder-finish-rule>BUILDER-01 and 02 finish in the browser. BUILDER-03 through 08 finish only after a verified GitHub Actions run.</p>\n      ` : ""}${trackList(track.id)}${path === "/builder" ? `\n      <p data-builder-attack-map>${escapeHtml(builderIndexAttackMap)}</p>` : ""}
+      ${path === "/builder" ? `<p data-builder-finish-rule>BUILDER-01 and 02 finish in the browser. BUILDER-03 through 08 finish only after a verified GitHub Actions run.</p>\n      ` : ""}${trackList(track.id)}${path === "/builder" ? `\n      ${builderLiveOptionalHtml()}\n      <p data-builder-attack-map>${escapeHtml(builderIndexAttackMap)}</p>` : ""}
       ${fallbackButton(path)}
     </section>`;
+  }
+  if (path === "/builder/live") {
+    return builderLiveLessonHtml();
   }
   const lesson = rooms.find((room) => room.routes.room === path);
   if (lesson) {
@@ -784,7 +860,8 @@ function fallbackHtml(meta) {
         return `<section class="track-section" data-track-section="foundations"><h2>${escapeHtml(foundationsStage.label)}</h2><p>${escapeHtml(foundationsStage.summary)}</p><p><a href="/foundations">Open Foundations Primer</a></p></section>`;
       }
       const track = tracks.find((item) => item.id === id);
-      return `<section class="track-section" data-track-section="${escapeHtml(id)}"><h2>${escapeHtml(track.label)}</h2><p>${escapeHtml(track.summary)}</p>${trackList(id)}</section>`;
+      const extra = id === "builder" ? builderLiveOptionalHtml() : "";
+      return `<section class="track-section" data-track-section="${escapeHtml(id)}"><h2>${escapeHtml(track.label)}</h2><p>${escapeHtml(track.summary)}</p>${trackList(id)}${extra}</section>`;
     }).join("");
     return `<section class="panel" data-route-fallback="/learning-path">
       <div class="eyebrow">LEARNING PATH</div>
@@ -1174,7 +1251,7 @@ const llms = `# SpaceEggz — Fail-Closed AI Agent Engineering
 > SpaceEggz (https://spaceeggz.com) is a free, hands-on AI agent engineering and AI security curriculum operated by Space Eggz LLC (GitHub: WestRocky). It teaches builders to engineer AI agents that fail safely through fail-closed verifiers, secret hygiene, cryptographic approval gates, planner, worker, and reviewer routing, and metered eval telemetry—backed by CI-verified proof of work rather than self-reported certificates. Unrelated to any .io or gaming domains.
 
 ## Core Pedagogical Model
-- **${curriculumSplit().sentence}.** ${curriculumLabel()} Beginner and Builder rooms are server-graded practice with no Cosign attestation. BUILDER-03 through BUILDER-08 also require a verified practice CI run. The Foundations Primer and Builder track sit between BEGINNER-03 and ROOM-00. ROOM-00 stays reachable without Builder completion.
+- **${curriculumSplit().sentence}.** ${curriculumLabel()} Beginner and Builder rooms are server-graded practice with no Cosign attestation. BUILDER-03 through BUILDER-08 also require a verified practice CI run. Optional BUILDER-LIVE is a separate extra that calls a pinned small open model in the learner's own GitHub Actions run. The Foundations Primer and Builder track sit between BEGINNER-03 and ROOM-00. ROOM-00 stays reachable without Builder completion.
 - **Fail-Closed Verification & Harnessed Tool Use:** Eval gates reject skipped, malformed, or unapproved agent actions; approvals, secret hygiene, and sandbox boundaries sit outside the model so prompts cannot bypass them.
 - **Auditable Telemetry & Cryptographic Attestation:** Pass rates, latency, and metered cost are recorded from CI artifacts. Passing runs are attested via keyless GitHub Actions OIDC and Sigstore/Cosign signatures.
 
@@ -1188,7 +1265,7 @@ const llms = `# SpaceEggz — Fail-Closed AI Agent Engineering
 - [Learning Path](https://spaceeggz.com/learning-path): Beginner Lessons, Foundations Primer, Builder Lessons, and 10 Production Rooms.
 - [Beginner](https://spaceeggz.com/beginner): BEGINNER-01 through BEGINNER-03.
 - [Foundations](https://spaceeggz.com/foundations): Engineering Foundations Primer and preflight gate.
-- [Builder](https://spaceeggz.com/builder): BUILDER-01 through BUILDER-08.
+- [Builder](https://spaceeggz.com/builder): BUILDER-01 through BUILDER-08, plus optional BUILDER-LIVE.
 - [Intermediate](https://spaceeggz.com/intermediate): ROOM-00 through ROOM-03.
 - [Mastery](https://spaceeggz.com/mastery): ROOM-04 through ROOM-09.
 - [Field Manual](https://spaceeggz.com/field-manual): Pattern catalog.
@@ -1205,6 +1282,7 @@ const llms = `# SpaceEggz — Fail-Closed AI Agent Engineering
 ${rooms
   .map((room) => `- [${room.code}: ${room.title}](https://spaceeggz.com${room.routes.room})${room.routes.pow ? ` · [PoW](https://spaceeggz.com${room.routes.pow})` : ""}`)
   .join("\n")}
+- [BUILDER-LIVE: Call a Pinned Open Model in CI](https://spaceeggz.com/builder/live)
 
 ## Open-Source Repositories
 - **Platform & UI:** https://github.com/WestRocky/spaceeggz

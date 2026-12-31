@@ -1377,6 +1377,7 @@ const SITE_PAGES = [
   { path: "/beginner", title: "Beginner Track — SpaceEggz", description: "Three local beginner lessons: what an agent is, tool calling, and a simple multi-step loop.", h1: "Beginner Track" },
   { path: "/foundations", title: "Engineering Foundations Primer — SpaceEggz", description: "Python, pytest, Pydantic, HTTP/LLM APIs, CLI forensics, and Git/CI. Take this after Beginner and before Builder; it also prepares you for ROOM-00.", h1: "Engineering Foundations Primer" },
   { path: "/builder", title: "Builder Track — SpaceEggz", description: "Eight builder lessons: tool loops, hybrid retrieval, fail-closed evals, memory, MCP servers, orchestration, tracing, and deploy.", h1: "Builder Track" },
+  { path: "/builder/live", title: "BUILDER-LIVE: Call a Pinned Open Model in CI — SpaceEggz", description: "Optional Builder extra: your agent calls a pinned small open model in your own GitHub Actions run. Not required to finish Builder.", h1: "BUILDER-LIVE: Call a Pinned Open Model in CI" },
   { path: "/intermediate", title: "Intermediate Track — SpaceEggz", description: "ROOM-00 through ROOM-03: fail-closed verifiers, injection defenses, secret hygiene, and approval gates.", h1: "Intermediate Track" },
   { path: "/mastery", title: "Mastery Track — SpaceEggz", description: "ROOM-04 through ROOM-09: multi-agent taint, routing, observability, RAG AuthZ, sandboxing, and recovery.", h1: "Mastery Track" },
   { path: "/field-manual", title: "Field Manual — SpaceEggz", description: "SpaceEggz field manual of fail-closed agent engineering patterns.", h1: "Field Manual" },
@@ -1388,8 +1389,7 @@ const SITE_PAGES = [
   { path: "/about", title: "About — SpaceEggz", description: "Space Eggz LLC (Colorado, USA) builds and operates SpaceEggz, its public repositories, and the attestation model.", h1: "About SpaceEggz" },
   { path: "/faq", title: "FAQ — SpaceEggz", description: "Answers about SpaceEggz rooms, Proof of Work, accounts, and what the curriculum does not claim.", h1: "Frequently asked questions" },
   { path: "/glossary", title: "Glossary — SpaceEggz", description: "Terms used across SpaceEggz beginner lessons, Foundations, and ROOM-00 through ROOM-09.", h1: "Glossary" },
-  { path: "/placement", title: "Placement diagnostic — SpaceEggz", description: "Untimed self-assessment that recommends a starting point without unlocking rooms or skipping sequential submission locks.", h1: "Placement diagnostic" },
-  { path: "/portfolio", title: "Example completion record — SpaceEggz", description: "Example of the site's own capstone proof run, not a learner, and how optional public SpaceEggz profiles list only server-verified completions.", h1: "Public portfolio" }
+  { path: "/placement", title: "Placement diagnostic — SpaceEggz", description: "Untimed self-assessment that recommends a starting point without unlocking rooms or skipping sequential submission locks.", h1: "Placement diagnostic" }
 ];
 
 const ACTION_PINS = {
