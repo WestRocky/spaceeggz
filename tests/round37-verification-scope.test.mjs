@@ -2,11 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  builder01GradingScopeSentence,
-  capstoneVerifiedBuildScopeSentence,
-  portfolioTestCountScopeSentence
-} from '../public/js/data/rooms.config.js';
 import { CAPSTONE_CI_GATE } from '../functions/_lib/builderCiVerify.js';
 
 const BUILDER_SCOPE = 'Grading uses a deterministic practice model. Nothing graded on SpaceEggz calls OpenAI, Anthropic, or any other live model. Optional local Ollama practice is unverified and is not graded.';
@@ -111,13 +106,12 @@ test('/builder/01 prerender states the live-model grading scope once', () => {
   const lite = readFileSync('public/js/appLite.js', 'utf8');
   const prerender = readFileSync('scripts/prerender-routes.mjs', 'utf8');
 
-  assert.equal(builder01GradingScopeSentence, BUILDER_SCOPE);
   assert.equal(countOccurrences(page, BUILDER_SCOPE), 1);
   assert.match(page, /data-builder01-grading-scope/);
   assert.match(page, /data-ollama-prerender/);
   assert.match(page, /Unverified practice/);
-  assert.match(lite, /builder01GradingScopeSentence/);
-  assert.match(prerender, /builder01GradingScopeSentence/);
+  assert.equal(lite.includes(BUILDER_SCOPE), true);
+  assert.equal(prerender.includes(BUILDER_SCOPE), true);
   assert.doesNotMatch(page, /Westley/i);
 });
 
@@ -126,7 +120,6 @@ test('/capstone prerender states what the verified-build record proves once', ()
   const capstoneJs = readFileSync('public/js/capstone.js', 'utf8');
   const prerender = readFileSync('scripts/prerender-routes.mjs', 'utf8');
 
-  assert.equal(capstoneVerifiedBuildScopeSentence, CAPSTONE_SCOPE);
   assert.equal(countOccurrences(page, CAPSTONE_SCOPE), 1);
   assert.match(page, /data-capstone-verified-build-scope/);
   assert.match(page, /That record is not a certification/);
@@ -134,8 +127,8 @@ test('/capstone prerender states what the verified-build record proves once', ()
   assert.match(page, /52856726955/);
   assert.match(page, /70443c7/);
   assert.match(page, /requires exactly 12 tests/);
-  assert.match(capstoneJs, /capstoneVerifiedBuildScopeSentence/);
-  assert.match(prerender, /capstoneVerifiedBuildScopeSentence/);
+  assert.equal(capstoneJs.includes(CAPSTONE_SCOPE), true);
+  assert.equal(prerender.includes(CAPSTONE_SCOPE), true);
   assert.equal(countOccurrences(page, 'A verified run is the public record. It is not a certificate, and it is not a placement.'), 1);
 });
 
@@ -144,7 +137,6 @@ test('/portfolio prerender explains 12/12 under the labeled example record', () 
   const pages = readFileSync('public/js/sitePages.js', 'utf8');
   const prerender = readFileSync('scripts/prerender-routes.mjs', 'utf8');
 
-  assert.equal(portfolioTestCountScopeSentence, PORTFOLIO_SCOPE);
   assert.equal(countOccurrences(page, PORTFOLIO_SCOPE), 1);
   assert.match(page, /data-portfolio-test-count-scope/);
   assert.match(page, /Example: the site's own capstone proof run, not a learner\./);
@@ -152,8 +144,8 @@ test('/portfolio prerender explains 12/12 under the labeled example record', () 
   assert.match(page, /52856726955/);
   assert.match(page, /70443c7462b696bffba69800e603007c974d6547/);
   assert.match(page, /Verified build, not a certification/);
-  assert.match(pages, /portfolioTestCountScopeSentence/);
-  assert.match(prerender, /portfolioTestCountScopeSentence/);
+  assert.equal(pages.includes(PORTFOLIO_SCOPE), true);
+  assert.equal(prerender.includes(PORTFOLIO_SCOPE), true);
 });
 
 test('/faq and /about do not claim graded work calls a live model or that verification is a certificate', () => {
