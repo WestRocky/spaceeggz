@@ -70,7 +70,7 @@
         const curVal = (uiState.answers[d.id] || '');
         return '<div class="r00-classify-card"><div class="r00-classify-card-head"><span class="mono">' + escapeHtml(d.title) + '</span></div>' +
           '<p class="muted" style="margin:4px 0 8px;font-size:12.5px;">' + escapeHtml(d.scenario) + '</p>' +
-          '<select class="text-input" data-06-select="' + escapeHtml(d.id) + '"' + (solved ? ' disabled' : '') + '>' +
+          '<select class="text-input" aria-label="' + escapeHtml(d.title) + '" data-06-select="' + escapeHtml(d.id) + '"' + (solved ? ' disabled' : '') + '>' +
           d.options.map((o) => '<option value="' + escapeHtml(o.value) + '"' + (curVal === o.value ? ' selected' : '') + '>' + escapeHtml(o.label) + '</option>').join('') +
           '</select></div>';
       }).join('') +
