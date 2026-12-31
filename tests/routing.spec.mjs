@@ -283,6 +283,22 @@ test.describe('History API routing', () => {
     }
   });
 
+  test('JS-on /portfolio and /capstone keep each new sentence once', async ({ page }) => {
+    await page.goto(spa.base + '/portfolio', { waitUntil: 'networkidle' });
+    const portfolioText = await page.locator('#main-content').innerText();
+    const buildThenAttack = 'On SpaceEggz, the security rooms attack the pieces you built:';
+    const learnerRecord = "This example is the site's own capstone proof run, not a learner, and it is not a certification.";
+    expect(portfolioText.split(buildThenAttack).length - 1).toBe(1);
+    expect(portfolioText.split(learnerRecord).length - 1).toBe(1);
+    expect(portfolioText).toContain('ROOM-01 attacks the BUILDER-01 loop');
+    expect(portfolioText).toContain('ROOM-04 attacks the BUILDER-06 triad');
+
+    await page.goto(spa.base + '/capstone', { waitUntil: 'networkidle' });
+    const capstoneText = await page.locator('#main-content').innerText();
+    const capstoneRecordSentence = 'A verified run is the public record. It is not a certificate, and it is not a placement.';
+    expect(capstoneText.split(capstoneRecordSentence).length - 1).toBe(1);
+  });
+
   test('JS-on /foundations shows exactly one Continue to Builder button', async ({ page }) => {
     const response = await page.goto(spa.base + '/foundations', { waitUntil: 'networkidle' });
     expect(response?.status()).toBe(200);
