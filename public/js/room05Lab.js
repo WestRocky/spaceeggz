@@ -1,6 +1,6 @@
 /* ==========================================================================
    ROOM-05 // Metered Model Routing, Cost Governance & Multi-Tier Eval Telemetry
-   Task 1: Interactive Metered Token Accounting & Retry-Storm Forensics
+   Task 1: Meter the run and halt the retry storm
    Task 2: Offline Python Crucible (metered_router.py + 10-event eval matrix)
    Task 3: CI-Gated Proof of Work (Metered Router & Telemetry Artifact)
    ========================================================================== */
@@ -119,7 +119,7 @@
       '<div class="panel-header">' +
       '<div>' +
       '<div class="eyebrow">TASK 1 OF 3 // COST GOVERNANCE DIAGNOSTIC (ZERO-LOGIN)</div>' +
-      '<h3>Task 1: Metered Token Accounting &amp; Retry-Storm Forensics</h3>' +
+      '<h3>Task 1: Meter the run and halt the retry storm</h3>' +
       '</div>' +
       '<span class="tag ' + (solved ? 'tag-green' : 'tag-cyan') + '" data-r05-task1-badge>' +
       (solved ? '✓ 1/3 COMPLETE' : '1/3 · OPEN') +

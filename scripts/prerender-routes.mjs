@@ -62,6 +62,8 @@ const walkthroughs = loadBrowserModule("public/js/data/lessonWalkthroughs.js");
 const renderLessonWalkthroughHtml = walkthroughs.renderLessonWalkthroughHtml;
 const roomDefense = loadBrowserModule("public/js/data/roomDefenseWalkthroughs.js");
 const renderRoomDefenseWalkthroughHtml = roomDefense.renderRoomDefenseWalkthroughHtml;
+const roomStuckHints = loadBrowserModule("public/js/data/roomStuckHints.js");
+const renderRoomStuckHintsHtml = roomStuckHints.renderRoomStuckHintsHtml;
 const codexEntries = loadBrowserModule("public/js/data/codexEntries.js").CODEX_ENTRIES;
 
 function playbookRoom(id) {
@@ -325,7 +327,7 @@ function lessonBody(room) {
   return `${room.id === "room-00" ? `<section class="panel" data-room00-builder-notice><p><strong>Builder track recommended.</strong> Finish BUILDER-01 through BUILDER-08 first unless you already build agents. ROOM-00 stays open. This is a self-claim. It is not a placement result. <a href="/builder">Open the Builder track →</a></p></section>` : ""}
       ${room.id === "builder-01" ? foundationsSkipNoteHtml() : ""}${room.id === "builder-01" ? builder01ToolArgSafetyHtml() : ""}${typeof renderRoomDefenseWalkthroughHtml === "function" ? renderRoomDefenseWalkthroughHtml(room.id) : ""}${room.id === "room-01" ? `<p data-room01-builder-attack>${escapeHtml(room01BuilderAttackLine)}</p>` : ""}${room.id === "room-04" ? room04RoleMapHtml() : ""}
       ${builderChecklistHtml(room)}${builderTemplateFolder(room) ? verifiedRunLooksLikeHtml(room.id) : ""}
-      <ol class="start-plain-list">${tasks}</ol>
+      <ol class="start-plain-list">${tasks}</ol>${/^room-0[0-9]$/.test(room.id) && typeof renderRoomStuckHintsHtml === "function" ? `\n      ${renderRoomStuckHintsHtml(room.id)}` : ""}
       <p><strong>Hands-on lab:</strong> ${escapeHtml(room.labTitle)}</p>
       ${starter ? `<pre class="prerender-starter"><code>${escapeHtml(starter)}</code></pre>` : ""}
       ${mockNote}
@@ -746,12 +748,13 @@ function applyMeta(html, meta) {
       `<h1>${escapeHtml(meta.h1)}</h1>`
     );
     out = out.replace(
-      /<div class="hero-copy">[\s\S]*?<p>[\s\S]*?<\/p>(?:\s*<p class="muted" data-curriculum-hours>[\s\S]*?<\/p>)*/,
+      /<div class="hero-copy">[\s\S]*?<p>[\s\S]*?<\/p>(?:\s*<p class="muted" data-curriculum-hours>[\s\S]*?<\/p>)*(?:\s*<p class="muted" data-completions-practice-records>[\s\S]*?<\/p>)*/,
       `<div class="hero-copy">
           <div class="eyebrow">FREE HANDS-ON ROOMS</div>
           <h1>${escapeHtml(meta.h1)}</h1>
           <p>Start with ${escapeHtml(split.sentence)}. Foundations Primer comes after Beginner and before Builder.</p>
-          <p class="muted" data-curriculum-hours>${escapeHtml(curriculumLabel())}</p>`
+          <p class="muted" data-curriculum-hours>${escapeHtml(curriculumLabel())}</p>
+          <p class="muted" data-completions-practice-records>Completions are practice records, not a certification.</p>`
     );
     out = out.replace(/(<p class="muted" data-curriculum-hours>[\s\S]*?<\/p>)(?:\s*<p class="muted" data-curriculum-hours>[\s\S]*?<\/p>)+/g, "$1");
   }

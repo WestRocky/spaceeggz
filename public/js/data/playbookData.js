@@ -1069,9 +1069,9 @@ window.AgentBox.DATA = {
       tasks: [
         {
           id: 'r05-t1',
-          title: 'Task 1: Metered Token Accounting & Retry-Storm Forensics',
+          title: 'Task 1: Meter the run and halt the retry storm',
           xp: 80,
-          intel: '<p>Complete the 3 cost-governance diagnostics covering metered token pricing (including cached tokens), silent retry-storm forensics, and cascade routing with multi-tier fail-closed parity.</p>',
+          intel: '<p>Meter the run and halt the retry storm. Complete the 3 cost-governance diagnostics covering metered token pricing (including cached tokens), silent retry-storm forensics, and cascade routing with multi-tier fail-closed parity.</p>',
           questions: [
             {
               id: 'r05-t1-audit',
@@ -1140,9 +1140,9 @@ window.AgentBox.DATA = {
       tasks: [
         {
           id: 'r06-t1',
-          title: 'Task 1: Span Redaction, Cost Attribution & Eval-Gate Diagnostics',
+          title: 'Task 1: Redact spans, attribute cost, and fail the eval gate closed',
           xp: 80,
-          intel: '<p>Complete the 3 observability diagnostics covering span redaction, workflow_id/model_name cost attribution, and a fail-closed eval gate.</p>',
+          intel: '<p>Redact spans, attribute cost, and fail the eval gate closed. Complete the 3 observability diagnostics covering span redaction, workflow_id/model_name cost attribution, and a fail-closed eval gate.</p>',
           questions: [
             {
               id: 'r06-t1-audit',
@@ -1400,9 +1400,9 @@ window.AgentBox.DATA = {
       tasks: [
         {
           id: 'r09-t1',
-          title: 'Task 1: Idempotency, Backoff, Breakers & Dead-Letter Diagnostics',
+          title: 'Task 1: Make writes idempotent, bound retries, and park poison messages',
           xp: 80,
-          intel: '<p>Complete the 3 reliability diagnostics covering idempotent writes, Retry-After backoff, and circuit-breaker plus dead-letter handling.</p>',
+          intel: '<p>Make writes idempotent, bound retries, and park poison messages. Complete the 3 reliability diagnostics covering idempotent writes, Retry-After backoff, and circuit-breaker plus dead-letter handling.</p>',
           questions: [
             {
               id: 'r09-t1-audit',

@@ -74,7 +74,8 @@ strong, .mono {
 }
 
 .app-shell, .main-content, .panel, .hero-banner, .room-workspace, .tasks-column,
-.lab-column, .lab-shell, .reference-showcase, .dash-grid, .rooms-grid, .room-card {
+.lab-column, .lab-shell, .reference-showcase, .dash-grid, .rooms-grid, .room-card,
+.room-stuck-hints, .room-stuck-hint, .room-stuck-hint summary, .room-stuck-hint p {
   min-width: 0;
   max-width: 100%;
 }

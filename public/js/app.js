@@ -796,6 +796,7 @@ window.AgentBox.App = (function () {
             A pre-flight Python and Git primer sits between Beginner and Builder.
           </p>
           <p class="muted" data-curriculum-hours>${escapeHtml((registryApi() && registryApi().curriculumLabel && registryApi().curriculumLabel()) || '')}</p>
+          <p class="muted" data-completions-practice-records>Completions are practice records, not a certification.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="${escapeHtml(roomRoute(heroRoomTarget))}" data-open-room="${heroRoomTarget}" data-hq-hero-room-cta>${heroRoomLabel}</a>
             <a class="btn btn-sm" href="/operator/${escapeHtml(publicDossierHandle())}" data-open-dossier="${publicDossierHandle()}">View example portfolio</a>
@@ -1404,6 +1405,7 @@ window.AgentBox.App = (function () {
           ${window.AgentBox.renderLabArtifact(room.starterArtifact)}
         </section>
       ` : ''}
+      ${/^room-0[0-9]$/.test(room.id) && window.AgentBox && typeof window.AgentBox.renderRoomStuckHintsHtml === 'function' ? window.AgentBox.renderRoomStuckHintsHtml(room.id) : ''}
       ${window.AgentBox.renderRoomVideosSection ? window.AgentBox.renderRoomVideosSection(room.id) : ''}
       ${renderCareerCard(room)}
     `;
