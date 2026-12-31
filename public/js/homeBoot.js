@@ -3,6 +3,7 @@
   const HOME_SCRIPTS = [
     { src: '/js/roomIdentity.js' },
     { src: '/js/state/store.js' },
+    { src: '/js/state/cloudSync.js' },
     { src: '/js/data/badges.js' },
     { src: '/js/data/provenanceManifest.js' },
     { src: '/js/data/referenceTelemetry.js' },

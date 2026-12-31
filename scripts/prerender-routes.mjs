@@ -524,7 +524,7 @@ function fallbackHtml(meta) {
       <div class="eyebrow">TRACK</div>
       <h1>${escapeHtml(meta.h1)}</h1>
       <p>${escapeHtml(meta.description)}</p>
-      ${trackList(track.id)}${path === "/builder" ? `\n      <p data-builder-attack-map>${escapeHtml(builderIndexAttackMap)}</p>` : ""}
+      ${path === "/builder" ? `<p data-builder-finish-rule>BUILDER-01 and 02 finish in the browser. BUILDER-03 through 08 finish only after a verified GitHub Actions run.</p>\n      ` : ""}${trackList(track.id)}${path === "/builder" ? `\n      <p data-builder-attack-map>${escapeHtml(builderIndexAttackMap)}</p>` : ""}
       ${fallbackButton(path)}
     </section>`;
   }
@@ -624,6 +624,7 @@ function fallbackHtml(meta) {
       <div class="eyebrow">LEARNING PATH</div>
       <h1>Learning Path</h1>
       <p data-curriculum-hours>${escapeHtml(curriculumLabel())}</p>
+      <p data-lp-progress-save>Guest progress stays in this browser. Sign in to save it to your account.</p>
       <p>Beginner rooms and BUILDER-01 through BUILDER-02 stay unlocked for practice and have no CI attestation. BUILDER-03 through BUILDER-08 require verified practice CI runs, which are not Cosign attestations. After BEGINNER-03, complete the Engineering Foundations Primer and Builder track before ROOM-00 unless you already know the prerequisites. ROOM-01 through ROOM-09 stay locked for submission until the previous production room is complete. Locked rooms remain available as read-only previews.</p>
       <p data-not-in-path>Not in this path: streaming, latency budgets beyond the BUILDER-07 basics, production vector search, multi-instance deploy.</p>
       ${sections}

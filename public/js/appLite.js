@@ -170,7 +170,7 @@
     } else if (path === '/beginner' || path === '/builder') {
       const track = path.slice(1);
       const rooms = registry() ? registry().roomsForTrack(track) : [];
-      main.innerHTML = `<section class="panel"><h1>${escapeHtml(track === 'builder' ? 'Builder Track' : 'Beginner Track')}</h1><ol>${rooms.map((room) => `<li><a href="${escapeHtml(room.routes.room)}">${escapeHtml(room.code)}: ${escapeHtml(room.title)}</a></li>`).join('')}</ol>${track === 'builder' ? `<p data-builder-attack-map>${escapeHtml((registry() && registry().builderIndexAttackMap) || '')}</p>` : ''}</section>` + (track === 'builder' ? '<section class="panel" data-completion-records><p class="muted">Loading completion records…</p></section>' : '');
+      main.innerHTML = `<section class="panel"><h1>${escapeHtml(track === 'builder' ? 'Builder Track' : 'Beginner Track')}</h1>${track === 'builder' ? '<p data-builder-finish-rule>BUILDER-01 and 02 finish in the browser. BUILDER-03 through 08 finish only after a verified GitHub Actions run.</p>' : ''}<ol>${rooms.map((room) => `<li><a href="${escapeHtml(room.routes.room)}">${escapeHtml(room.code)}: ${escapeHtml(room.title)}</a></li>`).join('')}</ol>${track === 'builder' ? `<p data-builder-attack-map>${escapeHtml((registry() && registry().builderIndexAttackMap) || '')}</p>` : ''}</section>` + (track === 'builder' ? '<section class="panel" data-completion-records><p class="muted">Loading completion records…</p></section>' : '');
       if (track === 'builder') {
         fetch('/api/completion-records', { credentials: 'same-origin' }).then((res) => res.json()).then((data) => {
           const box = main.querySelector('[data-completion-records]');
