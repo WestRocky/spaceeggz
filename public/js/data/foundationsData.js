@@ -77,12 +77,12 @@
       ],
       "commands": [
         {
-          "p": "Install `uv` first, then run these commands in a terminal. Create both files from the reference section in the project root, next to `pyproject.toml`, before running pytest. If you already created `preflight-p1`, open that existing directory with `cd` instead of initializing another project."
+          "p": "Finish the setup walkthrough above first: open a terminal, install uv, install Python 3.12, and create `preflight-p1`. If you already created `preflight-p1`, open that existing directory with `cd` instead of initializing another project. Create both files from the reference section in the project root, next to `pyproject.toml`, before running pytest."
         },
         {
           "kind": "SHELL",
           "label": "SHELL — Step 1: Initialize project & install pytest",
-          "code": "uv init preflight-p1 && cd preflight-p1\nuv add --dev pytest"
+          "code": "uv init preflight-p1\ncd preflight-p1\nuv add pytest pydantic httpx"
         },
         {
           "p": "`uv init` creates the project (and a Git repository if you are not already in one), and `cd` enters it."
@@ -102,7 +102,7 @@
           "kind": "FILE",
           "file": "test_math_ops.py",
           "label": "FILE — test_math_ops.py — save in project root, do NOT paste into terminal",
-          "code": "import pytest\nfrom math_ops import divide\n@pytest.fixture\ndef pair() -> tuple[int, int]:\n    return (8, 2)  # fresh input for each test\ndef test_divide(pair: tuple[int, int]) -> None:\n    assert divide(*pair) == 4.0  # happy path\n\ndef test_divide_by_zero() -> None:\n    with pytest.raises(ValueError):\n        divide(8, 0)"
+          "code": "import pytest\nfrom math_ops import divide\n@pytest.fixture\ndef pair() -> tuple[int, int]:\n    return (8, 2)  # fresh input for each test\ndef test_divide(pair: tuple[int, int]) -> None:\n    assert divide(*pair) == 4.0  # happy path\n\ndef test_divide_by_zero() -> None:\n    with pytest.raises(ValueError):\n        divide(8, 0)\n\ndef test_divide_negative() -> None:\n    assert divide(-8, 2) == -4.0\n\ndef test_divide_both_negative() -> None:\n    assert divide(-8, -2) == 4.0\n\ndef test_divide_zero_numerator() -> None:\n    assert divide(0, 5) == 0.0\n\ndef test_divide_fraction() -> None:\n    assert divide(1, 2) == 0.5\n\ndef test_divide_identity() -> None:\n    assert divide(7, 1) == 7.0\n\ndef test_divide_returns_float() -> None:\n    assert isinstance(divide(8, 2), float)\n\ndef test_divide_negative_divisor() -> None:\n    assert divide(8, -2) == -4.0\n\ndef test_divide_zero_divisor_message() -> None:\n    with pytest.raises(ValueError, match=\"b must not be zero\"):\n        divide(1, 0)"
         },
         {
           "ul": [
@@ -118,7 +118,7 @@
           "code": "uv run pytest -v"
         },
         {
-          "p": "`-v` prints one result per test. You should see `2 passed`. To finish the deliverable, add eight more tests covering cases such as negative numbers, zero as the numerator, and fractional results."
+          "p": "`-v` prints one result per test. You should see `10 passed`. The file above is the complete 10-test suite: happy path, zero divisor, negative numbers, zero numerator, a fractional result, identity, float return type, and a matched error message."
         }
       ],
       "fault": [
@@ -175,7 +175,7 @@
         {
           "kind": "SHELL",
           "label": "SHELL — Step 1: Install Pydantic",
-          "code": "uv add pydantic"
+          "code": "uv add pytest pydantic httpx"
         }
       ],
       "reference": [
@@ -303,7 +303,7 @@
         {
           "kind": "SHELL",
           "label": "SHELL — Step 1: Install httpx",
-          "code": "uv add httpx"
+          "code": "uv add pytest pydantic httpx"
         }
       ],
       "reference": [
@@ -604,8 +604,150 @@
     }
   };
 
+  const SETUP = [
+    {
+      "p": "This walkthrough is for a true beginner. Beginner lessons need only a browser. Foundations is the first time you type commands on your own computer. It is ungraded preparation and does not unlock rooms."
+    },
+    {
+      "p": "A terminal is a text window where you type a command and press Enter. You do not paste file contents into the terminal unless a step is labeled SHELL."
+    },
+    {
+      "ul": [
+        "macOS: press Command+Space, type Terminal, and press Enter. The app is Terminal.",
+        "Windows: press the Windows key, type PowerShell, and open Windows PowerShell. Use PowerShell for every Windows command on this page.",
+        "Linux: open the Terminal app from the applications menu, or press Ctrl+Alt+T on many desktops."
+      ]
+    },
+    {
+      "p": "After the terminal opens, type this command and press Enter. It prints the folder you are in."
+    },
+    {
+      "kind": "SHELL",
+      "label": "SHELL — Confirm the terminal is ready",
+      "code": "pwd"
+    },
+    {
+      "p": "On Windows PowerShell, `pwd` also works and prints the current folder. You should see a path such as `/Users/you` or `C:\\Users\\you`."
+    },
+    {
+      "p": "Install `uv` with the official standalone installer from the uv documentation. On macOS or Linux, run:"
+    },
+    {
+      "kind": "SHELL",
+      "label": "SHELL — Install uv on macOS or Linux",
+      "code": "curl -LsSf https://astral.sh/uv/install.sh | sh"
+    },
+    {
+      "p": "On Windows PowerShell, run the official Windows installer. The `-ExecutionPolicy ByPass` flag is part of that documented command and applies only to this one process:"
+    },
+    {
+      "kind": "SHELL",
+      "label": "SHELL — Install uv on Windows PowerShell",
+      "code": "powershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\""
+    },
+    {
+      "p": "Close the terminal, open a new one, and confirm that `uv` is on PATH:"
+    },
+    {
+      "kind": "SHELL",
+      "label": "SHELL — Confirm uv installed",
+      "code": "uv --version"
+    },
+    {
+      "kind": "OUTPUT",
+      "label": "OUTPUT — Sample uv version — read only, do NOT paste into terminal",
+      "code": "uv 0.14.0 (x86_64-unknown-linux-gnu)"
+    },
+    {
+      "p": "The sample above is one real `uv --version` line. Your version string can differ. Any `uv` version that prints is enough to continue. Next, let uv install Python 3.12. You do not need a separate python.org installer."
+    },
+    {
+      "kind": "SHELL",
+      "label": "SHELL — Install Python 3.12 with uv",
+      "code": "uv python install 3.12"
+    },
+    {
+      "kind": "SHELL",
+      "label": "SHELL — Confirm Python 3.12",
+      "code": "uv run --python 3.12 python --version"
+    },
+    {
+      "kind": "OUTPUT",
+      "label": "OUTPUT — Sample Python version — read only, do NOT paste into terminal",
+      "code": "Python 3.12.16"
+    },
+    {
+      "p": "The sample above is one real `uv run --python 3.12 python --version` line. The patch number after `3.12.` can differ. The line must start with `Python 3.12`."
+    },
+    {
+      "p": "Create the practice project, enter it, and install the packages used in P1 through P3:"
+    },
+    {
+      "kind": "SHELL",
+      "label": "SHELL — Create the project and install pytest, Pydantic, and httpx",
+      "code": "uv init preflight-p1\ncd preflight-p1\nuv add pytest pydantic httpx"
+    },
+    {
+      "p": "After those commands, the project folder looks like this. Current `uv init` creates a `src/preflight_p1` package, Git metadata, and a README. Put the lesson files from P1 through P5 in the project root, next to `pyproject.toml`, not inside `src/`."
+    },
+    {
+      "kind": "OUTPUT",
+      "label": "OUTPUT — File tree after project setup — read only, do NOT paste into terminal",
+      "code": "preflight-p1/\n├── .git/\n├── .gitignore\n├── .python-version\n├── .venv/\n├── pyproject.toml\n├── README.md\n├── src/\n│   └── preflight_p1/\n│       └── __init__.py\n└── uv.lock"
+    },
+    {
+      "p": "Install Git before P5 if `git --version` fails. GitHub documents Git setup at https://docs.github.com/en/get-started/git-basics/set-up-git. On Debian or Ubuntu you can run `sudo apt install git`. On macOS, `xcode-select --install` installs Git. On Windows, install Git from https://git-scm.com/download/win and then reopen PowerShell."
+    },
+    {
+      "kind": "SHELL",
+      "label": "SHELL — Confirm Git and set your commit identity",
+      "code": "git --version\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"YOUR-EMAIL\""
+    },
+    {
+      "p": "Replace `Your Name` and `YOUR-EMAIL` with the name and email you want on commits. Git stores that identity in every commit."
+    }
+  ];
+
+  const TROUBLESHOOTING = [
+    {
+      "p": "`uv: command not found` or `'uv' is not recognized`: the installer finished, but this terminal cannot see uv yet. Close the terminal, open a new one, and run `uv --version` again. On macOS or Linux, uv is usually installed in `$HOME/.local/bin`. On Windows it is usually `%USERPROFILE%\\.local\\bin`. If a new terminal still cannot find uv, add that folder to PATH, then open another new terminal."
+    },
+    {
+      "p": "Wrong Python version: if `uv run python --version` does not start with `Python 3.12`, run `uv python install 3.12` again, then from the project folder run `uv python pin 3.12` and `uv run python --version`. Do not mix a system Python 3.11 or older with this walkthrough."
+    },
+    {
+      "p": "Windows execution policy: if PowerShell says running scripts is disabled, use the official installer command above, which already includes `-ExecutionPolicy ByPass` for that one process. Do not leave a machine-wide Unrestricted policy in place. After uv is installed, reopen PowerShell and run `uv --version`."
+    },
+    {
+      "p": "`git: command not found`: install Git, reopen the terminal, and run `git --version`. `Author identity unknown` means `git config --global user.name` and `user.email` are not set yet."
+    }
+  ];
+
+  const WALKTHROUGH = {
+    "p1": {
+      "tree": "preflight-p1/\n├── math_ops.py\n├── pyproject.toml\n├── test_math_ops.py\n└── uv.lock",
+      "sampleOutput": "collected 10 items\n\ntest_math_ops.py::test_divide PASSED\ntest_math_ops.py::test_divide_by_zero PASSED\ntest_math_ops.py::test_divide_negative PASSED\ntest_math_ops.py::test_divide_both_negative PASSED\ntest_math_ops.py::test_divide_zero_numerator PASSED\ntest_math_ops.py::test_divide_fraction PASSED\ntest_math_ops.py::test_divide_identity PASSED\ntest_math_ops.py::test_divide_returns_float PASSED\ntest_math_ops.py::test_divide_negative_divisor PASSED\ntest_math_ops.py::test_divide_zero_divisor_message PASSED\n\n10 passed"
+    },
+    "p2": {
+      "tree": "preflight-p1/\n├── contract_demo.py\n├── math_ops.py\n├── pyproject.toml\n├── test_math_ops.py\n└── uv.lock",
+      "sampleOutput": "{\"label\":\"safe\",\"confidence\":0.8}"
+    },
+    "p3": {
+      "tree": "preflight-p1/\n├── contract_demo.py\n├── http_client_demo.py\n├── math_ops.py\n├── pyproject.toml\n├── test_http_client_demo.py\n├── test_math_ops.py\n└── uv.lock",
+      "sampleOutput": "{'confidence': 0.8}"
+    },
+    "p4": {
+      "tree": "preflight-p1/\n├── cli.py\n├── contract_demo.py\n├── http_client_demo.py\n├── math_ops.py\n├── mock_triage.py\n├── pyproject.toml\n├── test_http_client_demo.py\n├── test_math_ops.py\n└── uv.lock",
+      "sampleOutput": "{\"confidence\": 0.8}\nexit=0"
+    },
+    "p5": {
+      "tree": "preflight-p1/\n├── .github/\n│   └── workflows/\n│       └── ci.yml\n├── cli.py\n├── contract_demo.py\n├── http_client_demo.py\n├── math_ops.py\n├── mock_triage.py\n├── pyproject.toml\n├── test_http_client_demo.py\n├── test_math_ops.py\n└── uv.lock",
+      "sampleOutput": "The GitHub Actions run for workflow CI finishes with a green check after `uv run pytest -v`."
+    }
+  };
+
   MODULES.forEach((mod) => { mod.lesson = LESSONS[mod.id]; });
 
   globalScope.AgentBox = globalScope.AgentBox || {};
-  globalScope.AgentBox.FoundationsData = { MODULES };
+  globalScope.AgentBox.FoundationsData = { MODULES, SETUP, TROUBLESHOOTING, WALKTHROUGH };
 })(window);

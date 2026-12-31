@@ -344,7 +344,7 @@ window.AgentBox.DATA = {
           id: 'b03-t3',
           title: 'Task 3: Check the loop you wrote',
           xp: 20,
-          intel: '<p>You now have the beginner loop: goal, tool call, observation, decision, stop. Next is the Engineering Foundations Primer, then Intermediate ROOM-00. This beginner room still has no CI test file and no attestation. The quiz below checks the loop, not site navigation.</p>',
+          intel: '<p>You now have the beginner loop: goal, tool call, observation, decision, stop. Next is the Foundations walkthrough at /foundations, the bridge to Builder. It teaches opening a terminal, installing uv and Python 3.12, creating a uv project, running pytest, validating data with Pydantic, calling HTTP with httpx, and wiring Git plus a GitHub Actions pytest workflow. BUILDER-01 and BUILDER-02 stay in the browser. BUILDER-03 is the first Builder lab that needs a local Python repository. This beginner room still has no CI test file and no attestation. The quiz below checks the loop, not site navigation.</p>',
           questions: [
             {
               id: 'b03-q3',

@@ -1095,14 +1095,17 @@ window.AgentBox.App = (function () {
         <div class="panel-header">
           <div>
             <div class="eyebrow">ENGINEERING PREREQUISITES</div>
-            <h2>Recommended engineering prerequisites</h2>
+            <h2>Beginner needs only a browser</h2>
           </div>
           <span class="tag tag-amber">NOT A WEEKEND CHECKLIST</span>
         </div>
+        <p>BEGINNER-01 through BEGINNER-03 run in the browser. You do not need Python, Git, or Pydantic to start.</p>
+        <h2>Before Builder</h2>
         <p class="prereq-inline" data-prereq-inline>
           <span>Python 3.12+</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>Git &amp; GitHub Actions</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>JSON Schema / Pydantic</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>CLI debugging</span><span class="prereq-sep" aria-hidden="true">&nbsp;•&nbsp;</span><span>basic REST/LLM API error handling</span>
         </p>
-        <p class="muted">Rooms assume you can write tests, read a failing CI log, and debug a schema or HTTP error without a no-code shortcut.</p>
+        <p>The <a href="/foundations">Foundations walkthrough</a> teaches those tools step by step: terminal, uv, pytest, Pydantic, httpx, Git, and a GitHub Actions pytest workflow. BUILDER-01 and BUILDER-02 stay in the browser. BUILDER-03 is the first Builder lab that needs a local Python repository.</p>
+        <p class="muted">Builder rooms assume you can write tests, read a failing CI log, and debug a schema or HTTP error without a no-code shortcut.</p>
       </section>
     `;
   }
@@ -1262,8 +1265,8 @@ window.AgentBox.App = (function () {
         </section>
       ` : ''}
 
-      ${room.id === 'beginner-03' ? '<p class="muted" data-foundations-skip>Next is the <a href="/foundations">Engineering Foundations Primer</a>, then the <a href="/builder">Builder track</a>. <a href="/room/00">Skip to ROOM-00 if you already know Python, pytest, Git, and agent loops</a>.</p>' : ''}
-      ${room.id === 'builder-01' ? '<section class="panel" data-foundations-skip-note><p>The Foundations Primer (Python, pytest, Pydantic, HTTP/LLM clients, CLI, Git/CI) is recommended before BUILDER-01. It is ungraded and unlocks nothing. If you skip it, be comfortable writing typed Python and running pytest, validating payloads with Pydantic, calling HTTP or LLM APIs with timeouts, debugging a CLI from its streams and exit code, and using Git with CI. <a href="/foundations">Open the Foundations Primer</a>.</p><p>Foundations is ungraded. If you skipped it and the first local pytest run fails, the Foundations HTTP client and Git/CI modules are the place to go back to. <a href="/foundations">Open the Foundations Primer</a>.</p></section>' : ''}
+      ${room.id === 'beginner-03' ? '<p class="muted" data-foundations-skip>Next is the <a href="/foundations">Foundations walkthrough</a>, the bridge to Builder. It teaches the terminal, uv, Python 3.12, pytest, Pydantic, httpx, Git, and GitHub Actions. Then continue to the <a href="/builder">Builder track</a>. BUILDER-03 is the first Builder lab that needs a local Python repository. <a href="/room/00">Skip to ROOM-00 if you already know Python, pytest, Git, and agent loops</a>.</p>' : ''}
+      ${room.id === 'builder-01' ? '<section class="panel" data-foundations-skip-note><p>This BUILDER-01 lab runs in the browser. It needs only the Beginner loop from BEGINNER-01 through BEGINNER-03. Python, pytest, Pydantic, HTTP, Git, and CI are not required for BUILDER-01 or BUILDER-02. <a href="/foundations">Open the Foundations walkthrough</a>.</p><p>Python, pytest, Pydantic, HTTP, Git, and CI are needed from BUILDER-03, the first Builder lab that uses a local Python repository and a GitHub Actions workflow. Complete the Foundations walkthrough before BUILDER-03. Foundations is ungraded. If you skip it and the first local pytest run in BUILDER-03 fails, the Foundations walkthrough is the place to go back to. <a href="/foundations">Open the Foundations walkthrough</a>.</p></section>' : ''}
       ${room.id === 'builder-01' ? `<section class="panel" data-builder01-tool-arg-safety><p>${escapeHtml((registryApi() && registryApi().builder01ToolArgSafetyNote) || '')}</p><p class="muted" data-builder01-optional-tool-arg-walkthrough>${escapeHtml((registryApi() && registryApi().builder01OptionalToolArgWalkthrough) || '')}</p></section>` : ''}
       ${window.AgentBox && typeof window.AgentBox.renderRoomDefenseWalkthroughHtml === 'function' ? window.AgentBox.renderRoomDefenseWalkthroughHtml(room.id) : ''}
       ${room.id === 'room-01' ? `<p data-room01-builder-attack>${escapeHtml((registryApi() && registryApi().room01BuilderAttackLine) || '')}</p>` : ''}
@@ -1821,7 +1824,7 @@ window.AgentBox.App = (function () {
     const faqs = [
       {
         q: 'Who should NOT start here?',
-        a: 'This is not a weekend checklist. Do not start here if you cannot yet write Python 3.12+, use Git and GitHub Actions, validate JSON Schema / Pydantic, debug from a CLI, or handle basic REST/LLM API errors. Rooms assume you can write tests, read a failing CI log, and debug a schema or HTTP error without a no-code shortcut.'
+        a: 'This is not a weekend checklist. Beginner needs only a browser. Before Builder, use the Foundations walkthrough to learn Python 3.12+, Git and GitHub Actions, JSON Schema / Pydantic, CLI debugging, and basic REST/LLM API error handling. BUILDER-03 is the first Builder lab that needs a local Python repository.'
       },
       {
         q: 'Is SpaceEggz free?',

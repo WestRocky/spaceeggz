@@ -47,7 +47,9 @@ test('BUILDER-01 and Foundations warn that the ungraded primer is recommended an
   const app = readFileSync('public/js/app.js', 'utf8');
   const foundationsJs = readFileSync('public/js/foundations.js', 'utf8');
   for (const text of [builder, appLite, app]) {
-    assert.match(text, /Foundations Primer \(Python, pytest, Pydantic, HTTP\/LLM clients, CLI, Git\/CI\) is recommended before BUILDER-01/);
+    assert.match(text, /This BUILDER-01 lab runs in the browser/);
+    assert.match(text, /needs only the Beginner loop/);
+    assert.match(text, /BUILDER-03, the first Builder lab that uses a local Python repository/);
     assert.match(text, /ungraded/);
     assert.match(text, /href="\/foundations"/);
     assert.match(text, /pytest/);
