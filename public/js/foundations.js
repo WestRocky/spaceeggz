@@ -45,6 +45,17 @@
     return CHECKS.filter((id) => state[id]).length;
   }
 
+  function counterLabel(count) {
+    return count + ' of ' + CHECKS.length + ' optional local checks. These don\'t grade you and don\'t unlock a room.';
+  }
+
+  function moduleOverview() {
+    const items = MODULES.map((mod) => (
+      '<a href="#' + escapeHtml(mod.id) + '">' + escapeHtml(mod.code + ' ' + mod.title) + '</a>'
+    ));
+    return '<p data-foundations-module-overview>' + MODULES.length + ' modules, in order: ' + items.join(', ') + '.</p>';
+  }
+
   function checkbox(id, label, state) {
     return '<label class="foundations-check"><input type="checkbox" data-foundations-check="' + id + '"' + (state[id] ? ' checked' : '') + '> ' + escapeHtml(label) + '</label>';
   }
@@ -175,7 +186,8 @@
       '<div class="page-header"><div>',
       '<div class="eyebrow">ENGINEERING FOUNDATIONS PRIMER</div>',
       '<h1>Engineering Foundations Primer</h1>',
-      '</div><p class="mono foundations-counter" data-foundations-counter>' + count + ' / 6 local checks</p></div>',
+      moduleOverview(),
+      '</div><p class="mono foundations-counter" data-foundations-counter>' + counterLabel(count) + '</p></div>',
       '<section class="panel foundations-boundary" data-foundations-boundary>',
       '<div class="eyebrow">PRE-FLIGHT PREP · NOT HIRING EVIDENCE</div>',
       '<p>This track builds the mechanical fluency used in Builder and in ROOM-00 through ROOM-09. Take it after Beginner and before Builder; it also prepares you for ROOM-00. This primer is recommended unless you already know the prerequisites. It is ungraded preparation: it does not unlock rooms, populate your operator portfolio, or issue Tier 1/Tier 2 attestation.</p>',
@@ -270,7 +282,7 @@
         const state = readState();
         state[input.getAttribute('data-foundations-check')] = !!input.checked;
         const saved = writeState(state);
-        if (counter) counter.textContent = checkedCount(saved) + ' / 6 local checks';
+        if (counter) counter.textContent = counterLabel(checkedCount(saved));
       });
     });
     root.querySelectorAll('[data-foundations-copy]').forEach((btn) => {

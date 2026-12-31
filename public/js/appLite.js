@@ -181,6 +181,7 @@
           <div class="eyebrow">${escapeHtml(room.code)}</div>
           <h1>${escapeHtml(room.code)}: ${escapeHtml(room.title)}</h1>
           <p class="muted">${escapeHtml(room.summary)}</p>
+          ${roomId === 'beginner-02' && window.AgentBox.BeginnerHandsOn && window.AgentBox.BeginnerHandsOn.harnessGloss ? `<p data-beginner02-harness-gloss>${escapeHtml(window.AgentBox.BeginnerHandsOn.harnessGloss)}</p>` : ''}
           ${room.disclaimer ? `<p>${escapeHtml(room.disclaimer)}</p>` : ''}
           ${builderFolder(roomId) ? `<p data-repo-allowlist>${escapeHtml((registry() && ((registry().repoAllowlistSentenceFor && registry().repoAllowlistSentenceFor(roomId)) || registry().repoAllowlistSentence)) || '')}</p>` : ''}
           ${plan ? `<p class="muted" data-grading-plan="${escapeHtml(room.id)}">${escapeHtml(plan.summary)}</p>` : ''}
