@@ -164,6 +164,7 @@
       <h1>BUILDER-LIVE: Call a Pinned Open Model in CI</h1>
       <p data-builder-live-optional>Optional Builder extra. BUILDER-LIVE is not required to finish the Builder track, does not change room locks, and is not BUILDER-09.</p>
       <p data-builder-live-scope>A verified BUILDER-LIVE run proves your agent called this specific small open model in your CI run and passed the required tests. It is not a frontier model, not a hosted service, and not a certificate.</p>
+      <p data-builder-live-pass>A pass means the recorded model calls, the tool call, the per-run tool token and the tool result check out, and that the agent's reply contains that token, but it does not grade the quality of the rest of the small model's free-text answer.</p>
       <p>This optional extra asks you to implement an agent that calls the pinned model <code>qwen2.5:0.5b-instruct</code> through a logging proxy in your own public GitHub Actions run. The required tests check that recorded chat requests use temperature 0 and seed 1. The tests and the pinned workflow do not retry a failed case. The model license is Apache License 2.0. The runtime is Ollama 0.40.26, installed from a SHA-256 checked release tarball. The workflow fails closed on any model digest mismatch.</p>
       <p class="muted" data-grading-plan="builder-live">The verified GitHub Actions run of your copy of the lesson template is the only completion step for this optional extra. This is not Cosign-attested hiring evidence, and it does not complete BUILDER-01 through BUILDER-08.</p>
       <p data-repo-allowlist>Verification allows the starter files, plus README.md, LICENSE, .gitignore, .gitattributes, and notes under docs/ whose names end in .md, .png, .jpg, .svg, or .txt. Extra files fail verification with a 422, including conftest.py, pytest.ini, pyproject.toml, setup.cfg, tox.ini, sitecustomize.py, usercustomize.py, .npmrc, files ending in .pth, helper modules, extra package.json files, node_modules, .pytest_cache, symlinks, and submodules. Put all implementation in the starter's existing implementation file(s).</p>
@@ -186,7 +187,7 @@
             <pre class="prerender-starter"><code>python -m pip install pytest==8.3.4
 python scripts/check_required_tests.py
 python -m pytest -v tests/test_live_model.py</code></pre>
-            A fresh copy fails these tests until you implement <code>agent.py</code>. A passing local run is practice. This optional extra completes only after a verified GitHub Actions run. The tests do not retry a failed case.</li>
+            A fresh copy fails these tests until you implement <code>agent.py</code>. A passing local run is practice. This optional extra completes only after a verified GitHub Actions run.</li>
           <li>Commit and push to <code>main</code>. Open the successful Actions run for <code>builder-live-model.yml</code>.</li>
           <li>Submit that run URL on this lesson in the form <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/actions/runs/&lt;run_id&gt;</code>. The repository must be public.</li>
         </ol>
