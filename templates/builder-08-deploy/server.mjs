@@ -44,14 +44,21 @@ export function startServer(port = Number(process.env.PORT) || 8080) {
       res.end(JSON.stringify({ error: "invalid json" }));
       return;
     }
-    const result = handleRequest({
-      method: req.method,
-      path: req.url,
-      headers: req.headers,
-      body,
-      timeoutMs: 2000,
-      elapsedMs: Date.now() - started
-    });
+    let result;
+    try {
+      result = handleRequest({
+        method: req.method,
+        path: req.url,
+        headers: req.headers,
+        body,
+        timeoutMs: 2000,
+        elapsedMs: Date.now() - started
+      });
+    } catch {
+      res.writeHead(500, { "content-type": "application/json" });
+      res.end(JSON.stringify({ error: "handler failed" }));
+      return;
+    }
     res.writeHead(result.status, { "content-type": "application/json" });
     res.end(JSON.stringify(result.body));
   });
