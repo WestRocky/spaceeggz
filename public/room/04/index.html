@@ -166,7 +166,11 @@
       <p>Server-graded practice. Not hiring evidence.</p>
       <p class="muted" data-grading-plan="room-04">Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate.</p>
       
-      <section class="panel" data-room04-role-map>
+      <section class="panel lesson-walkthrough room-defense-walkthrough" data-room-defense-walkthrough="room-04"><h2>How this defense works</h2><p>The threat is a confused deputy inside a planner, worker, and reviewer graph. External taint can be dropped on a hop, undeclared control fields can ride along in state, the worker can execute without the reviewer, or a resume can load a tampered checkpoint.</p>
+<figure class="lesson-walkthrough-figure"><div class="lesson-walkthrough-flow" role="img" aria-label="Planner, worker, reviewer with taint"><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">planner</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-warn"><span class="lesson-walkthrough-label">worker</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-warn"><span class="lesson-walkthrough-label">reviewer</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-ok"><span class="lesson-walkthrough-label">execute or BLOCKED</span></div></div><figcaption>The worker proposes. Every execution traverses the reviewer. Taint, typed edges, hop budgets, and checkpoint digests stay in force.</figcaption></figure>
+<p>The defensive principle is preserve provenance and keep the reviewer on the path. External taint stays on every hop. Missing or unknown labels fail closed. Typed state edges reject undeclared keys. The worker only proposes. The reviewer independently enforces allowlisted tools and rejects tainted privileged targets. Exhausting <code>max_hops</code> returns BLOCKED. A checkpoint SHA-256 is checked against a trusted stored digest before resume.</p>
+<p>ROOM-04 uses the same BUILDER-06 roles. Some graded files still store the original node ids so existing digests stay valid. Common pitfalls are renaming roles, letting the worker execute, downgrading taint, accepting extra state keys, and resuming from an unverified checkpoint.</p>
+<p>Task 1 audits the four multi-agent invariants. Task 2 hardens <code>langgraph_triad_checkpointer.py</code> across the local graph scenarios and submits the digest from <code>verify_room04.py</code>. Task 3 ships the graph, pytest cases, swarm eval summary, and SHA-pinned workflow. This page does not publish the scenario verdicts or a code fix.</p></section><p data-room-builder-link="room-04">This room relates to BUILDER-06. It attacks the BUILDER-06 planner, worker, and reviewer triad: taint stays on every hop, typed edges reject undeclared keys, and the reviewer stays on the execution path.</p><section class="panel" data-room04-role-map>
         <div class="eyebrow">ROLE NAMES</div>
         <h2>planner → worker → reviewer</h2>
         <p>ROOM-04 uses the same BUILDER-06 roles. Some graded files still store the original node ids so existing digests and submissions stay valid.</p>
@@ -397,6 +401,7 @@
   <script defer src="/js/data/labArtifacts.js"></script>
   <script defer src="/js/data/roomVideos.js"></script>
   <script defer src="/js/data/roomPrimers.js"></script>
+  <script defer src="/js/data/roomDefenseWalkthroughs.js"></script>
   <script defer src="/js/artifacts.js"></script>
   <script defer src="/js/components/attackBox.js"></script>
   <script defer src="/js/utils/viewMode.js"></script>

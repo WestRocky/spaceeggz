@@ -325,6 +325,23 @@ test.describe('History API routing', () => {
     await expect(page.locator('h1')).toContainText(/Page not found/i);
   });
 
+  test('security room pages keep the defense walkthrough after hydration', async ({ page }) => {
+    for (const n of ['00', '01', '05', '06', '09']) {
+      await page.goto(spa.base + `/room/${n}`, { waitUntil: 'networkidle' });
+      await expect(page.locator('main')).toContainText('How this defense works');
+      await expect(page.locator(`[data-room-builder-link="room-${n}"]`)).toHaveCount(1);
+    }
+  });
+
+  test('locked ROOM-01 stays a read-only preview and still shows the defense walkthrough', async ({ page }) => {
+    await page.goto(spa.base + '/room/01', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-room-preview-banner="room-01"]')).toBeVisible();
+    await expect(page.locator('main')).toContainText('ROOM-01 is locked');
+    await expect(page.locator('main')).toContainText('How this defense works');
+    await expect(page.locator('[data-room-builder-link="room-01"]')).toHaveCount(1);
+    await expect(page.locator('main')).toContainText('READ-ONLY PREVIEW');
+  });
+
   test('prerendered routes expose unique titles and canonicals before hydration', async ({ request }) => {
     const beginner = await request.get(spa.base + '/beginner/01');
     expect(beginner.status()).toBe(200);

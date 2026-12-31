@@ -60,6 +60,8 @@ const foundationsModules = loadBrowserModule("public/js/data/foundationsData.js"
 const capstone = loadBrowserModule("public/js/data/capstoneData.js").CAPSTONE;
 const walkthroughs = loadBrowserModule("public/js/data/lessonWalkthroughs.js");
 const renderLessonWalkthroughHtml = walkthroughs.renderLessonWalkthroughHtml;
+const roomDefense = loadBrowserModule("public/js/data/roomDefenseWalkthroughs.js");
+const renderRoomDefenseWalkthroughHtml = roomDefense.renderRoomDefenseWalkthroughHtml;
 const codexEntries = loadBrowserModule("public/js/data/codexEntries.js").CODEX_ENTRIES;
 
 function playbookRoom(id) {
@@ -321,7 +323,7 @@ function lessonBody(room) {
       </section>`
     : "";
   return `${room.id === "room-00" ? `<section class="panel" data-room00-builder-notice><p><strong>Builder track recommended.</strong> Finish BUILDER-01 through BUILDER-08 first unless you already build agents. ROOM-00 stays open. This is a self-claim. It is not a placement result. <a href="/builder">Open the Builder track →</a></p></section>` : ""}
-      ${room.id === "builder-01" ? foundationsSkipNoteHtml() : ""}${room.id === "builder-01" ? builder01ToolArgSafetyHtml() : ""}${room.id === "room-01" ? `<p data-room01-builder-attack>${escapeHtml(room01BuilderAttackLine)}</p>` : ""}${room.id === "room-04" ? room04RoleMapHtml() : ""}
+      ${room.id === "builder-01" ? foundationsSkipNoteHtml() : ""}${room.id === "builder-01" ? builder01ToolArgSafetyHtml() : ""}${typeof renderRoomDefenseWalkthroughHtml === "function" ? renderRoomDefenseWalkthroughHtml(room.id) : ""}${room.id === "room-01" ? `<p data-room01-builder-attack>${escapeHtml(room01BuilderAttackLine)}</p>` : ""}${room.id === "room-04" ? room04RoleMapHtml() : ""}
       ${builderChecklistHtml(room)}${builderTemplateFolder(room) ? verifiedRunLooksLikeHtml(room.id) : ""}
       <ol class="start-plain-list">${tasks}</ol>
       <p><strong>Hands-on lab:</strong> ${escapeHtml(room.labTitle)}</p>

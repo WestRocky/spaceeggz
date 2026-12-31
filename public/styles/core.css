@@ -3058,6 +3058,14 @@ body.modal-open {
   max-width: 100%;
 }
 
+.room-defense-walkthrough,
+.room-defense-walkthrough p,
+.room-defense-walkthrough h2,
+[data-room-builder-link] {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .lesson-walkthrough-flow {
   display: flex;
   flex-wrap: wrap;

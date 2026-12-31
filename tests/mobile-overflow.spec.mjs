@@ -178,7 +178,28 @@ for (const width of [375, 390, 430]) {
   });
 }
 
-for (const width of [320, 375, 390]) {
+const ROOM_WALKTHROUGH_ROUTES = ['/room/00', '/room/01', '/room/02', '/room/03', '/room/04', '/room/05', '/room/06', '/room/07', '/room/08', '/room/09'];
+
+test.describe('room defense walkthrough labels stay readable at 320px', () => {
+  test.use({
+    viewport: { width: 320, height: 844 },
+    userAgent: IPHONE_UA,
+    isMobile: true,
+    hasTouch: true
+  });
+
+  for (const route of ROOM_WALKTHROUGH_ROUTES) {
+    test(`${route} defense walkthrough has no horizontal overflow at 320px`, async ({ page }) => {
+      await page.goto(spa.base + route, { waitUntil: 'networkidle', timeout: 60000 });
+      await page.waitForTimeout(700);
+      await expect(page.locator('main')).toContainText('How this defense works');
+      const problems = await overflowProblems(page);
+      expect(problems, problems.join('\n')).toEqual([]);
+    });
+  }
+});
+
+for (const width of [320, 375, 390, 430]) {
   test.describe(`mobile overflow at ${width}px`, () => {
     test.use({
       viewport: { width, height: 844 },
