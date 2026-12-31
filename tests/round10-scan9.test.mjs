@@ -61,9 +61,10 @@ test('builder and capstone pages prerender walkthroughs and the copy-check sente
   for (const n of ['04', '05', '06', '07', '08']) {
     const html = mainContent(htmlFor(`/builder/${n}`));
     assert.match(html, new RegExp(`data-lesson-walkthrough="builder-${n}"`));
-    assert.match(html, /<svg /);
+    assert.match(html, /lesson-walkthrough-flow/);
+    assert.match(html, /aria-label="/);
     const walk = loadWalkthroughs().renderLessonWalkthroughHtml(`builder-${n}`);
-    const words = walk.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean).length;
+    const words = walk.replace(/<figure[\s\S]*?<\/figure>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean).length;
     assert.ok(words >= 150 && words <= 300, `builder-${n} walkthrough is ${words} words`);
   }
   const capstone = mainContent(htmlFor('/capstone'));
