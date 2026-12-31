@@ -164,7 +164,7 @@
       <h1>BUILDER-LIVE: Call a Pinned Open Model in CI</h1>
       <p data-builder-live-optional>Optional Builder extra. BUILDER-LIVE is not required to finish the Builder track, does not change room locks, and is not BUILDER-09.</p>
       <p data-builder-live-scope>A verified BUILDER-LIVE run proves your agent called this specific small open model in your CI run and passed the required tests. It is not a frontier model, not a hosted service, and not a certificate.</p>
-      <p>This optional extra asks you to implement an agent that calls the pinned model <code>qwen2.5:0.5b-instruct</code> through a logging proxy in your own public GitHub Actions run. The model license is Apache License 2.0. The runtime is Ollama 0.40.26, installed from a SHA-256 checked release tarball. The workflow fails closed on any model digest mismatch.</p>
+      <p>This optional extra asks you to implement an agent that calls the pinned model <code>qwen2.5:0.5b-instruct</code> through a logging proxy in your own public GitHub Actions run. The required tests check that recorded chat requests use temperature 0 and seed 1. The tests and the pinned workflow do not retry a failed case. The model license is Apache License 2.0. The runtime is Ollama 0.40.26, installed from a SHA-256 checked release tarball. The workflow fails closed on any model digest mismatch.</p>
       <p class="muted" data-grading-plan="builder-live">The verified GitHub Actions run of your copy of the lesson template is the only completion step for this optional extra. This is not Cosign-attested hiring evidence, and it does not complete BUILDER-01 through BUILDER-08.</p>
       <p data-repo-allowlist>Verification allows the starter files, plus README.md, LICENSE, .gitignore, .gitattributes, and notes under docs/ whose names end in .md, .png, .jpg, .svg, or .txt. Extra files fail verification with a 422, including conftest.py, pytest.ini, pyproject.toml, setup.cfg, tox.ini, sitecustomize.py, usercustomize.py, .npmrc, files ending in .pth, helper modules, extra package.json files, node_modules, .pytest_cache, symlinks, and submodules. Put all implementation in the starter's existing implementation file(s).</p>
       <section class="panel" data-builder-completion-checklist="builder-live">
@@ -190,6 +190,10 @@ python -m pytest -v tests/test_live_model.py</code></pre>
           <li>Commit and push to <code>main</code>. Open the successful Actions run for <code>builder-live-model.yml</code>.</li>
           <li>Submit that run URL on this lesson in the form <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/actions/runs/&lt;run_id&gt;</code>. The repository must be public.</li>
         </ol>
+        <h3>What the tests check</h3>
+        <p>The required tests wait for the local model server, start the logging proxy, and fail unless the proxy recorded real <code>/api/chat</code> calls. Recorded requests and responses must name the pinned model.</p>
+        <p>A lookup case fails unless the agent makes a tool call. The tool returns a token generated for that run, so a hardcoded answer fails.</p>
+        <p>A later recorded model call must include the tool result.</p>
         <p>Verification uses the same practice CI checks as BUILDER-03 through BUILDER-08: a public repository, a matching pinned workflow hash, the <code>eval-results</code> JUnit artifact, the exact required test IDs, and zero skips and failures. It also requires the <code>model-evidence</code> artifact and checks that its model digest equals the pinned digest <code>a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67</code>. It does not check SLSA provenance or a Cosign signature.</p>
       </section>
       <section class="panel" data-verified-run-looks-like="builder-live">
