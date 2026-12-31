@@ -6,7 +6,7 @@ window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.CAPSTONE = {
   storageKey: 'spaceeggz-capstone-v1',
-  intro: 'Ship a production agent project with Python 3.12+, Git & GitHub Actions, JSON Schema / Pydantic, CLI debugging, and basic REST/LLM API error handling. Design, test, and prove the system in CI as you finish the rooms.',
+  intro: 'The capstone is building one agent repository and proving it with a verified CI run. It is not a hosted-service deploy, and it is not a certificate. Use Python 3.12+, Git & GitHub Actions, JSON Schema / Pydantic, CLI debugging, and basic REST/LLM API error handling to design, test, and prove that repository in CI as you finish the rooms.',
   starters: [
     {
       id: 'inbox-triage',
