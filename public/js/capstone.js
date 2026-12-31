@@ -926,7 +926,10 @@ window.AgentBox.Capstone = (function () {
           if (note) note.textContent = (data && data.error) || 'Capstone verification failed closed.';
           return;
         }
-        if (note) note.textContent = 'Capstone — verified build. This record is not a certification.';
+        if (note) {
+          const extra = data.prerequisiteNote ? ' ' + String(data.prerequisiteNote) : '';
+          note.textContent = 'Capstone — verified build. This record is not a certification.' + extra;
+        }
         const grader = window.AgentBox.GradeClient;
         if (grader && typeof grader.acceptVerifiedSolve === 'function') {
           await grader.acceptVerifiedSolve('capstone-ci');

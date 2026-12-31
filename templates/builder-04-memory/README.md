@@ -30,7 +30,8 @@ The starter docstring requires a return dict with these keys:
 Fail-closed behavior the tests check:
 
 - `len(shortTerm)` equals `shortTermLimit` when the conversation is longer than that limit
-- under a tight budget, either `tokens` is at most the budget or `shortTerm` has length 1
+- under a tight budget, `tokens` is at most `tokenBudget`
+- under that same tight budget, `shortTerm` has length 1
 - a required key returns the latest non-invented value
 - a fact marked `stale` appears in `forgotten` and is absent from `memory`
 - a required fact still present after compaction remains in `memory`

@@ -10,6 +10,11 @@ import { fingerprintImplementation } from './implFingerprint.js';
 import { extractNamedFileFromZip } from './evalArtifact.js';
 import { mintReceipt } from './gradeReceipt.js';
 import { getUserFromRequest } from './session.js';
+import {
+  capstonePrerequisiteNote,
+  loadVerifiedSolves,
+  recommendedRoomsIncomplete
+} from './completionRecords.js';
 
 const RUN_URL_RE = /^https:\/\/github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)\/actions\/runs\/(\d+)\/?$/;
 const RECENT_MS = 90 * 24 * 60 * 60 * 1000;
@@ -408,18 +413,55 @@ function junitLooksParseable(xml) {
   return /<testsuites?\b/.test(text) && /<testcase\b/.test(text);
 }
 
-async function recordSolve(env, request, questionId) {
+async function recordSolve(env, request, questionId, detail = null) {
   if (!env.DB) return;
   const user = await getUserFromRequest(env.DB, request);
   if (!user) return;
   const now = new Date().toISOString();
   await env.DB.prepare(
-    `INSERT INTO gate_results (user_id, question_id, solved_at)
-     VALUES (?, ?, ?)
-     ON CONFLICT(user_id, question_id) DO UPDATE SET solved_at = excluded.solved_at`
+    `INSERT INTO gate_results (user_id, question_id, solved_at, detail)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(user_id, question_id) DO UPDATE SET
+       solved_at = excluded.solved_at,
+       detail = excluded.detail`
   )
-    .bind(user.id, questionId, now)
+    .bind(user.id, questionId, now, detail)
     .run();
+}
+
+async function capstonePrerequisiteSnapshot(env, request) {
+  if (!env.DB) {
+    return {
+      signedIn: false,
+      checked: false,
+      incomplete: [],
+      note: capstonePrerequisiteNote({ signedIn: false }),
+      detailJson: null
+    };
+  }
+  const user = await getUserFromRequest(env.DB, request);
+  if (!user) {
+    return {
+      signedIn: false,
+      checked: false,
+      incomplete: [],
+      note: capstonePrerequisiteNote({ signedIn: false }),
+      detailJson: null
+    };
+  }
+  const solved = await loadVerifiedSolves(env.DB, user.id);
+  const incomplete = recommendedRoomsIncomplete(solved);
+  const detail = {
+    prerequisiteCheck: 'checked',
+    recommendedIncomplete: incomplete
+  };
+  return {
+    signedIn: true,
+    checked: true,
+    incomplete,
+    note: capstonePrerequisiteNote({ signedIn: true, incomplete }),
+    detailJson: JSON.stringify(detail)
+  };
 }
 
 export function builderCiGate(lessonId) {
@@ -551,9 +593,17 @@ export async function verifyBuilderCiRun(body, env, request, fetchImpl = fetch) 
     return fail(422, `The run must report at least ${gate.minimumTests} eval cases.`);
   }
 
-  await recordSolve(env, request, gate.questionId);
+  const prerequisite = gate.lessonId === 'capstone'
+    ? await capstonePrerequisiteSnapshot(env, request)
+    : null;
+  await recordSolve(
+    env,
+    request,
+    gate.questionId,
+    prerequisite && prerequisite.checked ? prerequisite.detailJson : null
+  );
   const receipt = await mintReceipt(env, gate.questionId);
-  return {
+  const payload = {
     ok: true,
     verified: true,
     tests,
@@ -561,4 +611,10 @@ export async function verifyBuilderCiRun(body, env, request, fetchImpl = fetch) 
     lessonId: gate.lessonId,
     receipt: receipt || null
   };
+  if (prerequisite) {
+    payload.prerequisiteCheck = prerequisite.checked ? 'checked' : 'signed-out';
+    payload.recommendedIncomplete = prerequisite.incomplete;
+    payload.prerequisiteNote = prerequisite.note;
+  }
+  return payload;
 }

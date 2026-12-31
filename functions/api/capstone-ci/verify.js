@@ -19,7 +19,10 @@ export async function onRequestPost(context) {
       tests: result.tests,
       workflow: result.workflow,
       lessonId: result.lessonId,
-      receipt: result.receipt
+      receipt: result.receipt,
+      prerequisiteCheck: result.prerequisiteCheck,
+      recommendedIncomplete: result.recommendedIncomplete,
+      prerequisiteNote: result.prerequisiteNote
     });
   } catch (err) {
     const status = err.status || 500;

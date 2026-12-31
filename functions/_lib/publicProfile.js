@@ -1,4 +1,4 @@
-import { completionRecordsFromSolves, loadVerifiedSolves } from './completionRecords.js';
+import { completionRecordsFromSolves, loadCapstoneDetail, loadVerifiedSolves } from './completionRecords.js';
 import { verifySignedReceipt } from './verifyArtifact.js';
 
 const HANDLE_RE = /^[a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9])$/;
@@ -37,7 +37,8 @@ export async function loadPublicProfile(db, handle, env = {}) {
   ).bind(normalized).first();
   if (!row) return null;
   const solved = await loadVerifiedSolves(db, row.user_id);
-  const records = completionRecordsFromSolves(solved);
+  const capstoneDetail = await loadCapstoneDetail(db, row.user_id);
+  const records = completionRecordsFromSolves(solved, { capstoneDetail });
   const completions = [];
   const labels = {
     'bld01-lab': 'BUILDER-01 lab verified',
@@ -70,7 +71,8 @@ export async function loadPublicProfile(db, handle, env = {}) {
     if (solved[id]) completions.push({ id, label });
   }
   for (const record of records.records) {
-    completions.push({ id: record.id, label: `${record.title}. ${record.standing}. ${record.disclaimer}` });
+    const extra = record.prerequisiteNote ? ` ${record.prerequisiteNote}` : '';
+    completions.push({ id: record.id, label: `${record.title}. ${record.standing}. ${record.disclaimer}${extra}` });
   }
   const runs = [];
   const progressRow = await db.prepare('SELECT state_json FROM progress WHERE user_id = ?').bind(row.user_id).first();
