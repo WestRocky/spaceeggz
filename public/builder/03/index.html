@@ -176,11 +176,27 @@
       <section class="panel" data-builder-completion-checklist="builder-03">
         <div class="eyebrow">HOW TO COMPLETE BUILDER-03</div>
         <ol class="start-plain-list">
-          <li data-check-step="ci">Verify a GitHub Actions run of your copy of the lesson template. Status: not recorded in this static view.</li>
+          <li data-check-step="ci">Verify a GitHub Actions run of your copy of the lesson template. This page shows complete or not complete after it loads with JavaScript.</li>
         </ol>
         <p class="muted" data-optional-practice>Optional practice. Doesn't complete this lesson.</p>
         <p><a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-03-evals" target="_blank" rel="noopener noreferrer">Open templates/builder-03-evals/ on GitHub</a></p>
-      </section><p data-builder-03-foundations-p5>If you are new to git push or GitHub Actions, follow the <a href="/foundations#p5">Foundations Git and Actions steps (P5)</a>.</p><section class="panel" data-verified-run-looks-like="builder-03">
+      </section><p data-builder-03-foundations-p5>If you are new to git push or GitHub Actions, follow the <a href="/foundations#p5">Foundations Git and Actions steps (P5)</a>.</p><section class="panel" data-builder-03-setup>
+        <h2>Set up your repo</h2>
+        <p>The BUILDER-03 starter is the folder <code>templates/builder-03-evals</code> inside <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-03-evals" target="_blank" rel="noopener noreferrer">WestRocky/spaceeggz on GitHub</a>.</p>
+        <ol class="start-plain-list">
+          <li>Copy every file from that folder, including <code>.github/workflows/builder-03-evals.yml</code>.</li>
+          <li>Create a new public GitHub repository. Put the copied files at the root of that repository, so <code>agent.py</code> and <code>.github/workflows/builder-03-evals.yml</code> are at the top level.</li>
+          <li>Leave <code>.github/workflows/builder-03-evals.yml</code> unchanged. Verification hashes that workflow at the run head commit and requires the hash to match the lesson template.</li>
+          <li>Implement <code>agent.py</code>. Leave <code>baseline_results.json</code> unchanged. You may keep <code>README.md</code>, and you may add <code>LICENSE</code>, <code>.gitignore</code>, <code>.gitattributes</code>, and notes under <code>docs/</code> whose names end in <code>.md</code>, <code>.png</code>, <code>.jpg</code>, <code>.svg</code>, or <code>.txt</code>. Other extra files fail verification with a 422.</li>
+          <li>From the repository root, run the tests locally. The template workflow installs pytest 8.3.4 and then runs the required test file:
+            <pre class="prerender-starter"><code>python -m pip install pytest==8.3.4
+python scripts/check_required_tests.py
+python -m pytest -v tests/test_agent_evals.py</code></pre>
+            A fresh copy fails these tests until you implement <code>agent.py</code>. A passing local run is practice. The lesson completes only after a verified GitHub Actions run.</li>
+          <li>Commit and push to <code>main</code>. Open the successful Actions run for <code>builder-03-evals.yml</code>.</li>
+          <li>Submit that run URL on this lesson in the form <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/actions/runs/&lt;run_id&gt;</code>. The repository must be public.</li>
+        </ol>
+      </section><section class="panel" data-verified-run-looks-like="builder-03">
         <h2>What a verified run looks like</h2>
         <p>No public example run is published yet. The verifier checks the fields below. SpaceEggz does not invent a run URL, run ID, digest, or sample output.</p>
         <dl class="verified-run-fields">

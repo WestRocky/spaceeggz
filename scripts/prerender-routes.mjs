@@ -253,13 +253,36 @@ function builderChecklistHtml(room) {
   const folder = builderTemplateFolder(room);
   if (!folder) return "";
   const href = `https://github.com/WestRocky/spaceeggz/tree/main/${folder.replace(/\/$/, "")}`;
+  const status = room.id === "builder-03"
+    ? "This page shows complete or not complete after it loads with JavaScript."
+    : "Status: not recorded in this static view.";
   return `<section class="panel" data-builder-completion-checklist="${escapeHtml(room.id)}">
         <div class="eyebrow">HOW TO COMPLETE ${escapeHtml(room.code)}</div>
         <ol class="start-plain-list">
-          <li data-check-step="ci">Verify a GitHub Actions run of your copy of the lesson template. Status: not recorded in this static view.</li>
+          <li data-check-step="ci">Verify a GitHub Actions run of your copy of the lesson template. ${status}</li>
         </ol>
         <p class="muted" data-optional-practice>Optional practice. Doesn't complete this lesson.</p>
         <p><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Open ${escapeHtml(folder)} on GitHub</a></p>
+      </section>`;
+}
+
+function builder03SetupHtml() {
+  return `<section class="panel" data-builder-03-setup>
+        <h2>Set up your repo</h2>
+        <p>The BUILDER-03 starter is the folder <code>templates/builder-03-evals</code> inside <a href="https://github.com/WestRocky/spaceeggz/tree/main/templates/builder-03-evals" target="_blank" rel="noopener noreferrer">WestRocky/spaceeggz on GitHub</a>.</p>
+        <ol class="start-plain-list">
+          <li>Copy every file from that folder, including <code>.github/workflows/builder-03-evals.yml</code>.</li>
+          <li>Create a new public GitHub repository. Put the copied files at the root of that repository, so <code>agent.py</code> and <code>.github/workflows/builder-03-evals.yml</code> are at the top level.</li>
+          <li>Leave <code>.github/workflows/builder-03-evals.yml</code> unchanged. Verification hashes that workflow at the run head commit and requires the hash to match the lesson template.</li>
+          <li>Implement <code>agent.py</code>. Leave <code>baseline_results.json</code> unchanged. You may keep <code>README.md</code>, and you may add <code>LICENSE</code>, <code>.gitignore</code>, <code>.gitattributes</code>, and notes under <code>docs/</code> whose names end in <code>.md</code>, <code>.png</code>, <code>.jpg</code>, <code>.svg</code>, or <code>.txt</code>. Other extra files fail verification with a 422.</li>
+          <li>From the repository root, run the tests locally. The template workflow installs pytest 8.3.4 and then runs the required test file:
+            <pre class="prerender-starter"><code>python -m pip install pytest==8.3.4
+python scripts/check_required_tests.py
+python -m pytest -v tests/test_agent_evals.py</code></pre>
+            A fresh copy fails these tests until you implement <code>agent.py</code>. A passing local run is practice. The lesson completes only after a verified GitHub Actions run.</li>
+          <li>Commit and push to <code>main</code>. Open the successful Actions run for <code>builder-03-evals.yml</code>.</li>
+          <li>Submit that run URL on this lesson in the form <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/actions/runs/&lt;run_id&gt;</code>. The repository must be public.</li>
+        </ol>
       </section>`;
 }
 
@@ -424,7 +447,7 @@ function lessonBody(room) {
     : "";
   return `${room.id === "room-00" ? `<section class="panel" data-room00-builder-notice><p><strong>Builder track recommended.</strong> Finish BUILDER-01 through BUILDER-08 first unless you already build agents. ROOM-00 stays open. This is a self-claim. It is not a placement result. <a href="/builder">Open the Builder track →</a></p></section>` : ""}
       ${room.id === "beginner-03" ? `<p class="muted" data-foundations-skip>Next is the <a href="/foundations">Foundations walkthrough</a>, the bridge to Builder. It teaches the terminal, uv, Python 3.12, pytest, Pydantic, httpx, Git, and GitHub Actions. BUILDER-03 is the first Builder lab that needs a local Python repository.</p>` : ""}${room.id === "builder-01" ? foundationsSkipNoteHtml() : ""}${room.id === "builder-01" ? builder01ToolArgSafetyHtml() : ""}${typeof renderRoomDefenseWalkthroughHtml === "function" ? renderRoomDefenseWalkthroughHtml(room.id) : ""}${room.id === "room-01" ? `<p data-room01-builder-attack>${escapeHtml(room01BuilderAttackLine)}</p>` : ""}${room.id === "room-04" ? room04RoleMapHtml() : ""}
-      ${builderChecklistHtml(room)}${room.id === "builder-03" ? builder03FoundationsGitHtml() : ""}${builderTemplateFolder(room) ? verifiedRunLooksLikeHtml(room.id) : ""}
+      ${builderChecklistHtml(room)}${room.id === "builder-03" ? builder03FoundationsGitHtml() : ""}${room.id === "builder-03" ? builder03SetupHtml() : ""}${builderTemplateFolder(room) ? verifiedRunLooksLikeHtml(room.id) : ""}
       <ol class="start-plain-list">${tasks}</ol>${/^room-0[0-9]$/.test(room.id) && typeof renderRoomStuckHintsHtml === "function" ? `\n      ${renderRoomStuckHintsHtml(room.id)}` : ""}
       <p><strong>Hands-on lab:</strong> ${escapeHtml(room.labTitle)}</p>
       ${starter ? `<pre class="prerender-starter"><code>${escapeHtml(starter)}</code></pre>` : ""}

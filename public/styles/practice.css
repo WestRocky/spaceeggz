@@ -102,3 +102,10 @@ fieldset,
   font-size: 0.92rem;
   overflow-wrap: anywhere;
 }
+
+[data-builder-03-setup] pre,
+[data-builder-03-setup] pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
