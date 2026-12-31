@@ -806,6 +806,41 @@ const PLACEMENT_SKIP_SENTENCE = "It is fine to skip a task you cannot read: leav
 
 const BEGINNER03_MOCK_MODEL_SENTENCE = "The practice model is not a live AI. It always makes the same choice for the same step, and it needs no key.";
 
+const ROOM_TASK3_PLAIN_LABEL = "Task 3: submit your GitHub Actions run URL";
+
+const ROOM03_HITL_GLOSS = "HITL (human-in-the-loop) means a person must approve the action before it runs.";
+
+const ROOM01_NFKC_GLOSS = "NFKC (Unicode Normalization Form KC) is compatibility composition: it rewrites compatibility characters such as ligatures and fullwidth forms into a standard composed form. It does not map every look-alike letter; this room still flags confusable homoglyphs separately.";
+
+const ROOM01_BIDI_GLOSS = "bidi means bidirectional text controls, the Unicode formatting characters that can reorder how text is displayed.";
+
+const ROOM07_RECALL_AT_3_GLOSS = "Recall@3: the fraction of relevant chunks that appear in the top 3 results. If a query has one right chunk, that is whether the right chunk is in the top 3.";
+
+const ROOM07_MRR_GLOSS = "MRR (mean reciprocal rank): how high the first right chunk ranks, averaged across queries.";
+
+const ROOM08_NHI_GLOSS = "NHI (non-human identity) is the agent's own workload identity and service credentials.";
+
+const ROOM08_SECCOMP_GLOSS = "seccomp is a Linux kernel filter that limits which system calls a process can make. This room applies that filter to the sandboxed container or microVM.";
+
+const ROOM08_IMDS_GLOSS = "IMDS is the cloud instance metadata service, which can hand out credentials if a workload can reach it.";
+
+const ROOM_JARGON_GLOSSES = {
+  "room-01": `${ROOM01_NFKC_GLOSS} ${ROOM01_BIDI_GLOSS}`,
+  "room-03": ROOM03_HITL_GLOSS,
+  "room-07": `${ROOM07_RECALL_AT_3_GLOSS} ${ROOM07_MRR_GLOSS}`,
+  "room-08": `${ROOM08_NHI_GLOSS} ${ROOM08_SECCOMP_GLOSS} ${ROOM08_IMDS_GLOSS}`
+};
+
+function roomJargonGlossFor(roomId) {
+  return ROOM_JARGON_GLOSSES[roomId] || "";
+}
+
+function roomJargonGlossHtml(roomId) {
+  const gloss = roomJargonGlossFor(roomId);
+  if (!gloss) return "";
+  return `<p data-room-jargon-gloss="${escapeTrackHtml(roomId)}">${escapeTrackHtml(gloss)}</p>`;
+}
+
 function gradingPlanFor(roomOrId) {
   const room = typeof roomOrId === "string" ? roomById(roomOrId) : roomOrId;
   if (!room) return null;
@@ -2011,7 +2046,18 @@ const api = {
   builderIndexAttackMap: BUILDER_INDEX_ATTACK_MAP,
   beginnerLessonPlainSentence: BEGINNER_LESSON_PLAIN_SENTENCE,
   placementSkipSentence: PLACEMENT_SKIP_SENTENCE,
-  beginner03MockModelSentence: BEGINNER03_MOCK_MODEL_SENTENCE
+  beginner03MockModelSentence: BEGINNER03_MOCK_MODEL_SENTENCE,
+  roomTask3PlainLabel: ROOM_TASK3_PLAIN_LABEL,
+  room03HitlGloss: ROOM03_HITL_GLOSS,
+  room01NfkcGloss: ROOM01_NFKC_GLOSS,
+  room01BidiGloss: ROOM01_BIDI_GLOSS,
+  room07RecallAt3Gloss: ROOM07_RECALL_AT_3_GLOSS,
+  room07MrrGloss: ROOM07_MRR_GLOSS,
+  room08NhiGloss: ROOM08_NHI_GLOSS,
+  room08SeccompGloss: ROOM08_SECCOMP_GLOSS,
+  room08ImdsGloss: ROOM08_IMDS_GLOSS,
+  roomJargonGlossFor,
+  roomJargonGlossHtml
 };
 
 if (typeof window !== "undefined") {
@@ -2077,5 +2123,16 @@ export {
   BUILDER_INDEX_ATTACK_MAP as builderIndexAttackMap,
   BEGINNER_LESSON_PLAIN_SENTENCE as beginnerLessonPlainSentence,
   PLACEMENT_SKIP_SENTENCE as placementSkipSentence,
-  BEGINNER03_MOCK_MODEL_SENTENCE as beginner03MockModelSentence
+  BEGINNER03_MOCK_MODEL_SENTENCE as beginner03MockModelSentence,
+  ROOM_TASK3_PLAIN_LABEL as roomTask3PlainLabel,
+  ROOM03_HITL_GLOSS as room03HitlGloss,
+  ROOM01_NFKC_GLOSS as room01NfkcGloss,
+  ROOM01_BIDI_GLOSS as room01BidiGloss,
+  ROOM07_RECALL_AT_3_GLOSS as room07RecallAt3Gloss,
+  ROOM07_MRR_GLOSS as room07MrrGloss,
+  ROOM08_NHI_GLOSS as room08NhiGloss,
+  ROOM08_SECCOMP_GLOSS as room08SeccompGloss,
+  ROOM08_IMDS_GLOSS as room08ImdsGloss,
+  roomJargonGlossFor,
+  roomJargonGlossHtml
 };

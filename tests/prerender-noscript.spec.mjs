@@ -107,4 +107,36 @@ test('static pages expose full public content without JavaScript', async ({ page
 
   await page.goto(`${spa.base}/placement`);
   await expect(page.locator('main')).toContainText('It is fine to skip a task you cannot read: leave its starter code in place. All six tasks are still graded, a skipped task counts as not passed, and the recommendation uses which tasks passed.');
+
+  const glosses = {
+    '01': [
+      'NFKC (Unicode Normalization Form KC) is compatibility composition: it rewrites compatibility characters such as ligatures and fullwidth forms into a standard composed form. It does not map every look-alike letter; this room still flags confusable homoglyphs separately.',
+      'bidi means bidirectional text controls, the Unicode formatting characters that can reorder how text is displayed.'
+    ],
+    '03': ['HITL (human-in-the-loop) means a person must approve the action before it runs.'],
+    '07': [
+      'Recall@3: the fraction of relevant chunks that appear in the top 3 results. If a query has one right chunk, that is whether the right chunk is in the top 3.',
+      'MRR (mean reciprocal rank): how high the first right chunk ranks, averaged across queries.'
+    ],
+    '08': [
+      "NHI (non-human identity) is the agent's own workload identity and service credentials.",
+      'seccomp is a Linux kernel filter that limits which system calls a process can make. This room applies that filter to the sandboxed container or microVM.',
+      'IMDS is the cloud instance metadata service, which can hand out credentials if a workload can reach it.'
+    ]
+  };
+  for (const [n, sentences] of Object.entries(glosses)) {
+    await page.goto(`${spa.base}/room/${n}`);
+    const text = await page.locator('main').innerText();
+    for (const sentence of sentences) {
+      expect(text.split(sentence).length - 1, `/room/${n} ${sentence}`).toBe(1);
+    }
+  }
+  for (const n of ['00', '01', '02', '03', '04', '05', '06', '07', '08', '09']) {
+    await page.goto(`${spa.base}/room/${n}`);
+    await expect(page.locator('main')).toContainText('Task 3: submit your GitHub Actions run URL');
+    await expect(page.locator('main')).toContainText('CI attestation gate');
+    const text = await page.locator('main').innerText();
+    expect(text.split('Task 3: submit your GitHub Actions run URL').length - 1).toBe(1);
+    expect(text).not.toContain('Task 3: CI-Gated Proof of Work');
+  }
 });

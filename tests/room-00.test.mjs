@@ -23,7 +23,7 @@ test('Room 00 exposes Fail-Closed Triage & Verifier Contract with 3 tasks and de
   assert.deepEqual(Array.from(room.tasks.map((t) => t.title)), [
     'Task 1: Forensic Trace Audit (trace_inc_0419.jsonl)',
     'Task 2: Harden triage_gate.py & Verify Deterministic Digest',
-    'Task 3: CI-Gated Proof of Work & 1-Page Threat Model'
+    'Task 3: submit your GitHub Actions run URL'
   ]);
   const totalQ = room.tasks.reduce((sum, t) => sum + t.questions.length, 0);
   assert.equal(totalQ, 3);

@@ -197,7 +197,7 @@
       '<div class="panel-header">' +
       '<div>' +
       '<div class="eyebrow">TASK 3 OF 3 // OFF-PLATFORM GITHUB PROOF OF WORK</div>' +
-      '<h3>Task 3: CI-Gated Proof of Work (Metered Router &amp; Telemetry Artifact)</h3>' +
+      '<h3>Task 3: submit your GitHub Actions run URL</h3>' +
       '</div>' +
       '<span class="tag ' + (solved ? 'tag-green' : 'tag-cyan') + '" data-r05-task3-badge>' +
       (solved ? '✓ UNLOCKS ROOM-06' : '3/3 · OPEN') +

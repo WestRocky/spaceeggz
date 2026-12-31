@@ -113,7 +113,7 @@
     const solved = !!(st && st.solvedQuestions && st.solvedQuestions['r06-t3-pow']);
     return (
       '<section class="panel r00-task-panel' + (solved ? ' is-complete' : '') + '" data-06-task="3">' +
-      '<div class="panel-header"><div><div class="eyebrow">TASK 3 OF 3 // OFF-PLATFORM GITHUB PROOF OF WORK</div><h3>Task 3: CI-Gated Proof of Work (Observability Gate)</h3></div>' +
+      '<div class="panel-header"><div><div class="eyebrow">TASK 3 OF 3 // OFF-PLATFORM GITHUB PROOF OF WORK</div><h3>Task 3: submit your GitHub Actions run URL</h3></div>' +
       '<span class="tag ' + (solved ? 'tag-green' : 'tag-cyan') + '">' + (solved ? '✓ UNLOCKS ROOM-07' : '3/3 · OPEN') + '</span></div>' +
       '<p class="muted">Ship src/observability_gate.py, tests/test_observability_gate.py, artifacts/eval_summary.json, and .github/workflows/room06-gate.yml. ROOM-06 is a pure pytest gate (Gate Script: N/A).</p>' +
       '<div style="margin:12px 0;"><a class="btn btn-cyan btn-sm" href="/room/06/pow">Open Full ROOM-06 PoW Blueprint →</a></div>' +

@@ -248,6 +248,41 @@ test.describe('History API routing', () => {
     expect(placement.split(skipSentence).length - 1).toBe(1);
   });
 
+  test('JS-on security rooms gloss jargon once and use the plain Task 3 label', async ({ page }) => {
+    const glosses = {
+      '/room/01': [
+        'NFKC (Unicode Normalization Form KC) is compatibility composition: it rewrites compatibility characters such as ligatures and fullwidth forms into a standard composed form. It does not map every look-alike letter; this room still flags confusable homoglyphs separately.',
+        'bidi means bidirectional text controls, the Unicode formatting characters that can reorder how text is displayed.'
+      ],
+      '/room/03': ['HITL (human-in-the-loop) means a person must approve the action before it runs.'],
+      '/room/07': [
+        'Recall@3: the fraction of relevant chunks that appear in the top 3 results. If a query has one right chunk, that is whether the right chunk is in the top 3.',
+        'MRR (mean reciprocal rank): how high the first right chunk ranks, averaged across queries.'
+      ],
+      '/room/08': [
+        "NHI (non-human identity) is the agent's own workload identity and service credentials.",
+        'seccomp is a Linux kernel filter that limits which system calls a process can make. This room applies that filter to the sandboxed container or microVM.',
+        'IMDS is the cloud instance metadata service, which can hand out credentials if a workload can reach it.'
+      ]
+    };
+    for (const [path, sentences] of Object.entries(glosses)) {
+      const response = await page.goto(spa.base + path, { waitUntil: 'networkidle' });
+      expect(response?.status(), path).toBe(200);
+      const text = await page.locator('#main-content').innerText();
+      for (const sentence of sentences) {
+        expect(text.split(sentence).length - 1, `${path} ${sentence}`).toBe(1);
+      }
+    }
+    for (const n of ['00', '01', '02', '03', '04', '05', '06', '07', '08', '09']) {
+      await page.goto(spa.base + `/room/${n}`, { waitUntil: 'networkidle' });
+      await expect(page.locator('#main-content')).toContainText('Task 3: submit your GitHub Actions run URL');
+      await expect(page.locator('#main-content')).toContainText('CI attestation gate');
+      const text = await page.locator('#main-content').innerText();
+      expect(text.split('Task 3: submit your GitHub Actions run URL').length - 1).toBe(1);
+      expect(text).not.toContain('Task 3: CI-Gated Proof of Work');
+    }
+  });
+
   test('JS-on /foundations shows exactly one Continue to Builder button', async ({ page }) => {
     const response = await page.goto(spa.base + '/foundations', { waitUntil: 'networkidle' });
     expect(response?.status()).toBe(200);

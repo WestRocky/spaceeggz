@@ -113,7 +113,7 @@
     const solved = !!(st && st.solvedQuestions && st.solvedQuestions['r09-t3-pow']);
     return (
       '<section class="panel r00-task-panel' + (solved ? ' is-complete' : '') + '" data-09-task="3">' +
-      '<div class="panel-header"><div><div class="eyebrow">TASK 3 OF 3 // OFF-PLATFORM GITHUB PROOF OF WORK</div><h3>Task 3: CI-Gated Proof of Work (Reliability Worker)</h3></div>' +
+      '<div class="panel-header"><div><div class="eyebrow">TASK 3 OF 3 // OFF-PLATFORM GITHUB PROOF OF WORK</div><h3>Task 3: submit your GitHub Actions run URL</h3></div>' +
       '<span class="tag ' + (solved ? 'tag-green' : 'tag-cyan') + '">' + (solved ? '✓ UNLOCKS CAPSTONE' : '3/3 · OPEN') + '</span></div>' +
       '<p class="muted">Ship src/reliability.py and tests/test_reliability.py behind .github/workflows/eval-verify.yml (ROOM-09 keeps this workflow name).</p>' +
       '<div style="margin:12px 0;"><a class="btn btn-cyan btn-sm" href="/room/09/pow">Open Full ROOM-09 PoW Blueprint →</a></div>' +

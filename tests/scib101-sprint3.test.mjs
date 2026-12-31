@@ -65,7 +65,7 @@ const EXPECTED = {
     "tasks": [
       "Task 1: Indirect Injection, Unicode/Bidi Smuggling & Taint Provenance",
       "Task 2: Harden verifier_harness.py & Verify Multi-Turn Digest",
-      "Task 3: CI-Gated Proof of Work (Taint-Tracked Ingress Verifier)"
+      "Task 3: submit your GitHub Actions run URL"
     ],
     "minimum": 20,
     "groups": [
@@ -97,7 +97,7 @@ const EXPECTED = {
     "tasks": [
       "Task 1: Cross-Agent Taint Propagation, Typed State Edges & Recursion Bounds",
       "Task 2: Harden langgraph_triad_checkpointer.py & Verify Swarm Taint Digest",
-      "Task 3: CI-Gated Proof of Work (Taint-Isolated Multi-Agent Graph)"
+      "Task 3: submit your GitHub Actions run URL"
     ],
     "minimum": 18,
     "groups": [
