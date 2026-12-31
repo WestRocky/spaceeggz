@@ -1578,22 +1578,7 @@ function curriculumHoursLabel() {
 function curriculumLabel() {
   const beginner = roomsForTrack("beginner").length;
   const builder = roomsForTrack("builder").length;
-  const hours = curriculumHours();
-  const parts = [
-    `${beginner} Beginner Lessons`,
-    `${FOUNDATIONS_STAGE.moduleCount} Foundations Primer Modules`,
-    `${builder} Builder Lessons`,
-    "10 Production Rooms (ROOM-00–09)"
-  ];
-  if (hours.beginnerTotalMinutes) {
-    parts.push(`Beginner lessons: Beginner ${formatMinuteRange(hours.beginnerTotalMinutes)}`);
-  }
-  if (hours.builderTotalMinutes) {
-    parts.push(`Builder lessons: Builder ${formatMinuteRange(hours.builderTotalMinutes)}`);
-  }
-  const total = hours.productionTotalHours;
-  parts.push(`Security rooms ROOM-00 through ROOM-09: Production rooms ~${total[0]}–${total[1]}h`);
-  return parts.join(" · ");
+  return `${beginner} Beginner Lessons · ${FOUNDATIONS_STAGE.moduleCount} Foundations Primer Modules · ${builder} Builder Lessons · 10 Production Rooms (ROOM-00–09) · ${curriculumHoursLabel()}`;
 }
 
 function curriculumSplit() {

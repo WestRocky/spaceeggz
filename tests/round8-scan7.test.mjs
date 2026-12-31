@@ -203,7 +203,11 @@ test('hours on the learning path come only from sourced registry estimates', () 
   assert.doesNotMatch(label, /production engineering \+ Capstone/);
   assert.doesNotMatch(label, /Foundations ~/);
   assert.doesNotMatch(label, /Capstone ~/);
-  assert.equal(path.includes(label), true);
+  assert.match(path, /3 Beginner Lessons · 5 Foundations Primer Modules · 8 Builder Lessons · 10 Production Rooms \(ROOM-00–09\)/);
+  assert.match(path, /Beginner lessons: about 110–140 minutes/);
+  assert.match(path, /Builder lessons: about 460–580 minutes/);
+  assert.match(path, /Security rooms ROOM-00 through ROOM-09: about 74–93 hours/);
+  assert.equal(path.includes('Production rooms ~74–93h'), false);
   assert.equal(home.includes(hoursOnly), true);
   assert.equal(home.includes(label), false);
   assert.equal(readFileSync('public/llms.txt', 'utf8').includes(label), true);
