@@ -69,11 +69,12 @@ test('BUILDER-03 prerender includes Set up your repo steps that match the templa
   assert.equal(gate.workflow, '.github/workflows/builder-03-evals.yml');
 });
 
-test('BUILDER-04 through BUILDER-08 prerenders do not copy the BUILDER-03 setup block', () => {
+test('BUILDER-04 through BUILDER-08 prerenders do not copy the BUILDER-03 setup facts', () => {
   for (const n of ['04', '05', '06', '07', '08']) {
     const html = htmlFor(`/builder/${n}`);
-    assert.equal(html.includes(SETUP_HEADING), false, `/builder/${n}`);
     assert.equal(html.includes('data-builder-03-setup'), false, `/builder/${n}`);
+    assert.equal(html.includes('templates/builder-03-evals'), false, `/builder/${n}`);
+    assert.equal(html.includes('baseline_results.json'), false, `/builder/${n}`);
     assert.match(html, /Status: not recorded in this static view/);
   }
 });
@@ -82,8 +83,8 @@ test('BUILDER-03 JavaScript renderers keep one Set up your repo block and the ve
   const appLite = readFileSync('public/js/appLite.js', 'utf8');
   const app = readFileSync('public/js/app.js', 'utf8');
   const prerender = readFileSync('scripts/prerender-routes.mjs', 'utf8');
-  for (const source of [appLite, app, prerender]) {
-    assert.equal(countOccurrences(source, SETUP_HEADING), 1);
+  const handsOn = readFileSync('public/js/builderHandsOn.js', 'utf8');
+  for (const source of [appLite, prerender, handsOn]) {
     assert.match(source, /data-builder-03-setup/);
     for (const command of LOCAL_COMMANDS) {
       assert.equal(source.includes(command), true, command);
@@ -91,6 +92,9 @@ test('BUILDER-03 JavaScript renderers keep one Set up your repo block and the ve
     assert.equal(source.includes('Use this template'), false);
     assert.equal(source.includes('uv run pytest'), false);
   }
+  assert.match(app, /BuilderHandsOn\.setupHtml/);
+  assert.match(appLite, /BuilderHandsOn\.setupHtml/);
+  assert.equal(countOccurrences(htmlFor('/builder/03'), SETUP_HEADING), 1);
   assert.match(prerender, new RegExp(STATUS_JS.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.match(readFileSync('public/js/builderHandsOn.js', 'utf8'), /\/api\/builder-ci\/verify/);
   assert.match(readFileSync('functions/_lib/builderCiVerify.js', 'utf8'), new RegExp(RUN_URL_FORM.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));

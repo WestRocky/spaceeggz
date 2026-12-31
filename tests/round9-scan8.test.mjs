@@ -133,9 +133,10 @@ test('Builder verified-run sections keep the unpublished-example wording', () =>
   const app = readFileSync('public/js/app.js', 'utf8');
   const appLite = readFileSync('public/js/appLite.js', 'utf8');
   const handsOn = readFileSync('public/js/builderHandsOn.js', 'utf8');
-  for (const text of [app, appLite, handsOn]) {
+  for (const text of [app, appLite]) {
     assert.match(text, /No public example run is published yet/);
   }
+  assert.doesNotMatch(handsOn, /No public example run is published yet/);
 });
 
 test('capstone verified-build panel links meet the site high-contrast dark-mode style', () => {

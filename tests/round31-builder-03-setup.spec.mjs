@@ -115,7 +115,7 @@ test.describe('BUILDER-03 setup steps without JavaScript', () => {
     expect(text).toContain('baseline_results.json unchanged');
     expect(text).toContain('The repository must be public');
     expect(text).toContain('This page shows complete or not complete after it loads with JavaScript.');
-    expect(text).toContain('No public example run is published yet');
+    expect(text.split('No public example run is published yet').length - 1).toBe(1);
     expect(text).not.toContain('Use this template');
     expect(text).not.toContain('uv run pytest');
     await expect(page.locator('[data-builder-03-setup]')).toHaveCount(1);
@@ -131,6 +131,7 @@ test('BUILDER-03 with JavaScript still shows one Set up your repo block', async 
   expect(text).toContain(LOCAL_PYTEST);
   expect(text).toContain(RUN_URL_FORM);
   expect(text).toContain('Status: not complete');
+  expect(text.split('No public example run is published yet').length - 1).toBe(1);
   await expect(page.locator('[data-builder-ci-url]')).toHaveCount(1);
 });
 
