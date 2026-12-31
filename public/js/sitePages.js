@@ -193,6 +193,7 @@ window.AgentBox.SitePages = (function () {
             <textarea class="text-input beginner-code" name="${escapeHtml(task.id)}" rows="6" spellcheck="false">${escapeHtml(task.starter)}</textarea>
           </fieldset>
         `).join('')}
+        <p data-placement-skip>${escapeHtml((window.AgentBox.ROOM_REGISTRY && window.AgentBox.ROOM_REGISTRY.placementSkipSentence) || 'It is fine to skip a task you cannot read: leave its starter code in place. All six tasks are still graded, a skipped task counts as not passed, and the recommendation uses which tasks passed.')}</p>
         <button type="submit" class="btn btn-primary">Grade tasks and recommend a starting point</button>
         <div data-placement-result hidden></div>
       </form>

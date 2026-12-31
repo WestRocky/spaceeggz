@@ -302,7 +302,7 @@ window.AgentBox.DATA = {
           id: 'b03-t1',
           title: 'Task 1: Write a minimal agent loop',
           xp: 20,
-          intel: '<p>Open the hands-on lab and write <code>runAgentLoop</code>: one tool, one observation, and one stop condition. A deterministic mock model is labeled as a mock. The quiz below is only a check after the build.</p>',
+          intel: '<p>Open the hands-on lab and write <code>runAgentLoop</code>: one tool, one observation, and one stop condition. The practice model is not a live AI. It always makes the same choice for the same step, and it needs no key. The quiz below is only a check after the build.</p>',
           questions: [
             {
               id: 'b03-q1',

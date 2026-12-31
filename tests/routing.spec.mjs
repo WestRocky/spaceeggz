@@ -223,6 +223,31 @@ test.describe('History API routing', () => {
     }
   });
 
+  test('JS-on beginner pages keep plain copy once and Task headings as h2', async ({ page }) => {
+    const beginnerSentence = 'You do this lesson in your browser, and the site checks your answers. There is no GitHub step in this lesson.';
+    for (const n of ['01', '02', '03']) {
+      const response = await page.goto(spa.base + `/beginner/${n}`, { waitUntil: 'networkidle' });
+      expect(response?.status()).toBe(200);
+      await expect(page.locator('#main-content')).toContainText(beginnerSentence);
+      await expect(page.locator('#main-content h2', { hasText: /^Task 1:/ })).toHaveCount(1);
+      await expect(page.locator('#main-content h2', { hasText: /^Task 2:/ })).toHaveCount(1);
+      await expect(page.locator('#main-content h2', { hasText: /^Task 3:/ })).toHaveCount(1);
+      const text = await page.locator('#main-content').innerText();
+      expect(text.split(beginnerSentence).length - 1).toBe(1);
+    }
+    await page.goto(spa.base + '/beginner/03', { waitUntil: 'networkidle' });
+    const mockSentence = 'The practice model is not a live AI. It always makes the same choice for the same step, and it needs no key.';
+    await expect(page.locator('#main-content')).toContainText(mockSentence);
+    const beginner03 = await page.locator('#main-content').innerText();
+    expect(beginner03.split(mockSentence).length - 1).toBe(1);
+
+    await page.goto(spa.base + '/placement', { waitUntil: 'networkidle' });
+    const skipSentence = 'It is fine to skip a task you cannot read: leave its starter code in place. All six tasks are still graded, a skipped task counts as not passed, and the recommendation uses which tasks passed.';
+    await expect(page.locator('#main-content')).toContainText(skipSentence);
+    const placement = await page.locator('#main-content').innerText();
+    expect(placement.split(skipSentence).length - 1).toBe(1);
+  });
+
   test('JS-on /foundations shows exactly one Continue to Builder button', async ({ page }) => {
     const response = await page.goto(spa.base + '/foundations', { waitUntil: 'networkidle' });
     expect(response?.status()).toBe(200);

@@ -800,6 +800,12 @@ function labModuleForRoom(roomOrId) {
   return { src: `/js/room0${match[1]}Lab.js`, globalName: `Room0${match[1]}Lab` };
 }
 
+const BEGINNER_LESSON_PLAIN_SENTENCE = "You do this lesson in your browser, and the site checks your answers. There is no GitHub step in this lesson.";
+
+const PLACEMENT_SKIP_SENTENCE = "It is fine to skip a task you cannot read: leave its starter code in place. All six tasks are still graded, a skipped task counts as not passed, and the recommendation uses which tasks passed.";
+
+const BEGINNER03_MOCK_MODEL_SENTENCE = "The practice model is not a live AI. It always makes the same choice for the same step, and it needs no key.";
+
 function gradingPlanFor(roomOrId) {
   const room = typeof roomOrId === "string" ? roomById(roomOrId) : roomOrId;
   if (!room) return null;
@@ -815,7 +821,9 @@ function gradingPlanFor(roomOrId) {
       ? "Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate."
       : practiceGate
         ? "The verified GitHub Actions run of your copy of the lesson template is the only completion step. Concept checks and the browser lab are optional practice and do not complete this lesson. This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it."
-        : "Every task in this lesson is server-graded practice. This lesson has no CI attestation gate."
+        : room.track === "beginner"
+          ? BEGINNER_LESSON_PLAIN_SENTENCE
+          : "Every task in this lesson is server-graded practice. This lesson has no CI attestation gate."
   };
 }
 
@@ -1123,17 +1131,17 @@ const BUILDER_INDEX_ATTACK_MAP = "Security rooms relate to Builder pieces as fol
 const ROOM_COPY = {
   "beginner-01": {
     summary: "An agent is a loop: a goal, an action, an observation, and a stop condition. A single chat reply is not an agent.",
-    disclaimer: "This beginner room teaches what an agent loop is. Quizzes and the lab are graded on the server.",
+    disclaimer: "This beginner room teaches what an agent loop is.",
     buildsOn: []
   },
   "beginner-02": {
     summary: "The model proposes a tool name and arguments. The harness validates that call, runs the tool, and returns the result.",
-    disclaimer: "This beginner room teaches tool calling. Quizzes and the lab are graded on the server.",
+    disclaimer: "This beginner room teaches tool calling.",
     buildsOn: ["beginner-01"]
   },
   "beginner-03": {
     summary: "A small agent looks up a fact, decides from that observation, replies, and stops.",
-    disclaimer: "This beginner room teaches a multi-step agent loop. Quizzes and the lab are graded on the server.",
+    disclaimer: "This beginner room teaches a multi-step agent loop.",
     buildsOn: ["beginner-02"]
   },
   "builder-01": {
@@ -2000,7 +2008,10 @@ const api = {
   capstoneTriadGuardrailSentence: CAPSTONE_TRIAD_GUARDRAIL_SENTENCE,
   room01BuilderAttackLine: ROOM01_BUILDER_ATTACK_LINE,
   builder07OverBudgetStopSentence: BUILDER07_OVERBUDGET_STOP_SENTENCE,
-  builderIndexAttackMap: BUILDER_INDEX_ATTACK_MAP
+  builderIndexAttackMap: BUILDER_INDEX_ATTACK_MAP,
+  beginnerLessonPlainSentence: BEGINNER_LESSON_PLAIN_SENTENCE,
+  placementSkipSentence: PLACEMENT_SKIP_SENTENCE,
+  beginner03MockModelSentence: BEGINNER03_MOCK_MODEL_SENTENCE
 };
 
 if (typeof window !== "undefined") {
@@ -2063,5 +2074,8 @@ export {
   CAPSTONE_TRIAD_GUARDRAIL_SENTENCE as capstoneTriadGuardrailSentence,
   ROOM01_BUILDER_ATTACK_LINE as room01BuilderAttackLine,
   BUILDER07_OVERBUDGET_STOP_SENTENCE as builder07OverBudgetStopSentence,
-  BUILDER_INDEX_ATTACK_MAP as builderIndexAttackMap
+  BUILDER_INDEX_ATTACK_MAP as builderIndexAttackMap,
+  BEGINNER_LESSON_PLAIN_SENTENCE as beginnerLessonPlainSentence,
+  PLACEMENT_SKIP_SENTENCE as placementSkipSentence,
+  BEGINNER03_MOCK_MODEL_SENTENCE as beginner03MockModelSentence
 };
