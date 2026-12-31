@@ -117,7 +117,8 @@ test('AgentBox is the root site and keeps SpaceEggz favicons', () => {
 test('Start Here guide and FAQ cover beginner onboarding', () => {
   const app = readFileSync('public/js/app.js', 'utf8');
   assert.match(app, /Start Here/);
-  assert.match(app, /Open your first lesson/);
+  assert.match(app, /Open BEGINNER-01/);
+  assert.match(app, /A browser is enough/);
   assert.match(app, /BEGINNER-01/);
   assert.match(app, /Save Proof of Work to GitHub/);
   assert.match(app, /Don't have your own AI bot\?/);

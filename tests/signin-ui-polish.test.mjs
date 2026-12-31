@@ -153,12 +153,12 @@ test('ROOM-00 header shows Fail-Closed Triage only once', () => {
   assert.ok(render(other).includes('<span class="tag tag-cyan">' + other.pillar + '</span>'));
 });
 
-test('Start Here Step 2 says hints are optional only once', () => {
+test('Start Here Step 1 says hints are optional only once', () => {
   const { c } = load();
   const app = read('public/js/app.js');
   const start = app.indexOf('function renderStartHere()');
-  const step = app.indexOf('<div class="start-step-num">2</div>', start);
-  const end = app.indexOf('<div class="start-step-num">3</div>', step);
+  const step = app.indexOf('<div class="start-step-num">1</div>', start);
+  const end = app.indexOf('<div class="start-step-num">2</div>', step);
   assert.ok(start >= 0 && step > start && end > step);
   const listStart = app.indexOf('<ul class="start-plain-list">', step);
   const listEnd = app.indexOf('</ul>', listStart);

@@ -29,7 +29,8 @@ test('homepage and lesson HTML no longer leak ROOM-00 event answers or local-che
 
 test('homepage stays on the learning path and does not eagerly load room, operator, or capstone bundles', () => {
   const html = readFileSync('public/index.html', 'utf8');
-  assert.match(html, /Start with Beginner, then Foundations Primer, then Builder, then the security tracks/);
+  assert.match(html, /Learn to build AI agents, then attack them/);
+  assert.match(html, /Beginner, then Foundations Primer, then Builder, then the security tracks/);
   assert.doesNotMatch(html, /operatorProfile\.js/);
   assert.doesNotMatch(html, /capstone\.js/);
   assert.doesNotMatch(html, /room00Lab\.js/);

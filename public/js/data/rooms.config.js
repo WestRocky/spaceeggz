@@ -1,23 +1,4 @@
-/* =============================================================================
-   SpaceEggz canonical room registry.
-
-   Single source of truth for every learner-facing room: Beginner rooms plus
-   ROOM-00 through ROOM-09. Learning Path, room pages, PoW blueprints, QuickNav,
-   Study Bot, milestones, badges, portfolio trace labels, and the CI artifact
-   matrix must read identity from here.
-
-   Authority: public/js/data/playbookData.js room objects, confirmed against
-   the live /learning-path titles. Milestone strings and badge blurbs that
-   rename a room are drift, not alternate titles.
-
-   Beginner rooms have no CI test file yet. Their ci.attested flag is false
-   and ci.testFile is null. Do not invent Cosign signatures, digests, or
-   CI-Verified Room counts for those rooms.
-
-   Load:
-     browser  -> window.AgentBox.ROOM_REGISTRY
-     node     -> import from this file (ESM)
-   ============================================================================= */
+/* SpaceEggz canonical room registry. Browser: window.AgentBox.ROOM_REGISTRY. Node: ESM import. */
 
 const TRACKS = [
   {
@@ -1387,7 +1368,7 @@ function renderPrivacyPolicyList() {
 }
 
 const SITE_PAGES = [
-  { path: "/", title: "SpaceEggz — Fail-Closed AI Agent Engineering", description: "Free, hands-on AI agent engineering and AI security curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.", h1: "Start with Beginner, then Foundations Primer, then Builder, then the security tracks." },
+  { path: "/", title: "SpaceEggz — Fail-Closed AI Agent Engineering", description: "Free, hands-on AI agent engineering and AI security curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.", h1: "Learn to build AI agents, then attack them." },
   { path: "/portfolio", title: "Example completion record — SpaceEggz", description: "Example of the site's own capstone proof run, not a learner, and how optional public SpaceEggz profiles list only server-verified completions.", h1: "Public portfolio" },
   { path: "/start-here", title: "Start Here — SpaceEggz", description: "Four-step orientation and prerequisites checklist before the SpaceEggz rooms.", h1: "Start Here" },
   { path: "/learning-path", title: "Learning Path — SpaceEggz", description: "Beginner lessons, Foundations Primer, Builder lessons, and ten sequential production rooms from ROOM-00 through ROOM-09.", h1: "Learning Path" },
@@ -1762,6 +1743,10 @@ function publicRoutes() {
   return [...new Set(routes)];
 }
 
+const HOMEPAGE_VALUE_LINE = "Free. Learn to build AI agents, then attack what you built. Beginner runs in your browser. Foundations is a local walkthrough. BUILDER-01 and BUILDER-02 stay in the browser; BUILDER-03 through BUILDER-08 run in your own GitHub repo with CI. After Builder, the security rooms attack the Builder pieces they map to.";
+const HOMEPAGE_START_LINE = "Start with BEGINNER-01.";
+const HOMEPAGE_H1 = "Learn to build AI agents, then attack them.";
+
 function homepageSeo() {
   const split = curriculumSplit();
   const pathText = `Beginner ${split.beginnerCount}, Builder ${split.builderCount}, Intermediate ${split.intermediateLabel.replace("Intermediate ", "")}, Mastery ${split.masteryLabel.replace("Mastery ", "")}`;
@@ -1769,7 +1754,10 @@ function homepageSeo() {
     title: "SpaceEggz — learn to build AI agents, then attack them",
     description: `${split.sentence}. Free, hands-on AI agent engineering and AI security curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.`,
     pathText,
-    sentence: split.sentence
+    sentence: split.sentence,
+    valueLine: HOMEPAGE_VALUE_LINE,
+    startLine: HOMEPAGE_START_LINE,
+    h1: HOMEPAGE_H1
   };
 }
 
@@ -1782,7 +1770,7 @@ function pageMeta(pathname) {
       path,
       title: seo ? seo.title : staticPage.title,
       description: seo ? seo.description : staticPage.description,
-      h1: staticPage.h1,
+      h1: seo ? seo.h1 : staticPage.h1,
       canonical: `https://spaceeggz.com${path === "/" ? "/" : path}`
     };
   }
@@ -2017,6 +2005,8 @@ const api = {
   curriculumLabel,
   curriculumSplit,
   homepageSeo,
+  homepageValueLine: HOMEPAGE_VALUE_LINE,
+  homepageStartLine: HOMEPAGE_START_LINE,
   privacyPolicy: PRIVACY_POLICY,
   privacyPolicyItems,
   renderPrivacyPolicyList,
@@ -2095,6 +2085,8 @@ export {
   curriculumLabel,
   curriculumSplit,
   homepageSeo,
+  HOMEPAGE_VALUE_LINE as homepageValueLine,
+  HOMEPAGE_START_LINE as homepageStartLine,
   PRIVACY_POLICY as privacyPolicy,
   privacyPolicyItems,
   renderPrivacyPolicyList,
