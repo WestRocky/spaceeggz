@@ -1,4 +1,4 @@
-/* SpaceEggz // About, FAQ, Glossary, and placement diagnostic views */
+/* SpaceEggz site pages */
 window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.SitePages = (function () {
