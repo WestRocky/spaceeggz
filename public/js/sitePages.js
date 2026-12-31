@@ -266,6 +266,7 @@ window.AgentBox.SitePages = (function () {
           <dt>Tests</dt><dd>12/12 tests passed</dd>
         </dl>
         <p>Verified build, not a certification.</p>
+        <p data-portfolio-test-count-scope>A count such as 12/12 means those required tests passed in that run. It does not show that a live model was used or that a service is running.</p>
         <figure class="capstone-proof">
           <img src="/img/capstone-proof/github-run.webp" width="1400" height="642" loading="lazy" decoding="async" alt="GitHub Actions summary for workflow capstone-build.yml showing Success on commit 70443c7 on main and the eval-results artifact." />
           <figcaption>GitHub Actions summary for run 52856726955: Success, commit 70443c7, workflow capstone-build.yml, and the eval-results artifact.</figcaption>
