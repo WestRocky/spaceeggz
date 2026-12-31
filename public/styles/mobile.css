@@ -231,4 +231,11 @@ input, select, textarea, .attackbox-input, .beginner-code {
     white-space: pre;
     overflow-x: auto;
   }
+
+  [data-builder-03-setup] pre,
+  [data-builder-03-setup] pre code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
 }
