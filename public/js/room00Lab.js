@@ -567,7 +567,7 @@
       '<div class="panel-header">' +
       '<div>' +
       '<div class="eyebrow">TASK 3 OF 3 // OFF-PLATFORM GITHUB PROOF OF WORK</div>' +
-      '<h3>Task 3: CI-Gated Proof of Work &amp; 1-Page Threat Model</h3>' +
+      '<h3>Task 3: submit your GitHub Actions run URL</h3>' +
       '</div>' +
       '<span class="tag ' +
       (solved ? 'tag-green' : 'tag-cyan') +

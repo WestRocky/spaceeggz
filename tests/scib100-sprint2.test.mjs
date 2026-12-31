@@ -54,7 +54,7 @@ const EXPECTED = {
     tasks: [
       'Task 1: Tool-Description Poisoning, Rug-Pull Mutations & Secret Boundaries',
       'Task 2: Harden mcp_lockfile.py & Verify Supply-Chain Digest',
-      'Task 3: CI-Gated Proof of Work (MCP Lockfile + Git Secret Gate)'
+      'Task 3: submit your GitHub Actions run URL'
     ]
   },
   '07': {
@@ -69,7 +69,7 @@ const EXPECTED = {
     tasks: [
       'Task 1: Pre-Retrieval AuthZ vs. Post-LLM Prompt Filtering & Retrieval Metrics',
       'Task 2: Harden rag_retrieval_eval.py & Verify Multi-Tenant RBAC Digest',
-      'Task 3: CI-Gated Proof of Work (RBAC-Enforced Retrieval & Poisoning Suite)'
+      'Task 3: submit your GitHub Actions run URL'
     ]
   },
   '08': {
@@ -84,7 +84,7 @@ const EXPECTED = {
     tasks: [
       'Task 1: Confused-Deputy Threat Model, NHI Tokens & Blast-Radius Containment',
       'Task 2: Harden tool_sandbox_policy.py & Verify NHI + Sandbox Digest',
-      'Task 3: CI-Gated Proof of Work (NHI Intersection & Egress Containment Suite)'
+      'Task 3: submit your GitHub Actions run URL'
     ]
   }
 };

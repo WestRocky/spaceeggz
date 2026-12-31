@@ -41,7 +41,8 @@ import {
   capstoneTriadGuardrailSentence,
   room01BuilderAttackLine,
   builderIndexAttackMap,
-  placementSkipSentence
+  placementSkipSentence,
+  roomJargonGlossHtml
 } from "../public/js/data/rooms.config.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -497,7 +498,7 @@ function fallbackHtml(meta) {
     return `<section class="panel" data-route-fallback="${escapeHtml(path)}">
       <div class="eyebrow">${escapeHtml(lesson.code)}</div>
       <h1>${escapeHtml(meta.h1)}</h1>
-      <p>${escapeHtml(lesson.summary)}</p>
+      ${roomJargonGlossHtml(lesson.id) ? `${roomJargonGlossHtml(lesson.id)}\n      ` : ""}<p>${escapeHtml(lesson.summary)}</p>
       <p>${escapeHtml(lesson.disclaimer || "Server-graded practice. Not hiring evidence.")}</p>${builderTemplateFolder(lesson) ? `\n      <p data-repo-allowlist>${escapeHtml(repoAllowlistSentenceFor(lesson.id))}</p>` : ""}
       ${gradingPlanFor(lesson) ? `<p class="muted" data-grading-plan="${escapeHtml(lesson.id)}">${escapeHtml(gradingPlanFor(lesson).summary)}</p>` : ""}
       ${renderLessonWalkthroughHtml(lesson.id) ? `${renderLessonWalkthroughHtml(lesson.id)}\n      ` : ""}${lessonBody(lesson)}
