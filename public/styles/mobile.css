@@ -235,7 +235,9 @@ input, select, textarea, .attackbox-input, .beginner-code {
   [data-builder-03-setup] pre,
   [data-builder-03-setup] pre code,
   [data-builder-setup] pre,
-  [data-builder-setup] pre code {
+  [data-builder-setup] pre code,
+  [data-capstone-setup] pre,
+  [data-capstone-setup] pre code {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     word-break: break-word;
