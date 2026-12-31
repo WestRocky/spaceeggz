@@ -1085,6 +1085,12 @@ const CANONICAL_PRODUCTION_TITLES = {
 const COPY_CHECK_SENTENCE = "The verifier compares your implementation's code tokens to the starter and known reference implementations. Changing only whitespace, comments, quote style or similar formatting does not count.";
 
 const REPO_ALLOWLIST_SENTENCE = "Verification allows the starter files, plus README.md, LICENSE, .gitignore, .gitattributes, and notes under docs/ whose names end in .md, .png, .jpg, .svg, or .txt. Extra files fail verification with a 422, including conftest.py, pytest.ini, pyproject.toml, setup.cfg, tox.ini, sitecustomize.py, usercustomize.py, .npmrc, files ending in .pth, helper modules, extra package.json files, node_modules, .pytest_cache, symlinks, and submodules. Put all implementation in the starter's existing implementation file(s).";
+const BUILDER03_BASELINE_PIN_SENTENCE = "baseline_results.json must not be edited.";
+
+function repoAllowlistSentenceFor(lessonId) {
+  if (lessonId === "builder-03") return `${REPO_ALLOWLIST_SENTENCE} ${BUILDER03_BASELINE_PIN_SENTENCE}`;
+  return REPO_ALLOWLIST_SENTENCE;
+}
 
 const CAPSTONE_RECORD_PREREQ_SENTENCE = "The Capstone — verified build record lists any recommended rooms (BUILDER-08, ROOM-00 through ROOM-09) that were not completed at verification, using the note \"Verified build. Recommended rooms not yet completed at verification: …\". A signed-out verify shows \"Prerequisite completion not checked (signed out).\"";
 
@@ -1892,6 +1898,7 @@ const api = {
   assertSurfaceCopy,
   copyCheckSentence: COPY_CHECK_SENTENCE,
   repoAllowlistSentence: REPO_ALLOWLIST_SENTENCE,
+  repoAllowlistSentenceFor,
   capstoneRecordPrereqSentence: CAPSTONE_RECORD_PREREQ_SENTENCE,
   foundationsPytestBackSentence: FOUNDATIONS_PYTEST_BACK_SENTENCE
 };
@@ -1940,6 +1947,7 @@ export {
   assertSurfaceCopy,
   COPY_CHECK_SENTENCE as copyCheckSentence,
   REPO_ALLOWLIST_SENTENCE as repoAllowlistSentence,
+  repoAllowlistSentenceFor,
   CAPSTONE_RECORD_PREREQ_SENTENCE as capstoneRecordPrereqSentence,
   FOUNDATIONS_PYTEST_BACK_SENTENCE as foundationsPytestBackSentence
 };

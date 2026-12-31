@@ -62,7 +62,8 @@ export const BUILDER_CI_GATES = Object.freeze({
     pinnedFiles: [
       { path: 'tests/test_agent_evals.py', templatePath: 'templates/builder-03-evals/tests/test_agent_evals.py', sha256: '1a4042b18e8a21911e2a1ffce4b4d85317d51d1dff421f4bd4d5d166379b7f39' },
       { path: 'required_tests.json', templatePath: 'templates/builder-03-evals/required_tests.json', sha256: '93350031cedf4f66bc4723cac50ae981480cf950602b2c5c888d630aab16e518' },
-      { path: 'scripts/check_required_tests.py', templatePath: 'templates/builder-03-evals/scripts/check_required_tests.py', sha256: '695873964871279d88bab08893506eb76072ed0ba5d3c2ed08e85fd20441a725' }
+      { path: 'scripts/check_required_tests.py', templatePath: 'templates/builder-03-evals/scripts/check_required_tests.py', sha256: '695873964871279d88bab08893506eb76072ed0ba5d3c2ed08e85fd20441a725' },
+      { path: 'baseline_results.json', templatePath: 'templates/builder-03-evals/baseline_results.json', sha256: 'bcb7ea2dba27756032e645228521e8a923224f3e09aadff26eefabf289755cf8' }
     ],
     layoutFiles: ['evals.py', 'tasks.json', 'baseline_results.json'],
     requiredIds: [
