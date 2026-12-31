@@ -262,6 +262,7 @@
           type="text"
           class="attackbox-input"
           placeholder="Type 'help', 'rooms', or 'open room-00'..."
+          aria-label="QuickNav command"
           spellcheck="false"
         />
       </form>
@@ -318,7 +319,7 @@
       <div id="study-bot-gate" class="study-bot-gate" hidden></div>
       <div id="study-bot-log" class="study-bot-log" role="log" aria-live="polite"></div>
       <form id="study-bot-form" class="study-bot-composer">
-        <textarea id="study-bot-input" class="text-input" rows="1" maxlength="3500" placeholder="Ask about evals or CI gates..." autocomplete="off"></textarea>
+        <textarea id="study-bot-input" class="text-input" rows="1" maxlength="3500" placeholder="Ask about evals or CI gates..." aria-label="Study Bot question" autocomplete="off"></textarea>
         <button class="btn btn-primary btn-sm study-bot-send-btn" type="submit">Send</button>
       </form>
       <p class="study-bot-privacy" data-study-bot-privacy>Queries route to Cloudflare Workers AI — do not paste secrets or credentials.</p>

@@ -15,6 +15,7 @@
     "verify:room08": "node scripts/verify-room08-companion.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "wrangler": "^4.54.0"
   },

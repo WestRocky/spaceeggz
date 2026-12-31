@@ -31,6 +31,45 @@ pre, .table-scroll, .table-wrap, .live-benchmark-table-wrap, .tracker-table-scro
   overflow-x: auto;
 }
 
+.text-input:focus-visible,
+.select-input:focus-visible,
+.textarea-input:focus-visible,
+.attackbox-input:focus-visible,
+.beginner-code:focus-visible,
+textarea:focus-visible,
+input:focus-visible,
+select:focus-visible,
+pre:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 2px;
+}
+
+.site-footer-nav a,
+.site-footer-linkbtn,
+.site-footer-meta a,
+button.phase-jump-link,
+summary {
+  min-height: 24px;
+  min-width: 24px;
+  box-sizing: border-box;
+}
+
+.site-footer-nav a,
+.site-footer-linkbtn,
+.site-footer-meta a {
+  display: inline-flex;
+  align-items: center;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
 p, li, dd, dt, td, th, h1, h2, h3, h4, .muted, .showcase-value, .showcase-note,
 .hq-track-start, .benchmark-metered, .lab-chrome-title, .task-header, .nav-btn {
   overflow-wrap: anywhere;

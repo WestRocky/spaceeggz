@@ -166,8 +166,11 @@
         <div>${task.intel || ''}</div>
         ${(task.questions || []).filter((q) => q.type === 'mcq').map((q) => `
           <article class="panel">
-            <p>${escapeHtml(q.prompt)}</p>
+            <p id="prompt-${escapeHtml(q.id)}">${escapeHtml(q.prompt)}</p>
+            <div class="mcq-options" role="group" aria-labelledby="prompt-${escapeHtml(q.id)}">
             ${(q.options || []).map((opt, idx) => `<button type="button" class="btn btn-sm" data-mcq-qid="${escapeHtml(q.id)}" data-mcq-idx="${idx}">${escapeHtml(opt)}</button>`).join('')}
+            </div>
+            <p class="mcq-grade-status" data-mcq-result="${escapeHtml(q.id)}" role="status" aria-live="polite"></p>
           </article>
         `).join('')}
       </section>
@@ -320,7 +323,10 @@
         if (result.ok && result.correct && typeof grader.acceptVerifiedSolve === 'function') {
           await grader.acceptVerifiedSolve(btn.dataset.mcqQid);
         }
-        btn.insertAdjacentHTML('afterend', `<p role="status">${escapeHtml(result.explanation || result.error || '')}</p>`);
+        const status = main.querySelector(`[data-mcq-result="${btn.dataset.mcqQid}"]`);
+        const message = result.explanation || result.error || '';
+        if (status) status.textContent = message;
+        else btn.insertAdjacentHTML('afterend', `<p role="status" aria-live="polite">${escapeHtml(message)}</p>`);
       });
     });
   }

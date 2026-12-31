@@ -290,7 +290,7 @@ window.AgentBox.BuilderHandsOn = (function () {
           <button type="button" class="btn ${optionalPractice ? 'btn-sm' : 'btn-primary btn-sm'}" data-builder-run="${escapeHtml(labId)}">${optionalPractice ? 'Check practice answer' : 'Submit for grading'}</button>
           <button type="button" class="btn btn-sm" data-builder-copy="${escapeHtml(labId)}">Copy starter</button>
         </div>
-        ${st.result ? `<p class="beginner-lab-feedback ${st.ok ? 'is-pass' : 'is-fail'}" data-builder-self-check role="status">${escapeHtml(st.result)}</p>` : ''}
+        ${st.result ? `<p class="beginner-lab-feedback ${st.ok ? 'is-pass' : 'is-fail'}" data-builder-self-check role="status" aria-live="polite">${escapeHtml(st.result)}</p>` : ''}
         ${CI_LESSONS[labId] ? evalTemplatePanel(st, labId) : ''}
         ${OLLAMA_LABS[labId] ? realModelPanel(st) : ''}
         ${downloadPanel(labId)}
