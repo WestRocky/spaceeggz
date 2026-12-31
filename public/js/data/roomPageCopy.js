@@ -14,6 +14,8 @@
 
   const room00JsonlGloss = "JSONL (JSON Lines) stores one JSON object on each line. This room triages an overnight trace in that format.";
   const room02RugPullGloss = "A rug-pull is a change to a reviewed MCP tool spec after approval: the schema, a default, a description, or the server version. This room pins the reviewed spec and fails closed when that pin no longer matches, including a mid-session change.";
+  const room02Sha256Gloss = "SHA-256 is a hash: the same canonical manifest always gives the same hash, and any change gives a different one. Canonical means the normalized JSON hashed before comparison. This room sorts object keys and uses compact separators, so key order alone does not change the pin.";
+  const room04LanggraphFilenameGloss = "langgraph_triad_checkpointer.py is the file name. This room uses the planner, worker, and reviewer from BUILDER-06. The LangGraph library is not required. Using langgraph.graph.StateGraph is optional; the local verifier runs with the Python standard library only.";
   const room03HmacGloss = "HMAC (hash-based message authentication code) is a keyed hash that proves a message came from someone holding the shared secret and was not changed. It is a message authentication code, not a public-key signature. This room's offline starter checks HMAC-SHA256.";
   const room03Ed25519Gloss = "Ed25519 is a public-key digital signature algorithm: a private key signs, and the matching public key verifies. This room accepts an HMAC or an Ed25519 signature on the approval challenge.";
   const room03NonceGloss = "A nonce is a value used once so a captured approval cannot be replayed.";
@@ -43,6 +45,7 @@
   const room09Status429Gloss = "429 is the HTTP status for too many requests.";
   const room09RetryAfterGloss = "Retry-After is the response header that tells the client how long to wait before retrying.";
   const roomScopeLine = "You attack only your own build and this room's lab. Do not run security or adversarial testing techniques from these rooms against systems you do not own or lack explicit written authorization to test.";
+  const room0208Task3PlanSummary = "Tasks 1 and 2 are server-graded practice. For Task 3, submit your GitHub Actions run URL. That run is the CI attestation gate.";
 
   const EXTRA_ROOM_GLOSSES = {
     "room-00": room00JsonlGloss,
@@ -63,6 +66,10 @@
 
   function roomScopeLineFor(roomId) {
     return productionRoomCode(roomId) ? roomScopeLine : "";
+  }
+
+  function roomGradingPlanSummaryFor(roomId, fallback) {
+    return /^room-0[2-8]$/.test(String(roomId || "")) ? room0208Task3PlanSummary : fallback;
   }
 
   function roomScopeLineHtml(roomId) {
@@ -128,6 +135,9 @@
   const api = {
     room00JsonlGloss,
     room02RugPullGloss,
+    room02Sha256Gloss,
+    room04LanggraphFilenameGloss,
+    room0208Task3PlanSummary,
     room03HmacGloss,
     room03Ed25519Gloss,
     room03NonceGloss,
@@ -159,6 +169,7 @@
     roomScopeLine,
     roomScopeLineFor,
     roomScopeLineHtml,
+    roomGradingPlanSummaryFor,
     roomBuildsOnLineFor,
     roomBuildsOnHtml,
     roomPageJargonGlossFor,
@@ -168,4 +179,36 @@
 
   root.AgentBox = root.AgentBox || {};
   root.AgentBox.RoomPageCopy = api;
+
+  function patchRoomPageCopy() {
+    if (typeof document === "undefined") return;
+    const plan = document.querySelector("[data-grading-plan]");
+    if (plan) {
+      const roomId = plan.getAttribute("data-grading-plan") || "";
+      const next = roomGradingPlanSummaryFor(roomId, plan.textContent);
+      if (next && plan.textContent !== next) plan.textContent = next;
+    }
+    const room02Gloss = document.querySelector('[data-room-jargon-gloss="room-02"]');
+    if (room02Gloss && !document.querySelector("[data-room02-sha256-gloss]")) {
+      const concept = document.querySelector("[data-room-core-concept]");
+      const summary = room02Gloss.parentElement && room02Gloss.nextElementSibling;
+      const anchor = concept || (summary && summary.tagName === "P" ? summary : room02Gloss);
+      const gloss = document.createElement("p");
+      gloss.setAttribute("data-room02-sha256-gloss", "");
+      gloss.textContent = room02Sha256Gloss;
+      anchor.insertAdjacentElement("afterend", gloss);
+    }
+  }
+
+  if (typeof document !== "undefined") {
+    const startPatch = function () {
+      patchRoomPageCopy();
+      const rootEl = document.getElementById("main-content") || document.body;
+      if (rootEl && typeof MutationObserver === "function") {
+        new MutationObserver(patchRoomPageCopy).observe(rootEl, { childList: true, subtree: true });
+      }
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startPatch);
+    else startPatch();
+  }
 })(typeof window !== "undefined" ? window : globalThis);

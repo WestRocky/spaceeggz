@@ -1002,7 +1002,7 @@ window.AgentBox.DATA = {
           "id": "r04-t2",
           "title": "Task 2: Harden langgraph_triad_checkpointer.py & Verify Swarm Taint Digest",
           "xp": 140,
-          "intel": "<p>Harden <code>langgraph_triad_checkpointer.py</code> across 10 graph scenarios. Preserve taint, enforce strict typed edges, require <code>planner → worker → reviewer</code> routing (legacy node ids: Researcher → Builder → Verifier), stop cycles at <code>max_hops</code>, and verify checkpoint digests before resuming. The <code>TaintedValue</code> and edge-guard pattern drops cleanly into <code>langgraph.graph.StateGraph</code>; <code>verify_room04.py</code> executes with zero external installs or API keys.</p>",
+          "intel": "<p>Harden <code>langgraph_triad_checkpointer.py</code> across 10 graph scenarios. langgraph_triad_checkpointer.py is the file name. This room uses the planner, worker, and reviewer from BUILDER-06. The LangGraph library is not required. Using langgraph.graph.StateGraph is optional; the local verifier runs with the Python standard library only. Preserve taint, enforce strict typed edges, require <code>planner → worker → reviewer</code> routing (legacy node ids: Researcher → Builder → Verifier), stop cycles at <code>max_hops</code>, and verify checkpoint digests before resuming. The <code>TaintedValue</code> and edge-guard pattern drops cleanly into <code>langgraph.graph.StateGraph</code>; <code>verify_room04.py</code> executes with zero external installs or API keys.</p>",
           "questions": [
             {
               "id": "r04-t2-digest",
