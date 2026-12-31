@@ -84,7 +84,7 @@ test('lab engine still mints the same flags and uses scrubbed n8n identifiers', 
 test('AgentBox is the root site and keeps SpaceEggz favicons', () => {
   const html = readFileSync('public/index.html', 'utf8');
   assert.match(html, /SpaceEggz/);
-  assert.match(html, /<title>SpaceEggz — Beginner 3, Builder 8, Intermediate \(ROOM-00–03\), Mastery \(ROOM-04–09\)<\/title>/);
+  assert.match(html, /<title>SpaceEggz — learn to build AI agents, then attack them<\/title>/);
   assert.match(html, /href="\/favicon\.ico"/);
   assert.match(html, /href="\/favicon\.svg"/);
   assert.match(html, /href="\/favicon\.png"/);
