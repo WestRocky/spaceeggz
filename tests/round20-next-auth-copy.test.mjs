@@ -93,8 +93,11 @@ test('every lesson and room prerender ends with the registry next link and keeps
     if (item.route !== '/foundations') {
       assert.match(html, /href="\/learning-path"/, `${item.route} lost the learning-path link`);
     } else {
-      assert.match(html, /href="\/builder"/, 'Foundations lost the Continue to Builder link');
+      const builderButtons = html.match(/Continue to Builder →/g) || [];
+      assert.equal(builderButtons.length, 1, 'Foundations prerender must show Continue to Builder exactly once');
     }
+    const nextLinks = html.match(/data-track-next/g) || [];
+    assert.equal(nextLinks.length, 1, `${item.route} must prerender exactly one data-track-next link`);
     if (!next) {
       assert.match(decoded, /This is the last item in the track/);
       assert.equal(item.code, 'CAPSTONE');
@@ -104,7 +107,7 @@ test('every lesson and room prerender ends with the registry next link and keeps
     assert.equal(decoded.includes(expected), true, `${item.route} next link should be ${expected}`);
     assert.match(html, new RegExp(`data-track-next[\\s\\S]*href="${next.route.replace('/', '\\/')}"`));
     const pathBtn = html.lastIndexOf(item.route === '/foundations' ? 'Continue to Builder' : 'Open the learning path');
-    const nextAt = html.lastIndexOf('data-track-next');
+    const nextAt = html.indexOf('data-track-next');
     assert.ok(pathBtn >= 0 && nextAt > pathBtn, `${item.route} next link must follow the existing end-of-page link`);
   }
 });

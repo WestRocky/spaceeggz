@@ -594,7 +594,6 @@ function fallbackHtml(meta) {
       <p>${escapeHtml(foundationsStage.summary)}</p>
       <p>This primer is recommended unless you already know the prerequisites. It is ungraded preparation and does not unlock rooms.</p>
       ${walkthrough}
-      ${fallbackButton(path)}
       ${trackNextFooterHtml(path)}
     </section>`;
   }
