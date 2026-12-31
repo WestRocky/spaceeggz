@@ -1,3 +1,17 @@
+# Cloudflare Pages adds a default CORS wildcard on static asset responses.
+# Detach Access-Control-Allow-Origin. The site frontend is same-origin and needs no CORS.
+# Pages Functions responses do not inherit this file; functions/_middleware.js
+# applies the same security headers and strips CORS on those routes.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), display-capture=(), accelerometer=(), gyroscope=(), magnetometer=(), midi=(), bluetooth=(), serial=(), hid=(), autoplay=(), fullscreen=(), picture-in-picture=(), document-domain=()
+  Strict-Transport-Security: max-age=31536000
+  ! Access-Control-Allow-Origin
+
 /
   Cache-Control: public, max-age=0, must-revalidate
 
