@@ -162,9 +162,12 @@
       <section class="panel" data-route-fallback="/room/02">
       <div class="eyebrow">ROOM-02</div>
       <h1>ROOM-02: MCP Manifest Pinning &amp; Secret Hygiene</h1>
+      <p data-room-scope="room-02">You attack only your own build and this room's lab. Do not run security or adversarial testing techniques from these rooms against systems you do not own or lack explicit written authorization to test.</p>
+      <p data-room-jargon-gloss="room-02">A rug-pull is a change to a reviewed MCP tool spec after approval: the schema, a default, a description, or the server version. This room pins the reviewed spec and fails closed when that pin no longer matches, including a mid-session change.</p>
       <p>Pin MCP tool manifests by canonical SHA-256 and scan Git history so schema rug-pulls and leaked secrets fail closed.</p>
       <p>Server-graded practice. Not hiring evidence.</p>
       <p class="muted" data-grading-plan="room-02">Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate.</p>
+      <p data-room-builds-on="room-02">Builds on: BUILDER-05 is recommended background for this room. This room unlocks after ROOM-01 is verified. Completing a Builder lesson is not a lock.</p>
       
       <section class="panel lesson-walkthrough room-defense-walkthrough" data-room-defense-walkthrough="room-02"><h2>How this defense works</h2><p>The threat is MCP supply-chain drift. A remote tool description, default, schema, or server version can change after review. Portable skills can also carry tokens, private keys, or <code>.env</code> files into Git.</p>
 <figure class="lesson-walkthrough-figure"><div class="lesson-walkthrough-flow" role="img" aria-label="Pinned MCP manifest and secret scan"><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">reviewed manifest</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-warn"><span class="lesson-walkthrough-label">canonical digest</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-warn"><span class="lesson-walkthrough-label">lockfile compare</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-ok"><span class="lesson-walkthrough-label">allow or block</span></div></div><figcaption>The approved tool spec is hashed and stored. Drift, a missing digest, or a secret in a portable skill fails closed before prompt tokens are sent.</figcaption></figure>
@@ -393,6 +396,7 @@
   <script defer src="/js/data/roomPrimers.js"></script>
   <script defer src="/js/data/roomDefenseWalkthroughs.js"></script>
   <script defer src="/js/data/roomStuckHints.js"></script>
+  <script defer src="/js/data/roomPageCopy.js"></script>
   <script defer src="/js/artifacts.js"></script>
   <script defer src="/js/components/attackBox.js"></script>
   <script defer src="/js/utils/viewMode.js"></script>

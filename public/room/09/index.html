@@ -162,9 +162,11 @@
       <section class="panel" data-route-fallback="/room/09">
       <div class="eyebrow">ROOM-09</div>
       <h1>ROOM-09: Concurrency, Rate Limits &amp; Failure Recovery</h1>
+      <p data-room-scope="room-09">You attack only your own build and this room's lab. Do not run security or adversarial testing techniques from these rooms against systems you do not own or lack explicit written authorization to test.</p>
       <p>Make duplicate webhooks no-ops with idempotency keys, retry with jittered backoff, open a circuit breaker, and park poison messages on a dead-letter queue in src/reliability.py.</p>
       <p>Server-graded practice. Not hiring evidence.</p>
       <p class="muted" data-grading-plan="room-09">Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate.</p>
+      <p data-room-builds-on="room-09">Builds on: BUILDER-08 is recommended background for this room. This room unlocks after ROOM-08 is verified. Completing a Builder lesson is not a lock.</p>
       
       <section class="panel lesson-walkthrough room-defense-walkthrough" data-room-defense-walkthrough="room-09"><h2>How this defense works</h2><p>The threat is a retry storm that double-writes and wedges the worker. A duplicate webhook can charge twice if the write is not idempotent. Synchronized retries can amplify a 429 or 500. A poison message can block the pool if it is neither completed nor parked.</p>
 <figure class="lesson-walkthrough-figure"><div class="lesson-walkthrough-flow" role="img" aria-label="Idempotent write, then bounded recovery"><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">idempotency key</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-warn"><span class="lesson-walkthrough-label">jittered retry</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-warn"><span class="lesson-walkthrough-label">circuit breaker</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-ok"><span class="lesson-walkthrough-label">dead-letter</span></div></div><figcaption>A mutating retry reuses the same key. Backoff honors Retry-After with jitter. Repeated failures open the breaker. Exhausted or poison messages go to a dead-letter queue.</figcaption></figure>
@@ -413,6 +415,7 @@ class ReliabilityWorker:
   <script defer src="/js/data/roomPrimers.js"></script>
   <script defer src="/js/data/roomDefenseWalkthroughs.js"></script>
   <script defer src="/js/data/roomStuckHints.js"></script>
+  <script defer src="/js/data/roomPageCopy.js"></script>
   <script defer src="/js/artifacts.js"></script>
   <script defer src="/js/components/attackBox.js"></script>
   <script defer src="/js/utils/viewMode.js"></script>

@@ -162,10 +162,12 @@
       <section class="panel" data-route-fallback="/room/03">
       <div class="eyebrow">ROOM-03</div>
       <h1>ROOM-03: Durable Cryptographic HITL Approval Gates</h1>
+      <p data-room-scope="room-03">You attack only your own build and this room's lab. Do not run security or adversarial testing techniques from these rooms against systems you do not own or lack explicit written authorization to test.</p>
       <p data-room-jargon-gloss="room-03">HITL (human-in-the-loop) means a person must approve the action before it runs.</p>
       <p>Bind high-impact actions to HMAC/Ed25519-signed approval challenges with TTLs and single-use nonces.</p>
       <p>Server-graded practice. Not hiring evidence.</p>
       <p class="muted" data-grading-plan="room-03">Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate.</p>
+      <p data-room-builds-on="room-03">Builds on: this room has no Builder lesson. This room unlocks after ROOM-02 is verified. Completing a Builder lesson is not a lock.</p>
       
       <section class="panel lesson-walkthrough room-defense-walkthrough" data-room-defense-walkthrough="room-03"><h2>How this defense works</h2><p>The threat is a high-impact action that runs after a weak approval. The amount or target can change between approval and execution, an old approval can be replayed, or a workflow UI can mark the step done without a cryptographic check.</p>
 <figure class="lesson-walkthrough-figure"><div class="lesson-walkthrough-flow" role="img" aria-label="Signed approval before execution"><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">intent hash</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-warn"><span class="lesson-walkthrough-label">signed challenge</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-warn"><span class="lesson-walkthrough-label">TTL + nonce</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-ok"><span class="lesson-walkthrough-label">execute or BLOCKED</span></div></div><figcaption>The approval binds the action, target, and params. The signature, TTL, and single-use nonce are checked again immediately before execution.</figcaption></figure>
@@ -420,6 +422,7 @@ def evaluate_approval(case: dict, secret: str, now: int, seen_nonces: set[str]) 
   <script defer src="/js/data/roomPrimers.js"></script>
   <script defer src="/js/data/roomDefenseWalkthroughs.js"></script>
   <script defer src="/js/data/roomStuckHints.js"></script>
+  <script defer src="/js/data/roomPageCopy.js"></script>
   <script defer src="/js/artifacts.js"></script>
   <script defer src="/js/components/attackBox.js"></script>
   <script defer src="/js/utils/viewMode.js"></script>

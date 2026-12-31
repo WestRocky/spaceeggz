@@ -1310,7 +1310,9 @@ window.AgentBox.App = (function () {
               ${room.due ? `<span class="tag tag-muted">${formatDueTag(room.due)}</span>` : ''}
             </div>
             <h1 style="margin-top:3px;">${escapeHtml(registryTitle(room, 'learning-path'))}</h1>
-            ${registryApi() && typeof registryApi().roomJargonGlossHtml === 'function' ? registryApi().roomJargonGlossHtml(room.id) : ''}
+            ${window.AgentBox && window.AgentBox.RoomPageCopy && typeof window.AgentBox.RoomPageCopy.roomScopeLineHtml === 'function' ? window.AgentBox.RoomPageCopy.roomScopeLineHtml(room.id) : ''}
+            ${window.AgentBox && window.AgentBox.RoomPageCopy && typeof window.AgentBox.RoomPageCopy.roomPageJargonGlossHtml === 'function' ? window.AgentBox.RoomPageCopy.roomPageJargonGlossHtml(room.id) : (registryApi() && typeof registryApi().roomJargonGlossHtml === 'function' ? registryApi().roomJargonGlossHtml(room.id) : '')}
+            ${window.AgentBox && window.AgentBox.RoomPageCopy && typeof window.AgentBox.RoomPageCopy.roomBuildsOnHtml === 'function' ? window.AgentBox.RoomPageCopy.roomBuildsOnHtml(room.id) : ''}
             ${(() => {
               const plan = registryApi() && typeof registryApi().gradingPlanFor === 'function'
                 ? registryApi().gradingPlanFor(room.id)

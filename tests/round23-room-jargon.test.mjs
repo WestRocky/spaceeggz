@@ -14,12 +14,23 @@ import {
   room08ImdsGloss,
   roomJargonGlossFor
 } from '../public/js/data/rooms.config.js';
+import { loadRoomPageCopy } from './helpers/load-room-page-copy.mjs';
+
+const {
+  room02RugPullGloss,
+  room05Status429Gloss,
+  room05RetryAfterGloss,
+  room05FrontierGloss,
+  roomPageJargonGlossFor
+} = loadRoomPageCopy();
 
 const ROOM_IDS = ['00', '01', '02', '03', '04', '05', '06', '07', '08', '09'];
 
 const GLOSSES = [
   { route: '/room/03', glosses: [room03HitlGloss] },
   { route: '/room/01', glosses: [room01NfkcGloss, room01BidiGloss] },
+  { route: '/room/02', glosses: [room02RugPullGloss] },
+  { route: '/room/05', glosses: [room05Status429Gloss, room05RetryAfterGloss, room05FrontierGloss] },
   { route: '/room/07', glosses: [room07RecallAt3Gloss, room07MrrGloss] },
   { route: '/room/08', glosses: [room08NhiGloss, room08SeccompGloss, room08ImdsGloss] }
 ];
@@ -70,6 +81,12 @@ test('room jargon glosses are accurate and appear once in prerendered HTML', () 
   assert.match(room08SeccompGloss, /system calls/);
   assert.match(room08ImdsGloss, /instance metadata service/);
   assert.match(room08ImdsGloss, /hand out credentials/);
+  assert.match(room02RugPullGloss, /reviewed MCP tool spec after approval/);
+  assert.match(room02RugPullGloss, /schema, a default, a description, or the server version/);
+  assert.match(room05Status429Gloss, /HTTP status for too many requests/);
+  assert.match(room05RetryAfterGloss, /how long to wait/);
+  assert.match(room05FrontierGloss, /frontier-reasoning/);
+  assert.match(room05FrontierGloss, /small-fast/);
 
   for (const { route, glosses } of GLOSSES) {
     const page = decode(htmlFor(route));
@@ -79,7 +96,9 @@ test('room jargon glosses are accurate and appear once in prerendered HTML', () 
       assert.equal(countOccurrences(page, gloss), 1, `${route} prerender count for ${gloss}`);
       assert.ok(page.indexOf(gloss) > page.indexOf('<h1>'), `${route} gloss must follow the title`);
     }
-    assert.equal(countOccurrences(page, roomJargonGlossFor(`room-${route.slice(-2)}`)), 1);
+    const roomId = `room-${route.slice(-2)}`;
+    const combined = roomJargonGlossFor(roomId) || roomPageJargonGlossFor(roomId);
+    assert.equal(countOccurrences(page, combined), 1);
   }
 
   assert.equal(countOccurrences(decode(htmlFor('/room/00')), room03HitlGloss), 0);
@@ -106,7 +125,7 @@ test('security room Task 3 labels are plain and keep the CI attestation gate', (
 
 test('JS-on room renderer and labs use the same glosses and Task 3 labels', () => {
   const app = readFileSync('public/js/app.js', 'utf8');
-  assert.match(app, /roomJargonGlossHtml/);
+  assert.match(app, /roomPageJargonGlossHtml|roomJargonGlossHtml/);
   for (const n of ROOM_IDS) {
     const lab = readFileSync(`public/js/room${n}Lab.js`, 'utf8');
     assert.match(lab, /Task 3: submit your GitHub Actions run URL/);

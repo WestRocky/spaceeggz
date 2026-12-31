@@ -162,9 +162,11 @@
       <section class="panel" data-route-fallback="/room/06">
       <div class="eyebrow">ROOM-06</div>
       <h1>ROOM-06: Observability &amp; CI/CD Eval Gates</h1>
+      <p data-room-scope="room-06">You attack only your own build and this room's lab. Do not run security or adversarial testing techniques from these rooms against systems you do not own or lack explicit written authorization to test.</p>
       <p>Scrub OpenTelemetry spans in src/observability_gate.py, attribute workflow_id/model_name cost, and fail CI on eval regressions via artifacts/eval_summary.json.</p>
       <p>Server-graded practice. Not hiring evidence.</p>
       <p class="muted" data-grading-plan="room-06">Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate.</p>
+      <p data-room-builds-on="room-06">Builds on: BUILDER-07 and BUILDER-03 are recommended background for this room. This room unlocks after ROOM-05 is verified. Completing a Builder lesson is not a lock.</p>
       
       <section class="panel lesson-walkthrough room-defense-walkthrough" data-room-defense-walkthrough="room-06"><h2>How this defense works</h2><p>The threat is a production change that looks healthy because traces leak secrets, cost cannot be attributed, or CI passes with missing evidence. A span that keeps a token, a run with no <code>workflow_id</code> or <code>model_name</code>, or a gate that ignores missing JUnit XML can hide a regression.</p>
 <figure class="lesson-walkthrough-figure"><div class="lesson-walkthrough-flow" role="img" aria-label="Redact, attribute, then fail CI closed"><div class="lesson-walkthrough-step"><span class="lesson-walkthrough-label">span</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-warn"><span class="lesson-walkthrough-label">redact</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-warn"><span class="lesson-walkthrough-label">attribute cost</span></div><span class="lesson-walkthrough-arrow" aria-hidden="true">→</span><div class="lesson-walkthrough-step lesson-walkthrough-step-ok"><span class="lesson-walkthrough-label">eval gate</span></div></div><figcaption>Spans drop secrets and PII, keep workflow and model labels, and CI fails closed when the eval artifact is missing, skipped, or incomplete.</figcaption></figure>
@@ -404,6 +406,7 @@ def evaluate_event(record):
   <script defer src="/js/data/roomPrimers.js"></script>
   <script defer src="/js/data/roomDefenseWalkthroughs.js"></script>
   <script defer src="/js/data/roomStuckHints.js"></script>
+  <script defer src="/js/data/roomPageCopy.js"></script>
   <script defer src="/js/artifacts.js"></script>
   <script defer src="/js/components/attackBox.js"></script>
   <script defer src="/js/utils/viewMode.js"></script>

@@ -933,6 +933,7 @@ function scriptsForRoute(path) {
       add("/js/data/roomPrimers.js");
       add("/js/data/roomDefenseWalkthroughs.js");
       add("/js/data/roomStuckHints.js");
+      add("/js/data/roomPageCopy.js");
       add("/js/artifacts.js");
     }
     return finish();
@@ -1073,6 +1074,7 @@ function routeModulesFor(view, roomId) {
       add("/js/data/roomPrimers.js", "ROOM_PRIMERS");
       add("/js/data/roomDefenseWalkthroughs.js", "ROOM_DEFENSE_WALKTHROUGHS");
       add("/js/data/roomStuckHints.js", "ROOM_STUCK_HINTS");
+      add("/js/data/roomPageCopy.js", "RoomPageCopy");
       add("/js/data/roomVideos.js", "ROOM_VIDEOS");
     }
     add("/js/labSandbox.js", "LabSandbox");
