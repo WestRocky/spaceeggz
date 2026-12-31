@@ -1134,6 +1134,12 @@ const BUILDER01_OPTIONAL_TOOL_ARG_WALKTHROUGH = "Optional local walkthrough, ung
 
 const BUILDER01_SCHEMA_GUIDANCE_SENTENCE = "Guidance only: reject a call whose arguments do not match the tool's schema and do not coerce them; this BUILDER-01 starter and its server grader do not check schema matching.";
 
+const BUILDER01_GRADING_SCOPE_SENTENCE = "Grading uses a deterministic practice model. Nothing graded on SpaceEggz calls OpenAI, Anthropic, or any other live model. Optional local Ollama practice is unverified and is not graded.";
+
+const CAPSTONE_VERIFIED_BUILD_SCOPE_SENTENCE = "The Capstone — verified build record proves that the 12 required tests passed in a public GitHub Actions run of the pinned capstone-build.yml workflow on your repository, including building and running the container in CI. It is not a deployed or hosted service, not proof of use with a live model, and not a certificate.";
+
+const PORTFOLIO_TEST_COUNT_SCOPE_SENTENCE = "A count such as 12/12 means those required tests passed in that run. It does not show that a live model was used or that a service is running.";
+
 const BUILDER05_STDIO_SCOPE_SENTENCE = "This is the tool subset over stdio. Resources, prompts, and other transports are not in this lesson.";
 
 const BUILDER07_CLOCK_SENTENCE = "The test clock is injected so the result is deterministic. A production span records wall-clock duration.";
@@ -2043,6 +2049,9 @@ const api = {
   builder01ToolArgSafetyNote: BUILDER01_TOOL_ARG_SAFETY_NOTE,
   builder01OptionalToolArgWalkthrough: BUILDER01_OPTIONAL_TOOL_ARG_WALKTHROUGH,
   builder01SchemaGuidanceSentence: BUILDER01_SCHEMA_GUIDANCE_SENTENCE,
+  builder01GradingScopeSentence: BUILDER01_GRADING_SCOPE_SENTENCE,
+  capstoneVerifiedBuildScopeSentence: CAPSTONE_VERIFIED_BUILD_SCOPE_SENTENCE,
+  portfolioTestCountScopeSentence: PORTFOLIO_TEST_COUNT_SCOPE_SENTENCE,
   builder05StdioScopeSentence: BUILDER05_STDIO_SCOPE_SENTENCE,
   builder07ClockSentence: BUILDER07_CLOCK_SENTENCE,
   capstoneTriadGuardrailSentence: CAPSTONE_TRIAD_GUARDRAIL_SENTENCE,
@@ -2123,6 +2132,9 @@ export {
   BUILDER01_TOOL_ARG_SAFETY_NOTE as builder01ToolArgSafetyNote,
   BUILDER01_OPTIONAL_TOOL_ARG_WALKTHROUGH as builder01OptionalToolArgWalkthrough,
   BUILDER01_SCHEMA_GUIDANCE_SENTENCE as builder01SchemaGuidanceSentence,
+  BUILDER01_GRADING_SCOPE_SENTENCE as builder01GradingScopeSentence,
+  CAPSTONE_VERIFIED_BUILD_SCOPE_SENTENCE as capstoneVerifiedBuildScopeSentence,
+  PORTFOLIO_TEST_COUNT_SCOPE_SENTENCE as portfolioTestCountScopeSentence,
   BUILDER05_STDIO_SCOPE_SENTENCE as builder05StdioScopeSentence,
   BUILDER07_CLOCK_SENTENCE as builder07ClockSentence,
   CAPSTONE_TRIAD_GUARDRAIL_SENTENCE as capstoneTriadGuardrailSentence,

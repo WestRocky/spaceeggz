@@ -184,6 +184,7 @@
           ${room.disclaimer ? `<p>${escapeHtml(room.disclaimer)}</p>` : ''}
           ${builderFolder(roomId) ? `<p data-repo-allowlist>${escapeHtml((registry() && ((registry().repoAllowlistSentenceFor && registry().repoAllowlistSentenceFor(roomId)) || registry().repoAllowlistSentence)) || '')}</p>` : ''}
           ${plan ? `<p class="muted" data-grading-plan="${escapeHtml(room.id)}">${escapeHtml(plan.summary)}</p>` : ''}
+          ${roomId === 'builder-01' ? `<p data-builder01-grading-scope>${escapeHtml((registry() && registry().builder01GradingScopeSentence) || '')}</p>` : ''}
         </div>
       </section>
       ${roomId === 'builder-01' ? '<section class="panel" data-foundations-skip-note><p>This BUILDER-01 lab runs in the browser. It needs only the Beginner loop from BEGINNER-01 through BEGINNER-03. Python, pytest, Pydantic, HTTP, Git, and CI are not required for BUILDER-01 or BUILDER-02. <a href="/foundations">Open the Foundations walkthrough</a>.</p><p>Python, pytest, Pydantic, HTTP, Git, and CI are needed from BUILDER-03, the first Builder lab that uses a local Python repository and a GitHub Actions workflow. Complete the Foundations walkthrough before BUILDER-03. Foundations is ungraded. If you skip it and the first local pytest run in BUILDER-03 fails, the Foundations walkthrough is the place to go back to. <a href="/foundations">Open the Foundations walkthrough</a>.</p></section>' : ''}

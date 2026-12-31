@@ -41,6 +41,9 @@ import {
   builder01ToolArgSafetyNote,
   builder01OptionalToolArgWalkthrough,
   builder01SchemaGuidanceSentence,
+  builder01GradingScopeSentence,
+  capstoneVerifiedBuildScopeSentence,
+  portfolioTestCountScopeSentence,
   capstoneTriadGuardrailSentence,
   room01BuilderAttackLine,
   builderIndexAttackMap,
@@ -459,6 +462,7 @@ function exampleCompletionRecordHtml() {
           <dt>Tests</dt><dd>12/12 tests passed</dd>
         </dl>
         <p>Verified build, not a certification.</p>
+        <p data-portfolio-test-count-scope>${escapeHtml(portfolioTestCountScopeSentence)}</p>
         <figure class="capstone-proof">
           <img src="/img/capstone-proof/github-run.webp" width="1400" height="642" loading="lazy" decoding="async" alt="GitHub Actions summary for workflow capstone-build.yml showing Success on commit 70443c7 on main and the eval-results artifact." />
           <figcaption>GitHub Actions summary for run 52856726955: Success, commit 70443c7, workflow capstone-build.yml, and the eval-results artifact.</figcaption>
@@ -510,7 +514,7 @@ function verifiedRunLooksLikeHtml(kind) {
           <dt>Skips and failures</dt><dd>The artifact must report zero skips and zero failures.</dd>
           <dt>Run status</dt><dd>The run must be a recent successful run of the pinned workflow.</dd>
         </dl>
-        <p>After success, the learner sees ${record}. That record is not a certification. Control Mapping Targets only — not a certification.</p>${kind === "capstone" ? `\n        <p data-capstone-verified-run-public-record>${escapeHtml(CAPSTONE_VERIFIED_RUN_PUBLIC_RECORD_SENTENCE)}</p>` : ""}
+        <p>After success, the learner sees ${record}. That record is not a certification. Control Mapping Targets only — not a certification.</p>${kind === "capstone" ? `\n        <p data-capstone-verified-build-scope>${escapeHtml(capstoneVerifiedBuildScopeSentence)}</p>\n        <p data-capstone-verified-run-public-record>${escapeHtml(CAPSTONE_VERIFIED_RUN_PUBLIC_RECORD_SENTENCE)}</p>` : ""}
         <p data-changed-files-record>${escapeHtml(changedFilesRecordSentence)}</p>${kind === "capstone" ? `\n        <p data-capstone-record-prereq>${escapeHtml(capstoneRecordPrereqSentence)}</p>` : ""}
       </section>`;
 }
@@ -696,7 +700,7 @@ function fallbackHtml(meta) {
       <h1>${escapeHtml(meta.h1)}</h1>
       ${roomScopeLineHtml(lesson.id) ? `${roomScopeLineHtml(lesson.id)}\n      ` : ""}${roomPageJargonGlossHtml(lesson.id) ? `${roomPageJargonGlossHtml(lesson.id)}\n      ` : ""}<p>${escapeHtml(lesson.summary)}</p>
       <p>${escapeHtml(lesson.disclaimer || "Server-graded practice. Not hiring evidence.")}</p>${builderTemplateFolder(lesson) ? `\n      <p data-repo-allowlist>${escapeHtml(repoAllowlistSentenceFor(lesson.id))}</p>` : ""}
-      ${gradingPlanFor(lesson) ? `<p class="muted" data-grading-plan="${escapeHtml(lesson.id)}">${escapeHtml(gradingPlanFor(lesson).summary)}</p>` : ""}${roomBuildsOnHtml(lesson.id) ? `\n      ${roomBuildsOnHtml(lesson.id)}` : ""}
+      ${gradingPlanFor(lesson) ? `<p class="muted" data-grading-plan="${escapeHtml(lesson.id)}">${escapeHtml(gradingPlanFor(lesson).summary)}</p>` : ""}${lesson.id === "builder-01" ? `\n      <p data-builder01-grading-scope>${escapeHtml(builder01GradingScopeSentence)}</p>` : ""}${roomBuildsOnHtml(lesson.id) ? `\n      ${roomBuildsOnHtml(lesson.id)}` : ""}
       ${renderLessonWalkthroughHtml(lesson.id) ? `${renderLessonWalkthroughHtml(lesson.id)}\n      ` : ""}${lessonBody(lesson)}
       ${fallbackButton(path)}
     </section>`;
