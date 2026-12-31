@@ -85,7 +85,8 @@ test('primary top navigation bar includes Foundations and Builder', () => {
   assert.match(html, /data-quicknav-route>Engineering Foundations Primer/);
   const app = readFileSync('public/js/app.js', 'utf8');
   assert.match(app, /Missing any of these\? Complete the Engineering Foundations Primer →/);
-  assert.match(app, /Start with Beginner, then Foundations Primer, then Builder, then the security tracks\./);
+  assert.match(app, /Learn to build AI agents, then attack them\./);
+  assert.match(app, /Beginner, then Foundations Primer, then Builder, then the security tracks/);
 });
 
 test('spaceeggz_foundations_v1 local state never leaks into Public Dossier artifacts or AgentBox.Store', () => {

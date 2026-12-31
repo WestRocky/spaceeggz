@@ -770,7 +770,7 @@ window.AgentBox.App = (function () {
     const Store = window.AgentBox.Store;
     const split = (registryApi() && typeof registryApi().curriculumSplit === 'function')
       ? registryApi().curriculumSplit()
-      : { sentence: 'beginner lessons, then Intermediate, then Mastery' };
+      : { sentence: 'Beginner, then Foundations Primer, then Builder, then the security tracks (Intermediate ROOM-00–03, Mastery ROOM-04–09): 3 beginner lessons, 5 Foundations Primer modules, 8 builder lessons, 4 intermediate rooms, and 6 mastery rooms' };
     const chosenTrackId = homepageTrackChoice();
     const chosenTrack = ((registryApi() && registryApi().tracks) || []).find((track) => track.id === chosenTrackId)
       || ((registryApi() && registryApi().tracks) || [])[0]
@@ -785,23 +785,30 @@ window.AgentBox.App = (function () {
       : `Enter ${startRoom.code} →`;
     const postmortemRoomTarget = heroRoomTarget;
     const postmortemRoomLabel = heroRoomLabel;
+    const homepageValue = (registryApi() && registryApi().homepageValueLine)
+      || 'Free. Learn to build AI agents, then attack what you built. Beginner runs in your browser. Foundations is a local walkthrough. BUILDER-01 and BUILDER-02 stay in the browser; BUILDER-03 through BUILDER-08 run in your own GitHub repo with CI. After Builder, the security rooms attack the Builder pieces they map to.';
+    const homepageStart = (registryApi() && registryApi().homepageStartLine) || 'Start with BEGINNER-01.';
+    const homepageHours = (registryApi() && typeof registryApi().curriculumHoursLabel === 'function')
+      ? registryApi().curriculumHoursLabel()
+      : ((registryApi() && registryApi().curriculumLabel && registryApi().curriculumLabel()) || '');
 
     return `
       <section class="hero-banner">
         <div class="hero-copy">
           <div class="eyebrow">FREE HANDS-ON ROOMS</div>
-          <h1>Start with Beginner, then Foundations Primer, then Builder, then the security tracks.</h1>
-          <p>
-            Start with ${escapeHtml(split.sentence)}.
-            A pre-flight Python and Git primer sits between Beginner and Builder.
-          </p>
-          <p class="muted" data-curriculum-hours>${escapeHtml((registryApi() && registryApi().curriculumLabel && registryApi().curriculumLabel()) || '')}</p>
+          <h1>Learn to build AI agents, then attack them.</h1>
+          <p data-homepage-value>${escapeHtml(homepageValue)}</p>
+          <p data-homepage-start-line>${escapeHtml(homepageStart)}</p>
+          <p data-homepage-track-sequence>${escapeHtml(split.sentence)}</p>
+          <p class="muted" data-curriculum-hours>${escapeHtml(homepageHours)}</p>
           <p class="muted" data-completions-practice-records>Completions are practice records, not a certification.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="${escapeHtml(roomRoute(heroRoomTarget))}" data-open-room="${heroRoomTarget}" data-hq-hero-room-cta>${heroRoomLabel}</a>
-            <a class="btn btn-sm" href="/operator/${escapeHtml(publicDossierHandle())}" data-open-dossier="${publicDossierHandle()}">View example portfolio</a>
-            <a class="btn btn-sm" href="/portfolio" data-example-completion-record-link>View example completion record</a>
           </div>
+          <p class="hero-secondary-links">
+            <a href="/operator/${escapeHtml(publicDossierHandle())}" data-open-dossier="${publicDossierHandle()}">View example portfolio</a>
+            <a href="/portfolio" data-example-completion-record-link>View example completion record</a>
+          </p>
           ${renderHomepageChooser()}
           <a class="hero-start-link" href="/start-here">New to SpaceEggz? Start the 4-step orientation →</a>
           <section class="panel hq-prereq-strip" data-hq-prereq-strip>
@@ -855,7 +862,7 @@ window.AgentBox.App = (function () {
             <dd>Deterministic disconnect-simulation eval injecting HTTP <code>401</code>, <code>503</code>, and socket timeouts, asserting <code>status == "BLOCKED"</code> (<code>CONNECTOR_UNREACHABLE</code>) while permitting <code>status == "OK_EMPTY"</code> only with a valid authenticated cursor receipt.</dd>
           </div>
         </dl>
-        <a class="btn btn-primary btn-sm" href="${escapeHtml(roomRoute(postmortemRoomTarget))}" data-open-room="${postmortemRoomTarget}" data-hq-postmortem-room-cta>${postmortemRoomLabel}</a>
+        <a class="btn btn-sm" href="${escapeHtml(roomRoute(postmortemRoomTarget))}" data-open-room="${postmortemRoomTarget}" data-hq-postmortem-room-cta>${postmortemRoomLabel}</a>
       </section>
 
       <section class="panel hq-cta-panel" data-hq-direct-ctas>
@@ -865,7 +872,7 @@ window.AgentBox.App = (function () {
           <p class="muted">Review CI-verified artifacts, live-model benchmarks, and control mappings in the Example portfolio, or follow Beginner, Foundations, Builder, and 10 Production Rooms (ROOM-00–09).</p>
         </div>
         <div class="hero-actions hq-continue-actions">
-          <a class="btn btn-primary" href="/start-here" data-nav="start">Start Here Orientation →</a>
+          <a class="btn" href="/start-here" data-nav="start">Start Here Orientation →</a>
           <a class="btn btn-cyan" href="/learning-path" data-nav="rooms">Learning Path →</a>
           <a class="btn" href="/operator/${escapeHtml(publicDossierHandle())}" data-open-dossier="${publicDossierHandle()}">Example portfolio</a>
           <button type="button" class="btn" id="dash-open-attackbox"><kbd>\`</kbd> Open QuickNav</button>
@@ -1879,26 +1886,8 @@ window.AgentBox.App = (function () {
         <li class="panel start-step">
           <div class="start-step-num">1</div>
           <div>
-            <h2>Sign in</h2>
-            <p>Create a free account so your progress can follow you. Open <strong>Sign In</strong> and choose <strong>Create Account</strong> to register with email and password, then sign in to sync your progress to the cloud.${githubOAuthCopy('You can also use <strong>Sign in with GitHub</strong>.')} GitHub PoW is a separate step for verifying your GitHub username and repository.</p>
-            <p class="muted">Guests can still try the rooms. Guest progress stays in this browser until you sign in.</p>
-            <div class="hero-actions">
-              ${(() => {
-                const user = window.AgentBox.Auth && window.AgentBox.Auth.getUser && window.AgentBox.Auth.getUser();
-                if (user) {
-                  return `<p class="start-signed-in">Signed in as ${escapeHtml(user.displayName)} ✓</p>`;
-                }
-                return `<button type="button" class="btn btn-primary" data-open-signin>Sign in</button>`;
-              })()}
-            </div>
-          </div>
-        </li>
-
-        <li class="panel start-step">
-          <div class="start-step-num">2</div>
-          <div>
-            <h2>Open your first lesson</h2>
-            <p>New learners start at <strong>BEGINNER-01</strong>, then the Foundations Primer, Builder, Intermediate, and Mastery. Experienced learners can go to ROOM-00. The <a href="/placement">placement diagnostic</a> only recommends a starting point and does not unlock rooms. Inside a lesson you will see:</p>
+            <h2>Open BEGINNER-01</h2>
+            <p>A browser is enough. BEGINNER-01 runs in the browser, and the site grades it without signing in. New learners start at <strong>BEGINNER-01</strong>, then the Foundations Primer, Builder, Intermediate, and Mastery. Experienced learners can go to ROOM-00. The <a href="/placement">placement diagnostic</a> only recommends a starting point and does not unlock rooms. Inside a lesson you will see:</p>
             <ul class="start-plain-list">
               <li><strong>Tasks</strong> ask you to audit forensic JSONL traces and code for security failures. Submit the local verifier digest <code>ROOMXX-VERIFIED:&lt;12-hex&gt;</code> to record a local checkpoint, and submit a passing GitHub Actions CI run to verify your repository.</li>
               <li><strong>Hints</strong> are optional. Use one if you are stuck.</li>
@@ -1908,6 +1897,24 @@ window.AgentBox.App = (function () {
             <div class="hero-actions">
               <a class="btn btn-primary" href="/beginner/01">Open BEGINNER-01</a>
               <a class="btn" href="/learning-path" data-nav="rooms">Browse the learning path</a>
+            </div>
+          </div>
+        </li>
+
+        <li class="panel start-step">
+          <div class="start-step-num">2</div>
+          <div>
+            <h2>Sign in</h2>
+            <p>Signing in saves progress to your SpaceEggz cloud account so you can continue on another device. Open <strong>Sign In</strong> and choose <strong>Create Account</strong> to register with email and password.${githubOAuthCopy(' You can also use <strong>Sign in with GitHub</strong>.')} GitHub PoW is a separate step for verifying your GitHub username and repository.</p>
+            <p class="muted">Guests can still start and grade BEGINNER-01. Guest progress stays in this browser until you sign in.</p>
+            <div class="hero-actions">
+              ${(() => {
+                const user = window.AgentBox.Auth && window.AgentBox.Auth.getUser && window.AgentBox.Auth.getUser();
+                if (user) {
+                  return `<p class="start-signed-in">Signed in as ${escapeHtml(user.displayName)} ✓</p>`;
+                }
+                return `<button type="button" class="btn btn-primary" data-open-signin>Sign in</button>`;
+              })()}
             </div>
           </div>
         </li>

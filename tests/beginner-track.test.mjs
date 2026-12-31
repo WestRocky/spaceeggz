@@ -69,6 +69,9 @@ function loadApp(initialPath = '/') {
     project: registry.project,
     curriculumSplit: registry.curriculumSplit,
     curriculumLabel: registry.curriculumLabel,
+    curriculumHoursLabel: registry.curriculumHoursLabel,
+    homepageValueLine: registry.homepageValueLine,
+    homepageStartLine: registry.homepageStartLine,
     assertRegistry: registry.assertRegistry,
     assertSurfaceCopy: registry.assertSurfaceCopy
   };

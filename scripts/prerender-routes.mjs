@@ -10,8 +10,11 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import {
   curriculumHours,
+  curriculumHoursLabel,
   curriculumLabel,
   curriculumSplit,
+  homepageValueLine,
+  homepageStartLine,
   learningPathOrder,
   foundationsStage,
   homepageSeo,
@@ -594,8 +597,8 @@ function fallbackHtml(meta) {
         <p class="muted">These Builder prerequisites are recommended. They are not a certification requirement. Control Mapping Targets only — not a certification.</p>
       </section>
       <ol class="start-steps">
-        <li class="panel start-step"><div class="start-step-num">1</div><div><h2>Sign in</h2><p>Create a free account so progress can follow you. Guests can still try the lessons. Guest progress stays in this browser until you sign in.</p></div></li>
-        <li class="panel start-step"><div class="start-step-num">2</div><div><h2>Open your first lesson</h2><p>New learners start at <a href="/beginner/01">BEGINNER-01</a>, then the <a href="/foundations">Foundations Primer</a>, <a href="/builder">Builder</a>, <a href="/intermediate">Intermediate</a>, and <a href="/mastery">Mastery</a>. Experienced learners can go to <a href="/room/00">ROOM-00</a>. The <a href="/placement">placement diagnostic</a> only recommends a starting point and does not unlock rooms.</p></div></li>
+        <li class="panel start-step"><div class="start-step-num">1</div><div><h2>Open BEGINNER-01</h2><p>A browser is enough. BEGINNER-01 runs in the browser, and the site grades it without signing in. New learners start at <a href="/beginner/01">BEGINNER-01</a>, then the <a href="/foundations">Foundations Primer</a>, <a href="/builder">Builder</a>, <a href="/intermediate">Intermediate</a>, and <a href="/mastery">Mastery</a>. Experienced learners can go to <a href="/room/00">ROOM-00</a>. The <a href="/placement">placement diagnostic</a> only recommends a starting point and does not unlock rooms.</p></div></li>
+        <li class="panel start-step"><div class="start-step-num">2</div><div><h2>Sign in</h2><p>Signing in saves progress to your SpaceEggz cloud account so you can continue on another device. Guests can still start and grade BEGINNER-01. Guest progress stays in this browser until you sign in.</p></div></li>
         <li class="panel start-step"><div class="start-step-num">3</div><div><h2>Save Proof of Work to GitHub</h2><p>When you want a public record of finished production rooms, sign in, create one SpaceEggz portfolio repository, install the SpaceEggz GitHub App on only that repo, then open GitHub PoW and sync. Local checkpoints are not hiring evidence.</p></div></li>
         <li class="panel start-step"><div class="start-step-num">4</div><div><h2>Optional assistants</h2><p>You do not need your own AI bot. Study Bot is optional help. You can also use Grok, ChatGPT, Claude, Gemini, or local Ollama next to the lessons.</p></div></li>
       </ol>
@@ -850,13 +853,16 @@ function applyMeta(html, meta) {
       `<h1>${escapeHtml(meta.h1)}</h1>`
     );
     out = out.replace(
-      /<div class="hero-copy">[\s\S]*?<p>[\s\S]*?<\/p>(?:\s*<p class="muted" data-curriculum-hours>[\s\S]*?<\/p>)*(?:\s*<p class="muted" data-completions-practice-records>[\s\S]*?<\/p>)*/,
+      /<div class="hero-copy">[\s\S]*?<div class="hero-actions">/,
       `<div class="hero-copy">
           <div class="eyebrow">FREE HANDS-ON ROOMS</div>
           <h1>${escapeHtml(meta.h1)}</h1>
-          <p>Start with ${escapeHtml(split.sentence)}. Foundations Primer comes after Beginner and before Builder.</p>
-          <p class="muted" data-curriculum-hours>${escapeHtml(curriculumLabel())}</p>
-          <p class="muted" data-completions-practice-records>Completions are practice records, not a certification.</p>`
+          <p data-homepage-value>${escapeHtml(homepageValueLine)}</p>
+          <p data-homepage-start-line>${escapeHtml(homepageStartLine)}</p>
+          <p data-homepage-track-sequence>${escapeHtml(split.sentence)}</p>
+          <p class="muted" data-curriculum-hours>${escapeHtml(curriculumHoursLabel())}</p>
+          <p class="muted" data-completions-practice-records>Completions are practice records, not a certification.</p>
+          <div class="hero-actions">`
     );
     out = out.replace(/(<p class="muted" data-curriculum-hours>[\s\S]*?<\/p>)(?:\s*<p class="muted" data-curriculum-hours>[\s\S]*?<\/p>)+/g, "$1");
   }

@@ -229,11 +229,11 @@ test('Start Here and Field Manual describe email accounts and gate GitHub OAuth 
   assert.ok(env.oauthNodes().every((n) => n.hidden));
 });
 
-test('Start Here Step 2 describes forensic audits, local digests, and CI verification', async () => {
+test('Start Here Step 1 describes forensic audits, local digests, and CI verification', async () => {
   const env = await load({ hash: '#/start-here' });
   const html = env.get('main-content').innerHTML;
-  const start = html.indexOf('<div class="start-step-num">2</div>');
-  const end = html.indexOf('<div class="start-step-num">3</div>', start);
+  const start = html.indexOf('<div class="start-step-num">1</div>');
+  const end = html.indexOf('<div class="start-step-num">2</div>', start);
   const step = html.slice(start, end).replace(/&lt;/g, '<').replace(/&gt;/g, '>');
   assert.ok(start >= 0 && end > start);
   assert.match(step, /forensic JSONL traces and code/);

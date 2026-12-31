@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { crc32 } from 'node:zlib';
 import {
   curriculumHours,
+  curriculumHoursLabel,
   curriculumLabel,
   gradedQuestionIdsFor,
   scriptsForRoute
@@ -189,6 +190,7 @@ test('running prerender twice produces identical output', () => {
 test('hours on the learning path come only from sourced registry estimates', () => {
   const hours = curriculumHours();
   const label = curriculumLabel();
+  const hoursOnly = curriculumHoursLabel();
   const path = htmlFor('/learning-path');
   const home = htmlFor('/');
   assert.equal(hours.foundationsHours, null);
@@ -202,7 +204,8 @@ test('hours on the learning path come only from sourced registry estimates', () 
   assert.doesNotMatch(label, /Foundations ~/);
   assert.doesNotMatch(label, /Capstone ~/);
   assert.equal(path.includes(label), true);
-  assert.equal(home.includes(label), true);
+  assert.equal(home.includes(hoursOnly), true);
+  assert.equal(home.includes(label), false);
   assert.equal(readFileSync('public/llms.txt', 'utf8').includes(label), true);
 });
 
