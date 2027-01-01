@@ -170,10 +170,11 @@ test('locked rooms stay locked and still open as read-only previews', async ({ p
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('FAQ grading answer reads without a standalone No.', async ({ page }) => {
+test('FAQ grading answer starts with the beginner-room No.', async ({ page }) => {
   await page.goto(base + '/faq', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Are beginner rooms CI-attested?' }).click();
   const text = await page.locator('main').innerText();
+  expect(text).toContain('No. BEGINNER-01 through BEGINNER-03 are checked in your browser, with no GitHub step.');
   expect(text).toContain('The rest of Beginner and Builder do not. BEGINNER-01 through BEGINNER-03');
   expect(text).not.toContain('do not. No. BEGINNER-01');
 });

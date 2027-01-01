@@ -1,4 +1,4 @@
-/* SpaceEggz canonical room registry. Browser: window.AgentBox.ROOM_REGISTRY. Node: ESM import. */
+/* SpaceEggz room registry. */
 
 const TRACKS = [
   {
@@ -1571,7 +1571,7 @@ function curriculumHoursLabel() {
   if (hours.beginnerTotalMinutes) parts.push(`Beginner ${formatMinuteRange(hours.beginnerTotalMinutes)}`);
   if (hours.builderTotalMinutes) parts.push(`Builder ${formatMinuteRange(hours.builderTotalMinutes)}`);
   const total = hours.productionTotalHours;
-  parts.push(`Production rooms ~${total[0]}–${total[1]}h`);
+  parts.push(`Security rooms ROOM-00 through ROOM-09: about ${total[0]}–${total[1]} hours`);
   return parts.join(" · ");
 }
 

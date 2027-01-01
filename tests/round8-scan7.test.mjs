@@ -199,7 +199,8 @@ test('hours on the learning path come only from sourced registry estimates', () 
   assert.ok(hours.builderTotalMinutes);
   assert.match(label, /Beginner ~/);
   assert.match(label, /Builder ~/);
-  assert.match(label, /Production rooms ~74–93h/);
+  assert.match(label, /Security rooms ROOM-00 through ROOM-09: about 74–93 hours/);
+  assert.equal(label.includes('Production rooms ~74–93h'), false);
   assert.doesNotMatch(label, /production engineering \+ Capstone/);
   assert.doesNotMatch(label, /Foundations ~/);
   assert.doesNotMatch(label, /Capstone ~/);
@@ -210,7 +211,10 @@ test('hours on the learning path come only from sourced registry estimates', () 
   assert.equal(path.includes('Production rooms ~74–93h'), false);
   assert.equal(home.includes(hoursOnly), true);
   assert.equal(home.includes(label), false);
+  assert.match(home, /Security rooms ROOM-00 through ROOM-09: about 74–93 hours/);
+  assert.equal(home.includes('Production rooms ~74–93h'), false);
   assert.equal(readFileSync('public/llms.txt', 'utf8').includes(label), true);
+  assert.equal(readFileSync('public/llms.txt', 'utf8').includes('Production rooms ~74–93h'), false);
 });
 
 test('ROOM-00 labels the Builder skip as a self-claim in SPA and prerender', () => {

@@ -9,6 +9,7 @@ const ABOUT_BROWSER = 'Beginner and BUILDER-01 and BUILDER-02 run in the browser
 const ABOUT_FOUNDATIONS = 'Foundations is a local walkthrough.';
 const ABOUT_BUILDER_CI = 'BUILDER-03 through BUILDER-08 run in your own public repo with CI.';
 const ABOUT_SECURITY = 'Security rooms that attack those Builder pieces, then the capstone.';
+const FAQ_DIRECT = 'No. BEGINNER-01 through BEGINNER-03 are checked in your browser, with no GitHub step.';
 const FAQ_LEAD = 'BUILDER-03 through BUILDER-08 need a verified GitHub Actions run. Optional BUILDER-LIVE also needs a verified GitHub Actions run and is not required to finish Builder. The rest of Beginner and Builder do not.';
 const FAQ_COSIGN = 'BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-08 are server-graded practice with no Cosign signature.';
 const FAQ_GATE = 'That practice gate is not hiring evidence, and ROOM-00 stays reachable without Builder completion.';
@@ -164,6 +165,10 @@ test('prerendered about and FAQ sentences appear once and drop the stale repo cl
     assert.equal(countOccurrences(pages, sentence), 1, sentence);
     assert.equal(countOccurrences(prerender, sentence), 1, sentence);
   }
+  assert.equal(countOccurrences(faq, FAQ_DIRECT), 1);
+  assert.equal(countOccurrences(pages, FAQ_DIRECT), 1);
+  assert.equal(countOccurrences(prerender, FAQ_DIRECT), 1);
+  assert.ok(faq.indexOf(FAQ_DIRECT) < faq.indexOf(FAQ_LEAD));
   assert.equal(countOccurrences(faq, FAQ_LEAD), 1);
   assert.equal(countOccurrences(pages, FAQ_LEAD), 1);
   assert.equal(countOccurrences(prerender, FAQ_LEAD), 1);
@@ -183,6 +188,8 @@ test('hydrated about and FAQ keep the new sentences once', () => {
   for (const sentence of [ABOUT_BROWSER, ABOUT_FOUNDATIONS, ABOUT_BUILDER_CI, ABOUT_SECURITY]) {
     assert.equal(countOccurrences(about, sentence), 1, sentence);
   }
+  assert.equal(countOccurrences(faq, FAQ_DIRECT), 1);
+  assert.ok(faq.indexOf(FAQ_DIRECT) < faq.indexOf(FAQ_LEAD));
   assert.equal(countOccurrences(faq, FAQ_LEAD), 1);
   assert.equal(countOccurrences(faq, FAQ_COSIGN), 1);
   assert.equal(countOccurrences(faq, FAQ_GATE), 1);
