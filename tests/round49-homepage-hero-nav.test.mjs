@@ -91,13 +91,13 @@ test('primary nav uses Home and Manual, and the Manual page H1/title match the n
 test('homepage JS budget shrinks, example-run counts, certification line, and public name guard stay unchanged', () => {
   const home = ['/js/data/rooms.config.js', '/js/homeBoot.js', '/js/modals.js', '/js/auth.js'];
   const bytes = home.reduce((sum, src) => sum + readFileSync(`public${src}`).length, 0);
-  assert.equal(bytes, 119881);
+  assert.equal(bytes, 119727);
   assert.ok(bytes < 120000, `homepage JS is ${bytes} bytes`);
   const boot = readFileSync('public/js/homeBoot.js', 'utf8');
   const eagerBlock = boot.slice(boot.indexOf('HOME_SCRIPTS'), boot.indexOf('const loaded'));
   const eager = [...eagerBlock.matchAll(/src: '([^']+)'/g)].map((match) => match[1]);
   const afterBoot = bytes + eager.reduce((sum, src) => sum + readFileSync(`public${src}`).length, 0);
-  assert.equal(afterBoot, 419600);
+  assert.equal(afterBoot, 419378);
   assert.ok(afterBoot < 420000, `homepage JS after boot is ${afterBoot} bytes`);
   assert.equal(countOccurrences(htmlFor('/builder/03'), EXAMPLE_SENTENCE), 1);
   assert.equal(countOccurrences(htmlFor('/builder/live'), EXAMPLE_SENTENCE), 1);

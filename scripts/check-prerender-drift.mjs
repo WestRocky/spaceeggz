@@ -63,6 +63,8 @@ const files = [
   "public/about/index.html",
   "public/faq/index.html",
   "public/glossary/index.html",
+  "public/ops-tracker/index.html",
+  "public/operator/me/index.html",
   "public/llms.txt",
   "public/sitemap.xml"
 ];

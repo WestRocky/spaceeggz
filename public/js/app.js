@@ -2240,9 +2240,9 @@ window.AgentBox.App = (function () {
           canonical: 'https://spaceeggz.com/'
         }
       : ((reg && typeof reg.pageMeta === 'function' && reg.pageMeta(path)) || {
-          title: 'SpaceEggz — Fail-Closed AI Agent Engineering',
-          description: 'Free, hands-on AI security-engineering curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.',
-          canonical: 'https://spaceeggz.com/'
+          title: 'SpaceEggz',
+          description: 'Free, hands-on AI agent engineering and security curriculum for fail-closed verifiers.',
+          canonical: 'https://spaceeggz.com' + (path === '/' ? '/' : path)
         });
     document.title = meta.title;
     upsertMeta('meta[name="description"]', 'content', meta.description);

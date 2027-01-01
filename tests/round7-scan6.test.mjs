@@ -71,8 +71,9 @@ test('start here, learning path, foundations, and capstone contain canonical pub
 
 test('homepage SEO describes agent engineering and AI security', () => {
   const seo = homepageSeo();
-  assert.match(seo.description, /Foundations Primer/);
-  assert.match(seo.description, /Free, hands-on AI agent engineering and AI security curriculum/);
+  assert.equal(seo.description, 'Free, hands-on AI agent engineering and security curriculum built around fail-closed verifiers, cryptographic gates, and CI-verified proof of work.');
+  assert.ok(seo.description.length >= 145 && seo.description.length <= 155);
+  assert.match(seo.description, /Free, hands-on AI agent engineering and security curriculum/);
   const index = readFileSync('public/index.html', 'utf8');
   assert.match(index, /recommended unless you already know the prerequisites/);
   assert.doesNotMatch(index, /required bridge unless you already know the prerequisites/);

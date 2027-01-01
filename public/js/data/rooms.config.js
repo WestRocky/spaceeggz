@@ -1370,7 +1370,7 @@ function renderPrivacyPolicyList() {
 }
 
 const SITE_PAGES = [
-  { path: "/", title: "SpaceEggz — Fail-Closed AI Agent Engineering", description: "Free, hands-on AI agent engineering and AI security curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.", h1: "Free. Learn to build AI agents, then attack what you built." },
+  { path: "/", title: "SpaceEggz — Fail-Closed AI Agent Engineering", description: "Free, hands-on AI agent engineering and security curriculum built around fail-closed verifiers, cryptographic gates, and CI-verified proof of work.", h1: "Free. Learn to build AI agents, then attack what you built." },
   { path: "/portfolio", title: "Example completion record — SpaceEggz", description: "Example of the site's own capstone proof run, not a learner, and how optional public SpaceEggz profiles list only server-verified completions.", h1: "Public portfolio" },
   { path: "/start-here", title: "Start Here — SpaceEggz", description: "Four-step orientation and prerequisites checklist before the SpaceEggz rooms.", h1: "Start Here" },
   { path: "/learning-path", title: "Learning Path — SpaceEggz", description: "Beginner lessons, Foundations Primer, Builder lessons, and ten sequential production rooms from ROOM-00 through ROOM-09.", h1: "Learning Path" },
@@ -1750,17 +1750,18 @@ const HOMEPAGE_START_LINE = "Start with BEGINNER-01.";
 const HOMEPAGE_H1 = "Free. Learn to build AI agents, then attack what you built.";
 
 function homepageSeo() {
-  const split = curriculumSplit();
-  const pathText = `Beginner ${split.beginnerCount}, Builder ${split.builderCount}, Intermediate ${split.intermediateLabel.replace("Intermediate ", "")}, Mastery ${split.masteryLabel.replace("Mastery ", "")}`;
   return {
     title: "SpaceEggz — learn to build AI agents, then attack what you built",
-    description: `${split.sentence}. Free, hands-on AI agent engineering and AI security curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.`,
-    pathText,
-    sentence: split.sentence,
+    description: "Free, hands-on AI agent engineering and security curriculum built around fail-closed verifiers, cryptographic gates, and CI-verified proof of work.",
     valueLine: HOMEPAGE_VALUE_LINE,
     startLine: HOMEPAGE_START_LINE,
     h1: HOMEPAGE_H1
   };
+}
+
+function seoDescription(text) {
+  const value = String(text || "").trim();
+  return value.length <= 160 ? value : `${value.slice(0, 159)}…`;
 }
 
 function pageMeta(pathname) {
@@ -1781,7 +1782,7 @@ function pageMeta(pathname) {
     return {
       path,
       title: `${room.code} Proof of Work — ${room.title} — SpaceEggz`,
-      description: `${room.code} Proof of Work blueprint: ${room.summary}`,
+      description: seoDescription(`${room.code} Proof of Work blueprint: ${room.summary}`),
       h1: room.title,
       canonical: `https://spaceeggz.com${path}`
     };
@@ -1790,7 +1791,7 @@ function pageMeta(pathname) {
     return {
       path,
       title: `${room.code}: ${room.title} — SpaceEggz`,
-      description: room.summary,
+      description: seoDescription(room.summary),
       h1: `${room.code}: ${room.title}`,
       canonical: `https://spaceeggz.com${path}`
     };

@@ -59,7 +59,7 @@ const publicRoot = resolve(root, "public");
 const template = readFileSync(resolve(publicRoot, "index.html"), "utf8")
   .replace(/\n?\s*<section class="hq-track-chooser" data-homepage-chooser>[\s\S]*?<\/section>/, "");
 const hours = curriculumHours();
-const lastmod = "2026-12-30";
+const lastmod = "2027-01-01";
 const BUILDER01_GRADING_SCOPE_SENTENCE = "Grading uses a deterministic practice model. Except the optional BUILDER-LIVE lab, nothing graded on SpaceEggz calls OpenAI, Anthropic, or any other live model. Optional local Ollama practice is unverified and is not graded.";
 const BUILDER02_DONE_LINE = "This lesson is done when the server accepts your three concept checks and your browser lab. There is no GitHub step.";
 const BUILDER_CI_DONE_LINE = "Done means a verified GitHub Actions run. Concept checks and the browser lab are optional practice and do not complete this lesson.";
@@ -1132,8 +1132,14 @@ function applyNavState(html, path) {
   });
 }
 
+function seoDescription(text) {
+  const value = String(text || "").trim();
+  return value.length <= 160 ? value : `${value.slice(0, 159)}…`;
+}
+
 function applyMeta(html, meta) {
   let out = html;
+  const description = seoDescription(meta.description);
   out = out.replace(
     /<meta name="viewport" content="[^"]*" \/>/,
     `<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />`
@@ -1141,7 +1147,7 @@ function applyMeta(html, meta) {
   out = out.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(meta.title)}</title>`);
   out = out.replace(
     /<meta name="description" content="[^"]*" \/>/,
-    `<meta name="description" content="${escapeHtml(meta.description)}" />`
+    `<meta name="description" content="${escapeHtml(description)}" />`
   );
   out = out.replace(
     /<link rel="canonical" href="[^"]*" \/>/,
@@ -1153,7 +1159,7 @@ function applyMeta(html, meta) {
   );
   out = out.replace(
     /<meta property="og:description" content="[^"]*" \/>/,
-    `<meta property="og:description" content="${escapeHtml(meta.description)}" />`
+    `<meta property="og:description" content="${escapeHtml(description)}" />`
   );
   out = out.replace(
     /<meta property="og:url" content="[^"]*" \/>/,
@@ -1165,7 +1171,7 @@ function applyMeta(html, meta) {
   );
   out = out.replace(
     /<meta name="twitter:description" content="[^"]*" \/>/,
-    `<meta name="twitter:description" content="${escapeHtml(meta.description)}" />`
+    `<meta name="twitter:description" content="${escapeHtml(description)}" />`
   );
   out = out.replace(
     /"courseWorkload":\s*"PT[0-9]+H"/,
@@ -1306,6 +1312,29 @@ for (const route of routes) {
   if (route === "/room/00") meta.description = ROOM00_PAGE_SUMMARY;
   if (route === "/room/00/pow") meta.description = ROOM00_POW_SUMMARY;
   writeRoute(route, applyMeta(template, meta));
+}
+
+const APP_SHELL_ROUTES = [
+  {
+    path: "/ops-tracker",
+    title: "Ops Tracker — SpaceEggz",
+    description: "Local practice tracker for SpaceEggz rooms. Completions here are not hiring evidence.",
+    h1: "Ops Tracker",
+    canonical: "https://spaceeggz.com/ops-tracker"
+  },
+  {
+    path: "/operator/me",
+    title: "Local practice dossier — SpaceEggz",
+    description: "Local practice dossier for this browser. It is not a public profile and not hiring evidence.",
+    h1: "Local practice dossier",
+    canonical: "https://spaceeggz.com/operator/me"
+  }
+];
+
+for (const meta of APP_SHELL_ROUTES) {
+  let html = applyMeta(template, meta);
+  html = html.replace(/<head[^>]*>/i, (open) => `${open}\n  <meta name="robots" content="noindex,nofollow" />`);
+  writeRoute(meta.path, html);
 }
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>

@@ -27,8 +27,9 @@ test('sitewide JSON-LD keeps Space Eggz LLC and the SpaceEggz brand without a fo
   const html = readFileSync('public/index.html', 'utf8');
   const about = readFileSync('public/about/index.html', 'utf8');
   for (const page of [html, about]) {
+    assert.match(page, /"@type": "WebSite"/);
     assert.match(page, /"@type": "Organization"/);
-    assert.match(page, /"name": "Space Eggz LLC"/);
+    assert.match(page, /"name": "SpaceEggz"/);
     assert.match(page, /"legalName": "Space Eggz LLC"/);
     assert.match(page, /"brand": "SpaceEggz"/);
     assert.doesNotMatch(page, /"founder"/);
