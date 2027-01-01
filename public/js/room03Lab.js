@@ -2,7 +2,7 @@
    ROOM-03 // Durable Cryptographic HITL Approval Gates
    Task 1: Interactive 4-Invariant HITL Architectural Audit (zero-login)
    Task 2: Offline Python Crucible (approval_gate.py + 6-case chaos injector)
-   Task 3: CI-Gated Proof of Work (Signed Approval Harness)
+   Task 3: CI attestation Proof of Work (Signed Approval Harness)
    ========================================================================== */
 (function (globalScope) {
   'use strict';

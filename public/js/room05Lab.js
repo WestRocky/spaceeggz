@@ -2,7 +2,7 @@
    ROOM-05 // Metered Model Routing, Cost Governance & Multi-Tier Eval Telemetry
    Task 1: Meter the run and halt the retry storm
    Task 2: Offline Python Crucible (metered_router.py + 10-event eval matrix)
-   Task 3: CI-Gated Proof of Work (Metered Router & Telemetry Artifact)
+   Task 3: CI attestation Proof of Work (Metered Router & Telemetry Artifact)
    ========================================================================== */
 (function (globalScope) {
   'use strict';

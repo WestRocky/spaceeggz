@@ -73,6 +73,10 @@ test('phase labels name Task 3 CI attestation and lab copy no longer says CI alo
   const phase = readFileSync('public/js/roomPhase.js', 'utf8');
   assert.equal(phase.includes('CI-Gated'), false);
   assert.equal(phase.includes('CI-GATED'), false);
+  for (const file of ['room01Lab.js', 'room02Lab.js', 'room03Lab.js', 'room04Lab.js', 'room05Lab.js', 'room07Lab.js', 'room08Lab.js']) {
+    const text = readFileSync(`public/js/${file}`, 'utf8');
+    assert.equal(/CI-gated/i.test(text), false, file);
+  }
   assert.match(phase, /Phase 2 · Task 3 CI Attestation & Threat Model \(GitHub Repo\)/);
   assert.match(phase, /Phase 2 · Engineering Crucible \(GitHub Repo · CI attestation\)/);
   const lab = readFileSync('public/js/labs/labEngine.js', 'utf8');
