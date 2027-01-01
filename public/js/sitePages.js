@@ -56,6 +56,7 @@ window.AgentBox.SitePages = (function () {
         <div>
           <div class="eyebrow">GLOSSARY // REGISTRY TERMS</div>
           <h1>Glossary</h1>
+          <p>This is a reference page. New here? Start at <a href="/beginner/01">BEGINNER-01</a>.</p>
           <p class="muted">Terms used across the beginner lessons, Builder lessons, Foundations Primer, and ROOM-00 through ROOM-09. Room titles come from the canonical registry.</p>
         </div>
       </section>
