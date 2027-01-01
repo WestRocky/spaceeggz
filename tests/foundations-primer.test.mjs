@@ -80,9 +80,9 @@ test('primary top navigation bar includes Foundations and Builder', () => {
   const nav = html.match(/<nav id="primary-nav"[\s\S]*?<\/nav>/)[0];
   assert.match(nav, /Foundations/);
   assert.match(nav, /Builder/);
-  assert.match(nav, /Command HQ/);
+  assert.match(nav, /Home/);
   assert.match(nav, /Learning Path/);
-  assert.match(nav, /Field Manual/);
+  assert.match(nav, /Manual/);
   assert.match(nav, /Capstone/);
   assert.match(nav, /Example portfolio/);
   assert.match(html, /data-quicknav-route>Engineering Foundations Primer/);

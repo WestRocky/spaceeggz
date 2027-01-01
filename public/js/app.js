@@ -1719,7 +1719,7 @@ window.AgentBox.App = (function () {
       <div class="page-header">
         <div>
           <div class="eyebrow">FIELD MANUAL // PRODUCTION PATTERNS</div>
-          <h1>Field Manual</h1>
+          <h1>Manual</h1>
         </div>
         ${actions}
       </div>

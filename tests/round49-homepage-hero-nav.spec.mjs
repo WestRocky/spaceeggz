@@ -79,33 +79,37 @@ async function assertHomepageHero(page) {
   expect(text.split(homepageValueLine).length - 1).toBe(1);
   expect(text.includes('Start with BEGINNER-01.')).toBe(true);
   await expect(page.locator('main a.btn-primary')).toHaveAttribute('href', /\/beginner\/01/);
-  await expect(page.locator('#primary-nav a[data-view="codex"]')).toContainText('Field Manual (reference)');
-  await expect(page.locator('#primary-nav a[data-view="dashboard"]')).toContainText('Command HQ');
-  await expect(page.locator('.brand-sub')).toHaveText('1% OPS');
+  await expect(page.locator('#primary-nav a[data-view="codex"]')).toContainText('Manual');
+  await expect(page.locator('#primary-nav a[data-view="codex"]')).toHaveAttribute('aria-label', 'Manual');
+  await expect(page.locator('#primary-nav a[data-view="dashboard"]')).toContainText('Home');
+  await expect(page.locator('#primary-nav a[data-view="dashboard"]')).toHaveAttribute('aria-label', 'Home');
+  await expect(page.locator('.brand-sub')).toHaveText('SpaceEggz');
 }
 
 test.describe('homepage hero and nav without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('static homepage keeps one hero line, the start CTA, and the Field Manual hint', async ({ page }) => {
+  test('static homepage keeps one hero line, the start CTA, and the renamed nav', async ({ page }) => {
     await page.goto(`${spa.base}/`);
     await assertHomepageHero(page);
   });
 });
 
 test.describe('homepage hero and nav with JavaScript', () => {
-  test('hydrated homepage keeps one hero line, the start CTA, and the Field Manual hint', async ({ page }) => {
+  test('hydrated homepage keeps one hero line, the start CTA, and the renamed nav', async ({ page }) => {
     await page.goto(`${spa.base}/`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(500);
     await assertHomepageHero(page);
   });
 });
 
-test('desktop homepage nav shows Field Manual (reference) without overflow', async ({ page }) => {
+test('desktop homepage nav shows Home and Manual without overflow', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(`${spa.base}/`, { waitUntil: 'networkidle' });
+  await expect(page.locator('#primary-nav a[data-view="dashboard"]')).toBeVisible();
+  await expect(page.locator('#primary-nav a[data-view="dashboard"]')).toContainText('Home');
   await expect(page.locator('#primary-nav a[data-view="codex"]')).toBeVisible();
-  await expect(page.locator('#primary-nav a[data-view="codex"]')).toContainText('Field Manual (reference)');
+  await expect(page.locator('#primary-nav a[data-view="codex"]')).toContainText('Manual');
   expect(await overflowProblems(page)).toEqual([]);
 });
 
@@ -117,16 +121,19 @@ test.describe('round 49 nav at 390px', () => {
     hasTouch: true
   });
 
-  test('opened mobile nav shows Field Manual (reference) without overflow', async ({ page }) => {
+  test('opened mobile nav shows Home and Manual without overflow', async ({ page }) => {
     await page.goto(`${spa.base}/`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(400);
     expect(await overflowProblems(page)).toEqual([]);
     await page.locator('#nav-toggle').click();
-    const fieldManual = page.locator('#primary-nav a[data-view="codex"]');
-    await expect(fieldManual).toBeVisible();
-    await expect(fieldManual).toContainText('Field Manual (reference)');
+    const home = page.locator('#primary-nav a[data-view="dashboard"]');
+    const manual = page.locator('#primary-nav a[data-view="codex"]');
+    await expect(home).toBeVisible();
+    await expect(home).toContainText('Home');
+    await expect(manual).toBeVisible();
+    await expect(manual).toContainText('Manual');
     expect(await overflowProblems(page)).toEqual([]);
-    const box = await fieldManual.boundingBox();
+    const box = await manual.boundingBox();
     expect(box).toBeTruthy();
     expect(box.x + box.width).toBeLessThanOrEqual(390);
   });

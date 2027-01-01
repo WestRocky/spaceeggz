@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Field Manual — SpaceEggz</title>
+  <title>Manual — SpaceEggz</title>
   <meta name="description" content="SpaceEggz field manual of fail-closed agent engineering patterns." />
   <link rel="canonical" href="https://spaceeggz.com/field-manual" />
-  <meta property="og:title" content="Field Manual — SpaceEggz" />
+  <meta property="og:title" content="Manual — SpaceEggz" />
   <meta property="og:description" content="SpaceEggz field manual of fail-closed agent engineering patterns." />
   <meta property="og:url" content="https://spaceeggz.com/field-manual" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://spaceeggz.com/og-card.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Field Manual — SpaceEggz" />
+  <meta name="twitter:title" content="Manual — SpaceEggz" />
   <meta name="twitter:description" content="SpaceEggz field manual of fail-closed agent engineering patterns." />
   <meta name="twitter:image" content="https://spaceeggz.com/og-card.png" />
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -89,7 +89,7 @@
             <span class="brand-hex">⬡</span>
             <span class="brand-text">
               <span class="brand-name">SpaceEggz</span>
-              <span class="brand-sub">1% OPS</span>
+              <span class="brand-sub">SpaceEggz</span>
             </span>
           </a>
           <button
@@ -103,8 +103,8 @@
         </div>
 
         <nav id="primary-nav" class="main-nav" aria-label="Primary Navigation">
-          <a class="nav-btn" data-view="dashboard" href="/">
-            <span class="nav-icon">◈</span> Command HQ
+          <a class="nav-btn" data-view="dashboard" href="/" aria-label="Home">
+            <span class="nav-icon">◈</span> Home
           </a>
           <a class="nav-btn" data-view="rooms" href="/learning-path">
             <span class="nav-icon">⬡</span> Learning Path
@@ -124,8 +124,8 @@
           <a class="nav-btn" data-view="mastery" href="/mastery">
             <span class="nav-icon">▣</span> Mastery
           </a>
-          <a class="nav-btn active" data-view="codex" aria-current="page" href="/field-manual">
-            <span class="nav-icon">★</span> Field Manual (reference)
+          <a class="nav-btn active" data-view="codex" aria-current="page" href="/field-manual" aria-label="Manual">
+            <span class="nav-icon">★</span> Manual
           </a>
           <a class="nav-btn nav-btn-capstone" data-view="capstone" href="/capstone">
             <span class="nav-icon">▣</span> Capstone
@@ -161,7 +161,7 @@
     <main id="main-content" class="main-content">
       <section class="panel" data-route-fallback="/field-manual">
       <div class="eyebrow">FIELD MANUAL</div>
-      <h1>Field Manual</h1>
+      <h1>Manual</h1>
       <p>Public fail-closed patterns used across the rooms. These notes are study material, not hiring evidence.</p>
       <article class="panel"><h2>Unbounded Tool Loops</h2><p>Hard max_steps=8, max_wall_seconds=45, and max_cost_usd=0.05 terminating in BLOCKED.</p><p class="muted">Runaway API bills and infinite retry loops on malformed tool responses.</p></article><article class="panel"><h2>String-Concatenated Prompts</h2><p>Primary defense: control/data-plane separation via capability-scoped tool brokers, structural taint tracking, and deterministic post-model policy verifiers. XML delimiter escaping is auxiliary hygiene only (prevents tag breakout; does not neutralize natural-language indirect prompt injection).</p><p class="muted">Indirect prompt injection overriding system policy via untrusted document text.</p></article><article class="panel"><h2>Fail-Open Exception Handling</h2><p>Fail-closed default: except Exception: return Verdict(status=&quot;BLOCKED&quot;, reason=type(e).__name__).</p><p class="muted">Silent policy bypasses whenever a verifier API times out or returns malformed JSON.</p></article><article class="panel"><h2>Regex-Only Injection Filtering</h2><p>Deterministic schema validation + second-pass policy verifier + least-privilege tool scoping.</p><p class="muted">Trivial bypasses via base64, homoglyphs, multilingual phrasing, or split-turn injections.</p></article><article class="panel"><h2>Relying on temperature=0 as a Security Control</h2><p>Treating LLM outputs as untrusted strings parsed through Pydantic/JSON Schema and policy code.</p><p class="muted">False confidence—temperature=0 still complies with well-crafted adversarial framing.</p></article><article class="panel"><h2>Hardcoded Secrets in System Prompts or Tool Args</h2><p>Inject credentials at the runtime execution boundary via secret managers; redact in logs.</p><p class="muted">Prompt-leakage exfiltration attacks and accidental GitHub secret exposure.</p></article><article class="panel"><h2>Evaluating Only Final Answers (Ignoring Retrieval)</h2><p>Measuring Recall@K, MRR, and citation faithfulness separately from generation quality.</p><p class="muted">Prompt-tuning endlessly to fix what is actually a broken chunking or embedding pipeline.</p></article><article class="panel"><h2>Unfiltered Multi-Tenant Vector Search</h2><p>Enforcing mandatory server-side tenant_id / acl_group filters before similarity scoring.</p><p class="muted">Cross-tenant data leakage via semantic retrieval.</p></article><article class="panel"><h2>Blind Trust in Retrieved Context</h2><p>Tagging retrieved chunks as untrusted data and scoring groundedness against source IDs.</p><p class="muted">Indirect context poisoning hijacking downstream agent actions.</p></article><article class="panel"><h2>Host-Level Shell/Python Execution</h2><p>Baseline container hardening (--pids-limit=64, non-root UID, --cap-drop=ALL, no-new-privileges, --read-only, noexec/nosuid tmpfs, --network=none, CPU/memory caps). Shared-kernel Docker is a baseline control only: executing untrusted LLM-generated code in high-assurance or multi-tenant environments requires microVM / kernel-level isolation (Firecracker, gVisor, or Kata Containers).</p><p class="muted">Remote Code Execution (RCE) and lateral movement from a single prompt injection.</p></article><article class="panel"><h2>Unrestricted Outbound Egress</h2><p>Strict HTTPS + domain allowlist, resolve IPv4/IPv6 via getaddrinfo (including IPv4-mapped IPv6), pin the validated IP at the transport layer with allow_redirects=False to prevent DNS-rebinding TOCTOU, and enforce egress at an out-of-band network boundary (Envoy, Cilium, or dedicated egress proxy) in multi-tenant production.</p><p class="muted">Server-Side Request Forgery (SSRF) and blind data exfiltration.</p></article><article class="panel"><h2>Ambient Superuser Tool Tokens</h2><p>Scoped, short-lived capability tokens with human-in-the-loop approval gates on destructive writes.</p><p class="muted">Irreversible blast radius from hallucinated or hijacked tool arguments.</p></article><article class="panel"><h2>Aggregate Monthly Spend Tracking</h2><p>Attributing every LLM span with workflow_id, model_name, token_count, and cost_usd.</p><p class="muted">Blind spend spikes where one broken cron workflow burns 80% of the budget.</p></article><article class="panel"><h2>Logging Raw User Payloads in Traces</h2><p>PII scrubbing/hashing at the tracer exporter while retaining structural metadata and hashes.</p><p class="muted">Turning your observability stack into a secondary breach target.</p></article><article class="panel"><h2>Bypassing Evals on &quot;Minor&quot; Prompt Tweaks</h2><p>Running the full deterministic golden + adversarial suite on every PR touching prompts, tools, or model versions.</p><p class="muted">Silent regressions (like a &quot;friendlier&quot; tone instruction breaking strict JSON compliance).</p></article><article class="panel"><h2>LLM-as-a-Judge Without Deterministic Fallbacks</h2><p>Hard deterministic gates first (JSON Schema validity, zero secret leaks, injection refusal), then judge metrics tracked for drift.</p><p class="muted">Flaky CI pipelines that developers quickly learn to ignore or override.</p></article><article class="panel"><h2>Evaluating on Training/Dev Prompts Only</h2><p>Version-controlled golden dataset (25–50+ realistic cases) plus a held-out adversarial suite.</p><p class="muted">Overfitting prompts to pass CI while failing real-world traffic.</p></article><article class="panel"><h2>Non-Idempotent Side-Effect Retries</h2><p>Passing deterministic idempotency_key headers backed by state tracking on every mutating tool call.</p><p class="muted">Double-charging customers or spamming duplicate messages during transient 500s.</p></article><article class="panel"><h2>Immediate Tight-Loop Retries on HTTP 429</h2><p>Exponential backoff with full jitter across 429/502/503/504, parsing RFC 7231 Retry-After (delta-seconds or HTTP-date) with a strict upper-bound sleep cap and max retry budget.</p><p class="muted">Self-inflicted retry storms that amplify outages.</p></article><article class="panel"><h2>Missing Circuit Breakers &amp; Dead-Letter Queues</h2><p>Opening a circuit breaker after consecutive failures and routing unrecoverable payloads to a DLQ for inspection.</p><p class="muted">Cascading queue pileups and unrecoverable silent data loss.</p></article>
       <p><a class="btn btn-primary" href="/learning-path">Open the learning path →</a></p>
@@ -210,9 +210,9 @@
         </div>
       </div>
       <nav class="attackbox-routes" aria-label="QuickNav routes">
-        <a href="/" data-quicknav-route>Command HQ</a>
+        <a href="/" data-quicknav-route aria-label="Home">Home</a>
         <a href="/learning-path" data-quicknav-route>Learning Path</a>
-        <a href="/field-manual" data-quicknav-route>Field Manual</a>
+        <a href="/field-manual" data-quicknav-route aria-label="Manual">Manual</a>
         <a href="/capstone" data-quicknav-route>Capstone</a>
         <a href="/operator/reference" data-quicknav-route>Example portfolio</a>
         <a href="/foundations" data-quicknav-route>Engineering Foundations Primer</a>

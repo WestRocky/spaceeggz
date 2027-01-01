@@ -6,7 +6,7 @@ import { homepageSeo, homepageValueLine } from '../public/js/data/rooms.config.j
 const HERO_H1 = 'Free. Learn to build AI agents, then attack what you built.';
 const OLD_H1 = 'Learn to build AI agents, then attack them.';
 const OLD_VALUE_LEAD = 'Free. Learn to build AI agents, then attack what you built.';
-const NAV_HINT = 'Field Manual (reference)';
+const NAV_MANUAL = 'Manual';
 const EXAMPLE_SENTENCE = 'No public example run is published yet';
 const CERT_LINE = 'Control Mapping Targets only — not a certification';
 
@@ -65,30 +65,39 @@ test('homepage hero keeps one tagline, the BEGINNER-01 CTA, and matching SEO tit
   assert.equal(app.includes(`<h1>${HERO_H1}</h1>`), true);
   assert.equal(app.includes(OLD_H1), false);
   assert.equal(app.includes(homepageValueLine), true);
-  assert.match(index, /<span class="brand-sub">1% OPS<\/span>/);
-  assert.match(index, /Command HQ/);
+  assert.match(index, /<span class="brand-sub">SpaceEggz<\/span>/);
+  assert.equal(index.includes('1% OPS'), false);
+  assert.match(index, /aria-label="Home"/);
+  assert.match(index, />\s*<span class="nav-icon">◈<\/span> Home/);
 });
 
-test('primary nav labels Field Manual as a reference without changing Command HQ', () => {
+test('primary nav uses Home and Manual, and the Manual page H1/title match the nav', () => {
   const index = htmlFor('/');
   const nav = index.match(/<nav id="primary-nav"[\s\S]*?<\/nav>/)[0];
-  assert.match(nav, /data-view="codex"[^>]*>\s*<span class="nav-icon">★<\/span> Field Manual \(reference\)/);
-  assert.equal(countOccurrences(nav, NAV_HINT), 1);
-  assert.match(nav, />\s*<span class="nav-icon">◈<\/span> Command HQ/);
-  assert.equal(htmlFor('/field-manual').includes(NAV_HINT), true);
-  assert.equal(htmlFor('/faq').includes(NAV_HINT), true);
+  assert.match(nav, /data-view="dashboard"[^>]*aria-label="Home"/);
+  assert.match(nav, /data-view="codex"[^>]*aria-label="Manual"[^>]*>\s*<span class="nav-icon">★<\/span> Manual/);
+  assert.equal(nav.includes('Command HQ'), false);
+  assert.equal(nav.includes('Field Manual'), false);
+  assert.equal(countOccurrences(nav, NAV_MANUAL), 1);
+  const manual = htmlFor('/field-manual');
+  assert.match(manual, /<title>Manual — SpaceEggz<\/title>/);
+  assert.match(manual, /<h1>Manual<\/h1>/);
+  assert.match(manual, /rel="canonical" href="https:\/\/spaceeggz.com\/field-manual"/);
+  assert.equal(htmlFor('/faq').includes('aria-label="Manual"'), true);
+  assert.match(readFileSync('public/js/app.js', 'utf8'), /<h1>Manual<\/h1>/);
+  assert.match(readFileSync('public/terms/index.html', 'utf8'), /Space Eggz LLC \(Colorado, USA\)/);
 });
 
 test('homepage JS budget shrinks, example-run counts, certification line, and public name guard stay unchanged', () => {
   const home = ['/js/data/rooms.config.js', '/js/homeBoot.js', '/js/modals.js', '/js/auth.js'];
   const bytes = home.reduce((sum, src) => sum + readFileSync(`public${src}`).length, 0);
-  assert.equal(bytes, 119893);
+  assert.equal(bytes, 119881);
   assert.ok(bytes < 120000, `homepage JS is ${bytes} bytes`);
   const boot = readFileSync('public/js/homeBoot.js', 'utf8');
   const eagerBlock = boot.slice(boot.indexOf('HOME_SCRIPTS'), boot.indexOf('const loaded'));
   const eager = [...eagerBlock.matchAll(/src: '([^']+)'/g)].map((match) => match[1]);
   const afterBoot = bytes + eager.reduce((sum, src) => sum + readFileSync(`public${src}`).length, 0);
-  assert.equal(afterBoot, 419672);
+  assert.equal(afterBoot, 419654);
   assert.ok(afterBoot < 420000, `homepage JS after boot is ${afterBoot} bytes`);
   assert.equal(countOccurrences(htmlFor('/builder/03'), EXAMPLE_SENTENCE), 1);
   assert.equal(countOccurrences(htmlFor('/builder/live'), EXAMPLE_SENTENCE), 1);

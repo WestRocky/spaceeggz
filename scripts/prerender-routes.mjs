@@ -998,7 +998,7 @@ function fallbackHtml(meta) {
     const entries = (codexEntries || []).map((entry) => `<article class="panel"><h2>${escapeHtml(entry.title)}</h2><p>${escapeHtml(entry.rule)}</p><p class="muted">${escapeHtml(entry.failureMode)}</p></article>`).join("");
     return `<section class="panel" data-route-fallback="/field-manual">
       <div class="eyebrow">FIELD MANUAL</div>
-      <h1>Field Manual</h1>
+      <h1>Manual</h1>
       <p>Public fail-closed patterns used across the rooms. These notes are study material, not hiring evidence.</p>
       ${entries}
       ${fallbackButton(path)}
@@ -1364,7 +1364,7 @@ const llms = `# SpaceEggz — Fail-Closed AI Agent Engineering
 - **Deterministic Fixture Suite:** 797/797 pytest tests passed (1,753 static assertions) and 60/60 deterministic eval cases verified via keyless GitHub OIDC + Sigstore Cosign.
 
 ## Primary Routes
-- [Command HQ](https://spaceeggz.com/): Architectural summary, live-model benchmark telemetry, and failure post-mortems.
+- [Home](https://spaceeggz.com/): Architectural summary, live-model benchmark telemetry, and failure post-mortems.
 - [Start Here](https://spaceeggz.com/start-here): 4-step orientation and prerequisites checklist.
 - [Learning Path](https://spaceeggz.com/learning-path): Beginner Lessons, Foundations Primer, Builder Lessons, and 10 Production Rooms.
 - [Beginner](https://spaceeggz.com/beginner): BEGINNER-01 through BEGINNER-03.
@@ -1372,7 +1372,7 @@ const llms = `# SpaceEggz — Fail-Closed AI Agent Engineering
 - [Builder](https://spaceeggz.com/builder): BUILDER-01 through BUILDER-08, plus optional BUILDER-LIVE.
 - [Intermediate](https://spaceeggz.com/intermediate): ROOM-00 through ROOM-03.
 - [Mastery](https://spaceeggz.com/mastery): ROOM-04 through ROOM-09.
-- [Field Manual](https://spaceeggz.com/field-manual): Pattern catalog.
+- [Manual](https://spaceeggz.com/field-manual): Pattern catalog.
 - [Capstone](https://spaceeggz.com/capstone): Personal Capstone portfolio track and full-suite verification.
 - [Example portfolio](https://spaceeggz.com/operator/reference): Live benchmark tables and verifiable Cosign-attested run artifacts.
 - [Example completion record](https://spaceeggz.com/portfolio): The site's own capstone proof run, not a learner. Verified build, not a certification. Signed-in learners can also opt in to a public profile.

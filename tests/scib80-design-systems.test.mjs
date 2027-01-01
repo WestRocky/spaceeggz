@@ -53,9 +53,9 @@ test('personal study-plan jargon is replaced with institutional module copy', ()
 test('Engineering Codex rename and Ops Tracker single source of truth', () => {
   const html = read('public/index.html');
   const app = read('public/js/app.js');
-  assert.match(html, /Field Manual/);
+  assert.match(html, /aria-label="Manual"/);
   assert.doesNotMatch(html, /Badges &amp; Codex/);
-  assert.match(app, /<h1>Field Manual<\/h1>/);
+  assert.match(app, /<h1>Manual<\/h1>/);
   const codex = app.slice(app.indexOf('function renderCodex('), app.indexOf('function renderOperatorCodex('));
   assert.doesNotMatch(codex, /export-save-btn|import-save-input/);
   assert.match(html, /id="export-save-btn"/);

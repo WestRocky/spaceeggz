@@ -128,7 +128,7 @@ test('example-run counts, homepage JS budget, and public name guard stay unchang
   assert.equal(countOccurrences(htmlFor('/builder/live'), EXAMPLE_SENTENCE), 1);
   const home = ['/js/data/rooms.config.js', '/js/homeBoot.js', '/js/modals.js', '/js/auth.js'];
   const bytes = home.reduce((sum, src) => sum + readFileSync(`public${src}`).length, 0);
-  assert.equal(bytes, 119893);
+  assert.equal(bytes, 119881);
   assert.equal(readFileSync('public/js/data/rooms.config.js', 'utf8').includes(BUILDER02_DONE), false);
   assert.equal(readFileSync('public/js/appLite.js', 'utf8').includes(BUILDER_CI_DONE), true);
 });

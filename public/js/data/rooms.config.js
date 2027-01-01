@@ -1380,7 +1380,7 @@ const SITE_PAGES = [
   { path: "/builder/live", title: "BUILDER-LIVE: Call a Pinned Open Model in CI — SpaceEggz", description: "Optional Builder extra: your agent calls a pinned small open model in your own GitHub Actions run. Not required to finish Builder.", h1: "BUILDER-LIVE: Call a Pinned Open Model in CI" },
   { path: "/intermediate", title: "Intermediate Track — SpaceEggz", description: "ROOM-00 through ROOM-03: fail-closed verifiers, injection defenses, secret hygiene, and approval gates.", h1: "Intermediate Track" },
   { path: "/mastery", title: "Mastery Track — SpaceEggz", description: "ROOM-04 through ROOM-09: multi-agent taint, routing, observability, RAG AuthZ, sandboxing, and recovery.", h1: "Mastery Track" },
-  { path: "/field-manual", title: "Field Manual — SpaceEggz", description: "SpaceEggz field manual of fail-closed agent engineering patterns.", h1: "Field Manual" },
+  { path: "/field-manual", title: "Manual — SpaceEggz", description: "SpaceEggz field manual of fail-closed agent engineering patterns.", h1: "Manual" },
   { path: "/capstone", title: "Capstone — SpaceEggz", description: "Build a production agent project beside the SpaceEggz Proof of Work rooms.", h1: "Build a production agent project as you learn" },
   { path: "/operator/reference", title: "Example portfolio — SpaceEggz", description: "Reference operator portfolio with live benchmark tables and inspectable CI artifacts.", h1: "Example portfolio" },
   { path: "/privacy", title: "Privacy Policy — SpaceEggz", description: "How Space Eggz LLC handles SpaceEggz account, local-state, and Study Bot data.", h1: "Privacy Policy" },
