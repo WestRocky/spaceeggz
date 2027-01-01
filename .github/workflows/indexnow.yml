@@ -1,0 +1,127 @@
+name: IndexNow Sitemap Submission
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: indexnow-production
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit sitemap URLs to IndexNow
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          HOST: spaceeggz.com
+          SITEMAP_URL: https://spaceeggz.com/sitemap.xml
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.error
+          import urllib.request
+          import xml.etree.ElementTree as ET
+
+          USER_AGENT = "spaceeggz-indexnow/1.0 (+https://spaceeggz.com)"
+          TIMEOUT_SECONDS = 30
+          INDEXNOW_ENDPOINT = "https://api.indexnow.org/IndexNow"
+          ALLOWED_KEY_CHARS = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-")
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          OPENER = urllib.request.build_opener(NoRedirect)
+
+          def fail(message):
+              print(message, file=sys.stderr)
+              sys.exit(1)
+
+          def request(url, data=None, headers=None, method=None):
+              req_headers = {"User-Agent": USER_AGENT}
+              if headers:
+                  req_headers.update(headers)
+              req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
+              try:
+                  with OPENER.open(req, timeout=TIMEOUT_SECONDS) as resp:
+                      return resp.status, resp.read()
+              except urllib.error.HTTPError as err:
+                  body = b""
+                  try:
+                      body = err.read()
+                  except Exception:
+                      body = b""
+                  return err.code, body
+              except urllib.error.URLError as err:
+                  fail("Request failed for %s: %s" % (url, err.reason))
+              except TimeoutError:
+                  fail("Request timed out for %s" % url)
+
+          def local_name(tag):
+              if tag.startswith("{"):
+                  return tag.rsplit("}", 1)[-1]
+              return tag
+
+          key = os.environ.get("INDEXNOW_KEY", "")
+          host = os.environ.get("HOST", "")
+          sitemap_url = os.environ.get("SITEMAP_URL", "")
+
+          if not key:
+              fail("INDEXNOW_KEY is empty")
+          if not (8 <= len(key) <= 128) or any(ch not in ALLOWED_KEY_CHARS for ch in key):
+              fail("INDEXNOW_KEY must be 8-128 characters of [a-zA-Z0-9-]")
+          if host != "spaceeggz.com":
+              fail("HOST must be spaceeggz.com")
+          if sitemap_url != "https://spaceeggz.com/sitemap.xml":
+              fail("SITEMAP_URL must be https://spaceeggz.com/sitemap.xml")
+
+          key_url = "https://%s/%s.txt" % (host, key)
+          key_status, key_body = request(key_url)
+          if key_status != 200:
+              fail("Live IndexNow key file returned HTTP %s, expected 200" % key_status)
+          try:
+              key_text = key_body.decode("utf-8")
+          except UnicodeDecodeError:
+              fail("Live IndexNow key file is not valid UTF-8")
+          if key_text.strip() != key:
+              fail("Live IndexNow key file body does not match INDEXNOW_KEY")
+
+          sitemap_status, sitemap_body = request(sitemap_url)
+          if sitemap_status != 200:
+              fail("Sitemap returned HTTP %s, expected 200" % sitemap_status)
+          try:
+              root = ET.fromstring(sitemap_body)
+          except ET.ParseError as err:
+              fail("Sitemap XML parse failed: %s" % err)
+
+          urls = []
+          for elem in root.iter():
+              if local_name(elem.tag) == "loc" and elem.text and elem.text.strip():
+                  urls.append(elem.text.strip())
+          if not urls:
+              fail("Sitemap contained no <loc> URLs")
+          for url in urls:
+              if not url.startswith("https://spaceeggz.com/"):
+                  fail("Sitemap URL is not canonical https://spaceeggz.com/: %s" % url)
+
+          payload = {
+              "host": host,
+              "key": key,
+              "keyLocation": key_url,
+              "urlList": urls,
+          }
+          post_status, _post_body = request(
+              INDEXNOW_ENDPOINT,
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type": "application/json; charset=utf-8"},
+              method="POST",
+          )
+          print("Submitted %d URLs to IndexNow" % len(urls))
+          if post_status not in (200, 202):
+              fail("IndexNow submission returned HTTP %s, expected 200 or 202" % post_status)
+          PY
