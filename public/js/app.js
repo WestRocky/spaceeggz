@@ -1,7 +1,3 @@
-/* ==========================================================================
-   AGENTBOX // Main SPA Router & View Renderer
-   ========================================================================== */
-
 window.AgentBox = window.AgentBox || {};
 
 window.AgentBox.App = (function () {
@@ -79,7 +75,9 @@ window.AgentBox.App = (function () {
           ...content,
           ...identity,
           title: identity.title,
-          subtitle: identity.summary || content.subtitle,
+          subtitle: identity.id === 'room-00'
+            ? 'Forensic JSONL trace triage, a strict fail-closed Python verifier contract, and your first Task 3 CI attestation. Verified Tasks 1 and 2 also complete this room.'
+            : (identity.summary || content.subtitle),
           durationLabel: identity.durationLabel || content.durationLabel,
           disclaimer: identity.disclaimer || content.disclaimer,
           careerCard: content.careerCard
@@ -582,9 +580,6 @@ window.AgentBox.App = (function () {
     return `<a class="btn btn-sm btn-cyan" data-view-pow="${escapeHtml(room.id)}" href="${escapeHtml(powHref(room.id))}">View PoW Artifact</a>`;
   }
 
-  /* ========================================================================
-     VIEW 1: COMMAND HQ (DASHBOARD)
-     ======================================================================== */
   const HOMEPAGE_TRACK_KEY = 'spaceeggz-homepage-track';
 
   function homepageTrackChoice() {
@@ -881,9 +876,6 @@ window.AgentBox.App = (function () {
     `;
   }
 
-  /* ========================================================================
-     VIEW 2: LEARNING PATH / ROOMS CATALOG
-     ======================================================================== */
   function builderVerifiedRunComplete(room, state) {
     const match = String(room && room.id || '').match(/^builder-0([3-8])$/);
     if (!match) return false;
@@ -981,6 +973,7 @@ window.AgentBox.App = (function () {
           <p class="mono lp-effort-summary" data-lp-effort-summary data-curriculum-hours>
             <strong>${escapeHtml((r => { const h = r && r.curriculumHours && r.curriculumHours(); return h ? `3 Beginner Lessons · 5 Foundations Primer Modules · 8 Builder Lessons · 10 Production Rooms (ROOM-00–09) · Beginner lessons: about ${h.beginnerTotalMinutes.join('–')} minutes · Builder lessons: about ${h.builderTotalMinutes.join('–')} minutes · Security rooms ROOM-00 through ROOM-09: about ${h.productionTotalHours.join('–')} hours` : '3 Beginner Lessons · 5 Foundations Primer Modules · 10 Production Rooms (ROOM-00–09)'; })(registryApi()))}</strong>
           </p>
+          <p data-lp-room-complete>A security room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. Either one unlocks the next room.</p>
           <p>Start at <a href="/beginner/01">BEGINNER-01</a>, then <a href="/foundations">Foundations Primer</a>, <a href="/builder">Builder</a>, security rooms <a href="/room/00">ROOM-00</a>–<a href="/room/09">ROOM-09</a>, and the <a href="/capstone">capstone</a>. <a href="/builder/live">BUILDER-LIVE</a> is optional and not required.</p>
           <p class="muted" data-lp-progress-save>Guest progress stays in this browser. Sign in to save it to your account.</p>
           <p class="muted" style="margin:6px 0 0;font-size:13px;">
@@ -1100,9 +1093,6 @@ window.AgentBox.App = (function () {
     `;
   }
 
-  /* ========================================================================
-     VIEW 3: ROOM WORKSPACE (AGENTBOX SPLIT PANE)
-     ======================================================================== */
   function renderQuestionBox(q, st) {
     const solved = !!st.solvedQuestions[q.id];
     const hintShown = !!st.revealedHints[q.id];
@@ -1544,9 +1534,6 @@ window.AgentBox.App = (function () {
     `;
   }
 
-  /* ========================================================================
-     VIEW 4: 2027 OPS TRACKER & WEEKLY ENGINEERING REVIEW
-     ======================================================================== */
   function derivedRoomStatus(roomId) {
     const Store = window.AgentBox.Store;
     const rooms = (window.AgentBox.DATA && window.AgentBox.DATA.rooms) || [];

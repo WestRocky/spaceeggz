@@ -95,7 +95,7 @@ test('Fix 1: getRoomPhaseConfig returns the Orientation Check framing for ROOM-0
     const cfg = RoomPhase.getRoomPhaseConfig(roomId, tier);
     assert.equal(cfg.browserPhaseLabel, 'Phase 1 · Forensic Trace Audit & Local Crucible (Browser + Local Python)');
     assert.equal(cfg.browserDisclaimer, 'Tasks 1 and 2 record local pacing checkpoints in this browser only. Real Proof of Work requires shipping the hardened verifier, pytest suite, threat model, and SHA-pinned CI gate in Task 3.');
-    assert.equal(cfg.engineeringPhaseLabel, 'Phase 2 · CI-Gated Proof of Work & Threat Model (GitHub Repo)');
+    assert.equal(cfg.engineeringPhaseLabel, 'Phase 2 · Task 3 CI Attestation & Threat Model (GitHub Repo)');
     assert.equal(cfg.requiredGate, 'scripts/enforce_eval_gate.py');
   }
 });
@@ -107,7 +107,7 @@ test('Fix 1: getRoomPhaseConfig returns tier-specific Pre-Flight framing for ROO
     const name = tier.charAt(0) + tier.slice(1).toLowerCase();
     assert.equal(cfg.browserPhaseLabel, PREFLIGHT);
     assert.equal(cfg.browserDisclaimer, `Passing these sanity checks does NOT validate ${name}-level mastery. Real Proof of Work requires implementing the controls in your repository and passing the CI eval gate below.`);
-    assert.equal(cfg.engineeringPhaseLabel, 'Phase 2 · Engineering Crucible (GitHub Repo · CI-Gated)');
+    assert.equal(cfg.engineeringPhaseLabel, 'Phase 2 · Engineering Crucible (GitHub Repo · CI attestation)');
     assert.equal(cfg.requiredGate, 'scripts/enforce_eval_gate.py');
   }
   const tiers = Object.fromEntries(DATA.rooms.filter((room) => String(room.id).startsWith('room-')).map((room) => [room.id, RoomPhase.roomTier(room)]));
@@ -160,7 +160,7 @@ test('Fix 2: ROOM-00 is framed as an Orientation Check without mastery disclaime
   assert.doesNotMatch(html, /does NOT validate/);
   assert.doesNotMatch(html, /Principal-level/);
   assert.doesNotMatch(html, new RegExp(PREFLIGHT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(html, /data-engineering-phase-heading>Phase 2 · CI-Gated Proof of Work &amp; Threat Model \(GitHub Repo\)</);
+  assert.match(html, /data-engineering-phase-heading>Phase 2 · Task 3 CI Attestation &amp; Threat Model \(GitHub Repo\)</);
 });
 
 test('Fix 2: jump link intercepts clicks so the SPA hash route is preserved', () => {
@@ -187,7 +187,7 @@ test('Fix 3: ROOM-08 uses upgraded NHI audit, containment controls, and Phase 2 
   assert.match(html, /169\.254\.169\.254/);
   assert.doesNotMatch(html, /LAB 08 \/\/ Tool Sandbox/);
   assert.doesNotMatch(html, /Run generated shell commands on the app server/);
-  assert.match(html, /data-engineering-phase-heading>Phase 2 · Engineering Crucible \(GitHub Repo · CI-Gated\)</);
+  assert.match(html, /data-engineering-phase-heading>Phase 2 · Engineering Crucible \(GitHub Repo · CI attestation\)</);
 
   app.App.openRoom('room-07');
   const other = app.html();

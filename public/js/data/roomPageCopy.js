@@ -226,7 +226,7 @@
       const summary = [...document.querySelectorAll("p")].find((node) =>
         /^Forensic JSONL trace triage/.test(String(node.textContent || "").trim())
       );
-      if (summary && /CI-gated/.test(String(summary.textContent || ""))) {
+      if (summary) {
         summary.textContent = room00PageSummary;
       }
       const gloss = document.createElement("p");

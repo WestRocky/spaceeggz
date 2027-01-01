@@ -70,6 +70,10 @@ const BUILDER_LIVE_OPTIONAL_NOTE = "Optional Builder extra. BUILDER-LIVE is not 
 const CAPSTONE_VERIFIED_BUILD_SCOPE_SENTENCE = "The Capstone — verified build record proves that the 12 required tests passed in a public GitHub Actions run of the pinned capstone-build.yml workflow on your repository, including building and running the container in CI. It is not a deployed or hosted service, not proof of use with a live model, and not a certificate.";
 const PORTFOLIO_TEST_COUNT_SCOPE_SENTENCE = "A count such as 12/12 means those required tests passed in that run. It does not show that a live model was used or that a service is running.";
 const ROOM00_PAGE_SUMMARY = "Forensic JSONL trace triage, a strict fail-closed Python verifier contract, and a Task 3 CI attestation. Verified Tasks 1 and 2 also complete this room.";
+const ROOM00_LIST_SUMMARY = "Forensic JSONL trace triage, a strict fail-closed Python verifier contract, and your first Task 3 CI attestation. Verified Tasks 1 and 2 also complete this room.";
+const ROOM00_POW_SUMMARY = `ROOM-00 Proof of Work blueprint: ${ROOM00_LIST_SUMMARY}`;
+const SECURITY_ROOM_COMPLETE_LINE = "A security room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. Either one unlocks the next room.";
+const FAQ_SECURITY_ROOM_COMPLETE = "A security room is complete when Tasks 1 and 2 are verified, or when the Task 3 CI run is verified. Either one unlocks the next room.";
 
 const ROOM_BUILDER_PAIR_COPY = Object.freeze({
   "ROOM-01": "ROOM-01 attacks the BUILDER-01 loop",
@@ -206,6 +210,7 @@ const FAQS = [
   ["What is Proof of Work?", "Proof of Work is a public GitHub Actions run, commit SHA, and inspectable artifacts. Local browser checkpoints are pacing tools, not hiring evidence. A public repo with a verified run is inspectable work. It is not a certification and not a job placement."],
   ["Are beginner rooms CI-attested?", "No. BEGINNER-01 through BEGINNER-03 are checked in your browser, with no GitHub step. BUILDER-03 through BUILDER-08 need a verified GitHub Actions run. Optional BUILDER-LIVE also needs a verified GitHub Actions run and is not required to finish Builder. The rest of Beginner and Builder do not. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-08 are server-graded practice with no Cosign signature. That practice gate is not hiring evidence, and ROOM-00 stays reachable without Builder completion."],
   ["Can I skip rooms?", "Read-only previews stay available. Submission and attestation stay sequential. The placement diagnostic recommends a starting point and does not unlock rooms."],
+  ["When is a security room complete?", FAQ_SECURITY_ROOM_COMPLETE],
   ["Where is my progress saved?", "Guests keep progress in this browser. Signed-in progress also saves to the SpaceEggz cloud account."],
   ["What does a public profile show?", "A published profile at /u/<handle> shows your handle, a display name only if you typed one, server-verified completions, and linked verified GitHub runs. It does not show your email. Publishing is off by default. Profiles stay noindex until you choose Allow search engines to index this profile on /portfolio. A public profile is a completion record. It is not a certificate, not a certification, and not a placement."],
   ["How do I reset a password?", "Use Forgot password? in Sign In. If outbound email is not bound on this deployment, the form fails closed and you can email security@spaceeggz.com from the registered address."],
@@ -613,7 +618,7 @@ function lessonBody(room) {
 
 function trackList(trackId) {
   return `<ol class="start-plain-list">${roomsForTrack(trackId)
-    .map((room) => `<li><a href="${escapeHtml(room.routes.room)}">${escapeHtml(room.code)}: ${escapeHtml(room.title)}</a> — ${escapeHtml(room.summary)}</li>`)
+    .map((room) => `<li><a href="${escapeHtml(room.routes.room)}">${escapeHtml(room.code)}: ${escapeHtml(room.title)}</a> — ${escapeHtml(room.id === "room-00" ? ROOM00_LIST_SUMMARY : room.summary)}</li>`)
     .join("")}</ol>`;
 }
 
@@ -799,7 +804,8 @@ function fallbackHtml(meta) {
             const room = rooms.find((entry) => entry.id === roomId);
             return room ? ` <a href="${escapeHtml(room.routes.room)}">${escapeHtml(room.code)}</a>` : "";
           }).join("");
-          return `<div class="glossary-item"><dt>${escapeHtml(item.term)}</dt><dd>${escapeHtml(item.definition)}${links}</dd></div>`;
+          const definition = String(item.term || "").startsWith("ROOM-00:") ? ROOM00_LIST_SUMMARY : item.definition;
+          return `<div class="glossary-item"><dt>${escapeHtml(item.term)}</dt><dd>${escapeHtml(definition)}${links}</dd></div>`;
         })
         .join("")}</dl>
       ${fallbackButton(path)}
@@ -931,6 +937,7 @@ function fallbackHtml(meta) {
       <div class="eyebrow">LEARNING PATH</div>
       <h1>Learning Path</h1>
       <p data-curriculum-hours>${escapeHtml(learningPathHours.join(" · "))}</p>
+      <p data-lp-room-complete>${escapeHtml(SECURITY_ROOM_COMPLETE_LINE)}</p>
       <p data-lp-start-instruction>Start at <a href="/beginner/01">BEGINNER-01</a>, then <a href="/foundations">Foundations Primer</a>, <a href="/builder">Builder</a>, security rooms <a href="/room/00">ROOM-00</a>–<a href="/room/09">ROOM-09</a>, and the <a href="/capstone">capstone</a>. <a href="/builder/live">BUILDER-LIVE</a> is optional and not required.</p>
       <p data-lp-progress-save>Guest progress stays in this browser. Sign in to save it to your account.</p>
       <p>Beginner rooms and BUILDER-01 through BUILDER-02 stay unlocked for practice and have no CI attestation. BUILDER-03 through BUILDER-08 require verified practice CI runs, which are not Cosign attestations. After BEGINNER-03, complete the Engineering Foundations Primer and Builder track before ROOM-00 unless you already know the prerequisites. ROOM-01 through ROOM-09 stay locked for submission until the previous production room is complete. Locked rooms remain available as read-only previews.</p>
@@ -1296,6 +1303,7 @@ for (const route of routes) {
   const meta = pageMeta(route);
   if (!meta) throw new Error(`missing page meta for ${route}`);
   if (route === "/room/00") meta.description = ROOM00_PAGE_SUMMARY;
+  if (route === "/room/00/pow") meta.description = ROOM00_POW_SUMMARY;
   writeRoute(route, applyMeta(template, meta));
 }
 

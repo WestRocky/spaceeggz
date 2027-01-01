@@ -268,7 +268,7 @@ test('Locked syllabus drawers render upgraded Sprint 3 metadata and deliverables
     assert.ok(data.subtitle.length > 40);
     assert.equal(data.tasks.length, 3);
   }
-  assert.match(read('public/js/roomPhase.js'), /Phase 2 · Engineering Crucible \(GitHub Repo · CI-Gated\)/);
+  assert.match(read('public/js/roomPhase.js'), /Phase 2 · Engineering Crucible \(GitHub Repo · CI attestation\)/);
   assert.match(read('public/js/studyBot.js'), /Room 01 — Indirect Multi-Turn Injection & Taint-Tracked Verifiers/);
   assert.match(read('public/js/studyBot.js'), /Room 04 — Multi-Agent Taint Provenance & Swarm Routing/);
   assert.match(read('public/index.html'), /ROOM-01: Indirect Multi-Turn Injection/);

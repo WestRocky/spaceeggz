@@ -2,7 +2,7 @@
    ROOM-05 // Metered Model Routing, Cost Governance & Multi-Tier Eval Telemetry
    Task 1: Meter the run and halt the retry storm
    Task 2: Offline Python Crucible (metered_router.py + 10-event eval matrix)
-   Task 3: CI-Gated Proof of Work (Metered Router & Telemetry Artifact)
+   Task 3: CI attestation Proof of Work (Metered Router & Telemetry Artifact)
    ========================================================================== */
 (function (globalScope) {
   'use strict';
@@ -200,7 +200,7 @@
       '<h3>Task 3: submit your GitHub Actions run URL</h3>' +
       '</div>' +
       '<span class="tag ' + (solved ? 'tag-green' : 'tag-cyan') + '" data-r05-task3-badge>' +
-      (solved ? '✓ UNLOCKS ROOM-06' : '3/3 · OPEN') +
+      (solved ? '✓ TASK 3 MARKED' : '3/3 · OPEN') +
       '</span>' +
       '</div>' +
       '<p class="muted" style="margin:0 0 12px;">Promote your metered cascade router into a public GitHub repository with deterministic pytest coverage, a machine-readable telemetry artifact, and a SHA-pinned GitHub Actions gate. This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. Either one unlocks ROOM-06. 3/3 is the local Task 1, Task 2, and Task 3 count in this browser. A local 3/3 does not unlock the next room.</p>' +

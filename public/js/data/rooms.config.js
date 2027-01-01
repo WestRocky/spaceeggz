@@ -1216,7 +1216,7 @@ const ROOM_COPY = {
     buildsOn: ["builder-07"]
   },
   "room-00": {
-    summary: "Forensic JSONL trace triage, a strict fail-closed Python verifier contract, and the first CI-gated proof of work.",
+    summary: "Forensic JSONL trace triage, a strict fail-closed Python verifier contract, and your first Task 3 CI attestation.",
     buildsOn: []
   },
   "room-01": {
