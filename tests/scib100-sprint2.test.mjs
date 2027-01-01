@@ -248,7 +248,7 @@ test('Locked syllabus drawers render upgraded Sprint 2 metadata and deliverables
     assert.ok(data.subtitle.length > 40);
     assert.equal(data.tasks.length, 3);
   }
-  assert.match(read('public/js/roomPhase.js'), /Phase 2 · Engineering Crucible \(GitHub Repo · CI-Gated\)/);
+  assert.match(read('public/js/roomPhase.js'), /Phase 2 · Engineering Crucible \(GitHub Repo · CI attestation\)/);
   assert.match(read('public/js/studyBot.js'), /Effective Scope = User_RBAC ∩ Agent_Policy ∩ Task_Grant/);
   assert.match(read('public/js/studyBot.js'), /169\.254\.169\.254/);
 });

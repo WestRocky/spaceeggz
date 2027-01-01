@@ -16,6 +16,7 @@ window.AgentBox.SitePages = (function () {
     { q: 'What is Proof of Work?', a: 'Proof of Work is a public GitHub Actions run, commit SHA, and inspectable artifacts. Local browser checkpoints are pacing tools, not hiring evidence. A public repo with a verified run is inspectable work. It is not a certification and not a job placement.' },
     { q: 'Are beginner rooms CI-attested?', a: 'No. BEGINNER-01 through BEGINNER-03 are checked in your browser, with no GitHub step. BUILDER-03 through BUILDER-08 need a verified GitHub Actions run. Optional BUILDER-LIVE also needs a verified GitHub Actions run and is not required to finish Builder. The rest of Beginner and Builder do not. BEGINNER-01 through BEGINNER-03 and BUILDER-01 through BUILDER-08 are server-graded practice with no Cosign signature. That practice gate is not hiring evidence, and ROOM-00 stays reachable without Builder completion.' },
     { q: 'Can I skip rooms?', a: 'Read-only previews stay available. Submission and attestation stay sequential. The placement diagnostic recommends a starting point and does not unlock rooms.' },
+    { q: 'When is a security room complete?', a: 'A security room is complete when Tasks 1 and 2 are verified, or when the Task 3 CI run is verified. Either one unlocks the next room.' },
     { q: 'Where is my progress saved?', a: 'Guests keep progress in this browser. Signed-in progress also saves to the SpaceEggz cloud account.' },
     { q: 'What does a public profile show?', a: 'A published profile at /u/<handle> shows your handle, a display name only if you typed one, server-verified completions, and linked verified GitHub runs. It does not show your email. Publishing is off by default. Profiles stay noindex until you choose Allow search engines to index this profile on /portfolio. A public profile is a completion record. It is not a certificate, not a certification, and not a placement.' },
     { q: 'How do I reset a password?', a: 'Use Forgot password? in Sign In. If outbound email is not bound on this deployment, the form fails closed and you can email security@spaceeggz.com from the registered address.' },
@@ -62,7 +63,7 @@ window.AgentBox.SitePages = (function () {
         ${terms.map((item) => `
           <div class="panel glossary-item">
             <dt>${escapeHtml(item.term)}</dt>
-            <dd>${escapeHtml(item.definition)}${(item.rooms || []).map((roomId) => {
+            <dd>${escapeHtml(String(item.term || '').indexOf('ROOM-00:') === 0 ? 'Forensic JSONL trace triage, a strict fail-closed Python verifier contract, and your first Task 3 CI attestation. Verified Tasks 1 and 2 also complete this room.' : item.definition)}${(item.rooms || []).map((roomId) => {
               const room = registry && registry.roomById ? registry.roomById(roomId) : null;
               return room ? ` <a href="${escapeHtml(room.routes.room)}">${escapeHtml(room.code)}</a>` : '';
             }).join('')}${item.route && !(item.rooms || []).length ? ` <a href="${escapeHtml(item.route)}">Open room</a>` : ''}</dd>

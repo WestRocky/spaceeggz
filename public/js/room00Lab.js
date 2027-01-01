@@ -572,7 +572,7 @@
       '<span class="tag ' +
       (solved ? 'tag-green' : 'tag-cyan') +
       '" data-r00-task3-badge>' +
-      (solved ? '✓ UNLOCKS ROOM-01' : '3/3 · OPEN') +
+      (solved ? '✓ TASK 3 MARKED' : '3/3 · OPEN') +
       '</span>' +
       '</div>' +
       '<p class="muted" style="margin:0 0 12px;">Promote your hardened verifier into a public GitHub repository with deterministic pytest coverage, a 1-page threat model, and a SHA-pinned GitHub Actions gate. This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. Either one unlocks ROOM-01. 3/3 is the local Task 1, Task 2, and Task 3 count in this browser. A local 3/3 does not unlock the next room.</p>' +

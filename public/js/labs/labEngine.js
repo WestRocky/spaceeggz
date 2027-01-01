@@ -123,7 +123,7 @@ window.AgentBox.Labs = (function () {
         trust_retrieved: false
       },
       passed: false,
-      logs: ['[INFO] Pre-Flight Architecture Check for retrieval evals. VERIFIED still requires CI.']
+      logs: ['[INFO] Pre-Flight Architecture Check for retrieval evals. Tasks 1 and 2 can complete this room; a verified CI run also completes it.']
     },
     'tool-sandbox': {
       selected: {
@@ -135,7 +135,7 @@ window.AgentBox.Labs = (function () {
         host_shell: false
       },
       passed: false,
-      logs: ['[INFO] Pre-Flight Architecture Check for tool sandboxing. VERIFIED still requires CI.']
+      logs: ['[INFO] Pre-Flight Architecture Check for tool sandboxing. Tasks 1 and 2 can complete this room; a verified CI run also completes it.']
     },
     'reliability-lab': {
       selected: {
@@ -146,7 +146,7 @@ window.AgentBox.Labs = (function () {
         tight_retry: false
       },
       passed: false,
-      logs: ['[INFO] Pre-Flight Architecture Check for rate-limit recovery. VERIFIED still requires CI.']
+      logs: ['[INFO] Pre-Flight Architecture Check for rate-limit recovery. Tasks 1 and 2 can complete this room; a verified CI run also completes it.']
     },
     'beginner-agent-loop': {},
     'beginner-tool-call': {},
@@ -815,7 +815,7 @@ window.AgentBox.Labs = (function () {
       </div>
 
       ${renderLogs(st.logs)}
-      ${st.passed ? '<p class="muted">Conceptual readiness confirmed. VERIFIED unlocks only after a passing GitHub Actions CI artifact.</p>' : ''}
+      ${st.passed ? '<p class="muted">Conceptual readiness confirmed. This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified.</p>' : ''}
     `;
   }
 
@@ -902,7 +902,7 @@ window.AgentBox.Labs = (function () {
       : '';
     const passedCopy = labId === 'tool-sandbox'
       ? '<p class="muted" data-preflight-cleared>Pre-Flight Cleared · Proceed to Repo Implementation</p>'
-      : '<p class="muted">Conceptual readiness confirmed. Checking boxes only confirms readiness prior to cloning the repo. VERIFIED unlocks only after a passing GitHub Actions CI artifact.</p>';
+      : '<p class="muted">Conceptual readiness confirmed. Checking boxes only confirms readiness prior to cloning the repo. This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified.</p>';
     return `
       ${checklistHeading}
       <div class="control-grid">

@@ -131,7 +131,8 @@ test('ROOM-00 page summary drops CI-gated because Tasks 1 and 2 also complete th
   const page = decode(htmlFor('/room/00'));
   assert.equal(countOccurrences(page, `<p>${ROOM00_PAGE_SUMMARY}</p>`), 1);
   assert.doesNotMatch(page, /CI-gated/);
-  assert.equal(readFileSync('public/js/data/rooms.config.js', 'utf8').includes(CI_GATED), true);
+  assert.equal(readFileSync('public/js/data/rooms.config.js', 'utf8').includes(CI_GATED), false);
+  assert.equal(readFileSync('public/js/data/rooms.config.js', 'utf8').includes('your first Task 3 CI attestation'), true);
 });
 
 test('portfolio tells learners to come back after a server-verified completion', () => {

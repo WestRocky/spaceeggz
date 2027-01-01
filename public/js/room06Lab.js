@@ -114,7 +114,7 @@
     return (
       '<section class="panel r00-task-panel' + (solved ? ' is-complete' : '') + '" data-06-task="3">' +
       '<div class="panel-header"><div><div class="eyebrow">TASK 3 OF 3 // OFF-PLATFORM GITHUB PROOF OF WORK</div><h3>Task 3: submit your GitHub Actions run URL</h3></div>' +
-      '<span class="tag ' + (solved ? 'tag-green' : 'tag-cyan') + '">' + (solved ? '✓ UNLOCKS ROOM-07' : '3/3 · OPEN') + '</span></div>' +
+      '<span class="tag ' + (solved ? 'tag-green' : 'tag-cyan') + '">' + (solved ? '✓ TASK 3 MARKED' : '3/3 · OPEN') + '</span></div>' +
       '<p class="muted">Ship src/observability_gate.py, tests/test_observability_gate.py, artifacts/eval_summary.json, and .github/workflows/room06-gate.yml. ROOM-06 is a pure pytest gate (Gate Script: N/A). This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. Either one unlocks ROOM-07. 3/3 is the local Task 1, Task 2, and Task 3 count in this browser. A local 3/3 does not unlock the next room.</p>' +
       '<div style="margin:12px 0;"><a class="btn btn-cyan btn-sm" href="/room/06/pow">Open Full ROOM-06 PoW Blueprint →</a></div>' +
       (typeof renderArtifactGateFn === 'function' ? renderArtifactGateFn(room, st) : '') +

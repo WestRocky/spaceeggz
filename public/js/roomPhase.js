@@ -18,7 +18,7 @@ window.AgentBox = window.AgentBox || {};
         browserPhaseLabel: 'Phase 1 · Forensic Trace Audit & Local Crucible (Browser + Local Python)',
         browserDisclaimer:
           'Tasks 1 and 2 record local pacing checkpoints in this browser only. Real Proof of Work requires shipping the hardened verifier, pytest suite, threat model, and SHA-pinned CI gate in Task 3.',
-        engineeringPhaseLabel: 'Phase 2 · CI-Gated Proof of Work & Threat Model (GitHub Repo)',
+        engineeringPhaseLabel: 'Phase 2 · Task 3 CI Attestation & Threat Model (GitHub Repo)',
         requiredGate: 'scripts/enforce_eval_gate.py',
       };
     }
@@ -30,7 +30,7 @@ window.AgentBox = window.AgentBox || {};
         normalizedTier.charAt(0) +
         normalizedTier.slice(1).toLowerCase() +
         '-level mastery. Real Proof of Work requires implementing the controls in your repository and passing the CI eval gate below.',
-      engineeringPhaseLabel: 'Phase 2 · Engineering Crucible (GitHub Repo · CI-Gated)',
+      engineeringPhaseLabel: 'Phase 2 · Engineering Crucible (GitHub Repo · CI attestation)',
       requiredGate: 'scripts/enforce_eval_gate.py',
     };
   }
@@ -85,7 +85,7 @@ window.AgentBox = window.AgentBox || {};
 
   /** Heading for the in-room Phase 2 (off-platform PoW) section. */
   function engineeringSectionHeading(room, config) {
-    if (room && room.id === 'room-08') return 'Phase 2 · Engineering Crucible (GitHub Repo · CI-Gated)';
+    if (room && room.id === 'room-08') return 'Phase 2 · Engineering Crucible (GitHub Repo · CI attestation)';
     return config.engineeringPhaseLabel;
   }
 
@@ -118,7 +118,7 @@ window.AgentBox = window.AgentBox || {};
             <div class="eyebrow">OFF-PLATFORM // ${escapeHtml(room.code)}</div>
             <h2 data-engineering-phase-heading>${escapeHtml(heading)}</h2>
           </div>
-          <span class="tag tag-cyan">CI-GATED</span>
+          <span class="tag tag-cyan">CI ATTESTATION</span>
         </div>
         <p class="muted">Implement the ${escapeHtml(room.code)} controls in your own GitHub repository and pass the CI eval gate (<code>${escapeHtml(config.requiredGate)}</code>) in GitHub Actions. This repository work is the Proof of Work a reviewer can open; browser checks above do not substitute for it.</p>
         <a class="btn btn-sm btn-cyan" data-view-pow="${escapeHtml(room.id)}" href="/room/${escapeHtml(num)}/pow">Open the ${escapeHtml(room.code)} PoW blueprint</a>
