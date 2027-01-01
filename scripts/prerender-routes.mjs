@@ -69,6 +69,7 @@ const BUILDER_LIVE_SCOPE_SENTENCE = "A verified BUILDER-LIVE run proves your age
 const BUILDER_LIVE_OPTIONAL_NOTE = "Optional Builder extra. BUILDER-LIVE is not required to finish the Builder track, does not change room locks, and is not BUILDER-09.";
 const CAPSTONE_VERIFIED_BUILD_SCOPE_SENTENCE = "The Capstone — verified build record proves that the 12 required tests passed in a public GitHub Actions run of the pinned capstone-build.yml workflow on your repository, including building and running the container in CI. It is not a deployed or hosted service, not proof of use with a live model, and not a certificate.";
 const PORTFOLIO_TEST_COUNT_SCOPE_SENTENCE = "A count such as 12/12 means those required tests passed in that run. It does not show that a live model was used or that a service is running.";
+const ROOM00_PAGE_SUMMARY = "Forensic JSONL trace triage, a strict fail-closed Python verifier contract, and a Task 3 CI attestation. Verified Tasks 1 and 2 also complete this room.";
 
 const ROOM_BUILDER_PAIR_COPY = Object.freeze({
   "ROOM-01": "ROOM-01 attacks the BUILDER-01 loop",
@@ -822,7 +823,7 @@ function fallbackHtml(meta) {
     return `<section class="panel" data-route-fallback="${escapeHtml(path)}">
       <div class="eyebrow">${escapeHtml(lesson.code)}</div>
       <h1>${escapeHtml(meta.h1)}</h1>
-      ${roomScopeLineHtml(lesson.id) ? `${roomScopeLineHtml(lesson.id)}\n      ` : ""}${roomPageJargonGlossHtml(lesson.id) ? `${roomPageJargonGlossHtml(lesson.id)}\n      ` : ""}<p>${escapeHtml(lesson.summary)}</p>${lesson.id === "room-00" && room00ForensicGloss ? `\n      <p data-room00-forensic-gloss>${escapeHtml(room00ForensicGloss)}</p>` : ""}${builderDoneLineHtml(lesson.id) ? `\n      ${builderDoneLineHtml(lesson.id)}` : ""}${lesson.id === "beginner-02" && beginnerLabs.harnessGloss ? `\n      <p data-beginner02-harness-gloss>${escapeHtml(beginnerLabs.harnessGloss)}</p>` : ""}${lesson.id === "room-02" && room02Sha256Gloss ? `\n      <p data-room02-sha256-gloss>${escapeHtml(room02Sha256Gloss)}</p>` : ""}
+      ${roomScopeLineHtml(lesson.id) ? `${roomScopeLineHtml(lesson.id)}\n      ` : ""}${roomPageJargonGlossHtml(lesson.id) ? `${roomPageJargonGlossHtml(lesson.id)}\n      ` : ""}<p>${escapeHtml(lesson.id === "room-00" ? ROOM00_PAGE_SUMMARY : lesson.summary)}</p>${lesson.id === "room-00" && room00ForensicGloss ? `\n      <p data-room00-forensic-gloss>${escapeHtml(room00ForensicGloss)}</p>` : ""}${builderDoneLineHtml(lesson.id) ? `\n      ${builderDoneLineHtml(lesson.id)}` : ""}${lesson.id === "beginner-02" && beginnerLabs.harnessGloss ? `\n      <p data-beginner02-harness-gloss>${escapeHtml(beginnerLabs.harnessGloss)}</p>` : ""}${lesson.id === "room-02" && room02Sha256Gloss ? `\n      <p data-room02-sha256-gloss>${escapeHtml(room02Sha256Gloss)}</p>` : ""}
       <p>${escapeHtml(lessonDisclaimer(lesson))}</p>${builderTemplateFolder(lesson) ? `\n      <p data-repo-allowlist>${escapeHtml(repoAllowlistSentenceFor(lesson.id))}</p>` : ""}
       ${gradingPlanFor(lesson) ? `<p class="muted" data-grading-plan="${escapeHtml(lesson.id)}">${escapeHtml(lessonGradingPlanSummary(lesson))}</p>` : ""}${lesson.id === "builder-01" ? `\n      <p data-builder01-grading-scope>${escapeHtml(BUILDER01_GRADING_SCOPE_SENTENCE)}</p>` : ""}${roomBuildsOnHtml(lesson.id) ? `\n      ${roomBuildsOnHtml(lesson.id)}` : ""}
       ${renderLessonWalkthroughHtml(lesson.id) ? `${renderLessonWalkthroughHtml(lesson.id)}\n      ` : ""}${lessonBody(lesson)}
@@ -833,6 +834,7 @@ function fallbackHtml(meta) {
     return `<section class="panel" data-route-fallback="/portfolio">
       <div class="eyebrow">PUBLIC PORTFOLIO // OPT IN</div>
       <h1>Public portfolio</h1>
+      <p>You don't need this page to start. Come back after you have a server-verified completion.</p>
       <p>Signed-in learners can opt in to a public profile at <code>/u/&lt;handle&gt;</code>. The page lists only server-verified completions and linked verified GitHub runs. Publishing is off by default. The page shows no email and no real name unless you type one. You can unpublish at any time. Profiles stay noindex until you choose otherwise.</p>
       ${portfolioPublicProfileHowtoHtml()}
       ${exampleCompletionRecordHtml()}
@@ -1195,6 +1197,35 @@ function applyMeta(html, meta) {
       fallbackHtml(meta)
     );
   }
+  if (meta.path === "/portfolio") {
+    out = out.replace(
+      "</body>",
+      `<script>
+    (function () {
+      var sentence = "You don't need this page to start. Come back after you have a server-verified completion.";
+      function ensurePortfolioStart() {
+        var h1 = document.querySelector("#main-content h1");
+        if (!h1 || String(h1.textContent || "").trim() !== "Public portfolio") return;
+        var main = document.getElementById("main-content");
+        if (!main) return;
+        var present = Array.prototype.some.call(main.querySelectorAll("p"), function (node) {
+          return String(node.textContent || "").trim() === sentence;
+        });
+        if (present) return;
+        var p = document.createElement("p");
+        p.textContent = sentence;
+        h1.insertAdjacentElement("afterend", p);
+      }
+      ensurePortfolioStart();
+      var root = document.getElementById("main-content");
+      if (root && typeof MutationObserver === "function") {
+        new MutationObserver(ensurePortfolioStart).observe(root, { childList: true, subtree: true });
+      }
+    })();
+  </script>
+</body>`
+    );
+  }
   out = applyNavState(out, meta.path);
   out = out.replace(
     /(?:  <link rel="stylesheet" href="\/styles\/[^"]+" \/>\n)+/,
@@ -1264,6 +1295,7 @@ const routes = publicRoutes();
 for (const route of routes) {
   const meta = pageMeta(route);
   if (!meta) throw new Error(`missing page meta for ${route}`);
+  if (route === "/room/00") meta.description = ROOM00_PAGE_SUMMARY;
   writeRoute(route, applyMeta(template, meta));
 }
 

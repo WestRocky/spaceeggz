@@ -220,7 +220,7 @@
       (solved ? '✓ UNLOCKS ROOM-04' : '3/3 · OPEN') +
       '</span>' +
       '</div>' +
-      '<p class="muted" style="margin:0 0 12px;">Promote your hardened cryptographic approval gate into a public GitHub repository with deterministic pytest coverage and a SHA-pinned GitHub Actions gate. Completing Task 3 reaches <code>3/3</code> and unlocks <code>ROOM-04</code>.</p>' +
+      '<p class="muted" style="margin:0 0 12px;">Promote your hardened cryptographic approval gate into a public GitHub repository with deterministic pytest coverage and a SHA-pinned GitHub Actions gate. This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. Either one unlocks ROOM-04. 3/3 is the local Task 1, Task 2, and Task 3 count in this browser. A local 3/3 does not unlock the next room.</p>' +
       '<div class="r00-pow-artifacts">' +
       '<div class="r00-artifact-card"><h4>1. <code>src/approval_gate.py</code></h4><p>Hardened approval state machine enforcing <code>PENDING -&gt; APPROVED | REJECTED | EXPIRED -&gt; EXECUTED</code>, canonical SHA-256 intent hashing, constant-time <code>hmac.compare_digest</code> / Ed25519 verification, strict TTL checks, and single-use nonce consumption.</p></div>' +
       '<div class="r00-artifact-card"><h4>2. <code>tests/test_approval_gate.py</code></h4><p>At least <strong>15 deterministic <code>pytest</code> tests</strong> covering all 6 chaos classes (TOCTOU mutation, expired TTL, nonce replay, forged HMAC, invalid state transitions, <code>preview_mode</code> bypass) with <code>0</code> skips.</p></div>' +

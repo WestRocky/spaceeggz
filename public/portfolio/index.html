@@ -162,6 +162,7 @@
       <section class="panel" data-route-fallback="/portfolio">
       <div class="eyebrow">PUBLIC PORTFOLIO // OPT IN</div>
       <h1>Public portfolio</h1>
+      <p>You don't need this page to start. Come back after you have a server-verified completion.</p>
       <p>Signed-in learners can opt in to a public profile at <code>/u/&lt;handle&gt;</code>. The page lists only server-verified completions and linked verified GitHub runs. Publishing is off by default. The page shows no email and no real name unless you type one. You can unpublish at any time. Profiles stay noindex until you choose otherwise.</p>
       <section class="panel" data-portfolio-public-profile-howto>
         <h2>Turn on your public profile</h2>
@@ -434,5 +435,28 @@
   </div>
   </div>
 
+<script>
+    (function () {
+      var sentence = "You don't need this page to start. Come back after you have a server-verified completion.";
+      function ensurePortfolioStart() {
+        var h1 = document.querySelector("#main-content h1");
+        if (!h1 || String(h1.textContent || "").trim() !== "Public portfolio") return;
+        var main = document.getElementById("main-content");
+        if (!main) return;
+        var present = Array.prototype.some.call(main.querySelectorAll("p"), function (node) {
+          return String(node.textContent || "").trim() === sentence;
+        });
+        if (present) return;
+        var p = document.createElement("p");
+        p.textContent = sentence;
+        h1.insertAdjacentElement("afterend", p);
+      }
+      ensurePortfolioStart();
+      var root = document.getElementById("main-content");
+      if (root && typeof MutationObserver === "function") {
+        new MutationObserver(ensurePortfolioStart).observe(root, { childList: true, subtree: true });
+      }
+    })();
+  </script>
 </body>
 </html>
