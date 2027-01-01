@@ -61,6 +61,10 @@ const template = readFileSync(resolve(publicRoot, "index.html"), "utf8")
 const hours = curriculumHours();
 const lastmod = "2026-12-30";
 const BUILDER01_GRADING_SCOPE_SENTENCE = "Grading uses a deterministic practice model. Except the optional BUILDER-LIVE lab, nothing graded on SpaceEggz calls OpenAI, Anthropic, or any other live model. Optional local Ollama practice is unverified and is not graded.";
+const BUILDER02_DONE_LINE = "This lesson is done when the server accepts your three concept checks and your browser lab. There is no GitHub step.";
+const BUILDER_CI_DONE_LINE = "Done means a verified GitHub Actions run. Concept checks and the browser lab are optional practice and do not complete this lesson.";
+const BUILDER08_DONE_LINE = "Done means the container passes the tests in a verified CI run. It is not a service deployed for real users. Concept checks and the browser lab are optional practice and do not complete this lesson.";
+const BUILDER_CI_PLAN_REMAINDER = "This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.";
 const BUILDER_LIVE_SCOPE_SENTENCE = "A verified BUILDER-LIVE run proves your agent called this specific small open model in your CI run and passed the required tests. It is not a frontier model, not a hosted service, and not a certificate.";
 const BUILDER_LIVE_OPTIONAL_NOTE = "Optional Builder extra. BUILDER-LIVE is not required to finish the Builder track, does not change room locks, and is not BUILDER-09.";
 const CAPSTONE_VERIFIED_BUILD_SCOPE_SENTENCE = "The Capstone — verified build record proves that the 12 required tests passed in a public GitHub Actions run of the pinned capstone-build.yml workflow on your repository, including building and running the container in CI. It is not a deployed or hosted service, not proof of use with a live model, and not a certificate.";
@@ -684,6 +688,42 @@ python -m pytest -v tests/test_live_model.py</code></pre>
     </section>`;
 }
 
+function builderDoneLine(lessonId) {
+  if (lessonId === "builder-02") return BUILDER02_DONE_LINE;
+  if (lessonId === "builder-08") return BUILDER08_DONE_LINE;
+  if (/^builder-0[3-7]$/.test(String(lessonId || ""))) return BUILDER_CI_DONE_LINE;
+  return "";
+}
+
+function builderDoneLineHtml(lessonId) {
+  const line = builderDoneLine(lessonId);
+  return line ? `<p data-builder-done="${escapeHtml(lessonId)}">${escapeHtml(line)}</p>` : "";
+}
+
+function lessonGradingPlanSummary(lesson) {
+  const plan = gradingPlanFor(lesson);
+  if (!plan) return "";
+  if (/^builder-0[3-8]$/.test(String(lesson.id || ""))) return BUILDER_CI_PLAN_REMAINDER;
+  return typeof roomGradingPlanSummaryFor === "function"
+    ? roomGradingPlanSummaryFor(lesson.id, plan.summary)
+    : plan.summary;
+}
+
+function lessonDisclaimer(lesson) {
+  const text = lesson.disclaimer || "Server-graded practice. Not hiring evidence.";
+  if (!/^builder-0[3-8]$/.test(String(lesson.id || ""))) return text;
+  return text
+    .replace(
+      " The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-03-evals with at least 21 cases, including a baseline regression check.",
+      " A passing implementation of templates/builder-03-evals needs at least 21 cases, including a baseline regression check."
+    )
+    .replace(
+      / The only completion step is a verified GitHub Actions run of your own passing implementation of templates\/builder-0[4-8]-[a-z0-9-]+\./,
+      ""
+    )
+    .replace(" Concept checks and the browser lab are optional practice.", "");
+}
+
 function fallbackHtml(meta) {
   const path = meta.path;
   if (path === "/privacy") {
@@ -781,9 +821,9 @@ function fallbackHtml(meta) {
     return `<section class="panel" data-route-fallback="${escapeHtml(path)}">
       <div class="eyebrow">${escapeHtml(lesson.code)}</div>
       <h1>${escapeHtml(meta.h1)}</h1>
-      ${roomScopeLineHtml(lesson.id) ? `${roomScopeLineHtml(lesson.id)}\n      ` : ""}${roomPageJargonGlossHtml(lesson.id) ? `${roomPageJargonGlossHtml(lesson.id)}\n      ` : ""}<p>${escapeHtml(lesson.summary)}</p>${lesson.id === "beginner-02" && beginnerLabs.harnessGloss ? `\n      <p data-beginner02-harness-gloss>${escapeHtml(beginnerLabs.harnessGloss)}</p>` : ""}${lesson.id === "room-02" && room02Sha256Gloss ? `\n      <p data-room02-sha256-gloss>${escapeHtml(room02Sha256Gloss)}</p>` : ""}
-      <p>${escapeHtml(lesson.disclaimer || "Server-graded practice. Not hiring evidence.")}</p>${builderTemplateFolder(lesson) ? `\n      <p data-repo-allowlist>${escapeHtml(repoAllowlistSentenceFor(lesson.id))}</p>` : ""}
-      ${gradingPlanFor(lesson) ? `<p class="muted" data-grading-plan="${escapeHtml(lesson.id)}">${escapeHtml(typeof roomGradingPlanSummaryFor === "function" ? roomGradingPlanSummaryFor(lesson.id, gradingPlanFor(lesson).summary) : gradingPlanFor(lesson).summary)}</p>` : ""}${lesson.id === "builder-01" ? `\n      <p data-builder01-grading-scope>${escapeHtml(BUILDER01_GRADING_SCOPE_SENTENCE)}</p>` : ""}${roomBuildsOnHtml(lesson.id) ? `\n      ${roomBuildsOnHtml(lesson.id)}` : ""}
+      ${roomScopeLineHtml(lesson.id) ? `${roomScopeLineHtml(lesson.id)}\n      ` : ""}${roomPageJargonGlossHtml(lesson.id) ? `${roomPageJargonGlossHtml(lesson.id)}\n      ` : ""}<p>${escapeHtml(lesson.summary)}</p>${builderDoneLineHtml(lesson.id) ? `\n      ${builderDoneLineHtml(lesson.id)}` : ""}${lesson.id === "beginner-02" && beginnerLabs.harnessGloss ? `\n      <p data-beginner02-harness-gloss>${escapeHtml(beginnerLabs.harnessGloss)}</p>` : ""}${lesson.id === "room-02" && room02Sha256Gloss ? `\n      <p data-room02-sha256-gloss>${escapeHtml(room02Sha256Gloss)}</p>` : ""}
+      <p>${escapeHtml(lessonDisclaimer(lesson))}</p>${builderTemplateFolder(lesson) ? `\n      <p data-repo-allowlist>${escapeHtml(repoAllowlistSentenceFor(lesson.id))}</p>` : ""}
+      ${gradingPlanFor(lesson) ? `<p class="muted" data-grading-plan="${escapeHtml(lesson.id)}">${escapeHtml(lessonGradingPlanSummary(lesson))}</p>` : ""}${lesson.id === "builder-01" ? `\n      <p data-builder01-grading-scope>${escapeHtml(BUILDER01_GRADING_SCOPE_SENTENCE)}</p>` : ""}${roomBuildsOnHtml(lesson.id) ? `\n      ${roomBuildsOnHtml(lesson.id)}` : ""}
       ${renderLessonWalkthroughHtml(lesson.id) ? `${renderLessonWalkthroughHtml(lesson.id)}\n      ` : ""}${lessonBody(lesson)}
       ${fallbackButton(path)}
     </section>`;
