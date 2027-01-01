@@ -78,7 +78,7 @@ test('primary nav uses Home and Manual, and the Manual page H1/title match the n
   assert.match(nav, /data-view="codex"[^>]*aria-label="Manual"[^>]*>\s*<span class="nav-icon">★<\/span> Manual/);
   assert.equal(nav.includes('Command HQ'), false);
   assert.equal(nav.includes('Field Manual'), false);
-  assert.equal(countOccurrences(nav, NAV_MANUAL), 1);
+  assert.equal(countOccurrences(nav, '> Manual'), 1);
   const manual = htmlFor('/field-manual');
   assert.match(manual, /<title>Manual — SpaceEggz<\/title>/);
   assert.match(manual, /<h1>Manual<\/h1>/);
