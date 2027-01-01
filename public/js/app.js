@@ -130,8 +130,6 @@ window.AgentBox.App = (function () {
     return `${targetCode} is locked. Complete ${prevCode} (${gate.completed}/${gate.total} done — ${gate.remaining}/${gate.total} remaining) to continue sequentially.`;
   }
 
-  // Optional private privacy-request inbox. Leave empty until configured;
-  // when non-empty, #/privacy renders a private mailto link automatically.
   const PRIVACY_CONTACT_EMAIL = 'privacy@spaceeggz.com';
   // Governing law jurisdiction for #/terms (adjust here if needed).
   const TERMS_GOVERNING_LAW = 'State of Colorado, United States';
@@ -500,8 +498,6 @@ window.AgentBox.App = (function () {
     return 'practice';
   }
 
-  // Saved practice pill markup lives in memory only, never in DOM attributes,
-  // so dossier routes carry no streak / rank / XP strings anywhere in the DOM.
   const practicePillMarkup = new WeakMap();
 
   function applyViewMode() {
@@ -970,6 +966,7 @@ window.AgentBox.App = (function () {
         <div>
           <div class="eyebrow">LEARNING PATH // 3 BEGINNER · FOUNDATIONS · 10 PRODUCTION</div>
           <h1>${activeTrack ? `${escapeHtml((tracks.find((track) => track.id === activeTrack) || {}).label || 'Learning Path')} Track` : 'Learning Path'}</h1>
+          ${activeTrack === 'intermediate' ? '<p>New here? Start at <a href="/beginner/01">BEGINNER-01</a>. The suggested order is Beginner, Foundations Primer, Builder, then these security rooms.</p>' : ''}
           <p class="mono lp-effort-summary" data-lp-effort-summary data-curriculum-hours>
             <strong>${escapeHtml((r => { const h = r && r.curriculumHours && r.curriculumHours(); return h ? `3 Beginner Lessons · 5 Foundations Primer Modules · 8 Builder Lessons · 10 Production Rooms (ROOM-00–09) · Beginner lessons: about ${h.beginnerTotalMinutes.join('–')} minutes · Builder lessons: about ${h.builderTotalMinutes.join('–')} minutes · Security rooms ROOM-00 through ROOM-09: about ${h.productionTotalHours.join('–')} hours` : '3 Beginner Lessons · 5 Foundations Primer Modules · 10 Production Rooms (ROOM-00–09)'; })(registryApi()))}</strong>
           </p>
@@ -1944,7 +1941,6 @@ window.AgentBox.App = (function () {
           <p class="muted" style="margin:8px 0 0;max-width:720px;">
             Follow these four steps to get oriented. Study Bot is optional help, not a substitute for the engineering prerequisites listed below.
           </p>
-          ${renderEngineeringPrereqs()}
         </div>
         <a class="btn btn-cyan" href="/faq">Open FAQ</a>
       </section>
@@ -2018,6 +2014,8 @@ window.AgentBox.App = (function () {
           </div>
         </li>
       </ol>
+
+      ${renderEngineeringPrereqs()}
 
       <section id="faq" class="faq-section">
         <div class="page-header">
