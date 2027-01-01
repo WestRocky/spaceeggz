@@ -997,7 +997,7 @@ function fallbackHtml(meta) {
   if (path === "/field-manual") {
     const entries = (codexEntries || []).map((entry) => `<article class="panel"><h2>${escapeHtml(entry.title)}</h2><p>${escapeHtml(entry.rule)}</p><p class="muted">${escapeHtml(entry.failureMode)}</p></article>`).join("");
     return `<section class="panel" data-route-fallback="/field-manual">
-      <div class="eyebrow">FIELD MANUAL</div>
+      <div class="eyebrow">MANUAL</div>
       <h1>Manual</h1>
       <p>Public fail-closed patterns used across the rooms. These notes are study material, not hiring evidence.</p>
       ${entries}

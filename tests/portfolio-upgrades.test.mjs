@@ -397,7 +397,7 @@ test('UI wiring includes study bot clearance, artifact gate, codex, and operator
   assert.match(app, /id="verify-artifact-btn"/);
   assert.match(app, /id="artifact-status"/);
   assert.match(app, /aria-live="polite"/);
-  assert.match(app, /The Field Manual stays readable without an account/);
+  assert.match(app, /The Manual stays readable without an account/);
   assert.match(app, /\/operator\//);
   assert.match(readFileSync('public/operator/reference/index.html', 'utf8'), /operatorProfile\.js/);
   assert.match(readFileSync('public/field-manual/index.html', 'utf8'), /codexEntries\.js/);

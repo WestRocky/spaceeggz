@@ -34,7 +34,7 @@ test('SCIB-94 Fix 2: Field Manual is canonical route with #/badges and #/codex r
   assert.match(app, /codex: 'codex'/);
   assert.match(app, /if \(currentView === 'codex'\) return '\/field-manual';/);
   assert.match(app, /<h1>Manual<\/h1>/);
-  assert.match(app, /The Field Manual stays readable without an account\./);
+  assert.match(app, /The Manual stays readable without an account\./);
 });
 
 test('SCIB-94 Fix 3-5: copy scrub, 797/797 pytest reconciliation, live: true PoW schema, and Verified CI Run link', () => {

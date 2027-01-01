@@ -24,7 +24,7 @@ function loadBundle(files) {
 
 test('Badges & Codex guest banner distinguishes Tier 1B live keyless OIDC from Tier 2 planned external blind-grader attestation', () => {
   const app = readFileSync('public/js/app.js', 'utf8');
-  const copy = 'The Field Manual stays readable without an account. Browser drill checkpoints remain local to this device; sign in with email and password, or use Create Account, to sync progress to the cloud and attach Tier 1 (self-hosted CI) credentials to your own operator portfolio.';
+  const copy = 'The Manual stays readable without an account. Browser drill checkpoints remain local to this device; sign in with email and password, or use Create Account, to sync progress to the cloud and attach Tier 1 (self-hosted CI) credentials to your own operator portfolio.';
   assert.equal(app.split(copy).length - 1, 2, 'both guest banner render paths carry the honest copy');
   assert.doesNotMatch(app, /attaches Tier 1 \/ Tier 2 credentials/);
 });
