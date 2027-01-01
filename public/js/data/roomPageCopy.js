@@ -47,6 +47,7 @@
   const room09RetryAfterGloss = "Retry-After is the response header that tells the client how long to wait before retrying.";
   const roomScopeLine = "You attack only your own build and this room's lab. Do not run security or adversarial testing techniques from these rooms against systems you do not own or lack explicit written authorization to test.";
   const room0009Task3PlanSummary = "Tasks 1 and 2 are server-graded practice. For Task 3, submit your GitHub Actions run URL. That run is the CI attestation gate.";
+  const room00PageSummary = "Forensic JSONL trace triage, a strict fail-closed Python verifier contract, and a Task 3 CI attestation. Verified Tasks 1 and 2 also complete this room.";
   const room0208Task3PlanSummary = room0009Task3PlanSummary;
 
   const EXTRA_ROOM_GLOSSES = {
@@ -184,8 +185,26 @@
   root.AgentBox = root.AgentBox || {};
   root.AgentBox.RoomPageCopy = api;
 
+  function canonicalRoomHeading(roomId) {
+    const reg = registry();
+    if (!reg || typeof reg.roomById !== "function") return "";
+    try {
+      const room = reg.roomById(roomId);
+      return room && room.code && room.title ? room.code + ": " + room.title : "";
+    } catch (_) {
+      return "";
+    }
+  }
+
   function patchRoomPageCopy() {
     if (typeof document === "undefined") return;
+    const path = String((typeof location !== "undefined" && location.pathname) || "");
+    const roomMatch = path.match(/^\/room\/0([0-9])\/?$/);
+    if (roomMatch) {
+      const heading = document.querySelector("#main-content h1");
+      const next = canonicalRoomHeading("room-0" + roomMatch[1]);
+      if (heading && next && heading.textContent !== next) heading.textContent = next;
+    }
     const plan = document.querySelector("[data-grading-plan]");
     if (plan) {
       const roomId = plan.getAttribute("data-grading-plan") || "";
@@ -207,6 +226,9 @@
       const summary = [...document.querySelectorAll("p")].find((node) =>
         /^Forensic JSONL trace triage/.test(String(node.textContent || "").trim())
       );
+      if (summary && /CI-gated/.test(String(summary.textContent || ""))) {
+        summary.textContent = room00PageSummary;
+      }
       const gloss = document.createElement("p");
       gloss.setAttribute("data-room00-forensic-gloss", "");
       gloss.textContent = room00ForensicGloss;

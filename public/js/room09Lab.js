@@ -115,7 +115,7 @@
       '<section class="panel r00-task-panel' + (solved ? ' is-complete' : '') + '" data-09-task="3">' +
       '<div class="panel-header"><div><div class="eyebrow">TASK 3 OF 3 // OFF-PLATFORM GITHUB PROOF OF WORK</div><h3>Task 3: submit your GitHub Actions run URL</h3></div>' +
       '<span class="tag ' + (solved ? 'tag-green' : 'tag-cyan') + '">' + (solved ? '✓ UNLOCKS CAPSTONE' : '3/3 · OPEN') + '</span></div>' +
-      '<p class="muted">Ship src/reliability.py and tests/test_reliability.py behind .github/workflows/eval-verify.yml (ROOM-09 keeps this workflow name).</p>' +
+      '<p class="muted">Ship src/reliability.py and tests/test_reliability.py behind .github/workflows/eval-verify.yml (ROOM-09 keeps this workflow name). This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. 3/3 is the local Task 1, Task 2, and Task 3 count in this browser. A local 3/3 does not complete this room by itself.</p>' +
       '<div style="margin:12px 0;"><a class="btn btn-cyan btn-sm" href="/room/09/pow">Open Full ROOM-09 PoW Blueprint →</a></div>' +
       (typeof renderArtifactGateFn === 'function' ? renderArtifactGateFn(room, st) : '') +
       ((globalScope.AgentBox && globalScope.AgentBox.PacingGate) ? globalScope.AgentBox.PacingGate.renderStatus(room, st) : '<div class="r00-local-pacing-box"><p class="muted">Verified unlock status is unavailable.</p></div>') +

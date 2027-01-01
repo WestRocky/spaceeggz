@@ -203,7 +203,7 @@
       (solved ? '✓ UNLOCKS ROOM-06' : '3/3 · OPEN') +
       '</span>' +
       '</div>' +
-      '<p class="muted" style="margin:0 0 12px;">Promote your metered cascade router into a public GitHub repository with deterministic pytest coverage, a machine-readable telemetry artifact, and a SHA-pinned GitHub Actions gate. Completing Task 3 reaches <code>3/3</code> and unlocks <code>ROOM-06</code>.</p>' +
+      '<p class="muted" style="margin:0 0 12px;">Promote your metered cascade router into a public GitHub repository with deterministic pytest coverage, a machine-readable telemetry artifact, and a SHA-pinned GitHub Actions gate. This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. Either one unlocks ROOM-06. 3/3 is the local Task 1, Task 2, and Task 3 count in this browser. A local 3/3 does not unlock the next room.</p>' +
       '<div class="r00-pow-artifacts">' +
       '<div class="r00-artifact-card"><h4>1. <code>src/metered_router.py</code></h4><p>Hardened cascade router implementing per-tier metered token accounting (including cached prompt discounts), retry-storm halt, per-request &amp; per-tenant USD caps, and multi-tier fail-closed tool allowlists.</p></div>' +
       '<div class="r00-artifact-card"><h4>2. <code>tests/test_metered_router.py</code></h4><p>At least <strong>15 deterministic <code>pytest</code> tests</strong> covering metered accounting, cached token pricing, retry-storm halt, per-request/per-tenant spend caps, cascade escalation, and multi-tier fail-closed parity (<code>0</code> skips).</p></div>' +

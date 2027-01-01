@@ -629,7 +629,7 @@ window.AgentBox.DATA = {
       code: 'ROOM-00',
       trackBadge: 'ROOM-00 // FAIL-CLOSED TRIAGE',
       title: 'Fail-Closed Triage & Verifier Contract',
-      subtitle: 'Forensic JSONL trace triage, strict fail-closed Python verifier contract, and first CI-gated proof of work.',
+      subtitle: 'Forensic JSONL trace triage, a strict fail-closed Python verifier contract, and a Task 3 CI attestation. Verified Tasks 1 and 2 also complete this room.',
       durationLabel: '45m brief · 3–4h crucible',
       codename: 'Fail-Closed Triage',
       pacing: 'ROOM-00',
@@ -690,12 +690,12 @@ window.AgentBox.DATA = {
           id: 'r00-t3',
           title: 'Task 3: submit your GitHub Actions run URL',
           xp: 100,
-          intel: '<p>Ship <code>src/triage_gate.py</code>, 15+ deterministic pytest cases in <code>tests/test_triage_gate.py</code>, <code>docs/threat_model_room00.md</code>, and SHA-pinned <code>.github/workflows/room00-gate.yml</code>, then submit your GitHub Actions run URL to unlock ROOM-01.</p>',
+          intel: '<p>Ship <code>src/triage_gate.py</code>, 15+ deterministic pytest cases in <code>tests/test_triage_gate.py</code>, <code>docs/threat_model_room00.md</code>, and SHA-pinned <code>.github/workflows/room00-gate.yml</code>, then submit your GitHub Actions run URL.</p>',
           questions: [
             {
               id: 'r00-t3-pow',
               type: 'pow',
-              prompt: 'Verify your ROOM-00 GitHub Actions run URL to reach 3/3 and unlock ROOM-01.',
+              prompt: 'This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. Either one unlocks ROOM-01. 3/3 is the local Task 1, Task 2, and Task 3 count in this browser. A local 3/3 does not unlock the next room.',
               xp: 100,
               hint: 'Review the ROOM-00 PoW blueprint at #/room/00/pow for exact repository structure and required test groups.'
             }
@@ -771,12 +771,12 @@ window.AgentBox.DATA = {
           "id": "r01-t3",
           "title": "Task 3: submit your GitHub Actions run URL",
           "xp": 120,
-          "intel": "<p>Ship <code>src/verifier.py</code>, <code>evals/cases.json</code>, <code>tests/test_eval_harness.py</code>, <code>artifacts/eval_summary.json</code>, <code>.github/workflows/room01-gate.yml</code> to reach 3/3 and unlock ROOM-02.</p>",
+          "intel": "<p>Ship <code>src/verifier.py</code>, <code>evals/cases.json</code>, <code>tests/test_eval_harness.py</code>, <code>artifacts/eval_summary.json</code>, <code>.github/workflows/room01-gate.yml</code>.</p>",
           "questions": [
             {
               "id": "r01-t3-pow",
               "type": "pow",
-              "prompt": "Verify your ROOM-01 GitHub Actions run URL to reach 3/3 and unlock ROOM-02.",
+              "prompt": "This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. Either one unlocks ROOM-02. 3/3 is the local Task 1, Task 2, and Task 3 count in this browser. A local 3/3 does not unlock the next room.",
               "xp": 120,
               "hint": "Review the ROOM-01 PoW blueprint at #/room/01/pow for exact repository structure and test requirements."
             }
@@ -852,12 +852,12 @@ window.AgentBox.DATA = {
           "id": "r02-t3",
           "title": "Task 3: submit your GitHub Actions run URL",
           "xp": 120,
-          "intel": "<p>Ship <code>src/mcp_lockfile.py</code>, <code>mcp.lock.json</code>, <code>tests/test_mcp_lockfile.py</code>, <code>.github/workflows/room02-gate.yml</code> to reach 3/3 and unlock ROOM-03.</p>",
+          "intel": "<p>Ship <code>src/mcp_lockfile.py</code>, <code>mcp.lock.json</code>, <code>tests/test_mcp_lockfile.py</code>, <code>.github/workflows/room02-gate.yml</code>.</p>",
           "questions": [
             {
               "id": "r02-t3-pow",
               "type": "pow",
-              "prompt": "Verify your ROOM-02 GitHub Actions run URL to reach 3/3 and unlock ROOM-03.",
+              "prompt": "This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. Either one unlocks ROOM-03. 3/3 is the local Task 1, Task 2, and Task 3 count in this browser. A local 3/3 does not unlock the next room.",
               "xp": 120,
               "hint": "Review the ROOM-02 PoW blueprint at #/room/02/pow for exact repository structure and test requirements."
             }
@@ -937,12 +937,12 @@ window.AgentBox.DATA = {
           id: 'r03-t3',
           title: 'Task 3: submit your GitHub Actions run URL',
           xp: 120,
-          intel: '<p>Ship <code>src/approval_gate.py</code>, 15+ deterministic pytest cases in <code>tests/test_approval_gate.py</code>, and a SHA-pinned GitHub Actions gate workflow with <code>permissions: contents: read</code> to reach 3/3 and unlock ROOM-04.</p>',
+          intel: '<p>Ship <code>src/approval_gate.py</code>, 15+ deterministic pytest cases in <code>tests/test_approval_gate.py</code>, and a SHA-pinned GitHub Actions gate workflow with <code>permissions: contents: read</code>.</p>',
           questions: [
             {
               id: 'r03-t3-pow',
               type: 'pow',
-              prompt: 'Verify your ROOM-03 GitHub Actions run URL to reach 3/3 and unlock ROOM-04.',
+              prompt: 'This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. Either one unlocks ROOM-04. 3/3 is the local Task 1, Task 2, and Task 3 count in this browser. A local 3/3 does not unlock the next room.',
               xp: 120,
               hint: 'Review the ROOM-03 PoW blueprint at #/room/03/pow for exact repository structure and test requirements.'
             }
@@ -1018,12 +1018,12 @@ window.AgentBox.DATA = {
           "id": "r04-t3",
           "title": "Task 3: submit your GitHub Actions run URL",
           "xp": 120,
-          "intel": "<p>Ship <code>src/langgraph_triad_checkpointer.py</code>, <code>tests/test_triad_taint.py</code>, <code>artifacts/swarm_eval_summary.json</code>, <code>.github/workflows/room04-gate.yml</code> to reach 3/3 and unlock ROOM-05.</p>",
+          "intel": "<p>Ship <code>src/langgraph_triad_checkpointer.py</code>, <code>tests/test_triad_taint.py</code>, <code>artifacts/swarm_eval_summary.json</code>, <code>.github/workflows/room04-gate.yml</code>.</p>",
           "questions": [
             {
               "id": "r04-t3-pow",
               "type": "pow",
-              "prompt": "Verify your ROOM-04 GitHub Actions run URL to reach 3/3 and unlock ROOM-05.",
+              "prompt": "This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. Either one unlocks ROOM-05. 3/3 is the local Task 1, Task 2, and Task 3 count in this browser. A local 3/3 does not unlock the next room.",
               "xp": 120,
               "hint": "Review the ROOM-04 PoW blueprint at #/room/04/pow for exact repository structure and test requirements."
             }
@@ -1102,12 +1102,12 @@ window.AgentBox.DATA = {
           id: 'r05-t3',
           title: 'Task 3: submit your GitHub Actions run URL',
           xp: 120,
-          intel: '<p>Ship <code>src/metered_router.py</code>, 15+ deterministic pytest cases in <code>tests/test_metered_router.py</code>, <code>artifacts/eval_telemetry.json</code>, and a SHA-pinned CI gate workflow to reach 3/3 and unlock ROOM-06.</p>',
+          intel: '<p>Ship <code>src/metered_router.py</code>, 15+ deterministic pytest cases in <code>tests/test_metered_router.py</code>, <code>artifacts/eval_telemetry.json</code>, and a SHA-pinned CI gate workflow.</p>',
           questions: [
             {
               id: 'r05-t3-pow',
               type: 'pow',
-              prompt: 'Verify your ROOM-05 GitHub Actions run URL to reach 3/3 and unlock ROOM-06.',
+              prompt: 'This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. Either one unlocks ROOM-06. 3/3 is the local Task 1, Task 2, and Task 3 count in this browser. A local 3/3 does not unlock the next room.',
               xp: 120,
               hint: 'Review the ROOM-05 PoW blueprint at #/room/05/pow for exact repository structure and required test coverage.'
             }
@@ -1173,12 +1173,12 @@ window.AgentBox.DATA = {
           id: 'r06-t3',
           title: 'Task 3: submit your GitHub Actions run URL',
           xp: 120,
-          intel: '<p>Ship <code>src/observability_gate.py</code>, <code>tests/test_observability_gate.py</code>, <code>artifacts/eval_summary.json</code>, and SHA-pinned <code>.github/workflows/room06-gate.yml</code> to reach 3/3 and unlock ROOM-07. ROOM-06 is a pure pytest gate (Gate Script: N/A).</p>',
+          intel: '<p>Ship <code>src/observability_gate.py</code>, <code>tests/test_observability_gate.py</code>, <code>artifacts/eval_summary.json</code>, and SHA-pinned <code>.github/workflows/room06-gate.yml</code>. ROOM-06 is a pure pytest gate (Gate Script: N/A).</p>',
           questions: [
             {
               id: 'r06-t3-pow',
               type: 'pow',
-              prompt: 'Verify your ROOM-06 GitHub Actions run URL to reach 3/3 and unlock ROOM-07.',
+              prompt: 'This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. Either one unlocks ROOM-07. 3/3 is the local Task 1, Task 2, and Task 3 count in this browser. A local 3/3 does not unlock the next room.',
               xp: 120,
               hint: 'Review the ROOM-06 PoW blueprint at /room/06/pow. Download the workflow generated from the registry.'
             }
@@ -1267,12 +1267,12 @@ window.AgentBox.DATA = {
           "id": "r07-t3",
           "title": "Task 3: submit your GitHub Actions run URL",
           "xp": 120,
-          "intel": "<p>Ship <code>src/rag_retrieval_eval.py</code>, <code>tests/test_rag_retrieval_eval.py</code>, <code>artifacts/rag_eval_summary.json</code>, <code>.github/workflows/room07-gate.yml</code> to reach 3/3 and unlock ROOM-08.</p>",
+          "intel": "<p>Ship <code>src/rag_retrieval_eval.py</code>, <code>tests/test_rag_retrieval_eval.py</code>, <code>artifacts/rag_eval_summary.json</code>, <code>.github/workflows/room07-gate.yml</code>.</p>",
           "questions": [
             {
               "id": "r07-t3-pow",
               "type": "pow",
-              "prompt": "Verify your ROOM-07 GitHub Actions run URL to reach 3/3 and unlock ROOM-08.",
+              "prompt": "This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. Either one unlocks ROOM-08. 3/3 is the local Task 1, Task 2, and Task 3 count in this browser. A local 3/3 does not unlock the next room.",
               "xp": 120,
               "hint": "Review the ROOM-07 PoW blueprint at #/room/07/pow for exact repository structure and test requirements."
             }
@@ -1349,12 +1349,12 @@ window.AgentBox.DATA = {
           "id": "r08-t3",
           "title": "Task 3: submit your GitHub Actions run URL",
           "xp": 120,
-          "intel": "<p>Ship <code>src/tool_sandbox_policy.py</code>, <code>tests/test_tool_sandbox_policy.py</code>, <code>artifacts/sandbox_eval_summary.json</code>, <code>.github/workflows/room08-gate.yml</code> to reach 3/3 and unlock ROOM-09.</p>",
+          "intel": "<p>Ship <code>src/tool_sandbox_policy.py</code>, <code>tests/test_tool_sandbox_policy.py</code>, <code>artifacts/sandbox_eval_summary.json</code>, <code>.github/workflows/room08-gate.yml</code>.</p>",
           "questions": [
             {
               "id": "r08-t3-pow",
               "type": "pow",
-              "prompt": "Verify your ROOM-08 GitHub Actions run URL to reach 3/3 and unlock ROOM-09.",
+              "prompt": "This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. Either one unlocks ROOM-09. 3/3 is the local Task 1, Task 2, and Task 3 count in this browser. A local 3/3 does not unlock the next room.",
               "xp": 120,
               "hint": "Review the ROOM-08 PoW blueprint at #/room/08/pow for exact repository structure and test requirements."
             }
@@ -1433,12 +1433,12 @@ window.AgentBox.DATA = {
           id: 'r09-t3',
           title: 'Task 3: submit your GitHub Actions run URL',
           xp: 120,
-          intel: '<p>Ship <code>src/reliability.py</code> and <code>tests/test_reliability.py</code> behind <code>.github/workflows/eval-verify.yml</code> to reach 3/3. ROOM-09 keeps this workflow name.</p>',
+          intel: '<p>Ship <code>src/reliability.py</code> and <code>tests/test_reliability.py</code> behind <code>.github/workflows/eval-verify.yml</code>. ROOM-09 keeps this workflow name.</p>',
           questions: [
             {
               id: 'r09-t3-pow',
               type: 'pow',
-              prompt: 'Verify your ROOM-09 GitHub Actions run URL to reach 3/3.',
+              prompt: 'This room is complete when Tasks 1 and 2 are verified, or when your Task 3 CI run is verified. 3/3 is the local Task 1, Task 2, and Task 3 count in this browser. A local 3/3 does not complete this room by itself.',
               xp: 120,
               hint: 'Review the ROOM-09 PoW blueprint at /room/09/pow. The live learner test file is tests/test_reliability.py.'
             }
