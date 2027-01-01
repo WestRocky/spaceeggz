@@ -164,7 +164,7 @@ test('Command HQ hero, dossier nav, showcase, post-mortem, and PoW buttons are w
   const html = readFileSync('public/index.html', 'utf8');
   const css = readFileSync('public/styles/main.css', 'utf8');
 
-  assert.match(app, /Learn to build AI agents, then attack them\./);
+  assert.match(app, /Free\. Learn to build AI agents, then attack what you built\./);
   assert.match(app, /Beginner, then Foundations Primer, then Builder, then the security tracks/);
   assert.doesNotMatch(app, /Become One of the 1% of AI Operators/);
   assert.match(app, /View example portfolio/);

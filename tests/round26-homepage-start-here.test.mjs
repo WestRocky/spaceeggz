@@ -110,8 +110,8 @@ test('homepage title stays the agent-building line and the body leads with the v
   const index = htmlFor('/');
   const app = readFileSync('public/js/app.js', 'utf8');
   const prerender = readFileSync('scripts/prerender-routes.mjs', 'utf8');
-  assert.equal(seo.title, 'SpaceEggz — learn to build AI agents, then attack them');
-  assert.match(index, /<title>SpaceEggz — learn to build AI agents, then attack them<\/title>/);
+  assert.equal(seo.title, 'SpaceEggz — learn to build AI agents, then attack what you built');
+  assert.match(index, /<title>SpaceEggz — learn to build AI agents, then attack what you built<\/title>/);
   assert.equal(homepageValueLine.includes('attack'), true);
   assert.match(homepageValueLine, /Beginner runs in your browser/);
   assert.match(homepageValueLine, /BUILDER-03 through BUILDER-08 run in your own GitHub repo with CI/);

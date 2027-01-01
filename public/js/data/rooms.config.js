@@ -1370,7 +1370,7 @@ function renderPrivacyPolicyList() {
 }
 
 const SITE_PAGES = [
-  { path: "/", title: "SpaceEggz — Fail-Closed AI Agent Engineering", description: "Free, hands-on AI agent engineering and AI security curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.", h1: "Learn to build AI agents, then attack them." },
+  { path: "/", title: "SpaceEggz — Fail-Closed AI Agent Engineering", description: "Free, hands-on AI agent engineering and AI security curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.", h1: "Free. Learn to build AI agents, then attack what you built." },
   { path: "/portfolio", title: "Example completion record — SpaceEggz", description: "Example of the site's own capstone proof run, not a learner, and how optional public SpaceEggz profiles list only server-verified completions.", h1: "Public portfolio" },
   { path: "/start-here", title: "Start Here — SpaceEggz", description: "Four-step orientation and prerequisites checklist before the SpaceEggz rooms.", h1: "Start Here" },
   { path: "/learning-path", title: "Learning Path — SpaceEggz", description: "Beginner lessons, Foundations Primer, Builder lessons, and ten sequential production rooms from ROOM-00 through ROOM-09.", h1: "Learning Path" },
@@ -1745,15 +1745,15 @@ function publicRoutes() {
   return [...new Set(routes)];
 }
 
-const HOMEPAGE_VALUE_LINE = "Free. Learn to build AI agents, then attack what you built. Beginner runs in your browser. Foundations is a local walkthrough. BUILDER-01 and BUILDER-02 stay in the browser; BUILDER-03 through BUILDER-08 run in your own GitHub repo with CI. After Builder, the security rooms attack the Builder pieces they map to.";
+const HOMEPAGE_VALUE_LINE = "Beginner runs in your browser. Foundations is a local walkthrough. BUILDER-01 and BUILDER-02 stay in the browser; BUILDER-03 through BUILDER-08 run in your own GitHub repo with CI. After Builder, the security rooms attack the Builder pieces they map to.";
 const HOMEPAGE_START_LINE = "Start with BEGINNER-01.";
-const HOMEPAGE_H1 = "Learn to build AI agents, then attack them.";
+const HOMEPAGE_H1 = "Free. Learn to build AI agents, then attack what you built.";
 
 function homepageSeo() {
   const split = curriculumSplit();
   const pathText = `Beginner ${split.beginnerCount}, Builder ${split.builderCount}, Intermediate ${split.intermediateLabel.replace("Intermediate ", "")}, Mastery ${split.masteryLabel.replace("Mastery ", "")}`;
   return {
-    title: "SpaceEggz — learn to build AI agents, then attack them",
+    title: "SpaceEggz — learn to build AI agents, then attack what you built",
     description: `${split.sentence}. Free, hands-on AI agent engineering and AI security curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.`,
     pathText,
     sentence: split.sentence,

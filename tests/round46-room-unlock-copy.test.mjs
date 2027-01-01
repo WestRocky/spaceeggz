@@ -158,7 +158,7 @@ test('prerender room headings stay CODE: title and JS-on uses the same form', ()
 test('homepage JS budget, example-run counts, and public name guard stay unchanged', () => {
   const home = ['/js/data/rooms.config.js', '/js/homeBoot.js', '/js/modals.js', '/js/auth.js'];
   const bytes = home.reduce((sum, src) => sum + readFileSync(`public${src}`).length, 0);
-  assert.equal(bytes, 119911);
+  assert.equal(bytes, 119893);
   assert.equal(countOccurrences(htmlFor('/builder/03'), 'No public example run is published yet'), 1);
   assert.equal(countOccurrences(htmlFor('/builder/live'), 'No public example run is published yet'), 1);
   assert.match(htmlFor('/capstone'), /Control Mapping Targets only — not a certification/);
