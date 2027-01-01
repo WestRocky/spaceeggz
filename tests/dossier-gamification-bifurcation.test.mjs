@@ -259,7 +259,7 @@ test('Fix 3: #/badges leads with Engineering Codex and omits practice gamificati
   assert.doesNotMatch(html, /data-local-practice-gamification/);
   assert.doesNotMatch(html, /Operator Rank Progression/);
   assert.doesNotMatch(html, /Achievement Badges/);
-  assert.match(html, /<h1>Field Manual<\/h1>/);
+  assert.match(html, /<h1>Manual<\/h1>/);
   assert.match(html, /<h2>Production Patterns<\/h2>/);
 });
 

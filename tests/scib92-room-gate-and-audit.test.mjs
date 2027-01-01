@@ -207,7 +207,7 @@ test('Part B audit fixes: QuickNav, Badges/Dossier copy, telemetry, footer middo
   const qnStart = html.indexOf('class="attackbox-routes"');
   const qnEnd = html.indexOf('</nav>', qnStart);
   const quicknavSection = html.slice(qnStart, qnEnd);
-  assert.equal((quicknavSection.match(/>Field Manual<\/a>/g) || []).length, 1);
+  assert.equal((quicknavSection.match(/>Manual<\/a>/g) || []).length, 1);
   assert.equal(quicknavSection.includes('href="/codex"'), false);
   assert.ok(app.includes("codex: 'codex'"));
 

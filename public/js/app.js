@@ -777,7 +777,7 @@ window.AgentBox.App = (function () {
     const postmortemRoomTarget = heroRoomTarget;
     const postmortemRoomLabel = heroRoomLabel;
     const homepageValue = (registryApi() && registryApi().homepageValueLine)
-      || 'Free. Learn to build AI agents, then attack what you built. Beginner runs in your browser. Foundations is a local walkthrough. BUILDER-01 and BUILDER-02 stay in the browser; BUILDER-03 through BUILDER-08 run in your own GitHub repo with CI. After Builder, the security rooms attack the Builder pieces they map to.';
+      || 'Beginner runs in your browser. Foundations is a local walkthrough. BUILDER-01 and BUILDER-02 stay in the browser; BUILDER-03 through BUILDER-08 run in your own GitHub repo with CI. After Builder, the security rooms attack the Builder pieces they map to.';
     const homepageStart = (registryApi() && registryApi().homepageStartLine) || 'Start with BEGINNER-01.';
     const homepageHours = (registryApi() && typeof registryApi().curriculumHoursLabel === 'function')
       ? registryApi().curriculumHoursLabel()
@@ -787,7 +787,7 @@ window.AgentBox.App = (function () {
       <section class="hero-banner">
         <div class="hero-copy">
           <div class="eyebrow">FREE HANDS-ON ROOMS</div>
-          <h1>Learn to build AI agents, then attack them.</h1>
+          <h1>Free. Learn to build AI agents, then attack what you built.</h1>
           <p data-homepage-value>${escapeHtml(homepageValue)}</p>
           <p data-homepage-start-line>${escapeHtml(homepageStart)}</p>
           <p data-homepage-track-sequence>${escapeHtml(split.sentence)}</p>
@@ -1719,7 +1719,7 @@ window.AgentBox.App = (function () {
       <div class="page-header">
         <div>
           <div class="eyebrow">FIELD MANUAL // PRODUCTION PATTERNS</div>
-          <h1>Field Manual</h1>
+          <h1>Manual</h1>
         </div>
         ${actions}
       </div>

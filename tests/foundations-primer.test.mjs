@@ -80,15 +80,15 @@ test('primary top navigation bar includes Foundations and Builder', () => {
   const nav = html.match(/<nav id="primary-nav"[\s\S]*?<\/nav>/)[0];
   assert.match(nav, /Foundations/);
   assert.match(nav, /Builder/);
-  assert.match(nav, /Command HQ/);
+  assert.match(nav, /Home/);
   assert.match(nav, /Learning Path/);
-  assert.match(nav, /Field Manual/);
+  assert.match(nav, /Manual/);
   assert.match(nav, /Capstone/);
   assert.match(nav, /Example portfolio/);
   assert.match(html, /data-quicknav-route>Engineering Foundations Primer/);
   const app = readFileSync('public/js/app.js', 'utf8');
   assert.match(app, /Missing any of these\? Complete the Engineering Foundations Primer →/);
-  assert.match(app, /Learn to build AI agents, then attack them\./);
+  assert.match(app, /Free\. Learn to build AI agents, then attack what you built\./);
   assert.match(app, /Beginner, then Foundations Primer, then Builder, then the security tracks/);
 });
 

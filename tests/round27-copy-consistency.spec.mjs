@@ -127,7 +127,7 @@ test.describe('about, FAQ, and homepage with JavaScript', () => {
     await assertAboutAndFaq(page);
     await page.goto(`${spa.base}/`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(800);
-    await expect(page.locator('main h1')).toHaveText('Learn to build AI agents, then attack them.');
+    await expect(page.locator('main h1')).toHaveText('Free. Learn to build AI agents, then attack what you built.');
     await expect(page.getByRole('heading', { name: 'Multi-tier expansion' })).toBeVisible();
     const headings = await headingSkips(page);
     expect(headings.levels[0]).toBe(1);

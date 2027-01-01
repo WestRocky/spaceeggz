@@ -1370,7 +1370,7 @@ function renderPrivacyPolicyList() {
 }
 
 const SITE_PAGES = [
-  { path: "/", title: "SpaceEggz — Fail-Closed AI Agent Engineering", description: "Free, hands-on AI agent engineering and AI security curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.", h1: "Learn to build AI agents, then attack them." },
+  { path: "/", title: "SpaceEggz — Fail-Closed AI Agent Engineering", description: "Free, hands-on AI agent engineering and AI security curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.", h1: "Free. Learn to build AI agents, then attack what you built." },
   { path: "/portfolio", title: "Example completion record — SpaceEggz", description: "Example of the site's own capstone proof run, not a learner, and how optional public SpaceEggz profiles list only server-verified completions.", h1: "Public portfolio" },
   { path: "/start-here", title: "Start Here — SpaceEggz", description: "Four-step orientation and prerequisites checklist before the SpaceEggz rooms.", h1: "Start Here" },
   { path: "/learning-path", title: "Learning Path — SpaceEggz", description: "Beginner lessons, Foundations Primer, Builder lessons, and ten sequential production rooms from ROOM-00 through ROOM-09.", h1: "Learning Path" },
@@ -1380,7 +1380,7 @@ const SITE_PAGES = [
   { path: "/builder/live", title: "BUILDER-LIVE: Call a Pinned Open Model in CI — SpaceEggz", description: "Optional Builder extra: your agent calls a pinned small open model in your own GitHub Actions run. Not required to finish Builder.", h1: "BUILDER-LIVE: Call a Pinned Open Model in CI" },
   { path: "/intermediate", title: "Intermediate Track — SpaceEggz", description: "ROOM-00 through ROOM-03: fail-closed verifiers, injection defenses, secret hygiene, and approval gates.", h1: "Intermediate Track" },
   { path: "/mastery", title: "Mastery Track — SpaceEggz", description: "ROOM-04 through ROOM-09: multi-agent taint, routing, observability, RAG AuthZ, sandboxing, and recovery.", h1: "Mastery Track" },
-  { path: "/field-manual", title: "Field Manual — SpaceEggz", description: "SpaceEggz field manual of fail-closed agent engineering patterns.", h1: "Field Manual" },
+  { path: "/field-manual", title: "Manual — SpaceEggz", description: "SpaceEggz field manual of fail-closed agent engineering patterns.", h1: "Manual" },
   { path: "/capstone", title: "Capstone — SpaceEggz", description: "Build a production agent project beside the SpaceEggz Proof of Work rooms.", h1: "Build a production agent project as you learn" },
   { path: "/operator/reference", title: "Example portfolio — SpaceEggz", description: "Reference operator portfolio with live benchmark tables and inspectable CI artifacts.", h1: "Example portfolio" },
   { path: "/privacy", title: "Privacy Policy — SpaceEggz", description: "How Space Eggz LLC handles SpaceEggz account, local-state, and Study Bot data.", h1: "Privacy Policy" },
@@ -1745,15 +1745,15 @@ function publicRoutes() {
   return [...new Set(routes)];
 }
 
-const HOMEPAGE_VALUE_LINE = "Free. Learn to build AI agents, then attack what you built. Beginner runs in your browser. Foundations is a local walkthrough. BUILDER-01 and BUILDER-02 stay in the browser; BUILDER-03 through BUILDER-08 run in your own GitHub repo with CI. After Builder, the security rooms attack the Builder pieces they map to.";
+const HOMEPAGE_VALUE_LINE = "Beginner runs in your browser. Foundations is a local walkthrough. BUILDER-01 and BUILDER-02 stay in the browser; BUILDER-03 through BUILDER-08 run in your own GitHub repo with CI. After Builder, the security rooms attack the Builder pieces they map to.";
 const HOMEPAGE_START_LINE = "Start with BEGINNER-01.";
-const HOMEPAGE_H1 = "Learn to build AI agents, then attack them.";
+const HOMEPAGE_H1 = "Free. Learn to build AI agents, then attack what you built.";
 
 function homepageSeo() {
   const split = curriculumSplit();
   const pathText = `Beginner ${split.beginnerCount}, Builder ${split.builderCount}, Intermediate ${split.intermediateLabel.replace("Intermediate ", "")}, Mastery ${split.masteryLabel.replace("Mastery ", "")}`;
   return {
-    title: "SpaceEggz — learn to build AI agents, then attack them",
+    title: "SpaceEggz — learn to build AI agents, then attack what you built",
     description: `${split.sentence}. Free, hands-on AI agent engineering and AI security curriculum built around fail-closed verifiers, cryptographic approval gates, and CI-verified proof of work.`,
     pathText,
     sentence: split.sentence,

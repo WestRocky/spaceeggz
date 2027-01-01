@@ -22,9 +22,9 @@ test('SCIB-94 Fix 1: SECURITY.md exists and #/contact separates private advisori
 test('SCIB-94 Fix 2: Field Manual is canonical route with #/badges and #/codex redirects', () => {
   const html = readFileSync('public/index.html', 'utf8');
   const app = readFileSync('public/js/app.js', 'utf8');
-  assert.match(html, /data-view="codex"[^>]*>\s*<span class="nav-icon">★<\/span> Field Manual/);
+  assert.match(html, /data-view="codex"[^>]*>\s*<span class="nav-icon">★<\/span> Manual/);
   const qn = html.slice(html.indexOf('class="attackbox-routes"'), html.indexOf('</nav>', html.indexOf('class="attackbox-routes"')));
-  assert.equal((qn.match(/Field Manual/g) || []).length, 1);
+  assert.equal((qn.match(/>Manual<\/a>/g) || []).length, 1);
   assert.equal(qn.includes('Badges'), false);
   assert.equal(qn.includes('Codex'), false);
   assert.match(qn, /href="\/field-manual"/);
@@ -33,7 +33,7 @@ test('SCIB-94 Fix 2: Field Manual is canonical route with #/badges and #/codex r
   assert.match(app, /badges: 'codex'/);
   assert.match(app, /codex: 'codex'/);
   assert.match(app, /if \(currentView === 'codex'\) return '\/field-manual';/);
-  assert.match(app, /<h1>Field Manual<\/h1>/);
+  assert.match(app, /<h1>Manual<\/h1>/);
   assert.match(app, /The Field Manual stays readable without an account\./);
 });
 

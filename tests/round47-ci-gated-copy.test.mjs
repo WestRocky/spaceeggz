@@ -42,7 +42,7 @@ test('ROOM-00 registry summary drops CI-gated without growing homepage JS', () =
   assert.equal(registry.includes(ROOM00_REGISTRY_SUMMARY), true);
   const home = ['/js/data/rooms.config.js', '/js/homeBoot.js', '/js/modals.js', '/js/auth.js'];
   const bytes = home.reduce((sum, src) => sum + readFileSync(`public${src}`).length, 0);
-  assert.equal(bytes, 119911);
+  assert.equal(bytes, 119881);
 });
 
 test('learning path, intermediate, glossary, and ROOM-00 pow drop CI-gated ROOM-00 copy', () => {

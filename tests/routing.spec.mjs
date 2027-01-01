@@ -169,7 +169,7 @@ async function attachDiagnostics(page) {
 }
 
 const DIRECT_ROUTES = [
-  { path: '/', heading: /Learn to build AI agents, then attack them/i },
+  { path: '/', heading: /Free\. Learn to build AI agents, then attack what you built/i },
   { path: '/start-here', heading: /Start Here/i },
   { path: '/foundations', heading: /Engineering Foundations Primer/i },
   { path: '/capstone', heading: /Build a production agent project as you learn/i },
@@ -193,7 +193,7 @@ const DIRECT_ROUTES = [
   { path: '/builder/live', heading: /Pinned Open Model/i },
   { path: '/intermediate', heading: /Intermediate Track/i },
   { path: '/mastery', heading: /Mastery Track/i },
-  { path: '/field-manual', heading: /Field Manual/i },
+  { path: '/field-manual', heading: /Manual/i },
   { path: '/privacy', heading: /Privacy Policy/i },
   { path: '/terms', heading: /Terms of Service/i },
   { path: '/contact', heading: /Contact/i },

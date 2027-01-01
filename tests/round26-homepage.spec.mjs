@@ -71,7 +71,7 @@ test.afterAll(async () => {
 
 async function assertHomepage(page) {
   const main = page.locator('main');
-  await expect(main.locator('h1')).toHaveText('Learn to build AI agents, then attack them.');
+  await expect(main.locator('h1')).toHaveText('Free. Learn to build AI agents, then attack what you built.');
   const text = await main.innerText();
   expect(text.split(homepageValueLine).length - 1).toBe(1);
   expect(text.split(homepageStartLine).length - 1).toBe(1);
