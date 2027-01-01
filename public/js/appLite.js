@@ -14,6 +14,28 @@
     return window.AgentBox && window.AgentBox.ROOM_REGISTRY;
   }
 
+  function builderDoneLine(roomId) {
+    if (roomId === 'builder-02') return BUILDER02_DONE_LINE;
+    if (roomId === 'builder-08') return BUILDER08_DONE_LINE;
+    if (/^builder-0[3-7]$/.test(String(roomId || ''))) return BUILDER_CI_DONE_LINE;
+    return '';
+  }
+
+  function lessonDisclaimer(room) {
+    const text = (room && room.disclaimer) || '';
+    if (!room || !/^builder-0[3-8]$/.test(String(room.id || ''))) return text;
+    return text
+      .replace(
+        ' The only completion step is a verified GitHub Actions run of your own passing implementation of templates/builder-03-evals with at least 21 cases, including a baseline regression check.',
+        ' A passing implementation of templates/builder-03-evals needs at least 21 cases, including a baseline regression check.'
+      )
+      .replace(
+        / The only completion step is a verified GitHub Actions run of your own passing implementation of templates\/builder-0[4-8]-[a-z0-9-]+\./,
+        ''
+      )
+      .replace(' Concept checks and the browser lab are optional practice.', '');
+  }
+
   function builderFolder(roomId) {
     return {
       'builder-03': 'templates/builder-03-evals/',
@@ -25,6 +47,10 @@
     }[roomId] || '';
   }
 
+  const BUILDER02_DONE_LINE = 'This lesson is done when the server accepts your three concept checks and your browser lab. There is no GitHub step.';
+  const BUILDER_CI_DONE_LINE = 'Done means a verified GitHub Actions run. Concept checks and the browser lab are optional practice and do not complete this lesson.';
+  const BUILDER08_DONE_LINE = 'Done means the container passes the tests in a verified CI run. It is not a service deployed for real users. Concept checks and the browser lab are optional practice and do not complete this lesson.';
+  const BUILDER_CI_PLAN_REMAINDER = 'This is not Cosign-attested hiring evidence, and ROOM-00 stays reachable without it.';
   const BUILDER_SETUP_ALLOWLIST = 'You may keep <code>README.md</code>, and you may add <code>LICENSE</code>, <code>.gitignore</code>, <code>.gitattributes</code>, and notes under <code>docs/</code> whose names end in <code>.md</code>, <code>.png</code>, <code>.jpg</code>, <code>.svg</code>, or <code>.txt</code>. Other extra files fail verification with a 422.';
   const BUILDER_SETUP_VERIFY_NOTE = 'Verification uses the same practice CI checks as the other Builder lessons: a public repository, a matching pinned workflow hash, the <code>eval-results</code> JUnit artifact, the exact required test IDs, and zero skips and failures. It does not check SLSA provenance or a Cosign signature.';
   const BUILDER_SETUP_LABS = {
@@ -181,10 +207,11 @@
           <div class="eyebrow">${escapeHtml(room.code)}</div>
           <h1>${escapeHtml(room.code)}: ${escapeHtml(room.title)}</h1>
           <p class="muted">${escapeHtml(room.summary)}</p>
+          ${builderDoneLine(roomId) ? `<p data-builder-done="${escapeHtml(roomId)}">${escapeHtml(builderDoneLine(roomId))}</p>` : ''}
           ${roomId === 'beginner-02' && window.AgentBox.BeginnerHandsOn && window.AgentBox.BeginnerHandsOn.harnessGloss ? `<p data-beginner02-harness-gloss>${escapeHtml(window.AgentBox.BeginnerHandsOn.harnessGloss)}</p>` : ''}
-          ${room.disclaimer ? `<p>${escapeHtml(room.disclaimer)}</p>` : ''}
+          ${room.disclaimer ? `<p>${escapeHtml(lessonDisclaimer(room))}</p>` : ''}
           ${builderFolder(roomId) ? `<p data-repo-allowlist>${escapeHtml((registry() && ((registry().repoAllowlistSentenceFor && registry().repoAllowlistSentenceFor(roomId)) || registry().repoAllowlistSentence)) || '')}</p>` : ''}
-          ${plan ? `<p class="muted" data-grading-plan="${escapeHtml(room.id)}">${escapeHtml(plan.summary)}</p>` : ''}
+          ${plan ? `<p class="muted" data-grading-plan="${escapeHtml(room.id)}">${escapeHtml(/^builder-0[3-8]$/.test(roomId) ? BUILDER_CI_PLAN_REMAINDER : plan.summary)}</p>` : ''}
           ${roomId === 'builder-01' ? '<p data-builder01-grading-scope>Grading uses a deterministic practice model. Except the optional BUILDER-LIVE lab, nothing graded on SpaceEggz calls OpenAI, Anthropic, or any other live model. Optional local Ollama practice is unverified and is not graded.</p>' : ''}
         </div>
       </section>
