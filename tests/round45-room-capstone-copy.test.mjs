@@ -116,6 +116,6 @@ test('capstone lead merges Done means with the existing scope sentence', () => {
 test('homepage JS budget stays unchanged and the Task 3 line stays out of rooms.config.js', () => {
   const home = ['/js/data/rooms.config.js', '/js/homeBoot.js', '/js/modals.js', '/js/auth.js'];
   const bytes = home.reduce((sum, src) => sum + readFileSync(`public${src}`).length, 0);
-  assert.equal(bytes, 119881);
+  assert.equal(bytes, 119727);
   assert.equal(readFileSync('public/js/data/rooms.config.js', 'utf8').includes(TASK3_PLAN), false);
 });

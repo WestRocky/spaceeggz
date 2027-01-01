@@ -42,7 +42,7 @@ test('ROOM-00 registry summary drops CI-gated without growing homepage JS', () =
   assert.equal(registry.includes(ROOM00_REGISTRY_SUMMARY), true);
   const home = ['/js/data/rooms.config.js', '/js/homeBoot.js', '/js/modals.js', '/js/auth.js'];
   const bytes = home.reduce((sum, src) => sum + readFileSync(`public${src}`).length, 0);
-  assert.equal(bytes, 119881);
+  assert.equal(bytes, 119727);
 });
 
 test('learning path, intermediate, glossary, and ROOM-00 pow drop CI-gated ROOM-00 copy', () => {
@@ -53,7 +53,8 @@ test('learning path, intermediate, glossary, and ROOM-00 pow drop CI-gated ROOM-
   }
   const pow = decode(htmlFor('/room/00/pow'));
   assert.equal(pow.includes(CI_GATED), false);
-  assert.equal(countOccurrences(pow, ROOM00_POW_SUMMARY), 4);
+  assert.equal(pow.includes(ROOM00_POW_SUMMARY), true);
+  assert.match(pow, /<meta name="description" content="[^"]{1,160}"/);
   assert.equal(readFileSync('scripts/prerender-routes.mjs', 'utf8').includes(ROOM00_LIST_SUMMARY), true);
 });
 

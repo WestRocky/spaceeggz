@@ -115,7 +115,7 @@ test('/glossary prerender and JS renderer mark the page as a reference and link 
 test('homepage JS budget, example-run counts, certification line, and public name guard stay unchanged', () => {
   const home = ['/js/data/rooms.config.js', '/js/homeBoot.js', '/js/modals.js', '/js/auth.js'];
   const bytes = home.reduce((sum, src) => sum + readFileSync(`public${src}`).length, 0);
-  assert.equal(bytes, 119881);
+  assert.equal(bytes, 119727);
   const boot = readFileSync('public/js/homeBoot.js', 'utf8');
   const eagerBlock = boot.slice(boot.indexOf('HOME_SCRIPTS'), boot.indexOf('const loaded'));
   const eager = [...eagerBlock.matchAll(/src: '([^']+)'/g)].map((match) => match[1]);

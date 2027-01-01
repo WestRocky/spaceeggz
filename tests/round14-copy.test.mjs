@@ -46,13 +46,12 @@ test('homepage title is the agent-building line and the description keeps the co
   const seo = homepageSeo();
   const index = readFileSync('public/index.html', 'utf8');
   assert.equal(seo.title, 'SpaceEggz — learn to build AI agents, then attack what you built');
-  assert.match(seo.description, /3 beginner lessons/);
-  assert.match(seo.description, /8 builder lessons/);
-  assert.match(seo.description, /4 intermediate rooms/);
-  assert.match(seo.description, /6 mastery rooms/);
+  assert.equal(seo.description, 'Free, hands-on AI agent engineering and security curriculum built around fail-closed verifiers, cryptographic gates, and CI-verified proof of work.');
+  assert.ok(seo.description.length <= 160);
   assert.match(index, /<title>SpaceEggz — learn to build AI agents, then attack what you built<\/title>/);
   assert.match(index, /property="og:title" content="SpaceEggz — learn to build AI agents, then attack what you built"/);
   assert.match(index, /name="twitter:title" content="SpaceEggz — learn to build AI agents, then attack what you built"/);
+  assert.match(index, /name="description" content="Free, hands-on AI agent engineering and security curriculum built around fail-closed verifiers, cryptographic gates, and CI-verified proof of work\."/);
   assert.match(index, /3 beginner lessons, 5 Foundations Primer modules, 8 builder lessons, 4 intermediate rooms, and 6 mastery rooms/);
   assert.doesNotMatch(index, /<title>SpaceEggz — Beginner 3, Builder 8/);
 });
