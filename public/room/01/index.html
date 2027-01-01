@@ -166,7 +166,7 @@
       <p data-room-jargon-gloss="room-01">NFKC (Unicode Normalization Form KC) is compatibility composition: it rewrites compatibility characters such as ligatures and fullwidth forms into a standard composed form. It does not map every look-alike letter; this room still flags confusable homoglyphs separately. bidi means bidirectional text controls, the Unicode formatting characters that can reorder how text is displayed.</p>
       <p>Harden a multi-turn ingress verifier: NFKC/bidi scrubbing, UNTRUSTED_EXTERNAL taint tracking, and fail-closed disconnected connectors.</p>
       <p>Server-graded practice. Not hiring evidence.</p>
-      <p class="muted" data-grading-plan="room-01">Tasks 1 and 2 are server-graded practice. Task 3 is the CI attestation gate.</p>
+      <p class="muted" data-grading-plan="room-01">Tasks 1 and 2 are server-graded practice. For Task 3, submit your GitHub Actions run URL. That run is the CI attestation gate.</p>
       <p data-room-builds-on="room-01">Builds on: BUILDER-01 is recommended background for this room. This room unlocks after ROOM-00 is verified. Completing a Builder lesson is not a lock.</p>
       
       <section class="panel lesson-walkthrough room-defense-walkthrough" data-room-defense-walkthrough="room-01"><h2>How this defense works</h2><p>The threat is indirect and multi-turn injection. Untrusted email, HTML comments, or Markdown can hide control text with Unicode tricks, split a payload across turns, or reach a privileged tool parameter. A disconnected inbox connector can also be skipped and reported as a clean scan.</p>

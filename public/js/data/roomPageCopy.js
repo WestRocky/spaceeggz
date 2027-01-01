@@ -13,6 +13,7 @@
   }
 
   const room00JsonlGloss = "JSONL (JSON Lines) stores one JSON object on each line. This room triages an overnight trace in that format.";
+  const room00ForensicGloss = "Forensic here means you read the overnight JSONL trace and work out what failed. Task 1 is that audit. Task 2 still asks you to harden triage_gate.py.";
   const room02RugPullGloss = "A rug-pull is a change to a reviewed MCP tool spec after approval: the schema, a default, a description, or the server version. This room pins the reviewed spec and fails closed when that pin no longer matches, including a mid-session change.";
   const room02Sha256Gloss = "SHA-256 is a hash: the same canonical manifest always gives the same hash, and any change gives a different one. Canonical means the normalized JSON hashed before comparison. This room sorts object keys and uses compact separators, so key order alone does not change the pin.";
   const room04LanggraphFilenameGloss = "langgraph_triad_checkpointer.py is the file name. This room uses the planner, worker, and reviewer from BUILDER-06. The LangGraph library is not required. Using langgraph.graph.StateGraph is optional; the local verifier runs with the Python standard library only.";
@@ -45,7 +46,8 @@
   const room09Status429Gloss = "429 is the HTTP status for too many requests.";
   const room09RetryAfterGloss = "Retry-After is the response header that tells the client how long to wait before retrying.";
   const roomScopeLine = "You attack only your own build and this room's lab. Do not run security or adversarial testing techniques from these rooms against systems you do not own or lack explicit written authorization to test.";
-  const room0208Task3PlanSummary = "Tasks 1 and 2 are server-graded practice. For Task 3, submit your GitHub Actions run URL. That run is the CI attestation gate.";
+  const room0009Task3PlanSummary = "Tasks 1 and 2 are server-graded practice. For Task 3, submit your GitHub Actions run URL. That run is the CI attestation gate.";
+  const room0208Task3PlanSummary = room0009Task3PlanSummary;
 
   const EXTRA_ROOM_GLOSSES = {
     "room-00": room00JsonlGloss,
@@ -69,7 +71,7 @@
   }
 
   function roomGradingPlanSummaryFor(roomId, fallback) {
-    return /^room-0[2-8]$/.test(String(roomId || "")) ? room0208Task3PlanSummary : fallback;
+    return /^room-0[0-9]$/.test(String(roomId || "")) ? room0009Task3PlanSummary : fallback;
   }
 
   function roomScopeLineHtml(roomId) {
@@ -134,9 +136,11 @@
 
   const api = {
     room00JsonlGloss,
+    room00ForensicGloss,
     room02RugPullGloss,
     room02Sha256Gloss,
     room04LanggraphFilenameGloss,
+    room0009Task3PlanSummary,
     room0208Task3PlanSummary,
     room03HmacGloss,
     room03Ed25519Gloss,
@@ -197,6 +201,16 @@
       gloss.setAttribute("data-room02-sha256-gloss", "");
       gloss.textContent = room02Sha256Gloss;
       anchor.insertAdjacentElement("afterend", gloss);
+    }
+    const room00Gloss = document.querySelector('[data-room-jargon-gloss="room-00"]');
+    if (room00Gloss && !document.querySelector("[data-room00-forensic-gloss]")) {
+      const summary = [...document.querySelectorAll("p")].find((node) =>
+        /^Forensic JSONL trace triage/.test(String(node.textContent || "").trim())
+      );
+      const gloss = document.createElement("p");
+      gloss.setAttribute("data-room00-forensic-gloss", "");
+      gloss.textContent = room00ForensicGloss;
+      (summary || room00Gloss).insertAdjacentElement("afterend", gloss);
     }
   }
 

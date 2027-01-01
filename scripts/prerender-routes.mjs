@@ -147,6 +147,7 @@ const roomScopeLineHtml = roomPageCopy.roomScopeLineHtml;
 const roomBuildsOnHtml = roomPageCopy.roomBuildsOnHtml;
 const roomPageJargonGlossHtml = roomPageCopy.roomPageJargonGlossHtml;
 const room02Sha256Gloss = roomPageCopy.room02Sha256Gloss;
+const room00ForensicGloss = roomPageCopy.room00ForensicGloss;
 const roomGradingPlanSummaryFor = roomPageCopy.roomGradingPlanSummaryFor;
 const codexEntries = loadBrowserModule("public/js/data/codexEntries.js").CODEX_ENTRIES;
 
@@ -821,7 +822,7 @@ function fallbackHtml(meta) {
     return `<section class="panel" data-route-fallback="${escapeHtml(path)}">
       <div class="eyebrow">${escapeHtml(lesson.code)}</div>
       <h1>${escapeHtml(meta.h1)}</h1>
-      ${roomScopeLineHtml(lesson.id) ? `${roomScopeLineHtml(lesson.id)}\n      ` : ""}${roomPageJargonGlossHtml(lesson.id) ? `${roomPageJargonGlossHtml(lesson.id)}\n      ` : ""}<p>${escapeHtml(lesson.summary)}</p>${builderDoneLineHtml(lesson.id) ? `\n      ${builderDoneLineHtml(lesson.id)}` : ""}${lesson.id === "beginner-02" && beginnerLabs.harnessGloss ? `\n      <p data-beginner02-harness-gloss>${escapeHtml(beginnerLabs.harnessGloss)}</p>` : ""}${lesson.id === "room-02" && room02Sha256Gloss ? `\n      <p data-room02-sha256-gloss>${escapeHtml(room02Sha256Gloss)}</p>` : ""}
+      ${roomScopeLineHtml(lesson.id) ? `${roomScopeLineHtml(lesson.id)}\n      ` : ""}${roomPageJargonGlossHtml(lesson.id) ? `${roomPageJargonGlossHtml(lesson.id)}\n      ` : ""}<p>${escapeHtml(lesson.summary)}</p>${lesson.id === "room-00" && room00ForensicGloss ? `\n      <p data-room00-forensic-gloss>${escapeHtml(room00ForensicGloss)}</p>` : ""}${builderDoneLineHtml(lesson.id) ? `\n      ${builderDoneLineHtml(lesson.id)}` : ""}${lesson.id === "beginner-02" && beginnerLabs.harnessGloss ? `\n      <p data-beginner02-harness-gloss>${escapeHtml(beginnerLabs.harnessGloss)}</p>` : ""}${lesson.id === "room-02" && room02Sha256Gloss ? `\n      <p data-room02-sha256-gloss>${escapeHtml(room02Sha256Gloss)}</p>` : ""}
       <p>${escapeHtml(lessonDisclaimer(lesson))}</p>${builderTemplateFolder(lesson) ? `\n      <p data-repo-allowlist>${escapeHtml(repoAllowlistSentenceFor(lesson.id))}</p>` : ""}
       ${gradingPlanFor(lesson) ? `<p class="muted" data-grading-plan="${escapeHtml(lesson.id)}">${escapeHtml(lessonGradingPlanSummary(lesson))}</p>` : ""}${lesson.id === "builder-01" ? `\n      <p data-builder01-grading-scope>${escapeHtml(BUILDER01_GRADING_SCOPE_SENTENCE)}</p>` : ""}${roomBuildsOnHtml(lesson.id) ? `\n      ${roomBuildsOnHtml(lesson.id)}` : ""}
       ${renderLessonWalkthroughHtml(lesson.id) ? `${renderLessonWalkthroughHtml(lesson.id)}\n      ` : ""}${lessonBody(lesson)}
