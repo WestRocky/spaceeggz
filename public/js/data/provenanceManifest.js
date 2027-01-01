@@ -1,4 +1,4 @@
-/* SpaceEggz // Canonical provenance manifest shared by Command HQ and the reference portfolio. */
+/* SpaceEggz // Canonical provenance manifest shared by Home with the site reference portfolio. */
 (function (scope) {
   'use strict';
   scope.AgentBox = scope.AgentBox || {};

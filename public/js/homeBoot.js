@@ -1,4 +1,4 @@
-/* SpaceEggz // Lean boot for Command HQ and other lean routes. Practice labs load on demand. */
+/* SpaceEggz // Lean boot for Home and other lean routes. Practice labs still load on demand. */
 (function () {
   const HOME_SCRIPTS = [
     { src: '/js/roomIdentity.js' },

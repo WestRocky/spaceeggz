@@ -23,7 +23,7 @@ test('Command HQ hero places prerequisites and architectural summary under the C
   assert.match(hero, /data-hq-prereq-strip/);
   assert.match(hero, /data-hq-arch-summary/);
   assert.match(hero, /ARCHITECTURAL SUMMARY/);
-  assert.match(css, /Command HQ telemetry becomes a full-width band/);
+  assert.match(css, /Home telemetry becomes a full-width band/);
 });
 
 test('personal study-plan jargon is replaced with institutional module copy', () => {

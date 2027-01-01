@@ -867,7 +867,7 @@
 }
 
 /* ==========================================================================
-   SCIB-76 Surgical Hardening: Links, Codex Pills/Code, Command HQ & Dossier
+   SCIB-76 Surgical Hardening: Links, Codex Pills/Code, Home & Dossier
    ========================================================================== */
 
 /* High-contrast dark-mode links inside all panels / Verified Artifact Gate cards (contrast >= 10:1) */
@@ -926,7 +926,7 @@
   max-width: 100%;
 }
 
-/* Command HQ: keep Continue // Explore or Audit buttons on one row on desktop */
+/* Home: keep Continue // Explore or Audit buttons on one row on desktop */
 @media (min-width: 960px) {
   .hq-continue-actions {
     flex-wrap: nowrap;
@@ -938,7 +938,7 @@
   }
 }
 
-/* Compact 1-line prerequisites strip on Command HQ */
+/* Compact 1-line prerequisites strip on Home */
 .hq-prereq-strip {
   display: flex;
   flex-wrap: wrap;
@@ -1126,7 +1126,7 @@
   .attackbox-btn kbd { display: none; }
 }
 
-/* Command HQ: fill the left hero column so it balances the telemetry panel */
+/* Home: fill the left hero column so it balances the telemetry panel */
 .hero-copy .hq-prereq-strip {
   margin-top: 18px;
   padding: 12px 14px;
@@ -1180,7 +1180,7 @@
   padding-right: 2px;
 }
 
-/* SCIB-80: Command HQ telemetry becomes a full-width band under the hero copy */
+/* SCIB-80: Home telemetry becomes a full-width band under the hero copy */
 @media (min-width: 961px) {
   .hero-banner {
     grid-template-columns: 1fr;
