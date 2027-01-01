@@ -1718,7 +1718,7 @@ window.AgentBox.App = (function () {
     return `
       <div class="page-header">
         <div>
-          <div class="eyebrow">FIELD MANUAL // PRODUCTION PATTERNS</div>
+          <div class="eyebrow">MANUAL // PRODUCTION PATTERNS</div>
           <h1>Manual</h1>
         </div>
         ${actions}
@@ -1740,7 +1740,7 @@ window.AgentBox.App = (function () {
       ${renderCodexHeader()}
       <div class="guest-preview-banner" data-badges-guest-banner>
         <strong>Guest preview.</strong>
-        The Field Manual stays readable without an account. Browser drill checkpoints remain local to this device; sign in with email and password, or use Create Account, to sync progress to the cloud and attach Tier 1 (self-hosted CI) credentials to your own operator portfolio. GitHub PoW verifies your GitHub username and repository separately.${githubOAuthCopy()}
+        The Manual stays readable without an account. Browser drill checkpoints remain local to this device; sign in with email and password, or use Create Account, to sync progress to the cloud and attach Tier 1 (self-hosted CI) credentials to your own operator portfolio. GitHub PoW verifies your GitHub username and repository separately.${githubOAuthCopy()}
       </div>
       ${renderOperatorCodex()}
     `;
@@ -1761,7 +1761,7 @@ window.AgentBox.App = (function () {
     const guestBanner = signedIn ? '' : `
       <div class="guest-preview-banner" data-badges-guest-banner>
         <strong>Guest preview.</strong>
-        The Field Manual stays readable without an account. Browser drill checkpoints remain local to this device; sign in with email and password, or use Create Account, to sync progress to the cloud and attach Tier 1 (self-hosted CI) credentials to your own operator portfolio. GitHub PoW verifies your GitHub username and repository separately.${githubOAuthCopy()}
+        The Manual stays readable without an account. Browser drill checkpoints remain local to this device; sign in with email and password, or use Create Account, to sync progress to the cloud and attach Tier 1 (self-hosted CI) credentials to your own operator portfolio. GitHub PoW verifies your GitHub username and repository separately.${githubOAuthCopy()}
       </div>
     `;
 
@@ -1789,7 +1789,7 @@ window.AgentBox.App = (function () {
       <div class="panel" id="operator-codex" data-operator-codex>
         <div class="panel-header">
           <div>
-            <div class="eyebrow">FIELD MANUAL // PRODUCTION PATTERNS</div>
+            <div class="eyebrow">MANUAL // PRODUCTION PATTERNS</div>
             <h2>Production Patterns</h2>
           </div>
           <span class="tag tag-cyan">${visible.length} ENTRIES</span>
@@ -2077,7 +2077,7 @@ window.AgentBox.App = (function () {
             ${privateContactLine}
           </ul>
           <div class="hero-actions">
-            <a class="btn btn-sm btn-cyan" href="/command-hq">← Back to Command HQ</a>
+            <a class="btn btn-sm btn-cyan" href="/command-hq">← Back to Home</a>
             <a class="btn btn-sm" href="/terms">Terms of Service</a>
             <a class="btn btn-sm" href="/contact">Contact &amp; Support</a>
           </div>
@@ -2114,7 +2114,7 @@ window.AgentBox.App = (function () {
           <h2>Governing Law</h2>
           <p>These terms are governed by the laws of the <strong>${escapeHtml(TERMS_GOVERNING_LAW)}</strong>, without regard to conflict-of-law principles.</p>
           <div class="hero-actions">
-            <a class="btn btn-sm btn-cyan" href="/command-hq">← Back to Command HQ</a>
+            <a class="btn btn-sm btn-cyan" href="/command-hq">← Back to Home</a>
             <a class="btn btn-sm" href="/privacy">Privacy Policy</a>
             <a class="btn btn-sm" href="/contact">Contact &amp; Support</a>
           </div>
@@ -2147,7 +2147,7 @@ window.AgentBox.App = (function () {
           <li><strong>Maintainer Profile:</strong> <a class="dossier-link" href="https://github.com/WestRocky" target="_blank" rel="noopener noreferrer">github.com/WestRocky</a> · <a class="dossier-link" href="https://x.com/west7lol" target="_blank" rel="noopener noreferrer">@west7lol</a></li>
         </ul>
         <div class="hero-actions">
-          <a class="btn btn-sm btn-cyan" href="/command-hq">← Back to Command HQ</a>
+          <a class="btn btn-sm btn-cyan" href="/command-hq">← Back to Home</a>
           <a class="btn btn-sm" href="/privacy">Privacy Policy</a>
           <a class="btn btn-sm" href="/terms">Terms of Service</a>
         </div>
@@ -2276,9 +2276,9 @@ window.AgentBox.App = (function () {
         <div>
           <div class="eyebrow">HTTP 404</div>
           <h1>Page not found</h1>
-          <p class="muted">That route is not part of the SpaceEggz curriculum. Use the Learning Path or return to Command HQ.</p>
+          <p class="muted">That route is not part of the SpaceEggz curriculum. Use the Learning Path or return to Home.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="/">Command HQ</a>
+            <a class="btn btn-primary" href="/">Home</a>
             <a class="btn btn-cyan" href="/learning-path">Learning Path</a>
           </div>
         </div>

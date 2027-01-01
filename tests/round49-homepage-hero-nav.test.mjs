@@ -97,7 +97,7 @@ test('homepage JS budget shrinks, example-run counts, certification line, and pu
   const eagerBlock = boot.slice(boot.indexOf('HOME_SCRIPTS'), boot.indexOf('const loaded'));
   const eager = [...eagerBlock.matchAll(/src: '([^']+)'/g)].map((match) => match[1]);
   const afterBoot = bytes + eager.reduce((sum, src) => sum + readFileSync(`public${src}`).length, 0);
-  assert.equal(afterBoot, 419654);
+  assert.equal(afterBoot, 419600);
   assert.ok(afterBoot < 420000, `homepage JS after boot is ${afterBoot} bytes`);
   assert.equal(countOccurrences(htmlFor('/builder/03'), EXAMPLE_SENTENCE), 1);
   assert.equal(countOccurrences(htmlFor('/builder/live'), EXAMPLE_SENTENCE), 1);

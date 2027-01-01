@@ -212,7 +212,7 @@ test('Part B audit fixes: QuickNav, Badges/Dossier copy, telemetry, footer middo
   assert.ok(app.includes("codex: 'codex'"));
 
   assert.equal(app.includes('The Engineering Codex stays readable'), false);
-  assert.ok(app.includes('The Field Manual stays readable without an account.'));
+  assert.ok(app.includes('The Manual stays readable without an account.'));
   assert.ok(attackBox.includes('jumping across rooms, Example portfolio, and audit views'));
   assert.ok(powBp.includes('href="/operator/reference">Example portfolio</a>'));
   assert.equal(powBp.includes('>Dossier</a>'), false);

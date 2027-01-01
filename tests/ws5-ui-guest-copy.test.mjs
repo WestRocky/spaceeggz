@@ -108,7 +108,7 @@ test('#/badges stays a public catalog route and never loads a private operator p
   const app = readFileSync('public/js/app.js', 'utf8');
   assert.match(app, /data-badges-guest-banner/);
   assert.match(app, /Browser drill checkpoints remain local to this device/);
-  assert.match(app, /The Field Manual stays readable without an account\. Browser drill checkpoints remain local to this device; sign in with email and password, or use Create Account, to sync progress to the cloud and attach Tier 1 \(self-hosted CI\) credentials to your own operator portfolio\./);
+  assert.match(app, /The Manual stays readable without an account\. Browser drill checkpoints remain local to this device; sign in with email and password, or use Create Account, to sync progress to the cloud and attach Tier 1 \(self-hosted CI\) credentials to your own operator portfolio\./);
   assert.match(app, /function renderCodexFallback/);
   assert.match(app, /if \(currentView === 'codex'\)/);
   assert.doesNotMatch(app, /parsed\.view === 'codex'[\s\S]{0,80}loadRemoteOperator/);
